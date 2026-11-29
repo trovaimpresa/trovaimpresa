@@ -5,6 +5,11 @@
    niente pagina del menu, niente freccia che fa uscire.
    Provata a 390 px sul sito vero prima di scriverla qui. */
 @media(max-width:880px){
+  /* lo zoom .88 su tutta la pagina (gestionale-stile.css) fa sbagliare le cose
+     fisse su iPhone (la barra scorreva via): lo tolgo dalla pagina e lo tengo
+     solo sul contenuto a destra */
+  html.ti-app{zoom:1!important}
+  html.ti-app #appview .main{zoom:.88}
   html.ti-app #ti-fondatore{display:none!important}
   html.ti-app body:has(#ti-fondatore){padding-top:0!important}
 
@@ -44,7 +49,7 @@
     display:none!important;visibility:hidden!important;width:0!important;height:0!important;
     border:0!important;padding:0!important;margin:0!important}
 
-  html.ti-app .main{flex:1 1 0;min-width:0;margin-left:98px!important}
+  html.ti-app .main{flex:1 1 0;min-width:0;margin-left:calc(98px / .88)!important}
   html.ti-app .main .wrap{padding-bottom:40px!important}
 
   /* la barra in basso ripeteva il menu: resta solo il tasto «Parla» */
