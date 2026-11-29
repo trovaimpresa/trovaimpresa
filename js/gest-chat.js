@@ -379,8 +379,8 @@
      diventa un pulsante che porta chissa' dove.
      ⚠️ I tipi sono quattro e non di piu': sono quelli che il gestionale
      sa gia' aprire da soli. */
-  var TIPI_APRIBILI = { lav:'Aprilo', prev:'Apri il preventivo', fatt:'Apri la fattura', cli:'Apri il cliente', comp:'Apri il computo', scad:'Apri la scadenza' };
-  var SEGNALINO = /\[apri:(lav|prev|fatt|cli|comp|scad):([0-9a-fA-F-]{36})\]/g;
+  var TIPI_APRIBILI = { lav:'Aprilo', prev:'Apri il preventivo', capit:'Apri il capitolato', fatt:'Apri la fattura', cli:'Apri il cliente', comp:'Apri il computo', scad:'Apri la scadenza' };
+  var SEGNALINO = /\[apri:(lav|prev|capit|fatt|cli|comp|scad):([0-9a-fA-F-]{36})\]/g;
 
   /* ============================================================
      ⛔ 10 nov 2026 — «VAI A…»: LA CHAT TI CI PORTA, NON TE LO SPIEGA.

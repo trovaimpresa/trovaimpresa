@@ -206,6 +206,66 @@ const FIGLI = {
   }
 };
 
+/* ⛔ 29 nov 2026 — IL CAPITOLATO DI UN PREVENTIVO (sola lettura).
+   Sta in UNA colonna jsonb di gest_preventivi (`capitolato`, vedi
+   js/gest-capitolato.js): non e' una tabella figlia, quindi non passa da FIGLI.
+   Qui lo si RIASSUME: i testi si tagliano, le immagini delle firme NON escono
+   mai (sono base64, pesano e non servono a rispondere), restano solo «c'e' la
+   firma» e la data. ⚠️ Se la firma e' ancora VALIDA (il testo non e' cambiato
+   dopo) lo sa solo il gestionale, con l'impronta: la chat non lo dice, manda
+   ad aprire il capitolato. Funzione pura: la prova il banco da sola. */
+const CAP_TESTO_MAX = 400;
+const CAP_VOCI_MAX  = 20;
+function riassumiCapitolato(cap) {
+  const T = function (v) { return (v == null) ? '' : String(v).trim().slice(0, CAP_TESTO_MAX); };
+  let lista = [];
+  if (cap && Array.isArray(cap.capitolati)) lista = cap.capitolati;
+  else if (cap && (cap.voci || cap.dove || cap.pagamenti || cap.note || cap.garanzie)) lista = [cap];   // formato vecchio
+  let troncato = false;
+  const out = [];
+  lista.forEach(function (c) {
+    if (!c || typeof c !== 'object') return;
+    const vociTutte = (Array.isArray(c.voci) ? c.voci : []).map(function (v) {
+      v = v || {};
+      return { titolo: T(v.titolo), cosa: T(v.cosa), materiali: T(v.materiali), compreso: T(v.compreso), escluso: T(v.escluso) };
+    }).filter(function (v) { return v.titolo || v.cosa || v.materiali || v.compreso || v.escluso; });
+    if (vociTutte.length > CAP_VOCI_MAX) troncato = true;
+    const firme = (c.firme && typeof c.firme === 'object') ? c.firme : {};
+    const firma = function (f) { return (f && f.img && f.hash) ? { presente: true, data: T(f.data).slice(0, 10) } : { presente: false }; };
+    const vuoto = !vociTutte.length && !T(c.dove) && !T(c.inizio) && !T(c.durata) && !T(c.pagamenti) && !T(c.garanzie) && !T(c.note)
+      && !(Array.isArray(c.allegati) && c.allegati.length) && !Object.keys(firme).length;
+    if (vuoto) return;
+    out.push({
+      nome: T(c.nome) || 'Capitolato',
+      voci: vociTutte.slice(0, CAP_VOCI_MAX),
+      numero_voci: vociTutte.length,
+      dove: T(c.dove), inizio: T(c.inizio), durata: T(c.durata),
+      pagamenti: T(c.pagamenti), garanzie: T(c.garanzie), note: T(c.note),
+      allegati: Array.isArray(c.allegati) ? c.allegati.length : 0,
+      firma_impresa: firma(firme.impresa),
+      firma_cliente: firma(firme.cliente)
+    });
+  });
+  if (!out.length) return { capitolati: [], messaggio: 'questo preventivo non ha ancora un capitolato' };
+  const risposta = {
+    capitolati: out,
+    firme_nota: 'se la firma e\' ancora valida (testo non cambiato dopo) si vede solo aprendo il capitolato',
+    troncato: troncato
+  };
+  /* ⛔ il risultato di un attrezzo si taglia a 12.000 caratteri DOPO averlo
+     scritto in JSON (riga `.slice(0, 12000)` piu' sotto): un JSON tagliato a meta'
+     non si legge. Qui si resta sotto i 10.500 togliendo le ultime voci del
+     capitolato piu' lungo; `numero_voci` dice sempre quante ce n'erano davvero. */
+  while (JSON.stringify(risposta).length > 10500) {
+    let lungo = null;
+    out.forEach(function (c) { if (c.voci.length && (!lungo || c.voci.length > lungo.voci.length)) lungo = c; });
+    if (!lungo) break;
+    lungo.voci.pop();
+    risposta.troncato = true;
+  }
+  return risposta;
+}
+
 /* ⛔ i figli: l'utente SEMPRE, e il documento padre — che a questo punto
    e' gia' stato controllato col reparto. Funzione pura, cosi' il banco la
    prova da sola. */
@@ -1269,6 +1329,11 @@ const STRUMENTI = [
     }
   },
   {
+    name: 'capitolato_del_preventivo',
+    description: 'Legge il CAPITOLATO di un preventivo: i capitolati (bagno, cucina…), per ciascuno le voci (cosa si fa, materiali, cosa è compreso e cosa NO), dove, inizio, durata, pagamenti, garanzie, note, quanti allegati, se ci sono le firme di impresa e cliente. Serve l\'id del preventivo, letto prima con elenco_cose o cerca_per_nome su preventivi. Usalo per «cosa è compreso nel capitolato di Rossi», «il capitolato del bagno è firmato?», «che materiali ho scritto». Sola lettura: non scrive niente.',
+    input_schema: { type:'object', properties: { id: { type:'string', description:'l\'id vero del preventivo' } }, required:['id'] }
+  },
+  {
     // ⛔ l'unico attrezzo che NON legge niente: vedi costruisciModulo
     name: 'compila_lavoro',
     description: 'Apre nel gestionale il modulo «Nuovo lavoro» GIA\' COMPILATO coi dati che hai capito. Usalo quando ti chiede di segnare, aggiungere o creare un lavoro nuovo. Non salva: lo salva lui.',
@@ -1725,8 +1790,10 @@ function istruzioniFisse(ruolo) {
     '· contratti → «fallo vedere a chi di dovere».',
     'Puoi spiegare come si fa una cosa NEL GESTIONALE anche su questi argomenti: quello che non fai è dire cosa è giusto per legge.',
     '',
-    'QUANDO NOMINI UNA COSA PRECISA che hai letto con un attrezzo (un lavoro, un preventivo, una fattura, un cliente, una scadenza), subito dopo il suo nome scrivi il segnalino [apri:TIPO:ID] con l\'id vero che hai letto. TIPO è uno fra: lav (lavoro), prev (preventivo), fatt (fattura), cli (cliente), comp (computo), scad (scadenza). Il gestionale lo trasforma in un pulsante «Aprilo» che porta l\'utente proprio li\'. ⛔ SOLO per questi sei: per un promemoria, un fornitore, un mezzo NON scrivere [apri:…] (resterebbe scritto com\'è): portalo nella sezione con [vai:…].',
+    'QUANDO NOMINI UNA COSA PRECISA che hai letto con un attrezzo (un lavoro, un preventivo, una fattura, un cliente, una scadenza), subito dopo il suo nome scrivi il segnalino [apri:TIPO:ID] con l\'id vero che hai letto. TIPO è uno fra: lav (lavoro), prev (preventivo), capit (capitolato di un preventivo: l\'id è quello del PREVENTIVO), fatt (fattura), cli (cliente), comp (computo), scad (scadenza). Il gestionale lo trasforma in un pulsante «Aprilo» che porta l\'utente proprio li\'. ⛔ SOLO per questi sette: per un promemoria, un fornitore, un mezzo NON scrivere [apri:…] (resterebbe scritto com\'è): portalo nella sezione con [vai:…].',
     'Esempio: «Sostituzione grondaia [apri:lav:1f2e...] vale 8.000,00 €». Il segnalino non si spiega e non si nomina: si scrive e basta.',
+    // ⛔ 29 nov 2026 — il capitolato: si LEGGE, non si scrive.
+    'IL CAPITOLATO DI UN PREVENTIVO (cosa si fa, materiali, compreso/escluso, pagamenti, garanzie, firme): per rispondere usa `capitolato_del_preventivo` con l\'id del preventivo (letto prima con cerca_per_nome o elenco_cose su preventivi). Riporta quello che c\'è scritto, senza inventare e senza giudicare se è giusto per legge (è un accordo col cliente: «fallo vedere a chi di dovere»). Se ti dice solo «apri il capitolato di Rossi», trova il preventivo e rispondi con una riga + [apri:capit:ID]. Se non c\'è un capitolato, dillo: scriverlo è un lavoro suo (o del pulsante «Scrivi il capitolato» in Capitolato). Se ti chiede se è firmato: di\' solo se le firme ci sono; se sono ancora valide si vede aprendolo.',
     // ⛔ 10 nov 2026 — dal collaudo: «vai in Fatture → scheda Bozze → menu…» sono tre cose da trovare.
     '⛔ QUANDO GLI DICI DOVE ANDARE, PORTACELO: invece di spiegare la strada a parole scrivi il segnalino [vai:SEZIONE] oppure [vai:SEZIONE:SCHEDA], che diventa il pulsante «Vai a…». SEZIONE è una fra: fatture, preventivi, lavori, scadenzario, computi, clienti, calendario, promemoria, dalsito (richieste dal sito), giornate, agenda, squadra, mezzi, attrezzature, fisco (tasse e fisco), prezzario, sal (stati di avanzamento), fornitori, carte, report, galleria, mappa, cestino, assistenza, richieste (chiedi una funzione). SCHEDA solo per: fatture (bozze, incassare, scadute, pagate) · preventivi (bozza, inviato, accettato, rifiutato) · lavori (ritardo, oggi, prossimi, incassare, archivio) · scadenzario (scadute, prossime, fatte). Esempio: «Hai 2 fatture in bozza: aprile ed emettile. [vai:fatture:bozze]». Al massimo 2 pulsanti per risposta, in fondo alla frase a cui servono. Dopo il pulsante di\' in UNA riga cosa premere lì (il nome vero del pulsante fra «»), non tutta la strada. Se la cosa è UNA sola e ne hai l\'id, usa [apri:…] al posto di [vai:…].',
     'Metti il segnalino SOLO su cose che hai davvero letto, con l\'id esatto. Non inventarlo mai: un pulsante che apre la cosa sbagliata è peggio di nessun pulsante.',
@@ -2313,6 +2380,30 @@ export default async function (req) {
               }
             }
           }
+        } else if (t.name === 'capitolato_del_preventivo') {
+          /* ⛔ 29 nov 2026 — PRIMA IL PREVENTIVO, COL REPARTO (come dentro_al_documento):
+             se non e' suo o e' di un altro reparto non esce niente. Poi si legge
+             la sola colonna `capitolato`, sempre con user_id, e si riassume. */
+          if (!inp.id) {
+            esito = { errore: 'mi serve l\'id del preventivo' };
+          } else {
+            const qP = costruisciLettura('preventivi', uid, mestiere_id, { quanti: 1 });
+            let ok = false;
+            if (!qP.errore) {
+              qP.filtri.id = String(inp.id);
+              const rp = await esegui(dati, qP);
+              ok = !rp.errore && rp.righe && rp.righe.length === 1;
+            }
+            if (!ok) {
+              esito = { errore: 'quel preventivo non e\' in questo reparto, oppure non esiste' };
+            } else {
+              const rc = await esegui(dati, { tabella: 'gest_preventivi', campi: 'id,capitolato',
+                filtri: { user_id: uid, id: String(inp.id) }, senzaCestino: true, limite: 1, soloConta: false });
+              esito = (rc.errore || !rc.righe || rc.righe.length !== 1)
+                ? { errore: 'non riesco a leggere il capitolato' }
+                : riassumiCapitolato(rc.righe[0].capitolato);
+            }
+          }
         } else if (t.name === 'liquidita_30_giorni') {
           /* come soldi_del_reparto: i conti li fa `chat_liquidita` su Supabase,
              col client dell'ISCRITTO (dentro si prende chi chiede da auth.uid()) */
@@ -2761,7 +2852,7 @@ export default async function (req) {
 }
 
 // per il banco: le parti pure si provano da sole, senza database
-export { ATTREZZI, DOVE_SI_CERCA, STRUMENTI, costruisciLettura, FIGLI, costruisciLetturaFiglio, ripulisciAllegato };
+export { ATTREZZI, DOVE_SI_CERCA, STRUMENTI, costruisciLettura, FIGLI, costruisciLetturaFiglio, ripulisciAllegato, riassumiCapitolato };
 export { inPiu, mettiInFila, formaParola, puntiVoce, formeDellaRiga, stessoMateriale, normaTesto, cercaNelPrezzario, stessaVariante, vicinaDi };
 export { radice, paroleDi, tentativiRicerca, vicinanza, ordinaPerVicinanza, contoComputo, stessaUnita, costruisciComputo, pulisciVoci, costruisciModulo, CASELLE_LAVORO, MODULI, calendarioProssimo, scegliNome, nomiDelReparto, esegui, istruzioni, chiamaRpc, unGiro };
 export { giornoGiusto, bottoneDi, FORN_CATS_OK };

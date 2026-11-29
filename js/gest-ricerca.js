@@ -413,6 +413,10 @@
       if(tipo==="prev"){ ctApriPrev(id); return true; }
       if(tipo==="fatt"){ ctApriFatt(id); return true; }
       if(tipo==="comp"){ ctApriComp(id); return true; }   /* 10 nov 2026 */
+      /* 29 nov 2026 — il capitolato di un preventivo (l'id e' quello del PREVENTIVO).
+         capitolatoForm vuole prevCache del reparto aperto: si carica la lista dei
+         preventivi e poi si preme il suo pulsante di sempre («prev-capitolato»). */
+      if(tipo==="capit"){ ctApriCapit(id); return true; }
       /* 18 nov 2026: anche la scadenza (edit-scad la rilegge col proprio user_id) */
       const AZ={cli:"apri-cli",lav:"edit-job",scad:"edit-scad"};
       const a=AZ[tipo]; if(!a)return false;
@@ -445,6 +449,18 @@
     const c=(compCache||[]).find(x=>String(x.id)===String(id));
     if(!c){toast("Questo computo non c'è più in questo reparto: forse è nel Cestino");return;}
     computoForm(c);
+  }
+  async function ctApriCapit(id){
+    ctChiudi();
+    try{
+      const voce=document.querySelector('nav.tabs button[data-tab="preventivi"]');
+      if(voce&&!voce.classList.contains("active"))voce.click();
+      await renderPreventivi();
+      if(!(prevCache||[]).find(x=>String(x.id)===String(id))){toast("Questo preventivo non c'è più in questo reparto: forse è nel Cestino");return;}
+      const b=document.createElement("button");
+      b.type="button"; b.setAttribute("data-action","prev-capitolato"); b.setAttribute("data-id",String(id));
+      b.style.display="none"; document.body.appendChild(b); b.click(); b.remove();
+    }catch(_){ toast("Non riesco ad aprire il capitolato: riprova"); }
   }
   async function ctApriFatt(id){
     ctChiudi();

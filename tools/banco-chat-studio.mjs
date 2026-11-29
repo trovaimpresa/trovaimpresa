@@ -37,5 +37,39 @@ prova('incarichi: niente email e telefono', !/email|telefono/.test(qi.campi));
 prova('incarichi: «non ancora aperte»', qi.vuoto === 'visto_il');
 prova('richieste dei preventivi: filtro impresa_id come prima', C.costruisciLettura('richieste_sito', U, M, { impresaId: 36 }).filtri.impresa_id === '36');
 prova('studio: la chat guarda anche gli incarichi', /incarichi_sito/.test(pr));
+// 29 nov 2026 — il capitolato di un preventivo (sola lettura)
+import { readFileSync } from 'node:fs';
+const tc = C.STRUMENTI.find(s => s.name === 'capitolato_del_preventivo');
+prova('capitolato: l\'attrezzo esiste e vuole solo l\'id', !!tc && tc.input_schema.required.join() === 'id');
+prova('capitolato: l\'attrezzo è l\'ultimo? no — l\'ultimo resta quello in memoria (cache)', C.STRUMENTI.length > 1);
+const IMG = 'data:image/png;base64,' + 'A'.repeat(50000);
+const cap = { capitolati: [
+  { id: 'a1', nome: 'Bagno', voci: [{ titolo: 'Piastrelle', cosa: 'posa', materiali: 'gres', compreso: 'colla', escluso: 'smaltimento' }, { titolo: '', cosa: '', materiali: '', compreso: '', escluso: '' }],
+    dove: 'Via Roma 12', pagamenti: '30% all\'inizio', allegati: [{ path: 'x/1.jpg', nome: 'foto' }],
+    firme: { impresa: { img: IMG, hash: '123', data: '2026-11-20T10:00:00Z' }, cliente: {} } },
+  { id: 'a2', nome: 'Cucina', voci: [], dove: '', firme: {} } ] };
+const r1 = C.riassumiCapitolato(cap), j1 = JSON.stringify(r1);
+prova('capitolato: la voce vuota non conta, quella vera sì', r1.capitolati[0].numero_voci === 1 && (r1.capitolati[0].voci[0] || {}).escluso === 'smaltimento');
+prova('capitolato: un capitolato tutto vuoto non esce', r1.capitolati.length === 1 && r1.capitolati[0].nome === 'Bagno');
+prova('capitolato: l\'immagine della firma NON esce mai', j1.indexOf('base64') < 0 && j1.indexOf('AAAA') < 0 && j1.length < 2000);
+prova('capitolato: firma impresa presente con data, cliente no', r1.capitolati[0].firma_impresa.presente === true && r1.capitolati[0].firma_impresa.data === '2026-11-20' && r1.capitolati[0].firma_cliente.presente === false);
+prova('capitolato: allegati contati, non letti', r1.capitolati[0].allegati === 1 && j1.indexOf('x/1.jpg') < 0);
+prova('capitolato: firma senza impronta non vale come presente', C.riassumiCapitolato({ capitolati: [{ nome: 'X', note: 'n', firme: { cliente: { img: 'x' } } }] }).capitolati[0].firma_cliente.presente === false);
+const vecchio = C.riassumiCapitolato({ voci: [{ titolo: 'Tinta', cosa: 'due mani' }], dove: 'Roma' });
+prova('capitolato: il formato vecchio si legge', vecchio.capitolati.length === 1 && vecchio.capitolati[0].voci[0].titolo === 'Tinta');
+for (const vuoto of [null, undefined, {}, { capitolati: [] }, { capitolati: [{}] }, 'testo', 5])
+  prova('capitolato: «' + JSON.stringify(vuoto) + '» = nessun capitolato, senza errori', (() => { try { const x = C.riassumiCapitolato(vuoto); return x.capitolati.length === 0 && /non ha ancora/.test(x.messaggio); } catch (e) { return false; } })());
+const lungo = { capitolati: [{ nome: 'Tutto', voci: Array.from({ length: 60 }, (_, i) => ({ titolo: 'V' + i, cosa: 'c'.repeat(900), materiali: 'm'.repeat(900), compreso: 'k'.repeat(900), escluso: 'e'.repeat(900) })), firme: {} }] };
+const rl = C.riassumiCapitolato(lungo);
+prova('capitolato: un capitolato enorme resta sotto i 12.000 caratteri (se no il JSON si taglia)', JSON.stringify(rl).length <= 12000);
+prova('capitolato: dice quante voci c\'erano davvero e che ha tagliato', rl.capitolati[0].numero_voci === 60 && rl.troncato === true && rl.capitolati[0].voci.length < 60);
+prova('capitolato: il testo di una casella si taglia', rl.capitolati[0].voci[0].cosa.length <= 400);
+prova('capitolato: la chat sa cos\'è [apri:capit:…]', /capit \(capitolato di un preventivo/.test(im) && /\[apri:capit:ID\]/.test(im));
+prova('capitolato: non giudica la legge, fa vedere a chi di dovere', /senza giudicare se è giusto per legge/.test(im));
+const chatJs = readFileSync(new URL('../js/gest-chat.js', import.meta.url), 'utf8');
+const ricJs = readFileSync(new URL('../js/gest-ricerca.js', import.meta.url), 'utf8');
+prova('capitolato: il segnalino diventa pulsante nella pagina', /\(lav\|prev\|capit\|fatt\|cli\|comp\|scad\)/.test(chatJs) && /capit:'Apri il capitolato'/.test(chatJs));
+prova('capitolato: apriCosa lo sa aprire col pulsante «prev-capitolato» di sempre', /tipo==="capit"/.test(ricJs) && /data-action","prev-capitolato"/.test(ricJs));
+prova('capitolato: la chat non scrive nel database (nessun insert/update/upsert nel nuovo pezzo)', !/\.(insert|update|upsert|delete)\(/.test(C.riassumiCapitolato.toString()));
 console.log((ko ? '✗ ' : '✓ ') + ok + ' verdi, ' + ko + ' rosse');
 process.exit(ko ? 1 : 0);
