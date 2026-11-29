@@ -928,9 +928,21 @@ function mettiInFila(rigaDesc, rigaUnita, tutte) {
   return (tutte || []).map(function (x, i) { return { x: x, v: voto(x), i: i }; })
     .sort(function (a, b) { return (b.v - a.v) || (a.i - b.i); }).map(function (o) { return o.x; });
 }
+/* ⛔ 29 nov 2026 — COPPIE CHE SI ESCLUDONO. Prova dal vivo sulle 36 righe:
+   «infissi interni» ha preso «infissi esterni in legno»; la «tramezzatura in
+   mattoni forati» i «blocchi forati in calcestruzzo» (stessa parola «forati»,
+   altro materiale). Se la riga dice un lato della coppia e la voce dice
+   SOLO l'altro, non e' la stessa cosa. */
+const OPPOSTI = [
+  [/(^| )intern/, /(^| )estern/],
+  [/(^| )(matton|lateriz)/, /(^| )(calcestruz|cls( |$))/]
+];
 function stessoMateriale(rigaDesc, candDesc) {
   const a = normaTesto(rigaDesc), b = normaTesto(candDesc);
-  return !MATERIALI.concat(DISTINTIVE).some(function (re) { return re.test(a) && !re.test(b); });
+  const opposto = OPPOSTI.some(function (c) {
+    return (c[0].test(a) && c[1].test(b) && !c[0].test(b)) || (c[1].test(a) && c[0].test(b) && !c[1].test(b));
+  });
+  return !opposto && !MATERIALI.concat(DISTINTIVE).some(function (re) { return re.test(a) && !re.test(b); });
 }
 /* <<< RICERCA-PREZZARIO */
 function vicinanza(descrizione, parole) {
