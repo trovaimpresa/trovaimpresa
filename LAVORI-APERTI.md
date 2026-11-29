@@ -19,14 +19,8 @@ Ultimo aggiornamento: 29 nov 2026.
 - **Stripe**: rimborso di un ANNUNCIO non gestito (`stripe-webhook-pubblicita`) e contestazione carta (`charge.dispute.created`) non ascoltata · tappare ora o quando capita.
 - **Elimina preventivo** c'è solo in `pannello-artigiano.html` · metterlo negli altri 3?
 
-## 🔴 Giro nuovo — le proposte del controllo finale (28 nov) · prima foto 1440 e 375, poi ok di Alex
-1. Lavoro nato da una giornata: «dove» = nome del cantiere (letto due volte, conta come indirizzo) · `giorTrovaLavoro` · proposta: dove vuoto.
-2. Primi passi: «Bravo, hai mandato il primo preventivo… quando il cliente lo accetta» anche se già accettato · `js/gest-primi-passi.js` · frase diversa.
-3. Calendario studio: pratica Finita resta «Depositata: …» nel giorno del deposito · proposta «Depositata (ora finita)».
-4. Telefono: pulsanti «i» d'aiuto 28–30 px (`.ti-i`) · area da toccare 40 px.
-5. Pratica: scegliendo «Depositata» mettere da sola la data di oggi.
-6. Chat: una domanda semplice ≈39.000 token (≈0,08 $) · alleggerire il contesto (legato alla decisione sui pacchetti).
-7. Preventivi vuoti in forfettario: la frase dice «totale con l'IVA».
+## 🔴 Giro nuovo — le 7 proposte del controllo finale (28 nov) · chiuse il 29 nov
+- Già fatte prima: «i» da toccare 44 px, data di oggi su «Depositata», chat alleggerita. Fatte il 29 nov (in attesa di «pubblica»): frase Primi passi se il preventivo è già accettato · «Depositata (finita)» nel calendario studio · preventivo vuoto in forfettario senza «con l'IVA» · cantiere nato da una giornata con «dove» vuoto. Da provare dal vivo dopo il push. Foto 1440/375 non fatte (cartella di Alex non collegata): sono solo frasi.
 - Restano: app del collaboratore con un account vero di uno studio (serve una seconda email da Alex) · Tasse per un geometra nuovo provata solo sul banco · giro studio sessione 10 (Assistente, Chat, Scadenze, Report, Tasse, Galleria, Mappa, Cestino, Dati azienda).
 - Non provati dal vivo: domanda «sotto zero» su «Pagata» della fattura fornitore con la carta · email del lunedì coi km del pieno.
 

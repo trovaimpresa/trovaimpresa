@@ -837,7 +837,7 @@ async function giorTrovaLavoro(dove,data,nomi){
      va alla prima persona che c'era: prima nasceva «nessuno assegnato» e in
      Agenda non stava sotto nessun nome. */
   const op=(Array.isArray(nomi)?nomi:[]).map(n=>giorOps.find(o=>o.nome===n)).find(Boolean)||null;
-  const riga={user_id:sbUid,mestiere_id:mest,descrizione:dove.trim(),dove:dove.trim(),stato:"in_corso",data_prevista:data||_gOggi()};
+  const riga={user_id:sbUid,mestiere_id:mest,descrizione:dove.trim(),stato:"in_corso",data_prevista:data||_gOggi()};
   if(op) riga.operatore_id=op.id;
   const {data:d,error}=await sb.from("gest_lavori").insert(riga).select("id,descrizione,dove,stato,mestiere_id");
   if(error||!d||!d.length) throw new Error("Non riesco a creare il cantiere «"+dove+"»: "+((error&&error.message)||"nessuna riga")+".");

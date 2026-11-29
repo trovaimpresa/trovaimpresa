@@ -91,6 +91,12 @@
         if (gia[0] > 0 || gia[1] > 0) { if (box) box.remove(); return; }
       }
       if (!finito) segna(VISTO);
+      /* 29 nov 2026 — se il cliente ha gia' accettato, la frase finale non dice «quando lo accetta» */
+      var accettato = false;
+      if (finito) {
+        var acc = await conta("gest_preventivi", function (q) { return nonButtato(q).eq("stato", "accettato"); });
+        accettato = acc !== null && acc > 0;
+      }
       /* 11 nov 2026 — l'ultimo passo fatto ADESSO, davanti ai suoi occhi: la spunta */
       if (finito && primaQuanti !== null && primaQuanti < PASSI.length && typeof window.tiSpunta === "function")
         window.tiSpunta("Hai mandato il tuo primo preventivo!", { durata: 2200 });
@@ -115,7 +121,7 @@
       }).join("");
 
       var html = finito && !leggi(TIENI)
-        ? '<div class="pp-fine"><b>Bravo, hai mandato il tuo primo preventivo!</b><span>Quando il cliente lo accetta, lo trovi in Preventivi e ne fai '+((typeof ruoloUtente!=="undefined"&&ruoloUtente==='professionista')?'una pratica':'un lavoro')+'. Vuoi che togliamo l\'aiuto?</span>'
+        ? '<div class="pp-fine"><b>Bravo, hai mandato il tuo primo preventivo!</b><span>'+(accettato?'Il cliente lo ha accettato: lo trovi in Preventivi e ne fai ':'Quando il cliente lo accetta, lo trovi in Preventivi e ne fai ')+((typeof ruoloUtente!=="undefined"&&ruoloUtente==='professionista')?'una pratica':'un lavoro')+'. Vuoi che togliamo l\'aiuto?</span>'
           + '<div class="pp-fine-btn"><button type="button" class="btn-primary" data-pp-chiudi="1">Sì, toglilo</button>'
           + '<button type="button" class="btn" data-pp-tieni="1">Tienilo ancora</button></div></div>'
         : '<div class="pp-primo pp-tre"><div class="pp-tre-testa"><div><h3>' + (finito ? 'Fatto: il primo preventivo è partito' : 'Il tuo primo preventivo in 3 passi') + '</h3>'

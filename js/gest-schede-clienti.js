@@ -676,7 +676,7 @@
      promemoria e note restano, sono dello studio. */
   const calChiNome=(j,intero)=>{const o=j&&j.operatore_id&&calOp[j.operatore_id];if(!o)return "";const n=String(o.nome||"").trim();return intero?n:n.split(/\s+/)[0];};
   const calChiPassa=j=>!calChi||(calChi==="_nessuno"?!(j.operatore_id&&calOp[j.operatore_id]):String(j.operatore_id)===String(calChi));
-  const calDepRiga=x=>({id:x.id,titolo:"Depositata: "+x.titolo,data:x.data,fatta:false,_dep:true,_pre:"",_lab:"",
+  const calDepRiga=x=>({id:x.id,titolo:(x.finita?"Depositata (finita): ":"Depositata: ")+x.titolo,data:x.data,fatta:false,_dep:true,_pre:"",_lab:"",
     _az:'data-action="edit-job" data-id="'+esc(String(x.id))+'" title="Apri la pratica"'});
   function calChiTendina(){
     const box=document.getElementById("cal-chi-box"), sel=document.getElementById("cal-chi");
@@ -730,7 +730,7 @@
     else calJobs=[];
     calChiTendina();
     /* il giorno del deposito (solo studio): una riga sua, apre la pratica */
-    calDep=_calPro()?calJobs.filter(j=>j.pratica_data_dep).map(j=>({id:j.id,data:j.pratica_data_dep,titolo:j.descrizione||"Pratica",operatore_id:j.operatore_id})):[];
+    calDep=_calPro()?calJobs.filter(j=>j.pratica_data_dep).map(j=>({id:j.id,data:j.pratica_data_dep,titolo:j.descrizione||"Pratica",operatore_id:j.operatore_id,finita:j.pratica_stato==="archiviata"})):[];
     const _jobsVisti=calJobs.filter(calChiPassa), _depVisti=calDep.filter(calChiPassa);
     /* ===== 12 agosto 2026 — LE SCADENZE SUL CALENDARIO =====
        Il calendario leggeva UNA tabella sola: i lavori. Le scadenze — DURC,
