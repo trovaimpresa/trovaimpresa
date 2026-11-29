@@ -36,7 +36,6 @@ Ultimo aggiornamento: 29 nov 2026.
 - Tetto Resend: a regime ~3–4 email per richiesta · tenerlo d'occhio.
 
 ## 🔴 AI e costi
-- Netlify: `AI_ORIENTA_MODELLO`, se esiste, deve valere `claude-haiku-5-5` o va tolta · da guardare Alex su Netlify (da qui non si legge: l'MCP Netlify non mostra le variabili).
 - Costo vero dopo il passaggio a Haiku/Sonnet 5.5 · Console (Costo) e `ai_usage_log.cost_eur` fra qualche giorno.
 - «Scrivilo meglio» · ✅ chiuso 29 nov: funzione `ai-cantiere` online (versione →13←), provata dal vivo: testo senza saluti resta senza, con saluti li tiene. Dati di prova cancellati.
 - Abbonamento pubblicità: rinnovo vero il 27/12 · controllare che `data_fine` passi al 27/01.
