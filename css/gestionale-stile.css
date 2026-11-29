@@ -401,3 +401,5 @@ body .wrap section .tab-tot.tab-tot-conta span{color:#334155 !important;font-siz
 
 /* 28 nov 2026 — sul telefono tutto il gestionale piu' piccolo del 12% (ok di Alex). Sul computer resta grande. */
 @media (max-width:600px){html{zoom:.88}}
+/* 29 nov 2026 — con lo zoom .88 i pulsanti da 44 px diventano 39: freccia, menu e × a 50 px (=44 veri) */
+@media (max-width:600px){#appview .side .back,#appview .burger,.ct-x{width:50px !important;height:50px !important}}
