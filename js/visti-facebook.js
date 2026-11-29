@@ -1,6 +1,6 @@
 /* VISTI SU FACEBOOK (24 nov 2026, passo 4 deciso con Alex)
    - Home citta' (index.html?citta=X): riquadro «Visti su Facebook a X» con le
-     ultime 3 imprese di quella citta' uscite nella Vetrina della pagina.
+     ultime 6 imprese di quella citta' uscite nella Vetrina della pagina.
      Si mette sotto «Cerchi idee per casa?» (#le-idee). Se nessuna, non si vede.
    - Pannelli (impresa, artigiano, professionisti): «Sei uscito su Facebook!»
      sotto l'intestazione della dashboard, solo se l'impresa e' gia' uscita.

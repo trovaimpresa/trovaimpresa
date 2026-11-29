@@ -1,6 +1,6 @@
 // FACEBOOK — le Vetrine gia' uscite sulla pagina «Trova impresa» (24 nov 2026,
 // passo 4 deciso con Alex). La usa js/visti-facebook.js:
-//   ?citta=Milano  → le ultime 3 imprese di quella citta' uscite su Facebook
+//   ?citta=Milano  → le ultime 6 imprese di quella citta' uscite su Facebook (29 nov: erano 3, Alex ne vuole di piu')
 //   ?impresa=49    → quando e' uscita quell'impresa (per il riquadro nel pannello)
 // Conta solo le Vetrine consegnate davvero a Make (fb_pubblicati), non quelle
 // solo scelte per un turno che deve ancora arrivare.
@@ -45,12 +45,11 @@ exports.handler = async (event) => {
     if (!visti.size) return out(200, { imprese: [] }, true);
     const ids = [...visti.keys()].join(',');
     const imp = await get(`imprese_pubbliche?id=in.(${ids})&citta=ilike.${encodeURIComponent(citta.replace(/[,()*%]/g, ''))}&select=id,user_id,nome_attivita,nome,mestiere`);
-    const scelte = imp.sort((a, b) => visti.get(b.id).localeCompare(visti.get(a.id))).slice(0, 3);
-    const lista = [];
-    for (const i of scelte) {
+    const scelte = imp.sort((a, b) => visti.get(b.id).localeCompare(visti.get(a.id))).slice(0, 6);
+    const lista = await Promise.all(scelte.map(async (i) => {
       const f = await get(`lavori_foto?owner_id=eq.${i.user_id}&pubblico=eq.true&foto=like.https*&select=foto&order=ordine.desc,created_at.desc&limit=1`);
-      lista.push({ id: i.id, nome: i.nome_attivita || i.nome || '', mestiere: i.mestiere || '', foto: f[0] ? f[0].foto : null, giorno: visti.get(i.id) });
-    }
+      return { id: i.id, nome: i.nome_attivita || i.nome || '', mestiere: i.mestiere || '', foto: f[0] ? f[0].foto : null, giorno: visti.get(i.id) };
+    }));
     return out(200, { imprese: lista }, true);
   } catch (e) {
     console.error('[fb-vetrine]', e.message);
