@@ -21,6 +21,15 @@
 <link rel="stylesheet" href="/css/gestionale.css?v=28nov-s7">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@600&family=IBM+Plex+Sans:wght@500;600;700&display=swap">
 <link rel="stylesheet" href="/css/gestionale-stile.css?v=46">
+<link rel="stylesheet" href="/css/app-iphone.css?v=29nov">
+<script>
+/* 29 nov 2026 — solo dentro l'app iPhone: classe per il menu di lato e via le uscite. */
+try{if(/TrovaImpresaApp/i.test(navigator.userAgent)){
+  document.documentElement.classList.add('ti-app');
+  var tiTogli=function(){var l=document.querySelectorAll('a,button');for(var i=0;i<l.length;i++){var t=(l[i].textContent||'').replace(/\s+/g,' ').trim();if(/^Torna al pannello$/i.test(t)){l[i].style.display='none';}}};
+  document.addEventListener('DOMContentLoaded',function(){tiTogli();new MutationObserver(tiTogli).observe(document.body,{childList:true,subtree:true});});
+}}catch(e){}
+</script>
 
 <!-- 23 agosto 2026 — IL GESTIONALE COME APP SUL TELEFONO.
      Da qui il telefono capisce che questa pagina puo' diventare un'icona

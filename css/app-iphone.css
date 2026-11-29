@@ -1,0 +1,50 @@
+/* 29 nov 2026 — SOLO dentro l'app iPhone «Gestionale Edilizia» (html.ti-app,
+   messa dal piccolo script in testa a gestionale-app.html quando l'agente del
+   browser contiene TrovaImpresaApp). Da Safari e dal computer non cambia niente.
+   Chiesta da Alex: «deve essere cosi» — il menu SEMPRE di lato come sul computer,
+   niente pagina del menu, niente freccia che fa uscire.
+   Provata a 390 px sul sito vero prima di scriverla qui. */
+@media(max-width:880px){
+  html.ti-app #ti-fondatore{display:none!important}
+  html.ti-app body:has(#ti-fondatore){padding-top:0!important}
+
+  html.ti-app #appview{flex-direction:row!important;align-items:flex-start}
+  html.ti-app #appview .side{
+    width:98px!important;flex:0 0 98px!important;height:100vh!important;
+    position:sticky!important;top:0!important;padding:8px 4px!important;
+    border-right:1px solid var(--line)!important;border-bottom:none!important;
+    overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+  html.ti-app #appview .side::-webkit-scrollbar{display:none}
+  html.ti-app #appview .side-top,
+  html.ti-app .burger,
+  html.ti-app .tb-back{display:none!important}
+
+  html.ti-app #appview .side nav.tabs{
+    display:flex!important;flex-direction:column!important;overflow:visible!important;gap:2px}
+  html.ti-app #appview .side nav.tabs button{
+    width:100%!important;display:flex!important;flex-direction:column!important;
+    align-items:center!important;justify-content:center;gap:4px;
+    padding:8px 2px!important;margin:0!important;text-align:center;
+    font-size:13px;line-height:1.15;position:relative}
+  html.ti-app #appview .side nav.tabs button svg{
+    flex:0 0 24px!important;width:24px!important;min-width:24px!important;height:24px!important}
+  html.ti-app #appview .side nav.tabs button>span:not(.tab-cnt){
+    display:block!important;width:100%!important;flex:0 0 auto!important;
+    white-space:normal;overflow-wrap:break-word}
+  html.ti-app #appview .side nav.tabs button .tab-cnt{position:absolute;top:2px;right:2px}
+  html.ti-app #appview .side nav.tabs .tab-cnt:empty,
+  html.ti-app #appview .side nav.tabs .tut-dot,
+  html.ti-app #appview .side nav.tabs .side-group,
+  html.ti-app #appview .side nav.tabs .ma-aiuto,
+  html.ti-app #appview .side nav.tabs small{display:none!important}
+
+  html.ti-app .main{flex:1 1 0;min-width:0}
+  html.ti-app .main .wrap{padding-bottom:40px!important}
+
+  /* la barra in basso ripeteva il menu: resta solo il tasto «Parla» */
+  html.ti-app #barra-basso{
+    background:none!important;border:0!important;box-shadow:none!important;
+    pointer-events:none;grid-template-columns:1fr!important}
+  html.ti-app #barra-basso button:not(.bb-mic){display:none!important}
+  html.ti-app #barra-basso .bb-mic{pointer-events:auto;justify-self:end;margin:0!important}
+}
