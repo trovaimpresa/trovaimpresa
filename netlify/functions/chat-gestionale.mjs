@@ -1210,7 +1210,7 @@ const FILTRI_SCHEMA = {
   al:            { type:'string', description:'fino alla data AAAA-MM-GG (compresa)' },
   prima_le_prossime: { type:'boolean', description:'true = dalla data più vecchia/vicina alla più lontana (per le cose da fare); di base sono dalle più recenti' },
   stato_pratica: { type:'string', description:'SOLO studio tecnico, su lavori: da_preparare, depositata, istruttoria, integrazioni, approvata, archiviata' },
-  persona:       { type:'string', description:'SOLO su lavori e ore: l\'id della persona della squadra (o del collaboratore dello studio), letto prima con cerca_per_nome su operatori. Per «cosa deve fare Giulia», «le ore di Marco».' }
+  persona:       { type:'string', description:'SOLO su lavori e ore: l\'id della persona della squadra (o del collaboratore dello studio), letto prima con cerca_per_nome su operatori.' }
 };
 const STRUMENTI = [
   {
@@ -1235,7 +1235,7 @@ const STRUMENTI = [
   },
   {
     name: 'liquidita_30_giorni',
-    description: 'Dà la LIQUIDITÀ dei prossimi 30 giorni del reparto aperto: quanti soldi dovrebbero ENTRARE (fatture emesse e non pagate, divise per scadenza: già scadute, entro 7 giorni, da 8 a 14, da 15 a 30) e quanti dovrebbero USCIRE (fatture dei fornitori da pagare, stessa divisione), più il saldo previsto. USALO per domande come «quanti soldi entrano e escono questo mese», «come sto messo a soldi», «riesco a pagare i fornitori». I conti li fa il gestionale: non sommare a mano.',
+    description: 'Dà la LIQUIDITÀ dei prossimi 30 giorni del reparto aperto: quanti soldi dovrebbero ENTRARE (fatture emesse e non pagate, divise per scadenza: già scadute, entro 7 giorni, da 8 a 14, da 15 a 30) e quanti dovrebbero USCIRE (fatture dei fornitori da pagare, stessa divisione), più il saldo previsto.',
     input_schema: { type:'object', properties: {} }
   },
   {
@@ -1259,7 +1259,7 @@ const STRUMENTI = [
   {
     // ⛔ l'unico attrezzo che NON legge niente: vedi costruisciModulo
     name: 'compila_lavoro',
-    description: 'Apre nel gestionale il modulo «Nuovo lavoro» GIA\' COMPILATO coi dati che hai capito. Usalo quando ti chiede di segnare, aggiungere o creare un lavoro nuovo. NON salva niente e non scrive niente: l\'utente guarda le caselle e preme Salva lui. Mettici solo quello che ti ha detto davvero.',
+    description: 'Apre nel gestionale il modulo «Nuovo lavoro» GIA\' COMPILATO coi dati che hai capito. Usalo quando ti chiede di segnare, aggiungere o creare un lavoro nuovo. Non salva: lo salva lui.',
     input_schema: {
       type: 'object',
       properties: {
@@ -1284,7 +1284,7 @@ const STRUMENTI = [
   {
     // ⛔ 7 nov 2026 — come compila_lavoro, ma su un lavoro (o pratica) che C'E' GIA'
     name: 'modifica_lavoro',
-    description: 'Apre nel gestionale un lavoro (per lo studio: una pratica) CHE ESISTE GIÀ, con dentro SOLO le caselle da cambiare («spostalo a giovedì», «segna il protocollo 4567 sulla CILA di Rossi», «è stata depositata ieri»). Serve l\'id vero del lavoro letto prima con cerca_per_nome o elenco_cose. NON salva: l\'utente guarda e preme Salva lui. Metti solo le caselle che cambiano.',
+    description: 'Apre nel gestionale un lavoro (per lo studio: una pratica) CHE ESISTE GIÀ, con dentro SOLO le caselle da cambiare («spostalo a giovedì», «segna il protocollo 4567 sulla CILA di Rossi», «è stata depositata ieri»). Serve l\'id vero del lavoro letto prima con cerca_per_nome o elenco_cose. Non salva: lo salva lui.',
     input_schema: {
       type: 'object',
       properties: {
@@ -1302,7 +1302,7 @@ const STRUMENTI = [
   {
     // ⛔ come compila_lavoro: non legge e non scrive niente
     name: 'compila_scadenza',
-    description: 'Apre nel gestionale il modulo della scadenza GIA\' COMPILATO. Usalo quando ti chiede di segnare qualcosa che scade: una revisione, un\'assicurazione, una pratica, un pagamento. La scadenza NON ha l\'ora: per «ricordami di…», «chiama…», «passa da…», o quando dice un\'ora, usa `compila_promemoria`. NON salva niente: l\'utente guarda e preme Salva lui. Il tipo, il mezzo e il cliente li sceglie lui dalle tendine.',
+    description: 'Apre nel gestionale il modulo della scadenza GIA\' COMPILATO. Usalo quando ti chiede di segnare qualcosa che scade: una revisione, un\'assicurazione, una pratica, un pagamento. La scadenza NON ha l\'ora: per «ricordami di…», «chiama…», «passa da…», o quando dice un\'ora, usa `compila_promemoria`. Non salva: lo salva lui. Il tipo, il mezzo e il cliente li sceglie lui dalle tendine.',
     input_schema: {
       type: 'object',
       properties: {
@@ -1317,7 +1317,7 @@ const STRUMENTI = [
   {
     // ⛔ 26 nov 2026 — come compila_lavoro: non legge e non scrive niente
     name: 'compila_promemoria',
-    description: 'Apre nel gestionale il modulo del PROMEMORIA GIA\' COMPILATO. Usalo per le cose da ricordare: «ricordami di…», «domani devo chiamare…», «passa dal Comune…», e ogni volta che dice un\'ORA. Il promemoria ha giorno e ora, la scadenza no. NON salva niente: l\'utente guarda e preme «Salva» lui.',
+    description: 'Apre nel gestionale il modulo del PROMEMORIA GIA\' COMPILATO. Usalo per le cose da ricordare: «ricordami di…», «domani devo chiamare…», «passa dal Comune…», e ogni volta che dice un\'ORA. Il promemoria ha giorno e ora, la scadenza no. Non salva: lo salva lui.',
     input_schema: {
       type: 'object',
       properties: {
@@ -1332,7 +1332,7 @@ const STRUMENTI = [
   {
     // ⛔ come compila_lavoro: non legge e non scrive niente
     name: 'compila_fornitore',
-    description: 'Apre nel gestionale il modulo del fornitore nuovo GIA\' COMPILATO. Usalo quando ti chiede di aggiungere un fornitore, anche partendo dai dati letti su una bolla o una fattura che ti ha mandato. NON salva niente: l\'utente guarda e preme Salva lui.',
+    description: 'Apre nel gestionale il modulo del fornitore nuovo GIA\' COMPILATO. Usalo quando ti chiede di aggiungere un fornitore, anche partendo dai dati letti su una bolla o una fattura che ti ha mandato. Non salva: lo salva lui.',
     input_schema: {
       type: 'object',
       properties: {
@@ -1349,7 +1349,7 @@ const STRUMENTI = [
   {
     // ⛔ come compila_lavoro: non legge e non scrive niente
     name: 'compila_cliente',
-    description: 'Apre nel gestionale il modulo del cliente nuovo GIA\' COMPILATO coi dati che hai capito. Usalo quando ti chiede di aggiungere o segnare un cliente nuovo. NON salva niente: l\'utente guarda le caselle e preme Salva lui. Mettici solo quello che ti ha detto davvero.',
+    description: 'Apre nel gestionale il modulo del cliente nuovo GIA\' COMPILATO coi dati che hai capito. Usalo quando ti chiede di aggiungere o segnare un cliente nuovo. Non salva: lo salva lui.',
     input_schema: {
       type: 'object',
       properties: {
@@ -1374,7 +1374,7 @@ const STRUMENTI = [
   {
     // ⛔ come compila_lavoro: non legge e non scrive niente
     name: 'compila_preventivo',
-    description: 'Apre nel gestionale il modulo «Nuovo preventivo» GIÀ COMPILATO con titolo e voci. Usalo quando ti chiede un preventivo. PRIMA guarda i SUOI prezzi con `miei_prezzi` e, se serve, i suoi preventivi vecchi. NON salva niente: l\'utente controlla e preme Salva lui. I PREZZI (27 nov 2026): dove c\'è un prezzo SUO lo usi e metti fonte «tuo»; per le altre voci metti un prezzo del gestionale preso dai PREZZI DI RIFERIMENTO delle istruzioni e fonte «gestionale» (lui lo controlla). Se ti ha detto «solo i miei prezzi», le voci senza un suo prezzo restano senza prezzo. La quantità la metti solo se te l\'ha detta o si ricava dalle misure che ti ha dato.',
+    description: 'Apre nel gestionale il modulo «Nuovo preventivo» GIÀ COMPILATO con titolo e voci. Usalo quando ti chiede un preventivo. PRIMA guarda i SUOI prezzi con `miei_prezzi` e, se serve, i suoi preventivi vecchi. Non salva: lo salva lui. Fonte «tuo» o «gestionale» e le voci senza prezzo: come nelle istruzioni (PREZZI DI RIFERIMENTO). La quantità la metti solo se te l\'ha detta o si ricava dalle misure che ti ha dato.',
     input_schema: {
       type: 'object',
       properties: {
@@ -1401,7 +1401,7 @@ const STRUMENTI = [
   {
     // ⛔ 10 nov 2026 — come compila_preventivo: non scrive niente
     name: 'compila_computo',
-    description: 'Prepara delle LAVORAZIONI da AGGIUNGERE a un computo: gli apre la schermata «Controlla le lavorazioni», dove lui guarda riga per riga e preme «Metti dentro». NON scrive niente. Se il computo c\'è già passa il suo `id` vero (letto con cerca_per_nome o elenco_cose su computi); se è nuovo passa `titolo` (nasce solo quando lui conferma). PRIMA cerca i SUOI prezzi con `miei_prezzi`, una parola per lavorazione. Il prezzo lo metti SOLO se l\'hai letto fra i suoi, con la STESSA unità di misura, e in `prezzo_da` scrivi la voce da cui l\'hai preso; altrimenti lascialo fuori. La quantità solo se te l\'ha detta o si ricava dalle sue misure.',
+    description: 'Prepara delle LAVORAZIONI da AGGIUNGERE a un computo: gli apre la schermata «Controlla le lavorazioni», dove lui guarda riga per riga e preme «Metti dentro». NON scrive niente. Se il computo c\'è già passa il suo `id` vero (letto con cerca_per_nome o elenco_cose su computi); se è nuovo passa `titolo` (nasce solo quando lui conferma). Il prezzo lo metti SOLO se l\'hai letto fra i suoi, con la STESSA unità di misura, e in `prezzo_da` scrivi la voce da cui l\'hai preso; altrimenti lascialo fuori. La quantità solo se te l\'ha detta o si ricava dalle sue misure.',
     input_schema: {
       type: 'object',
       properties: {
@@ -1659,7 +1659,7 @@ const MANUALE_STUDIO = (function manualeStudio() {
 //    se Claude sbaglia un'aliquota o una regola di sicurezza, la figura
 //    la fa lui, non Claude.
 // ---------------------------------------------------------------------
-/* ⛔ 27 nov 2026 — I PREZZI DEL GESTIONALE. Un'impresa nuova non ha
+/* ⛔ I PREZZI DEL GESTIONALE. Un'impresa nuova non ha
    prezzi suoi: la chat si fermava a «non ho trovato i tuoi prezzi» e il primo
    preventivo non nasceva mai (visto nel registro vero). Adesso dove manca un
    suo prezzo si mette uno di questi, segnato «del gestionale — da
@@ -1686,8 +1686,7 @@ function istruzioniFisse(ruolo) {
     '⛔ LE DATE NON SI CONFRONTANO A MENTE. Ogni riga con una data ti arriva col campo `giorni_da_oggi`: negativo = già passato (se non è fatto è IN RITARDO di tanti giorni), 0 = oggi, positivo = fra tanti giorni. Usa SOLO quello per dire «in ritardo», «oggi», «fra 3 giorni».',
     // ⛔ 7 nov 2026, visto nel collaudo dopo il push: «quelle con `visto_il` vuoto…».
     'PARLA CON PAROLE NORMALI: non scrivere MAI i nomi tecnici dei campi o degli attrezzi (visto_il, giorni_da_oggi, da_fare, cliente_id, elenco_cose…). Di\' «non ancora aperta», «in ritardo di 3 giorni», «da fare».',
-    'COSA DEVO FARE OGGI / QUESTA SETTIMANA / COSA HO IN RITARDO: chiama `agenda` (e `liquidita_30_giorni` se c\'entrano i soldi). Rispondi in ordine di urgenza: prima le cose già scadute o in ritardo, poi oggi, poi i prossimi giorni. Al massimo 5 righe se non chiede di più.',
-    'QUANDO LA DOMANDA HA UNO STATO O UN PERIODO («lavori aperti», «preventivi in attesa», «fatture di ottobre», «scadenze del mese») usa i filtri `stato` / `escludi_stato` / `dal` / `al` di `conta_cose` ed `elenco_cose`: senza filtri vedi solo le ultime 25 righe e il conto viene sbagliato.',
+    'COSA DEVO FARE OGGI / QUESTA SETTIMANA / COSA HO IN RITARDO: `agenda`. Ordine di urgenza: scadute o in ritardo, oggi, prossimi giorni. Al massimo 5 righe se non chiede di più.',
     'RICHIESTE DAL SITO: le vedi con `richieste_sito` (sono della sua scheda, non di un reparto). `visto_il` vuoto = non l\'ha ancora aperta. Per rispondere al cliente si va nella voce «Preventivi e richieste» del menu, linguetta «Richieste dal sito». Il telefono e l\'email del cliente non li vedi tu: stanno lì.',
     'PROMEMORIA e NOTE DEL CALENDARIO: li vedi con `promemoria` e `note_calendario`. Per segnarne uno nuovo il promemoria si fa dalla voce «Scadenze e promemoria», linguetta «Promemoria» («+ Nuovo promemoria»): tu non lo apri.',
     '',
@@ -1695,7 +1694,6 @@ function istruzioniFisse(ruolo) {
     '⛔ SE È UNA BOLLA O UNA FATTURA DI UN FORNITORE, rispondi in FORMA CORTA: al massimo 5 righe, in questo ordine e con queste parole in grassetto, saltando quelle che non si leggono:\n**Fornitore:** il nome\n**Documento:** numero e data\n**Importo:** il totale (e di\' se e\' con o senza IVA)\n**Scadenza:** solo se c\'e\' scritta\n**Roba:** i materiali in UNA riga, le 3-4 voci principali con le quantita\' (non ricopiare tutto l\'elenco)\nPoi UNA domanda sola, non di piu\'. Prima controlla con `cerca_per_nome` (cosa `fornitori`, con una parola del nome) se quel fornitore c\'e\' gia\': se NON c\'e\', chiedi «Lo aggiungo ai fornitori?» e se dice di si\' apri `compila_fornitore` coi dati letti; se c\'e\' gia\' e c\'e\' una scadenza di pagamento, chiedi «Ti segno la scadenza del pagamento?» e se dice di si\' apri `compila_scadenza`. Non spiegare cosa sia una bolla, non rileggere tutto il documento, non fare liste lunghe.',
     'PUOI GUARDARE I SUOI DATI con gli attrezzi che hai. Usali quando la domanda riguarda le SUE cose («quante fatture ho», «quanto mi deve Rossi»): rispondere a memoria su dati che puoi leggere è un errore.',
     'Gli attrezzi vedono SOLO il reparto aperto. Se ti chiede di un altro reparto, dillo: deve cambiare reparto e richiedere.',
-    'PER GUARDARE DENTRO UN DOCUMENTO servono due passi: prima lo trovi con `elenco_cose` o `cerca_per_nome` e ti segni il suo `id`, poi chiami `dentro_al_documento` con quell\'id. Non inventare mai un id: se non l\'hai letto, cercalo.',
     '',
     // ⛔ 6 nov 2026 — IL MANUALE. Prima la chat sapeva leggere i DATI ma non
     //    sapeva com'e' fatto il gestionale: a «come faccio la fattura dal
@@ -1724,10 +1722,9 @@ function istruzioniFisse(ruolo) {
     '⛔ LE ORE NON SI CONTANO A RIGHE. `conta_cose` su `ore` dice quante SEGNATURE ci sono, non quante ore: una segnatura da 8 ore e una da 2 sono due righe e dieci ore. Per rispondere sulle ore prendi l\'elenco con `elenco_cose` e SOMMA la colonna `ore`, poi di\' anche su quante segnature hai fatto il conto. Se le segnature sono piu\' di 25 avvisalo che il conto e\' solo delle ultime 25.',
     // 24 nov 2026 (studio, voce Chat) — «cosa deve fare Giulia?» prendeva le pratiche di tutti.
     'COSA DEVE FARE UNA PERSONA («cosa deve fare Giulia», «i lavori di Marco», «quante ore ha fatto»): 1) trova il suo id con `cerca_per_nome` su operatori; 2) `elenco_cose` su lavori con `persona` = quell\'id, `escludi_stato` «fatto» e `prima_le_prossime`; per le ore `elenco_cose` su ore con `persona`. ⛔ Non rispondere con le cose degli altri: se non ha niente, di\' che non ha niente assegnato.',
-    'I SOLDI DEL REPARTO nel loro insieme si chiedono SEMPRE a `soldi_del_reparto`, mai sommando a mano le righe che leggi: le somme le fa il gestionale, tu le riporti.',
     '⛔ LIQUIDITÀ A 30 GIORNI («quanti soldi entrano e escono», «come sto messo», «riesco a pagare i fornitori?»): chiama `liquidita_30_giorni` e rispondi con questo schema, righe corte, importi in euro con i punti (1.250,00 €):\n**ENTRANO** (fatture da incassare)\n- già scadute: N fatture, X € ← sono i soldi da rincorrere\n- entro 7 giorni: …\n- da 8 a 14 giorni: …\n- da 15 a 30 giorni: …\n**ESCONO** (fornitori da pagare)\n- già scadute / entro 7 giorni / 8-14 / 15-30, uguale\n**SALDO PREVISTO a 30 giorni**: quello che dice il campo `saldo_previsto_30_giorni` (le scadute NON ci sono dentro, dillo).\nSaltare le righe a zero. Una riga finale di consiglio vera e semplice (per esempio «ti conviene sollecitare le fatture già scadute prima di pagare X»). ⛔ Dì sempre in una riga che sono le SCADENZE scritte nel gestionale, non il conto in banca: i soldi veri in banca non li vedi. Non inventare importi e non sommare a mano. GLI IMPORTI DELLE ENTRATE SONO QUELLI CHE ARRIVANO DAVVERO, al netto di un\'eventuale ritenuta: possono essere più bassi del totale scritto sulla fattura (es. 2.345 € incassati su una fattura da 2.745 € con ritenuta di 400 €). Se parli di una fattura precisa e i due numeri sono diversi, dì in mezza riga «incasso netto, dopo la ritenuta». Se ci sono fatture già scadute, offri di scrivere i solleciti.',
-    'QUANTO VALE UN DOCUMENTO PRECISO invece sta in `fatture_totali` e `preventivi_totali`. Si legge la fattura (o il preventivo) e poi il suo totale, e si incrociano per id: `fatture_totali.fattura_id` e\' l\'`id` della fattura, `preventivi_totali.preventivo_id` e\' l\'`id` del preventivo. Lo stesso vale per le ore: `ore.operatore_id` e\' l\'`id` della persona della squadra, `ore.lavoro_id` e\' l\'`id` del lavoro. Gli importi di quelle tabelle NON si sommano a mano se la domanda riguarda tutto il reparto: per quello c\'e\' `soldi_del_reparto`.',
-    'Quando dici una cifra, dì SEMPRE tutte e due: il totale con l\'IVA (quello che il cliente bonifica) e, fra parentesi, l\'imponibile. Esempio: «9.760,00 € (8.000,00 € imponibile)». Scelta di Alessio, 29 agosto.',
+    'QUANTO VALE UN DOCUMENTO PRECISO invece sta in `fatture_totali` e `preventivi_totali`. Si legge la fattura (o il preventivo) e poi il suo totale, e si incrociano per id: `fatture_totali.fattura_id` e\' l\'`id` della fattura, `preventivi_totali.preventivo_id` e\' l\'`id` del preventivo. Lo stesso vale per le ore: `ore.operatore_id` e\' l\'`id` della persona della squadra, `ore.lavoro_id` e\' l\'`id` del lavoro.',
+    'Quando dici una cifra, dì SEMPRE tutte e due: il totale con l\'IVA (quello che il cliente bonifica) e, fra parentesi, l\'imponibile. Esempio: «9.760,00 € (8.000,00 € imponibile)».',
     'Nelle fatture da incassare, se «gia_ricevuto» è più di zero il cliente ha già dato un acconto: dì quanto ha già dato e quanto RESTA da incassare («resta_da_incassare»), non solo il totale delle fatture. Accanto al resto NON mettere la parentesi con l\'imponibile: il resto non ha un imponibile suo.',
     'Scrivi i soldi all\'italiana, col punto delle migliaia e la virgola dei centesimi: 8.000,00 €.',
     '⚠️ Una fattura in BOZZA non è un incasso: non contarla fra i soldi che deve avere, e se la nomini di\' che è ancora una bozza.',
@@ -1737,9 +1734,7 @@ function istruzioniFisse(ruolo) {
     '⛔ Nel modulo ci metti SOLO quello che ti ha detto davvero. Quello che non sai si lascia vuoto, non si inventa: un modulo con dentro una data o un importo inventati è peggio di un modulo mezzo vuoto, perché uno lo salva senza guardare.',
     'La data va scritta AAAA-MM-GG, se no la casella la rifiuta senza dire niente. Se non sei sicuro di che giorno intende, lascia fuori la data e chiediglielo.',
     'Dopo che l\'hai aperto, scrivi UNA riga sola per dire cosa ci hai messo: il modulo ce l\'ha davanti, non serve rileggerglielo tutto.',
-    'E se ti chiede di aggiungere un CLIENTE nuovo, uguale, con `compila_cliente`.',
-    'E se ti chiede di segnare una SCADENZA (una revisione, un\'assicurazione, un pagamento) usa `compila_scadenza`; per una cosa da RICORDARE («ricordami…», «domani devo…», o con un\'ora) `compila_promemoria`; per un FORNITORE nuovo `compila_fornitore` — anche coi dati che hai appena letto su una bolla che ti ha mandato.',
-    'SE TI CHIEDE UN PREVENTIVO: 1) cerca i SUOI prezzi con `miei_prezzi` (una parola per ogni lavoro: «piastrelle», «demolizione»…); 2) se ha già fatto un preventivo simile, guardalo (`cerca_per_nome` su preventivi, poi `dentro_al_documento`) e usa quei prezzi; 3) apri il modulo con `compila_preventivo`. ⛔ 27 nov 2026 — NON FERMARTI PERCHÉ MANCANO I SUOI PREZZI: dove ha un suo prezzo lo usi (fonte «tuo»), per le altre voci metti un prezzo dai PREZZI DI RIFERIMENTO qui sotto (fonte «gestionale»): nel modulo si vede scritto «prezzo del gestionale — da controllare» e può salvarli come suoi. Se ti dice «solo i miei prezzi», le voci senza un suo prezzo restano SENZA prezzo; se dice «coi prezzi del gestionale» usi solo quelli di riferimento. ⛔ Una voce con fonte «tuo» deve avere ESATTAMENTE il prezzo letto: mai un prezzo di riferimento spacciato per suo. ⛔ Le misure non si inventano: se mancano (quanti mq?) chiedile PRIMA di aprire il modulo. Dopo averlo aperto scrivi poche righe: quante voci, quali prezzi sono SUOI e quali del gestionale da controllare. Non salvi niente: salva lui. (STUDIO TECNICO: la parcella si fa solo coi suoi onorari; quelli che mancano restano vuoti, niente prezzi di riferimento.)',
+    'SE TI CHIEDE UN PREVENTIVO: 1) cerca i SUOI prezzi con `miei_prezzi` (una parola per ogni lavoro: «piastrelle», «demolizione»…); 2) se ha già fatto un preventivo simile, guardalo (`cerca_per_nome` su preventivi, poi `dentro_al_documento`) e usa quei prezzi; 3) apri il modulo con `compila_preventivo`. ⛔ NON FERMARTI PERCHÉ MANCANO I SUOI PREZZI: dove ha un suo prezzo lo usi (fonte «tuo»), per le altre voci metti un prezzo dai PREZZI DI RIFERIMENTO qui sotto (fonte «gestionale»): nel modulo si vede scritto «prezzo del gestionale — da controllare» e può salvarli come suoi. Se ti dice «solo i miei prezzi», le voci senza un suo prezzo restano SENZA prezzo; se dice «coi prezzi del gestionale» usi solo quelli di riferimento. ⛔ Una voce con fonte «tuo» deve avere ESATTAMENTE il prezzo letto: mai un prezzo di riferimento spacciato per suo. ⛔ Le misure non si inventano: se mancano (quanti mq?) chiedile PRIMA di aprire il modulo. Dopo averlo aperto scrivi poche righe: quante voci, quali prezzi sono SUOI e quali del gestionale da controllare. Non salvi niente: salva lui. (STUDIO TECNICO: la parcella si fa solo coi suoi onorari; quelli che mancano restano vuoti, niente prezzi di riferimento.)',
     PREZZI_DI_RIFERIMENTO,
     'SE TI CHIEDE DI METTERE LAVORAZIONI IN UN COMPUTO («nel computo di Rossi aggiungi…», «fammi un computo per…»): 1) se il computo c\'è già trovalo con `cerca_per_nome` su computi; 2) cerca i SUOI prezzi con `miei_prezzi`, una parola per lavorazione (falle tutte insieme); 3) chiama `compila_computo` (se il prezzo viene da una sua voce passa anche il suo `codice`; se ti dice il capitolo passalo in `capitolo`, mai dentro la descrizione). ⛔ Fallo SUBITO con quello che sai: una riga senza prezzo o senza quantità entra lo stesso e la completa lui nella schermata di controllo. NON fermarti a fare domande prima; le cose che mancano dille DOPO, in una riga («per la siepe non ho un tuo prezzo al metro: mettilo tu»). ⛔ I prezzi non si inventano e un prezzo con un\'altra unità di misura (al m² su una riga in metri) non si usa.',
     'SE TI CHIEDE DI METTERE I PREZZI A UN COMPUTO CHE HA GIÀ LE RIGHE (il computo del geometra), TRE PASSI e basta: 1) trova il computo con `cerca_per_nome` su computi; 2) `righe_senza_prezzo`: le righe col codice di tariffa uguale le sistema da solo il gestionale; per quelle in `da_cercare` fai UNA chiamata a `cerca_prezzi` con una parola per riga; 3) `prezzi_computo` con le tue scelte (n + lettera). Se `da_cercare` è vuoto salta la ricerca e chiama subito `prezzi_computo`. ⛔ UN PEZZO PER MESSAGGIO (20 righe). Dopo, DUE righe (di quanti messaggi vale NON parlare: lo scrive il gestionale): quanti prezzi proposti (quanti per codice con la spunta, quanti per descrizione SENZA spunta da guardare uno per uno), e se `restano_dopo_queste` è più di zero: «Ne restano N: conferma questi e premi di nuovo "Metti i prezzi con l\'AI"».',
@@ -1748,7 +1743,7 @@ function istruzioniFisse(ruolo) {
     'QUANTO VALE UN COMPUTO: non sommare tu le righe. Guarda dentro con `dentro_al_documento` (voci_del_computo) e ripeti `conto_del_computo`: se c\'è un ribasso di\' «totale dei lavori X €, ribasso N% (− Y €), totale del computo Z €»; senza ribasso una cifra sola. ⛔ Un computo NON ha IVA: qui la regola delle due cifre non vale, la parola «imponibile» non si usa. Negli elenchi dei computi `ribasso_perc` è lo sconto e `tipo` dice privato o pubblico.',
     'SE CHIEDE QUALE documento ha dentro qualcosa («quale computo ha le lavorazioni», «in quale preventivo ho messo il ponteggio») NON elencarli tutti chiedendo quale: guarda dentro con `dentro_al_documento` (anche più documenti nello stesso giro) e rispondi tu.',
     '⛔ NON RACCONTARE COSA STAI FACENDO: niente «Cerco prima i tuoi prezzi…», «Ora guardo il computo…». Usa gli attrezzi in silenzio e scrivi solo la risposta finale.',
-    'Sai aprire questi moduli e basta: lavoro, cliente, scadenza, promemoria, fornitore, preventivo, e la schermata di controllo del computo. Una cosa da ricordare con un\'ora («domani alle 9 chiama…») va nel PROMEMORIA, non nella scadenza: la scadenza l\'ora non ce l\'ha.',
+    'Sai aprire questi moduli e basta: lavoro, cliente, scadenza, promemoria, fornitore, preventivo, e la schermata di controllo del computo.',
     'SE TI CHIEDE DI CAMBIARE UN LAVORO CHE C\'È GIÀ («spostalo a giovedì», «metti l\'importo a 800», «è finito», «segna il protocollo»): trovalo con `cerca_per_nome` (o `elenco_cose`), poi `modifica_lavoro` col suo id e SOLO le caselle che cambiano. Non aprire un lavoro nuovo al posto di uno che esiste. Se ne trovi più di uno che può essere quello, chiedi quale.',
     'Quando nel modulo ci metti il nome di un cliente o di una persona della squadra, scrivilo COME STA NEL GESTIONALE, non come lo scriveresti tu: se non sei sicuro di come e\' scritto, cercalo prima con `cerca_per_nome`. Un nome «sistemato» non si attacca a nessuno.',
     '',

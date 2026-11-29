@@ -9,7 +9,7 @@ dell'argomento, in `docs/storia/`). Tenerlo sotto le →150← righe.
 Ultimo aggiornamento: 29 nov 2026.
 
 ## ⚖️ Da decidere con Alex (prima di tutto)
-- **Chat con AI: alleggerire il pacco fisso** · i prezzi dei pacchetti sono FATTI e ONLINE il 29 nov (→15← / →45← / →120← €, commit →9ebd789←, collaudati alla cassa vera; vecchi price archiviati). Resta SOLO alleggerire la chat (istruzioni ~8.400 + 19 attrezzi ~6.400 token; costo vero medio →4,6← cent a domanda): taglio realistico →10←-→15← %, non →25← %. Serve prova dal vivo (banco `tools/banco-chat-studio.mjs` + collaudo sul sito). Decisione di Alex 29 nov: «entrambi» (prezzi + alleggerire). ✅ Tolte da Netlify il 29 nov (non usate nel codice): `STRIPE_PRICE_GESTIONALE_ANNUALE`, `STRIPE_WEBHOOK_SECRET_LEAD`. ⬜ Resta da controllare con `grep` se `STRIPE_PRICE_GESTIONALE_MENSILE` serve ancora.
+- **Chat con AI: alleggerire il pacco fisso** · 29 nov: tolti i DOPPIONI tra istruzioni e attrezzi (non il manuale né i prezzi di riferimento): istruzioni →27.810←→→26.338← caratteri, attrezzi →21.159←→→20.251← (totale →-4,9 %←, non →10←-→15 %←: il resto è manuale e prezzi, ogni riga serve). Banco `tools/banco-chat-studio.mjs` →38← verdi. ⬜ In commit locale, NON pubblicato: serve «pubblica» di Alex, poi collaudo dal vivo (conti, fatture, preventivo, computo, studio tecnico, «che telefono ha Rossi?»). Se una risposta peggiora → tornare al commit prima. Variabili Stripe: tolte da Netlify `STRIPE_PRICE_GESTIONALE_ANNUALE`, `STRIPE_WEBHOOK_SECRET_LEAD`, `STRIPE_PRICE_GESTIONALE_MENSILE` (ok di Alex 29 nov; nel codice resta solo un commento).
 - **I negozi sono una strada da percorrere?** · quasi zero iscritti · se sì: la fila A1–A5/B1–B7 del 9 set (nome vero in vetrina, «Negozi» nel menu, `<form>` nelle registrazioni, «Dal sito», Assistenza, Chat AI nel gestionale negozio).
 - **IVA e quadro economico nel computo privato** · per Claude l'IVA sta nel preventivo · chiedere prima.
 - **«Sei anche un professionista?» su tutti i dispositivi** · oggi si ricorda solo sul telefono · serve una colonna nel database.
@@ -38,7 +38,7 @@ Ultimo aggiornamento: 29 nov 2026.
 ## 🔴 AI e costi
 - Netlify: `AI_ORIENTA_MODELLO`, se esiste, deve valere `claude-haiku-5-5` o va tolta · da guardare Alex (da qui non si legge).
 - Costo vero dopo il passaggio a Haiku/Sonnet 5.5 · Console (Costo) e `ai_usage_log.cost_eur` fra qualche giorno.
-- «Scrivilo meglio» (`ai-cantiere`, Haiku 5.5) aggiunge «Cordiali saluti» anche se nel testo non c'erano · da togliere nel prompt della funzione.
+- «Scrivilo meglio» (`ai-cantiere`, Haiku 5.5) aggiungeva «Cordiali saluti» · 29 nov: regola messa nel prompt in `supabase/functions/ai-cantiere/index.ts` · ⬜ manca il deploy della funzione con l'MCP Supabase e la prova (testo senza saluti → resta senza).
 - Abbonamento pubblicità: rinnovo vero il 27/12 · controllare che `data_fine` passi al 27/01.
 
 ## 🔴 Computo e prezzi con l'AI

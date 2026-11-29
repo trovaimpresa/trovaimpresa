@@ -138,7 +138,7 @@ REGOLE:
 - Usa il Lei, a meno che il messaggio non dia gia' del tu in modo chiaro: in quel caso tieni il tu.
 - Italiano semplice, frasi corte. Niente parole difficili, niente formule da ufficio ("in riferimento alla Sua", "con la presente").
 - Niente emoji. Lunghezza simile all'originale, al massimo un po' piu' lungo.
-- Se c'e' una firma o dei saluti, tienili.
+- Se c'e' una firma o dei saluti, tienili. Se NON ci sono, non aggiungerne: niente «Cordiali saluti», niente firma, niente formula di chiusura nuova.
 - Scrivi SOLO il messaggio riscritto, senza spiegazioni e senza virgolette attorno.`,
   },
 
