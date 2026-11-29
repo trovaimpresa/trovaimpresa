@@ -110,6 +110,29 @@
       var f = puntoDiInserimento();
       if (f) f.parentNode.insertBefore(box, f); else document.body.appendChild(box);
 
+      /* 29 nov 2026 (Alex: «le pubblicita che ho sul sito mettiamole su ogni pagina
+         indicizzata»): un riquadro Google AdSense pulito prima del video, su ogni pagina
+         pubblica che non ne ha gia' uno. Se Google non riempie lo spazio, sparisce. */
+      if (!document.querySelector('.ti-ads, ins.adsbygoogle')) {
+        var cs = document.createElement('style');
+        cs.textContent = '.ti-ads{margin:26px auto;text-align:center;clear:both;max-width:970px;padding:0 20px}' +
+          '.ti-ads small{display:block;font:600 12px/1.4 system-ui,sans-serif;letter-spacing:.06em;color:#8a94a3;margin-bottom:6px;text-transform:uppercase}' +
+          '.ti-ads:has(ins[data-ad-status="unfilled"]){display:none}';
+        document.head.appendChild(cs);
+        if (!document.querySelector('script[src*="adsbygoogle.js"]')) {
+          var as = document.createElement('script');
+          as.async = true;
+          as.crossOrigin = 'anonymous';
+          as.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3621975687116775';
+          document.head.appendChild(as);
+        }
+        var ad = document.createElement('div');
+        ad.className = 'ti-ads';
+        ad.innerHTML = '<small>Pubblicit&agrave;</small><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-3621975687116775" data-ad-slot="7886156385" data-ad-format="auto" data-full-width-responsive="true"></ins>';
+        box.parentNode.insertBefore(ad, box);
+        try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {}
+      }
+
       /* la fascia dei negozi: la disegna marchi-citta.js (stesso elenco ovunque) */
       if (!document.getElementById('ti-marchi') && !document.querySelector('script[src*="marchi-citta"]')) {
         var m = document.createElement('script');
