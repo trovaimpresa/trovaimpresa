@@ -123,25 +123,23 @@
 
       var st = document.createElement('style');
       st.textContent =
-        '.ti-mig{display:flex;align-items:stretch;max-width:900px;margin:32px auto;border:2px solid #ff8800;border-radius:20px;overflow:hidden;' +
-          'background:#fff;text-decoration:none !important;color:#0a2a4d;box-shadow:0 10px 28px rgba(0,0,0,.14);' +
-          'transition:transform .2s,box-shadow .2s;font-family:inherit;position:relative}' +
-        '.ti-mig:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(255,136,0,.3)}' +
+        // 29 nov 2026: carta pulita (vedi js/marchi-lati.js)
+        '.ti-mig{display:flex;align-items:center;max-width:820px;margin:28px auto;border:1px solid #e3e9f0;border-radius:14px;overflow:hidden;' +
+          'background:#fff;text-decoration:none !important;color:#0a2a4d;box-shadow:0 4px 16px rgba(10,42,77,.08);' +
+          'transition:box-shadow .2s;font-family:inherit;position:relative}' +
+        '.ti-mig:hover{box-shadow:0 8px 24px rgba(10,42,77,.15)}' +
         '.ti-mig *{box-sizing:border-box;text-decoration:none !important}' +
-        '.ti-mig-sx{flex:0 0 260px;display:flex;align-items:center;justify-content:center;padding:22px;' +
-          'background-color:#0a2a4d;background-image:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),' +
-          'linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px);background-size:28px 28px;border-right:6px solid var(--c,#ff8800)}' +
-        '.ti-mig-logo{display:flex;align-items:center;justify-content:center;width:100%;height:110px;background:#fff;border-radius:14px;box-shadow:0 8px 22px rgba(0,0,0,.3)}' +
-        '.ti-mig-logo img{width:82%;height:auto;max-height:84px;object-fit:contain;margin:0;border:0}' +
-        '.ti-mig-dx{flex:1;min-width:0;padding:18px 24px 20px}' +
-        '.ti-mig-sopra{display:inline-block;background:#ff8800;color:#fff;font-weight:800;font-size:13px;letter-spacing:.06em;' +
-          'text-transform:uppercase;padding:5px 10px;border-radius:8px}' +
-        '.ti-mig-t{display:block;font-weight:900;font-size:24px;line-height:1.2;margin:10px 0 6px;color:#0a2a4d}' +
-        '.ti-mig-s{display:block;font-size:17px;line-height:1.45;color:#3d4b5f;margin:0 0 14px}' +
-        '.ti-mig-btn{display:inline-block;background:#ff8800;color:#fff;font-weight:900;font-size:18px;padding:11px 20px;border-radius:12px}' +
-        '.ti-mig:hover .ti-mig-btn{background:#e06a00}' +
-        '@media (max-width:640px){.ti-mig{flex-direction:column}.ti-mig-sx{flex:none;border-right:0;border-bottom:6px solid var(--c,#ff8800)}' +
-          '.ti-mig-t{font-size:21px}.ti-mig-s{font-size:16px}.ti-mig-btn{display:block;text-align:center}}';
+        '.ti-mig-sx{flex:0 0 200px;display:flex;align-items:center;justify-content:center;padding:18px}' +
+        '.ti-mig-logo{display:flex;align-items:center;justify-content:center;width:100%;height:80px}' +
+        '.ti-mig-logo img{width:100%;height:auto;max-height:68px;object-fit:contain;margin:0;border:0}' +
+        '.ti-mig-dx{flex:1;min-width:0;padding:14px 22px 16px 0}' +
+        '.ti-mig-sopra{display:block;color:#8a97a6;font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase}' +
+        '.ti-mig-t{display:block;font-weight:800;font-size:20px;line-height:1.2;margin:6px 0 4px;color:#0a2a4d}' +
+        '.ti-mig-s{display:block;font-size:15px;line-height:1.4;color:#5a6b7b;margin:0 0 10px}' +
+        '.ti-mig-btn{display:inline-block;background:#eaf2ff;color:#0066ff;font-weight:800;font-size:15px;padding:9px 18px;border-radius:999px}' +
+        '.ti-mig:hover .ti-mig-btn{background:#d6e6ff}' +
+        '@media (max-width:640px){.ti-mig{flex-direction:column;text-align:center}.ti-mig-sx{flex:none;padding:14px 18px 0;width:60%}' +
+          '.ti-mig-dx{padding:6px 18px 16px}.ti-mig-t{font-size:19px}.ti-mig-s{font-size:14px}.ti-mig-btn{display:block;text-align:center}}';
       document.head.appendChild(st);
 
       var a = document.createElement('a');

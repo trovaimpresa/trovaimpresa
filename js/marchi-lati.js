@@ -66,22 +66,22 @@
   var CSS =
     '@media (min-width:1101px){html.ti-marchi-lati #ti-marchi,html.ti-marchi-lati #ti-marchi-citta{display:none !important}' +
       '.tml-messo{display:none !important}}' +
+    // 29 nov 2026 (Alex: «troppo gonfie, grosse, non in linea col sito»): carta bianca, bordo sottile,
+    // niente testata blu a quadretti ne' riga colorata, etichetta piccola grigia, tasto chiaro.
     '.tml-card{position:absolute;z-index:5;display:none;flex-direction:column;align-items:center;text-align:center;' +
-      'text-decoration:none;color:#0a2a4d;background:#fff;border:2px solid #ff8800;border-radius:20px;overflow:hidden;' +
-      'box-shadow:0 14px 34px rgba(0,0,0,.28);transition:transform .2s,box-shadow .2s;box-sizing:border-box;font-family:inherit;line-height:normal}' +
+      'text-decoration:none;color:#0a2a4d;background:#fff;border:1px solid #e3e9f0;border-radius:14px;overflow:hidden;' +
+      'box-shadow:0 4px 16px rgba(10,42,77,.08);transition:box-shadow .2s;box-sizing:border-box;font-family:inherit;line-height:normal}' +
     '.tml-card *{box-sizing:border-box}' +
-    '.tml-card:hover{transform:scale(1.03);box-shadow:0 18px 40px rgba(255,136,0,.35)}' +
-    '.tml-sopra{display:block;width:100%;background:#ff8800;color:#fff;font-weight:800;font-size:13px;letter-spacing:.06em;' +
-      'text-transform:uppercase;padding:6px 8px}' +
-    '.tml-top{display:flex;align-items:center;justify-content:center;width:100%;padding:10px 20px;' +
-      'background-color:#0a2a4d;background-image:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px);' +
-      'background-size:28px 28px;border-bottom:6px solid var(--c,#ff8800)}' +
-    '.tml-logo{display:flex;align-items:center;justify-content:center;width:100%;height:72px;background:#fff;border-radius:14px;box-shadow:0 8px 22px rgba(0,0,0,.3)}' +
-    '.tml-logo img{width:78%;max-height:62px;height:auto;object-fit:contain;margin:0;border:0}' +
-    '.tml-nome{display:block;font-weight:900;font-size:21px;margin:9px 12px 2px;line-height:1.15;color:#0a2a4d}' +
-    '.tml-cosa{display:block;font-size:15px;color:#3d4b5f;margin:0 12px 8px;line-height:1.3}' +
-    '.tml-btn{display:block;margin:0 16px 14px;align-self:stretch;background:#ff8800;color:#fff;font-weight:900;font-size:17px;padding:10px 8px;border-radius:12px}' +
-    '.tml-card:hover .tml-btn{background:#e06a00}';
+    '.tml-card:hover{box-shadow:0 8px 24px rgba(10,42,77,.15)}' +
+    '.tml-sopra{display:block;width:100%;color:#8a97a6;font-weight:700;font-size:12px;letter-spacing:.08em;' +
+      'text-transform:uppercase;padding:14px 8px 0}' +
+    '.tml-top{display:flex;align-items:center;justify-content:center;width:100%;padding:8px 20px 2px}' +
+    '.tml-logo{display:flex;align-items:center;justify-content:center;width:100%;height:64px}' +
+    '.tml-logo img{width:75%;max-height:56px;height:auto;object-fit:contain;margin:0;border:0}' +
+    '.tml-nome{display:block;font-weight:800;font-size:18px;margin:6px 12px 2px;line-height:1.15;color:#0a2a4d}' +
+    '.tml-cosa{display:block;font-size:14px;color:#5a6b7b;margin:0 12px 10px;line-height:1.3}' +
+    '.tml-btn{display:block;margin:0 18px 14px;align-self:stretch;background:#eaf2ff;color:#0066ff;font-weight:800;font-size:15px;padding:9px 8px;border-radius:999px}' +
+    '.tml-card:hover .tml-btn{background:#d6e6ff}';
 
   var stile = document.createElement('style');
   stile.textContent = CSS;

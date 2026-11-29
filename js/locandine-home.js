@@ -68,20 +68,19 @@
     // Google accanto alle recensioni. Restano 2 Google ai lati + quello al centro.
   ];
 
-  var CSS = '.tlm{display:flex;flex-direction:column;width:100%;height:100%;background:#fff;border:2px solid #ff8800;' +
-      'border-radius:14px;overflow:hidden;text-decoration:none;color:#0a2a4d;box-sizing:border-box;font-family:inherit;line-height:1.15}' +
+  // 29 nov 2026: carta pulita (vedi js/marchi-lati.js): bianca, bordo sottile, niente quadretti blu.
+  var CSS = '.tlm{display:flex;flex-direction:column;width:100%;height:100%;background:#fff;border:1px solid #e3e9f0;' +
+      'border-radius:14px;overflow:hidden;text-decoration:none;color:#0a2a4d;box-sizing:border-box;font-family:inherit;line-height:1.15;box-shadow:0 4px 16px rgba(10,42,77,.08)}' +
     '.tlm *{box-sizing:border-box}' +
-    '.tlm-sopra{background:#ff8800;color:#fff;font-weight:800;font-size:clamp(10px,3.4cqw,14px);letter-spacing:.06em;text-transform:uppercase;padding:5px 8px;text-align:center}' +
-    '.tlm-mid{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:6% 8%;' +
-      'background-color:#0a2a4d;background-image:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px);' +
-      'background-size:28px 28px;border-bottom:5px solid var(--c,#ff8800)}' +
-    '.tlm-logo{width:100%;height:100%;background:#fff;border-radius:12px;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.3)}' +
-    '.tlm-logo img{max-width:85%;max-height:80%;object-fit:contain;display:block}' +
-    '.tlm-giu{display:flex;align-items:center;gap:10px;padding:8px 12px}' +
-    '.tlm-nome{flex:1;min-width:0;text-align:left;font-weight:900;font-size:clamp(14px,5cqw,24px)}' +
-    '.tlm-nome small{display:block;font-weight:500;font-size:clamp(11px,3.2cqw,15px);color:#3d4b5f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
-    '.tlm-btn{background:#ff8800;color:#fff;font-weight:900;font-size:clamp(12px,3.8cqw,17px);padding:9px 12px;border-radius:10px;white-space:nowrap}' +
-    '.tlm:hover .tlm-btn{background:#e06a00}' +
+    '.tlm-sopra{color:#8a97a6;font-weight:700;font-size:clamp(10px,3cqw,12px);letter-spacing:.08em;text-transform:uppercase;padding:10px 8px 0;text-align:center}' +
+    '.tlm-mid{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:4% 8%}' +
+    '.tlm-logo{width:100%;height:100%;display:flex;align-items:center;justify-content:center}' +
+    '.tlm-logo img{max-width:80%;max-height:80%;object-fit:contain;display:block}' +
+    '.tlm-giu{display:flex;align-items:center;gap:10px;padding:6px 12px 12px}' +
+    '.tlm-nome{flex:1;min-width:0;text-align:left;font-weight:800;font-size:clamp(14px,4.4cqw,19px)}' +
+    '.tlm-nome small{display:block;font-weight:500;font-size:clamp(11px,3cqw,14px);color:#5a6b7b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+    '.tlm-btn{background:#eaf2ff;color:#0066ff;font-weight:800;font-size:clamp(12px,3.6cqw,15px);padding:8px 12px;border-radius:999px;white-space:nowrap}' +
+    '.tlm:hover .tlm-btn{background:#d6e6ff}' +
     '.tlm-box{container-type:inline-size}a.tlm-box,a.tlm-box *{text-decoration:none !important}' +
     '.tlg{width:100%;height:100%;display:flex;flex-direction:column;background:transparent}' +
     '.tlg small{display:block;font:600 11px/1.4 system-ui,sans-serif;letter-spacing:.06em;color:#8a94a3;text-transform:uppercase;text-align:center;margin-bottom:4px}' +
