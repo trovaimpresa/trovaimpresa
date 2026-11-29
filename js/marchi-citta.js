@@ -45,8 +45,8 @@
     '#ti-marchi-citta .tmc-logo img{width:72%;max-height:60px;height:auto;object-fit:contain}' +
     '#ti-marchi-citta .tmc-nome{font-weight:800;font-size:19px;margin:6px 12px 2px}' +
     '#ti-marchi-citta .tmc-cosa{font-size:14px;color:#5a6b7b;margin:0 12px 12px}' +
-    '#ti-marchi-citta .tmc-btn{display:block;margin:auto 18px 16px;align-self:stretch;background:#eaf2ff;color:#0066ff;font-weight:800;font-size:15px;padding:10px 8px;border-radius:999px}' +
-    '#ti-marchi-citta .tmc-card:hover .tmc-btn{background:#d6e6ff}' +
+    '#ti-marchi-citta .tmc-btn{display:block;margin:auto 18px 16px;align-self:stretch;background:#eef1f5;color:#0a2a4d;font-weight:800;font-size:15px;padding:10px 8px;border-radius:999px}' +
+    '#ti-marchi-citta .tmc-card:hover .tmc-btn{background:#e1e7ef}' +
     '@media (max-width:760px){#ti-marchi-citta{padding:26px 14px !important}#ti-marchi-citta.ti-marchi-fuori{margin:30px 12px}#ti-marchi-citta h2{font-size:22px}#ti-marchi-citta > p{font-size:15px}' +
       '#ti-marchi-citta .tmc-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}' +
       '#ti-marchi-citta .tmc-card::before{font-size:11px;padding-top:10px}' +
@@ -92,7 +92,7 @@
          Alex). La fascia resta per il telefono e per chi non trova posto. */
       if (!document.querySelector('script[src*="marchi-lati"]')) {
         var ml = document.createElement('script');
-        ml.src = '/js/marchi-lati.js?v=14';
+        ml.src = '/js/marchi-lati.js?v=15';
         ml.defer = true;
         document.head.appendChild(ml);
       }

@@ -1279,6 +1279,9 @@ body section.hcard,body .hcard{border:2px solid #0a2a4d !important}
 body .guide-costi-home a[href^="/quanto-costa"][style],body a[style*="border-top:4px solid"]{border:2px solid #0a2a4d !important}
 .hero-pub *{border-top-color:#0a2a4d !important}
 </style>
+<style>/* 29 nov 2026 (Alex: «togliamo il bordo blu»): le schede chiare hanno bordo sottile e chiaro come le card dei negozi */
+body section.hcard:not(#registrati),body .hcard:not(#registrati){border:1px solid #e3e9f0 !important;box-shadow:0 4px 16px rgba(10,42,77,.08)}
+</style>
 <style>body .hcard select{border:1.5px solid #0a2a4d !important}</style>
 <style>body .guide-costi-home{background:#e7eef8 !important}</style>
 <style>/* 25 ott 2026: le fasce in fondo alla home tutte blu, separate da una riga, come Forum, Gestionale e Lavoro */section.pb.pb-forum + section.pb.pb-forum{border-top:2px solid rgba(255,255,255,.28) !important}</style>
@@ -1966,9 +1969,9 @@ body .guide-costi-home a[href^="/quanto-costa"][style],body a[style*="border-top
       #ti-marchi .ti-marchio-logo img{width:70%;max-height:64px}
       #ti-marchi .ti-marchio h3{font-size:19px;font-weight:800;color:#0a2a4d;margin:6px 16px 2px}
       #ti-marchi .ti-marchio p{font-size:15px;color:#5a6b7b;margin:0 16px 12px}
-      #ti-marchi .ti-marchio-btn{display:block;margin:auto 18px 16px;align-self:stretch;background:#eaf2ff;color:#0066ff;font-weight:800;
+      #ti-marchi .ti-marchio-btn{display:block;margin:auto 18px 16px;align-self:stretch;background:#eef1f5;color:#0a2a4d;font-weight:800;
         font-size:15px;padding:10px 10px;border-radius:999px;transition:background .2s}
-      #ti-marchi .ti-marchio:hover .ti-marchio-btn{background:#d6e6ff}
+      #ti-marchi .ti-marchio:hover .ti-marchio-btn{background:#e1e7ef}
       @media (max-width:760px){
         #ti-marchi .ti-marchio::before{font-size:11px;padding-top:10px}
         #ti-marchi .ti-marchio-top{padding:6px 12px 2px}
@@ -2602,10 +2605,10 @@ body .guide-costi-home a[href^="/quanto-costa"][style],body a[style*="border-top
         posto da guardare è il pannello di Netlify, non questo file. -->
 <script src="/js/recensioni-sito.js" defer></script>
 <script src="/js/fb-browser-bar.js?v=2" defer></script>
-<script src="/js/marchi-lati.js?v=14" defer></script>
-<script src="/js/locandine-home.js?v=5" defer></script>
+<script src="/js/marchi-lati.js?v=15" defer></script>
+<script src="/js/locandine-home.js?v=6" defer></script>
 <script src="/js/spazi-elenco.js"></script>
-<script src="/js/spazi-citta.js?v=5" defer></script>
+<script src="/js/spazi-citta.js?v=6" defer></script>
 <script src="/js/fasce-citta.js?v=4" defer></script>
 <script src="/js/loghi-ospiti.js?v=3" data-modo="telefono" defer></script>
 <!-- 10 ott 2026: banda «Tutto GRATIS» tolta dalla home, unita al blocco #registrati (js/banda-gratis.js resta per le altre pagine). -->

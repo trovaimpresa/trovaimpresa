@@ -136,7 +136,7 @@
       /* la fascia dei negozi: la disegna marchi-citta.js (stesso elenco ovunque) */
       if (!document.getElementById('ti-marchi') && !document.querySelector('script[src*="marchi-citta"]')) {
         var m = document.createElement('script');
-        m.src = '/js/marchi-citta.js?v=12';
+        m.src = '/js/marchi-citta.js?v=13';
         m.defer = true;
         document.head.appendChild(m);
       }
@@ -144,7 +144,7 @@
          a meta' del testo, su tutte le pagine pubbliche (js/marchio-in-guida.js) */
       if (!document.querySelector('script[src*="marchio-in-guida"]')) {
         var mg = document.createElement('script');
-        mg.src = '/js/marchio-in-guida.js?v=3';
+        mg.src = '/js/marchio-in-guida.js?v=4';
         mg.defer = true;
         document.head.appendChild(mg);
       }

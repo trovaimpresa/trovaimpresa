@@ -136,8 +136,8 @@
         '.ti-mig-sopra{display:block;color:#8a97a6;font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase}' +
         '.ti-mig-t{display:block;font-weight:800;font-size:20px;line-height:1.2;margin:6px 0 4px;color:#0a2a4d}' +
         '.ti-mig-s{display:block;font-size:15px;line-height:1.4;color:#5a6b7b;margin:0 0 10px}' +
-        '.ti-mig-btn{display:inline-block;background:#eaf2ff;color:#0066ff;font-weight:800;font-size:15px;padding:9px 18px;border-radius:999px}' +
-        '.ti-mig:hover .ti-mig-btn{background:#d6e6ff}' +
+        '.ti-mig-btn{display:inline-block;background:#eef1f5;color:#0a2a4d;font-weight:800;font-size:15px;padding:9px 18px;border-radius:999px}' +
+        '.ti-mig:hover .ti-mig-btn{background:#e1e7ef}' +
         '@media (max-width:640px){.ti-mig{flex-direction:column;text-align:center}.ti-mig-sx{flex:none;padding:14px 18px 0;width:60%}' +
           '.ti-mig-dx{padding:6px 18px 16px}.ti-mig-t{font-size:19px}.ti-mig-s{font-size:14px}.ti-mig-btn{display:block;text-align:center}}';
       document.head.appendChild(st);

@@ -80,8 +80,8 @@
     '.tml-logo img{width:75%;max-height:56px;height:auto;object-fit:contain;margin:0;border:0}' +
     '.tml-nome{display:block;font-weight:800;font-size:18px;margin:6px 12px 2px;line-height:1.15;color:#0a2a4d}' +
     '.tml-cosa{display:block;font-size:14px;color:#5a6b7b;margin:0 12px 10px;line-height:1.3}' +
-    '.tml-btn{display:block;margin:0 18px 14px;align-self:stretch;background:#eaf2ff;color:#0066ff;font-weight:800;font-size:15px;padding:9px 8px;border-radius:999px}' +
-    '.tml-card:hover .tml-btn{background:#d6e6ff}';
+    '.tml-btn{display:block;margin:0 18px 14px;align-self:stretch;background:#eef1f5;color:#0a2a4d;font-weight:800;font-size:15px;padding:9px 8px;border-radius:999px}' +
+    '.tml-card:hover .tml-btn{background:#e1e7ef}';
 
   var stile = document.createElement('style');
   stile.textContent = CSS;

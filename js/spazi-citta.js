@@ -218,9 +218,9 @@
       + '.ti-cliccabile:hover{box-shadow:0 10px 26px rgba(0,0,0,.22)}'
       + '.ti-cliccabile:hover img{transform:scale(1.04)}'
       + '.ti-cliccabile:active img{transform:scale(.99)}'
-      + '.ti-vendi{position:absolute;left:0;right:0;bottom:0;z-index:2;background:#ff8800;color:#fff;font-weight:800;'
-      + 'font-size:clamp(12px,1vw,17px);letter-spacing:.03em;text-align:center;height:32px;line-height:32px;padding:0 8px;white-space:nowrap;overflow:hidden;cursor:pointer;'
-      + 'box-shadow:0 -2px 6px rgba(0,0,0,.2)}.ti-vendi:hover{background:#e06a00}'
+      + '.ti-vendi{position:absolute;left:0;right:0;bottom:0;z-index:2;background:#eef1f5;color:#0a2a4d;font-weight:800;'
+      + 'font-size:clamp(12px,1vw,17px);letter-spacing:.03em;text-align:center;height:32px;line-height:32px;padding:0 8px;white-space:nowrap;overflow:hidden;cursor:pointer'
+      + '}.ti-vendi:hover{background:#e1e7ef}'
       + '.ti-cliccabile:has(.ti-vendi) .ti-frec{bottom:40px}'
       + '.ti-cliccabile:has(.ti-vendi)>img{height:calc(100% - 32px) !important}'
       + '.ti-frec{position:absolute;right:8px;bottom:8px;width:26px;height:26px;'
@@ -312,7 +312,7 @@
     a.setAttribute('rel', 'noopener');
     a.setAttribute('data-stato', 'ospite');
     a.style.background = '#fff';
-    a.style.border = '2px solid #0a2a4d';
+    a.style.border = '1px solid #e3e9f0'; a.style.boxShadow = '0 4px 16px rgba(10,42,77,.08)';
     a.style.boxSizing = 'border-box';
     a.style.textDecoration = 'none';
     var box = document.createElement('div');
@@ -320,7 +320,7 @@
     box.style.cssText = 'position:relative;width:100%;height:calc(100% - 32px);text-align:center;font-family:inherit';
     var top = document.createElement('div');
     top.textContent = 'Imprese di ' + CITTA;
-    top.style.cssText = 'position:absolute;top:8px;left:10px;font-size:' + ft + ';font-weight:700;color:#ff8800';
+    top.style.cssText = 'position:absolute;top:8px;left:10px;font-size:' + ft + ';font-weight:700;color:#8a97a6';
     var lg = document.createElement('div');
     lg.style.cssText = 'position:absolute;left:0;right:0;top:17%;height:45%;display:flex;align-items:center;justify-content:center';
     var im = document.createElement('img');
