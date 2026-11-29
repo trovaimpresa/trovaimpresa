@@ -84,3 +84,4 @@ Ultimo aggiornamento: 29 nov 2026.
 - Incarico senza risposta dopo 3 giorni proposto ad altri professionisti · rinvio automatico dell'email di conferma dopo 3 giorni.
 - Anteprima del profilo pubblico dentro il pannello · un negozio finto per provare il ramo negozio.
 - Nuove fonti di ricavo che le imprese comprino volentieri e costino poco tempo.
+- Riconciliazione bancaria (29 nov): oggi la fattura si segna «pagata» a mano, nessun collegamento col conto. Versione leggera: l'impresa carica l'estratto conto (Excel/PDF), l'AI propone gli abbinamenti, conferma l'utente. Non il collegamento diretto alla banca (Open Banking: costo e consenso ogni ~90 giorni). Riprendere quando ci sono imprese con tanti incassi.
