@@ -436,6 +436,8 @@
      +".cap-via-b em{font-style:normal;font-size:14px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--ok-bg);color:var(--ok)}"
      +".cap-via-b.ai em{background:#F3E8FF;color:#6D28D9}"
      +"@media(max-width:700px){.cap-via-tre{grid-template-columns:1fr}}"
+     /* 29 nov 2026 — telefono: pulsanti della finestra del capitolato ≥ 44 px veri (con zoom .88 = 50 px nel codice) */
+     +"@media(max-width:600px){html body .sheet:has(#cp-voci) button,html body .sheet:has(#cp-voci) .ti-i,html body .sheet:has(#cp-voci) .dt-mic{min-height:50px!important;min-width:50px!important}}"
      +"#cp-ctr-riga{display:none}";
     document.head.appendChild(s);
   }
@@ -1465,7 +1467,8 @@
     if(a==="close"){ if(_stato&&_stato.sess&&_stato.sess.length) chiudiSenzaSalvare(); return; }
     if(a.indexOf("cap-")!==0&&a!=="prev-capitolato") return;
     if(a==="prev-capitolato") return capitolatoForm(t.dataset.id);
-    if(a==="cap-salva"){ var d=await salva(t.dataset.id); if(d) closeSheet(); return; }
+    if(a==="cap-vista"){ _capVista=t.dataset.v; renderCapitolati(); return; }
+    if(a==="cap-salva"){ var d=await salva(t.dataset.id); if(d){ closeSheet(); try{ if(document.querySelector("section#capitolati.active")) renderCapitolati(); }catch(_){} } return; }
     if(a==="cap-invia"){
       /* prima si salva: il cliente deve vedere quello che c'e' a schermo adesso */
       var sv=await salva(t.dataset.id,true); if(!sv) return;
@@ -1575,6 +1578,61 @@
     }
     if((t.id&&t.id.indexOf("cp-")===0)||(t.closest&&t.closest("#cp-voci"))) statoFirme();
   });
+
+  /* ---------- 29 nov 2026 — LA VOCE «CAPITOLATO» NEL MENU ----------
+     Alex non trovava il capitolato: stava solo in «Altro ▾» dentro ogni preventivo.
+     Qui l'ELENCO: due viste — «Con capitolato» (con chi ha firmato) e «Senza
+     capitolato» (i preventivi che non lo hanno ancora). Una scheda = un preventivo,
+     un solo pulsante: «Apri» (o «Scrivi il capitolato») → lo stesso data-action
+     «prev-capitolato» di sempre. Non scrive niente nel database.
+     ⛔ In cima le ULTIME cose salvate (created_at decrescente, come i Preventivi). */
+  var _capVista=null;
+  function capEsc(x){ return String(x==null?"":x).replace(/[&<>"']/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  function capInfo(p){
+    var caps=normalizza(p.capitolato).filter(nonVuoto);
+    var voci=0; caps.forEach(function(c){ voci+=c.voci.length; });
+    var firmato=caps.length>0&&caps.every(function(c){ return firmaValida(c.firme&&c.firme.cliente,c); });
+    return {n:caps.length,voci:voci,firmato:firmato};
+  }
+  async function renderCapitolati(){
+    var box=el("cap-elenco"); if(!box) return;
+    if(typeof sb==="undefined"||!sb||typeof sbUid==="undefined"||!sbUid) return;
+    var mid=(typeof curMestiere==="function")?curMestiere():null;
+    if(mid==null) return;
+    var rp=null,rc=null;
+    try{
+      rp=await sb.from("gest_preventivi").select("id,numero,titolo,stato,cliente_id,data,capitolato").eq("user_id",sbUid).eq("mestiere_id",mid).order("created_at",{ascending:false});
+      var ids=[]; ((rp&&rp.data)||[]).forEach(function(p){ if(p.cliente_id&&ids.indexOf(p.cliente_id)<0) ids.push(p.cliente_id); });
+      if(ids.length) rc=await sb.from("gest_clienti").select("id,nome").eq("user_id",sbUid).in("id",ids);
+    }catch(e){ rp=null; }
+    if(!rp||rp.error){ box.className=""; box.style.display="block"; var vv=el("cap-viste"); if(vv) vv.innerHTML=""; box.innerHTML='<div class="rie-errore"><b>Non riesco a leggere i preventivi.</b> La connessione non risponde: i tuoi dati sono al sicuro, non sono spariti. <button class="btn" data-action="lista-riprova" data-tab="capitolati">Riprova</button></div>'; return; }
+    var pv=rp.data||[], cli={}; ((rc&&rc.data)||[]).forEach(function(c){ cli[c.id]=c.nome||""; });
+    var con=[],senza=[]; pv.forEach(function(p){ p._c=capInfo(p); (p._c.n?con:senza).push(p); });
+    if(_capVista!=="fatti"&&_capVista!=="mancano") _capVista=con.length?"fatti":"mancano";
+    var vb=el("cap-viste");
+    if(vb) vb.innerHTML=[["fatti","Con capitolato",con.length],["mancano","Senza capitolato",senza.length]].map(function(v){
+      return '<button class="vista'+(_capVista===v[0]?" on":"")+'" data-action="cap-vista" data-v="'+v[0]+'">'+v[1]+(v[2]?'<span class="v-cnt">'+v[2]+'</span>':"")+'</button>';
+    }).join("");
+    var L=_capVista==="fatti"?con:senza;
+    if(!L.length){
+      box.className=""; box.style.display="block";
+      box.innerHTML=_capVista==="fatti"
+        ? '<div class="lav-vuoto"><h3>Ancora nessun capitolato</h3><p>Guarda i preventivi in «Senza capitolato» e scegli da quale partire.</p></div>'
+        : '<div class="lav-vuoto"><h3>Tutti i preventivi hanno il capitolato</h3></div>';
+      return;
+    }
+    box.className="griglia-schede"; box.style.display="grid";
+    box.innerHTML=L.map(function(p){
+      var c=p._c, nome=cli[p.cliente_id]||"";
+      var badge=c.n?(c.firmato?'<span class="stato accettato">Firmato</span>':'<span class="stato bozza">Da firmare</span>'):"";
+      var det=c.n?(c.n+(c.n===1?" capitolato":" capitolati")+" · "+c.voci+(c.voci===1?" voce":" voci")):"";
+      var dt=(typeof fdate==="function")?fdate(p.data):(p.data||"");
+      return '<div class="job"><div class="job-top"><div class="job-cli">N. '+capEsc(p.numero||"—")+' — '+capEsc(p.titolo||"")+'</div>'+badge+'</div>'
+        +'<div class="job-meta">'+(nome?'<span>👤 '+capEsc(nome)+'</span>':"")+(dt?'<span>📅 '+capEsc(dt)+'</span>':"")+(det?'<span>'+det+'</span>':"")+'</div>'
+        +'<div class="job-actions"><button class="btn btn-sm ja" data-action="prev-capitolato" data-id="'+capEsc(p.id)+'">'+(c.n?"Apri":"Scrivi il capitolato")+'</button></div></div>';
+    }).join("");
+  }
+  window.renderCapitolati=renderCapitolati;
 
   window.gestCapitolato={apri:capitolatoForm,pdf:capitolatoPdf,modelli:MODELLI,normalizza:normalizza};
 })();

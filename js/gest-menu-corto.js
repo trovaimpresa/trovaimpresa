@@ -33,7 +33,7 @@
      (js/gest-assistente.js) e dal pulsante «Aiuto». Il Computo resta in
      vista: e' stato deciso la mattina stessa («chiuso in Altre voci non lo
      trovava nessuno»). Giornate e Tasse e fisco scendono nei loro gruppi. */
-  var PRINCIPALI = ["riepilogo", "preventivi", "computi", "lavori", "fatture", "clienti", "calendario"];   /* in ordine di partenza */
+  var PRINCIPALI = ["riepilogo", "preventivi", "capitolati", "computi", "lavori", "fatture", "clienti", "calendario"];   /* in ordine di partenza */
   var FISSE = ["richieste", "assistenza"];      /* vanno in fondo, sotto «Aiuto» */
   /* 6 nov 2026 — i gruppi dentro «Altre N voci». Una voce che non sta in
      nessun gruppo finisce in fondo, sotto «Altro»: non sparisce mai. */

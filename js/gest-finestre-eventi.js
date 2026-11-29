@@ -24,7 +24,7 @@
     };
   }
   const RENDER_TAB={
-    riepilogo:_rt("renderRiepilogo"), lavori:_rt("renderJobs"), preventivi:_rt("renderPreventivi"), computi:_rt("renderComputi"),
+    riepilogo:_rt("renderRiepilogo"), lavori:_rt("renderJobs"), preventivi:_rt("renderPreventivi"), capitolati:_rt("renderCapitolati"), computi:_rt("renderComputi"),
     prezzario:_rt("renderPrezzario"), sal:_rt("renderSalTutti"),
     fatture:_rt("renderFatture"), calendario:_rt("renderCal"), agenda:_rt("renderAgenda"),
     mezzi:_rt("renderMezzi"), attrezzature:_rt("renderAttrezzature"), squadra:_rt("renderDip"),

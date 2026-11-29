@@ -217,6 +217,9 @@ try{if(/TrovaImpresaApp/i.test(navigator.userAgent)){
       <button data-tab="dalsito"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v10a2 2 0 0 1-2 2h-3l-3 3-3-3H6a2 2 0 0 1-2-2z"/><path d="M8 9h8"/></svg><span>Richieste dal sito</span><span class="tab-cnt" id="cnt-dalsito"></span></button>
       <button data-tab="lavori"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg><span>Lavori</span><span class="tab-cnt" id="cnt-lavori"></span></button>
       <button data-tab="preventivi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/></svg><span>Preventivi</span><span class="tab-cnt" id="cnt-preventivi"></span></button>
+      <!-- 29 novembre 2026 — LA VOCE «CAPITOLATO» (chiesta da Alex: stava nascosta in «Altro ▾» del preventivo e non la trovava nessuno).
+           ⛔ Il capitolato resta DENTRO il preventivo (gest_preventivi.capitolato): questa voce e' solo l'elenco, e «Apri» usa lo stesso data-action="prev-capitolato". Il disegno sta in js/gest-capitolato.js (renderCapitolati). -->
+      <button data-tab="capitolati" id="tab-capitolati"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 12h6"/><path d="M9 16h6"/></svg><span>Capitolato</span></button>
       <button data-tab="fatture"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6"/><path d="M16 12h-6"/></svg><span>Fatture</span></button>
       <button data-tab="calendario"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg><span>Calendario</span></button>
       <button data-tab="agenda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg><span>Agenda operatore</span></button>
@@ -615,6 +618,15 @@ try{if(/TrovaImpresaApp/i.test(navigator.userAgent)){
       <div id="prev-list" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px"></div>
     </section>
 
+    <!-- ===== 29 novembre 2026 — IL CAPITOLATO: l'elenco di tutti i capitolati del reparto =====
+         Ogni capitolato sta dentro il suo preventivo; qui si vedono insieme, con chi ha firmato,
+         e si trovano i preventivi che il capitolato non ce l'hanno ancora. -->
+    <section id="capitolati">
+      <div class="sec-head"><h2>Capitolato</h2></div>
+      <div class="viste" id="cap-viste"></div>
+      <div id="cap-elenco"></div>
+    </section>
+
     <!-- ===== 10 agosto 2026 — COMPUTI METRICI =====
          Per ora accesa solo per gli studi tecnici (vedi adattaMenuProfessionista):
          il bottone nasce con display:none. Accenderla anche per le imprese edili
@@ -748,7 +760,7 @@ try{if(/TrovaImpresaApp/i.test(navigator.userAgent)){
 <script src="/js/gest-computo-pdf.js?v=27nov-soldi"></script>
 <script src="/js/gest-computo-ai.js?v=16nov3"></script>
 <script src="/js/gest-documenti-pdf.js?v=27nov-s7"></script>
-<script src="/js/gest-capitolato.js?v=15nov7"></script>
+<script src="/js/gest-capitolato.js?v=29nov1"></script>
 <script src="/js/gest-galleria-mappa.js?v=28nov-ft"></script>
 <script src="/js/gest-report.js?v=28nov-sq"></script>
 <script src="/js/gest-riepilogo.js?v=28nov-sq"></script>
