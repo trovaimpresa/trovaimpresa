@@ -1,6 +1,7 @@
 /* SOCIAL IN HOME (29 nov 2026, chiesto da Alex: «pubblicizziamo ancora di piu la mia pagina fb e instagram»)
    «Anche piccoli non importa, basta che ci sono: nella navbar». Due simboli
-   ORIGINALI (Facebook, Instagram) sotto la barra in alto di index.html, quindi
+   ORIGINALI (Facebook, Instagram) sotto la barra in alto E prima del footer di index.html e di tutte
+   le pagine in sitemap (29 nov 2026: «mettiamolo su tutte le pagine indicizzate»), quindi
    in home nazionale E in home citta' (?citta=X). Link uguali a quelli del footer.
    Ultima scelta di Alex (17:19): «mettili sotto, non proprio li» → una
    striscia sottile SOTTO la barra, uguale su computer e telefono. */
@@ -14,7 +15,7 @@
     if (document.getElementById('soc-stile')) return;
     var st = document.createElement('style'); st.id = 'soc-stile';
     st.textContent =
-      '.soc-sotto{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 16px;padding:8px 12px;background:#fff;border-bottom:1px solid #e5e9ef}' +
+      '.soc-giu{border-top:1px solid #e5e9ef;border-bottom:0}.soc-sotto{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 16px;padding:8px 12px;background:#fff;border-bottom:1px solid #e5e9ef}' +
       '.soc-sotto span.soc-t{font-size:18px;font-weight:700;color:#0a2a4d;text-align:center;line-height:1.3}' +
       '.soc-sotto a{display:block;width:38px;height:38px;line-height:0}' +
       '.soc-sotto a:hover{transform:scale(1.1)}' +
@@ -22,18 +23,40 @@
     document.head.appendChild(st);
   }
 
-  function avvia() {
-    if (document.querySelector('.soc-sotto')) return;
-    var nav = document.querySelector('nav.navbar');
-    if (!nav) return;
-    stile();
+  function striscia(n) {
     var d = document.createElement('div');
-    d.className = 'soc-sotto';
+    d.className = 'soc-sotto soc-' + n;
     d.innerHTML =
       '<span class="soc-t">Seguici: lì pubblichiamo i tuoi lavori e la tua attività</span>' +
       '<a href="' + FB + '" target="_blank" rel="noopener" aria-label="Facebook di TrovaImpresa" title="Facebook">' + ICO_FB + '</a>' +
-      '<a href="' + IG + '" target="_blank" rel="noopener" aria-label="Instagram di TrovaImpresa" title="Instagram">' + ICO_IG + '</a>';
-    nav.parentNode.insertBefore(d, nav.nextSibling);
+      '<a href="' + IG + '" target="_blank" rel="noopener" aria-label="Instagram di TrovaImpresa" title="Instagram">' + ICO_IG.split('soc-igg').join('soc-igg-' + n) + '</a>';
+    return d;
+  }
+
+  function avvia() {
+    if (document.querySelector('.soc-sotto')) return;
+    stile();
+    // IN CIMA: sotto la barra (index: nav.navbar; le altre pagine: la <nav> figlia del body)
+    var nav = document.querySelector('nav.navbar') || document.querySelector('body > nav') || document.querySelector('body > header');
+    var su = striscia('su');
+    if (nav) nav.parentNode.insertBefore(su, nav.nextSibling);
+    else document.body.insertBefore(su, document.body.firstChild);
+    // IN FONDO: prima del footer; se la pagina non ha il footer, in coda alla pagina
+    // Altri script (video, reel, locandine) aggiungono blocchi PRIMA del footer anche dopo
+    // di noi: la striscia si rimette sempre subito sopra il footer.
+    var foot = document.querySelector('body > footer, footer.footer, footer');
+    var giu = striscia('giu');
+    function inFondo() {
+      if (foot && foot.parentNode) {
+        if (giu.nextElementSibling !== foot || giu.parentNode !== foot.parentNode) foot.parentNode.insertBefore(giu, foot);
+      } else if (document.body.lastElementChild !== giu) {
+        document.body.appendChild(giu);
+      }
+    }
+    inFondo();
+    var tenere = (foot && foot.parentNode) || document.body;
+    if (window.MutationObserver) new MutationObserver(inFondo).observe(tenere, { childList: true });
+    window.addEventListener('load', function () { setTimeout(inFondo, 800); });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', avvia); else avvia();
 })();
