@@ -37,6 +37,9 @@
   html.ti-app #appview .side nav.tabs .side-group,
   html.ti-app #appview .side nav.tabs .ma-aiuto,
   html.ti-app #appview .side nav.tabs small{display:none!important}
+  html.ti-app #appview .side nav.tabs button .tut-dot{
+    display:none!important;visibility:hidden!important;width:0!important;height:0!important;
+    border:0!important;padding:0!important;margin:0!important}
 
   html.ti-app .main{flex:1 1 0;min-width:0}
   html.ti-app .main .wrap{padding-bottom:40px!important}
