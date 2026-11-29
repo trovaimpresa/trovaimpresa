@@ -35,8 +35,8 @@ Ultimo aggiornamento: 29 nov 2026.
 - Abbonamento pubblicità: rinnovo vero il 27/12 · controllare che `data_fine` passi al 27/01.
 
 ## 🔴 Computo e prezzi con l'AI
-- Rifare la prova dal vivo sulle 36 righe dopo «la più vicina» e il binario · quanti prezzi, quante vuote, quanti secondi.
-- «Preparazione con rasatura e stuccatura» prende la rasatura a gesso (A12.01.008) invece di A20.01.009 · la guaina liquida prende la pedonabile.
+- ✅ 29 nov: prova dal vivo sulle 36 righe rifatta (a873f43, online): 2 giri, →0← errori, ≈→0,16← $; «infissi interni» e «tramezzatura in mattoni forati» a posto; banco prezzario →44← verde. Dati di prova cancellati (→5← computi, →199← messaggi).
+- La guaina liquida: prende la pedonabile? Non è comparsa nei 2 giri del 29 nov · da rivedere con un file vero.
 - Provare con un file VERO di un geometra (Excel e PDF), e da artigiano dal telefono vero.
 - Non provati: importa da Excel, lavori pubblici, SAL coi dati, Duplica/Variante.
 
