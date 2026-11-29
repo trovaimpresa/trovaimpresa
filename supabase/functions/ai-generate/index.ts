@@ -15,11 +15,11 @@ const SUPABASE_URL      = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE_KEY  = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const ANTHROPIC_API_KEY = Deno.env.get("ANTHROPIC_API_KEY")!;
 
-const MODEL = "claude-haiku-4-5-20251001";
+const MODEL = "claude-haiku-5-5"; // 29 nov 2026: era Haiku 4.5 (1 $ / 5 $), ora 0,10 $ / 0,50 $
 
 // Prezzi in EUR per milione di token (aggiorna se cambiano)
-const PREZZO_INPUT_EUR_PER_MTOK  = 0.92;
-const PREZZO_OUTPUT_EUR_PER_MTOK = 4.60;
+const PREZZO_INPUT_EUR_PER_MTOK  = 0.092;
+const PREZZO_OUTPUT_EUR_PER_MTOK = 0.46;
 
 // ⛔ 16 nov 2026 — IL CONTROLLO AI USA UN MODELLO PIU' BRAVO.
 // Con Haiku il controllo segnalava come «doppi» piatto doccia e box doccia
@@ -545,8 +545,9 @@ Deno.serve(async (req) => {
         },
         body: JSON.stringify({
           model:      conf.forte ? MODEL_FORTE : MODEL,
-          max_tokens: conf.maxTokens,
-          ...(conf.forte ? { thinking: { type: "adaptive" }, output_config: { effort: "medium" } } : {}),
+          // Haiku 5.5 pensa da solo: effort basso, e piu' margine (+30% token, il pensiero conta dentro)
+          max_tokens: conf.forte ? conf.maxTokens : conf.maxTokens * 2,
+          ...(conf.forte ? { thinking: { type: "adaptive" }, output_config: { effort: "medium" } } : { output_config: { effort: "low" } }),
           // {{OGGI}} serve alle feature che devono interpretare date
           // relative ("giovedi prossimo"): il modello non sa che giorno e'.
           //

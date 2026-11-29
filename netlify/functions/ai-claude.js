@@ -191,8 +191,9 @@ exports.handler = async function(event) {
       messages: [{ role: 'user', content: prompt }]
     };
     if (azione === 'supporto') {
-      apiBody.model = 'claude-haiku-4-5-20251001';
-      delete apiBody.thinking; delete apiBody.output_config;   /* Haiku 4.5 non li conosce */
+      apiBody.model = 'claude-haiku-5-5';
+      /* Haiku 5.5 (29 nov 2026): il pensiero e' acceso da solo; si abbassa con effort. NIENTE 'between_tools': la guida di Haiku 5.5 non lo cita */
+      delete apiBody.thinking; apiBody.output_config = { effort: 'low' };
       apiBody.system = `Sei l'assistente di supporto di TrovaImpresa.com, marketplace per imprese edili e artigiani. Aiuti gli iscritti a usare il pannello: profilo, foto dei lavori, certificazioni, recensioni, richieste di preventivo (anche con l'AI), pubblicità, ricerca e visibilità, e il gestionale: il gestionale con l'AI è gratis per ogni iscritto, con 30 crediti AI e 50 messaggi di chat ogni mese; chi ne vuole di più compra un pacchetto dalla pagina «Ricarica crediti». Si apre dal riquadro Gestionale, nel pannello. Rispondi in italiano, breve e pratico, a passaggi. ⛔ Usa SOLO i nomi di card e pulsanti che compaiono nelle FAQ qui sotto: non inventarne altri e non inventare funzioni. Per problemi di pagamenti, account o guasti veri, invita a usare la linguetta «Scrivi a noi» della schermata «Parla con TrovaImpresa».`;
     }
 
@@ -222,7 +223,7 @@ exports.handler = async function(event) {
        il vero (difetto visto il 29 ago, mai sistemato). */
     const haiku = /haiku/.test(apiBody.model);
     const costo_usd = haiku
-      ? (tin * 1 / 1e6) + (tout * 5 / 1e6)
+      ? (tin * 0.10 / 1e6) + (tout * 0.50 / 1e6)   /* Haiku 5.5 */
       : (tin * 2 / 1e6) + (tout * 10 / 1e6);   /* Sonnet 5.5, 29 nov 2026 */
 
     await logRichiesta({ risposta, tokens_input: tin, tokens_output: tout, costo_usd });

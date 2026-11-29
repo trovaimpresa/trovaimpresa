@@ -26,13 +26,13 @@ const SUPABASE_URL      = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE_KEY  = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const ANTHROPIC_API_KEY = Deno.env.get("ANTHROPIC_API_KEY")!;
 
-const MODEL       = "claude-haiku-4-5-20251001";
+const MODEL       = "claude-haiku-5-5";
 const FEATURE     = "correggi_testo";
 const TETTO_GIORNO = 200;   // correzioni al giorno per persona
 const MAX_CARATTERI = 3000;
 
-const PREZZO_INPUT_EUR_PER_MTOK  = 0.92;
-const PREZZO_OUTPUT_EUR_PER_MTOK = 4.60;
+const PREZZO_INPUT_EUR_PER_MTOK  = 0.092;
+const PREZZO_OUTPUT_EUR_PER_MTOK = 0.46;
 
 const CORS = {
   "Access-Control-Allow-Origin":  "*",
@@ -161,7 +161,8 @@ Deno.serve(async (req) => {
         },
         body: JSON.stringify({
           model: MODEL,
-          max_tokens: 1500,
+          max_tokens: 3000,
+          output_config: { effort: "low" },
           system: modoAssistente ? SYSTEM_ASSISTENTE : modoGiornata ? SYSTEM_GIORNATA : SYSTEM,
           messages: [{ role: "user", content: modoGiornata
             ? ("OGGI: " + String(body.oggi || "").slice(0, 40)
@@ -173,7 +174,7 @@ Deno.serve(async (req) => {
       });
       if (!aiRes.ok) throw new Error(`AI ${aiRes.status}: ${(await aiRes.text()).slice(0, 300)}`);
       const aiData = await aiRes.json();
-      let out = String(aiData.content?.[0]?.text ?? "").trim();
+      let out = String(aiData.content?.find((b: { type?: string }) => b.type === "text")?.text ?? "").trim();
       // via le virgolette attorno, se il modello le mette lo stesso
       out = out.replace(/^["«“]+/, "").replace(/["»”]+$/, "").trim();
       if (!out) throw new Error("Risposta vuota");

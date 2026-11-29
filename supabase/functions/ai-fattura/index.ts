@@ -22,9 +22,9 @@ const SUPABASE_URL      = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE_KEY  = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const ANTHROPIC_API_KEY = Deno.env.get("ANTHROPIC_API_KEY")!;
 
-const MODEL = "claude-haiku-4-5-20251001";
-const PREZZO_INPUT_EUR_PER_MTOK  = 0.92;
-const PREZZO_OUTPUT_EUR_PER_MTOK = 4.60;
+const MODEL = "claude-haiku-5-5";
+const PREZZO_INPUT_EUR_PER_MTOK  = 0.092;
+const PREZZO_OUTPUT_EUR_PER_MTOK = 0.46;
 const FEATURE = "dati_fattura_fornitore";
 const COSTO = 1;
 const MAX_TOKENS = 3000;
@@ -122,14 +122,15 @@ Deno.serve(async (req) => {
         headers: { "x-api-key": ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
         body: JSON.stringify({
           model: MODEL,
-          max_tokens: MAX_TOKENS,
+          max_tokens: MAX_TOKENS * 2,
+          output_config: { effort: "low" },
           system: SYSTEM.replace("{{OGGI}}", oggiARoma()),
           messages: [{ role: "user", content: [blocco, { type: "text", text: input }] }],
         }),
       });
       if (!aiRes.ok) throw new Error(`AI ${aiRes.status}: ${(await aiRes.text()).slice(0, 300)}`);
       const aiData = await aiRes.json();
-      let testo = aiData.content?.[0]?.text ?? "";
+      let testo = aiData.content?.find((b: { type?: string }) => b.type === "text")?.text ?? "";
       if (!testo) throw new Error("Risposta AI vuota");
       testo = testo.trim().replace(/^```(?:json)?\s*\n?/i, "").replace(/\n?```\s*$/i, "").trim();
       JSON.parse(testo); // se non e' JSON (o e' tagliato a meta'), meglio rimborsare che far pagare una risposta rotta

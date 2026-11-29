@@ -19,8 +19,8 @@
 // =====================================================================
 import { createClient } from '@supabase/supabase-js';
 
-const MODELLO = 'claude-haiku-4-5-20251001';
-const EUR_IN = 0.92, EUR_OUT = 4.60;           // € per milione di gettoni (come ai-pratica)
+const MODELLO = 'claude-haiku-5-5';
+const EUR_IN = 0.092, EUR_OUT = 0.46;           // € per milione di gettoni (come ai-pratica)
 export const TIPI = ['privato', 'azienda', 'condominio', 'ente'];
 export const CASELLE = ['nome', 'indirizzo', 'cap', 'citta', 'prov', 'referente', 'telefono', 'email', 'piva', 'cod_fiscale', 'sdi_codice', 'pec', 'note'];
 
@@ -104,12 +104,12 @@ export default async function (req) {
     const r = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: { 'x-api-key': process.env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-      body: JSON.stringify({ model: MODELLO, max_tokens: 600, system: istruzioni(), messages: [{ role: 'user', content: testo }] }),
+      body: JSON.stringify({ model: MODELLO, max_tokens: 1500, output_config: { effort: 'low' }, system: istruzioni(), messages: [{ role: 'user', content: testo }] }),
       signal: AbortSignal.timeout(25000)
     });
     if (!r.ok) throw new Error('AI ' + r.status + ': ' + (await r.text()).slice(0, 200));
     const d = await r.json();
-    let t = (d.content && d.content[0] && d.content[0].text) || '';
+    let t = ((d.content || []).find(x => x && x.type === 'text') || {}).text || '';
     t = t.trim().replace(/^```(?:json)?\s*\n?/i, '').replace(/\n?```\s*$/i, '').trim();
     if (!t.startsWith('{')) { const i = t.indexOf('{'), j = t.lastIndexOf('}'); if (i >= 0 && j > i) t = t.slice(i, j + 1); }
     const pulito = pulisci(JSON.parse(t));

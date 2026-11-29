@@ -17,8 +17,8 @@
 // =====================================================================
 import { createClient } from '@supabase/supabase-js';
 
-const MODELLO = 'claude-haiku-4-5-20251001';
-const EUR_IN = 0.92, EUR_OUT = 4.60;           // € per milione di gettoni (come ai-cantiere)
+const MODELLO = 'claude-haiku-5-5';
+const EUR_IN = 0.092, EUR_OUT = 0.46;           // € per milione di gettoni (come ai-cantiere)
 const BASE64_MAX = 7000000;                     // ~5 MB
 const TIPI_FILE = { 'image/jpeg': 'image', 'image/png': 'image', 'image/webp': 'image', 'application/pdf': 'document' };
 const SOLO_BASE64 = /^[A-Za-z0-9+/=\r\n]+$/;
@@ -126,14 +126,14 @@ export default async function (req) {
       method: 'POST',
       headers: { 'x-api-key': process.env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
       body: JSON.stringify({
-        model: MODELLO, max_tokens: 700, system: istruzioni(oggi),
+        model: MODELLO, max_tokens: 1800, output_config: { effort: 'low' }, system: istruzioni(oggi),
         messages: [{ role: 'user', content: blocco ? [blocco, { type: 'text', text: domanda }] : domanda }]
       }),
       signal: AbortSignal.timeout(25000)
     });
     if (!r.ok) throw new Error('AI ' + r.status + ': ' + (await r.text()).slice(0, 200));
     const d = await r.json();
-    let t = (d.content && d.content[0] && d.content[0].text) || '';
+    let t = ((d.content || []).find(x => x && x.type === 'text') || {}).text || '';
     t = t.trim().replace(/^```(?:json)?\s*\n?/i, '').replace(/\n?```\s*$/i, '').trim();
     const pulito = pulisci(JSON.parse(t));
     const tin = (d.usage && d.usage.input_tokens) || 0, tout = (d.usage && d.usage.output_tokens) || 0;

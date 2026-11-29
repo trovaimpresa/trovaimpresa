@@ -141,10 +141,11 @@ exports.handler = async function (event) {
       body: JSON.stringify({
         /* il modello si puo' cambiare da Netlify senza toccare il codice */
         /* 7 nov 2026: Haiku e non Opus — scegliere fra 4 pagine non chiede il modello piu' caro */
-        model: process.env.AI_ORIENTA_MODELLO || 'claude-haiku-4-5-20251001',
+        model: process.env.AI_ORIENTA_MODELLO || 'claude-haiku-5-5',
         /* ⚠️ 200, non 1000: la risposta e' un JSON di tre campi. Era la voce
            di spesa piu' grossa di questa function, e non serviva a niente. */
-        max_tokens: 200,
+        max_tokens: 600,
+        output_config: { effort: 'low' },
         system: sistema,
         messages: [{ role: 'user', content: testo }]
       })
@@ -164,7 +165,7 @@ exports.handler = async function (event) {
      la categoria, si controlla che sia una delle quattro, e la PAGINA la
      decidiamo noi dalla tabella qui sopra. Cosi' da questa function non puo'
      uscire un indirizzo che non sia uno dei nostri. */
-  const grezzo = (data && data.content && data.content[0] && data.content[0].text) || '';
+  const grezzo = ((data && data.content || []).find(x => x && x.type === 'text') || {}).text || '';
   let uscita = null;
   try { uscita = JSON.parse(grezzo.trim()); } catch (e) {
     const a = grezzo.indexOf('{'), b = grezzo.lastIndexOf('}');
