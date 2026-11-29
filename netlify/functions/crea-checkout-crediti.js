@@ -35,9 +35,9 @@
 //   STRIPE_PRICE_CREDITI_150      150 crediti  — 19 €
 //   STRIPE_PRICE_CREDITI_400      400 crediti  — 45 €
 //   STRIPE_PRICE_CREDITI_1000    1000 crediti  — 99 €
-//   STRIPE_PRICE_MESSAGGI_300     300 messaggi —  9 €
-//   STRIPE_PRICE_MESSAGGI_1000   1000 messaggi — 25 €
-//   STRIPE_PRICE_MESSAGGI_3000   3000 messaggi — 69 €
+//   STRIPE_PRICE_MESSAGGI_300     300 messaggi — 15 €  (dal 29 nov 2026; prima 9 €)
+//   STRIPE_PRICE_MESSAGGI_1000   1000 messaggi — 45 €  (prima 25 €)
+//   STRIPE_PRICE_MESSAGGI_3000   3000 messaggi — 120 €  (prima 69 €)
 // (STRIPE_SECRET_KEY, SUPABASE_URL e SUPABASE_SERVICE_KEY ci sono gia'.)
 //
 // ⚠️ Finche' una di queste variabili non c'e', quel pacchetto risponde 503 e
@@ -55,9 +55,9 @@ const TAGLI = {
 };
 
 const MESSAGGI = {
-  '300':  { messaggi: 300,  euro:  9, price: 'STRIPE_PRICE_MESSAGGI_300'  },
-  '1000': { messaggi: 1000, euro: 25, price: 'STRIPE_PRICE_MESSAGGI_1000' },
-  '3000': { messaggi: 3000, euro: 69, price: 'STRIPE_PRICE_MESSAGGI_3000' }
+  '300':  { messaggi: 300,  euro: 15, price: 'STRIPE_PRICE_MESSAGGI_300'  },
+  '1000': { messaggi: 1000, euro: 45, price: 'STRIPE_PRICE_MESSAGGI_1000' },
+  '3000': { messaggi: 3000, euro: 120, price: 'STRIPE_PRICE_MESSAGGI_3000' }
 };
 
 const rispondi = (codice, corpo) => ({
