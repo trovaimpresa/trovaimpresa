@@ -403,3 +403,8 @@ body .wrap section .tab-tot.tab-tot-conta span{color:#334155 !important;font-siz
 @media (max-width:600px){html{zoom:.88}}
 /* 29 nov 2026 — con lo zoom .88 i pulsanti da 44 px diventano 39: freccia, menu e × a 50 px (=44 veri) */
 @media (max-width:600px){#appview .side .back,#appview .burger,.ct-x{width:50px !important;height:50px !important}}
+/* 29 nov 2026 — da toccare sul telefono: 50 px nel codice = 44 veri con lo zoom .88 (:not(#t) per battere i vecchi !important di mobile.css) */
+@media (max-width:600px){
+#appview section :is(button,select,input[type=text],input[type=search],input:not([type])):not(#t){min-height:50px !important}
+#appview section a.cli-link:not(#t){display:inline-flex;align-items:center;min-height:50px !important}
+}

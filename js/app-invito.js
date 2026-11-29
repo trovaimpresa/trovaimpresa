@@ -47,8 +47,8 @@ try { if (/TrovaImpresaApp/i.test(navigator.userAgent)) document.documentElement
     + '#ti-app-invito .t{flex:1;min-width:0}'
     + '#ti-app-invito .t b{display:block;font-size:19px;line-height:1.25}'
     + '#ti-app-invito .t span{display:block;font-size:16px;opacity:.85;margin-top:3px}'
-    + '#ti-app-invito .x{background:none;border:0;color:#fff;font-size:32px;line-height:1;padding:0 4px;opacity:.85;flex:none;align-self:flex-start}'
-    + '#ti-app-invito .bt{display:block;width:100%;margin-top:12px;background:#ff8800;color:#fff;border:0;border-radius:12px;font-size:18px;font-weight:700;padding:13px}'
+    + '#ti-app-invito .x{background:none;border:0;color:#fff;font-size:32px;line-height:1;padding:0 4px;min-width:50px;min-height:50px!important;opacity:.85;flex:none;align-self:flex-start}'
+    + '#ti-app-invito .bt{display:block;width:100%;margin-top:12px;background:#ff8800;color:#fff;border:0;border-radius:12px;font-size:18px;font-weight:700;padding:13px;min-height:50px!important}'
     + '#ti-app-invito ol{margin:14px 0 0;padding:0 0 0 24px;font-size:17px;line-height:1.5}'
     + '#ti-app-invito ol li{margin:6px 0}'
     + '#ti-app-invito ol svg{vertical-align:-4px;margin:0 2px}';
