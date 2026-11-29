@@ -6,6 +6,10 @@
      sotto l'intestazione della dashboard, solo se l'impresa e' gia' uscita.
    I dati arrivano da /.netlify/functions/fb-vetrine. */
 (function () {
+/* 29 nov 2026: i simboli veri di Facebook e Instagram dentro i due tasti */
+var ICO_FB = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#1877f2"/><path fill="#fff" d="M16.67 15.47l.53-3.47h-3.33V9.75c0-.95.47-1.88 1.96-1.88h1.51V4.92s-1.37-.23-2.68-.23c-2.74 0-4.53 1.66-4.53 4.67V12H6.07v3.47h3.06V24h3.74v-8.53z"/></svg>';
+var ICO_IG = '<svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="vfb-igg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#f09433"/><stop offset=".3" stop-color="#e6683c"/><stop offset=".55" stop-color="#dc2743"/><stop offset=".78" stop-color="#cc2366"/><stop offset="1" stop-color="#bc1888"/></linearGradient></defs><rect width="24" height="24" rx="6.5" fill="url(#vfb-igg)"/><g fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><rect x="5.2" y="5.2" width="13.6" height="13.6" rx="4"/><circle cx="12" cy="12" r="3.2"/></g><circle cx="16.4" cy="7.6" r="1" fill="#fff"/></svg>';
+
   var PAGINA = 'https://www.facebook.com/profile.php?id=61575390415610';
   var MESI = ['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
   function data(g) { var p = String(g).split('-'); return parseInt(p[2], 10) + ' ' + MESI[parseInt(p[1], 10) - 1]; }
@@ -20,7 +24,7 @@
       '.vfb-t{padding:14px 16px 16px}.vfb-t b{display:block;font-size:19px;color:#0a2a4d;line-height:1.25}' +
       '.vfb-t span{display:block;font-size:16px;color:#475569;margin-top:3px}' +
       '.vfb-d{display:inline-flex;align-items:center;gap:6px;margin-top:10px;font-size:15px;font-weight:700;color:#1877f2;background:#e8f1fe;border-radius:999px;padding:5px 11px;font-style:normal}' +
-      '.vfb-b{text-align:center}.vfb-b a{display:inline-block}' +
+      '.vfb-b{text-align:center}.vfb-b a{display:inline-flex;align-items:center;gap:10px}.vfb-b a svg{width:26px;height:26px;flex:none}' +
       '@media(max-width:600px){.vfb-g{grid-template-columns:1fr}.vfb-c+.vfb-c{display:grid;grid-template-columns:120px 1fr}.vfb-c+.vfb-c img{height:100%;aspect-ratio:auto}}' +
       '.vfb-pan{background:#fff;border:1px solid #dde3ea;border-top:5px solid #1877f2;border-radius:16px;padding:22px 24px;margin:18px 0;box-shadow:0 8px 24px rgba(10,42,77,.09)}' +
       '.vfb-pan h3{font-size:23px;color:#0a2a4d;margin:0 0 6px}.vfb-pan p{font-size:17px;color:#1a2f47;margin:0 0 14px;line-height:1.5}' +
@@ -45,7 +49,7 @@
           return '<a class="vfb-c" href="/profilo-impresa.html?id=' + x.id + '"><img src="' + esc(x.foto) + '" alt="' + esc(x.nome) + '" loading="lazy">' +
             '<div class="vfb-t"><b>' + esc(x.nome) + '</b><span>' + esc(x.mestiere) + '</span><em class="vfb-d">f &nbsp;Uscita il ' + data(x.giorno) + '</em></div></a>';
         }).join('') + '</div>' +
-        '<div class="vfb-b"><a class="posto-btn gest-btn" href="' + PAGINA + '" target="_blank" rel="noopener">Segui la pagina Facebook</a> <a class="posto-btn gest-btn" href="https://www.instagram.com/trovaimpresa/" target="_blank" rel="noopener">Seguici su Instagram</a></div>';
+        '<div class="vfb-b"><a class="posto-btn gest-btn" href="' + PAGINA + '" target="_blank" rel="noopener">' + ICO_FB + 'Segui la pagina Facebook</a> <a class="posto-btn gest-btn" href="https://www.instagram.com/trovaimpresa/" target="_blank" rel="noopener">' + ICO_IG + 'Seguici su Instagram</a></div>';
       ancora.after(s);
     }).catch(function () {});
   }
