@@ -5,11 +5,9 @@
    niente pagina del menu, niente freccia che fa uscire.
    Provata a 390 px sul sito vero prima di scriverla qui. */
 @media(max-width:880px){
-  /* lo zoom .88 su tutta la pagina (gestionale-stile.css) fa sbagliare le cose
-     fisse su iPhone (la barra scorreva via): lo tolgo dalla pagina e lo tengo
-     solo sul contenuto a destra */
+  /* lo zoom .88 sulla pagina (gestionale-stile.css) fa sbagliare le cose fisse
+     su iPhone e allarga la pagina oltre lo schermo: nell'app niente zoom */
   html.ti-app{zoom:1!important}
-  html.ti-app #appview .main{zoom:.88}
   html.ti-app #ti-fondatore{display:none!important}
   html.ti-app body:has(#ti-fondatore){padding-top:0!important}
 
@@ -49,7 +47,7 @@
     display:none!important;visibility:hidden!important;width:0!important;height:0!important;
     border:0!important;padding:0!important;margin:0!important}
 
-  html.ti-app .main{flex:1 1 0;min-width:0;margin-left:calc(98px / .88)!important}
+  html.ti-app .main{flex:1 1 0;min-width:0;margin-left:98px!important}
   html.ti-app .main .wrap{padding-bottom:40px!important}
 
   /* la barra in basso ripeteva il menu: resta solo il tasto «Parla» */
@@ -58,4 +56,12 @@
     pointer-events:none;grid-template-columns:1fr!important}
   html.ti-app #barra-basso button:not(.bb-mic){display:none!important}
   html.ti-app #barra-basso .bb-mic{pointer-events:auto;justify-self:end;margin:0!important}
+
+  /* «Reparti»: il modo di cambiare reparto (al posto della freccia che faceva uscire) */
+  html.ti-app #appview .side .ti-reparti{
+    display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+    width:100%;padding:8px 2px;margin:0 0 6px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.35);
+    border-radius:10px;color:#fff;font-family:inherit;font-weight:700;font-size:14px;line-height:1.15;text-align:center;cursor:pointer}
+  html.ti-app #appview .side .ti-reparti svg{width:28px;height:28px;stroke:currentColor;stroke-width:2;fill:none}
 }
+.ti-reparti{display:none}
