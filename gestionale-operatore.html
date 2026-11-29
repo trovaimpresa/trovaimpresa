@@ -346,6 +346,12 @@
   #gv-btn{bottom:8px!important;padding:11px 20px!important;min-height:48px}
   #gv-foto{bottom:8px!important;padding:9px 18px!important;min-height:48px}
 }
+/* 29 nov 2026 — da toccare sul telefono: con lo zoom .88 (js/op-casa.js) 50 px nel codice = 44 veri.
+   Misurati →10← pulsanti da 39-42 px (Esci, Dopo, frecce del mese, microfono, «Racconta la tua giornata», «‹» e «×» in Spese, Parla…). */
+@media (max-width:600px){
+  html body button:not(#t){min-height:50px!important;min-width:50px!important}
+  html body #gv-btn:not(#t){min-height:50px!important}
+}
 </style>
 <style id="op-schede">
   .op-tabs{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:4px 0 14px}

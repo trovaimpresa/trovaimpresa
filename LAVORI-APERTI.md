@@ -6,7 +6,7 @@ Il quaderno dei lavori a metà. SOLO voci ancora aperte, una riga ciascuna:
 ⛔ Una voce chiusa si TOGLIE da qui lo stesso giorno (una riga nella storia
 dell'argomento, in `docs/storia/`). Tenerlo sotto le →150← righe.
 
-Ultimo aggiornamento: 29 nov 2026 (sera: pulsanti del gestionale a 44 px veri sul telefono, in attesa di «pubblica»).
+Ultimo aggiornamento: 29 nov 2026 (sera: Noleggio e app operaio a 44 px veri sul telefono, banco a ZERO; in pubblicazione).
 
 ## ⚖️ Da decidere con Alex (prima di tutto)
 - **Chat con AI: alleggerire il pacco fisso** · 29 nov: tolti i DOPPIONI tra istruzioni e attrezzi (non il manuale né i prezzi di riferimento): istruzioni →27.810←→→26.338← caratteri, attrezzi →21.159←→→20.251← (totale →-4,9 %←, non →10←-→15 %←: il resto è manuale e prezzi, ogni riga serve). Banco `tools/banco-chat-studio.mjs` →38← verdi. ✅ ONLINE (commit →5aa3efe←, Netlify ready) e collaudato dal vivo il 29 nov (impresa + studio): conti, agenda, «lavori aperti», dentro un preventivo, scadenza e preventivo che aprono il modulo, pratiche allo studio: tutto come prima. Una sola risposta con →3.782,00← invece di →3.782,10← (le altre due giuste, controllate sul database): da tenere d'occhio. 29 nov (sera): provati dal vivo anche il computo con l'AI (→11← prezzi proposti in →18← s, nulla scritto nel database) e «che telefono ha…» (numero giusto). Chat di prova cancellate. Variabili Stripe: tolte da Netlify `STRIPE_PRICE_GESTIONALE_ANNUALE`, `STRIPE_WEBHOOK_SECRET_LEAD`, `STRIPE_PRICE_GESTIONALE_MENSILE` (ok di Alex 29 nov; nel codice resta solo un commento).
@@ -42,8 +42,6 @@ Ultimo aggiornamento: 29 nov 2026 (sera: pulsanti del gestionale a 44 px veri su
 
 ## 🔴 Banchi da aggiornare
 - `banco-attrezzi.mjs` (5 rosse), `banco-moduli.mjs` (6), `banco-tre-ruoli.js` (17), `banco-computo-ribasso-reparti.js` (8): scaduti, sono i banchi da aggiornare, non il sito.
-- **Noleggio sul telefono (29 nov)**: il banco dà →36← rosse, tutte «esce dallo schermo» di →51← px a 375 (→49← a 360) in OGNI sezione, già prima della correzione dei 44 px (uguali prima e dopo). Da capire cosa allarga la pagina (forse lo zoom .88 o l'invito «Installa»): prima foto 375, poi l'ok di Alex.
-- `tools/banco-gestionale.js`: Noleggio a 360 px «Salva» coperto da «Installa» (4 rosse il 16 nov; toccato in 9531cbd) · rilanciare e vedere.
 - Elenco `PROVE` solo per il gestionale principale · Noleggio, negozio e operatore senza controllo dei loro file sql.
 - Banco delle pagine: solo le →10← di casa · aggiungere prezzi, blog, pubblicità, cerca-*, guide, città.
 - Un banco per il CONTO del computo (quantità × prezzo, ribasso, oneri sicurezza).
@@ -51,7 +49,7 @@ Ultimo aggiornamento: 29 nov 2026 (sera: pulsanti del gestionale a 44 px veri su
 ## 🔴 Semplicità del gestionale
 - Collaudo semplicità (`docs/COLLAUDO-SEMPLICITA.md`) · gran parte delle righe aperte · ripartire da 3.3 Preventivi, spuntare solo il provato.
 - Da provare con Alex: «Parla» dal telefono · foto di una bolla/fattura letta dall'AI sul sito vero (1 credito).
-- App operaio: la domanda prima di uscire guarda «Annulla»/«Indietro» per scritta · provarla su un modulo vero.
+- App operaio: pulsanti a 44 px veri fatti il 29 nov. La domanda prima di uscire guarda «Annulla»/«Indietro» per scritta · provarla su un modulo vero.
 - Mappa imprese/artigiani: dal Lavoro non si vede il Computo (✗) · da proporre «Richieste dentro Preventivi» e «Acconti dentro Computo».
 
 ## 🔴 Fatture, firma, Openapi

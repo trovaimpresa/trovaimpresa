@@ -187,7 +187,7 @@ async function collega(page, stato) {
 
 /* ---------- le misure, dentro la pagina ---------- */
 function misura() {
-  const W = innerWidth, telefono = W < 800, o = { piccole: [], fuori: [], basse: [], scorre: document.documentElement.scrollWidth - W };
+  const W = innerWidth, telefono = W < 800, o = { piccole: [], fuori: [], basse: [], scorre: document.documentElement.scrollWidth - document.documentElement.clientWidth };
   const vede = e => { if (!e.offsetParent && getComputedStyle(e).position !== "fixed") return false; const r = e.getBoundingClientRect(); if (r.width < 1 || r.height < 1) return false; const s = getComputedStyle(e); return s.visibility !== "hidden" && s.opacity !== "0"; };
   const zoom = parseFloat(getComputedStyle(document.body).zoom) || 1;
   const visti = new Set();
