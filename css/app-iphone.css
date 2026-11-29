@@ -47,7 +47,10 @@
     display:none!important;visibility:hidden!important;width:0!important;height:0!important;
     border:0!important;padding:0!important;margin:0!important}
 
-  html.ti-app .main{flex:1 1 0;min-width:0;margin-left:98px!important}
+  /* misura stabilita: 0,88 come prima. Solo sul contenuto (non sulla pagina intera);
+     larghezza e margine calcolati a mano perche' lo zoom li rimpicciolisce */
+  html.ti-app .main{zoom:.88;flex:none!important;min-width:0;
+    width:calc((100vw - 98px)/.88)!important;margin-left:calc(98px/.88)!important}
   html.ti-app .main .wrap{padding-bottom:40px!important}
 
   /* la barra in basso ripeteva il menu: resta solo il tasto «Parla» */
