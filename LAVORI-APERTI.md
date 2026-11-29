@@ -9,7 +9,7 @@ dell'argomento, in `docs/storia/`). Tenerlo sotto le →150← righe.
 Ultimo aggiornamento: 29 nov 2026.
 
 ## ⚖️ Da decidere con Alex (prima di tutto)
-- **Chat con AI: alleggerire il pacco fisso** · 29 nov: tolti i DOPPIONI tra istruzioni e attrezzi (non il manuale né i prezzi di riferimento): istruzioni →27.810←→→26.338← caratteri, attrezzi →21.159←→→20.251← (totale →-4,9 %←, non →10←-→15 %←: il resto è manuale e prezzi, ogni riga serve). Banco `tools/banco-chat-studio.mjs` →38← verdi. ✅ ONLINE (commit →5aa3efe←, Netlify ready) e collaudato dal vivo il 29 nov (impresa + studio): conti, agenda, «lavori aperti», dentro un preventivo, scadenza e preventivo che aprono il modulo, pratiche allo studio: tutto come prima. Una sola risposta con →3.782,00← invece di →3.782,10← (le altre due giuste, controllate sul database): da tenere d'occhio. Non provati: computo con l'AI, «che telefono ha Rossi?». Chat di prova cancellata. Variabili Stripe: tolte da Netlify `STRIPE_PRICE_GESTIONALE_ANNUALE`, `STRIPE_WEBHOOK_SECRET_LEAD`, `STRIPE_PRICE_GESTIONALE_MENSILE` (ok di Alex 29 nov; nel codice resta solo un commento).
+- **Chat con AI: alleggerire il pacco fisso** · 29 nov: tolti i DOPPIONI tra istruzioni e attrezzi (non il manuale né i prezzi di riferimento): istruzioni →27.810←→→26.338← caratteri, attrezzi →21.159←→→20.251← (totale →-4,9 %←, non →10←-→15 %←: il resto è manuale e prezzi, ogni riga serve). Banco `tools/banco-chat-studio.mjs` →38← verdi. ✅ ONLINE (commit →5aa3efe←, Netlify ready) e collaudato dal vivo il 29 nov (impresa + studio): conti, agenda, «lavori aperti», dentro un preventivo, scadenza e preventivo che aprono il modulo, pratiche allo studio: tutto come prima. Una sola risposta con →3.782,00← invece di →3.782,10← (le altre due giuste, controllate sul database): da tenere d'occhio. 29 nov (sera): provati dal vivo anche il computo con l'AI (→11← prezzi proposti in →18← s, nulla scritto nel database) e «che telefono ha…» (numero giusto). Chat di prova cancellate. Variabili Stripe: tolte da Netlify `STRIPE_PRICE_GESTIONALE_ANNUALE`, `STRIPE_WEBHOOK_SECRET_LEAD`, `STRIPE_PRICE_GESTIONALE_MENSILE` (ok di Alex 29 nov; nel codice resta solo un commento).
 - **I negozi sono una strada da percorrere?** · quasi zero iscritti · se sì: la fila A1–A5/B1–B7 del 9 set (nome vero in vetrina, «Negozi» nel menu, `<form>` nelle registrazioni, «Dal sito», Assistenza, Chat AI nel gestionale negozio).
 - **IVA e quadro economico nel computo privato** · per Claude l'IVA sta nel preventivo · chiedere prima.
 - **«Sei anche un professionista?» su tutti i dispositivi** · oggi si ricorda solo sul telefono · serve una colonna nel database.
@@ -36,9 +36,9 @@ Ultimo aggiornamento: 29 nov 2026.
 - Tetto Resend: a regime ~3–4 email per richiesta · tenerlo d'occhio.
 
 ## 🔴 AI e costi
-- Netlify: `AI_ORIENTA_MODELLO`, se esiste, deve valere `claude-haiku-5-5` o va tolta · da guardare Alex (da qui non si legge).
+- Netlify: `AI_ORIENTA_MODELLO`, se esiste, deve valere `claude-haiku-5-5` o va tolta · da guardare Alex su Netlify (da qui non si legge: l'MCP Netlify non mostra le variabili).
 - Costo vero dopo il passaggio a Haiku/Sonnet 5.5 · Console (Costo) e `ai_usage_log.cost_eur` fra qualche giorno.
-- «Scrivilo meglio» (`ai-cantiere`, Haiku 5.5) aggiungeva «Cordiali saluti» · 29 nov: regola messa nel prompt in `supabase/functions/ai-cantiere/index.ts` · ⬜ manca il deploy della funzione con l'MCP Supabase e la prova (testo senza saluti → resta senza).
+- «Scrivilo meglio» · ✅ chiuso 29 nov: funzione `ai-cantiere` online (versione →13←), provata dal vivo: testo senza saluti resta senza, con saluti li tiene. Dati di prova cancellati.
 - Abbonamento pubblicità: rinnovo vero il 27/12 · controllare che `data_fine` passi al 27/01.
 
 ## 🔴 Computo e prezzi con l'AI
