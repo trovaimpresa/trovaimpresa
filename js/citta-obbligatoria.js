@@ -89,7 +89,8 @@
       'border-radius:10px;font-size:16px;box-sizing:border-box}',
       '.ti-cit-box input:focus{outline:none;border-color:#0066ff}',
       '.ti-cit-err{color:#c92a2a;font-size:13px;font-weight:600;margin:8px 0 0;display:none}',
-      '.ti-cit-row{display:flex;gap:10px;margin-top:16px}',
+      /* 29 nov 2026: sotto il campo resta posto per la lista di Chrome (prima copriva il pulsante Continua) */
+      '.ti-cit-row{display:flex;gap:10px;margin-top:70px}',
       '.ti-cit-go{flex:1;background:#0066ff;color:#fff;border:none;border-radius:10px;',
       'padding:13px;font-size:15px;font-weight:700;cursor:pointer}',
       '.ti-cit-go:hover{background:#0052cc}',
