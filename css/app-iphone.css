@@ -50,7 +50,9 @@
   /* misura stabilita: 0,88 come prima. Solo sul contenuto (non sulla pagina intera);
      larghezza e margine calcolati a mano perche' lo zoom li rimpicciolisce */
   html.ti-app .main{zoom:.88;flex:none!important;min-width:0;
-    width:calc((100vw - 98px)/.88)!important;margin-left:calc(98px/.88)!important}
+    width:calc((100vw - 98px)/.88)!important;margin-left:0!important}
+  /* il margine a sinistra su iPhone NON si rimpicciolisce con lo zoom (misurato: 111 invece di 98): lo spazio del menu sta sul contenitore, che non e' zoomato */
+  html.ti-app #appview{padding-left:98px!important;box-sizing:border-box}
   html.ti-app .main .wrap{padding-bottom:40px!important}
 
   /* la barra in basso ripeteva il menu: resta solo il tasto «Parla» */
