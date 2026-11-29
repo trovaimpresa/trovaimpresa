@@ -1854,7 +1854,7 @@ async function unGiro(corpo, manda) {
       const b = o.content_block || {};
       if (b.type === 'text') blocchi[o.index] = { type: 'text', text: '' };
       else if (b.type === 'tool_use') { blocchi[o.index] = { type: 'tool_use', id: b.id, name: b.name, input: {} }; mezziAttrezzi[o.index] = ''; }
-      else blocchi[o.index] = b;
+      else blocchi[o.index] = Object.assign({}, b);
       return;
     }
     if (o.type === 'content_block_delta') {
@@ -1865,6 +1865,15 @@ async function unGiro(corpo, manda) {
         manda({ pezzo: d.text });
       } else if (d.type === 'input_json_delta') {
         mezziAttrezzi[o.index] = (mezziAttrezzi[o.index] || '') + (d.partial_json || '');
+      } else if (d.type === 'thinking_delta' || d.type === 'signature_delta') {
+        /* ⛔ 29 nov 2026 — Sonnet 5.5 manda blocchi «thinking» fra un attrezzo e
+           l'altro: vanno RIMANDATI INTERI (testo + firma) nel giro dopo, se no
+           l'API rifiuta. Non si mostrano all'iscritto. */
+        const b = blocchi[o.index];
+        if (b) {
+          if (d.type === 'thinking_delta') b.thinking = (b.thinking || '') + (d.thinking || '');
+          else b.signature = (b.signature || '') + (d.signature || '');
+        }
       }
       return;
     }
@@ -2190,11 +2199,13 @@ export default async function (req) {
           const g = (giro === 0 && binario) ? { tin: 0, tout: 0, cw: 0, cr: 0, testo: '',
             blocchi: [{ type: 'tool_use', id: 'toolu_binario_' + _tg, name: 'righe_senza_prezzo', input: { id: binario } }] }
           : await unGiro({
-            model: 'claude-sonnet-4-5',
+            model: 'claude-sonnet-5-5',   /* 29 nov 2026: Sonnet 4.5 in pensione il 30 nov */
             // ⛔ 30 agosto 2026 — LA RISPOSTA NON SI TAGLIA PIU' A META'.
             //    Era 1500, cioe' poco piu' di una pagina. Alzare il tetto NON
             //    costa di piu': si paga quello che scrive davvero.
-            max_tokens: 4000,
+            max_tokens: 6000,
+            thinking: { type: 'between_tools' },   /* come prima: niente pensiero prima di rispondere */
+            output_config: { effort: 'medium' },
             system: sistemaPerClaude(sezione, nomeReparto, oggi, ruolo),
             tools: STRUMENTI_IN_MEMORIA,
             messages: messaggi
@@ -2655,7 +2666,7 @@ export default async function (req) {
       // ---- 8. si scrive nel registro (solo il server puo') ------------
       // ⚠️ Sonnet 4.5: 3 $ per milione in ingresso, 15 in uscita; la memoria
       //    3,75 $ quando si scrive e 0,30 $ quando si legge.
-      const costo = (tin * 3 / 1e6) + (cw * 3.75 / 1e6) + (cr * 0.30 / 1e6) + (tout * 15 / 1e6);
+      const costo = (tin * 2 / 1e6) + (cw * 2.5 / 1e6) + (cr * 0.10 / 1e6) + (tout * 10 / 1e6);   /* Sonnet 5.5, 29 nov 2026 */
       /* vale 5 solo se la schermata dei prezzi si e' aperta davvero */
       const peso = (risposta && modulo && modulo.tipo === 'computo' && modulo.campi && Array.isArray(modulo.campi.prezzi)) ? PESO_PREZZI : 1;
       /* quanto vale lo dice il SERVER, non il modello (dal vivo aveva scritto

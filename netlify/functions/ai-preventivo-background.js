@@ -248,8 +248,10 @@ exports.handler = async function(event) {
           'anthropic-version': '2023-06-01'
         },
         body: JSON.stringify({
-          model: 'claude-sonnet-4-5',
-          max_tokens: 4096,
+          model: 'claude-sonnet-5-5',
+          max_tokens: 6000,
+          thinking: { type: 'between_tools' },
+          output_config: { effort: 'medium' },
           messages: [{ role: 'user', content: prompt }]
         })
       });
@@ -268,10 +270,10 @@ exports.handler = async function(event) {
       return rispondi(502, { error: msg });
     }
 
-    const risposta = data.content?.[0]?.text ?? '';
+    const risposta = (data.content || []).filter(x => x && x.type === 'text').map(x => x.text).join('\n').trim();
     const tin = data.usage?.input_tokens || 0;
     const tout = data.usage?.output_tokens || 0;
-    const costo_usd = (tin * 3 / 1e6) + (tout * 15 / 1e6);
+    const costo_usd = (tin * 2 / 1e6) + (tout * 10 / 1e6);   /* Sonnet 5.5, 29 nov 2026 */
 
     // ⚠️ Nel registro di Netlify resta scritto quanto ci ha messo: e' il
     //    numero che stasera non aveva nessuno.

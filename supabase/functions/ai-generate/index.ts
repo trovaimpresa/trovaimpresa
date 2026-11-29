@@ -29,9 +29,11 @@ const PREZZO_OUTPUT_EUR_PER_MTOK = 4.60;
 // Haiku: con i prezzi di riferimento scritti nel prompt va bene.
 // E il controllo PENSA prima di rispondere (thinking): senza, anche Sonnet
 // segnalava prezzi dentro la forbice e voci «mancanti» che c'erano gia'.
-const MODEL_FORTE = "claude-sonnet-4-5";
-const PREZZO_FORTE_INPUT_EUR_PER_MTOK  = 2.76;
-const PREZZO_FORTE_OUTPUT_EUR_PER_MTOK = 13.80;
+// ⛔ 29 nov 2026 — Sonnet 4.5 va in pensione il 30 nov 2026 (dopo: 404). Sonnet 5.5:
+// il «thinking enabled + budget» da errore 400, si usa «adaptive» + effort.
+const MODEL_FORTE = "claude-sonnet-5-5";
+const PREZZO_FORTE_INPUT_EUR_PER_MTOK  = 1.84;
+const PREZZO_FORTE_OUTPUT_EUR_PER_MTOK = 9.20;
 
 // Che giorno e' in Italia, adesso. Sempre AAAA-MM-GG.
 // Se il fuso non fosse disponibile (non dovrebbe mai succedere) si ricade
@@ -544,7 +546,7 @@ Deno.serve(async (req) => {
         body: JSON.stringify({
           model:      conf.forte ? MODEL_FORTE : MODEL,
           max_tokens: conf.maxTokens,
-          ...(conf.forte ? { thinking: { type: "enabled", budget_tokens: 3000 } } : {}),
+          ...(conf.forte ? { thinking: { type: "adaptive" }, output_config: { effort: "medium" } } : {}),
           // {{OGGI}} serve alle feature che devono interpretare date
           // relative ("giovedi prossimo"): il modello non sa che giorno e'.
           //

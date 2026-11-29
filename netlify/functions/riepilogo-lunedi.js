@@ -126,7 +126,8 @@ function plurale(n, uno, tanti) { return n + ' ' + (n === 1 ? uno : tanti); }
 //       sulla propria email si sa, sull'email di un altro e' un'altra cosa;
 //    2. chi paga: adesso e' una chiamata a settimana per una persona sola.
 // ===========================================================================
-const AI_MODELLO = 'claude-sonnet-4-5';
+/* ⛔ 29 nov 2026 — Sonnet 4.5 va in pensione il 30 nov 2026 (dopo: errore 404). Passati a Sonnet 5.5: niente temperature/prefill; il pensiero solo fra un attrezzo e l'altro (between_tools, come prima); effort esplicito. Prezzi 5.5: 2 $ in / 10 $ out per milione. */
+const AI_MODELLO = 'claude-sonnet-5-5';
 const AI_TEMPO   = 9000;   // ms — corto apposta, vedi sopra
 
 // Quello che l'AI puo' guardare: solo roba gia' calcolata qui. E' una funzione
@@ -212,7 +213,9 @@ async function frasiDellaSettimana(d) {
       },
       body: JSON.stringify({
         model: AI_MODELLO,
-        max_tokens: 400,
+        max_tokens: 600,
+        thinking: { type: 'between_tools' },
+        output_config: { effort: 'low' },
         system: istruzioniSettimana(),
         messages: [{ role: 'user', content: cosaDire(d) }]
       })

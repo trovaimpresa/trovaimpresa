@@ -184,12 +184,15 @@ exports.handler = async function(event) {
 
     // ---- 5. il modello ------------------------------------------------
     const apiBody = {
-      model: 'claude-sonnet-4-5',
-      max_tokens: 4096,
+      model: 'claude-sonnet-5-5',
+      max_tokens: 6000,
+      thinking: { type: 'between_tools' },
+      output_config: { effort: 'medium' },
       messages: [{ role: 'user', content: prompt }]
     };
     if (azione === 'supporto') {
       apiBody.model = 'claude-haiku-4-5-20251001';
+      delete apiBody.thinking; delete apiBody.output_config;   /* Haiku 4.5 non li conosce */
       apiBody.system = `Sei l'assistente di supporto di TrovaImpresa.com, marketplace per imprese edili e artigiani. Aiuti gli iscritti a usare il pannello: profilo, foto dei lavori, certificazioni, recensioni, richieste di preventivo (anche con l'AI), pubblicità, ricerca e visibilità, e il gestionale: il gestionale con l'AI è gratis per ogni iscritto, con 30 crediti AI e 50 messaggi di chat ogni mese; chi ne vuole di più compra un pacchetto dalla pagina «Ricarica crediti». Si apre dal riquadro Gestionale, nel pannello. Rispondi in italiano, breve e pratico, a passaggi. ⛔ Usa SOLO i nomi di card e pulsanti che compaiono nelle FAQ qui sotto: non inventarne altri e non inventare funzioni. Per problemi di pagamenti, account o guasti veri, invita a usare la linguetta «Scrivi a noi» della schermata «Parla con TrovaImpresa».`;
     }
 
@@ -210,7 +213,7 @@ exports.handler = async function(event) {
       return rispondi(502, { error: msg });
     }
 
-    const risposta = data.content?.[0]?.text ?? '';
+    const risposta = (data.content || []).filter(x => x && x.type === 'text').map(x => x.text).join('\n').trim();
     const tin = data.usage?.input_tokens || 0;
     const tout = data.usage?.output_tokens || 0;
     /* 7 nov 2026 — il costo si conta con le tariffe del modello che ha
@@ -220,7 +223,7 @@ exports.handler = async function(event) {
     const haiku = /haiku/.test(apiBody.model);
     const costo_usd = haiku
       ? (tin * 1 / 1e6) + (tout * 5 / 1e6)
-      : (tin * 3 / 1e6) + (tout * 15 / 1e6);
+      : (tin * 2 / 1e6) + (tout * 10 / 1e6);   /* Sonnet 5.5, 29 nov 2026 */
 
     await logRichiesta({ risposta, tokens_input: tin, tokens_output: tout, costo_usd });
 
