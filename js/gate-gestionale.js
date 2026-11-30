@@ -361,7 +361,7 @@
         box.appendChild(a);
       }
       link('Entra nel gestionale','/login-impresa?redirect=gestionale',true);
-      link('Non sei iscritto? Iscriviti gratis','/gestionale',false);
+      link('Non sei iscritto? Iscriviti gratis','/gestionale#comincia',false);
       mostraScarica();
       return;
     }
