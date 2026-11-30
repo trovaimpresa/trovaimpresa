@@ -144,6 +144,36 @@
     font-size:0.78rem; font-weight:800; padding:3px 9px; border-radius:20px;
   }
 
+  /* 30 nov 2026 — Messaggi da TrovaImpresa */
+  @keyframes msgLamp { 0%,100% { opacity:1 } 50% { opacity:.25 } }
+  @keyframes msgBanda { 0%,100% { background:#c0392b } 50% { background:#e8513f } }
+  .nav-badge.lampeggia { animation:msgLamp 1.1s ease-in-out infinite; }
+  .msg-banda { display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;
+    margin:16px 16px 0; padding:18px 22px; border-radius:14px; color:#fff; cursor:pointer;
+    font-size:20px; font-weight:800; background:#c0392b; animation:msgBanda 1.4s ease-in-out infinite; }
+  .msg-banda-btn { background:#fff; color:#c0392b; border:none; border-radius:10px; padding:11px 20px;
+    font-size:17px; font-weight:800; cursor:pointer; }
+  .msg-azioni { display:flex; gap:14px; flex-wrap:wrap; padding:16px 16px 0; }
+  .msg-btn { border:none; border-radius:12px; padding:15px 26px; font-size:17px; font-weight:800; color:#fff; cursor:pointer; }
+  .msg-btn-blu { background:#0066ff; } .msg-btn-blu:hover { background:#0052cc; }
+  .msg-btn-viola { background:#7b1fa2; } .msg-btn-viola:hover { background:#6a1b9a; }
+  .msg-etich-tutte { display:inline-block; background:#f3e5f5; color:#6a1b9a; border-radius:8px; padding:2px 9px; font-size:13.5px; font-weight:800; }
+  .msg-mini { background:#fff; border:1px solid var(--border); border-radius:8px; padding:4px 10px; font-size:14px; font-weight:700; cursor:pointer; color:#12233a; }
+  .msg-mini.rosso { color:#c0392b; border-color:#e0b4b4; }
+  .msg-ov { position:fixed; inset:0; background:rgba(10,42,77,.45); z-index:9000; display:flex; align-items:center; justify-content:center; padding:16px; }
+  .msg-fin { background:#fff; border-radius:16px; width:min(640px,100%); max-height:92vh; overflow:auto; padding:24px; box-shadow:0 18px 50px rgba(0,0,0,.25); }
+  .msg-fin h3 { margin:0 0 14px; font-size:22px; color:#0a2a4d; }
+  .msg-fin textarea, .msg-fin input[type=text] { width:100%; box-sizing:border-box; padding:13px; font-size:17px; line-height:1.6; color:#12233a;
+    border:2px solid var(--border); border-radius:11px; font-family:inherit; }
+  .msg-fin textarea { min-height:170px; resize:vertical; }
+  .msg-fin .riga { display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap; margin-top:16px; }
+  .msg-fin .chiudi { background:#fff; color:#12233a; border:2px solid var(--border); }
+  .msg-imp { padding:11px 12px; border-bottom:1px solid var(--border); cursor:pointer; font-size:16px; }
+  .msg-imp:hover { background:#f4f8ff; }
+  .msg-esito { margin-top:12px; font-size:16px; font-weight:700; }
+  @media (prefers-reduced-motion:reduce) { .nav-badge.lampeggia, .msg-banda { animation:none; } }
+  @media (max-width:900px) { .msg-griglia { grid-template-columns:1fr !important; } .msg-btn { flex:1 1 100%; } }
+
   .sidebar-footer {
     padding:16px; border-top:1px solid var(--border);
     font-size:0.8rem; color:var(--light);
@@ -794,7 +824,7 @@ body .stat-card,body .chart-card,body .table-wrap,body .cre-card,body .loc-card,
         <span class="nav-icon"><svg class="ti-ic ti-ic-solo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg></span> Candidature
       </div>
       <div class="nav-item" onclick="showSection('supporto',this)">
-        <span class="nav-icon"><svg class="ti-ic ti-ic-solo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3z"/><path d="M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg></span> Supporto dal sito
+        <span class="nav-icon"><svg class="ti-ic ti-ic-solo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span> Messaggi
         <span class="nav-badge" id="badge-supporto" style="background:var(--rosso);display:none">0</span>
       </div>
       <!-- 15 agosto 2026 (13) — chi scrive dal SITO ha un problema col suo
@@ -1353,9 +1383,18 @@ body .stat-card,body .chart-card,body .table-wrap,body .cre-card,body .loc-card,
     <!-- SUPPORTO -->
     <div class="section" id="sec-supporto">
       <div class="topbar">
-        <div class="topbar-title"><svg class="ti-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3z"/><path d="M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg> Supporto dal sito</div>
+        <div class="topbar-title"><svg class="ti-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg> Messaggi</div>
       </div>
-      <div style="display:grid;grid-template-columns:320px 1fr;gap:16px;padding:16px;align-items:start">
+      <!-- 30 nov 2026 — Messaggi da TrovaImpresa: barra rossa, poi i due pulsanti -->
+      <div id="msg-banda" class="msg-banda" style="display:none" onclick="msgApriPrimoNonLetto()">
+        <span id="msg-banda-testo">Hai 0 messaggi nuovi dalle imprese</span>
+        <button type="button" class="msg-banda-btn">Leggi adesso</button>
+      </div>
+      <div class="msg-azioni">
+        <button type="button" class="msg-btn msg-btn-blu" onclick="msgApriScriviA()">Scrivi a un'impresa</button>
+        <button type="button" class="msg-btn msg-btn-viola" onclick="msgApriScriviTutte()">Scrivi a tutte le imprese (<span id="msg-n-tutte">…</span>)</button>
+      </div>
+      <div class="msg-griglia" style="display:grid;grid-template-columns:320px 1fr;gap:16px;padding:16px;align-items:start">
         <div style="background:#fff;border:1px solid var(--border);border-radius:14px;overflow:hidden;display:flex;flex-direction:column">
           <div style="padding:12px 14px;font-weight:700;border-bottom:1px solid var(--border)">Conversazioni</div>
           <div id="supp-conv-list" style="overflow-y:auto;max-height:560px"><div class="loading" style="padding:16px">Caricamento...</div></div>
@@ -2933,10 +2972,12 @@ async function caricaSupportoAdmin() {
     return;
   }
   _suppData = { messaggi: j.messaggi || [], utenti: j.utenti || {} };
+  msgCaricaImprese().catch(() => {});
   ['sito', 'gestionale'].forEach(q => {
     renderConvList(q);
     aggiornaBadgeSupporto(q);
-    if (SUPP[q].uid) apriConversazioneAdmin(SUPP[q].uid, q);
+    if (SUPP[q].uid && String(SUPP[q].uid).indexOf('g:') === 0) msgApriGruppo(SUPP[q].uid.slice(2));
+    else if (SUPP[q].uid) apriConversazioneAdmin(SUPP[q].uid, q);
   });
 }
 
@@ -2948,6 +2989,16 @@ function convRaggruppate(q) {
     if (_origine(m) !== q) return;
     if (!map[m.user_id]) map[m.user_id] = { user_id: m.user_id, ultimo: m, nonLetti: 0, anche: false };
   });
+  // 30 nov 2026 — nei «Messaggi» entrano anche le conversazioni che hai
+  // cominciato tu («Scrivi a un'impresa»). Quelle con solo il messaggio
+  // «a tutte» no: stanno tutte insieme in una riga sola (msgGruppi).
+  if (q === 'sito') {
+    _suppData.messaggi.forEach(m => {
+      if (!m.da_admin || m.gruppo || map[m.user_id]) return;
+      if (_suppData.messaggi.some(x => x.user_id === m.user_id && !x.da_admin)) return;
+      map[m.user_id] = { user_id: m.user_id, ultimo: m, nonLetti: 0, anche: false };
+    });
+  }
   // per ognuna: l'ultimo messaggio VERO della conversazione intera, i non
   // letti di questa lista, e se scrive anche dall'altra parte
   Object.keys(map).forEach(uid => {
@@ -2964,11 +3015,25 @@ function renderConvList(q) {
   const box = document.getElementById(cfg.lista);
   if (!box) return;
   const convs = convRaggruppate(q);
-  if (!convs.length) {
+  const gruppi = q === 'sito' ? msgGruppi() : [];
+  if (!convs.length && !gruppi.length) {
     box.innerHTML = '<div style="padding:16px;color:#888">Nessuna conversazione ' + esc(cfg.etichetta) + '.</div>';
     return;
   }
-  box.innerHTML = convs.map(c => {
+  // in cima l'ultima cosa successa: conversazioni e messaggi «a tutte» insieme
+  const righe = convs.map(c => ({ t: new Date(c.ultimo.created_at), c }))
+    .concat(gruppi.map(g => ({ t: new Date(g.created_at), g })))
+    .sort((a, b) => b.t - a.t);
+  box.innerHTML = righe.map(r => {
+    if (r.g) {
+      const g = r.g;
+      const att = (cfg.uid === 'g:' + g.gruppo) ? 'background:var(--verde3)' : '';
+      return '<div onclick="msgApriGruppo(\'' + g.gruppo + '\')" style="padding:12px 14px;border-bottom:1px solid var(--border);cursor:pointer;' + att + '">'
+        + '<div style="font-weight:700;font-size:14px"><span class="msg-etich-tutte">A tutte le imprese</span> <span style="color:#5b6b80;font-weight:600">(' + g.quante + ')</span></div>'
+        + '<div style="font-size:14.5px;color:#888;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc((g.messaggio || '').slice(0, 42)) + '</div>'
+        + '<div style="font-size:13.5px;color:#5b6b80;margin-top:2px">Letto da ' + g.lette + ' su ' + g.quante + '</div></div>';
+    }
+    const c = r.c;
     const u = _suppData.utenti[c.user_id] || {};
     const nome = esc(u.nome || 'Utente');
     const anteprima = esc((c.ultimo.messaggio || '').slice(0, 42));
@@ -2980,6 +3045,18 @@ function renderConvList(q) {
       + '<div style="font-size:14.5px;color:#888;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + anteprima + '</div>'
       + anche + '</div>';
   }).join('');
+}
+
+// 30 nov 2026 — i messaggi mandati «a tutte le imprese», uno per gruppo
+function msgGruppi() {
+  const m = {};
+  _suppData.messaggi.forEach(x => {
+    if (!x.da_admin || !x.gruppo) return;
+    if (!m[x.gruppo]) m[x.gruppo] = { gruppo: x.gruppo, messaggio: x.messaggio, created_at: x.created_at, modificato_il: x.modificato_il, quante: 0, lette: 0 };
+    m[x.gruppo].quante++;
+    if (x.letto) m[x.gruppo].lette++;
+  });
+  return Object.values(m);
 }
 
 // 3 settembre 2026 — foto, screenshot o PDF allegati dall'impresa (link firmato dal server)
@@ -3000,6 +3077,8 @@ async function apriConversazioneAdmin(uid, q) {
   const u = _suppData.utenti[uid] || {};
   document.getElementById(cfg.nome).textContent = (u.nome || 'Utente') + (u.email ? ' \u00b7 ' + u.email : '');
   document.getElementById(cfg.del).style.display = '';
+  const inpR = document.getElementById(cfg.input);
+  if (inpR) { inpR.disabled = false; inpR.placeholder = 'Scrivi una risposta...'; }
   // ⚠️ la conversazione INTERA, non solo i messaggi di questa lista: dividere
   // le sezioni serve a sapere da dove ti scrive, non a farti rispondere
   // avendo letto meta' delle cose.
@@ -3023,14 +3102,17 @@ async function apriConversazioneAdmin(uid, q) {
     // bolla. Il browser gira in tondo e stringe tutto al minimo.
     // Adesso la larghezza la decide UNA cosa sola: il contenitore (80%).
     // La bolla dentro prende quello che c'e', e le parole restano intere.
-    return '<div style="align-self:flex-end;display:flex;align-items:flex-start;gap:6px;max-width:80%;min-width:0">'
-      + '<button onclick="eliminaMsgAdmin(\'' + m.id + '\',\'' + q + '\')" title="Elimina questo messaggio"'
-      + ' style="flex:0 0 auto;background:none;border:none;cursor:pointer;font-size:15px;opacity:.45;padding:6px 2px"'
-      + ' onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=.45">\ud83d\uddd1</button>'
+    /* 30 nov 2026 — Modifica e Cancella sotto ogni tuo messaggio; se e' «a tutte», valgono per tutte */
+    return '<div style="align-self:flex-end;display:flex;flex-direction:column;align-items:flex-end;gap:5px;max-width:80%;min-width:0">'
+      + (m.gruppo ? '<span class="msg-etich-tutte">A tutte le imprese</span>' : '')
       + '<div style="' + style.replace('align-self:flex-end;', '').replace('max-width:75%;', 'max-width:100%;min-width:0;') + '">' + esc(m.messaggio || '')
+      + (m.modificato_il ? '<div style="font-size:13px;margin-top:5px;opacity:.85">(modificato)</div>' : '')
       /* 27 set 2026 — la spunta: «Consegnata» appena scritta, «Letta» quando l'impresa apre la chat */
       + '<div style="font-size:13px;margin-top:7px">' + (m.letto ? '<span style="display:inline-block;background:#fff;border:1px solid rgba(0,0,0,.12);border-radius:10px;padding:1px 8px;font-weight:800;color:#0a84ff">✓✓ Letta</span>' : '<span style="display:inline-block;background:#fff;border:1px solid rgba(0,0,0,.12);border-radius:10px;padding:1px 8px;font-weight:800;color:#6b7280">✓ Consegnata</span>') + '</div>' + '</div>'
-      + '</div>';
+      + '<div style="display:flex;gap:6px">'
+      + '<button class="msg-mini" onclick="msgModifica(\'' + m.id + '\',\'' + (m.gruppo || '') + '\')">Modifica</button>'
+      + '<button class="msg-mini rosso" onclick="msgCancella(\'' + m.id + '\',\'' + (m.gruppo || '') + '\')">Cancella</button>'
+      + '</div></div>';
   }).join('');
   box.scrollTop = box.scrollHeight;
   renderConvList(q);
@@ -3042,7 +3124,7 @@ async function apriConversazioneAdmin(uid, q) {
 async function rispondiSupportoAdmin(q) {
   q = q || 'sito';
   const cfg = SUPP[q];
-  if (!cfg.uid) return;
+  if (!cfg.uid || String(cfg.uid).indexOf('g:') === 0) return;
   const inp = document.getElementById(cfg.input);
   const txt = (inp.value || '').trim();
   if (!txt) return;
@@ -3083,6 +3165,203 @@ function aggiornaBadgeSupporto(q) {
   const b = document.getElementById(cfg.badge);
   if (!b) return;
   if (tot > 0) { b.textContent = tot; b.style.display = ''; } else { b.style.display = 'none'; }
+  /* 30 nov 2026 — «Messaggi»: il numero lampeggia e in cima alla sezione c'e' la barra rossa */
+  if (q === 'sito') {
+    b.classList.toggle('lampeggia', tot > 0);
+    const banda = document.getElementById('msg-banda');
+    if (banda) {
+      banda.style.display = tot > 0 ? '' : 'none';
+      document.getElementById('msg-banda-testo').textContent = tot === 1
+        ? 'Hai 1 messaggio nuovo dalle imprese' : 'Hai ' + tot + ' messaggi nuovi dalle imprese';
+    }
+  }
+}
+
+// =====================================================================
+// 30 nov 2026 — MESSAGGI DA TROVAIMPRESA (parte 2: admin)
+// Scrivi a un'impresa · Scrivi a tutte · Modifica/Cancella i tuoi.
+// Tutto passa da admin-supporto.js (service_role, credenziali riverificate).
+// =====================================================================
+let _msgImprese = null;
+async function msgCaricaImprese(forza) {
+  if (_msgImprese && !forza) return _msgImprese;
+  const j = await suppFetch('imprese_messaggi');
+  if (j && j.success) _msgImprese = j.imprese || [];
+  const n = document.getElementById('msg-n-tutte');
+  if (n) n.textContent = _msgImprese ? _msgImprese.length : '?';
+  return _msgImprese || [];
+}
+
+function msgFinestra(html) {
+  msgChiudi();
+  const ov = document.createElement('div');
+  ov.className = 'msg-ov'; ov.id = 'msg-ov';
+  ov.innerHTML = '<div class="msg-fin" role="dialog" aria-modal="true">' + html + '</div>';
+  ov.addEventListener('mousedown', e => { if (e.target === ov) msgChiudi(); });
+  document.body.appendChild(ov);
+  const f = ov.querySelector('input[type=text],textarea');
+  if (f) setTimeout(() => f.focus(), 50);
+  return ov;
+}
+function msgChiudi() { const o = document.getElementById('msg-ov'); if (o) o.remove(); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') msgChiudi(); });
+function msgEsito(t, ok) {
+  const d = document.getElementById('msg-esito');
+  if (d) { d.textContent = t; d.style.color = ok ? '#1b8a3f' : '#b3261e'; }
+}
+
+function msgApriPrimoNonLetto() {
+  showSection('supporto', document.querySelector('.nav-item[onclick*="\'supporto\'"]'));
+  const c = convRaggruppate('sito').find(x => x.nonLetti > 0);
+  if (c) apriConversazioneAdmin(c.user_id, 'sito');
+}
+
+// ---------- Scrivi a un'impresa ----------
+let _msgScelta = null;
+async function msgApriScriviA() {
+  _msgScelta = null;
+  msgFinestra('<h3>Scrivi a un\'impresa</h3>'
+    + '<input type="text" id="msg-cerca" placeholder="Cerca per nome o città" oninput="msgFiltra()" autocomplete="off">'
+    + '<div id="msg-elenco" style="max-height:300px;overflow:auto;margin-top:8px;border:1px solid var(--border);border-radius:11px"><div style="padding:12px;color:#5b6b80">Carico le imprese…</div></div>'
+    + '<div id="msg-scritto" style="display:none">'
+    + '<div id="msg-a" style="margin:14px 0 8px;font-size:17px;font-weight:800;color:#0a2a4d"></div>'
+    + '<textarea id="msg-testo" placeholder="Scrivi qui il messaggio..."></textarea></div>'
+    + '<div id="msg-esito" class="msg-esito"></div>'
+    + '<div class="riga"><button class="msg-btn chiudi" onclick="msgChiudi()">Chiudi</button>'
+    + '<button id="msg-invia" class="msg-btn msg-btn-blu" style="display:none" onclick="msgInviaA()">Invia</button></div>');
+  await msgCaricaImprese();
+  msgFiltra();
+}
+function msgFiltra() {
+  const box = document.getElementById('msg-elenco');
+  if (!box) return;
+  const q = (document.getElementById('msg-cerca').value || '').trim().toLowerCase();
+  const tutte = _msgImprese || [];
+  const trovate = tutte.filter(i => !q || (i.nome + ' ' + i.citta + ' ' + i.email).toLowerCase().includes(q)).slice(0, 40);
+  if (!trovate.length) { box.innerHTML = '<div style="padding:12px;color:#5b6b80">Nessuna impresa trovata.</div>'; return; }
+  box.innerHTML = trovate.map(i => '<div class="msg-imp" data-uid="' + esc(i.user_id) + '"><b>' + esc(i.nome) + '</b>'
+    + (i.citta ? ' <span style="color:#5b6b80">· ' + esc(i.citta) + '</span>' : '') + '</div>').join('');
+  box.querySelectorAll('.msg-imp').forEach(d => d.onclick = () => msgScegli(d.getAttribute('data-uid')));
+}
+function msgScegli(uid) {
+  const i = (_msgImprese || []).find(x => String(x.user_id) === String(uid));
+  if (!i) return;
+  _msgScelta = i;
+  document.getElementById('msg-a').textContent = 'A: ' + i.nome + (i.citta ? ' · ' + i.citta : '');
+  document.getElementById('msg-scritto').style.display = '';
+  document.getElementById('msg-invia').style.display = '';
+  document.getElementById('msg-elenco').style.display = 'none';
+  document.getElementById('msg-cerca').style.display = 'none';
+  document.getElementById('msg-testo').focus();
+}
+async function msgInviaA() {
+  if (!_msgScelta) return;
+  const t = (document.getElementById('msg-testo').value || '').trim();
+  if (!t) { msgEsito('Scrivi prima il messaggio.'); return; }
+  const btn = document.getElementById('msg-invia'); btn.disabled = true; msgEsito('Invio…', true);
+  const j = await suppFetch('scrivi_a', { user_id: _msgScelta.user_id, messaggio: t });
+  btn.disabled = false;
+  if (!j || !j.success) { msgEsito('Non è partito: ' + ((j && j.error) || 'riprova')); return; }
+  const uid = _msgScelta.user_id;
+  msgChiudi();
+  rqaToast(j.email ? 'Messaggio mandato, e avvisata per email' : 'Messaggio mandato (email non partita)');
+  await caricaSupportoAdmin();
+  apriConversazioneAdmin(uid, 'sito');
+}
+
+// ---------- Scrivi a tutte le imprese ----------
+async function msgApriScriviTutte() {
+  const tutte = await msgCaricaImprese(true);
+  msgFinestra('<h3>Scrivi a tutte le imprese (' + tutte.length + ')</h3>'
+    + '<textarea id="msg-testo" placeholder="Scrivi qui il messaggio..."></textarea>'
+    + '<div id="msg-esito" class="msg-esito"></div>'
+    + '<div class="riga" id="msg-riga"><button class="msg-btn chiudi" onclick="msgChiudi()">Chiudi</button>'
+    + '<button class="msg-btn chiudi" onclick="msgInviaTutte(true)">Prova: solo a me</button>'
+    + '<button class="msg-btn msg-btn-viola" onclick="msgChiediTutte(' + tutte.length + ')">Manda a tutte (' + tutte.length + ')</button></div>');
+}
+function msgChiediTutte(n) {
+  if (!(document.getElementById('msg-testo').value || '').trim()) { msgEsito('Scrivi prima il messaggio.'); return; }
+  document.getElementById('msg-riga').innerHTML = '<div style="flex:1 1 100%;font-size:17px;font-weight:700;color:#0a2a4d;text-align:right">Arriva a ' + n + ' imprese, con l\'email. Mando?</div>'
+    + '<button class="msg-btn chiudi" onclick="msgApriScriviTutte()">No, torna indietro</button>'
+    + '<button class="msg-btn msg-btn-viola" onclick="msgInviaTutte(false)">Sì, manda a tutte</button>';
+}
+async function msgInviaTutte(prova) {
+  const t = (document.getElementById('msg-testo').value || '').trim();
+  if (!t) { msgEsito('Scrivi prima il messaggio.'); return; }
+  document.querySelectorAll('#msg-riga button').forEach(b => b.disabled = true);
+  msgEsito('Invio…', true);
+  const j = await suppFetch('scrivi_a_tutte', { messaggio: t, prova: !!prova });
+  document.querySelectorAll('#msg-riga button').forEach(b => b.disabled = false);
+  if (!j || !j.success) { msgEsito('Non è partito: ' + ((j && j.error) || 'riprova')); return; }
+  const em = j.email ? 'L\'email parte fra qualche minuto (la vedi in «Email inviate»).' : 'Attenzione: l\'email non è partita.';
+  if (prova) { msgEsito('Prova mandata a te. ' + em, !!j.email); await caricaSupportoAdmin(); return; }
+  msgChiudi();
+  rqaToast('Messaggio arrivato a ' + j.quante + ' imprese. ' + em);
+  await caricaSupportoAdmin();
+  msgApriGruppo(j.gruppo);
+}
+
+// ---------- un messaggio «a tutte», aperto ----------
+function msgApriGruppo(g) {
+  const cfg = SUPP.sito;
+  const info = msgGruppi().find(x => x.gruppo === g);
+  if (!info) { cfg.uid = null; return; }
+  cfg.uid = 'g:' + g;
+  document.getElementById(cfg.nome).textContent = 'A tutte le imprese (' + info.quante + ')';
+  document.getElementById(cfg.del).style.display = 'none';
+  const inp = document.getElementById(cfg.input);
+  if (inp) { inp.value = ''; inp.disabled = true; inp.placeholder = 'Per scrivere di nuovo a tutte usa «Scrivi a tutte le imprese».'; }
+  const box = document.getElementById(cfg.msgs);
+  box.innerHTML = '<div style="align-self:flex-end;display:flex;flex-direction:column;align-items:flex-end;gap:5px;max-width:80%">'
+    + '<span class="msg-etich-tutte">A tutte le imprese</span>'
+    + '<div style="padding:12px 16px;border-radius:12px;font-size:15.5px;line-height:1.6;font-weight:500;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--verde);color:#fff">'
+    + esc(info.messaggio || '') + (info.modificato_il ? '<div style="font-size:13px;margin-top:5px;opacity:.85">(modificato)</div>' : '')
+    + '<div style="font-size:13px;margin-top:7px"><span style="display:inline-block;background:#fff;border-radius:10px;padding:1px 8px;font-weight:800;color:#0a84ff">Letto da ' + info.lette + ' su ' + info.quante + '</span></div></div>'
+    + '<div style="display:flex;gap:6px"><button class="msg-mini" onclick="msgModifica(\'\',\'' + g + '\')">Modifica</button>'
+    + '<button class="msg-mini rosso" onclick="msgCancella(\'\',\'' + g + '\')">Cancella</button></div></div>';
+  renderConvList('sito');
+}
+
+// ---------- Modifica / Cancella ----------
+function msgTrova(id, g) {
+  return _suppData.messaggi.find(m => g ? m.gruppo === g : String(m.id) === String(id));
+}
+function msgModifica(id, g) {
+  const m = msgTrova(id, g);
+  if (!m) return;
+  const n = g ? msgGruppi().find(x => x.gruppo === g).quante : 0;
+  msgFinestra('<h3>Modifica il messaggio</h3>'
+    + (g ? '<div style="margin-bottom:10px"><span class="msg-etich-tutte">Cambia per tutte le ' + n + ' imprese</span></div>' : '')
+    + '<textarea id="msg-testo"></textarea>'
+    + '<div id="msg-esito" class="msg-esito"></div>'
+    + '<div class="riga"><button class="msg-btn chiudi" onclick="msgChiudi()">Chiudi</button>'
+    + '<button id="msg-salva" class="msg-btn msg-btn-blu">Salva</button></div>');
+  document.getElementById('msg-testo').value = m.messaggio || '';
+  document.getElementById('msg-salva').onclick = async () => {
+    const t = (document.getElementById('msg-testo').value || '').trim();
+    if (!t) { msgEsito('Il messaggio non può essere vuoto.'); return; }
+    const j = await suppFetch(g ? 'modifica_gruppo' : 'modifica_msg', g ? { gruppo: g, messaggio: t } : { msg_id: id, messaggio: t });
+    if (!j || !j.success) { msgEsito('Non salvato: ' + ((j && j.error) || 'riprova')); return; }
+    msgChiudi();
+    rqaToast(g ? 'Modificato per tutte le ' + j.quante + ' imprese' : 'Messaggio modificato');
+    await caricaSupportoAdmin();
+  };
+}
+async function msgCancella(id, g) {
+  const n = g ? (msgGruppi().find(x => x.gruppo === g) || {}).quante : 0;
+  if (!confirm(g ? 'Cancellare questo messaggio per tutte le ' + n + ' imprese?\n\nSparisce dai loro pannelli e non si torna indietro.'
+                 : 'Cancellare questo messaggio?\n\nSparisce anche all\'impresa e non si torna indietro.')) return;
+  const j = await suppFetch(g ? 'cancella_gruppo' : 'cancella_msg', g ? { gruppo: g } : { msg_id: id });
+  if (!j || !j.success) { alert('Non cancellato: ' + ((j && j.error) || 'riprova')); return; }
+  if (g && SUPP.sito.uid === 'g:' + g) {
+    SUPP.sito.uid = null;
+    document.getElementById(SUPP.sito.nome).textContent = 'Seleziona una conversazione';
+    document.getElementById(SUPP.sito.msgs).innerHTML = '';
+    const inp = document.getElementById(SUPP.sito.input);
+    if (inp) { inp.disabled = false; inp.placeholder = 'Scrivi una risposta...'; }
+  }
+  rqaToast(g ? 'Cancellato per tutte le ' + j.quante + ' imprese' : 'Messaggio cancellato');
+  await caricaSupportoAdmin();
 }
 
 // ===== SCRITTURE ADMIN =====
@@ -3104,7 +3383,7 @@ async function inviaMsgInterno(userId) {
   const txt = (campo.value || '').trim();
   if (!txt) { esito.style.color = '#b3261e'; esito.textContent = 'Scrivi prima il messaggio.'; return; }
   btn.disabled = true; esito.style.color = '#5b6b80'; esito.textContent = 'Invio…';
-  const j = await suppFetch('reply', { user_id: userId, messaggio: txt });
+  const j = await suppFetch('scrivi_a', { user_id: userId, messaggio: txt });
   btn.disabled = false;
   if (!j || !j.success) {
     esito.style.color = '#b3261e';
@@ -3113,7 +3392,7 @@ async function inviaMsgInterno(userId) {
   }
   campo.value = '';
   esito.style.color = '#1b8a3f';
-  esito.textContent = 'Messaggio inviato. Lo vedrà entrando nel suo pannello, alla voce Supporto.';
+  esito.textContent = j.email ? 'Messaggio inviato, e avvisata per email.' : 'Messaggio inviato (email non partita).';
   if (typeof caricaSupportoAdmin === 'function') caricaSupportoAdmin();
 }
 

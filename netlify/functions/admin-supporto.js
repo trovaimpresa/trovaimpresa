@@ -47,6 +47,7 @@ async function mandaEmail(to, subject, corpo) {
 
 // Gestione chat di supporto lato ADMIN (service_role).
 // Azioni: list | reply | delete_conv | delete_msg | mark_read
+// + 30 nov 2026: imprese_messaggi | scrivi_a | scrivi_a_tutte | modifica_msg | cancella_msg | modifica_gruppo | cancella_gruppo
 exports.handler = async function (event) {
   if (event.httpMethod === 'OPTIONS') return { statusCode: 204, headers: corsHeaders, body: '' };
   if (event.httpMethod !== 'POST') return { statusCode: 405, headers: corsHeaders, body: JSON.stringify({ error: 'Method Not Allowed' }) };
@@ -59,9 +60,9 @@ exports.handler = async function (event) {
     return { statusCode: 500, headers: corsHeaders, body: JSON.stringify({ error: 'Configurazione server mancante.' }) };
   }
 
-  let u, p, action, user_id, messaggio, msg_id, richiesta_id, origine;
+  let u, p, action, user_id, messaggio, msg_id, richiesta_id, origine, gruppo, prova;
   try {
-    ({ u, p, action, user_id, messaggio, msg_id, richiesta_id, origine } = JSON.parse(event.body || '{}'));
+    ({ u, p, action, user_id, messaggio, msg_id, richiesta_id, origine, gruppo, prova } = JSON.parse(event.body || '{}'));
   } catch {
     return { statusCode: 400, headers: corsHeaders, body: JSON.stringify({ error: 'Body JSON non valido.' }) };
   }
@@ -185,6 +186,114 @@ exports.handler = async function (event) {
       const file = (conAll || []).map(r => r.allegato).filter(Boolean);
       if (file.length) { try { await sb.storage.from('supporto-allegati').remove(file); } catch (e) {} }
       return { statusCode: 200, headers: corsHeaders, body: JSON.stringify({ success: true }) };
+    }
+
+    // =================================================================
+    // 30 nov 2026 — MESSAGGI DA TROVAIMPRESA (parte 2: admin)
+    // Alex scrive per primo a un'impresa, o a tutte. Stessa tabella della
+    // chat «Parla con TrovaImpresa»: l'impresa lo trova nel suo pannello.
+    // =================================================================
+    const testo = String(messaggio == null ? '' : messaggio).trim();
+    const ok = (o) => ({ statusCode: 200, headers: corsHeaders, body: JSON.stringify(Object.assign({ success: true }, o || {})) });
+    const no = (code, e) => ({ statusCode: code, headers: corsHeaders, body: JSON.stringify({ error: e }) });
+    const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+    // chi puo' ricevere: imprese vere (non di prova), con l'email confermata
+    // e un account. Le stesse regole servono alla ricerca e a «tutte».
+    async function impreseDestinatarie() {
+      const { data, error } = await sb.from('imprese')
+        .select('user_id, nome, nome_attivita, email, citta, email_promo, created_at')
+        .eq('is_test', false).eq('email_confermata', true).not('user_id', 'is', null)
+        .order('created_at', { ascending: false });
+      if (error) throw error;
+      const visti = new Set();
+      return (data || []).filter(r => r.user_id && !visti.has(r.user_id) && visti.add(r.user_id));
+    }
+
+    if (action === 'imprese_messaggi') {
+      const lista = await impreseDestinatarie();
+      return ok({ imprese: lista.map(r => ({ user_id: r.user_id, nome: r.nome_attivita || r.nome || r.email || 'Impresa', citta: r.citta || '', email: r.email || '' })) });
+    }
+
+    if (action === 'scrivi_a') {
+      if (!UUID.test(String(user_id || ''))) return no(400, 'Impresa mancante.');
+      if (!testo) return no(400, 'Scrivi prima il messaggio.');
+      if (testo.length > 5000) return no(400, 'Messaggio troppo lungo.');
+      const { data: imp } = await sb.from('imprese').select('user_id').eq('user_id', user_id).limit(1);
+      if (!imp || !imp.length) return no(404, 'Impresa non trovata.');
+      const { data: riga, error } = await sb.from('supporto_messaggi')
+        .insert({ user_id, da_admin: true, messaggio: testo, letto: false, origine: 'sito' }).select('id');
+      if (error) throw error;
+      if (!riga || !riga.length) return no(500, 'Messaggio non salvato.');
+      const dest = await emailDi(sb, user_id);
+      let email = false;
+      if (dest) email = await mandaEmail(dest.email, 'Hai un messaggio da TrovaImpresa', `
+          <p>Gentile${dest.nome ? ' ' + escH(dest.nome) : ''},</p>
+          <p>ti abbiamo scritto un messaggio nel tuo pannello:</p>
+          <blockquote style="border-left:4px solid #0066ff;margin:18px 0;padding:8px 0 8px 16px;color:#334;white-space:pre-wrap">${escH(testo)}</blockquote>
+          <p><a href="https://trovaimpresa.com/login-impresa.html" style="display:inline-block;background:#0066ff;color:#fff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:10px">Leggi e rispondi</a></p>`);
+      return ok({ email });
+    }
+
+    if (action === 'scrivi_a_tutte') {
+      if (!testo) return no(400, 'Scrivi prima il messaggio.');
+      if (testo.length > 5000) return no(400, 'Messaggio troppo lungo.');
+      let lista = await impreseDestinatarie();
+      if (prova) {
+        // la prova arriva solo ad Alex: messaggio nel suo pannello (se ha
+        // una scheda con info@trovaimpresa.com) ed email a info@
+        const { data: io } = await sb.from('imprese').select('user_id, nome, nome_attivita, email')
+          .ilike('email', 'info@trovaimpresa.com').not('user_id', 'is', null).limit(1);
+        lista = io || [];
+      }
+      const g = require('crypto').randomUUID();
+      const righe = lista.map(r => ({ user_id: r.user_id, da_admin: true, messaggio: testo, letto: false, origine: 'sito', gruppo: g }));
+      let messe = 0;
+      for (let k = 0; k < righe.length; k += 500) {
+        const { data, error } = await sb.from('supporto_messaggi').insert(righe.slice(k, k + 500)).select('id');
+        if (error) {
+          // a meta': tolgo quello che e' entrato, cosi' non resta un messaggio
+          // arrivato solo a una parte delle imprese
+          await sb.from('supporto_messaggi').delete().eq('gruppo', g);
+          throw error;
+        }
+        messe += (data || []).length;
+      }
+      // l'email parte in background (invio unico di Resend: niente tetto
+      // dei 100 al giorno). Il server rilegge tutto dal gruppo.
+      let email = false;
+      try {
+        const base = process.env.URL || 'https://trovaimpresa.com';
+        const r = await fetch(base + '/.netlify/functions/messaggio-tutte-background', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ u, p, gruppo: g, prova: !!prova, testo: prova ? testo : undefined })
+        });
+        email = r.status === 202 || r.ok;
+        if (!email) console.error('[admin-supporto] background', r.status);
+      } catch (e) { console.error('[admin-supporto] background', e.message); }
+      return ok({ gruppo: g, quante: messe, email });
+    }
+
+    if (action === 'modifica_msg' || action === 'modifica_gruppo') {
+      if (!testo) return no(400, 'Il messaggio non può essere vuoto.');
+      if (testo.length > 5000) return no(400, 'Messaggio troppo lungo.');
+      let q = sb.from('supporto_messaggi').update({ messaggio: testo, modificato_il: new Date().toISOString() }).eq('da_admin', true);
+      if (action === 'modifica_msg') { if (!msg_id) return no(400, 'msg_id mancante.'); q = q.eq('id', msg_id); }
+      else { if (!UUID.test(String(gruppo || ''))) return no(400, 'gruppo mancante.'); q = q.eq('gruppo', gruppo); }
+      const { data, error } = await q.select('id');
+      if (error) throw error;
+      if (!data || !data.length) return no(404, 'Messaggio non trovato, oppure non è tuo.');
+      return ok({ quante: data.length });
+    }
+
+    if (action === 'cancella_msg' || action === 'cancella_gruppo') {
+      let q = sb.from('supporto_messaggi').delete().eq('da_admin', true);
+      if (action === 'cancella_msg') { if (!msg_id) return no(400, 'msg_id mancante.'); q = q.eq('id', msg_id); }
+      else { if (!UUID.test(String(gruppo || ''))) return no(400, 'gruppo mancante.'); q = q.eq('gruppo', gruppo); }
+      const { data, error } = await q.select('id');
+      if (error) throw error;
+      if (!data || !data.length) return no(404, 'Messaggio non trovato, oppure non è tuo.');
+      return ok({ quante: data.length });
     }
 
     return { statusCode: 400, headers: corsHeaders, body: JSON.stringify({ error: 'Azione non consentita.' }) };
