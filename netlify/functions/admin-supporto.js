@@ -60,9 +60,9 @@ exports.handler = async function (event) {
     return { statusCode: 500, headers: corsHeaders, body: JSON.stringify({ error: 'Configurazione server mancante.' }) };
   }
 
-  let u, p, action, user_id, messaggio, msg_id, richiesta_id, origine, gruppo, prova;
+  let u, p, action, user_id, messaggio, msg_id, richiesta_id, origine, gruppo, prova, user_ids;
   try {
-    ({ u, p, action, user_id, messaggio, msg_id, richiesta_id, origine, gruppo, prova } = JSON.parse(event.body || '{}'));
+    ({ u, p, action, user_id, messaggio, msg_id, richiesta_id, origine, gruppo, prova, user_ids } = JSON.parse(event.body || '{}'));
   } catch {
     return { statusCode: 400, headers: corsHeaders, body: JSON.stringify({ error: 'Body JSON non valido.' }) };
   }
@@ -202,7 +202,7 @@ exports.handler = async function (event) {
     // e un account. Le stesse regole servono alla ricerca e a «tutte».
     async function impreseDestinatarie() {
       const { data, error } = await sb.from('imprese')
-        .select('user_id, nome, nome_attivita, email, citta, email_promo, created_at')
+        .select('user_id, nome, nome_attivita, email, citta, tipo, mestiere, email_promo, created_at')
         .eq('is_test', false).eq('email_confermata', true).not('user_id', 'is', null)
         .order('created_at', { ascending: false });
       if (error) throw error;
@@ -212,7 +212,7 @@ exports.handler = async function (event) {
 
     if (action === 'imprese_messaggi') {
       const lista = await impreseDestinatarie();
-      return ok({ imprese: lista.map(r => ({ user_id: r.user_id, nome: r.nome_attivita || r.nome || r.email || 'Impresa', citta: r.citta || '', email: r.email || '' })) });
+      return ok({ imprese: lista.map(r => ({ user_id: r.user_id, nome: r.nome_attivita || r.nome || r.email || 'Impresa', citta: r.citta || '', email: r.email || '', tipo: r.tipo || '', mestiere: r.mestiere || '', completo: !!(r.nome_attivita && String(r.nome_attivita).trim()) })) });
     }
 
     if (action === 'scrivi_a') {
@@ -235,10 +235,19 @@ exports.handler = async function (event) {
       return ok({ email });
     }
 
-    if (action === 'scrivi_a_tutte') {
+    // «a tutte» e «a chi scegli tu» (30 nov): stessa strada, cambia solo chi riceve
+    if (action === 'scrivi_a_tutte' || action === 'scrivi_a_scelte') {
       if (!testo) return no(400, 'Scrivi prima il messaggio.');
       if (testo.length > 5000) return no(400, 'Messaggio troppo lungo.');
       let lista = await impreseDestinatarie();
+      const tipoG = action === 'scrivi_a_scelte' ? 'scelte' : 'tutte';
+      if (tipoG === 'scelte') {
+        // si scrive solo a imprese che potrebbero ricevere anche «a tutte»:
+        // un id strano mandato dal browser non passa
+        const scelte = new Set((Array.isArray(user_ids) ? user_ids : []).map(String).filter(x => UUID.test(x)));
+        lista = lista.filter(r => scelte.has(String(r.user_id)));
+        if (!lista.length && !prova) return no(400, 'Scegli almeno un\'impresa.');
+      }
       if (prova) {
         // la prova arriva solo ad Alex: messaggio nel suo pannello (se ha
         // una scheda con info@trovaimpresa.com) ed email a info@
@@ -247,7 +256,7 @@ exports.handler = async function (event) {
         lista = io || [];
       }
       const g = require('crypto').randomUUID();
-      const righe = lista.map(r => ({ user_id: r.user_id, da_admin: true, messaggio: testo, letto: false, origine: 'sito', gruppo: g }));
+      const righe = lista.map(r => ({ user_id: r.user_id, da_admin: true, messaggio: testo, letto: false, origine: 'sito', gruppo: g, gruppo_tipo: tipoG }));
       let messe = 0;
       for (let k = 0; k < righe.length; k += 500) {
         const { data, error } = await sb.from('supporto_messaggi').insert(righe.slice(k, k + 500)).select('id');

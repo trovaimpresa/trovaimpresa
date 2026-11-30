@@ -110,12 +110,13 @@ exports.handler = async function (event) {
   if (!process.env.RESEND_API_KEY) { console.error('[messaggio-tutte] RESEND_API_KEY mancante'); return { statusCode: 500 }; }
 
   const sb = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_KEY);
-  let testo = '', persone = [];
+  let testo = '', persone = [], etichetta = 'messaggio_a_tutte';
   try {
     const { data: righe, error } = await sb.from('supporto_messaggi')
-      .select('user_id, messaggio').eq('gruppo', gruppo).eq('da_admin', true);
+      .select('user_id, messaggio, gruppo_tipo').eq('gruppo', gruppo).eq('da_admin', true);
     if (error) throw error;
     testo = (righe && righe[0] && righe[0].messaggio) || corpo.testo || '';
+    etichetta = (righe && righe[0] && righe[0].gruppo_tipo === 'scelte') ? 'messaggio_a_scelte' : 'messaggio_a_tutte';
     if (prova) {
       persone = [{ email: EMAIL_PROVA, nome: 'Alessio' }];
       if (!testo) { console.error('[messaggio-tutte] prova senza testo'); return { statusCode: 200 }; }
@@ -140,7 +141,7 @@ exports.handler = async function (event) {
     const segId = await segmentoNuovo(prova ? NOME_SEGMENTO_PROVA : NOME_SEGMENTO);
     const conti = await caricaContatti(segId, persone);
     const b = await resend('POST', '/broadcasts', {
-      name: (prova ? 'PROVA ' : '') + 'Messaggio a tutte ' + new Date().toISOString().slice(0, 16).replace('T', ' '),
+      name: (prova ? 'PROVA ' : '') + (etichetta === 'messaggio_a_scelte' ? 'Messaggio alle scelte ' : 'Messaggio a tutte ') + new Date().toISOString().slice(0, 16).replace('T', ' '),
       from: MITTENTE,
       reply_to: 'info@trovaimpresa.com',
       subject: 'Hai un messaggio da TrovaImpresa',
@@ -151,7 +152,7 @@ exports.handler = async function (event) {
     console.log('[messaggio-tutte] broadcast', b.id, 'contatti', JSON.stringify(conti));
     try {
       await sb.from('admin_email_inviate').insert({
-        modo: prova ? 'prova' : 'vero', gruppo: 'messaggio_a_tutte',
+        modo: prova ? 'prova' : 'vero', gruppo: etichetta,
         oggetto: 'Hai un messaggio da TrovaImpresa', testo,
         quanti: persone.length, destinatari: persone.map(x => x.email)
       });
@@ -161,7 +162,7 @@ exports.handler = async function (event) {
     console.error('[messaggio-tutte] ERRORE', e.message);
     try {
       await sb.from('admin_email_inviate').insert({
-        modo: prova ? 'prova' : 'vero', gruppo: 'messaggio_a_tutte',
+        modo: prova ? 'prova' : 'vero', gruppo: etichetta,
         oggetto: 'NON PARTITA: ' + e.message.slice(0, 180), testo, quanti: 0, destinatari: []
       });
     } catch (e2) {}

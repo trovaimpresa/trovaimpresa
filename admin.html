@@ -156,6 +156,12 @@
   .msg-azioni { display:flex; gap:14px; flex-wrap:wrap; padding:16px 16px 0; }
   .msg-btn { border:none; border-radius:12px; padding:15px 26px; font-size:17px; font-weight:800; color:#fff; cursor:pointer; }
   .msg-btn-blu { background:#0066ff; } .msg-btn-blu:hover { background:#0052cc; }
+  .msg-btn-verde { background:#1b8a3f; } .msg-btn-verde:hover { background:#156d32; }
+  .msg-filtri { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px; }
+  .msg-filtri select { width:100%; padding:12px; font-size:16px; border:2px solid var(--border); border-radius:11px; background:#fff; color:#12233a; font-family:inherit; }
+  .msg-imp label { display:flex; gap:10px; align-items:center; cursor:pointer; }
+  .msg-imp input[type=checkbox] { width:20px; height:20px; flex:0 0 auto; }
+  @media (max-width:600px) { .msg-filtri { grid-template-columns:1fr; } }
   .msg-btn-viola { background:#7b1fa2; } .msg-btn-viola:hover { background:#6a1b9a; }
   .msg-etich-tutte { display:inline-block; background:#f3e5f5; color:#6a1b9a; border-radius:8px; padding:2px 9px; font-size:13.5px; font-weight:800; }
   .msg-mini { background:#fff; border:1px solid var(--border); border-radius:8px; padding:4px 10px; font-size:14px; font-weight:700; cursor:pointer; color:#12233a; }
@@ -1392,6 +1398,7 @@ body .stat-card,body .chart-card,body .table-wrap,body .cre-card,body .loc-card,
       </div>
       <div class="msg-azioni">
         <button type="button" class="msg-btn msg-btn-blu" onclick="msgApriScriviA()">Scrivi a un'impresa</button>
+        <button type="button" class="msg-btn msg-btn-verde" onclick="msgApriScegli()">Scrivi a chi scegli tu</button>
         <button type="button" class="msg-btn msg-btn-viola" onclick="msgApriScriviTutte()">Scrivi a tutte le imprese (<span id="msg-n-tutte">…</span>)</button>
       </div>
       <div class="msg-griglia" style="display:grid;grid-template-columns:320px 1fr;gap:16px;padding:16px;align-items:start">
@@ -3029,7 +3036,7 @@ function renderConvList(q) {
       const g = r.g;
       const att = (cfg.uid === 'g:' + g.gruppo) ? 'background:var(--verde3)' : '';
       return '<div onclick="msgApriGruppo(\'' + g.gruppo + '\')" style="padding:12px 14px;border-bottom:1px solid var(--border);cursor:pointer;' + att + '">'
-        + '<div style="font-weight:700;font-size:14px"><span class="msg-etich-tutte">A tutte le imprese</span> <span style="color:#5b6b80;font-weight:600">(' + g.quante + ')</span></div>'
+        + '<div style="font-weight:700;font-size:14px"><span class="msg-etich-tutte">' + msgEtich(g.scelte) + '</span> <span style="color:#5b6b80;font-weight:600">(' + g.quante + ')</span></div>'
         + '<div style="font-size:14.5px;color:#888;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc((g.messaggio || '').slice(0, 42)) + '</div>'
         + '<div style="font-size:13.5px;color:#5b6b80;margin-top:2px">Letto da ' + g.lette + ' su ' + g.quante + '</div></div>';
     }
@@ -3047,12 +3054,13 @@ function renderConvList(q) {
   }).join('');
 }
 
+function msgEtich(scelte) { return scelte ? 'Alle imprese scelte' : 'A tutte le imprese'; }
 // 30 nov 2026 — i messaggi mandati «a tutte le imprese», uno per gruppo
 function msgGruppi() {
   const m = {};
   _suppData.messaggi.forEach(x => {
     if (!x.da_admin || !x.gruppo) return;
-    if (!m[x.gruppo]) m[x.gruppo] = { gruppo: x.gruppo, messaggio: x.messaggio, created_at: x.created_at, modificato_il: x.modificato_il, quante: 0, lette: 0 };
+    if (!m[x.gruppo]) m[x.gruppo] = { gruppo: x.gruppo, messaggio: x.messaggio, created_at: x.created_at, modificato_il: x.modificato_il, quante: 0, lette: 0, scelte: x.gruppo_tipo === 'scelte' };
     m[x.gruppo].quante++;
     if (x.letto) m[x.gruppo].lette++;
   });
@@ -3104,7 +3112,7 @@ async function apriConversazioneAdmin(uid, q) {
     // La bolla dentro prende quello che c'e', e le parole restano intere.
     /* 30 nov 2026 — Modifica e Cancella sotto ogni tuo messaggio; se e' «a tutte», valgono per tutte */
     return '<div style="align-self:flex-end;display:flex;flex-direction:column;align-items:flex-end;gap:5px;max-width:80%;min-width:0">'
-      + (m.gruppo ? '<span class="msg-etich-tutte">A tutte le imprese</span>' : '')
+      + (m.gruppo ? '<span class="msg-etich-tutte">' + msgEtich(m.gruppo_tipo === 'scelte') + '</span>' : '')
       + '<div style="' + style.replace('align-self:flex-end;', '').replace('max-width:75%;', 'max-width:100%;min-width:0;') + '">' + esc(m.messaggio || '')
       + (m.modificato_il ? '<div style="font-size:13px;margin-top:5px;opacity:.85">(modificato)</div>' : '')
       /* 27 set 2026 — la spunta: «Consegnata» appena scritta, «Letta» quando l'impresa apre la chat */
@@ -3301,19 +3309,102 @@ async function msgInviaTutte(prova) {
   msgApriGruppo(j.gruppo);
 }
 
+// ---------- Scrivi a chi scegli tu (30 nov) ----------
+// Filtri come in «Scrivi a tutti» (A chi scrivo) + città + tipo, poi le spunte.
+const MSG_TIPI = { impresa: 'Imprese edili', artigiano: 'Artigiani', professionista: 'Professionisti', negozio: 'Negozi' };
+let _msgSpunte = new Set();
+async function msgApriScegli() {
+  _msgSpunte = new Set();
+  const tutte = await msgCaricaImprese(true);
+  const citta = [...new Set(tutte.map(i => (i.citta || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'it'));
+  const tipi = [...new Set(tutte.map(i => i.tipo).filter(Boolean))];
+  msgFinestra('<h3>Scrivi a chi scegli tu</h3>'
+    + '<div class="msg-filtri">'
+    + '<select id="msg-f-chi" onchange="msgFiltraScelte()"><option value="">A chi scrivo: tutte</option><option value="completo">Solo chi ha il profilo compilato</option><option value="incompleto">Solo chi ha il profilo da completare</option></select>'
+    + '<select id="msg-f-tipo" onchange="msgFiltraScelte()"><option value="">Tutti i tipi</option>' + tipi.map(t => '<option value="' + esc(t) + '">' + esc(MSG_TIPI[t] || t) + '</option>').join('') + '</select>'
+    + '<select id="msg-f-citta" onchange="msgFiltraScelte()"><option value="">Tutte le città</option>' + citta.map(c => '<option>' + esc(c) + '</option>').join('') + '</select>'
+    + '<input type="text" id="msg-cerca" placeholder="Cerca per nome" oninput="msgFiltraScelte()" autocomplete="off" style="padding:12px;font-size:16px">'
+    + '</div>'
+    + '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px">'
+    + '<button class="msg-mini" onclick="msgSpuntaTutte(true)">Scegli tutte quelle trovate</button>'
+    + '<button class="msg-mini" onclick="msgSpuntaTutte(false)">Togli tutte</button>'
+    + '<span id="msg-conta" style="margin-left:auto;font-size:17px;font-weight:800;color:#1b8a3f">Scelte: 0</span></div>'
+    + '<div id="msg-elenco" style="max-height:280px;overflow:auto;border:1px solid var(--border);border-radius:11px"></div>'
+    + '<textarea id="msg-testo" placeholder="Scrivi qui il messaggio..." style="margin-top:12px"></textarea>'
+    + '<div id="msg-esito" class="msg-esito"></div>'
+    + '<div class="riga" id="msg-riga"><button class="msg-btn chiudi" onclick="msgChiudi()">Chiudi</button>'
+    + '<button class="msg-btn chiudi" onclick="msgInviaScelte(true)">Prova: solo a me</button>'
+    + '<button class="msg-btn msg-btn-verde" onclick="msgChiediScelte()">Manda alle scelte</button></div>');
+  msgFiltraScelte();
+}
+function msgTrovateScelte() {
+  const chi = document.getElementById('msg-f-chi').value, tipo = document.getElementById('msg-f-tipo').value;
+  const citta = document.getElementById('msg-f-citta').value, q = (document.getElementById('msg-cerca').value || '').trim().toLowerCase();
+  return (_msgImprese || []).filter(i => (!chi || (chi === 'completo') === !!i.completo)
+    && (!tipo || i.tipo === tipo) && (!citta || (i.citta || '').trim() === citta)
+    && (!q || (i.nome + ' ' + i.email).toLowerCase().includes(q)));
+}
+function msgFiltraScelte() {
+  const box = document.getElementById('msg-elenco'); if (!box) return;
+  const trovate = msgTrovateScelte();
+  box.innerHTML = trovate.length ? trovate.map(i => '<div class="msg-imp"><label><input type="checkbox" data-uid="' + esc(i.user_id) + '"' + (_msgSpunte.has(i.user_id) ? ' checked' : '') + '>'
+    + '<span><b>' + esc(i.nome) + '</b>' + (i.citta ? ' <span style="color:#5b6b80">· ' + esc(i.citta) + '</span>' : '') + '</span></label></div>').join('')
+    : '<div style="padding:12px;color:#5b6b80">Nessuna impresa trovata.</div>';
+  box.querySelectorAll('input[type=checkbox]').forEach(c => c.onchange = () => {
+    const u = c.getAttribute('data-uid'); c.checked ? _msgSpunte.add(u) : _msgSpunte.delete(u); msgContaScelte();
+  });
+  msgContaScelte();
+}
+function msgSpuntaTutte(si) {
+  msgTrovateScelte().forEach(i => si ? _msgSpunte.add(i.user_id) : _msgSpunte.delete(i.user_id));
+  msgFiltraScelte();
+}
+function msgContaScelte() {
+  const c = document.getElementById('msg-conta'); if (c) c.textContent = 'Scelte: ' + _msgSpunte.size;
+}
+function msgChiediScelte() {
+  if (!_msgSpunte.size) { msgEsito('Scegli almeno un\'impresa.'); return; }
+  if (!(document.getElementById('msg-testo').value || '').trim()) { msgEsito('Scrivi prima il messaggio.'); return; }
+  const n = _msgSpunte.size;
+  document.getElementById('msg-riga').innerHTML = '<div style="flex:1 1 100%;font-size:17px;font-weight:700;color:#0a2a4d;text-align:right">Arriva a ' + n + (n === 1 ? ' impresa' : ' imprese') + ', con l\'email. Mando?</div>'
+    + '<button class="msg-btn chiudi" onclick="msgRigaScelte()">No, torna indietro</button>'
+    + '<button class="msg-btn msg-btn-verde" onclick="msgInviaScelte(false)">Sì, manda</button>';
+}
+function msgRigaScelte() {
+  document.getElementById('msg-riga').innerHTML = '<button class="msg-btn chiudi" onclick="msgChiudi()">Chiudi</button>'
+    + '<button class="msg-btn chiudi" onclick="msgInviaScelte(true)">Prova: solo a me</button>'
+    + '<button class="msg-btn msg-btn-verde" onclick="msgChiediScelte()">Manda alle scelte</button>';
+}
+async function msgInviaScelte(prova) {
+  const t = (document.getElementById('msg-testo').value || '').trim();
+  if (!t) { msgEsito('Scrivi prima il messaggio.'); return; }
+  if (!prova && !_msgSpunte.size) { msgEsito('Scegli almeno un\'impresa.'); return; }
+  document.querySelectorAll('#msg-riga button').forEach(b => b.disabled = true);
+  msgEsito('Invio…', true);
+  const j = await suppFetch('scrivi_a_scelte', { messaggio: t, user_ids: [..._msgSpunte], prova: !!prova });
+  document.querySelectorAll('#msg-riga button').forEach(b => b.disabled = false);
+  if (!j || !j.success) { msgEsito('Non è partito: ' + ((j && j.error) || 'riprova')); if (!prova) msgRigaScelte(); return; }
+  const em = j.email ? 'L\'email parte fra qualche minuto (la vedi in «Email inviate»).' : 'Attenzione: l\'email non è partita.';
+  if (prova) { msgEsito('Prova mandata a te. ' + em, !!j.email); await caricaSupportoAdmin(); return; }
+  msgChiudi();
+  rqaToast('Messaggio arrivato a ' + j.quante + (j.quante === 1 ? ' impresa. ' : ' imprese. ') + em);
+  await caricaSupportoAdmin();
+  msgApriGruppo(j.gruppo);
+}
+
 // ---------- un messaggio «a tutte», aperto ----------
 function msgApriGruppo(g) {
   const cfg = SUPP.sito;
   const info = msgGruppi().find(x => x.gruppo === g);
   if (!info) { cfg.uid = null; return; }
   cfg.uid = 'g:' + g;
-  document.getElementById(cfg.nome).textContent = 'A tutte le imprese (' + info.quante + ')';
+  document.getElementById(cfg.nome).textContent = msgEtich(info.scelte) + ' (' + info.quante + ')';
   document.getElementById(cfg.del).style.display = 'none';
   const inp = document.getElementById(cfg.input);
   if (inp) { inp.value = ''; inp.disabled = true; inp.placeholder = 'Per scrivere di nuovo a tutte usa «Scrivi a tutte le imprese».'; }
   const box = document.getElementById(cfg.msgs);
   box.innerHTML = '<div style="align-self:flex-end;display:flex;flex-direction:column;align-items:flex-end;gap:5px;max-width:80%">'
-    + '<span class="msg-etich-tutte">A tutte le imprese</span>'
+    + '<span class="msg-etich-tutte">' + msgEtich(info.scelte) + '</span>'
     + '<div style="padding:12px 16px;border-radius:12px;font-size:15.5px;line-height:1.6;font-weight:500;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--verde);color:#fff">'
     + esc(info.messaggio || '') + (info.modificato_il ? '<div style="font-size:13px;margin-top:5px;opacity:.85">(modificato)</div>' : '')
     + '<div style="font-size:13px;margin-top:7px"><span style="display:inline-block;background:#fff;border-radius:10px;padding:1px 8px;font-weight:800;color:#0a84ff">Letto da ' + info.lette + ' su ' + info.quante + '</span></div></div>'
@@ -3331,7 +3422,7 @@ function msgModifica(id, g) {
   if (!m) return;
   const n = g ? msgGruppi().find(x => x.gruppo === g).quante : 0;
   msgFinestra('<h3>Modifica il messaggio</h3>'
-    + (g ? '<div style="margin-bottom:10px"><span class="msg-etich-tutte">Cambia per tutte le ' + n + ' imprese</span></div>' : '')
+    + (g ? '<div style="margin-bottom:10px"><span class="msg-etich-tutte">Cambia per tutte le ' + n + ' imprese che l\'hanno ricevuto</span></div>' : '')
     + '<textarea id="msg-testo"></textarea>'
     + '<div id="msg-esito" class="msg-esito"></div>'
     + '<div class="riga"><button class="msg-btn chiudi" onclick="msgChiudi()">Chiudi</button>'

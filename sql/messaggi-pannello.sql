@@ -108,3 +108,12 @@ select
   (select qual from pg_policies where tablename='supporto_messaggi'
       and policyname='supporto_delete_own') as chi_cancella,
   exists(select 1 from pg_trigger where tgname='supporto_messaggi_cancello') as cancello_acceso;
+
+-- =====================================================================
+-- 30 nov 2026 (seconda parte) — «Scrivi a chi scegli tu»
+-- gruppo_tipo dice se un messaggio di gruppo e' andato a TUTTE le imprese
+-- o a quelle SCELTE da Alex. L'impresa non lo puo' cambiare (non e' fra
+-- le colonne modificabili qui sopra). ESEGUITO il 30 nov 2026.
+-- =====================================================================
+alter table public.supporto_messaggi
+  add column if not exists gruppo_tipo text check (gruppo_tipo in ('tutte','scelte'));
