@@ -42,7 +42,17 @@
     var gi = H - 1;  while (gi > su && rigaVuota(gi)) gi--;
     var lc = dx - sx + 1, hc = gi - su + 1;
     if (lc < W * 0.2 || hc < H * 0.2) { sx = 0; su = 0; lc = W; hc = H; }   // quasi tutta vuota: non tocco
-    return { sx: sx, su: su, lc: lc, hc: hc, chiaro: (r0 > 235 && g0 > 235 && b0 > 235) };
+    // Quanto del disegno e' quasi bianco? Un logo su fondo bianco e' tutto chiaro
+    // (si lascia il bianco pulito); una foto con le strisce bianche intorno no
+    // (si riempie con la foto sfocata).
+    var bianchi = 0, tot = 0;
+    for (var yy = su; yy < su + hc; yy += 3) {
+      for (var xx2 = sx; xx2 < sx + lc; xx2 += 3) {
+        var k = (yy * W + xx2) * 4; tot++;
+        if (d[k] > 235 && d[k + 1] > 235 && d[k + 2] > 235) bianchi++;
+      }
+    }
+    return { sx: sx, su: su, lc: lc, hc: hc, chiaro: (r0 > 235 && g0 > 235 && b0 > 235), bianco: tot ? bianchi / tot : 1 };
   }
 
   // Sfondo sfocato: si rimpicciolisce molto e si riallarga (sfocatura che
@@ -74,12 +84,13 @@
       var AW = Math.max(1, Math.round(m.w * rid)), AH = Math.max(1, Math.round(m.h * rid));
       var cp = trovaContenuto(src, AW, AH);
       // riporto il riquadro alla misura vera dell'immagine
-      var c = { sx: cp.sx / rid, su: cp.su / rid, lc: cp.lc / rid, hc: cp.hc / rid, chiaro: cp.chiaro };
+      var c = { sx: cp.sx / rid, su: cp.su / rid, lc: cp.lc / rid, hc: cp.hc / rid, chiaro: cp.chiaro, bianco: cp.bianco };
       var out = document.createElement('canvas');
       out.width = FW; out.height = FH;
       var g = out.getContext('2d');
       g.fillStyle = '#ffffff'; g.fillRect(0, 0, FW, FH);
-      if (!c.chiaro) sfondoSfocato(g, src, c, FW, FH);
+      // bordo scuro, oppure bordo bianco ma disegno che e' una foto: sfondo sfocato
+      if (!c.chiaro || c.bianco < 0.5) sfondoSfocato(g, src, c, FW, FH);
       // il disegno entra intero, il piu' grande possibile, con un filo d'aria
       // se il disegno ha gia' la forma dello spazio lo si lascia pieno
       var vicina = Math.abs((c.lc / c.hc) / (FW / FH) - 1) < 0.08;
