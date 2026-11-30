@@ -368,6 +368,8 @@ body .prezzo-box,body .seo-box,body .card,body .nol-card,body .piano-card,body .
           .limit(1)
           .maybeSingle();
         impresa = (q && q.data) || null;
+        /* 30 nov 2026 — chi arriva dall'app «Giornate di cantiere» (?da=operaio) e' un operaio: pagina semplice, qualunque cosa risponda il database */
+        if (/[?&]da=operaio/.test(location.search)) impresa = null;
         var tipo = ((impresa && impresa.tipo) || '').toLowerCase();
         document.getElementById('torna').href =
           !impresa                  ? '/gestionale-operatore.html' :
