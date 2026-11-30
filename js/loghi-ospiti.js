@@ -165,11 +165,12 @@
       '.ti-osp .o-n{color:#0a2a4d;font-weight:800;font-size:20px;line-height:1.25;overflow-wrap:anywhere}',
       '.ti-osp .o-m{color:#4b5d73;font-size:16px;margin-top:4px}',
       '.ti-osp .o-v{display:inline-block;margin-top:12px;background:#0066ff;color:#fff;font-weight:700;font-size:16px;padding:9px 18px;border-radius:10px}',
-      '.ti-osp-riga{margin:18px 16px;background:#fff;border:2px solid #0a2a4d;border-radius:16px;padding:14px;box-sizing:border-box}',
-      '.ti-osp-riga .o-t{color:#ff8800;font-weight:800;font-size:15px;text-transform:uppercase;letter-spacing:.04em;margin-bottom:10px}',
-      '.ti-osp-riga .o-r{display:flex;gap:12px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px}',
-      '.ti-osp-riga a{flex:0 0 130px;text-align:center;text-decoration:none;color:#0a2a4d;font-weight:700;font-size:14px;line-height:1.25;overflow-wrap:anywhere}',
-      '.ti-osp-riga img{width:130px;height:90px;object-fit:contain;display:block;margin-bottom:6px;border:1px solid #e3e9f2;border-radius:10px;background:#fff}'
+      '.ti-osp-riga{margin:18px 0;padding:0 16px;box-sizing:border-box}',
+      '.ti-osp-riga .o-t{color:#ff8800;font-weight:800;font-size:15px;text-transform:uppercase;letter-spacing:.04em;margin-bottom:12px}',
+      '.ti-osp-riga .o-r{display:flex;gap:14px;overflow-x:auto;-webkit-overflow-scrolling:touch;scroll-snap-type:x mandatory;scroll-padding-left:16px;margin:0 -16px;padding:0 16px 4px}',
+      '.ti-osp-riga a{flex:0 0 172px;border:0;background:none;box-shadow:none;padding:0;margin:0;border-radius:0;display:block;scroll-snap-align:start;text-align:left;text-decoration:none;color:#0a2a4d;font-weight:800;font-size:16px;line-height:1.25;overflow-wrap:anywhere}',
+      '.ti-osp-riga a[href]{border:0 !important;border-radius:0 !important;box-shadow:none !important}',
+      '.ti-osp-riga img{width:172px;height:172px;object-fit:contain;display:block;margin:0 0 8px;border:0;border-radius:14px;background:#fff}'
     ].join('');
     document.head.appendChild(s);
   }
