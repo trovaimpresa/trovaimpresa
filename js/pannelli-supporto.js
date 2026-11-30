@@ -203,10 +203,18 @@ async function inviaSupporto() {
     if (!txt) txt = /^image\//.test(tipo) ? 'Ti mando una foto' : 'Ti mando un file';
   }
   inp.value = '';
-  const { error } = await sb.from('supporto_messaggi')
+  const { data: nuovo, error } = await sb.from('supporto_messaggi')
     .insert({ user_id: user.id, da_admin: false, messaggio: txt, letto: false,
-              allegato: allegato, allegato_nome: allegatoNome, allegato_tipo: allegatoTipo });
+              allegato: allegato, allegato_nome: allegatoNome, allegato_tipo: allegatoTipo }).select('id');
   if (error) { alert('Errore invio: ' + error.message); inp.value = txt; return; }
+  /* 30 nov 2026 — avviso ad Alex: stessa funzione del gestionale (supporto-avviso).
+     Passa solo il numero del messaggio e il gettone; se non parte, il messaggio e' salvato lo stesso. */
+  try {
+    const { data: { session } } = await sb.auth.getSession();
+    if (session && nuovo && nuovo[0]) fetch('/.netlify/functions/supporto-avviso', { method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + session.access_token },
+      body: JSON.stringify({ msg_id: nuovo[0].id }) }).catch(() => {});
+  } catch (_) {}
   supportoTogliFile();
 }
 /* ⛔ 5 SETTEMBRE 2026 — PRIMA QUESTO BOTTONE CANCELLAVA ANCHE LA COPIA
