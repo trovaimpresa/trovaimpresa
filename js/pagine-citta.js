@@ -53,8 +53,16 @@
    cosi' le pagine citta' e mestiere non vanno toccate una per una. */
 (function () {
   if (window.__loghiOspiti || document.querySelector('script[src*="loghi-ospiti"]')) return;
-  var s = document.createElement('script');
-  s.src = '/js/loghi-ospiti.js?v=3';
-  s.defer = true;
-  document.head.appendChild(s);
+  function metti() {
+    var s = document.createElement('script');
+    s.src = '/js/loghi-ospiti.js?v=4';
+    s.defer = true;
+    document.head.appendChild(s);
+  }
+  // 30 nov 2026: prima il pezzo che adatta le immagini, poi i loghi
+  if (window.tiAdatta) { metti(); return; }
+  var a = document.createElement('script');
+  a.src = '/js/adatta-immagine.js?v=1';
+  a.onload = metti; a.onerror = metti;
+  document.head.appendChild(a);
 })();

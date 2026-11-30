@@ -322,13 +322,15 @@
     top.textContent = 'Imprese di ' + CITTA;
     top.style.cssText = 'position:absolute;top:8px;left:10px;font-size:' + ft + ';font-weight:700;color:#8a97a6';
     var lg = document.createElement('div');
-    lg.style.cssText = 'position:absolute;left:0;right:0;top:17%;height:45%;display:flex;align-items:center;justify-content:center';
+    lg.style.cssText = 'position:absolute;left:14px;right:14px;top:13%;height:54%;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:10px;background:#fff';
     var im = document.createElement('img');
     im.loading = 'lazy'; im.alt = o.nome || 'Impresa'; im.src = o.logo_url;
-    im.style.cssText = 'height:100%;max-width:80%;object-fit:contain';
+    im.style.cssText = 'width:100%;height:100%;object-fit:contain';
     lg.appendChild(im);
+    // 30 nov 2026: foto lunga e stretta -> bordi tolti, sfondo sfocato, mai tagliata
+    if (window.tiAdatta) window.tiAdatta.su(im, o.logo_url, 800, 266);
     var tx = document.createElement('div');
-    tx.style.cssText = 'position:absolute;left:8px;right:8px;top:66%';
+    tx.style.cssText = 'position:absolute;left:8px;right:8px;top:71%';
     var nm = document.createElement('div');
     nm.textContent = o.nome || 'Impresa';
     nm.style.cssText = 'font-weight:800;color:#0a2a4d;font-size:' + fn + ';line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
@@ -414,6 +416,9 @@
   // la fa "entrare tutta"): qui quel bordo lo togliamo e il disegno riempie il
   // riquadro. Se per qualsiasi motivo non si riesce, resta l'immagine com'e'.
   function adattaAlloSpazio(im, url) {
+    // 30 nov 2026: se c'e' il pezzo comune (js/adatta-immagine.js) fa lui, con
+    // sfondo sfocato e disegno intero; altrimenti resta il vecchio sistema.
+    if (window.tiAdatta) { window.tiAdatta.su(im, url, 800, 520); return; }
     var prova = new Image();
     prova.crossOrigin = 'anonymous';
     prova.onload = function () {

@@ -97,11 +97,27 @@ async function confronta({ chiaveStripe, url, key }) {
      che gli abbonati passano il centinaio il controllo comincerebbe a
      guardarne solo cento e a dire che va tutto bene. */
   const suStripe = new Map();   // email -> { stato, id, prodotto, disdetto_a_fine }
+
+  /* 30 nov 2026 — LE PUBBLICITA' NON SONO PIANI. Chi compra uno spazio
+     pubblicitario ha un abbonamento su Stripe ma nessun piano nel sito: il
+     controllo lo scambiava per «paga e non ha niente» (falso allarme su
+     Munerotto Silvio). Qui si leggono gli abbonamenti delle pubblicita' e si
+     tengono da parte: non entrano nel confronto dei piani, ma si controllano
+     a parte (pubblicita pagata e rinnovo attivo ma abbonamento non vivo). */
+  const sbPub = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+  const rPub = await sbPub.from('annunci_pubblicitari')
+    .select('id, spazio_id, citta, impresa_id, stato, rinnovo_auto, stripe_subscription_id')
+    .not('stripe_subscription_id', 'is', null);
+  if (rPub.error) throw new Error('Non riesco a leggere le pubblicita: ' + rPub.error.message);
+  const annunciPub = rPub.data || [];
+  const idAbbPub = new Set(annunciPub.map(x => x.stripe_subscription_id));
+  const pubVive = new Set();
   let pagina = await stripe.subscriptions.list({ status: 'all', limit: 100, expand: ['data.customer'] });
   let giri = 0;
   while (true) {
     for (const a of pagina.data) {
       if (!VIVI.includes(String(a.status || ''))) continue;
+      if (idAbbPub.has(a.id) || (a.metadata && a.metadata.annuncio_id)) { pubVive.add(a.id); continue; }
       const email = pulisci(
         (a.metadata && a.metadata.email) ||
         (a.customer && a.customer.email) || ''
@@ -175,11 +191,27 @@ async function confronta({ chiaveStripe, url, key }) {
     }
   }
 
+  /* Pubblicita con rinnovo automatico attivo e pagata, ma il suo abbonamento
+     su Stripe non e' piu' vivo: o l'ha chiuso il cliente e il database non se
+     n'e' accorto, o c'e' un incasso che non arriva piu'. */
+  for (const x of annunciPub) {
+    if (x.stato === 'pagato' && x.rinnovo_auto === true && !pubVive.has(x.stripe_subscription_id)) {
+      const imp = [...nelSito.values()].find(v => String(v.id) === String(x.impresa_id)) || {};
+      const email = [...nelSito.entries()].find(([, v]) => String(v.id) === String(x.impresa_id));
+      ha_e_non_paga.push({
+        email: email ? email[0] : ('impresa ' + x.impresa_id),
+        perche: 'pubblicità ' + x.spazio_id + ' a ' + x.citta + ' con rinnovo automatico, ma su Stripe il suo abbonamento non è più vivo',
+        impresa: { id: imp.id, nome: imp.nome }
+      });
+    }
+  }
+
   return {
     quando: new Date().toISOString(),
     tutto_a_posto: paga_e_non_ha.length === 0 && ha_e_non_paga.length === 0,
     quanti: {
       abbonamenti_vivi_su_stripe: suStripe.size,
+      pubblicita_vive_su_stripe: pubVive.size,
       risultano_paganti_nel_sito: [...nelSito.values()].filter(x => x.paga).length,
       paga_e_non_ha: paga_e_non_ha.length,
       ha_e_non_paga: ha_e_non_paga.length

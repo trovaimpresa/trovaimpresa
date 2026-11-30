@@ -181,6 +181,7 @@
     var t = document.createElement('div'); t.className = 'o-t'; t.textContent = 'Imprese di ' + c;
     var im = document.createElement('img'); im.src = o.logo_url; im.alt = 'Logo ' + o.nome; im.loading = 'lazy';
     im.onerror = function () { a.remove(); };
+    if (window.tiAdatta) window.tiAdatta.su(im, o.logo_url, 640, 290);   // 30 nov 2026: adatta da sola
     var n = document.createElement('div'); n.className = 'o-n'; n.textContent = o.nome;
     a.appendChild(t); a.appendChild(im); a.appendChild(n);
     if (o.mestiere && o.mestiere !== 'Altro') {
@@ -202,6 +203,7 @@
       a.href = '/profilo-impresa?id=' + encodeURIComponent(o.id);
       var im = document.createElement('img'); im.src = o.logo_url; im.alt = 'Logo ' + o.nome; im.loading = 'lazy';
       im.onerror = function () { a.remove(); };
+      if (window.tiAdatta) window.tiAdatta.su(im, o.logo_url, 520, 360);
       a.appendChild(im);
       a.appendChild(document.createTextNode(o.nome));
       r.appendChild(a);

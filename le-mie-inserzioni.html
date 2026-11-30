@@ -130,6 +130,7 @@ body .prezzo-box,body .seo-box,body .card,body .nol-card,body .piano-card,body .
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/js/adatta-immagine.js?v=1"></script>
 <script>
 const SUPABASE_URL = 'https://nacvrsgkyfavykxjxszu.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_TnPNRwYVQu3IlwY4GpZsUg_okv0sI0R';
@@ -174,6 +175,7 @@ document.addEventListener('click', function (e) {
   if (b.dataset.azione === 'salva') salva(id, b);
   else if (b.dataset.azione === 'elimina') elimina(id, b);
   else if (b.dataset.azione === 'disdici') disdici(id, b);
+  else if (b.dataset.azione === 'sistema') chiediSistemazione(id, b);
 });
 
 sb.auth.onAuthStateChange(async function(event, session){
@@ -219,7 +221,7 @@ function statoDi(a){
 async function carica(){
   const box = document.getElementById('contenuto');
   const res = await sb.from('annunci_pubblicitari')
-    .select('id,spazio_id,citta,logo_url,link_url,data_inizio,data_fine,stato,prezzo,rinnovo_auto,disdetto_il')
+    .select('id,spazio_id,citta,logo_url,link_url,data_inizio,data_fine,stato,prezzo,rinnovo_auto,disdetto_il,sistemazione_richiesta_il,sistemazione_fatta_il')
     .eq('impresa_id', currentImpresa.id)
     .order('data_fine', { ascending: false });
 
@@ -330,13 +332,32 @@ function numeriHTML(a){
   + '</div>';
 }
 
+// 30 nov 2026 (Alex): anche dopo la pubblicazione il cliente puo' chiederci
+// di migliorare la sua locandina. Gratis.
+function sistemazioneHTML(a){
+  let stato = '';
+  if (a.sistemazione_richiesta_il && !a.sistemazione_fatta_il) {
+    stato = '<div class="msg" style="color:#b26a00;font-weight:700;margin-top:8px">⏳ Richiesta inviata: ci lavoriamo e ti avvisiamo per email appena la nuova locandina è online.</div>';
+  } else if (a.sistemazione_fatta_il) {
+    stato = '<div class="msg" style="color:#1a7f43;font-weight:700;margin-top:8px">✅ La tua locandina è stata sistemata da noi. Se non ti piace, chiedici un\'altra modifica.</div>';
+  }
+  return '<div style="border:2px solid #ff8800;background:#fff6ea;border-radius:12px;padding:12px 14px;margin:10px 0">'
+    + '<div style="font-weight:800;font-size:16px;color:#0a2a4d">🪄 Vuoi che la sistemiamo noi?</div>'
+    + '<div style="font-size:14px;color:#4b5d73;margin:3px 0 8px">Ti prepariamo noi una locandina migliore, gratis.</div>'
+    + '<textarea id="snota-'+a.id+'" rows="2" maxlength="500" placeholder="Vuoi dirci qualcosa? (colori, scritte, foto da usare)" style="width:100%;box-sizing:border-box;font:inherit;padding:8px;border:1px solid #e3c9a0;border-radius:8px"></textarea>'
+    + '<button class="btn" style="margin-top:8px;background:#ff8800" data-azione="sistema" data-id="'+a.id+'" id="sbtn-'+a.id+'">Sì, migliorate la mia locandina</button>'
+    + stato
+  + '</div>';
+}
+
 function cardAttiva(a){
   return '<div class="ins">'
     + imgHTML(a, 'prev-'+a.id)
     + '<div class="ins-body">'
       + intestazione(a)
       + numeriHTML(a)
-      + '<label class="f" for="file-'+a.id+'">Cambia immagine (PNG o JPG)</label>'
+      + sistemazioneHTML(a)
+      + '<label class="f" for="file-'+a.id+'">Cambia immagine (PNG o JPG) — si adatta da sola allo spazio</label>'
       + '<input type="file" id="file-'+a.id+'" accept="image/png,image/jpeg">'
       + '<label class="f" for="link-'+a.id+'">Link di destinazione</label>'
       + '<input type="url" id="link-'+a.id+'" value="'+(a.link_url||'')+'" placeholder="https://iltuosito.it">'
@@ -468,6 +489,36 @@ function ridimensionaImmagine(file, maxLato){
   });
 }
 
+// 30 nov 2026 — aggiusta il link scritto dal cliente (caso vero: «https://wa.me 39 3513209620»
+// con spazi al posto di / e +). Ritorna il link giusto, null se vuoto, false se non si capisce.
+function puliscilinkBanner(v) {
+  v = (v || '').trim();
+  if (!v) return null;
+  var m = v.match(/^(?:https?:\/\/)?wa\.me[\s\/]*\+?([\d\s]+)$/i);
+  if (m) return 'https://wa.me/' + m[1].replace(/\s/g, '');
+  if (!/^https?:\/\//i.test(v)) v = 'https://' + v;
+  if (/\s/.test(v)) return false;
+  return v;
+}
+
+async function chiediSistemazione(id, btn){
+  const nota = (document.getElementById('snota-'+id) || {}).value || '';
+  if (btn) { btn.disabled = true; btn.textContent = 'Invio…'; }
+  try {
+    const r = await sb.rpc('chiedi_sistemazione_locandina', { p_annuncio: id, p_nota: nota.trim() });
+    if (r.error) throw new Error(r.error.message);
+    if (!r.data || !r.data.ok) throw new Error('Richiesta non consentita su questa inserzione.');
+    fetch('/.netlify/functions/richiesta-sistemazione-locandina', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true,
+      body: JSON.stringify({ annuncio_id: id })
+    });
+    await carica();
+  } catch (e) {
+    alert('Richiesta non riuscita: ' + e.message);
+    if (btn) { btn.disabled = false; btn.textContent = 'Sì, migliorate la mia locandina'; }
+  }
+}
+
 async function salva(id, btn){
   btn = btn || document.getElementById('btn-'+id);
   const msg   = document.getElementById('msg-'+id);
@@ -475,11 +526,13 @@ async function salva(id, btn){
   const campoL = document.getElementById('link-'+id);
   if (!campoF || !campoL) return;   // elenco ridisegnato nel frattempo
   const file = campoF.files[0];
-  const link = campoL.value.trim();
+  let link = campoL.value.trim();
+  { const n = puliscilinkBanner(link); if (n === false) { link = '??'; } else { link = n || ''; } }
 
   function esito(t, c){ if (msg) { msg.textContent = t; msg.style.color = c; } }
 
   if (!file && !link) { esito('Non hai cambiato niente.', '#b26a00'); return; }
+  if (link === '??') { esito('Il link non è scritto bene. Esempio: https://iltuosito.it o https://wa.me/393331234567', '#c92a2a'); return; }
   if (link && !/^https?:\/\//i.test(link)) {
     esito('Il link deve iniziare con http:// o https://', '#c92a2a'); return;
   }
@@ -491,7 +544,13 @@ async function salva(id, btn){
   try {
     if (file) {
       if (!/^image\/(png|jpe?g)$/.test(file.type)) throw new Error('Formato non valido: usa PNG o JPG.');
-      const img = await ridimensionaImmagine(file, 1200);
+      // 30 nov 2026: si adatta da sola allo spazio (bordi tolti, sfondo sfocato,
+      // mai tagliata). Se non riesce, resta il vecchio ridimensionamento.
+      let img;
+      try {
+        const bl = window.tiAdatta ? await window.tiAdatta.file(file, 800, 520) : null;
+        img = bl ? { blob: bl, mime: 'image/jpeg', ext: 'jpg' } : await ridimensionaImmagine(file, 1200);
+      } catch (e2) { img = await ridimensionaImmagine(file, 1200); }
       const path = currentUser.id + '/pub_' + Date.now() + '.' + img.ext;
       const up = await sb.storage.from('loghi-pubblicita')
         .upload(path, img.blob, { contentType: img.mime });

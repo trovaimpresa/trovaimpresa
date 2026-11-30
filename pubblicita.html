@@ -404,8 +404,18 @@
         </div>
         <div class="avviso-piccolo" style="margin-top:8px"><b>Misura giusta: 800 × 520 px</b>
         (stessa forma di un biglietto da visita). Va bene per tutte le posizioni: nella fascia
-        scelta si vedrà più grande o più piccola. Se mandi un'immagine di forma diversa,
-        verrà ritagliata per entrare nel riquadro.</div>
+        scelta si vedrà più grande o più piccola. Se la tua immagine ha una forma diversa,
+        si adatta da sola: niente tagli, il vuoto intorno si riempie con la stessa immagine sfocata.</div>
+
+        <!-- 30 nov 2026 (Alex): aiuto ben visibile, gratis per chi compra -->
+        <label id="sist-box" for="sist-check" style="display:flex;gap:12px;align-items:flex-start;margin-top:14px;cursor:pointer;border:2px solid #ff8800;background:#fff6ea;border-radius:12px;padding:14px 16px">
+          <input type="checkbox" id="sist-check" style="width:22px;height:22px;margin-top:3px;flex:0 0 auto;accent-color:#ff8800">
+          <span style="flex:1;min-width:0">
+            <span style="display:block;font-weight:800;font-size:17px;color:#0a2a4d">🪄 Vuoi che la sistemiamo noi?</span>
+            <span style="display:block;font-size:15px;color:#4b5d73;line-height:1.5;margin-top:3px">Ti prepariamo noi la locandina, <b>senza costi</b>. Intanto va online la tua: appena è pronta la nuova, la sostituiamo e ti avvisiamo. Potrai cambiarla quando vuoi.</span>
+            <textarea id="sist-nota" rows="2" maxlength="500" placeholder="Vuoi dirci qualcosa? (colori, scritte da mettere, foto da usare)" style="display:none;width:100%;box-sizing:border-box;margin-top:10px;font:inherit;font-size:15px;padding:10px;border:1px solid #e3c9a0;border-radius:8px"></textarea>
+          </span>
+        </label>
       </div>
 
       <div class="form-group" style="margin-top:14px;">
@@ -474,6 +484,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/geo-italia.js"></script>
 <script src="/js/spazi-elenco.js"></script>
+<script src="/js/adatta-immagine.js?v=1"></script>
 <script>
 const SUPABASE_URL = 'https://nacvrsgkyfavykxjxszu.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_TnPNRwYVQu3IlwY4GpZsUg_okv0sI0R';
@@ -929,13 +940,21 @@ function ritRitaglia() {
     var g = cv.getContext('2d');
     g.fillStyle = '#ffffff'; g.fillRect(0, 0, 800, 520);
     g.drawImage(im, sx, sy, sw, sh, 0, 0, 800, 520);
-    adattaAlRiquadro(cv, g);
+    // 30 nov 2026: adattamento con sfondo sfocato (js/adatta-immagine.js);
+    // se non c'e', resta il vecchio sistema.
+    var adattato = window.tiAdatta ? window.tiAdatta.canvas(cv, 800, 520) : null;
+    if (adattato) { g.drawImage(adattato, 0, 0); } else { adattaAlRiquadro(cv, g); }
     cv.toBlob(function (b) {
       if (b) risolvi({ blob: b, mime: 'image/jpeg', ext: 'jpg' });
       else rifiuta(new Error('ritaglio non riuscito'));
     }, 'image/jpeg', 0.9);
   });
 }
+
+document.addEventListener('DOMContentLoaded', function () {
+  var sc = document.getElementById('sist-check'), sn = document.getElementById('sist-nota');
+  if (sc && sn) sc.addEventListener('change', function () { sn.style.display = sc.checked ? 'block' : 'none'; });
+});
 
 document.addEventListener('DOMContentLoaded', function () {
   var inp = document.getElementById('p-logo');
@@ -984,6 +1003,18 @@ document.addEventListener('DOMContentLoaded', function () {
   } catch (e) { /* browser vecchio: si centra al primo trascinamento */ }
   window.addEventListener('resize', function () { if (RIT.pronto) { ritCentra(); ritDisegna(); } });
 });
+
+// 30 nov 2026 — aggiusta il link scritto dal cliente (caso vero: «https://wa.me 39 3513209620»
+// con spazi al posto di / e +). Ritorna il link giusto, null se vuoto, false se non si capisce.
+function puliscilinkBanner(v) {
+  v = (v || '').trim();
+  if (!v) return null;
+  var m = v.match(/^(?:https?:\/\/)?wa\.me[\s\/]*\+?([\d\s]+)$/i);
+  if (m) return 'https://wa.me/' + m[1].replace(/\s/g, '');
+  if (!/^https?:\/\//i.test(v)) v = 'https://' + v;
+  if (/\s/.test(v)) return false;
+  return v;
+}
 
 function ridimensionaImmagine(file, maxLato = 1200) {
   return new Promise(function (resolve, reject) {
@@ -1190,7 +1221,13 @@ async function inviaOrdine() {
   }
   var logoUrl = supabaseClient.storage.from('loghi-pubblicita').getPublicUrl(path).data.publicUrl;
 
-  var linkUrl = document.getElementById('p-link').value.trim() || null;
+  var linkUrl = puliscilinkBanner(document.getElementById('p-link').value);
+  if (linkUrl === false) {
+    alert('Il link non è scritto bene. Esempio: https://iltuosito.it oppure https://wa.me/393331234567');
+    btn.textContent = '💳 Conferma e vai al pagamento';
+    btn.disabled = false;
+    return;
+  }
 
   var record = {
     spazio_id: spazioSel,
@@ -1242,6 +1279,23 @@ async function inviaOrdine() {
   }
 
   const annuncioId = pren.id;
+
+  // 30 nov 2026: «sistematela voi» (gratis). La richiesta si scrive nel database
+  // e Alex riceve l'avviso; non blocca mai il pagamento.
+  try {
+    var scx = document.getElementById('sist-check');
+    if (scx && scx.checked) {
+      var rs = await supabaseClient.rpc('chiedi_sistemazione_locandina', {
+        p_annuncio: annuncioId, p_nota: (document.getElementById('sist-nota').value || '').trim()
+      });
+      if (rs && rs.data && rs.data.ok) {
+        fetch('/.netlify/functions/richiesta-sistemazione-locandina', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true,
+          body: JSON.stringify({ annuncio_id: annuncioId })
+        });
+      }
+    }
+  } catch (e) { /* la richiesta e' un di piu': il pagamento va avanti */ }
 
   // Notifica email staff (non blocca il flusso)
   fetch('/.netlify/functions/notifica-pubblicita', {

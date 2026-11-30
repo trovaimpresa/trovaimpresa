@@ -2497,6 +2497,67 @@ function pubStatoReale(a) {
   return a.stato || 'pending';
 }
 
+/* 30 nov 2026 — LOCANDINE DA SISTEMARE. Il cliente ha spuntato «Vuoi che la
+   sistemiamo noi?» (nel modulo d'acquisto o in Le mie inserzioni). Qui Alex vede
+   la richiesta, carica la locandina sistemata e la mette online: il cliente
+   riceve una email. Gratis per chi compra. */
+function renderPubRichieste() {
+  let box = document.getElementById('pub-richieste');
+  if (!box) {
+    const ril = document.getElementById('pub-riepilogo');
+    if (!ril) return;
+    box = document.createElement('div'); box.id = 'pub-richieste';
+    ril.parentNode.insertBefore(box, ril.nextSibling);
+  }
+  const da = _pubData.filter(a => a.sistemazione_richiesta_il && !a.sistemazione_fatta_il);
+  if (!da.length) { box.innerHTML = ''; return; }
+  box.innerHTML = '<div style="border:2px solid #ff8800;background:#fff6ea;border-radius:14px;padding:16px;margin:16px 0">'
+    + '<div style="font-weight:800;font-size:18px;color:#0a2a4d;margin-bottom:10px">🪄 Locandine da sistemare (' + da.length + ')</div>'
+    + da.map(a => {
+        const nome = (a._imp && (a._imp.nome_attivita || a._imp.nome)) || ('#' + a.impresa_id);
+        return '<div style="display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;background:#fff;border:1px solid #f0d9b5;border-radius:10px;padding:12px;margin-top:10px">'
+          + '<a href="' + esc(a.logo_url) + '" target="_blank"><img src="' + esc(a.logo_url) + '" alt="" style="width:150px;height:98px;object-fit:contain;background:#f1f5f9;border-radius:8px;display:block"></a>'
+          + '<div style="flex:1;min-width:220px"><div style="font-weight:800;color:#0a2a4d;font-size:16px">' + esc(nome) + '</div>'
+          + '<div style="font-size:14px;color:#4b5d73">' + esc(a.spazio_id) + ' · ' + esc(a.citta) + (a._imp && a._imp.email ? ' · ' + esc(a._imp.email) : '') + '</div>'
+          + '<div style="font-size:14px;margin-top:4px">' + (a.sistemazione_nota ? '«' + esc(a.sistemazione_nota) + '»' : '<span style="color:#94a3b8">nessuna nota</span>') + '</div>'
+          + '<div style="margin-top:8px"><input type="file" id="sist-file-' + a.id + '" accept="image/png,image/jpeg"></div>'
+          + '<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">'
+          + '<button style="background:#ff8800;color:#fff;border:0;border-radius:8px;padding:9px 14px;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit;" onclick="sistemaLocandinaPub(\'' + a.id + '\', false)">Metti online la sistemata</button>'
+          + '<button style="background:#eef1f5;color:#0a2a4d;border:0;border-radius:8px;padding:9px 14px;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit;" onclick="sistemaLocandinaPub(\'' + a.id + '\', true)">Segna fatta senza cambiare</button>'
+          + '</div></div></div>';
+      }).join('')
+    + '</div>';
+}
+
+async function sistemaLocandinaPub(id, soloSegna) {
+  let immagine = null;
+  if (!soloSegna) {
+    const f = (document.getElementById('sist-file-' + id) || {}).files;
+    if (!f || !f[0]) { alert('Scegli prima il file della locandina sistemata.'); return; }
+    try {
+      // la riduco a max 1200 px (JPEG) cosi' il carico resta leggero
+      immagine = await new Promise((ok, ko) => {
+        const url = URL.createObjectURL(f[0]); const im = new Image();
+        im.onload = () => {
+          const k = Math.min(1, 1200 / Math.max(im.width, im.height));
+          const c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+          const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
+          URL.revokeObjectURL(url); ok(c.toDataURL('image/jpeg', 0.9));
+        };
+        im.onerror = () => ko(new Error('immagine non leggibile'));
+        im.src = url;
+      });
+    } catch (e) { alert('Errore: ' + e.message); return; }
+  }
+  const res = await fetch('/.netlify/functions/admin-sistema-locandina', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ u: adminU, p: adminP, id, immagine, solo_segna: !!soloSegna })
+  });
+  const j = await res.json().catch(() => ({}));
+  if (res.ok && j.success) { await caricaPubblicitaClienti(false); }
+  else { alert('Errore: ' + (j.error || 'operazione non riuscita')); }
+}
+
 function renderPubblicitaClienti() {
   const tb = document.getElementById('table-pubblicita');
   const ril = document.getElementById('pub-riepilogo');
@@ -2545,6 +2606,7 @@ function renderPubblicitaClienti() {
       persi ? 'valevano ' + pubEuro(persiEuro) + (percOk !== null ? ' · arriva a pagare il ' + percOk + '%' : '') : 'nessun carrello perso') +
     (rimborsati ? pubCardGrande('Rimborsati', rimborsati, '#7b1fa2', '') : '');
   renderPubProva(inProva);
+  renderPubRichieste();
   const wrapTab = document.getElementById('pub-tabella-wrap');
   const vuoto = document.getElementById('pub-vuoto');
   if (!_pubData.length) {

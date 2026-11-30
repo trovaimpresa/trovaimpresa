@@ -121,7 +121,7 @@ function costruisciEmail(r) {
   return '<div style="font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;max-width:640px;margin:0 auto;padding:22px">'
     + '<h2 style="margin:0 0 6px;font-size:21px;color:#16263d">Soldi e permessi non sono allineati</h2>'
     + '<p style="margin:0 0 20px;color:#5b6b80;font-size:15px">'
-    + 'Controllo automatico del lunedì. Su Stripe risultano <b>' + r.quanti.abbonamenti_vivi_su_stripe + '</b> abbonamenti vivi; '
+    + 'Controllo automatico del lunedì. Su Stripe risultano <b>' + r.quanti.abbonamenti_vivi_su_stripe + '</b> abbonamenti vivi (più <b>' + (r.quanti.pubblicita_vive_su_stripe || 0) + '</b> di pubblicità, controllate a parte); '
     + 'nel sito risultano paganti <b>' + r.quanti.risultano_paganti_nel_sito + '</b> imprese. Ecco dove i due non tornano.'
     + '</p>'
     + blocco(
