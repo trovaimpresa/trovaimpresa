@@ -221,6 +221,7 @@
       + '.ti-vendi{position:absolute;left:0;right:0;bottom:0;z-index:2;background:#eef1f5;color:#0a2a4d;font-weight:800;'
       + 'font-size:clamp(12px,1vw,17px);letter-spacing:.03em;text-align:center;height:32px;line-height:32px;padding:0 8px;white-space:nowrap;overflow:hidden;cursor:pointer'
       + '}.ti-vendi:hover{background:#e1e7ef}'
+      + 'a[data-stato=ospite] .ti-vendi{border-radius:0 0 12px 12px}'
       + '.ti-preso,.ti-preso:hover{background:#e8f5ec;color:#1b5e34;cursor:default;font-size:clamp(11px,.85vw,15px);letter-spacing:0}'
       + '.ti-cliccabile:has(.ti-vendi) .ti-frec{bottom:40px}'
       + '.ti-cliccabile:has(.ti-vendi)>img{height:calc(100% - 32px) !important}'
@@ -339,15 +340,23 @@
     top.style.cssText = 'position:absolute;top:8px;left:8px;z-index:2;font-size:' + ft + ';font-weight:700;color:#5b6b80;background:rgba(255,255,255,.9);padding:3px 8px;border-radius:6px';
     var lg = document.createElement('div');
     // 30 nov 2026 (Alex): foto a tutta larghezza, senza bordi bianchi intorno
-    lg.style.cssText = 'position:absolute;left:0;right:0;top:0;height:66%;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:0;background:#fff';
+    lg.style.cssText = 'position:absolute;left:0;right:0;top:0;height:100%;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:0;background:#fff';
     var im = document.createElement('img');
     im.loading = 'lazy'; im.alt = o.nome || 'Impresa'; im.src = o.logo_url;
     im.style.cssText = 'width:100%;height:100%;object-fit:cover';
     lg.appendChild(im);
     // 30 nov 2026: foto lunga e stretta -> bordi tolti, sfondo sfocato, mai tagliata
-    if (window.tiAdatta) window.tiAdatta.su(im, o.logo_url, 800, 300);
+    if (window.tiAdatta) {
+      var misuraRiquadro = function () {
+        var w = lg.offsetWidth, h = lg.offsetHeight;
+        window.tiAdatta.su(im, o.logo_url, 800, (w > 50 && h > 50) ? Math.max(260, Math.min(560, Math.round(800 * h / w))) : 400);
+      };
+      // il riquadro ha la sua misura solo quando la scheda e' sulla pagina
+      setTimeout(misuraRiquadro, 400);
+    }
     var tx = document.createElement('div');
-    tx.style.cssText = 'position:absolute;left:8px;right:8px;top:69%';
+    // 30 nov 2026 (Alex): il nome sta sotto la scheda, non dentro la foto
+    tx.style.cssText = 'position:absolute;left:0;right:0;top:calc(100% + 6px);text-align:center';
     var nm = document.createElement('div');
     nm.textContent = o.nome || 'Impresa';
     nm.style.cssText = 'font-weight:800;color:#0a2a4d;font-size:' + fn + ';line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
@@ -355,8 +364,11 @@
     ms.textContent = o.mestiere || '';
     ms.style.cssText = 'color:#5b6b80;font-size:' + fm + ';margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
     tx.appendChild(nm); tx.appendChild(ms);
-    box.appendChild(top); box.appendChild(lg); box.appendChild(tx);
+    box.style.borderRadius = '12px 12px 0 0'; box.style.overflow = 'hidden';
+    box.appendChild(top); box.appendChild(lg);
     a.appendChild(box);
+    a.style.overflow = 'visible';
+    a.appendChild(tx);
     window.tiContaLogo(a, o.id);
   }
 
