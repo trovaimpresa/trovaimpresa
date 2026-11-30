@@ -361,7 +361,16 @@
         box.appendChild(a);
       }
       link('Entra nel gestionale','/login-impresa?redirect=gestionale',true);
-      link('Non sei iscritto? Iscriviti gratis','/gestionale#comincia',false);
+      /* 30 nov 2026 — NELL'APP la sezione prezzi (dove sta la scelta di iscrizione
+         di /gestionale#comincia) e' nascosta apposta per Apple: toccare non faceva
+         niente. Nell'app si va dritti alle tre registrazioni. Sul sito non cambia. */
+      if (window.TROVAIMPRESA_APP_IOS || /TrovaImpresaApp-iOS/.test(navigator.userAgent || '')) {
+        link('Iscriviti gratis come Artigiano','/registrazione-artigiano?da=gestionale',false);
+        link('Iscriviti gratis come Impresa edile','/registrazione-impresa?da=gestionale',false);
+        link('Iscriviti gratis come Studio tecnico','/registrazione-professionista?da=gestionale',false);
+      } else {
+        link('Non sei iscritto? Iscriviti gratis','/gestionale#comincia',false);
+      }
       mostraScarica();
       return;
     }
