@@ -90,11 +90,11 @@
       var g = out.getContext('2d');
       g.fillStyle = '#ffffff'; g.fillRect(0, 0, FW, FH);
       g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
-      var logoSuBianco = c.chiaro && c.bianco >= 0.5;
+      var logoSuBianco = c.chiaro && c.bianco >= 0.3;   // logo: pieno di bianco
       var rapporto = (c.lc / c.hc) / (FW / FH);          // 1 = stessa forma dello spazio
       if (logoSuBianco) {
         // logo su fondo bianco: entra intero, mai tagliato
-        var s1 = Math.min(FW / c.lc, FH / c.hc) * (Math.abs(rapporto - 1) < 0.08 ? 1 : 0.96);
+        var s1 = Math.min(FW / c.lc, FH / c.hc) * 1;
         var w1 = c.lc * s1, h1 = c.hc * s1;
         g.drawImage(src, c.sx, c.su, c.lc, c.hc, (FW - w1) / 2, (FH - h1) / 2, w1, h1);
       } else {
