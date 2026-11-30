@@ -135,5 +135,15 @@
     });
   }
 
-  window.tiAdatta = { canvas: canvas, su: su, file: file };
+  // Solo lo sfondo sfocato di tutta l'immagine (serve all'editor «Sposta e ingrandisci»).
+  function sfondo(g, src, FW, FH) {
+    try {
+      var m = misura(src);
+      if (!m.w || !m.h) return false;
+      sfondoSfocato(g, src, { sx: 0, su: 0, lc: m.w, hc: m.h }, FW, FH);
+      return true;
+    } catch (e) { return false; }
+  }
+
+  window.tiAdatta = { canvas: canvas, su: su, file: file, sfondo: sfondo };
 })();

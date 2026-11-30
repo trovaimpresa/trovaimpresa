@@ -130,7 +130,8 @@ body .prezzo-box,body .seo-box,body .card,body .nol-card,body .piano-card,body .
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="/js/adatta-immagine.js?v=2"></script>
+<script src="/js/adatta-immagine.js?v=3"></script>
+<script src="/js/ritaglio-annuncio.js?v=1"></script>
 <script>
 const SUPABASE_URL = 'https://nacvrsgkyfavykxjxszu.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_TnPNRwYVQu3IlwY4GpZsUg_okv0sI0R';
@@ -176,6 +177,7 @@ document.addEventListener('click', function (e) {
   else if (b.dataset.azione === 'elimina') elimina(id, b);
   else if (b.dataset.azione === 'disdici') disdici(id, b);
   else if (b.dataset.azione === 'sistema') chiediSistemazione(id, b);
+  else if (b.dataset.azione === 'ritaglia') apriRitaglio(id);
 });
 
 sb.auth.onAuthStateChange(async function(event, session){
@@ -357,6 +359,8 @@ function cardAttiva(a){
       + intestazione(a)
       + numeriHTML(a)
       + sistemazioneHTML(a)
+      + '<div style="margin:10px 0 4px"><button class="btn btn-out" data-azione="ritaglia" data-id="'+a.id+'">✋ Sposta e ingrandisci la mia immagine</button></div>'
+      + '<div id="rit-'+a.id+'"></div>'
       + '<label class="f" for="file-'+a.id+'">Cambia immagine (PNG o JPG) — si adatta da sola allo spazio</label>'
       + '<input type="file" id="file-'+a.id+'" accept="image/png,image/jpeg">'
       + '<label class="f" for="link-'+a.id+'">Link di destinazione</label>'
@@ -499,6 +503,27 @@ function puliscilinkBanner(v) {
   if (!/^https?:\/\//i.test(v)) v = 'https://' + v;
   if (/\s/.test(v)) return false;
   return v;
+}
+
+// 30 nov 2026: «Sposta e ingrandisci» sull'immagine gia' online.
+function apriRitaglio(id){
+  const box = document.getElementById('rit-'+id);
+  const a = (_tutti || []).find(x => String(x.id) === String(id));
+  if (!box || !a || !a.logo_url) return;
+  if (box.children.length) { box.innerHTML = ''; return; }    // secondo clic: chiude
+  if (!window.tiRitaglio) { alert('Strumento non disponibile, ricarica la pagina.'); return; }
+  window.tiRitaglio.apri(box, a.logo_url, async function(blob){
+    const path = currentUser.id + '/pub_' + Date.now() + '.jpg';
+    const up = await sb.storage.from('loghi-pubblicita').upload(path, blob, { contentType: 'image/jpeg' });
+    if (up.error) throw new Error('Caricamento immagine non riuscito: ' + up.error.message);
+    const url = sb.storage.from('loghi-pubblicita').getPublicUrl(path).data.publicUrl;
+    // .select() per accorgersi se la RLS blocca la scrittura (zero righe, nessun errore)
+    const res = await sb.from('annunci_pubblicitari')
+      .update({ logo_url: url }).eq('id', id).eq('impresa_id', currentImpresa.id).select('id');
+    if (res.error) throw new Error(res.error.message);
+    if (!res.data || !res.data.length) throw new Error('Modifica non consentita su questa inserzione.');
+    await carica();
+  });
 }
 
 async function chiediSistemazione(id, btn){
