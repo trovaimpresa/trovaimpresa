@@ -1,6 +1,6 @@
 {
   "_cosa_e": "Fotografia delle imprese per citta (e per regione), usata da genera-mestiere-citta.js quando la shell non arriva su internet. Presa da imprese_pubbliche con l MCP Supabase.",
-  "fotografia_del": "2026-11-23",
+  "fotografia_del": "2026-11-30",
   "citta": {
     "Roma": [
       {
@@ -158,7 +158,7 @@
         "citta": "Roma",
         "regione": "Lazio",
         "valutazione_media": 0,
-        "piano": "premium",
+        "piano": "free",
         "verificata": false,
         "descrizione": "Impiantistica civile\nFotovoltaico assistenza-manutenzione"
       },
@@ -295,6 +295,19 @@
         "piano": "free",
         "verificata": false,
         "descrizione": "Ditta individuale ​specializzata in rifiniture d'interni e ristrutturazioni leggere. Realizzo tinteggiature complete di appartamenti, opere su misura in cartongesso e pitture decorative personalizzate. Mi distinguo per l'estrema attenzione ai dettagli, la serietà professionale e la cura nella pulizia"
+      },
+      {
+        "id": 416,
+        "nome": "Vamaservice srls",
+        "mestiere": "Ristrutturazione",
+        "mestieri": null,
+        "tipo": "impresa",
+        "citta": "Roma",
+        "regione": "Lazio",
+        "valutazione_media": 0,
+        "piano": "free",
+        "verificata": false,
+        "descrizione": null
       }
     ],
     "Milano": [
@@ -328,23 +341,6 @@
         "descrizione": null
       },
       {
-        "id": 115,
-        "nome": "Futuraservice",
-        "mestiere": "Giardinaggio / Esterni",
-        "mestieri": [
-          "Giardinaggio / Esterni",
-          "Ristrutturazione completa",
-          "Pittura e tinteggiatura"
-        ],
-        "tipo": "artigiano",
-        "citta": "Milano",
-        "regione": "Lombardia",
-        "valutazione_media": 0,
-        "piano": "free",
-        "verificata": false,
-        "descrizione": "Giardinaggio, abbattimenti e potature,manutenzione ordinaria e straordinaria, realizzo giardino e parchi impianti d irrigazione automatica, prato sintetico e prato a rotoli, agronomo.milano,pavia,brescia,monza,lodi"
-      },
-      {
         "id": 161,
         "nome": "Technoelectric",
         "mestiere": "Impianti elettrici",
@@ -355,7 +351,7 @@
         "citta": "Cormano",
         "regione": "Lombardia",
         "valutazione_media": 0,
-        "piano": "premium",
+        "piano": "free",
         "verificata": false,
         "descrizione": "Ma il giorno la nostra azienda elettrico da 35 anni, il nostro tecnico è presente in Camera di Commercio dal 1998, i nostri punti di forza sono la professionalità e la preparazione nel risolvere guasti elettrici anche gravi. \nI nostri tecnici sono preparati a risolvere i guasti elettrici anche gravi,"
       },
@@ -586,7 +582,7 @@
         "tipo": "artigiano",
         "citta": "Milano",
         "regione": "Lombardia",
-        "valutazione_media": 0,
+        "valutazione_media": 5,
         "piano": "free",
         "verificata": false,
         "descrizione": "NITU EDILIZIA – Impresa edile e ristrutturazioni**\n\nNitu Edilizia offre servizi professionali nel settore dell'edilizia, occupandosi di manutenzioni, ristrutturazioni e lavori di finitura per abitazioni e locali commerciali.\n\nI nostri servizi comprendono:\n- Imbiancatura e tinteggiatura interna ed est"
@@ -642,6 +638,68 @@
         "mestieri": null,
         "tipo": "impresa",
         "citta": "Peschiera Borromeo",
+        "regione": "Lombardia",
+        "valutazione_media": 0,
+        "piano": "free",
+        "verificata": false,
+        "descrizione": null
+      },
+      {
+        "id": 393,
+        "nome": "VOLTARIX IMPIANTI ELETTRICI",
+        "mestiere": "Impianti elettrici",
+        "mestieri": [
+          "Impianti elettrici"
+        ],
+        "tipo": "artigiano",
+        "citta": "Cinisello Balsamo",
+        "regione": "Lombardia",
+        "valutazione_media": 0,
+        "piano": "free",
+        "verificata": false,
+        "descrizione": null
+      },
+      {
+        "id": 411,
+        "nome": "Futuraservice",
+        "mestiere": "Giardinaggio / Esterni",
+        "mestieri": [
+          "Giardinaggio / Esterni",
+          "Ristrutturazione completa",
+          "Pittura e tinteggiatura"
+        ],
+        "tipo": "artigiano",
+        "citta": "Milano",
+        "regione": "Lombardia",
+        "valutazione_media": 0,
+        "piano": "free",
+        "verificata": false,
+        "descrizione": "Giardinaggio, abbattimenti e potature,manutenzione ordinaria e straordinaria, realizzo giardino e parchi impianti d irrigazione automatica, prato sintetico e prato a rotoli, agronomo.milano,pavia,brescia,monza,lodi"
+      },
+      {
+        "id": 414,
+        "nome": "VOLTARIX DI ABDELRAHMAN IMPIANTI ELETTRICI",
+        "mestiere": "Fotovoltaico / Pannelli solari",
+        "mestieri": [
+          "Fotovoltaico / Pannelli solari"
+        ],
+        "tipo": "artigiano",
+        "citta": "Cinisello Balsamo",
+        "regione": "Lombardia",
+        "valutazione_media": 0,
+        "piano": "free",
+        "verificata": false,
+        "descrizione": null
+      },
+      {
+        "id": 422,
+        "nome": "L'angolo fiorito",
+        "mestiere": "Giardinaggio / Esterni",
+        "mestieri": [
+          "Giardinaggio / Esterni"
+        ],
+        "tipo": "artigiano",
+        "citta": "Arconate",
         "regione": "Lombardia",
         "valutazione_media": 0,
         "piano": "free",
@@ -869,6 +927,21 @@
         "piano": "free",
         "verificata": false,
         "descrizione": null
+      },
+      {
+        "id": 386,
+        "nome": "CS Impresit srls",
+        "mestiere": "Ristrutturazione",
+        "mestieri": [
+          "Ristrutturazione"
+        ],
+        "tipo": "impresa",
+        "citta": "Torino",
+        "regione": "Piemonte",
+        "valutazione_media": 0,
+        "piano": "free",
+        "verificata": false,
+        "descrizione": "Ristrutturazioni civili e industriali, rifacimento alloggi e bagni chiavi in mano, ripristino facciate e intonaci, posa pavimenti e rivestimenti, controsoffitti e finiture edili."
       }
     ],
     "Napoli": [
@@ -925,7 +998,7 @@
         "citta": "Napoli",
         "regione": "Campania",
         "valutazione_media": 0,
-        "piano": "premium",
+        "piano": "free",
         "verificata": false,
         "descrizione": "Posa in opera parquet di tutti i tipi levigatura e lucidatura parquet già esistente"
       },
@@ -958,22 +1031,6 @@
         "piano": "free",
         "verificata": false,
         "descrizione": null
-      },
-      {
-        "id": 339,
-        "nome": "Edilart di Cella Giovanni",
-        "mestiere": "Pittura e tinteggiatura",
-        "mestieri": [
-          "Pittura e tinteggiatura",
-          "Cartongesso"
-        ],
-        "tipo": "artigiano",
-        "citta": "San Gennaro Vesuviano",
-        "regione": "Campania",
-        "valutazione_media": 0,
-        "piano": "free",
-        "verificata": false,
-        "descrizione": "EDILE ART – Lavori edili e finiture in tutta la Campania\n\nEDILE ART è un’attività con sede a San Gennaro Vesuviano, in provincia di Napoli, specializzata in lavori di cartongesso, tinteggiatura e piccole manutenzioni edili.\n\nCi occupiamo di migliorare e valorizzare gli ambienti, offrendo soluzioni cu"
       },
       {
         "id": 352,
@@ -1011,6 +1068,34 @@
         "mestieri": null,
         "tipo": "impresa",
         "citta": "Piano di Sorrento",
+        "regione": "Campania",
+        "valutazione_media": 0,
+        "piano": "free",
+        "verificata": false,
+        "descrizione": null
+      },
+      {
+        "id": 420,
+        "nome": "MARFER Serrature Napoli - Fabbro",
+        "mestiere": "Altro",
+        "mestieri": [
+          "Altro"
+        ],
+        "tipo": "artigiano",
+        "citta": "Napoli",
+        "regione": "Campania",
+        "valutazione_media": 0,
+        "piano": "free",
+        "verificata": false,
+        "descrizione": "Fabbro a Napoli. Sostituzione Serrature. Pronto intervemto Serrature. Sos Fabbro Napoli H24"
+      },
+      {
+        "id": 424,
+        "nome": "Havdan Iryna",
+        "mestiere": "Costruzione nuova",
+        "mestieri": null,
+        "tipo": "impresa",
+        "citta": "Cardito",
         "regione": "Campania",
         "valutazione_media": 0,
         "piano": "free",
@@ -1208,7 +1293,7 @@
         "citta": "Bologna",
         "regione": "Emilia-Romagna",
         "valutazione_media": 0,
-        "piano": "premium",
+        "piano": "free",
         "verificata": false,
         "descrizione": "Impianti elettrici, domotica , fotovoltaico, climatizzazione , interventi urgenti h24"
       },
@@ -1312,6 +1397,32 @@
         "piano": "free",
         "verificata": false,
         "descrizione": null
+      },
+      {
+        "id": 384,
+        "nome": "A N Edilizia",
+        "mestiere": "Altro",
+        "mestieri": [],
+        "tipo": "impresa",
+        "citta": "Crevalcore",
+        "regione": "Emilia-Romagna",
+        "valutazione_media": 0,
+        "piano": "free",
+        "verificata": false,
+        "descrizione": "A N Edilizia S.R.L., impresa edile con sede a Modena specializzata in interventi edilizi completi, finiture d'interni ed efficientamento energetico.\nSeguiamo con interesse la vostra realtà e crediamo che la nostra struttura possa offrirvi un supporto affidabile, rapido e di qualità per l'esecuzione d"
+      },
+      {
+        "id": 394,
+        "nome": "K2 COSTRUZIONI",
+        "mestiere": "Altro",
+        "mestieri": [],
+        "tipo": "impresa",
+        "citta": "Crevalcore",
+        "regione": "Emilia-Romagna",
+        "valutazione_media": 0,
+        "piano": "free",
+        "verificata": false,
+        "descrizione": "impresa edile specializzata in opere strutturali, murarie e finiture, attiva su cantieri civili, commerciali e industriali in tutta l'Emilia-Romagna."
       }
     ],
     "Firenze": [
@@ -1459,7 +1570,7 @@
         "citta": "Catania",
         "regione": "Sicilia",
         "valutazione_media": 0,
-        "piano": "premium",
+        "piano": "free",
         "verificata": false,
         "descrizione": null
       },
@@ -1477,6 +1588,21 @@
         "piano": "free",
         "verificata": false,
         "descrizione": ""
+      },
+      {
+        "id": 400,
+        "nome": "AC COMPANY COSTRUZIONI SRLS",
+        "mestiere": "Ristrutturazione",
+        "mestieri": [
+          "Ristrutturazione"
+        ],
+        "tipo": "impresa",
+        "citta": "Adrano",
+        "regione": "Sicilia",
+        "valutazione_media": 0,
+        "piano": "free",
+        "verificata": false,
+        "descrizione": "AC COMPANY COSTRUZIONI SRLS SIAMO UN'AZIENDA PRONTA A REALIZZARE LE VOSTRE IDEE ,LAVORIAMO IN QUESTO SETTORE DA OLTRE 60 ANNI ABILITATI ALLA RISTRUTTURAZIONE DI CANTIERI PUBBLICI ABBIAMO CERTIFICAZIONI (OG1) ,CONTATTATECI UN NOME UNA GARANZIA ......"
       }
     ],
     "Verona": [
@@ -1557,6 +1683,21 @@
         "piano": "free",
         "verificata": false,
         "descrizione": "Siamo un’impresa specializzata nel montaggio di tubazioni e nei lavori di isolamento dello scafo e delle tubazioni. Abbiamo oltre 10 anni di esperienza nel settore e offriamo squadre qualificate e affidabili per lavori in subappalto. Lavoriamo con attenzione alla qualità, alla sicurezza e al rispetto"
+      },
+      {
+        "id": 391,
+        "nome": "Impresa Edile Durak Bajram",
+        "mestiere": "Ristrutturazione",
+        "mestieri": [
+          "Ristrutturazione"
+        ],
+        "tipo": "impresa",
+        "citta": "Venezia",
+        "regione": "Veneto",
+        "valutazione_media": 0,
+        "piano": "free",
+        "verificata": false,
+        "descrizione": "Impresa Edile Durak Bajram \nRestauri e Lavori Edili a 360° – Chiavi in Mano 🏠\nZona di Operatività: Venezia e provincia (Mestre, Venezia centro, terraferma e laguna) 🇮🇹\nPartita IVA: 03375050279 📋✅ cel. 3477712408\nBenvenuti nell’universo di Impresa Edile Durak Bajram, la tua ditta di fiducia nella magi"
       }
     ],
     "Messina": [
@@ -1627,7 +1768,23 @@
         "descrizione": "Impresa edile e dinamica esegue lavori di scavi e movimentazione terra, muratura in generale e realizzazione di impianti fognari e acque bianche compreso posa pozzetti e linee corrugati."
       }
     ],
-    "Trieste": [],
+    "Trieste": [
+      {
+        "id": 402,
+        "nome": "LAKI COSTRUZIONI",
+        "mestiere": "Ristrutturazione completa",
+        "mestieri": [
+          "Ristrutturazione completa"
+        ],
+        "tipo": "artigiano",
+        "citta": "Trieste",
+        "regione": "Friuli-Venezia Giulia",
+        "valutazione_media": 0,
+        "piano": "free",
+        "verificata": false,
+        "descrizione": null
+      }
+    ],
     "Brescia": [
       {
         "id": 85,
@@ -1715,6 +1872,35 @@
         "piano": "free",
         "verificata": false,
         "descrizione": null
+      },
+      {
+        "id": 395,
+        "nome": "Linea casa",
+        "mestiere": "Facciate e cappotto termico",
+        "mestieri": null,
+        "tipo": "impresa",
+        "citta": "Castegnato",
+        "regione": "Lombardia",
+        "valutazione_media": 0,
+        "piano": "free",
+        "verificata": false,
+        "descrizione": null
+      },
+      {
+        "id": 426,
+        "nome": "B.m costruzioni di Barbagallo Mario",
+        "mestiere": "Ristrutturazione completa",
+        "mestieri": [
+          "Ristrutturazione completa",
+          "Edilizia / Muratura"
+        ],
+        "tipo": "artigiano",
+        "citta": "Rovato",
+        "regione": "Lombardia",
+        "valutazione_media": 0,
+        "piano": "free",
+        "verificata": false,
+        "descrizione": "Ditta con pluriennale esperienza offre servizi chiavi in mano ,collabora con personale qualificato in modo da dare un lavoro a regola d'arte, professionisti al tuo servizio, lavori anche di piccole entità, che tanti nn vogliono fare,preventivo e sopralluogo gratuito"
       }
     ],
     "Parma": [],
@@ -1748,12 +1934,60 @@
         "piano": "free",
         "verificata": false,
         "descrizione": "Siamo una piccola azienda ,ci occupiamo di ristrutturazioni chiavi in mano.\nIl nostro sogno?la vostra soddisfazione"
+      },
+      {
+        "id": 408,
+        "nome": "Movitra Trasporti",
+        "mestiere": "Sgomberi / Traslochi",
+        "mestieri": [
+          "Sgomberi / Traslochi",
+          "Pulizie / Disinfestazioni"
+        ],
+        "tipo": "artigiano",
+        "citta": "San Prospero",
+        "regione": "Emilia-Romagna",
+        "valutazione_media": 0,
+        "piano": "free",
+        "verificata": false,
+        "descrizione": ""
+      },
+      {
+        "id": 425,
+        "nome": "BDA di Bianchi Dayana Anna",
+        "mestiere": "Cartongesso",
+        "mestieri": [
+          "Cartongesso",
+          "Pittura e tinteggiatura"
+        ],
+        "tipo": "artigiano",
+        "citta": "Modena",
+        "regione": "Emilia-Romagna",
+        "valutazione_media": 0,
+        "piano": "free",
+        "verificata": false,
+        "descrizione": "BDA EDIL – Cartongesso e finiture edili\n\nSiamo una ditta artigiana di Modena specializzata nella realizzazione di:\n\n* Pareti e contropareti in cartongesso\n* Controsoffitti e velette\n* Isolamento termico e acustico\n* Stuccatura e rasatura\n* Tinteggiatura di interni\n\nCerchiamo collaborazioni con impres"
       }
     ],
     "Reggio Emilia": [],
     "Agrigento": [],
     "Alessandria": [],
-    "Ancona": [],
+    "Ancona": [
+      {
+        "id": 396,
+        "nome": "Edilizia Jan",
+        "mestiere": "Ristrutturazione",
+        "mestieri": [
+          "Ristrutturazione"
+        ],
+        "tipo": "impresa",
+        "citta": "Senigallia",
+        "regione": "Marche",
+        "valutazione_media": 0,
+        "piano": "free",
+        "verificata": false,
+        "descrizione": ""
+      }
+    ],
     "Aosta": [],
     "Arezzo": [
       {
@@ -1824,10 +2058,37 @@
         "piano": "free",
         "verificata": false,
         "descrizione": "LYtimer – Trasformiamo i tuoi spazi, realizziamo le tue idee\n\nLYtimer è il tuo partner di fiducia per ristrutturazioni, manutenzioni e lavori di miglioramento della casa.\n\nOffriamo soluzioni complete per abitazioni, uffici e locali commerciali, con attenzione alla qualità del lavoro, alla cura dei de"
+      },
+      {
+        "id": 404,
+        "nome": "Asgard montaggi srl",
+        "mestiere": "Altro",
+        "mestieri": null,
+        "tipo": "impresa",
+        "citta": "Costa Volpino",
+        "regione": "Lombardia",
+        "valutazione_media": 0,
+        "piano": "free",
+        "verificata": false,
+        "descrizione": null
       }
     ],
     "Biella": [],
-    "Bolzano": [],
+    "Bolzano": [
+      {
+        "id": 410,
+        "nome": "Epabau srl",
+        "mestiere": "Muratura e strutture",
+        "mestieri": null,
+        "tipo": "impresa",
+        "citta": "Bolzano",
+        "regione": "Trentino-Alto Adige",
+        "valutazione_media": 0,
+        "piano": "free",
+        "verificata": false,
+        "descrizione": null
+      }
+    ],
     "Brindisi": [],
     "Cagliari": [
       {
@@ -1879,6 +2140,36 @@
         "piano": "free",
         "verificata": false,
         "descrizione": "Cubico S.r.l. è una società di costruzioni costituita nel 2019 con sede legale a Napoli (Piazza dei Martiri, 30) e sede operativa a Orta di Atella (CE). L'azienda fa parte del Gruppo D'Ambra, esecutore diretto per commesse pubbliche e private.\nAttestazione SOA (Lavori Pubblici)\nLa società possiede l'"
+      },
+      {
+        "id": 419,
+        "nome": "Munerotto Silvio impianti",
+        "mestiere": "Impianti elettrici",
+        "mestieri": [
+          "Impianti elettrici"
+        ],
+        "tipo": "artigiano",
+        "citta": "Santa Maria Capua Vetere",
+        "regione": "Campania",
+        "valutazione_media": 5,
+        "piano": "free",
+        "verificata": false,
+        "descrizione": "Mi chiamo Silvio Munerotto e mi occupo di impianti elettrici, impianti idraulici, riscaldamento, manutenzioni e ristrutturazioni chiavi in mano.\n\nOffro servizi a privati, con serietà, professionalità e attenzione alle esigenze di ogni cliente.\n\nMi occupo di:\n\n- Riparazioni idrauliche e perdite d'acqu"
+      },
+      {
+        "id": 423,
+        "nome": "Giodisa innova srl",
+        "mestiere": "Ristrutturazione",
+        "mestieri": [
+          "Ristrutturazione"
+        ],
+        "tipo": "impresa",
+        "citta": "Carinaro",
+        "regione": "Campania",
+        "valutazione_media": 0,
+        "piano": "free",
+        "verificata": false,
+        "descrizione": "Ristrutturazioni appartamenti e negozi,  rifacimento bagni,  impiantistica, lavori di cartongesso e tinteggiatura.  Operiamo in tutta la campania."
       }
     ],
     "Catanzaro": [],
@@ -2059,7 +2350,24 @@
       }
     ],
     "Enna": [],
-    "Fermo": [],
+    "Fermo": [
+      {
+        "id": 397,
+        "nome": "R edilizia srl",
+        "mestiere": "Cartongesso",
+        "mestieri": [
+          "Cartongesso",
+          "Pittura e tinteggiatura"
+        ],
+        "tipo": "artigiano",
+        "citta": "Fermo",
+        "regione": "Marche",
+        "valutazione_media": 0,
+        "piano": "free",
+        "verificata": false,
+        "descrizione": "Massima serietà a lavoro, cerco di accontentare al massimo le richieste del cliente per renderlo contento del lavoro eseguito, sempre disponibile per qualsiasi problema"
+      }
+    ],
     "Ferrara": [],
     "Foggia": [
       {
@@ -2076,7 +2384,7 @@
         "valutazione_media": 0,
         "piano": "free",
         "verificata": false,
-        "descrizione": "Multiservice Ianzano puntualità affidabilità professionalità"
+        "descrizione": "Piccole manutenzione elettriche ,piccole manutenzione idrauliche , stuccatura e imbiancature ,manutenzione del verde e giardini , montaggio e riparazione mobili e tapparelle istallazione di lampadari e plafoniere e tanto altre riparazione della casa"
       },
       {
         "id": 363,
@@ -2228,7 +2536,7 @@
         "citta": "Lecce",
         "regione": "Puglia",
         "valutazione_media": 0,
-        "piano": "premium",
+        "piano": "free",
         "verificata": false,
         "descrizione": "Posa pavimenti e rivestimenti \nRifacimento bagni \nScale in gres"
       },
@@ -2316,6 +2624,21 @@
         "piano": "free",
         "verificata": false,
         "descrizione": "sono Nicola di Costruzioni Generali di Ieda' Nicola. Mi occupo di ristrutturazioni complete di bagni e appartamenti, demolizioni, impianti, pavimentazioni, rivestimenti e finiture. Eseguo inoltre lavori in quota, manutenzioni condominiali, ripristini, pulizia di canalette e potature. Opero in tutta l"
+      },
+      {
+        "id": 409,
+        "nome": "D. K costruzioni",
+        "mestiere": "Edilizia / Muratura",
+        "mestieri": [
+          "Edilizia / Muratura"
+        ],
+        "tipo": "artigiano",
+        "citta": "Lucca",
+        "regione": "Toscana",
+        "valutazione_media": 0,
+        "piano": "free",
+        "verificata": false,
+        "descrizione": ""
       }
     ],
     "Macerata": [
@@ -2384,6 +2707,22 @@
         "piano": "free",
         "verificata": false,
         "descrizione": null
+      },
+      {
+        "id": 415,
+        "nome": "S.M.C IMPIANTI ELETTRICI E TECNOLOGICI",
+        "mestiere": "Impianti elettrici",
+        "mestieri": [
+          "Impianti elettrici",
+          "Ristrutturazione completa"
+        ],
+        "tipo": "artigiano",
+        "citta": "Matera",
+        "regione": "Basilicata",
+        "valutazione_media": 0,
+        "piano": "free",
+        "verificata": false,
+        "descrizione": "LA NOSTRA AZIENDA DA OLTRE 30 ANNI NEL SETTORE SI AVVALE DI COLLABORAZIONI CON ALTRE AZIENDE PER POTER REALIZZARE LAVORA CHIAVI IN MANO"
       }
     ],
     "Monza": [
@@ -2431,7 +2770,7 @@
         "citta": "Monza",
         "regione": "Lombardia",
         "valutazione_media": 0,
-        "piano": "premium",
+        "piano": "free",
         "verificata": false,
         "descrizione": "Team nel montaggio e fornitura serramenti  vetri e opere di fabbro"
       },
@@ -2479,6 +2818,47 @@
         "piano": "free",
         "verificata": false,
         "descrizione": "AG Group SRL opera nel settore edile da più di tre generazioni. Grazie a tutti\nquesti anni di esperienza, abbiamo acquisito e sviluppato la competenza e la\nprofessionalità che oggi ci contraddistinguono.\nLa nostra storia è spinta dalla dedizione, dalla passione per il lavoro e\ndalla voglia di crescer"
+      },
+      {
+        "id": 382,
+        "nome": "EDIL PL di Pistis Lionello",
+        "mestiere": "Ristrutturazione",
+        "mestieri": null,
+        "tipo": "impresa",
+        "citta": "Monza",
+        "regione": "Lombardia",
+        "valutazione_media": 0,
+        "piano": "free",
+        "verificata": false,
+        "descrizione": null
+      },
+      {
+        "id": 417,
+        "nome": "AMIN COSTRUZIONI SRLs",
+        "mestiere": "Altro",
+        "mestieri": null,
+        "tipo": "impresa",
+        "citta": "Seregno",
+        "regione": "Lombardia",
+        "valutazione_media": 0,
+        "piano": "free",
+        "verificata": false,
+        "descrizione": null
+      },
+      {
+        "id": 418,
+        "nome": "Gaetano D'Angelo",
+        "mestiere": "Pittura e tinteggiatura",
+        "mestieri": [
+          "Pittura e tinteggiatura"
+        ],
+        "tipo": "artigiano",
+        "citta": "Arcore",
+        "regione": "Lombardia",
+        "valutazione_media": 0,
+        "piano": "free",
+        "verificata": false,
+        "descrizione": "Imbiancature classiche e decorative di ogni genere\nStucchi materici e decorativi\nMicrocemento e resina anche su vecchie pavimentazione e rivestimento piastrellati\nTrattamenti risanati anti muffa termoisolanti anti condensa\nRasatura deumidificanti\nResine poliuretaniche o epossidiche in box magazzini\nV"
       }
     ],
     "Novara": [
@@ -2494,7 +2874,7 @@
         "citta": "Novara",
         "regione": "Piemonte",
         "valutazione_media": 0,
-        "piano": "premium",
+        "piano": "free",
         "verificata": false,
         "descrizione": null
       }
@@ -2591,7 +2971,21 @@
         "descrizione": "SOLE FORCE SRL è un’impresa con sede a Perugia, disponibile per lavori di carpenteria edile in subappalto in Umbria, Toscana e Lazio.\n\nDisponiamo di una squadra da 5 a 10 operai specializzati, con caposquadra esperto.\n\nEseguiamo montaggio e smontaggio casseforme, posa ferro e armature, realizzazione "
       }
     ],
-    "Pesaro": [],
+    "Pesaro": [
+      {
+        "id": 407,
+        "nome": "Ferrata Tonino",
+        "mestiere": "Ristrutturazione",
+        "mestieri": null,
+        "tipo": "impresa",
+        "citta": "Pesaro",
+        "regione": "Marche",
+        "valutazione_media": 0,
+        "piano": "free",
+        "verificata": false,
+        "descrizione": null
+      }
+    ],
     "Pescara": [],
     "Piacenza": [
       {
@@ -2674,14 +3068,16 @@
         "id": 78,
         "nome": "Federico stefanin artigiano edile",
         "mestiere": "Edilizia / Muratura",
-        "mestieri": null,
+        "mestieri": [
+          "Edilizia / Muratura"
+        ],
         "tipo": "artigiano",
-        "citta": "Pordenone",
+        "citta": "Maniago",
         "regione": "Friuli-Venezia Giulia",
         "valutazione_media": 0,
         "piano": "free",
         "verificata": false,
-        "descrizione": null
+        "descrizione": ""
       },
       {
         "id": 285,
@@ -2697,6 +3093,36 @@
         "piano": "free",
         "verificata": false,
         "descrizione": "Ci occupiamo di ristrutturazioni e nuove costruzioni, anche chiavi in mano, coperture demolizioni movimento terra fognature"
+      },
+      {
+        "id": 392,
+        "nome": "alfredo",
+        "mestiere": "Edilizia / Muratura",
+        "mestieri": [
+          "Edilizia / Muratura"
+        ],
+        "tipo": "artigiano",
+        "citta": "Fiume Veneto",
+        "regione": "Friuli-Venezia Giulia",
+        "valutazione_media": 0,
+        "piano": "free",
+        "verificata": false,
+        "descrizione": null
+      },
+      {
+        "id": 398,
+        "nome": "KS Technology",
+        "mestiere": "Impianti elettrici",
+        "mestieri": [
+          "Impianti elettrici"
+        ],
+        "tipo": "artigiano",
+        "citta": "Pordenone",
+        "regione": "Friuli-Venezia Giulia",
+        "valutazione_media": 0,
+        "piano": "free",
+        "verificata": false,
+        "descrizione": null
       }
     ],
     "Potenza": [],
@@ -2908,6 +3334,53 @@
         "piano": "premium",
         "verificata": false,
         "descrizione": null
+      },
+      {
+        "id": 383,
+        "nome": "NICOLA RUBINO",
+        "mestiere": "Impianti elettrici",
+        "mestieri": [
+          "Impianti elettrici"
+        ],
+        "tipo": "artigiano",
+        "citta": "Centola",
+        "regione": "Campania",
+        "valutazione_media": 0,
+        "piano": "free",
+        "verificata": false,
+        "descrizione": null
+      },
+      {
+        "id": 401,
+        "nome": "Pasquale Bisogno impianti elettrici",
+        "mestiere": "Impianti elettrici",
+        "mestieri": [
+          "Impianti elettrici",
+          "Antennista / Allarmi"
+        ],
+        "tipo": "artigiano",
+        "citta": "Salerno",
+        "regione": "Campania",
+        "valutazione_media": 0,
+        "piano": "free",
+        "verificata": false,
+        "descrizione": ""
+      },
+      {
+        "id": 403,
+        "nome": "giuseppe santoriello",
+        "mestiere": "Impianti elettrici",
+        "mestieri": [
+          "Impianti elettrici",
+          "Antennista / Allarmi"
+        ],
+        "tipo": "artigiano",
+        "citta": "Cava de' Tirreni",
+        "regione": "Campania",
+        "valutazione_media": 0,
+        "piano": "free",
+        "verificata": false,
+        "descrizione": "Fondata e guidata da Giuseppe Santoriello, la ditta Santoriello Impianti nasce a Cava de’ Tirreni con l’obiettivo di elevare gli standard di comfort e sicurezza negli ambienti in cui vivi e lavori.\n\nRegolarmente iscritta come Impresa Artigiana presso la Camera di Commercio di Salerno, l’azienda si di"
       }
     ],
     "Sassari": [
@@ -3013,7 +3486,7 @@
         "citta": "Siracusa",
         "regione": "Sicilia",
         "valutazione_media": 0,
-        "piano": "premium",
+        "piano": "free",
         "verificata": false,
         "descrizione": "FAP GROUP SRLS realtà specializzata nelle ristrutturazioni chiavi in mano , garantendo affidabilità nella qualità e tempistica basandosi sulle esigenze dei vostri clienti"
       },
@@ -3047,6 +3520,21 @@
         "piano": "free",
         "verificata": false,
         "descrizione": null
+      },
+      {
+        "id": 421,
+        "nome": "R.G Trasporti e Servizi srls",
+        "mestiere": "Pulizie / Disinfestazioni",
+        "mestieri": [
+          "Pulizie / Disinfestazioni"
+        ],
+        "tipo": "artigiano",
+        "citta": "Roccaforzata",
+        "regione": "Puglia",
+        "valutazione_media": 0,
+        "piano": "free",
+        "verificata": false,
+        "descrizione": "Siamo un' impresa di pulizie disinfestazione e derattizzazione, già da anni abbiamo esperienza. Ci distinguiamo per professionalità e serietà, personale qualificato."
       }
     ],
     "Teramo": [],
@@ -3141,7 +3629,7 @@
         "citta": "Varese",
         "regione": "Lombardia",
         "valutazione_media": 0,
-        "piano": "premium",
+        "piano": "free",
         "verificata": false,
         "descrizione": "Siamo operativi da Varese fino a Malpensa.\nCi occupiamo di pulizie post ristrutturazione, pulizie per attività commerciali, uffici, aziende, pulizie per privati per i quali promo esclusive e dedicate per ogni esigenza\nServizio di pulizia vetri/vetrate"
       },
@@ -3156,7 +3644,7 @@
         "citta": "Varese",
         "regione": "Lombardia",
         "valutazione_media": 0,
-        "piano": "premium",
+        "piano": "free",
         "verificata": false,
         "descrizione": "Impianti elettrici civili e industriali"
       },
@@ -3218,7 +3706,7 @@
         "citta": "Verbania",
         "regione": "Piemonte",
         "valutazione_media": 0,
-        "piano": "premium",
+        "piano": "free",
         "verificata": false,
         "descrizione": "Buongiorno..\nRestauri e piccole riparazioni oggetti e manufatti legno,costruzione piccoli mobili di design.\nGrazie."
       }
@@ -3286,6 +3774,37 @@
         "piano": "premium",
         "verificata": false,
         "descrizione": "lavori di edilizia in genere"
+      },
+      {
+        "id": 385,
+        "nome": "Emiliano Piastrellista",
+        "mestiere": "Pavimenti e piastrelle",
+        "mestieri": [
+          "Pavimenti e piastrelle",
+          "Ristrutturazione completa"
+        ],
+        "tipo": "artigiano",
+        "citta": "Vignanello",
+        "regione": "Lazio",
+        "valutazione_media": 0,
+        "piano": "free",
+        "verificata": false,
+        "descrizione": "Muratore a Vignanello e provincia di Viterbo, con più di 25 anni di esperienza. Ristrutturazioni complete, bagni chiavi in mano. Preventivo gratuito e sopralluogo in 48 ore."
+      },
+      {
+        "id": 387,
+        "nome": "Edil Fochetti",
+        "mestiere": "Ristrutturazione",
+        "mestieri": [
+          "Ristrutturazione"
+        ],
+        "tipo": "impresa",
+        "citta": "Viterbo",
+        "regione": "Lazio",
+        "valutazione_media": 0,
+        "piano": "free",
+        "verificata": false,
+        "descrizione": "Edil Fochetti dal 2005 è sinonimo di qualità e affidabilità nelle Ristrutturazioni complete chiavi in mano e rifacimento tetti nella provincia di Viterbo. Specialisti in soluzioni chiavi in mano, massetti e pavimentazioni di ogni genere. \nPreventivo gratuito e sopralluogo in 48 ore."
       }
     ]
   },
@@ -3430,7 +3949,7 @@
         "tipo": "artigiano",
         "citta": "Roma",
         "regione": "Lazio",
-        "piano": "premium"
+        "piano": "free"
       },
       {
         "id": 167,
@@ -3570,6 +4089,41 @@
         "citta": "Roma",
         "regione": "Lazio",
         "piano": "free"
+      },
+      {
+        "id": 385,
+        "nome": "Emiliano Piastrellista",
+        "mestiere": "Pavimenti e piastrelle",
+        "mestieri": [
+          "Pavimenti e piastrelle",
+          "Ristrutturazione completa"
+        ],
+        "tipo": "artigiano",
+        "citta": "Vignanello",
+        "regione": "Lazio",
+        "piano": "free"
+      },
+      {
+        "id": 387,
+        "nome": "Edil Fochetti",
+        "mestiere": "Ristrutturazione",
+        "mestieri": [
+          "Ristrutturazione"
+        ],
+        "tipo": "impresa",
+        "citta": "Viterbo",
+        "regione": "Lazio",
+        "piano": "free"
+      },
+      {
+        "id": 416,
+        "nome": "Vamaservice srls",
+        "mestiere": "Ristrutturazione",
+        "mestieri": null,
+        "tipo": "impresa",
+        "citta": "Roma",
+        "regione": "Lazio",
+        "piano": "free"
       }
     ],
     "Lombardia": [
@@ -3695,20 +4249,6 @@
         "piano": "free"
       },
       {
-        "id": 115,
-        "nome": "Futuraservice",
-        "mestiere": "Giardinaggio / Esterni",
-        "mestieri": [
-          "Giardinaggio / Esterni",
-          "Ristrutturazione completa",
-          "Pittura e tinteggiatura"
-        ],
-        "tipo": "artigiano",
-        "citta": "Milano",
-        "regione": "Lombardia",
-        "piano": "free"
-      },
-      {
         "id": 143,
         "nome": "THE GREEN CONTROL DI GIUSEPPE GAGLIOTI",
         "mestiere": "Giardinaggio / Esterni",
@@ -3730,7 +4270,7 @@
         "tipo": "artigiano",
         "citta": "Varese",
         "regione": "Lombardia",
-        "piano": "premium"
+        "piano": "free"
       },
       {
         "id": 153,
@@ -3743,7 +4283,7 @@
         "tipo": "artigiano",
         "citta": "Monza",
         "regione": "Lombardia",
-        "piano": "premium"
+        "piano": "free"
       },
       {
         "id": 160,
@@ -3755,7 +4295,7 @@
         "tipo": "artigiano",
         "citta": "Varese",
         "regione": "Lombardia",
-        "piano": "premium"
+        "piano": "free"
       },
       {
         "id": 161,
@@ -3767,7 +4307,7 @@
         "tipo": "artigiano",
         "citta": "Cormano",
         "regione": "Lombardia",
-        "piano": "premium"
+        "piano": "free"
       },
       {
         "id": 164,
@@ -4211,6 +4751,121 @@
         "citta": "Peschiera Borromeo",
         "regione": "Lombardia",
         "piano": "free"
+      },
+      {
+        "id": 382,
+        "nome": "EDIL PL di Pistis Lionello",
+        "mestiere": "Ristrutturazione",
+        "mestieri": null,
+        "tipo": "impresa",
+        "citta": "Monza",
+        "regione": "Lombardia",
+        "piano": "free"
+      },
+      {
+        "id": 393,
+        "nome": "VOLTARIX IMPIANTI ELETTRICI",
+        "mestiere": "Impianti elettrici",
+        "mestieri": [
+          "Impianti elettrici"
+        ],
+        "tipo": "artigiano",
+        "citta": "Cinisello Balsamo",
+        "regione": "Lombardia",
+        "piano": "free"
+      },
+      {
+        "id": 395,
+        "nome": "Linea casa",
+        "mestiere": "Facciate e cappotto termico",
+        "mestieri": null,
+        "tipo": "impresa",
+        "citta": "Castegnato",
+        "regione": "Lombardia",
+        "piano": "free"
+      },
+      {
+        "id": 404,
+        "nome": "Asgard montaggi srl",
+        "mestiere": "Altro",
+        "mestieri": null,
+        "tipo": "impresa",
+        "citta": "Costa Volpino",
+        "regione": "Lombardia",
+        "piano": "free"
+      },
+      {
+        "id": 411,
+        "nome": "Futuraservice",
+        "mestiere": "Giardinaggio / Esterni",
+        "mestieri": [
+          "Giardinaggio / Esterni",
+          "Ristrutturazione completa",
+          "Pittura e tinteggiatura"
+        ],
+        "tipo": "artigiano",
+        "citta": "Milano",
+        "regione": "Lombardia",
+        "piano": "free"
+      },
+      {
+        "id": 414,
+        "nome": "VOLTARIX DI ABDELRAHMAN IMPIANTI ELETTRICI",
+        "mestiere": "Fotovoltaico / Pannelli solari",
+        "mestieri": [
+          "Fotovoltaico / Pannelli solari"
+        ],
+        "tipo": "artigiano",
+        "citta": "Cinisello Balsamo",
+        "regione": "Lombardia",
+        "piano": "free"
+      },
+      {
+        "id": 417,
+        "nome": "AMIN COSTRUZIONI SRLs",
+        "mestiere": "Altro",
+        "mestieri": null,
+        "tipo": "impresa",
+        "citta": "Seregno",
+        "regione": "Lombardia",
+        "piano": "free"
+      },
+      {
+        "id": 418,
+        "nome": "Gaetano D'Angelo",
+        "mestiere": "Pittura e tinteggiatura",
+        "mestieri": [
+          "Pittura e tinteggiatura"
+        ],
+        "tipo": "artigiano",
+        "citta": "Arcore",
+        "regione": "Lombardia",
+        "piano": "free"
+      },
+      {
+        "id": 422,
+        "nome": "L'angolo fiorito",
+        "mestiere": "Giardinaggio / Esterni",
+        "mestieri": [
+          "Giardinaggio / Esterni"
+        ],
+        "tipo": "artigiano",
+        "citta": "Arconate",
+        "regione": "Lombardia",
+        "piano": "free"
+      },
+      {
+        "id": 426,
+        "nome": "B.m costruzioni di Barbagallo Mario",
+        "mestiere": "Ristrutturazione completa",
+        "mestieri": [
+          "Ristrutturazione completa",
+          "Edilizia / Muratura"
+        ],
+        "tipo": "artigiano",
+        "citta": "Rovato",
+        "regione": "Lombardia",
+        "piano": "free"
       }
     ],
     "Liguria": [
@@ -4404,7 +5059,7 @@
         "tipo": "artigiano",
         "citta": "Verbania",
         "regione": "Piemonte",
-        "piano": "premium"
+        "piano": "free"
       },
       {
         "id": 154,
@@ -4417,7 +5072,7 @@
         "tipo": "artigiano",
         "citta": "Novara",
         "regione": "Piemonte",
-        "piano": "premium"
+        "piano": "free"
       },
       {
         "id": 199,
@@ -4556,6 +5211,18 @@
         "citta": "Bra",
         "regione": "Piemonte",
         "piano": "free"
+      },
+      {
+        "id": 386,
+        "nome": "CS Impresit srls",
+        "mestiere": "Ristrutturazione",
+        "mestieri": [
+          "Ristrutturazione"
+        ],
+        "tipo": "impresa",
+        "citta": "Torino",
+        "regione": "Piemonte",
+        "piano": "free"
       }
     ],
     "Sardegna": [
@@ -4673,7 +5340,7 @@
         "tipo": "impresa",
         "citta": "Lecce",
         "regione": "Puglia",
-        "piano": "premium"
+        "piano": "free"
       },
       {
         "id": 165,
@@ -4767,6 +5434,18 @@
         "citta": "Bari",
         "regione": "Puglia",
         "piano": "free"
+      },
+      {
+        "id": 421,
+        "nome": "R.G Trasporti e Servizi srls",
+        "mestiere": "Pulizie / Disinfestazioni",
+        "mestieri": [
+          "Pulizie / Disinfestazioni"
+        ],
+        "tipo": "artigiano",
+        "citta": "Roccaforzata",
+        "regione": "Puglia",
+        "piano": "free"
       }
     ],
     "Marche": [
@@ -4777,6 +5456,41 @@
         "mestieri": null,
         "tipo": "artigiano",
         "citta": "Macerata",
+        "regione": "Marche",
+        "piano": "free"
+      },
+      {
+        "id": 396,
+        "nome": "Edilizia Jan",
+        "mestiere": "Ristrutturazione",
+        "mestieri": [
+          "Ristrutturazione"
+        ],
+        "tipo": "impresa",
+        "citta": "Senigallia",
+        "regione": "Marche",
+        "piano": "free"
+      },
+      {
+        "id": 397,
+        "nome": "R edilizia srl",
+        "mestiere": "Cartongesso",
+        "mestieri": [
+          "Cartongesso",
+          "Pittura e tinteggiatura"
+        ],
+        "tipo": "artigiano",
+        "citta": "Fermo",
+        "regione": "Marche",
+        "piano": "free"
+      },
+      {
+        "id": 407,
+        "nome": "Ferrata Tonino",
+        "mestiere": "Ristrutturazione",
+        "mestieri": null,
+        "tipo": "impresa",
+        "citta": "Pesaro",
         "regione": "Marche",
         "piano": "free"
       }
@@ -4950,6 +5664,18 @@
         "citta": "Viareggio",
         "regione": "Toscana",
         "piano": "free"
+      },
+      {
+        "id": 409,
+        "nome": "D. K costruzioni",
+        "mestiere": "Edilizia / Muratura",
+        "mestieri": [
+          "Edilizia / Muratura"
+        ],
+        "tipo": "artigiano",
+        "citta": "Lucca",
+        "regione": "Toscana",
+        "piano": "free"
       }
     ],
     "Sicilia": [
@@ -5025,7 +5751,7 @@
         "tipo": "impresa",
         "citta": "Siracusa",
         "regione": "Sicilia",
-        "piano": "premium"
+        "piano": "free"
       },
       {
         "id": 159,
@@ -5035,7 +5761,7 @@
         "tipo": "impresa",
         "citta": "Catania",
         "regione": "Sicilia",
-        "piano": "premium"
+        "piano": "free"
       },
       {
         "id": 169,
@@ -5108,6 +5834,18 @@
         ],
         "tipo": "artigiano",
         "citta": "Casteldaccia",
+        "regione": "Sicilia",
+        "piano": "free"
+      },
+      {
+        "id": 400,
+        "nome": "AC COMPANY COSTRUZIONI SRLS",
+        "mestiere": "Ristrutturazione",
+        "mestieri": [
+          "Ristrutturazione"
+        ],
+        "tipo": "impresa",
+        "citta": "Adrano",
         "regione": "Sicilia",
         "piano": "free"
       }
@@ -5184,7 +5922,7 @@
         "tipo": "artigiano",
         "citta": "Napoli",
         "regione": "Campania",
-        "piano": "premium"
+        "piano": "free"
       },
       {
         "id": 174,
@@ -5233,19 +5971,6 @@
         "piano": "free"
       },
       {
-        "id": 339,
-        "nome": "Edilart di Cella Giovanni",
-        "mestiere": "Pittura e tinteggiatura",
-        "mestieri": [
-          "Pittura e tinteggiatura",
-          "Cartongesso"
-        ],
-        "tipo": "artigiano",
-        "citta": "San Gennaro Vesuviano",
-        "regione": "Campania",
-        "piano": "free"
-      },
-      {
         "id": 352,
         "nome": "SD IMPIANTI",
         "mestiere": "Impianti elettrici",
@@ -5287,6 +6012,90 @@
         "mestieri": null,
         "tipo": "impresa",
         "citta": "Piano di Sorrento",
+        "regione": "Campania",
+        "piano": "free"
+      },
+      {
+        "id": 383,
+        "nome": "NICOLA RUBINO",
+        "mestiere": "Impianti elettrici",
+        "mestieri": [
+          "Impianti elettrici"
+        ],
+        "tipo": "artigiano",
+        "citta": "Centola",
+        "regione": "Campania",
+        "piano": "free"
+      },
+      {
+        "id": 401,
+        "nome": "Pasquale Bisogno impianti elettrici",
+        "mestiere": "Impianti elettrici",
+        "mestieri": [
+          "Impianti elettrici",
+          "Antennista / Allarmi"
+        ],
+        "tipo": "artigiano",
+        "citta": "Salerno",
+        "regione": "Campania",
+        "piano": "free"
+      },
+      {
+        "id": 403,
+        "nome": "giuseppe santoriello",
+        "mestiere": "Impianti elettrici",
+        "mestieri": [
+          "Impianti elettrici",
+          "Antennista / Allarmi"
+        ],
+        "tipo": "artigiano",
+        "citta": "Cava de' Tirreni",
+        "regione": "Campania",
+        "piano": "free"
+      },
+      {
+        "id": 419,
+        "nome": "Munerotto Silvio impianti",
+        "mestiere": "Impianti elettrici",
+        "mestieri": [
+          "Impianti elettrici"
+        ],
+        "tipo": "artigiano",
+        "citta": "Santa Maria Capua Vetere",
+        "regione": "Campania",
+        "piano": "free"
+      },
+      {
+        "id": 420,
+        "nome": "MARFER Serrature Napoli - Fabbro",
+        "mestiere": "Altro",
+        "mestieri": [
+          "Altro"
+        ],
+        "tipo": "artigiano",
+        "citta": "Napoli",
+        "regione": "Campania",
+        "piano": "free"
+      },
+      {
+        "id": 423,
+        "nome": "Giodisa innova srl",
+        "mestiere": "Ristrutturazione",
+        "mestieri": [
+          "Ristrutturazione"
+        ],
+        "tipo": "impresa",
+        "citta": "Carinaro",
+        "regione": "Campania",
+        "piano": "free"
+      },
+      {
+        "id": 424,
+        "nome": "Havdan Iryna",
+        "mestiere": "Costruzione nuova",
+        "mestieri": null,
+        "tipo": "impresa",
+        "citta": "Cardito",
         "regione": "Campania",
         "piano": "free"
       }
@@ -5447,6 +6256,18 @@
         "citta": "Venezia",
         "regione": "Veneto",
         "piano": "free"
+      },
+      {
+        "id": 391,
+        "nome": "Impresa Edile Durak Bajram",
+        "mestiere": "Ristrutturazione",
+        "mestieri": [
+          "Ristrutturazione"
+        ],
+        "tipo": "impresa",
+        "citta": "Venezia",
+        "regione": "Veneto",
+        "piano": "free"
       }
     ],
     "Friuli-Venezia Giulia": [
@@ -5454,9 +6275,11 @@
         "id": 78,
         "nome": "Federico stefanin artigiano edile",
         "mestiere": "Edilizia / Muratura",
-        "mestieri": null,
+        "mestieri": [
+          "Edilizia / Muratura"
+        ],
         "tipo": "artigiano",
-        "citta": "Pordenone",
+        "citta": "Maniago",
         "regione": "Friuli-Venezia Giulia",
         "piano": "free"
       },
@@ -5469,6 +6292,42 @@
         ],
         "tipo": "impresa",
         "citta": "Aviano",
+        "regione": "Friuli-Venezia Giulia",
+        "piano": "free"
+      },
+      {
+        "id": 392,
+        "nome": "alfredo",
+        "mestiere": "Edilizia / Muratura",
+        "mestieri": [
+          "Edilizia / Muratura"
+        ],
+        "tipo": "artigiano",
+        "citta": "Fiume Veneto",
+        "regione": "Friuli-Venezia Giulia",
+        "piano": "free"
+      },
+      {
+        "id": 398,
+        "nome": "KS Technology",
+        "mestiere": "Impianti elettrici",
+        "mestieri": [
+          "Impianti elettrici"
+        ],
+        "tipo": "artigiano",
+        "citta": "Pordenone",
+        "regione": "Friuli-Venezia Giulia",
+        "piano": "free"
+      },
+      {
+        "id": 402,
+        "nome": "LAKI COSTRUZIONI",
+        "mestiere": "Ristrutturazione completa",
+        "mestieri": [
+          "Ristrutturazione completa"
+        ],
+        "tipo": "artigiano",
+        "citta": "Trieste",
         "regione": "Friuli-Venezia Giulia",
         "piano": "free"
       }
@@ -5556,7 +6415,7 @@
         "tipo": "artigiano",
         "citta": "Bologna",
         "regione": "Emilia-Romagna",
-        "piano": "premium"
+        "piano": "free"
       },
       {
         "id": 173,
@@ -5731,6 +6590,52 @@
         "citta": "Reggio nell'Emilia",
         "regione": "Emilia-Romagna",
         "piano": "free"
+      },
+      {
+        "id": 384,
+        "nome": "A N Edilizia",
+        "mestiere": "Altro",
+        "mestieri": [],
+        "tipo": "impresa",
+        "citta": "Crevalcore",
+        "regione": "Emilia-Romagna",
+        "piano": "free"
+      },
+      {
+        "id": 394,
+        "nome": "K2 COSTRUZIONI",
+        "mestiere": "Altro",
+        "mestieri": [],
+        "tipo": "impresa",
+        "citta": "Crevalcore",
+        "regione": "Emilia-Romagna",
+        "piano": "free"
+      },
+      {
+        "id": 408,
+        "nome": "Movitra Trasporti",
+        "mestiere": "Sgomberi / Traslochi",
+        "mestieri": [
+          "Sgomberi / Traslochi",
+          "Pulizie / Disinfestazioni"
+        ],
+        "tipo": "artigiano",
+        "citta": "San Prospero",
+        "regione": "Emilia-Romagna",
+        "piano": "free"
+      },
+      {
+        "id": 425,
+        "nome": "BDA di Bianchi Dayana Anna",
+        "mestiere": "Cartongesso",
+        "mestieri": [
+          "Cartongesso",
+          "Pittura e tinteggiatura"
+        ],
+        "tipo": "artigiano",
+        "citta": "Modena",
+        "regione": "Emilia-Romagna",
+        "piano": "free"
       }
     ],
     "Abruzzo": [
@@ -5790,6 +6695,19 @@
         "mestiere": "geometra",
         "mestieri": null,
         "tipo": "professionista",
+        "citta": "Matera",
+        "regione": "Basilicata",
+        "piano": "free"
+      },
+      {
+        "id": 415,
+        "nome": "S.M.C IMPIANTI ELETTRICI E TECNOLOGICI",
+        "mestiere": "Impianti elettrici",
+        "mestieri": [
+          "Impianti elettrici",
+          "Ristrutturazione completa"
+        ],
+        "tipo": "artigiano",
         "citta": "Matera",
         "regione": "Basilicata",
         "piano": "free"
@@ -5867,39 +6785,15 @@
         "piano": "free"
       }
     ],
-    "": [
+    "Trentino-Alto Adige": [
       {
-        "id": 312,
-        "nome": "Alessio Alecu",
-        "mestiere": "Ristrutturazione",
-        "mestieri": [
-          "Ristrutturazione"
-        ],
+        "id": 410,
+        "nome": "Epabau srl",
+        "mestiere": "Muratura e strutture",
+        "mestieri": null,
         "tipo": "impresa",
-        "citta": "",
-        "regione": "",
-        "piano": "free"
-      },
-      {
-        "id": 324,
-        "nome": "Renovation gold di rausi giuseppe",
-        "mestiere": "Ristrutturazione completa",
-        "mestieri": [
-          "Ristrutturazione completa"
-        ],
-        "tipo": "artigiano",
-        "citta": "",
-        "regione": "",
-        "piano": "free"
-      },
-      {
-        "id": 325,
-        "nome": "Jomaa naoufel",
-        "mestiere": "Altro",
-        "mestieri": [],
-        "tipo": "impresa",
-        "citta": "",
-        "regione": "",
+        "citta": "Bolzano",
+        "regione": "Trentino-Alto Adige",
         "piano": "free"
       }
     ]
