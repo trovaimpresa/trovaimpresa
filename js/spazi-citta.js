@@ -221,6 +221,7 @@
       + '.ti-vendi{position:absolute;left:0;right:0;bottom:0;z-index:2;background:#eef1f5;color:#0a2a4d;font-weight:800;'
       + 'font-size:clamp(12px,1vw,17px);letter-spacing:.03em;text-align:center;height:32px;line-height:32px;padding:0 8px;white-space:nowrap;overflow:hidden;cursor:pointer'
       + '}.ti-vendi:hover{background:#e1e7ef}'
+      + '.ti-preso,.ti-preso:hover{background:#e8f5ec;color:#1b5e34;cursor:default;font-size:clamp(11px,.85vw,15px);letter-spacing:0}'
       + '.ti-cliccabile:has(.ti-vendi) .ti-frec{bottom:40px}'
       + '.ti-cliccabile:has(.ti-vendi)>img{height:calc(100% - 32px) !important}'
       + '.ti-frec{position:absolute;right:8px;bottom:8px;width:26px;height:26px;'
@@ -259,6 +260,21 @@
     b.textContent = 'Spazio da acquistare \u2192';
     b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); location.href = dove; });
     a.appendChild(b);
+  }
+
+  // 30 nov 2026 (Alex): sotto lo spazio comprato si scrive quando e' stato preso.
+  function bandaAcquistato(a, ann) {
+    stileCartelli();
+    if (!ann || !ann.data_inizio || a.querySelector('.ti-vendi')) return;
+    var p = String(ann.data_inizio).slice(0, 10).split('-');
+    if (p.length !== 3) return;
+    if (getComputedStyle(a).position === 'static') a.style.position = 'relative';
+    var b = document.createElement('span');
+    b.className = 'ti-vendi ti-preso';
+    b.textContent = 'Acquistato il ' + p[2] + '/' + p[1] + '/' + p[0];
+    a.appendChild(b);
+    var im = a.querySelector(':scope>img');
+    if (im) im.style.objectFit = 'cover';   // la fascia toglie 32 px: si taglia un filo, non si schiaccia
   }
 
   var cssMesso = false;
@@ -320,17 +336,18 @@
     box.style.cssText = 'position:relative;width:100%;height:calc(100% - 32px);text-align:center;font-family:inherit';
     var top = document.createElement('div');
     top.textContent = 'Imprese di ' + CITTA;
-    top.style.cssText = 'position:absolute;top:8px;left:10px;font-size:' + ft + ';font-weight:700;color:#8a97a6';
+    top.style.cssText = 'position:absolute;top:8px;left:8px;z-index:2;font-size:' + ft + ';font-weight:700;color:#5b6b80;background:rgba(255,255,255,.9);padding:3px 8px;border-radius:6px';
     var lg = document.createElement('div');
-    lg.style.cssText = 'position:absolute;left:14px;right:14px;top:13%;height:54%;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:10px;background:#fff';
+    // 30 nov 2026 (Alex): foto a tutta larghezza, senza bordi bianchi intorno
+    lg.style.cssText = 'position:absolute;left:0;right:0;top:0;height:66%;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:0;background:#fff';
     var im = document.createElement('img');
     im.loading = 'lazy'; im.alt = o.nome || 'Impresa'; im.src = o.logo_url;
-    im.style.cssText = 'width:100%;height:100%;object-fit:contain';
+    im.style.cssText = 'width:100%;height:100%;object-fit:cover';
     lg.appendChild(im);
     // 30 nov 2026: foto lunga e stretta -> bordi tolti, sfondo sfocato, mai tagliata
-    if (window.tiAdatta) window.tiAdatta.su(im, o.logo_url, 800, 266);
+    if (window.tiAdatta) window.tiAdatta.su(im, o.logo_url, 800, 300);
     var tx = document.createElement('div');
-    tx.style.cssText = 'position:absolute;left:8px;right:8px;top:71%';
+    tx.style.cssText = 'position:absolute;left:8px;right:8px;top:69%';
     var nm = document.createElement('div');
     nm.textContent = o.nome || 'Impresa';
     nm.style.cssText = 'font-weight:800;color:#0a2a4d;font-size:' + fn + ';line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
@@ -395,7 +412,7 @@
     var ids = POSTI.map(function (p) { return p.spazio; })
                    .concat(IN_ALTO).join(',');
     var url = SUPABASE_URL + '/rest/v1/annunci_pubblicitari'
-            + '?select=id,spazio_id,logo_url,link_url,impresa_id'
+            + '?select=id,spazio_id,logo_url,link_url,impresa_id,data_inizio'
             + '&spazio_id=in.(' + ids + ')'
             + '&citta=ilike.' + encodeURIComponent(CITTA)
             + '&stato=eq.pagato'
@@ -615,7 +632,7 @@
 
       a.appendChild(im);
       frecciaSu(a);
-      if (!ann) bandaVendita(a, v.spazio);
+      if (!ann) bandaVendita(a, v.spazio); else bandaAcquistato(a, ann);
       document.body.appendChild(a);
       if (ann && ann.id) guardaQuando(a, ann.id);
     });
@@ -703,6 +720,7 @@
     a.appendChild(im);
     if (getComputedStyle(a).position === 'static') a.style.position = 'relative';
     frecciaSu(a);
+    bandaAcquistato(a, ann);
     if (ann.id) guardaQuando(a, ann.id);
   }
 
