@@ -1828,7 +1828,8 @@ body .stat-card,body .chart-card,body .table-wrap,body .cre-card,body .loc-card,
 
         <label class="st-lab">A chi scrivo</label>
         <select id="st-gruppo" class="st-campo" onchange="contaDestinatari()">
-          <option value="completi">Solo chi ha il profilo compilato</option>
+          <option value="una">Una sola impresa (cerco per nome o email)</option>
+          <option value="completi" selected>Solo chi ha il profilo compilato</option>
           <option value="incompleti">Solo chi ha il profilo vuoto</option>
           <option value="senza_foto">Solo chi non ha foto dei lavori</option>
           <option value="senza_foto_1">Senza foto dei lavori — parte 1 (primo giorno)</option>
@@ -1841,6 +1842,11 @@ body .stat-card,body .chart-card,body .table-wrap,body .cre-card,body .loc-card,
           <option value="con_logo">Chi ha il logo (prova loghi nella pagina città)</option>
           <option value="senza_logo">Chi NON ha il logo (invito a caricarlo per la prova)</option>
         </select>
+        <!-- 30 nov 2026: «Una sola impresa» — cerchi, scegli, e l'email finisce nello storico -->
+        <div id="st-una" hidden style="margin:10px 0 4px">
+          <input id="st-una-cerca" class="st-campo" placeholder="Scrivi il nome o l'email dell'impresa" oninput="stUnaCerca()" autocomplete="off">
+          <div id="st-una-lista" style="margin-top:8px;border:1px solid var(--border);border-radius:11px;background:#fff;max-height:280px;overflow:auto" hidden></div>
+        </div>
         <div id="st-quanti" class="st-nota">—</div>
 
         <!-- 10 nov 2026: chi ha premuto «Non voglio più email» (imprese.email_promo = false).
@@ -3489,6 +3495,7 @@ async function inviaMsgInterno(userId) {
 
 // ===== SCRIVI A TUTTI =====
 async function annuncioFetch(payload) {
+  if (payload && payload.gruppo === 'una') payload = Object.assign({ impresa_id: _stUna && _stUna.id }, payload);
   const res = await fetch('/.netlify/functions/invia-annuncio', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(Object.assign({ u: adminU, p: adminP }, payload))
@@ -3518,11 +3525,38 @@ async function disegnaNoEmail() {
       }).join('');
 }
 
+// ---- 30 nov 2026: «Una sola impresa» ----
+let _stUna = null, _stUnaT = null;
+function stUnaCerca() {
+  clearTimeout(_stUnaT);
+  _stUnaT = setTimeout(async () => {
+    const q = (document.getElementById('st-una-cerca').value || '').trim();
+    const box = document.getElementById('st-una-lista');
+    if (q.length < 2) { box.hidden = true; return; }
+    box.hidden = false; box.innerHTML = '<div style="padding:12px;color:#5b6b80">Cerco…</div>';
+    const j = await annuncioFetch({ azione: 'cerca_imprese', cerca: q });
+    const lista = (j && j.imprese) || [];
+    if (!lista.length) { box.innerHTML = '<div style="padding:12px;color:#5b6b80">Nessuna impresa trovata.</div>'; return; }
+    box.innerHTML = lista.map(i => '<div class="st-una-r" data-id="' + esc(i.id) + '" style="padding:11px 12px;border-bottom:1px solid var(--border);cursor:pointer;font-size:16px">'
+      + '<b>' + esc(i.nome_attivita || i.nome || 'Senza nome') + '</b> <span style="color:#5b6b80">· ' + esc(i.email) + (i.citta ? ' · ' + esc(i.citta) : '') + '</span>'
+      + (i.email_promo === false ? ' <span style="color:#b3261e;font-weight:700">(ha tolto le email promozionali)</span>' : '') + '</div>').join('');
+    box.querySelectorAll('.st-una-r').forEach(d => d.onclick = () => {
+      const i = lista.find(x => String(x.id) === d.getAttribute('data-id'));
+      _stUna = i; box.hidden = true;
+      document.getElementById('st-una-cerca').value = (i.nome_attivita || i.nome || '') + ' — ' + i.email;
+      contaDestinatari();
+    });
+  }, 250);
+}
+
 async function contaDestinatari() {
   disegnaNoEmail();
   const box = document.getElementById('st-quanti');
   if (!box) return;
   const gruppo = document.getElementById('st-gruppo').value;
+  const unaBox = document.getElementById('st-una');
+  if (unaBox) unaBox.hidden = gruppo !== 'una';
+  if (gruppo === 'una' && !_stUna) { box.textContent = 'Cerca e scegli l\'impresa.'; return; }
   box.textContent = 'Conto…';
   const j = await annuncioFetch({ gruppo, solo_conteggio: true, oggetto: '.', testo: '.' });
   if (!j.success) { box.textContent = 'Non riesco a contare: ' + (j.error || ''); return; }
@@ -3544,7 +3578,9 @@ async function inviaAnnuncio(modo) {
   if (modo !== 'prova') {
     const c = await annuncioFetch({ gruppo, solo_conteggio: true, oggetto, testo });
     if (!c.success) { esito.className = 'ko'; esito.textContent = c.error || 'Errore'; return; }
-    if (!confirm('Sto per mandare questa email a ' + c.quanti + ' persone.\n\nHai già fatto la prova su di te?\n\nUna volta partita non si torna indietro.')) return;
+    if (gruppo === 'una') {
+      if (!confirm('Mando questa email a ' + (_stUna.nome_attivita || _stUna.nome || '') + ' (' + _stUna.email + ')?\n\nResta scritta in «Email inviate».')) return;
+    } else if (!confirm('Sto per mandare questa email a ' + c.quanti + ' persone.\n\nHai già fatto la prova su di te?\n\nUna volta partita non si torna indietro.')) return;
   }
 
   const bottoni = document.querySelectorAll('.st-btn');
@@ -3807,7 +3843,7 @@ async function caricaEmailInviate() {
   _emailInviate = j.email || [];
   if (!_emailInviate.length) { box.innerHTML = '<div class="ei-vuoto">Nessuna email mandata finora. Le prossime che mandi da «Scrivi a tutti» compaiono qui.</div>'; return; }
   const esc = t => String(t == null ? '' : t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-  const gruppoNome = { completi: 'profilo compilato', incompleti: 'profilo vuoto', senza_foto: 'senza foto', senza_foto_1: 'senza foto, parte 1', senza_foto_2: 'senza foto, parte 2', tutti_1: 'tutti, parte 1', tutti_2: 'tutti, parte 2', tutti_3: 'tutti, parte 3', tutti: 'tutti gli iscritti', prova: 'solo a me' };
+  const gruppoNome = { una: 'una sola impresa', messaggio_a_tutte: 'messaggio a tutte', messaggio_a_scelte: 'messaggio alle scelte', completi: 'profilo compilato', incompleti: 'profilo vuoto', senza_foto: 'senza foto', senza_foto_1: 'senza foto, parte 1', senza_foto_2: 'senza foto, parte 2', tutti_1: 'tutti, parte 1', tutti_2: 'tutti, parte 2', tutti_3: 'tutti, parte 3', tutti: 'tutti gli iscritti', prova: 'solo a me' };
   box.innerHTML = _emailInviate.map((e, i) => {
     const d = new Date(e.created_at);
     const quando = d.toLocaleDateString('it-IT', { day: 'numeric', month: 'short', year: 'numeric' }) + ' · ' + d.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });

@@ -307,8 +307,8 @@ exports.handler = async function (event) {
   const ADMIN_PASS = process.env.ADMIN_PASS || '';
   const RESEND = (process.env.RESEND_API_KEY || '').trim();
 
-  let u, p, gruppo, oggetto, testo, solo_conteggio, azione, parte_dal, campagna_id;
-  try { ({ u, p, gruppo, oggetto, testo, solo_conteggio, azione, parte_dal, campagna_id } = JSON.parse(event.body || '{}')); }
+  let u, p, gruppo, oggetto, testo, solo_conteggio, azione, parte_dal, campagna_id, impresa_id, cerca;
+  try { ({ u, p, gruppo, oggetto, testo, solo_conteggio, azione, parte_dal, campagna_id, impresa_id, cerca } = JSON.parse(event.body || '{}')); }
   catch { return { statusCode: 400, headers: corsHeaders, body: JSON.stringify({ error: 'Body JSON non valido.' }) }; }
 
   /* 27 set 2026: freno sui tentativi (netlify/functions/lib/admin-freno.js) */
@@ -378,6 +378,20 @@ exports.handler = async function (event) {
     return { statusCode: 200, headers: corsHeaders, body: JSON.stringify({ success: true, tolte: (tolte || []).length }) };
   }
 
+  // ---- 30 nov 2026: «Una sola impresa» — la ricerca per nome o email ----
+  // Qui si trovano TUTTE le imprese (anche chi ha tolto le email promozionali
+  // o non ha confermato): a una persona sola si scrive apposta, a mano.
+  if (azione === 'cerca_imprese') {
+    const q = String(cerca || '').trim().replace(/[%,()*\\]/g, ' ').slice(0, 60);
+    if (q.length < 2) return { statusCode: 200, headers: corsHeaders, body: JSON.stringify({ success: true, imprese: [] }) };
+    const { data, error: ec } = await sb.from('imprese')
+      .select('id, nome, nome_attivita, email, citta, email_promo, is_test')
+      .or('nome.ilike.%' + q + '%,nome_attivita.ilike.%' + q + '%,email.ilike.%' + q + '%')
+      .order('created_at', { ascending: false }).limit(20);
+    if (ec) return { statusCode: 500, headers: corsHeaders, body: JSON.stringify({ error: ec.message }) };
+    return { statusCode: 200, headers: corsHeaders, body: JSON.stringify({ success: true, imprese: (data || []).filter(i => i.email) }) };
+  }
+
   // ---- chi riceve ----
   const { data: tutte, error } = await sb.from('imprese')
     .select('id, user_id, nome, nome_attivita, email, citta, provincia, tipo, mestiere, mestieri, piano, premium_scadenza, is_test, email_promo, vetrina_attiva, logo_url')
@@ -396,7 +410,19 @@ exports.handler = async function (event) {
   const completo = i => !!(i.nome_attivita && String(i.nome_attivita).trim());
 
   let destinatari;
-  if (gruppo === 'prova') {
+  if (gruppo === 'una') {
+    // 30 nov 2026 — una sola impresa, scelta da Alex: si legge da sola,
+    // senza i filtri dei gruppi qui sopra
+    if (!/^\d+$/.test(String(impresa_id || ''))) {
+      return { statusCode: 400, headers: corsHeaders, body: JSON.stringify({ error: 'Scegli prima l\'impresa.' }) };
+    }
+    const { data: una, error: eu } = await sb.from('imprese')
+      .select('id, user_id, nome, nome_attivita, email, citta, provincia, tipo, mestiere, mestieri, piano, premium_scadenza, is_test, email_promo, vetrina_attiva, logo_url')
+      .eq('id', impresa_id).limit(1);
+    if (eu) return { statusCode: 500, headers: corsHeaders, body: JSON.stringify({ error: eu.message }) };
+    destinatari = (una || []).filter(i => i.email && i.email.includes('@'));
+    if (!destinatari.length) return { statusCode: 400, headers: corsHeaders, body: JSON.stringify({ error: 'Questa impresa non ha un\'email.' }) };
+  } else if (gruppo === 'prova') {
     const io = conEmail.find(i => (i.email || '').toLowerCase() === EMAIL_PROVA)
       || { nome_attivita: 'Impresa di prova', email: EMAIL_PROVA, citta: 'Rieti', premium_scadenza: new Date().toISOString() };
     destinatari = [io];
@@ -462,8 +488,8 @@ exports.handler = async function (event) {
   }
   // ---- 8 nov 2026: PROGRAMMA invece di spedire subito ----
   if (azione === 'programma') {
-    if (gruppo === 'prova') {
-      return { statusCode: 400, headers: corsHeaders, body: JSON.stringify({ error: 'La prova si manda subito, non si programma.' }) };
+    if (gruppo === 'prova' || gruppo === 'una') {
+      return { statusCode: 400, headers: corsHeaders, body: JSON.stringify({ error: gruppo === 'una' ? 'A una sola impresa si manda subito, non si programma.' : 'La prova si manda subito, non si programma.' }) };
     }
     if (!destinatari.length) {
       return { statusCode: 400, headers: corsHeaders, body: JSON.stringify({ error: 'Nessun destinatario in questo gruppo.' }) };
