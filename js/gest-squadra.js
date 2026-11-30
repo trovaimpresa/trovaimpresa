@@ -652,6 +652,9 @@
       v.push({lab:"📷 Mostra il QR",action:"sq-qr",data:{link:o.link,nome:o.nome||""}});
       v.push({sep:true});
       v.push({lab:"🚫 Rimuovi accesso",action:"sq-revoca",data:{id:o.id,nome:o.nome},del:true});
+      /* 30 nov 2026 (Alex: «l'operaio si cancella dalla app, il capo no»): il capo cancella l'ACCOUNT
+         dell'operaio che non lavora piu' per lui. Solo se l'app e' attiva (account vero). Lato server: elimina-operaio.js */
+      if(o.attivo)v.push({lab:"🗑 Elimina account",action:"sq-del-account",data:{id:o.id,nome:o.nome||""},del:true});
     }
     /* 12 agosto 2026 (sera) — c'era solo «Rimuovi accesso», che toglie la
        password ma lascia la persona in elenco per sempre. */

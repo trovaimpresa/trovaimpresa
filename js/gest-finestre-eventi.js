@@ -1110,6 +1110,23 @@
       if(!okRev||!okRev.length){toast("Non rimosso: nessuna riga modificata. Riprova.");return;}
       renderDip();toast("Accesso tolto");return;
     }
+    if(a==="sq-del-account"){
+      if(!sb||!sbUid){toast("Devi essere loggato");return;}
+      const nomeOp=String(t.dataset.nome||"questa persona").slice(0,60);
+      const si=await window.tiChiedi("Non potrà più entrare nell'app e il suo account sparisce per sempre. Le ore, le foto e i lavori restano da te. Non si torna indietro.",{titolo:"Eliminare l'account di "+nomeOp+"?",si:"Sì, elimina account",no:"No",rosso:true});
+      if(!si)return;
+      try{
+        const ses=await sb.auth.getSession();
+        const tok=ses&&ses.data&&ses.data.session&&ses.data.session.access_token;
+        if(!tok){toast("Sessione scaduta: rientra e riprova");return;}
+        const res=await fetch("/.netlify/functions/elimina-operaio",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({access_token:tok,operatore_id:id})});
+        const j=await res.json().catch(()=>({}));
+        if(!res.ok){toast(j.messaggio||j.error||"Account non eliminato. Riprova.");return;}
+        renderDip();
+        toast(j.account_eliminato?"Account eliminato":"Lavora anche per altri: gli ho tolto solo l'accesso da te");
+      }catch(e){toast("Account non eliminato: controlla la connessione e riprova");}
+      return;
+    }
     if(a==="sq-del")return dipElimina(id);
     if(a==="save-dip")return saveDip(id);
     /* 12 agosto 2026 (sera) — "edit-dip" e "del-dip" tolti: lavoravano sullo
