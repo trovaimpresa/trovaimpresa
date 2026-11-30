@@ -101,9 +101,18 @@ async function preparaDestinatari(sb) {
     .select('impresa_id').eq('stato', 'pagato').gte('data_fine', oggi);
   const pagano = new Set((paganti || []).map(a => a.impresa_id));
 
-  const { data: stat } = await sb.from('loghi_statistiche').select('impresa_id,viste,clic');
+  // una riga per impresa per giorno: a dicembre sono migliaia, e Supabase ne
+  // da' al massimo 1000 per volta. Si leggono a pezzi, se no i numeri escono bassi.
+  const stat = [];
+  for (let da = 0; ; da += 1000) {
+    const { data: pezzo, error: es } = await sb.from('loghi_statistiche')
+      .select('impresa_id,viste,clic').order('impresa_id').order('giorno').range(da, da + 999);
+    if (es) throw es;
+    stat.push(...(pezzo || []));
+    if (!pezzo || pezzo.length < 1000) break;
+  }
   const somme = {};
-  (stat || []).forEach(r => {
+  stat.forEach(r => {
     const s = somme[r.impresa_id] || (somme[r.impresa_id] = { viste: 0, clic: 0 });
     s.viste += r.viste || 0; s.clic += r.clic || 0;
   });
