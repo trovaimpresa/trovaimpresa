@@ -233,7 +233,24 @@ body .prezzo-box,body .seo-box,body .card,body .nol-card,body .piano-card,body .
     }
 
     /* ---- schermata 2: si puo' chiudere ---- */
+    /* 30 nov 2026 — l'operaio (app «Giornate di cantiere») non ha un profilo sul sito e il suo
+       rapporto e' solo col suo capo: niente «cosa non ha funzionato», niente motivi da dare. */
+    function mostraModuloOperaio() {
+      schermo.innerHTML =
+        '<div class="card">' +
+          '<h1>Elimina il mio account</h1>' +
+          '<p class="sotto">Il tuo account e il tuo accesso all\u2019app spariscono. Non si torna indietro. ' +
+            'Se hai solo un dubbio o un problema, prima parlane col tuo capo.</p>' +
+          '<div class="conferma-riga">Per confermare, scrivi <b>ELIMINA</b> qui sotto.</div>' +
+          '<input type="text" id="conferma" placeholder="ELIMINA" autocomplete="off">' +
+          '<div id="errore" class="errore" style="display:none;margin-top:14px"></div>' +
+          '<button type="button" class="btn-elimina" id="btn-elimina">Elimina il mio account</button>' +
+        '</div>';
+      document.getElementById('btn-elimina').onclick = eliminaDavvero;
+    }
+
     function mostraModulo() {
+      if (!impresa) { mostraModuloOperaio(); return; }
       var caselle = MOTIVI_USCITA.map(function (m) {
         return '<label class="motivo"><input type="checkbox" class="motivo-c" value="' +
           esc(m.v) + '">' + esc(m.t) + '</label>';
@@ -310,7 +327,7 @@ body .prezzo-box,body .seo-box,body .card,body .nol-card,body .piano-card,body .
           body: JSON.stringify({
             access_token: sessione.access_token,
             motivo: scelti.join(',') || null,
-            motivo_libero: (document.getElementById('motivo-libero').value || '').trim() || null
+            motivo_libero: ((document.getElementById('motivo-libero') || {}).value || '').trim() || null
           })
         });
         if (res.ok) {
