@@ -99,7 +99,25 @@ body .card{background-color:#0a2a4d!important;background-image:linear-gradient(r
     <h1><svg class="ti-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 11V6a2 2 0 0 0-4 0v5"/><path d="M14 10V4a2 2 0 0 0-4 0v6"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2a8 8 0 0 1-8-8"/></svg> Bentornato!</h1>
     <p id="accedi-sotto">Accedi al tuo pannello impresa</p>
     <!-- 28 nov 2026: aperta dal gestionale (anche dall'app iPhone «Gestionale Edilizia») -->
-    <script>if(/[?&]redirect=gestionale(&|$)/.test(location.search)){document.getElementById('accedi-sotto').textContent='Accedi al tuo gestionale';}</script>
+    <script>
+/* 30 nov 2026: chi voleva comprare uno spazio pubblicitario (pubblicita.html
+   lo manda qui con ?redirect=pubblicita&spazio=..&citta=..) dopo l'accesso
+   torna alla pubblicita' con la sua scelta, qualunque strada usi per entrare
+   (password, codice via email, volto). Solo lettere, numeri, spazi e trattini. */
+window.tiTornaPubblicita = function () {
+  try {
+    var q = new URLSearchParams(location.search);
+    if (q.get('redirect') !== 'pubblicita') return null;
+    var t = new URLSearchParams();
+    ['spazio', 'citta'].forEach(function (k) {
+      var v = q.get(k);
+      if (v && /^[\p{L}0-9 '\-]{1,40}$/u.test(v)) t.set(k, v);
+    });
+    return '/pubblicita.html' + (t.toString() ? '?' + t.toString() : '');
+  } catch (e) { return null; }
+};
+</script>
+<script>if(/[?&]redirect=gestionale(&|$)/.test(location.search)){document.getElementById('accedi-sotto').textContent='Accedi al tuo gestionale';}</script>
 
     <div class="errore" id="errore"></div>
 
@@ -262,7 +280,7 @@ body .card{background-color:#0a2a4d!important;background-image:linear-gradient(r
           : 'Codice sbagliato o scaduto. Controllalo, oppure clicca «Senza password» per averne uno nuovo.');
         return;
       }
-      window.location.href = '/conferma.html?accesso=1&sessione=1';
+      window.location.href = window.tiTornaPubblicita() || '/conferma.html?accesso=1&sessione=1';
     }
 
     /* 17 ott 2026 — entrare col volto o l'impronta (passkey). Il pulsante compare solo se
@@ -298,7 +316,7 @@ body .card{background-color:#0a2a4d!important;background-image:linear-gradient(r
         }
         return;
       }
-      window.location.href = '/conferma.html?accesso=1&sessione=1&pk=1';
+      window.location.href = window.tiTornaPubblicita() || '/conferma.html?accesso=1&sessione=1&pk=1';
     }
 
     function togglePassword() {
@@ -459,6 +477,7 @@ body .card{background-color:#0a2a4d!important;background-image:linear-gradient(r
           if (redirect === 'gestionale') window.location.href = 'gestionale-app.html';
           else if (redirect === 'forum') window.location.href = 'forum.html';
           else if (redirect === 'premium') window.location.href = 'prezzi.html?piano=premium';
+          else if (redirect === 'pubblicita') window.location.href = window.tiTornaPubblicita() || '/pubblicita.html';
           else {
             /* 17 ott 2026: chi entra con la password puo' attivare volto/impronta: se il
                dispositivo lo sa fare e non e' gia' attivato (ne' rifiutato da poco) si passa
@@ -504,6 +523,7 @@ body .card{background-color:#0a2a4d!important;background-image:linear-gradient(r
           if (redirect === 'gestionale') window.location.href = 'gestionale-app.html';
           else if (redirect === 'forum') window.location.href = 'forum.html';
           else if (redirect === 'premium') window.location.href = 'prezzi.html?piano=premium';
+          else if (redirect === 'pubblicita') window.location.href = window.tiTornaPubblicita() || '/pubblicita.html';
         else window.location.href = pannelloUtente;
       } catch(err) {
         showError('❌ Codice non valido o scaduto.');

@@ -405,7 +405,7 @@
         <div class="avviso-piccolo" style="margin-top:8px"><b>Misura giusta: 800 × 520 px</b>
         (stessa forma di un biglietto da visita). Va bene per tutte le posizioni: nella fascia
         scelta si vedrà più grande o più piccola. Se la tua immagine ha una forma diversa,
-        si adatta da sola: niente tagli, il vuoto intorno si riempie con la stessa immagine sfocata.</div>
+        si adatta da sola: le foto riempiono tutto lo spazio, i loghi restano interi.</div>
 
         <!-- 30 nov 2026 (Alex): aiuto ben visibile, gratis per chi compra -->
         <label id="sist-box" for="sist-check" style="display:flex;gap:12px;align-items:flex-start;margin-top:14px;cursor:pointer;border:2px solid #ff8800;background:#fff6ea;border-radius:12px;padding:14px 16px">
@@ -425,7 +425,7 @@
 
       <div style="background:#e8f5ee;border:1.5px solid #a7bed9;border-radius:12px;padding:16px 18px;margin-top:14px;">
         <div style="font-weight:700;font-size:14px;color:#0052cc;margin-bottom:6px;">ℹ️ Pagamento</div>
-        <div style="font-size:13px;color:#0066ff;line-height:1.6;">Dopo la conferma verrai reindirizzato al pagamento sicuro Stripe. Il banner diventa live entro 24 ore dal pagamento confermato.</div>
+        <div style="font-size:13px;color:#0066ff;line-height:1.6;">Dopo la conferma vai al pagamento sicuro Stripe. Appena paghi, il tuo spazio va online da solo dalla data che hai scelto.</div>
       </div>
 
       <button class="btn-ordina" id="btn-ordina"><svg class="ti-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/><path d="M6 15h4"/></svg> Conferma e vai al pagamento</button>
@@ -439,7 +439,7 @@
         <span class="ord-total-label">Totale</span>
         <span class="ord-total-num" id="ord-totale">€0</span>
       </div>
-      <div style="font-size:11px;color:var(--light);margin-top:10px;line-height:1.6"><svg class="ti-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Banner live entro 24 ore<br><svg class="ti-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Pagamento sicuro Stripe</div>
+      <div style="font-size:11px;color:var(--light);margin-top:10px;line-height:1.6"><svg class="ti-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Online appena paghi<br><svg class="ti-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Pagamento sicuro Stripe</div>
     </div>
   </div>
 </div>
@@ -572,7 +572,17 @@ const tutteCitta = ['Agrigento','Alessandria','Ancona','Aosta','Arezzo','Ascoli 
 
 supabaseClient.auth.onAuthStateChange(async function(event, session) {
   if (event !== 'INITIAL_SESSION') return;
-  if (!session) { window.location.href = 'login-impresa.html'; return; }
+  /* 30 nov 2026: chi arriva da «Spazio libero» senza accesso, dopo l'accesso
+     torna QUI con lo spazio e la citta' che aveva scelto (prima finiva nel
+     pannello e la scelta si perdeva). */
+  if (!session) {
+    var torna = new URLSearchParams();
+    if (paramSpazio) torna.set('spazio', paramSpazio);
+    if (paramCitta) torna.set('citta', paramCitta);
+    var coda = torna.toString();
+    window.location.href = 'login-impresa.html?redirect=pubblicita' + (coda ? '&' + coda : '');
+    return;
+  }
   currentUser = session.user;
   const { data } = await supabaseClient.from('imprese').select('id,tipo,nome,nome_attivita,email,telefono,partita_iva,citta,piano').eq('user_id', currentUser.id).single();
   if (data) {
