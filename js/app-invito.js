@@ -1,6 +1,8 @@
-/* 28 nov 2026 — dentro le app iPhone di TrovaImpresa tutto piu' piccolo del 12%
-   (ok di Alex). Da Safari e dal computer il sito resta com'e'. */
-try { if (/TrovaImpresaApp/i.test(navigator.userAgent)) document.documentElement.style.zoom = "0.88"; } catch (e) {}
+/* 30 nov 2026 — dentro le app iPhone lo zoom .88 (messo il 28 nov) allargava la pagina
+   oltre lo schermo: l'accesso e le altre pagine scorrevano a destra e sinistra, come era
+   successo ieri nel gestionale. Adesso niente zoom e niente scorrimento laterale.
+   Da Safari e dal computer il sito resta com'e'. */
+try { if (/TrovaImpresaApp/i.test(navigator.userAgent)) { var _st = document.createElement('style'); _st.textContent = 'html{zoom:1!important}html,body{overflow-x:hidden!important;max-width:100vw;overscroll-behavior-x:none}'; document.head.appendChild(_st); } } catch (e) {}
 /* 15 nov 2026 — L'INVITO A METTERE L'APP SUL TELEFONO
    Una striscia in basso, SOLO sul telefono:
    - sul sito: «Metti TrovaImpresa sul telefono» (icona con la i)
