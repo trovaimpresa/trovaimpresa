@@ -4,9 +4,9 @@
  * Una foto lunga e stretta, o una locandina con le strisce nere ai lati, in
  * uno spazio largo restava piccola. Qui:
  *   1) si tolgono i bordi tutti dello stesso colore (strisce nere, bianco);
- *   2) il disegno entra INTERO nello spazio, mai tagliato;
- *   3) il vuoto che resta si riempie con la stessa immagine sfocata
- *      (se il bordo era chiaro, resta bianco pulito).
+ *   2) un logo su fondo bianco entra INTERO nello spazio, mai tagliato;
+ *   3) una foto o una locandina si ingrandisce fino a riempire tutto lo spazio,
+ *      senza bordi ne' sfumature (decisione di Alex, 30 nov 2026).
  *
  * Uso:   tiAdatta.canvas(img, 800, 520)     -> canvas, o null se non riesce
  *        tiAdatta.su(imgEl, url, 800, 520)  -> cambia imgEl.src quando e' pronto
@@ -89,16 +89,23 @@
       out.width = FW; out.height = FH;
       var g = out.getContext('2d');
       g.fillStyle = '#ffffff'; g.fillRect(0, 0, FW, FH);
-      // bordo scuro, oppure bordo bianco ma disegno che e' una foto: sfondo sfocato
-      if (!c.chiaro || c.bianco < 0.5) sfondoSfocato(g, src, c, FW, FH);
-      // il disegno entra intero, il piu' grande possibile, con un filo d'aria
-      // se il disegno ha gia' la forma dello spazio lo si lascia pieno
-      var vicina = Math.abs((c.lc / c.hc) / (FW / FH) - 1) < 0.08;
-      var aria = vicina ? 1 : 0.96;
-      var s = Math.min(FW / c.lc, FH / c.hc) * aria;
-      var nw = c.lc * s, nh = c.hc * s;
       g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
-      g.drawImage(src, c.sx, c.su, c.lc, c.hc, (FW - nw) / 2, (FH - nh) / 2, nw, nh);
+      var logoSuBianco = c.chiaro && c.bianco >= 0.5;
+      var rapporto = (c.lc / c.hc) / (FW / FH);          // 1 = stessa forma dello spazio
+      if (logoSuBianco) {
+        // logo su fondo bianco: entra intero, mai tagliato
+        var s1 = Math.min(FW / c.lc, FH / c.hc) * (Math.abs(rapporto - 1) < 0.08 ? 1 : 0.96);
+        var w1 = c.lc * s1, h1 = c.hc * s1;
+        g.drawImage(src, c.sx, c.su, c.lc, c.hc, (FW - w1) / 2, (FH - h1) / 2, w1, h1);
+      } else {
+        // foto o locandina: ingrandita fino a riempire tutto lo spazio, niente bordi.
+        // Se e' piu' alta che larga si taglia tenendo la parte un po' sopra il centro.
+        var k = Math.max(FW / c.lc, FH / c.hc);
+        var cw = FW / k, ch = FH / k;
+        var ox = c.sx + (c.lc - cw) / 2;
+        var oy = c.su + (c.hc - ch) * (c.hc > c.lc ? 0.4 : 0.5);
+        g.drawImage(src, ox, oy, cw, ch, 0, 0, FW, FH);
+      }
       return out;
     } catch (e) { return null; }
   }

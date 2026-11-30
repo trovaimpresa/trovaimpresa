@@ -22,7 +22,7 @@
 
   function apri(box, url, salva) {
     box.innerHTML = '';
-    var st = { nw: 0, nh: 0, base: 1, s: 1, x: 0, y: 0, sfocato: true, pronto: false };
+    var st = { nw: 0, nh: 0, base: 1, s: 1, x: 0, y: 0, sfocato: false, pronto: false };
 
     var guida = el('div', 'font-size:14px;color:#4b5d73;margin:6px 0 8px', 'Trascina l’immagine per spostarla, usa la barra per ingrandirla.');
     var frame = el('div', 'position:relative;width:100%;max-width:400px;aspect-ratio:400/260;overflow:hidden;border:1px solid #cfd8e3;border-radius:10px;background:#fff;touch-action:none;cursor:grab');
@@ -35,13 +35,13 @@
 
     var riga = el('div', 'display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;max-width:400px');
     var etZoom = el('span', 'font-size:14px;color:#4b5d73', 'Ingrandisci');
-    var zoom = el('input', 'flex:1;min-width:120px'); zoom.type = 'range'; zoom.min = 100; zoom.max = 300; zoom.value = 100;
+    var zoom = el('input', 'flex:1;min-width:120px'); zoom.type = 'range'; zoom.min = 100; zoom.max = 400; zoom.value = 100;
     riga.appendChild(etZoom); riga.appendChild(zoom);
 
     var riga2 = el('div', 'display:flex;flex-wrap:wrap;gap:8px;margin-top:10px');
     var bEntra = el('button', BTN, 'Falla entrare tutta'); bEntra.type = 'button';
     var bRiempi = el('button', BTN, 'Riempi il riquadro'); bRiempi.type = 'button';
-    var bSfondo = el('button', BTN, 'Sfondo: sfocato'); bSfondo.type = 'button';
+    var bSfondo = el('button', BTN, 'Sfondo: bianco'); bSfondo.type = 'button';
     riga2.appendChild(bEntra); riga2.appendChild(bRiempi); riga2.appendChild(bSfondo);
 
     var riga3 = el('div', 'display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px');

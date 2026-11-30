@@ -2520,6 +2520,8 @@ function renderPubRichieste() {
           + '<div style="flex:1;min-width:220px"><div style="font-weight:800;color:#0a2a4d;font-size:16px">' + esc(nome) + '</div>'
           + '<div style="font-size:14px;color:#4b5d73">' + esc(a.spazio_id) + ' · ' + esc(a.citta) + (a._imp && a._imp.email ? ' · ' + esc(a._imp.email) : '') + '</div>'
           + '<div style="font-size:14px;margin-top:4px">' + (a.sistemazione_nota ? '«' + esc(a.sistemazione_nota) + '»' : '<span style="color:#94a3b8">nessuna nota</span>') + '</div>'
+          + '<div style="margin-top:8px"><button style="background:#0a2a4d;color:#fff;border:0;border-radius:8px;padding:9px 14px;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit;" onclick="ritagliaLocandinaPub(\'' + a.id + '\')">✋ Sposta e ingrandisci</button></div>'
+          + '<div id="sist-rit-' + a.id + '"></div>'
           + '<div style="margin-top:8px"><input type="file" id="sist-file-' + a.id + '" accept="image/png,image/jpeg"></div>'
           + '<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">'
           + '<button style="background:#ff8800;color:#fff;border:0;border-radius:8px;padding:9px 14px;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit;" onclick="sistemaLocandinaPub(\'' + a.id + '\', false)">Metti online la sistemata</button>'
@@ -2528,6 +2530,26 @@ function renderPubRichieste() {
       }).join('')
     + '</div>';
 }
+
+// 30 nov 2026: Alex sposta/ingrandisce l'immagine del cliente e la mette online.
+function ritaglioPub(id) {
+  const box = document.getElementById('sist-rit-' + id);
+  const a = _pubData.find(x => String(x.id) === String(id));
+  if (!box || !a || !a.logo_url) return;
+  if (box.children.length) { box.innerHTML = ''; return; }
+  if (!window.tiRitaglio) { alert('Strumento non caricato, ricarica la pagina.'); return; }
+  window.tiRitaglio.apri(box, a.logo_url, async function (blob) {
+    const immagine = await new Promise((ok, ko) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => ko(new Error('lettura immagine')); r.readAsDataURL(blob); });
+    const res = await fetch('/.netlify/functions/admin-sistema-locandina', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ u: adminU, p: adminP, id, immagine, solo_segna: false })
+    });
+    const j = await res.json().catch(() => ({}));
+    if (!(res.ok && j.success)) throw new Error(j.error || 'operazione non riuscita');
+    await caricaPubblicitaClienti(false);
+  });
+}
+function ritagliaLocandinaPub(id) { ritaglioPub(id); }
 
 async function sistemaLocandinaPub(id, soloSegna) {
   let immagine = null;
@@ -6968,5 +6990,7 @@ document.addEventListener('click',function(e){
   if(e.target.closest && e.target.closest('.sidebar .nav-item, .sidebar .apri-gest')) menuTel(false);
 });
 </script>
+<script src="/js/adatta-immagine.js?v=4"></script>
+<script src="/js/ritaglio-annuncio.js?v=2"></script>
 </body>
 </html>
