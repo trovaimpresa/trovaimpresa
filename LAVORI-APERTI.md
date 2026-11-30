@@ -19,6 +19,11 @@ Ultimo aggiornamento: 29 nov 2026 (sera: Noleggio e app operaio a 44 px veri sul
 - **Stripe**: rimborso di un ANNUNCIO non gestito (`stripe-webhook-pubblicita`) e contestazione carta (`charge.dispute.created`) non ascoltata · tappare ora o quando capita.
 - **Elimina preventivo** c'è solo in `pannello-artigiano.html` · metterlo negli altri 3?
 
+## 🔴 Messaggi nel pannello (iniziato 30 nov)
+- Deciso con Alex: si ALLARGA la chat che c'è (`supporto_messaggi`, «Parla con TrovaImpresa»), niente tabella nuova. Card «Messaggi da TrovaImpresa». Email «a tutte» con l'invio unico (Broadcast) di Resend, perché il tetto è →100← al giorno e le imprese →300←.
+- ✅ Database: `sql/messaggi-pannello.sql` ESEGUITO il 30 nov (colonne `modificato_il`, `gruppo`; l'impresa modifica/cancella solo i suoi; sulle risposte di TrovaImpresa solo «letto»; cancello `supporto_messaggi_cancello`). →13← prove di sicurezza giuste + prova del metro (cancello spento → il test se ne accorge). Righe di prova annullate.
+- Resta: admin («Scrivi a un'impresa», «Scrivi a tutte», modifica/cancella anche di gruppo, in `admin-supporto.js`) → pannelli ×4 (card, linguetta «Messaggi», Modifica/Cancella, numero rosso e barra che lampeggia) → email all'impresa e ad Alex anche dal pannello (`supporto-avviso` oggi parte solo dal gestionale) → collaudo dal vivo. Foto approvate: chat del 30 nov.
+
 ## 🔴 Giro nuovo — le 7 proposte del controllo finale (28 nov) · chiuse il 29 nov
 - Già fatte prima: «i» da toccare 44 px, data di oggi su «Depositata», chat alleggerita. Fatte il 29 nov (in attesa di «pubblica»): frase Primi passi se il preventivo è già accettato · «Depositata (finita)» nel calendario studio · preventivo vuoto in forfettario senza «con l'IVA» · cantiere nato da una giornata con «dove» vuoto. Da provare dal vivo dopo il push. Foto 1440/375 non fatte (cartella di Alex non collegata): sono solo frasi.
 - Restano: app del collaboratore con un account vero di uno studio (serve una seconda email da Alex) · Tasse per un geometra nuovo provata solo sul banco · giro studio sessione 10 (Assistente, Chat, Scadenze, Report, Tasse, Galleria, Mappa, Cestino, Dati azienda).
