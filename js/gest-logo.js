@@ -80,7 +80,7 @@
 
   document.addEventListener('click', function (e) {
     if (e.target.closest('[data-gl="esci"]') && SB) {
-      SB.auth.signOut().catch(function () {}).then(function () { location.href = '/login-impresa.html?redirect=gestionale'; });
+      SB.auth.signOut().catch(function () {}).then(function () { location.href = '/gestionale'; });
       return;
     }
     var b = e.target.closest('[data-gl="carica"]'); if (!b) return;
