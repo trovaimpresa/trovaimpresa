@@ -608,6 +608,58 @@
   .fb-et{display:inline-block;background:#e7f0fe;color:#1877f2;font-weight:800;font-size:13px;padding:3px 10px;border-radius:999px;margin-right:6px}
   .fb-q{display:block;font-size:14px;color:#5b6b80;margin-top:2px}
   @media (max-width:600px){ .fb-tipo{grid-template-columns:1fr 44px} .fb-tipo .fb-tb{grid-column:1 / -1;order:3} }
+  /* 30 nov 2026 — Scrivi alle imprese (si-) */
+
+.si-wrap{padding:18px;max-width:980px}
+.si-wrap [hidden]{display:none!important}
+.si-card{background:#fff;border:2px solid #e2e8f0;border-radius:16px;padding:20px 22px;margin-bottom:20px}
+.si-tit{display:flex;align-items:center;gap:12px;font-size:21px;font-weight:800;color:#0a1a2e;margin-bottom:14px}
+.si-num{width:34px;height:34px;border-radius:50%;background:#0066ff;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:18px;flex:none}
+.si-scelte{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.si-sc{font-family:inherit;width:100%;border:2px solid #d5deea;border-radius:14px;padding:16px 12px;text-align:center;cursor:pointer;background:#f7f9fc;font-size:17px;font-weight:800;color:#0a1a2e}
+.si-sc small{display:block;font-size:15px;font-weight:600;color:#3d4b5c;margin-top:4px}
+.si-sc.on{border-color:#0066ff;background:#eaf2ff;color:#0052cc;box-shadow:0 0 0 3px #b7d4ff}
+.si-sotto{margin-top:16px}
+.si-filtri{display:grid;grid-template-columns:1fr 1fr 1fr 1.3fr;gap:10px;margin-bottom:10px}
+.si-filtri select,.si-filtri input,.si-campo{width:100%;padding:12px 14px;font-size:16px;font-family:inherit;border:2px solid #d5deea;border-radius:11px;color:#0a1a2e;background:#fff;box-sizing:border-box}
+.si-riga{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.si-mini{cursor:pointer;font-family:inherit;font-size:15px;font-weight:800;padding:10px 14px;border-radius:10px;border:2px solid #0066ff;background:#fff;color:#0066ff}
+.si-conta{margin-left:auto;font-size:18px;font-weight:800;color:#1b8a3f}
+.si-lista{border:1px solid #d5deea;border-radius:11px;max-height:340px;overflow:auto}
+.si-imp{display:flex;align-items:center;gap:12px;padding:11px 14px;border-bottom:1px solid #edf1f6;font-size:16px}
+.si-imp input{width:22px;height:22px;accent-color:#0066ff}
+.si-imp span{color:#5b6b80}
+.si-come{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.si-ck{display:flex;align-items:center;gap:14px;border:2px solid #d5deea;border-radius:14px;padding:16px 18px;font-size:18px;font-weight:800;color:#0a1a2e;background:#f7f9fc}
+.si-ck input{width:26px;height:26px;accent-color:#1b8a3f;flex:none}
+.si-ck.on{border-color:#1b8a3f;background:#f2fbf5}
+.si-lab{display:block;font-weight:800;font-size:18px;margin:18px 0 8px;color:#0a1a2e}
+.si-tasti{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.si-tasto{cursor:pointer;font-family:inherit;font-size:15px;font-weight:800;padding:8px 12px;border-radius:9px;border:2px solid #b7d4ff;background:#eaf2ff;color:#0052cc}
+textarea.si-campo{min-height:240px;line-height:1.7;font-size:18px;resize:vertical}
+.si-salv{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.si-salv select{flex:1 1 240px;padding:12px;font-size:16px;font-family:inherit;border:2px solid #d5deea;border-radius:10px}
+.si-bottoni{display:flex;flex-wrap:wrap;gap:12px}
+.si-btn{cursor:pointer;font-family:inherit;font-size:18px;font-weight:800;padding:16px 28px;border-radius:12px;border:none}
+.si-prova{background:#fff;color:#0066ff;border:2px solid #0066ff}
+.si-vero{background:#0066ff;color:#fff}
+.si-prog{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:18px;padding-top:16px;border-top:2px dashed #e2e8f0;font-size:17px;font-weight:700;color:#0a1a2e}
+.si-prog input{padding:12px;font-size:16px;border:2px solid #d5deea;border-radius:10px;font-family:inherit}
+.si-pverde{background:#1b8a3f;color:#fff;font-size:16px;padding:13px 22px}
+@media(max-width:700px){
+ .si-wrap{padding:12px}.si-card{padding:16px 14px}
+ .si-scelte{grid-template-columns:1fr 1fr}.si-filtri{grid-template-columns:1fr}.si-come{grid-template-columns:1fr}
+ .si-btn{cursor:pointer;flex:1 1 100%}
+}
+
+.si-mini.pieno{background:#0066ff;color:#fff}.si-mini.rosso{border-color:#c0392b;color:#c0392b}
+.si-sc:hover{border-color:#0066ff}
+.si-imp{cursor:pointer}.si-lista{overflow:auto}
+.si-ck{cursor:pointer}
+.si-quanti{margin-top:14px;font-size:17px;color:#0a1a2e}.si-quanti b{color:#1b8a3f;font-size:19px}
+.si-btn:disabled{opacity:.5;cursor:default}
+#sec-scrivi-tutti #st-esito:not(:empty){margin-top:18px}
+
   /* Scrivi a tutti */
   .st-lab{display:block;font-weight:800;font-size:18px;margin:20px 0 8px;color:#0a1a2e}
   .st-campo{width:100%;padding:14px;font-size:18px;line-height:1.7;color:#0a1a2e;
@@ -841,7 +893,7 @@ body .stat-card,body .chart-card,body .table-wrap,body .cre-card,body .loc-card,
         <span class="nav-badge" id="badge-supporto-gest" style="background:var(--rosso);display:none">0</span>
       </div>
       <div class="nav-item" onclick="showSection('scrivi-tutti',this)">
-        <span class="nav-icon"><svg class="ti-ic ti-ic-solo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 6 10-6"/></svg></span> Scrivi a tutti
+        <span class="nav-icon"><svg class="ti-ic ti-ic-solo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 6 10-6"/></svg></span> Scrivi alle imprese
       </div>
       <div class="nav-item" onclick="showSection('email-inviate',this)">
         <span class="nav-icon"><svg class="ti-ic ti-ic-solo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 6 10-6"/></svg></span> Email inviate
@@ -1396,10 +1448,9 @@ body .stat-card,body .chart-card,body .table-wrap,body .cre-card,body .loc-card,
         <span id="msg-banda-testo">Hai 0 messaggi nuovi dalle imprese</span>
         <button type="button" class="msg-banda-btn">Leggi adesso</button>
       </div>
+      <!-- 30 nov 2026: per scrivere c'è un posto solo, «Scrivi alle imprese» -->
       <div class="msg-azioni">
-        <button type="button" class="msg-btn msg-btn-blu" onclick="msgApriScriviA()">Scrivi a un'impresa</button>
-        <button type="button" class="msg-btn msg-btn-verde" onclick="msgApriScegli()">Scrivi a chi scegli tu</button>
-        <button type="button" class="msg-btn msg-btn-viola" onclick="msgApriScriviTutte()">Scrivi a tutte le imprese (<span id="msg-n-tutte">…</span>)</button>
+        <button type="button" class="msg-btn msg-btn-blu" onclick="siVai()">Scrivi alle imprese</button>
       </div>
       <div class="msg-griglia" style="display:grid;grid-template-columns:320px 1fr;gap:16px;padding:16px;align-items:start">
         <div style="background:#fff;border:1px solid var(--border);border-radius:14px;overflow:hidden;display:flex;flex-direction:column">
@@ -1798,87 +1849,113 @@ body .stat-card,body .chart-card,body .table-wrap,body .cre-card,body .loc-card,
     <!-- SCRIVI A TUTTI -->
     <div class="section" id="sec-scrivi-tutti">
       <div class="topbar">
-        <div class="topbar-title"><svg class="ti-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 6 10-6"/></svg> Scrivi a tutti</div>
+        <div class="topbar-title"><svg class="ti-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 6 10-6"/></svg> Scrivi alle imprese</div>
         <div class="topbar-right"><span class="admin-badge"><svg class="ti-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> Admin</span></div>
       </div>
-      <div style="padding:18px;max-width:900px">
+      <!-- 30 nov 2026 — UN posto solo per scrivere: era «Scrivi a tutti» (email)
+           + i tre pulsanti di «Messaggi». «Messaggi» resta per leggere e rispondere. -->
+      <div class="si-wrap">
 
-        <div style="background:#e7f0ff;border:2px solid #b7d4ff;border-radius:14px;padding:18px 20px;margin-bottom:24px;line-height:1.7;font-size:15px">
-          Nel testo puoi usare queste parole magiche: verranno sostituite per ognuno.<br>
-          <b>[NOME]</b> il nome dell'attività &nbsp;·&nbsp; <b>[CITTA]</b> la sua città &nbsp;·&nbsp; <b>[ATTIVA]</b> il link per attivare la scheda (solo per chi non ha confermato) &nbsp;·&nbsp; <b>[PAGINA_CITTA]</b> la pagina della sua città &nbsp;·&nbsp; <b>[PANNELLO]</b> dove entra per caricare il logo<br>
-          Per un <b>pulsante arancione</b> scrivi da solo in un paragrafo: <b>[PULSANTE Apri il gestionale https://trovaimpresa.com/...]</b><br>
-          Lascia una <b>riga vuota</b> fra un paragrafo e l'altro. Niente asterischi o simboli: scrivi come parli.
+        <div class="si-card">
+          <div class="si-tit"><span class="si-num">1</span>A chi scrivi</div>
+          <div class="si-scelte" id="si-scelte">
+            <button type="button" class="si-sc" data-chi="una" onclick="siChi('una')">Una sola<small>cerco il nome</small></button>
+            <button type="button" class="si-sc" data-chi="scelte" onclick="siChi('scelte')">Quelle che scelgo<small>con le spunte</small></button>
+            <button type="button" class="si-sc" data-chi="gruppo" onclick="siChi('gruppo')">Un gruppo<small>es. senza foto</small></button>
+            <button type="button" class="si-sc" data-chi="tutte" onclick="siChi('tutte')">Tutte<small id="si-n-tutte">imprese</small></button>
+          </div>
+
+          <div id="st-una" class="si-sotto" hidden>
+            <input id="st-una-cerca" class="si-campo" placeholder="Scrivi il nome o l'email dell'impresa" oninput="stUnaCerca()" autocomplete="off">
+            <div id="st-una-lista" style="margin-top:8px;border:1px solid var(--border);border-radius:11px;background:#fff;max-height:280px;overflow:auto" hidden></div>
+          </div>
+
+          <div id="si-box-scelte" class="si-sotto" hidden>
+            <div class="si-filtri">
+              <select id="si-f-chi" onchange="siFiltra()"><option value="">Profilo: tutti</option><option value="completo">Profilo compilato</option><option value="incompleto">Profilo da completare</option></select>
+              <select id="si-f-tipo" onchange="siFiltra()"><option value="">Tutti i tipi</option></select>
+              <select id="si-f-citta" onchange="siFiltra()"><option value="">Tutte le città</option></select>
+              <input id="si-f-cerca" placeholder="Cerca nome o email" oninput="siFiltra()" autocomplete="off">
+            </div>
+            <div class="si-riga">
+              <button type="button" class="si-mini" onclick="siSpuntaTutte(true)">Scegli tutte quelle trovate</button>
+              <button type="button" class="si-mini" onclick="siSpuntaTutte(false)">Togli tutte</button>
+              <span class="si-conta" id="si-conta">Scelte: 0</span>
+            </div>
+            <div class="si-lista" id="si-lista"></div>
+          </div>
+
+          <div id="si-box-gruppo" class="si-sotto" hidden>
+            <select id="st-gruppo" class="si-campo" onchange="contaDestinatari()">
+              <option value="completi" selected>Solo chi ha il profilo compilato</option>
+              <option value="incompleti">Solo chi ha il profilo vuoto</option>
+              <option value="senza_foto">Solo chi non ha foto dei lavori</option>
+              <option value="senza_foto_1">Senza foto dei lavori — parte 1 (primo giorno)</option>
+              <option value="senza_foto_2">Senza foto dei lavori — parte 2 (giorno dopo)</option>
+              <option value="tutti_1">Tutti — parte 1 (primo giorno)</option>
+              <option value="tutti_2">Tutti — parte 2 (secondo giorno)</option>
+              <option value="tutti_3">Tutti — parte 3 (terzo giorno)</option>
+              <option value="non_confermati">Chi non ha mai confermato l'email</option>
+              <option value="con_logo">Chi ha il logo (prova loghi nella pagina città)</option>
+              <option value="senza_logo">Chi NON ha il logo (invito a caricarlo per la prova)</option>
+            </select>
+          </div>
+
+          <div id="st-quanti" class="si-quanti"></div>
+          <!-- 10 nov 2026: chi ha premuto «Non voglio più email» (imprese.email_promo = false) -->
+          <div id="st-noemail" class="st-noemail" hidden></div>
         </div>
 
-        <div class="st-salva-box">
-          <label class="st-lab" style="margin-top:0">Le tue email salvate</label>
-          <div class="st-salva-riga">
+        <div class="si-card">
+          <div class="si-tit"><span class="si-num">2</span>Come arriva</div>
+          <div class="si-come">
+            <label class="si-ck on" id="si-ck-msg"><input type="checkbox" id="si-msg" checked onchange="siCome()"> Messaggio nel pannello</label>
+            <label class="si-ck on" id="si-ck-email"><input type="checkbox" id="si-email" checked onchange="siCome()"> Email</label>
+          </div>
+        </div>
+
+        <div class="si-card">
+          <div class="si-tit"><span class="si-num">3</span>Cosa scrivi</div>
+          <div class="si-salv">
             <select id="st-salvate" onchange="caricaEmailSalvata()"></select>
-            <button type="button" class="st-mini" onclick="nuovaEmail()">+ Nuova</button>
-            <button type="button" class="st-mini pieno" onclick="mostraSalva()">Salva</button>
-            <button type="button" class="st-mini rosso" onclick="eliminaEmailSalvata()">Elimina</button>
+            <button type="button" class="si-mini" onclick="nuovaEmail()">+ Nuova</button>
+            <button type="button" class="si-mini pieno" onclick="mostraSalva()">Salva</button>
+            <button type="button" class="si-mini rosso" onclick="eliminaEmailSalvata()">Elimina</button>
           </div>
           <div class="st-nome-riga" id="st-nome-riga">
             <input id="st-nome" placeholder="Come vuoi chiamarla? es. Completa il profilo" maxlength="60">
             <button type="button" class="st-mini pieno" onclick="salvaEmail()">Conferma</button>
             <button type="button" class="st-mini" onclick="annullaSalva()">Annulla</button>
           </div>
-          <div class="st-nota" id="st-salva-nota">Restano salvate su questo computer: le ritrovi ogni volta che apri il pannello.</div>
-        </div>
-
-        <label class="st-lab">A chi scrivo</label>
-        <select id="st-gruppo" class="st-campo" onchange="contaDestinatari()">
-          <option value="una">Una sola impresa (cerco per nome o email)</option>
-          <option value="completi" selected>Solo chi ha il profilo compilato</option>
-          <option value="incompleti">Solo chi ha il profilo vuoto</option>
-          <option value="senza_foto">Solo chi non ha foto dei lavori</option>
-          <option value="senza_foto_1">Senza foto dei lavori — parte 1 (primo giorno)</option>
-          <option value="senza_foto_2">Senza foto dei lavori — parte 2 (giorno dopo)</option>
-          <option value="tutti_1">Tutti — parte 1 (primo giorno)</option>
-          <option value="tutti_2">Tutti — parte 2 (secondo giorno)</option>
-          <option value="tutti_3">Tutti — parte 3 (terzo giorno)</option>
-          <option value="tutti">Tutti gli iscritti</option>
-          <option value="non_confermati">Chi non ha mai confermato l'email</option>
-          <option value="con_logo">Chi ha il logo (prova loghi nella pagina città)</option>
-          <option value="senza_logo">Chi NON ha il logo (invito a caricarlo per la prova)</option>
-        </select>
-        <!-- 30 nov 2026: «Una sola impresa» — cerchi, scegli, e l'email finisce nello storico -->
-        <div id="st-una" hidden style="margin:10px 0 4px">
-          <input id="st-una-cerca" class="st-campo" placeholder="Scrivi il nome o l'email dell'impresa" oninput="stUnaCerca()" autocomplete="off">
-          <div id="st-una-lista" style="margin-top:8px;border:1px solid var(--border);border-radius:11px;background:#fff;max-height:280px;overflow:auto" hidden></div>
-        </div>
-        <div id="st-quanti" class="st-nota">—</div>
-
-        <!-- 10 nov 2026: chi ha premuto «Non voglio più email» (imprese.email_promo = false).
-             A loro «Scrivi a tutti» NON scrive: qui si vede chi sono. -->
-        <div id="st-noemail" class="st-noemail" hidden></div>
-
-        <label class="st-lab">Oggetto</label>
-        <input id="st-oggetto" class="st-campo" placeholder="Oggetto dell'email">
-
-        <label class="st-lab">Testo della email</label>
-        <textarea id="st-testo" class="st-campo" rows="16" placeholder="Gentile [NOME],&#10;&#10;grazie per esserti iscritto a TrovaImpresa.com.&#10;&#10;..."></textarea>
-
-        <div class="st-bottoni">
-          <button class="st-btn st-prova" onclick="inviaAnnuncio('prova')"><svg class="ti-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg> Mandala solo a me</button>
-          <button class="st-btn st-vero" onclick="inviaAnnuncio()"><svg class="ti-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 6 10-6"/></svg> Invia a tutti</button>
-        </div>
-
-        <!-- 8 nov 2026: PROGRAMMA, 50 al giorno (netlify/functions/invia-coda-email.js) -->
-        <div style="background:#f2fbf5;border:2px solid #b5e2c5;border-radius:14px;padding:18px 20px;margin-top:24px">
-          <div style="font-size:18px;font-weight:800;color:#0a1a2e">Programma: 50 al giorno</div>
-          <div class="st-nota" style="margin-top:4px">Partono ogni mattina, 50 per volta (il lunedì 40). Le altre email del giorno restano libere per le conferme d'iscrizione.</div>
-          <label class="st-lab" style="font-size:16px">Da che giorno parte</label>
-          <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center">
-            <input type="date" id="st-parte" class="st-campo" style="width:auto;min-width:220px">
-            <button class="st-btn st-prog" onclick="programmaAnnuncio()"><svg class="ti-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg> Programma</button>
+          <div class="st-nota" id="st-salva-nota"></div>
+          <div id="si-ogg-box">
+            <label class="si-lab" for="st-oggetto">Oggetto</label>
+            <input id="st-oggetto" class="si-campo" placeholder="Oggetto dell'email">
           </div>
+          <label class="si-lab" for="st-testo">Testo</label>
+          <div class="si-tasti">
+            <button type="button" class="si-tasto" onclick="siMetti('[NOME]')">+ [NOME]</button>
+            <button type="button" class="si-tasto" onclick="siMetti('[CITTA]')">+ [CITTA]</button>
+            <button type="button" class="si-tasto" onclick="siMetti('[PANNELLO]')">+ [PANNELLO]</button>
+            <button type="button" class="si-tasto" onclick="siMetti('[PAGINA_CITTA]')">+ [PAGINA_CITTA]</button>
+            <button type="button" class="si-tasto" onclick="siMetti('[ATTIVA]')">+ [ATTIVA]</button>
+            <button type="button" class="si-tasto" onclick="siMetti('\n\n[PULSANTE Apri il pannello https://trovaimpresa.com/login-impresa.html]\n\n')">+ Pulsante</button>
+          </div>
+          <textarea id="st-testo" class="si-campo" rows="12" placeholder="Gentile [NOME],&#10;&#10;..."></textarea>
         </div>
 
-        <div id="st-esito"></div>
-
-        <div style="background:#fffaf0;border:2px solid #f0d9a8;border-radius:14px;padding:18px 20px;margin-top:26px;line-height:1.7;font-size:15px">
-          <b>Prima di premere "Invia a tutti"</b>, manda sempre la prova a te stesso e controlla come è venuta nella tua casella. Una volta partita non si torna indietro.
+        <div class="si-card">
+          <div class="si-tit"><span class="si-num">4</span>Manda</div>
+          <div class="si-bottoni" id="si-bottoni">
+            <button type="button" class="si-btn si-prova" onclick="siManda(true)">Prova: solo a me</button>
+            <button type="button" class="si-btn si-vero" id="si-manda" onclick="siManda(false)">Manda</button>
+          </div>
+          <div class="si-prog" id="si-prog" hidden>
+            <span>Oppure programma (solo email, 50 al giorno) dal</span>
+            <input type="date" id="st-parte">
+            <button type="button" class="si-btn si-pverde" onclick="programmaAnnuncio()">Programma</button>
+          </div>
+          <div id="st-esito"></div>
         </div>
 
         <div style="font-size:20px;font-weight:800;color:#0a1a2e;margin:32px 0 12px">Email programmate</div>
@@ -2354,7 +2431,7 @@ function showSection(id, el, fromPopstate) {
   if (id === 'abbandoni') caricaAbbandoni();
   if (id === 'incassi') caricaPagamenti();
   if (id === 'richieste') caricaRichieste();
-  if (id === 'scrivi-tutti') { contaDestinatari(); preparaProgramma(); caricaProgrammate(); }
+  if (id === 'scrivi-tutti') { contaDestinatari(); preparaProgramma(); caricaProgrammate(); siNTutte(); }
   if (id === 'email-inviate') caricaEmailInviate();
   if (!fromPopstate && (!history.state || history.state.section !== id)) history.pushState({section: id}, '');
 }
@@ -3066,7 +3143,7 @@ function msgGruppi() {
   const m = {};
   _suppData.messaggi.forEach(x => {
     if (!x.da_admin || !x.gruppo) return;
-    if (!m[x.gruppo]) m[x.gruppo] = { gruppo: x.gruppo, messaggio: x.messaggio, created_at: x.created_at, modificato_il: x.modificato_il, quante: 0, lette: 0, scelte: x.gruppo_tipo === 'scelte' };
+    if (!m[x.gruppo]) m[x.gruppo] = { gruppo: x.gruppo, messaggio: x.modello || x.messaggio, created_at: x.created_at, modificato_il: x.modificato_il, quante: 0, lette: 0, scelte: x.gruppo_tipo === 'scelte' };
     m[x.gruppo].quante++;
     if (x.letto) m[x.gruppo].lette++;
   });
@@ -3407,7 +3484,7 @@ function msgApriGruppo(g) {
   document.getElementById(cfg.nome).textContent = msgEtich(info.scelte) + ' (' + info.quante + ')';
   document.getElementById(cfg.del).style.display = 'none';
   const inp = document.getElementById(cfg.input);
-  if (inp) { inp.value = ''; inp.disabled = true; inp.placeholder = 'Per scrivere di nuovo a tutte usa «Scrivi a tutte le imprese».'; }
+  if (inp) { inp.value = ''; inp.disabled = true; inp.placeholder = 'Per scrivere di nuovo usa «Scrivi alle imprese».'; }
   const box = document.getElementById(cfg.msgs);
   box.innerHTML = '<div style="align-self:flex-end;display:flex;flex-direction:column;align-items:flex-end;gap:5px;max-width:80%">'
     + '<span class="msg-etich-tutte">' + msgEtich(info.scelte) + '</span>'
@@ -3433,7 +3510,7 @@ function msgModifica(id, g) {
     + '<div id="msg-esito" class="msg-esito"></div>'
     + '<div class="riga"><button class="msg-btn chiudi" onclick="msgChiudi()">Chiudi</button>'
     + '<button id="msg-salva" class="msg-btn msg-btn-blu">Salva</button></div>');
-  document.getElementById('msg-testo').value = m.messaggio || '';
+  document.getElementById('msg-testo').value = (g && m.modello) || m.messaggio || '';
   document.getElementById('msg-salva').onclick = async () => {
     const t = (document.getElementById('msg-testo').value || '').trim();
     if (!t) { msgEsito('Il messaggio non può essere vuoto.'); return; }
@@ -3496,6 +3573,7 @@ async function inviaMsgInterno(userId) {
 // ===== SCRIVI A TUTTI =====
 async function annuncioFetch(payload) {
   if (payload && payload.gruppo === 'una') payload = Object.assign({ impresa_id: _stUna && _stUna.id }, payload);
+  if (payload && payload.gruppo === 'scelte') payload = Object.assign({ user_ids: [..._siSpunte] }, payload);
   const res = await fetch('/.netlify/functions/invia-annuncio', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(Object.assign({ u: adminU, p: adminP }, payload))
@@ -3517,7 +3595,7 @@ async function disegnaNoEmail() {
   if (!tolti.length) { box.innerHTML = '<div class="st-noemail-tit">Nessuno ha chiesto di non ricevere più email</div>'; return; }
   const data = function (d) { if (!d) return ''; const x = new Date(d); return isNaN(x) ? '' : x.toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' }); };
   box.innerHTML = '<div class="st-noemail-tit">Non vogliono più email: <b>' + tolti.length + '</b></div>'
-    + '<div class="st-nota" style="margin:2px 0 10px">A loro «Scrivi a tutti» non scrive più.</div>'
+    + '<div class="st-nota" style="margin:2px 0 10px">A loro l\'email non arriva (il messaggio nel pannello sì).</div>'
     + tolti.map(function (i) {
         return '<div class="st-noemail-r"><span><b>' + esc(i.nome_attivita || i.nome || 'Senza nome') + '</b>'
           + '<small>' + esc(i.email || '') + (i.citta ? ' · ' + esc(i.citta) : '') + '</small></span>'
@@ -3549,56 +3627,179 @@ function stUnaCerca() {
   }, 250);
 }
 
+// =====================================================================
+// SCRIVI ALLE IMPRESE — 30 nov 2026
+// Un posto solo: 1) a chi  2) come (messaggio nel pannello / email)
+// 3) cosa  4) prova o manda. Il messaggio passa da admin-supporto.js,
+// l'email da sola da invia-annuncio.js (gruppi, storico, Programma).
+// Con tutti e due spuntati l'email parte insieme al messaggio
+// (admin-supporto → invio unico di Resend, niente tetto dei 100 al giorno).
+// =====================================================================
+let _siChi = '', _siN = 0, _siIds = null, _siSpunte = new Set(), _siContaN = 0;
+const SI_TIPI = { impresa: 'Imprese edili', artigiano: 'Artigiani', professionista: 'Professionisti', negozio: 'Negozi' };
+const siMsg = () => !!(document.getElementById('si-msg') || {}).checked;
+const siEmail = () => !!(document.getElementById('si-email') || {}).checked;
+
+function siVai() {
+  const nav = [...document.querySelectorAll('.nav-item')].find(n => (n.getAttribute('onclick') || '').includes("'scrivi-tutti'"));
+  if (nav) showSection('scrivi-tutti', nav);
+}
+
+async function siNTutte() {
+  const t = await msgCaricaImprese();
+  const sp = document.getElementById('si-n-tutte'); if (sp && t.length) sp.textContent = t.length + ' imprese';
+}
+
+function siChi(chi) {
+  _siChi = chi;
+  document.querySelectorAll('#si-scelte .si-sc').forEach(b => b.classList.toggle('on', b.getAttribute('data-chi') === chi));
+  document.getElementById('st-una').hidden = chi !== 'una';
+  document.getElementById('si-box-scelte').hidden = chi !== 'scelte';
+  document.getElementById('si-box-gruppo').hidden = chi !== 'gruppo';
+  if (chi === 'scelte') siPreparaScelte();
+  siCome();
+}
+
+function siCome() {
+  const m = siMsg(), e = siEmail();
+  document.getElementById('si-ck-msg').classList.toggle('on', m);
+  document.getElementById('si-ck-email').classList.toggle('on', e);
+  document.getElementById('si-ogg-box').hidden = !e;
+  // Programma: solo email, e non per una sola impresa
+  document.getElementById('si-prog').hidden = !(e && !m && _siChi && _siChi !== 'una');
+  contaDestinatari();
+}
+
+function siMetti(t) {
+  const a = document.getElementById('st-testo');
+  const i = a.selectionStart == null ? a.value.length : a.selectionStart, f = a.selectionEnd == null ? i : a.selectionEnd;
+  a.value = a.value.slice(0, i) + t + a.value.slice(f);
+  a.focus(); a.selectionStart = a.selectionEnd = i + t.length;
+}
+
+// ---- Quelle che scelgo ----
+async function siPreparaScelte() {
+  const tutte = await msgCaricaImprese(true);
+  const tipi = [...new Set(tutte.map(i => i.tipo).filter(Boolean))];
+  const citta = [...new Set(tutte.map(i => (i.citta || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'it'));
+  const st = document.getElementById('si-f-tipo'), sc = document.getElementById('si-f-citta');
+  const vt = st.value, vc = sc.value;
+  st.innerHTML = '<option value="">Tutti i tipi</option>' + tipi.map(t => '<option value="' + esc(t) + '">' + esc(SI_TIPI[t] || t) + '</option>').join('');
+  sc.innerHTML = '<option value="">Tutte le città</option>' + citta.map(c => '<option>' + esc(c) + '</option>').join('');
+  st.value = vt; sc.value = vc;
+  siFiltra();
+}
+function siTrovate() {
+  const chi = document.getElementById('si-f-chi').value, tipo = document.getElementById('si-f-tipo').value;
+  const citta = document.getElementById('si-f-citta').value, q = (document.getElementById('si-f-cerca').value || '').trim().toLowerCase();
+  return (_msgImprese || []).filter(i => (!chi || (chi === 'completo') === !!i.completo)
+    && (!tipo || i.tipo === tipo) && (!citta || (i.citta || '').trim() === citta)
+    && (!q || (i.nome + ' ' + i.email).toLowerCase().includes(q)));
+}
+function siFiltra() {
+  const box = document.getElementById('si-lista'); if (!box) return;
+  const trovate = siTrovate();
+  box.innerHTML = trovate.length ? trovate.map(i => '<label class="si-imp"><input type="checkbox" data-uid="' + esc(i.user_id) + '"' + (_siSpunte.has(i.user_id) ? ' checked' : '') + '>'
+    + '<b>' + esc(i.nome) + '</b>' + (i.citta ? '<span>· ' + esc(i.citta) + '</span>' : '') + '</label>').join('')
+    : '<div style="padding:12px;color:#5b6b80;font-size:16px">Nessuna impresa trovata.</div>';
+  box.querySelectorAll('input[type=checkbox]').forEach(c => c.onchange = () => {
+    const u = c.getAttribute('data-uid'); c.checked ? _siSpunte.add(u) : _siSpunte.delete(u); contaDestinatari();
+  });
+  contaDestinatari();
+}
+function siSpuntaTutte(si) {
+  siTrovate().forEach(i => si ? _siSpunte.add(i.user_id) : _siSpunte.delete(i.user_id));
+  siFiltra();
+}
+
+// il gruppo per invia-annuncio (solo email)
+function siGruppoEmail() {
+  if (_siChi === 'una') return 'una';
+  if (_siChi === 'scelte') return 'scelte';
+  if (_siChi === 'gruppo') return document.getElementById('st-gruppo').value;
+  if (_siChi === 'tutte') return 'tutti';
+  return '';
+}
+
+// Quanti sono: si vede prima di spedire, e sta scritto sul pulsante
 async function contaDestinatari() {
   disegnaNoEmail();
   const box = document.getElementById('st-quanti');
-  if (!box) return;
-  const gruppo = document.getElementById('st-gruppo').value;
-  const unaBox = document.getElementById('st-una');
-  if (unaBox) unaBox.hidden = gruppo !== 'una';
-  if (gruppo === 'una' && !_stUna) { box.textContent = 'Cerca e scegli l\'impresa.'; return; }
+  const btn = document.getElementById('si-manda');
+  const conto = ++_siContaN;
+  const metti = (n, extra) => {
+    if (conto !== _siContaN) return;
+    _siN = n;
+    box.innerHTML = n == null ? (extra || '') : '<b>' + n + '</b> ' + (n === 1 ? 'impresa' : 'imprese') + (extra || '');
+    btn.textContent = n ? 'Manda a ' + n + (n === 1 ? ' impresa' : ' imprese') : 'Manda';
+  };
+  _siIds = null;
+  if (!box || !btn) return;
+  const sc = document.getElementById('si-conta'); if (sc) sc.textContent = 'Scelte: ' + _siSpunte.size;
+  if (!_siChi) return metti(null, 'Scegli a chi scrivi.');
+  if (_siChi === 'una') {
+    if (!_stUna) return metti(null, 'Cerca e scegli l\'impresa.');
+    if (siMsg() && !_stUna.user_id) return metti(null, '<span style="color:#b3261e">Questa impresa non ha un account: le arriva solo l\'email (togli «Messaggio nel pannello»).</span>');
+    return metti(1, ' — ' + esc(_stUna.nome_attivita || _stUna.nome || '') + ' · ' + esc(_stUna.email || ''));
+  }
+  if (_siChi === 'scelte') return metti(_siSpunte.size);
+  if (_siChi === 'tutte' && siMsg()) {
+    const t = await msgCaricaImprese();
+    const sp = document.getElementById('si-n-tutte'); if (sp) sp.textContent = t.length + ' imprese';
+    return metti(t.length);
+  }
   box.textContent = 'Conto…';
-  const j = await annuncioFetch({ gruppo, solo_conteggio: true, oggetto: '.', testo: '.' });
-  if (!j.success) { box.textContent = 'Non riesco a contare: ' + (j.error || ''); return; }
-  box.innerHTML = '<b>' + j.quanti + '</b> ' + (j.quanti === 1 ? 'destinatario' : 'destinatari')
-    + (j.anteprima ? ' — il primo è ' + j.anteprima.a : '');
+  const j = await annuncioFetch({ gruppo: siGruppoEmail(), solo_conteggio: true, oggetto: '.', testo: '.', con_ids: siMsg() });
+  if (!j.success) return metti(null, 'Non riesco a contare: ' + esc(j.error || ''));
+  if (conto === _siContaN && j.ids) _siIds = j.ids;
+  metti(siMsg() && j.ids ? j.ids.length : j.quanti);
 }
 
-async function inviaAnnuncio(modo) {
-  const esito = document.getElementById('st-esito');
-  const gruppo = modo === 'prova' ? 'prova' : document.getElementById('st-gruppo').value;
+function siEsito(html, ok) {
+  const e = document.getElementById('st-esito');
+  e.className = ok ? 'ok' : 'ko'; e.innerHTML = html;
+}
+
+async function siManda(prova) {
+  const m = siMsg(), e = siEmail();
   const oggetto = document.getElementById('st-oggetto').value.trim();
   const testo = document.getElementById('st-testo').value.trim();
-  esito.className = ''; esito.textContent = '';
-
-  if (!oggetto || !testo) {
-    esito.className = 'ko'; esito.textContent = 'Scrivi prima oggetto e testo.'; return;
+  document.getElementById('st-esito').className = ''; document.getElementById('st-esito').textContent = '';
+  if (!m && !e) return siEsito('Spunta almeno «Messaggio nel pannello» o «Email».');
+  if (!testo) return siEsito('Scrivi prima il testo.');
+  if (e && !oggetto) return siEsito('Scrivi l\'oggetto dell\'email.');
+  if (!prova) {
+    if (!_siChi) return siEsito('Scegli a chi scrivi.');
+    await contaDestinatari();
+    if (!_siN) return siEsito(_siChi === 'una' ? 'Scegli prima l\'impresa.' : 'Nessuna impresa a cui scrivere.');
+    if (m && _siChi === 'una' && !_stUna.user_id) return siEsito('Questa impresa non ha un account: togli «Messaggio nel pannello».');
+    const come = m && e ? 'messaggio nel pannello + email' : (m ? 'solo messaggio nel pannello' : 'solo email');
+    let dom = 'Arriva a ' + _siN + (_siN === 1 ? ' impresa' : ' imprese') + ' (' + come + ').';
+    if (e && !m && _siN > 90) dom += '\n\nAttenzione: Resend ne manda circa 100 al giorno. Per tante imprese meglio «Programma».';
+    if (!confirm(dom + '\n\nMando?')) return;
   }
-
-  if (modo !== 'prova') {
-    const c = await annuncioFetch({ gruppo, solo_conteggio: true, oggetto, testo });
-    if (!c.success) { esito.className = 'ko'; esito.textContent = c.error || 'Errore'; return; }
-    if (gruppo === 'una') {
-      if (!confirm('Mando questa email a ' + (_stUna.nome_attivita || _stUna.nome || '') + ' (' + _stUna.email + ')?\n\nResta scritta in «Email inviate».')) return;
-    } else if (!confirm('Sto per mandare questa email a ' + c.quanti + ' persone.\n\nHai già fatto la prova su di te?\n\nUna volta partita non si torna indietro.')) return;
-  }
-
-  const bottoni = document.querySelectorAll('.st-btn');
+  const bottoni = document.querySelectorAll('#sec-scrivi-tutti .si-btn');
   bottoni.forEach(b => b.disabled = true);
-  esito.textContent = 'Invio in corso…';
-
-  const j = await annuncioFetch({ gruppo, oggetto, testo });
-  bottoni.forEach(b => b.disabled = false);
-
-  if (!j.success) {
-    esito.className = 'ko';
-    esito.innerHTML = '<b>Non è partita.</b><br>' + (j.error || 'errore sconosciuto');
-    return;
-  }
-  esito.className = 'ok';
-  esito.innerHTML = modo === 'prova'
-    ? '<b>Prova inviata.</b><br>Controlla la tua casella e guarda com\'è venuta prima di mandarla a tutti.'
-    : '<b>Inviata a ' + j.inviate + ' ' + (j.inviate === 1 ? 'persona' : 'persone') + '.</b><br>Se qualcuno non la riceve, controlla che la sua email sia scritta bene.';
+  siEsito('Invio…', true);
+  let j;
+  try {
+    if (m) {
+      const extra = { messaggio: testo, email: e, oggetto: e ? oggetto : '' };
+      if (prova) j = await suppFetch('scrivi_a_scelte', Object.assign({ prova: true }, extra));
+      else if (_siChi === 'una') j = await suppFetch('scrivi_a', Object.assign({ user_id: _stUna.user_id }, extra));
+      else if (_siChi === 'tutte') j = await suppFetch('scrivi_a_tutte', extra);
+      else j = await suppFetch('scrivi_a_scelte', Object.assign({ user_ids: _siChi === 'scelte' ? [..._siSpunte] : (_siIds || []) }, extra));
+    } else {
+      j = await annuncioFetch({ gruppo: prova ? 'prova' : siGruppoEmail(), oggetto, testo });
+    }
+  } finally { bottoni.forEach(b => b.disabled = false); }
+  if (!j || !j.success) return siEsito('<b>Non è partito.</b><br>' + esc((j && j.error) || 'riprova'));
+  const quante = m ? (j.quante || (_siChi === 'una' && !prova ? 1 : 0)) : j.inviate;
+  let em = '';
+  if (e && m) em = j.email ? ' L\'email parte fra qualche minuto (la vedi in «Email inviate»).' : ' <b>Attenzione: l\'email non è partita.</b>';
+  if (prova) siEsito('<b>Prova mandata a te.</b>' + (m ? ' Il messaggio è nel tuo pannello.' : '') + (e ? (m ? em : ' Controlla la tua casella.') : ''), !(e && m && !j.email));
+  else siEsito('<b>Arrivato a ' + quante + (quante === 1 ? ' impresa' : ' imprese') + '.</b>' + em, !(e && m && !j.email));
+  if (m) { try { await caricaSupportoAdmin(); } catch (x) {} }
 }
 
 // ===== EMAIL PROGRAMMATE — 8 nov 2026 =====
@@ -3620,7 +3821,8 @@ function _dataBella(iso) {
 }
 async function programmaAnnuncio() {
   const esito = document.getElementById('st-esito');
-  const gruppo = document.getElementById('st-gruppo').value;
+  const gruppo = siGruppoEmail();
+  if (!gruppo || gruppo === 'una') { esito.className = 'ko'; esito.textContent = 'Scegli prima a chi scrivi (una sola impresa non si programma).'; return; }
   const oggetto = document.getElementById('st-oggetto').value.trim();
   const testo = document.getElementById('st-testo').value.trim();
   const parte = document.getElementById('st-parte').value;
@@ -3631,7 +3833,7 @@ async function programmaAnnuncio() {
   if (!c.success) { esito.className = 'ko'; esito.textContent = c.error || 'Errore'; return; }
   const giorni = Math.ceil(c.quanti / 50);
   if (!confirm('Programmo questa email per ' + c.quanti + ' persone.\n\nParte ' + _dataBella(parte) + ', 50 al giorno: ci vogliono ' + giorni + (giorni === 1 ? ' giorno' : ' giorni') + '.\n\nHai già fatto la prova su di te?')) return;
-  const bottoni = document.querySelectorAll('.st-btn');
+  const bottoni = document.querySelectorAll('#sec-scrivi-tutti .si-btn');
   bottoni.forEach(b => b.disabled = true);
   esito.textContent = 'La metto in coda…';
   const j = await annuncioFetch({ azione: 'programma', gruppo, oggetto, testo, parte_dal: parte });

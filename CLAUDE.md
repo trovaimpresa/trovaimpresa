@@ -223,6 +223,7 @@ formazione, legge con fatica → risposte corte, passi numerati, numeri tra →�
 - I banchi provano il codice, non la pagina: la consegna è finita dopo la prova sulla pagina vera.
 - Dopo `device_commit_files` ricontrollare con `md5sum` (a volte rimanda la versione vecchia → ricopiare con un nome nuovo).
 - Chi copia il sito in una cartella di lavoro copia TUTTI i file js, non una parte.
+- Playwright in Python (sync): `time.sleep` blocca le risposte finte (`page.route`) → si aspetta con `page.wait_for_timeout`.
 - Segnaposto nelle sostituzioni: caratteri che nel base64 non esistono (`@@UNO@@`).
 
 ## 7. Mappe «chi parla con chi» (corte — intere in `docs/storia/mappe-chi-parla-con-chi.md`)

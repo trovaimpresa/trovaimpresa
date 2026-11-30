@@ -24,9 +24,10 @@ async function emailDi(sb, uid) {
   } catch (e) {}
   return null;
 }
-async function mandaEmail(to, subject, corpo) {
+async function mandaEmail(to, subject, corpo, pieno) {
+  // pieno = corpo gia' completo (emailMessaggio): niente logo e saluti aggiunti qui
   if (!process.env.RESEND_API_KEY || !to) return false;
-  const html = `
+  const html = pieno ? corpo : `
     <div style="font-family:system-ui,Arial,sans-serif;font-size:17px;line-height:1.7;color:#12233a;max-width:560px">
       <div style="text-align:center;padding:16px 0 20px">
         <img src="https://trovaimpresa.com/img/logo-email.png" width="220" alt="TrovaImpresa" style="width:220px;max-width:70%;height:auto;border:0;display:block;margin:0 auto">
@@ -60,9 +61,9 @@ exports.handler = async function (event) {
     return { statusCode: 500, headers: corsHeaders, body: JSON.stringify({ error: 'Configurazione server mancante.' }) };
   }
 
-  let u, p, action, user_id, messaggio, msg_id, richiesta_id, origine, gruppo, prova, user_ids;
+  let u, p, action, user_id, messaggio, msg_id, richiesta_id, origine, gruppo, prova, user_ids, conEmail, oggetto;
   try {
-    ({ u, p, action, user_id, messaggio, msg_id, richiesta_id, origine, gruppo, prova, user_ids } = JSON.parse(event.body || '{}'));
+    ({ u, p, action, user_id, messaggio, msg_id, richiesta_id, origine, gruppo, prova, user_ids, email: conEmail, oggetto } = JSON.parse(event.body || '{}'));
   } catch {
     return { statusCode: 400, headers: corsHeaders, body: JSON.stringify({ error: 'Body JSON non valido.' }) };
   }
@@ -200,9 +201,19 @@ exports.handler = async function (event) {
 
     // chi puo' ricevere: imprese vere (non di prova), con l'email confermata
     // e un account. Le stesse regole servono alla ricerca e a «tutte».
+    // 30 nov 2026 — «Scrivi alle imprese»: le parole magiche ([NOME], [CITTA],
+    // [PANNELLO], [PAGINA_CITTA]...) si riempiono come nelle email di
+    // invia-annuncio.js, una impresa per volta. `modello` tiene il testo con
+    // le parole magiche, cosi' «Modifica» a tutte lo rifà per ognuna.
+    const COLONNE_IMP = 'id, user_id, nome, nome_attivita, email, citta, provincia, tipo, mestiere, mestieri, premium_scadenza, vetrina_attiva, logo_url';
+    const { riempi } = require('./invia-annuncio');
+    const { emailMessaggio } = require('./lib/messaggio-email');
+    const magiche = t => /\[(NOME|CITTA|PANNELLO|PAGINA_CITTA|PAGINA|VETRINA|SCADENZA|ATTIVA)\]/.test(String(t || ''));
+    const mandaEmailMsg = conEmail !== false;   // «Email» spuntata (prima era sempre sì)
+    const oggettoEmail = imp => (oggetto && String(oggetto).trim()) ? riempi(String(oggetto).trim(), imp || {}) : 'Hai un messaggio da TrovaImpresa';
     async function impreseDestinatarie() {
       const { data, error } = await sb.from('imprese')
-        .select('user_id, nome, nome_attivita, email, citta, tipo, mestiere, email_promo, created_at')
+        .select(COLONNE_IMP + ', email_promo, created_at')
         .eq('is_test', false).eq('email_confermata', true).not('user_id', 'is', null)
         .order('created_at', { ascending: false });
       if (error) throw error;
@@ -219,15 +230,19 @@ exports.handler = async function (event) {
       if (!UUID.test(String(user_id || ''))) return no(400, 'Impresa mancante.');
       if (!testo) return no(400, 'Scrivi prima il messaggio.');
       if (testo.length > 5000) return no(400, 'Messaggio troppo lungo.');
-      const { data: imp } = await sb.from('imprese').select('user_id').eq('user_id', user_id).limit(1);
+      const { data: imp } = await sb.from('imprese').select(COLONNE_IMP).eq('user_id', user_id).limit(1);
       if (!imp || !imp.length) return no(404, 'Impresa non trovata.');
+      const testoSuo = riempi(testo, imp[0]);
       const { data: riga, error } = await sb.from('supporto_messaggi')
-        .insert({ user_id, da_admin: true, messaggio: testo, letto: false, origine: 'sito' }).select('id');
+        .insert({ user_id, da_admin: true, messaggio: testoSuo, letto: false, origine: 'sito' }).select('id');
       if (error) throw error;
       if (!riga || !riga.length) return no(500, 'Messaggio non salvato.');
+      if (!mandaEmailMsg) return ok({ email: false, senza_email: true });
       const dest = await emailDi(sb, user_id);
       let email = false;
-      if (dest) email = await mandaEmail(dest.email, 'Hai un messaggio da TrovaImpresa', `
+      // 30 nov 2026: da «Scrivi alle imprese» (con l'oggetto) l'email E' il messaggio
+      if (dest && oggetto) email = await mandaEmail(dest.email, oggettoEmail(imp[0]), emailMessaggio(testoSuo), true);
+      else if (dest) email = await mandaEmail(dest.email, 'Hai un messaggio da TrovaImpresa', `
           <p>Gentile${dest.nome ? ' ' + escH(dest.nome) : ''},</p>
           <p>ti abbiamo scritto un messaggio nel tuo pannello:</p>
           <blockquote style="border-left:4px solid #0066ff;margin:18px 0;padding:8px 0 8px 16px;color:#334;white-space:pre-wrap">${escH(testo)}</blockquote>
@@ -251,12 +266,12 @@ exports.handler = async function (event) {
       if (prova) {
         // la prova arriva solo ad Alex: messaggio nel suo pannello (se ha
         // una scheda con info@trovaimpresa.com) ed email a info@
-        const { data: io } = await sb.from('imprese').select('user_id, nome, nome_attivita, email')
+        const { data: io } = await sb.from('imprese').select(COLONNE_IMP)
           .ilike('email', 'info@trovaimpresa.com').not('user_id', 'is', null).limit(1);
         lista = io || [];
       }
       const g = require('crypto').randomUUID();
-      const righe = lista.map(r => ({ user_id: r.user_id, da_admin: true, messaggio: testo, letto: false, origine: 'sito', gruppo: g, gruppo_tipo: tipoG }));
+      const righe = lista.map(r => ({ user_id: r.user_id, da_admin: true, messaggio: riempi(testo, r), modello: magiche(testo) ? testo : null, letto: false, origine: 'sito', gruppo: g, gruppo_tipo: tipoG }));
       let messe = 0;
       for (let k = 0; k < righe.length; k += 500) {
         const { data, error } = await sb.from('supporto_messaggi').insert(righe.slice(k, k + 500)).select('id');
@@ -271,11 +286,12 @@ exports.handler = async function (event) {
       // l'email parte in background (invio unico di Resend: niente tetto
       // dei 100 al giorno). Il server rilegge tutto dal gruppo.
       let email = false;
+      if (!mandaEmailMsg) return ok({ gruppo: g, quante: messe, email: false, senza_email: true });
       try {
         const base = process.env.URL || 'https://trovaimpresa.com';
         const r = await fetch(base + '/.netlify/functions/messaggio-tutte-background', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ u, p, gruppo: g, prova: !!prova, testo: prova ? testo : undefined })
+          body: JSON.stringify({ u, p, gruppo: g, prova: !!prova, testo: prova ? testo : undefined, oggetto: oggetto ? String(oggetto).trim() : undefined })
         });
         email = r.status === 202 || r.ok;
         if (!email) console.error('[admin-supporto] background', r.status);
@@ -286,7 +302,27 @@ exports.handler = async function (event) {
     if (action === 'modifica_msg' || action === 'modifica_gruppo') {
       if (!testo) return no(400, 'Il messaggio non può essere vuoto.');
       if (testo.length > 5000) return no(400, 'Messaggio troppo lungo.');
-      let q = sb.from('supporto_messaggi').update({ messaggio: testo, modificato_il: new Date().toISOString() }).eq('da_admin', true);
+      // a tutte, con le parole magiche: si rifà il testo di ognuna
+      if (action === 'modifica_gruppo' && UUID.test(String(gruppo || '')) && magiche(testo)) {
+        const { data: righe, error: er } = await sb.from('supporto_messaggi').select('id, user_id').eq('gruppo', gruppo).eq('da_admin', true);
+        if (er) throw er;
+        if (!righe || !righe.length) return no(404, 'Messaggio non trovato, oppure non è tuo.');
+        const ids = [...new Set(righe.map(r => r.user_id))];
+        const imp = {};
+        for (let k = 0; k < ids.length; k += 200) {
+          const { data } = await sb.from('imprese').select(COLONNE_IMP).in('user_id', ids.slice(k, k + 200));
+          (data || []).forEach(r => { if (!imp[r.user_id]) imp[r.user_id] = r; });
+        }
+        const ora = new Date().toISOString();
+        let fatte = 0;
+        for (let k = 0; k < righe.length; k += 20) {
+          const giro = await Promise.all(righe.slice(k, k + 20).map(r => sb.from('supporto_messaggi')
+            .update({ messaggio: riempi(testo, imp[r.user_id] || {}), modello: testo, modificato_il: ora }).eq('id', r.id).select('id')));
+          giro.forEach(x => { if (x.error) throw x.error; fatte += (x.data || []).length; });
+        }
+        return ok({ quante: fatte });
+      }
+      let q = sb.from('supporto_messaggi').update(Object.assign({ messaggio: testo, modificato_il: new Date().toISOString() }, action === 'modifica_gruppo' ? { modello: null } : {})).eq('da_admin', true);
       if (action === 'modifica_msg') { if (!msg_id) return no(400, 'msg_id mancante.'); q = q.eq('id', msg_id); }
       else { if (!UUID.test(String(gruppo || ''))) return no(400, 'gruppo mancante.'); q = q.eq('gruppo', gruppo); }
       const { data, error } = await q.select('id');

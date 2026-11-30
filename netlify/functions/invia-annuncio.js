@@ -307,8 +307,8 @@ exports.handler = async function (event) {
   const ADMIN_PASS = process.env.ADMIN_PASS || '';
   const RESEND = (process.env.RESEND_API_KEY || '').trim();
 
-  let u, p, gruppo, oggetto, testo, solo_conteggio, azione, parte_dal, campagna_id, impresa_id, cerca;
-  try { ({ u, p, gruppo, oggetto, testo, solo_conteggio, azione, parte_dal, campagna_id, impresa_id, cerca } = JSON.parse(event.body || '{}')); }
+  let u, p, gruppo, oggetto, testo, solo_conteggio, azione, parte_dal, campagna_id, impresa_id, cerca, user_ids, con_ids;
+  try { ({ u, p, gruppo, oggetto, testo, solo_conteggio, azione, parte_dal, campagna_id, impresa_id, cerca, user_ids, con_ids } = JSON.parse(event.body || '{}')); }
   catch { return { statusCode: 400, headers: corsHeaders, body: JSON.stringify({ error: 'Body JSON non valido.' }) }; }
 
   /* 27 set 2026: freno sui tentativi (netlify/functions/lib/admin-freno.js) */
@@ -385,7 +385,7 @@ exports.handler = async function (event) {
     const q = String(cerca || '').trim().replace(/[%,()*\\]/g, ' ').slice(0, 60);
     if (q.length < 2) return { statusCode: 200, headers: corsHeaders, body: JSON.stringify({ success: true, imprese: [] }) };
     const { data, error: ec } = await sb.from('imprese')
-      .select('id, nome, nome_attivita, email, citta, email_promo, is_test')
+      .select('id, user_id, nome, nome_attivita, email, citta, email_promo, is_test')
       .or('nome.ilike.%' + q + '%,nome_attivita.ilike.%' + q + '%,email.ilike.%' + q + '%')
       .order('created_at', { ascending: false }).limit(20);
     if (ec) return { statusCode: 500, headers: corsHeaders, body: JSON.stringify({ error: ec.message }) };
@@ -422,6 +422,11 @@ exports.handler = async function (event) {
     if (eu) return { statusCode: 500, headers: corsHeaders, body: JSON.stringify({ error: eu.message }) };
     destinatari = (una || []).filter(i => i.email && i.email.includes('@'));
     if (!destinatari.length) return { statusCode: 400, headers: corsHeaders, body: JSON.stringify({ error: 'Questa impresa non ha un\'email.' }) };
+  } else if (gruppo === 'scelte') {
+    // 30 nov 2026 — «Quelle che scelgo» in «Scrivi alle imprese»: le spunte
+    // arrivano come user_id; passano solo imprese che starebbero anche in «tutti»
+    const scelte = new Set((Array.isArray(user_ids) ? user_ids : []).map(String));
+    destinatari = conEmail.filter(i => i.user_id && scelte.has(String(i.user_id)));
   } else if (gruppo === 'prova') {
     const io = conEmail.find(i => (i.email || '').toLowerCase() === EMAIL_PROVA)
       || { nome_attivita: 'Impresa di prova', email: EMAIL_PROVA, citta: 'Rieti', premium_scadenza: new Date().toISOString() };
@@ -474,6 +479,8 @@ exports.handler = async function (event) {
       body: JSON.stringify({
         success: true,
         quanti: destinatari.length,
+        // 30 nov 2026: chi riceve anche il messaggio nel pannello (gruppo + messaggio)
+        ids: con_ids ? destinatari.map(i => i.user_id).filter(Boolean) : undefined,
         anteprima: primo ? {
           a: primo.email,
           oggetto: riempi(oggetto, primo),
@@ -619,3 +626,7 @@ exports.handler = async function (event) {
     return { statusCode: 500, headers: corsHeaders, body: JSON.stringify({ error: 'Errore di rete verso Resend: ' + err.message + (inviate > 0 ? ' — ma ' + inviate + ' email erano gia\' partite, non rimandarle.' : ''), inviate }) };
   }
 };
+
+// 30 nov 2026: le stesse parole magiche servono ai messaggi nel pannello (admin-supporto.js)
+exports.riempi = riempi;
+exports.linkPaginaCitta = linkPaginaCitta;
