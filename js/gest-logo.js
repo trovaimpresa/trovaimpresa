@@ -83,6 +83,7 @@
       SB.auth.signOut().catch(function () {}).then(function () { location.href = '/gestionale'; });
       return;
     }
+    if (e.target.closest('[data-gl="elimina"]')) { location.href = '/elimina-profilo.html'; return; }
     var b = e.target.closest('[data-gl="carica"]'); if (!b) return;
     var i = document.createElement('input');
     i.type = 'file'; i.accept = 'image/*';
