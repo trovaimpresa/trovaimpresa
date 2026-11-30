@@ -315,7 +315,7 @@ body .prezzo-box,body .seo-box,body .card,body .nol-card,body .piano-card,body .
         });
         if (res.ok) {
           await sb.auth.signOut();
-          window.location.href = '/index.html';
+          window.location.href = impresa ? '/index.html' : '/gestionale-operatore.html';
           return;
         }
         var j = null; try { j = await res.json(); } catch (e) {}
@@ -353,6 +353,7 @@ body .prezzo-box,body .seo-box,body .card,body .nol-card,body .piano-card,body .
         impresa = (q && q.data) || null;
         var tipo = ((impresa && impresa.tipo) || '').toLowerCase();
         document.getElementById('torna').href =
+          !impresa                  ? '/gestionale-operatore.html' :
           tipo === 'professionista' ? '/pannello-professionisti.html' :
           tipo === 'artigiano'      ? '/pannello-artigiano.html' :
           tipo === 'negozio'        ? '/pannello-negozio.html' :
