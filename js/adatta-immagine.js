@@ -94,7 +94,7 @@
       var rapporto = (c.lc / c.hc) / (FW / FH);          // 1 = stessa forma dello spazio
       if (logoSuBianco) {
         // logo su fondo bianco: entra intero, mai tagliato
-        var s1 = Math.min(FW / c.lc, FH / c.hc) * 1;
+        var s1 = Math.min(FW / c.lc, FH / c.hc) * 0.97;   // un filo d aria: le lettere non toccano il bordo
         var w1 = c.lc * s1, h1 = c.hc * s1;
         g.drawImage(src, c.sx, c.su, c.lc, c.hc, (FW - w1) / 2, (FH - h1) / 2, w1, h1);
       } else {

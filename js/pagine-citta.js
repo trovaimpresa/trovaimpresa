@@ -62,7 +62,7 @@
   // 30 nov 2026: prima il pezzo che adatta le immagini, poi i loghi
   if (window.tiAdatta) { metti(); return; }
   var a = document.createElement('script');
-  a.src = '/js/adatta-immagine.js?v=5';
+  a.src = '/js/adatta-immagine.js?v=6';
   a.onload = metti; a.onerror = metti;
   document.head.appendChild(a);
 })();
