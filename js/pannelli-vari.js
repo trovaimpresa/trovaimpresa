@@ -110,6 +110,8 @@ function mostraPezzoSupporto(quale, el){
     var b = document.querySelector('.sup-ling button[data-sup="' + quale + '"]');
     if(b) b.classList.add('on');
   }
+  /* 30 nov 2026: aprendo «Messaggi» i messaggi di TrovaImpresa diventano letti */
+  if(quale === 'chat' && typeof segnaLettiTI === 'function') segnaLettiTI();
 }
 
 function apriModalRisoluzione() {

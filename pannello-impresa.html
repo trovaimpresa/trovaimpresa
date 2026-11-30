@@ -2178,6 +2178,11 @@ body .profilo-card,body .dash-quick-card,body .prev-card,body .candidatura-card{
   <main class="main">
     <!-- DASHBOARD -->
     <div class="section active" id="sec-dashboard">
+      <!-- 30 nov 2026: barra che lampeggia se TrovaImpresa ha scritto (js/pannelli-supporto.js) -->
+      <div id="ti-banda" class="ti-banda" style="display:none" onclick="apriMessaggiTI()">
+        <span id="ti-banda-testo">Hai 0 messaggi da TrovaImpresa</span>
+        <button type="button" class="ti-banda-btn">Leggi adesso</button>
+      </div>
 
       <!-- HERO HEADER -->
       <!-- INTESTAZIONE (31 agosto 2026): copertina larga sopra, foto tonda che
@@ -2278,10 +2283,11 @@ body .profilo-card,body .dash-quick-card,body .prev-card,body .candidatura-card{
           <div class="dash-quick-label">Anteprima del tuo pannello pubblico</div>
           <div class="dash-quick-sub">Quello che i clienti vedono di te</div>
         </div>
-        <div class="dash-quick-card" data-card-id="supporto" style="cursor:pointer" onclick="showSection('supporto', this)">
+        <div class="dash-quick-card" data-card-id="supporto" style="cursor:pointer;position:relative" onclick="apriMessaggiTI()">
+          <span class="ti-num-card" id="ti-num-card"></span>
           <div class="dash-quick-icon"><svg class="ti-ic ti-ic-solo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3z"/><path d="M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg></div>
-          <div class="dash-quick-label">Parla subito con TrovaImpresa</div>
-          <div class="dash-quick-sub">Assistenza e supporto</div>
+          <div class="dash-quick-label">Messaggi da TrovaImpresa</div>
+          <div class="dash-quick-sub">Avvisi, assistenza e risposte</div>
         </div>
       </div>
 
@@ -2890,7 +2896,7 @@ body .profilo-card,body .dash-quick-card,body .prev-card,body .candidatura-card{
             <div class="sup-ling">
         <button type="button" data-sup="domande" class="on" onclick="mostraPezzoSupporto('domande', this)">Le domande di tutti</button>
         <button type="button" data-sup="ai" onclick="mostraPezzoSupporto('ai', this)">&#10024; Chiedi all'AI</button>
-        <button type="button" data-sup="chat" onclick="mostraPezzoSupporto('chat', this)">Scrivi a noi</button>
+        <button type="button" data-sup="chat" onclick="mostraPezzoSupporto('chat', this)">Messaggi<span class="ti-num" id="ti-num-tab"></span></button>
       </div>
       <div class="profilo-card sup-pezzo on" id="sup-domande">
         <div class="faq-list" id="faq-list"></div>
@@ -3420,13 +3426,13 @@ body .profilo-card,body .dash-quick-card,body .prev-card,body .candidatura-card{
 <script src="/js/pannelli-comuni.js?v=1"></script>
 <script src="/js/pannelli-personalizza.js?v=1"></script>
 <script src="/js/pannelli-recensioni.js?v=1"></script>
-<script src="/js/pannelli-supporto.js?v=1"></script>
+<script src="/js/pannelli-supporto.js?v=2"></script>
 <script src="/js/pannelli-contatti.js?v=1"></script>
 <script src="/js/pannelli-lavori.js?v=1"></script>
 <script src="/js/pannelli-preventivi.js?v=3"></script>
 <script src="/js/pannelli-ai.js?v=1"></script>
 <script src="/js/pannelli-qr.js?v=1"></script>
-<script src="/js/pannelli-vari.js?v=2"></script>
+<script src="/js/pannelli-vari.js?v=3"></script>
 <script>
 const SUPABASE_URL = 'https://nacvrsgkyfavykxjxszu.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_TnPNRwYVQu3IlwY4GpZsUg_okv0sI0R';
@@ -3557,6 +3563,7 @@ sb.auth.onAuthStateChange(async (event, session) => {
   document.getElementById('login-screen').style.display = 'none';
   document.getElementById('pannello').style.display = 'block';
   inizializza();
+  if (typeof contaMessaggiTI === 'function') contaMessaggiTI();
 });
 
 // LOGIN

@@ -71,16 +71,22 @@ async function caricaSupporto() {
     })
     .forEach(renderSupportoMsg);
   scrollSupporto();
-  sb.from('supporto_messaggi').update({ letto: true })
-    .eq('user_id', user.id).eq('da_admin', true).eq('letto', false).then(function () {});
+  /* 30 nov 2026: «letto» solo quando la linguetta Messaggi e' davvero aperta */
+  if (tiLinguettaAperta()) segnaLettiTI();
   if (!_supportoChan) {
     _supportoChan = sb.channel('supporto-' + user.id)
       .on('postgres_changes',
         { event: 'INSERT', schema: 'public', table: 'supporto_messaggi', filter: 'user_id=eq.' + user.id },
-        function (payload) { renderSupportoMsg(payload.new); scrollSupporto(); })
+        function (payload) {
+          renderSupportoMsg(payload.new); scrollSupporto();
+          if (payload.new && payload.new.da_admin && tiLinguettaAperta()) segnaLettiTI();
+        })
       .on('postgres_changes',
         { event: 'UPDATE', schema: 'public', table: 'supporto_messaggi', filter: 'user_id=eq.' + user.id },
-        function (payload) { supportoSegnaLetto(payload.new); })
+        function (payload) { supportoSegnaLetto(payload.new); supportoTestoCambiato(payload.new); })
+      .on('postgres_changes',
+        { event: 'DELETE', schema: 'public', table: 'supporto_messaggi', filter: 'user_id=eq.' + user.id },
+        function (payload) { supportoTogliBolla(payload.old && payload.old.id); })
       .subscribe();
   }
 }
@@ -91,7 +97,17 @@ function renderSupportoMsg(m) {
   const div = document.createElement('div');
   div.style.cssText = 'max-width:78%;padding:9px 13px;border-radius:12px;font-size:14px;line-height:1.4;white-space:pre-wrap;word-break:break-word;'
     + (mine ? 'align-self:flex-end;background:#0066ff;color:#fff' : 'align-self:flex-start;background:#fff;color:#111;border:1px solid var(--border)');
-  div.textContent = m.messaggio || '';
+  if (m.id != null) div.setAttribute('data-msg-id', String(m.id));
+  if (!mine && !m.letto) {
+    const nu = document.createElement('div');
+    nu.className = 'ti-nuovo';
+    nu.textContent = 'Nuovo';
+    div.appendChild(nu);
+  }
+  const tx = document.createElement('span');
+  tx.className = 'sp-testo';
+  tx.textContent = m.messaggio || '';
+  div.appendChild(tx);
   if (m.allegato) div.appendChild(supportoAllegatoEl(m));
   /* 7 ott 2026 - la spunta sui messaggi MIEI: «Inviato» appena scritto, «Letto» quando l'assistenza apre la conversazione */
   if (mine) {
@@ -100,8 +116,16 @@ function renderSupportoMsg(m) {
     sp.style.cssText = 'font-size:12px;margin-top:6px;text-align:right';
     supportoSpunta(sp, !!m.letto);
     div.appendChild(sp);
-    if (m.id != null) div.setAttribute('data-msg-id', String(m.id));
+    if (m.id != null) {
+      const az = document.createElement('div');
+      az.className = 'ti-azioni';
+      az.innerHTML = '<button type="button" class="ti-az">Modifica</button><button type="button" class="ti-az">Cancella</button>';
+      az.children[0].onclick = function () { modificaMioMsg(String(m.id)); };
+      az.children[1].onclick = function () { cancellaMioMsg(String(m.id)); };
+      div.appendChild(az);
+    }
   }
+  if (m.modificato_il) supportoSegnaModificato(div);
   box.appendChild(div);
 }
 /* quando l'assistenza legge, la spunta passa a «Letto» senza ricaricare la pagina */
@@ -199,4 +223,162 @@ async function svuotaSchermataSupporto() {
   if (error) { alert('Non sono riuscito a svuotarla. Riprova fra poco.'); return; }
   const box = document.getElementById('supporto-msgs');
   if (box) box.innerHTML = '';
+}
+
+
+/* =====================================================================
+   30 nov 2026 — MESSAGGI DA TROVAIMPRESA (uguale nei 3 pannelli)
+   - numero rosso sulla card, sulla linguetta «Messaggi» e barra che
+     lampeggia in cima alla Home: «Hai N messaggi da TrovaImpresa»
+   - l'impresa modifica e cancella SOLO i suoi messaggi (lo garantisce
+     anche il database: sql/messaggi-pannello.sql)
+   ⛔ niente emoji nei testi: iconizza() dei pannelli le porta via.
+   ===================================================================== */
+(function () {
+  if (document.getElementById('ti-msg-stile')) return;
+  const st = document.createElement('style');
+  st.id = 'ti-msg-stile';
+  st.textContent = ''
+    + '@keyframes tiLamp{0%,100%{opacity:1}50%{opacity:.25}}'
+    + '@keyframes tiBanda{0%,100%{background:#c0392b}50%{background:#e8513f}}'
+    + '.ti-banda{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:0 0 18px;padding:18px 22px;border-radius:14px;color:#fff;cursor:pointer;font-size:20px;font-weight:800;background:#c0392b;animation:tiBanda 1.4s ease-in-out infinite}'
+    + '.ti-banda-btn{background:#fff;color:#c0392b;border:none;border-radius:10px;padding:11px 20px;font-size:17px;font-weight:800;cursor:pointer;font-family:inherit}'
+    + '.ti-num{display:none;background:#c0392b;color:#fff;font-size:15px;font-weight:800;min-width:22px;height:22px;padding:0 7px;border-radius:11px;line-height:22px;text-align:center;box-sizing:border-box;margin-left:8px;vertical-align:middle;animation:tiLamp 1.1s ease-in-out infinite}'
+    + '.ti-num-card{display:none;position:absolute;top:8px;right:8px;background:#c0392b;color:#fff;font-size:15px;font-weight:800;min-width:22px;height:22px;padding:0 7px;border-radius:11px;line-height:22px;text-align:center;box-sizing:border-box;animation:tiLamp 1.1s ease-in-out infinite}'
+    + '.sup-ling button.on .ti-num{background:#fff;color:#c0392b}'
+    + '.ti-azioni{display:flex;gap:8px;justify-content:flex-end;margin-top:6px}'
+    + '.ti-az{background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.55);border-radius:8px;padding:3px 10px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit}'
+    + '.ti-az:hover{background:rgba(255,255,255,.32)}'
+    + '.ti-nuovo{display:table;background:#c0392b;color:#fff;font-size:13px;font-weight:800;border-radius:7px;padding:1px 8px;margin-bottom:5px}'
+    + '.ti-modif{font-size:13px;opacity:.85;font-style:italic;margin-left:6px}'
+    + '.ti-edit textarea{width:100%;box-sizing:border-box;min-height:90px;padding:10px;border-radius:10px;border:none;font-size:16px;font-family:inherit;color:#12233a;resize:vertical}'
+    + '.ti-edit .ti-az.salva{background:#fff;color:#0066ff;border-color:#fff}'
+    /* css/mobile.css mette flex-wrap:wrap a tutti i flex: la chat si spezzava in due colonne sul telefono */
+    + '#supporto-msgs{flex-wrap:nowrap !important}'
+    + '@media (prefers-reduced-motion:reduce){.ti-banda,.ti-num,.ti-num-card{animation:none}}';
+  document.head.appendChild(st);
+})();
+
+let _tiNonLetti = 0, _tiChanSempre = null, _tiContaTimer = null;
+
+function tiLinguettaAperta() {
+  const sez = document.getElementById('sec-supporto');
+  const pz = document.getElementById('sup-chat');
+  return !!(sez && pz && sez.classList.contains('active') && pz.classList.contains('on'));
+}
+
+function disegnaNumeroTI() {
+  const n = _tiNonLetti;
+  const testo = n > 99 ? '99+' : String(n);
+  ['ti-num-card', 'ti-num-tab'].forEach(function (id) {
+    const el = document.getElementById(id);
+    if (el) { el.textContent = testo; el.style.display = n > 0 ? 'inline-block' : 'none'; }
+  });
+  const banda = document.getElementById('ti-banda');
+  if (banda) {
+    banda.style.display = n > 0 ? 'flex' : 'none';
+    const t = document.getElementById('ti-banda-testo');
+    if (t) t.textContent = n === 1 ? 'Hai 1 messaggio da TrovaImpresa' : 'Hai ' + n + ' messaggi da TrovaImpresa';
+  }
+}
+
+async function contaMessaggiTI() {
+  const { data: { user } } = await sb.auth.getUser();
+  if (!user) return;
+  try {
+    const { count, error } = await sb.from('supporto_messaggi')
+      .select('id', { count: 'exact', head: true })
+      .eq('user_id', user.id).eq('da_admin', true).eq('letto', false);
+    if (!error) { _tiNonLetti = count || 0; disegnaNumeroTI(); }
+  } catch (e) { /* il numero non deve mai fermare il pannello */ }
+  if (!_tiChanSempre) {
+    const ricontaPoco = function () { clearTimeout(_tiContaTimer); _tiContaTimer = setTimeout(contaMessaggiTI, 400); };
+    _tiChanSempre = sb.channel('ti-numero-' + user.id)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'supporto_messaggi', filter: 'user_id=eq.' + user.id }, ricontaPoco)
+      .subscribe();
+  }
+}
+
+async function segnaLettiTI() {
+  const { data: { user } } = await sb.auth.getUser();
+  if (!user) return;
+  _tiNonLetti = 0; disegnaNumeroTI();
+  try {
+    await sb.from('supporto_messaggi').update({ letto: true })
+      .eq('user_id', user.id).eq('da_admin', true).eq('letto', false).select('id');
+  } catch (e) {}
+}
+
+function apriMessaggiTI() {
+  showSection('supporto', document.querySelector('.dash-quick-card[data-card-id="supporto"]'));
+  mostraPezzoSupporto('chat');
+  setTimeout(scrollSupporto, 300);
+}
+
+function supportoBolla(id) {
+  return document.querySelector('#supporto-msgs [data-msg-id="' + String(id) + '"]');
+}
+function supportoSegnaModificato(div) {
+  if (!div || div.querySelector('.ti-modif')) return;
+  const tx = div.querySelector('.sp-testo');
+  const sp = document.createElement('span');
+  sp.className = 'ti-modif';
+  sp.textContent = '(modificato)';
+  if (tx) tx.after(sp); else div.appendChild(sp);
+}
+function supportoTestoCambiato(m) {
+  if (!m || m.id == null) return;
+  const div = supportoBolla(m.id);
+  if (!div || div.querySelector('.ti-edit')) return;
+  const tx = div.querySelector('.sp-testo');
+  if (tx && typeof m.messaggio === 'string' && tx.textContent !== m.messaggio) tx.textContent = m.messaggio;
+  if (m.modificato_il) supportoSegnaModificato(div);
+}
+function supportoTogliBolla(id) {
+  if (id == null) return;
+  const div = supportoBolla(id);
+  if (div) div.remove();
+}
+
+function modificaMioMsg(id) {
+  const div = supportoBolla(id);
+  if (!div || div.querySelector('.ti-edit')) return;
+  const tx = div.querySelector('.sp-testo');
+  const prima = tx ? tx.textContent : '';
+  const az = div.querySelector('.ti-azioni');
+  const mo = div.querySelector('.ti-modif');
+  if (tx) tx.style.display = 'none';
+  if (az) az.style.display = 'none';
+  if (mo) mo.style.display = 'none';
+  const ed = document.createElement('div');
+  ed.className = 'ti-edit';
+  ed.innerHTML = '<textarea data-no-dettato></textarea><div class="ti-azioni"><button type="button" class="ti-az">Annulla</button><button type="button" class="ti-az salva">Salva</button></div>';
+  const ta = ed.querySelector('textarea');
+  ta.value = prima;
+  div.insertBefore(ed, tx ? tx.nextSibling : div.firstChild);
+  ta.focus();
+  const chiudi = function () { ed.remove(); if (tx) tx.style.display = ''; if (az) az.style.display = ''; if (mo) mo.style.display = ''; };
+  ed.querySelectorAll('button')[0].onclick = chiudi;
+  ed.querySelectorAll('button')[1].onclick = async function () {
+    const nuovo = ta.value.trim();
+    if (!nuovo) { alert('Il messaggio non può essere vuoto.'); return; }
+    if (nuovo === prima) { chiudi(); return; }
+    const { data, error } = await sb.from('supporto_messaggi')
+      .update({ messaggio: nuovo }).eq('id', id).eq('da_admin', false).select('id');
+    if (error || !data || !data.length) { alert('Non sono riuscito a salvare. Riprova fra poco.'); return; }
+    if (tx) tx.textContent = nuovo;
+    chiudi();
+    supportoSegnaModificato(div);
+  };
+}
+
+async function cancellaMioMsg(id) {
+  const ok = window.tiChiedi
+    ? await tiChiedi('Vuoi cancellare questo messaggio? Sparisce anche per TrovaImpresa.', { si: 'Cancella', no: 'Annulla', rosso: true })
+    : confirm('Vuoi cancellare questo messaggio? Sparisce anche per TrovaImpresa.');
+  if (!ok) return;
+  const { data, error } = await sb.from('supporto_messaggi')
+    .delete().eq('id', id).eq('da_admin', false).select('id');
+  if (error || !data || !data.length) { alert('Non sono riuscito a cancellarlo. Riprova fra poco.'); return; }
+  supportoTogliBolla(id);
 }
