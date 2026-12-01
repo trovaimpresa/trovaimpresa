@@ -1178,8 +1178,34 @@ window.addEventListener('DOMContentLoaded', function() {
     var cittaTrovata = tutteCitta.find(function(c){ return c.toLowerCase() === paramCitta.toLowerCase(); });
     if (cittaTrovata) lockCitta(cittaTrovata);
   }
+  /* 1 dic 2026 — «Guarda il tuo logo qui» dalle pagine citta'.
+     ?pk=medio&citta=X  oppure  ?spazio=perche-sx&citta=X : il pacchetto
+     si sceglie da solo (dallo spazio), la citta' resta bloccata e si apre
+     subito il passo 3 col caricamento del logo e l'anteprima. */
+  var pkUrl = null;
+  if (SPAZI_TI.pacchetti) {
+    var pkTutti = SPAZI_TI.pacchetti();
+    var pkChiave = (params.get('pk') || '').toLowerCase();
+    pkUrl = pkTutti.find(function (x) { return x.chiave === pkChiave; })
+         || (paramSpazio ? pkTutti.find(function (x) { return x.spazi.indexOf(paramSpazio) >= 0; }) : null);
+  }
+  if (pkUrl) {
+    pacchettoSel = pkUrl;
+    document.querySelectorAll('.pk').forEach(function (c) { c.classList.toggle('sel', c.getAttribute('data-pk') === pkUrl.chiave); });
+    if (!spazioSel || pkUrl.spazi.indexOf(spazioSel) < 0) selSpazio(pkUrl.spazi[0]);
+  }
   aggiornaPrezziPeriodo();
   aggiornaRiepilogo();
+  if (spazioSel && cittaSel && cittaLocked && !params.get('torna')) {
+    history.replaceState({step: 1}, '');
+    showPage(3);
+    // si arriva gia' sul caricamento del logo, non sul titolo della pagina
+    setTimeout(function () {
+      var t = document.getElementById('tab3');
+      var barra = t && t.parentElement;
+      if (barra) window.scrollTo({ top: barra.getBoundingClientRect().top + window.scrollY - 70, behavior: 'auto' });
+    }, 400);
+  }
 });
 
 // Ridimensiona/comprimi immagine lato client (canvas → blob). PNG resta PNG (trasparenza), il resto → JPEG.

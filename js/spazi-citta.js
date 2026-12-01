@@ -258,9 +258,22 @@
     var b = document.createElement('span');
     b.className = 'ti-vendi';
     b.setAttribute('role', 'link');
-    b.textContent = 'Spazio da acquistare \u2192';
+    // 1 dic 2026: il link porta all'anteprima col logo dell'impresa
+    // (pubblicita.html apre il passo 3 col pacchetto e la citta' gia' scelti)
+    // dentro l'anteprima di pubblicita.html il link non serve
+    if (window.TI_ANTEPRIMA) { b.textContent = 'Spazio libero'; a.appendChild(b); return; }
+    b.textContent = 'Spazio libero \u00b7 Guarda il tuo logo qui \u2192';
+    b.setAttribute('data-corto', 'Guarda il tuo logo qui \u2192');
     b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); location.href = dove; });
     a.appendChild(b);
+    accorciaBanda(b);
+  }
+  function accorciaBanda(b) {
+    var lungo = b.textContent, corto = b.getAttribute('data-corto');
+    function prova() { b.textContent = lungo; if (b.scrollWidth > b.clientWidth + 1) b.textContent = corto; }
+    requestAnimationFrame(prova);
+    window.addEventListener('resize', prova);
+    setTimeout(prova, 1500);
   }
 
   // 30 nov 2026 (Alex): sotto lo spazio comprato si scrive quando e' stato preso.

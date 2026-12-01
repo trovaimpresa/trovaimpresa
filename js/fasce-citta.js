@@ -294,7 +294,7 @@
     a.innerHTML = '<span class="fc-tag">Spazio libero</span><span class="fc-piu">+</span>'
       + '<span class="fc-testo"><span class="fc-t">Qui ci può stare la tua impresa</span>'
       + '<span class="fc-s">La vedono tutti quelli che cercano un’impresa a ' + esc(CITTA) + '</span></span>'
-      + '<span class="fc-btn">Prendi questo spazio →</span>';
+      + '<span class="fc-btn">' + (window.TI_ANTEPRIMA ? 'Prendi questo spazio →' : 'Guarda il tuo logo qui →') + '</span>';
     return a;
   }
 
@@ -348,6 +348,9 @@
       } else {
         // lo spazio da proporre: il primo libero di quella fascia
         var tutti = f.spazi || tuttiGliSpazi().filter(function (s) { return !usati[s]; });
+        // 1 dic 2026: nella fascia C si propone prima il pacchetto Medio
+        // (consigliato): il link apre l'anteprima di quel pacchetto
+        if (!f.spazi) tutti.sort(function (x, y) { return (y.indexOf('perche') === 0) - (x.indexOf('perche') === 0); });
         var presi = {};
         venduti.forEach(function (v) { presi[v.spazio_id] = 1; });
         var libero = tutti.filter(function (s) { return !presi[s]; })[0];
