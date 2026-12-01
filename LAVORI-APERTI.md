@@ -21,7 +21,8 @@ Ultimo aggiornamento: 29 nov 2026 (sera: Noleggio e app operaio a 44 px veri sul
 
 ## 🔴 Pubblicità a 3 pacchetti (1 dic)
 - Fatti e online: pacchetti Piccolo/Medio/Grande (→63be1e2←, →55508f2←, →28481a0←), «Guarda il tuo logo qui» (→1a55250←), lavoro C schermi piccoli (→6f85f16←: a →1366←/→1440←/→1536← si vedono tutti e 3; a →1280← solo il Grande).
-- Da decidere con Alex: riga onesta sotto i pacchetti «Sui computer piccoli: nella fascia larga, a turno»? · la fascia «Trova un'impresa» (imprese-sx/dx, →17← €) non sta in nessun pacchetto · nascondere «Metti TrovaImpresa sul telefono» su pubblicita.html.
+- Da decidere con Alex: riga onesta sotto i pacchetti «Sui computer piccoli: nella fascia larga, a turno»? · nascondere «Metti TrovaImpresa sul telefono» su pubblicita.html.
+- DECISO (30 nov, non riaprire): gli altri →8← spazi fuori dai pacchetti restano comprabili sotto «Vedi tutte le posizioni».
 - Da fare: D · «Esaurito a <città>» e card «taken» con gli spazi presi per città. Poi: riquadro «La tua pubblicità» nel pannello impresa (viste e clic da loghi_statistiche).
 
 ## 🔴 Messaggi nel pannello (iniziato 30 nov)
