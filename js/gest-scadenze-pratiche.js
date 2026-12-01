@@ -283,7 +283,8 @@
         const rif=s._persona?s._nome
                  :s.lavoro_id?(lavMap[s.lavoro_id]||(ruoloUtente==='professionista'?"(pratica eliminata)":"(lavoro eliminato)"))
                  :s.cliente_id?(cliMap[s.cliente_id]||"(cliente eliminato)")
-                 :s.mezzo_id?(mezMap[s.mezzo_id]||_mzEliminato()):"";
+                 :s.mezzo_id?(mezMap[s.mezzo_id]||_mzEliminato())
+                 :s.documento_id?"📄 Documento":"";
         if(s._cred){
           const apriCr={action:"vai-sezione",data:{go:"crediti"}};
           return {

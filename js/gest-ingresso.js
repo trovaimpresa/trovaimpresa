@@ -588,7 +588,7 @@
   });
   /* Deep link: gestionale-app.html#calendario / #scadenzario / #preventivi / #report ... */
   let _deepTab=(location.hash||"").replace("#","")||null;
-  if(_deepTab&&!["riepilogo","agenda","calendario","lavori","preventivi","fatture","report","galleria","clienti","squadra","mezzi","scadenzario","mappa","fornitori","crediti","cestino","carte","attrezzature","richieste","dalsito","computi","assistenza","promemoria","giornate","fisco","acquisti"].includes(_deepTab))_deepTab=null; /* 29/09/2026 «fisco»: ci arriva il Noleggio. 10/11/2026 «giornate» e «acquisti» anche */
+  if(_deepTab&&!["riepilogo","agenda","calendario","lavori","preventivi","fatture","report","galleria","clienti","squadra","mezzi","scadenzario","mappa","fornitori","crediti","cestino","carte","documenti","attrezzature","richieste","dalsito","computi","assistenza","promemoria","giornate","fisco","acquisti"].includes(_deepTab))_deepTab=null; /* 29/09/2026 «fisco»: ci arriva il Noleggio. 10/11/2026 «giornate» e «acquisti» anche */
   function _applyDeepTab(){
     if(!_deepTab)return;
     /* un link salvato tipo #mezzi non deve portare il professionista in una sezione nascosta */

@@ -40,7 +40,7 @@
   var GRUPPI = [
     { t: "Ogni giorno",        tabs: ["chat", "giornate", "dalsito", "promemoria", "scadenzario", "agenda"] },
     { t: "Squadra e mezzi",    tabs: ["squadra", "mezzi", "attrezzature"] },
-    { t: "Conti e documenti",  tabs: ["fisco", "computi", "prezzario", "sal", "fornitori", "carte", "report", "crediti"] },
+    { t: "Conti e documenti",  tabs: ["fisco", "computi", "prezzario", "sal", "fornitori", "carte", "documenti", "report", "crediti"] },
     { t: "Archivio",           tabs: ["galleria", "mappa", "cestino"] }
   ];
   var CHIAVE = "ti-menu-altro-aperto";

@@ -180,7 +180,10 @@
     gest_lavori   :[["gest_scadenze","lavoro_id","scadenza","scadenze"]],
     /* 20 nov 2026 (voce Collaboratori) — le scadenze aperte della persona
        (polizza, corso, visita) vanno via con lei (dipElimina) e tornano con lei. */
-    gest_operatori:[["gest_scadenze","operatore_id","scadenza","scadenze"]]
+    gest_operatori:[["gest_scadenze","operatore_id","scadenza","scadenze"]],
+    /* 1 dic 2026 (reparto Documenti) — la scadenza di un documento dell'azienda
+       va via con lui e torna con lui */
+    gest_foto     :[["gest_scadenze","documento_id","scadenza","scadenze"]]
   };
   /* 19 nov 2026 (collaudo Cestino) — un padre solo non bastava.
      Rimettendo a posto una foto col suo lavoro ancora nel Cestino, la foto
@@ -981,7 +984,7 @@
     /* 19 nov 2026 (voce Pratiche) — la pratica e' femminile */
     /* 20 nov 2026 — e la persona («Persona messa nel Cestino») */
     /* 24 nov 2026 (collaudo Galleria) — anche la foto: «Rimesso a posto «Foto …»» */
-    const _fem=(_proC&&x.tab==="gest_lavori")||x.tab==="gest_operatori"||(x.tab==="gest_foto"&&String(x.sotto||"")!=="documento"), _lui=_fem?"lei":"lui";
+    const _fem=(_proC&&x.tab==="gest_lavori")||x.tab==="gest_operatori"||(x.tab==="gest_foto"&&String(x.sotto||"")!=="documento"&&String(x.sotto||"")!=="doc_azienda"), _lui=_fem?"lei":"lui";
     const _figli=cestContaTesto(_conta);
     toast((_fem?"Rimessa a posto":"Rimesso a posto")+(x.nome&&x.nome!=="(senza nome)"?" «"+x.nome+"»":"")+" ✔"
       +(_insieme.length?" — insieme "+_insieme.join(" e "):"")
@@ -1057,7 +1060,7 @@
     /* 15 nov 2026 (sesto giro, n. 6) — una foto e' «eliminata» (anche la foto di
        una fattura); solo il documento resta «eliminato». Il nome del file non
        comincia quasi mai con «Foto»: si guarda la tabella. */
-    if(t==="gest_foto") return String((x&&x.sotto)||"")==="documento"?"eliminato":"eliminata";
+    if(t==="gest_foto") return /^(documento|doc_azienda)$/.test(String((x&&x.sotto)||""))?"eliminato":"eliminata";
     if(/^(gest_fatture|gest_scadenze|gest_ricevute_pagamento|gest_operatori|gest_carte|gest_fatture_fornitori|gest_spese|gest_prezzi_propri|gest_note)$/.test(t)) return "eliminata";
     if(t==="gest_lavori"&&typeof ruoloUtente!=="undefined"&&ruoloUtente==="professionista") return "eliminata";
     if(/^(Nota|Fattura|Ricevuta|Foto|Pratica)\b/i.test(n)) return "eliminata";
@@ -1216,7 +1219,7 @@
   /* 27 nov 2026 (sera) — stessa regola del femminile di «Rimessa a posto» */
   function _cestFem(x){
     const pro=typeof ruoloUtente!=="undefined"&&ruoloUtente==="professionista";
-    return !!x&&((pro&&x.tab==="gest_lavori")||x.tab==="gest_operatori"||(x.tab==="gest_foto"&&String(x.sotto||"")!=="documento"));
+    return !!x&&((pro&&x.tab==="gest_lavori")||x.tab==="gest_operatori"||(x.tab==="gest_foto"&&String(x.sotto||"")!=="documento"&&String(x.sotto||"")!=="doc_azienda"));
   }
   async function cestDefinitivoFoglia(x){
     if(!(await gconfirm("Eliminare \u00ab"+x.nome+"\u00bb per sempre?\n\nQuesta volta sparisce davvero e non si recupera pi\u00f9.")))return;

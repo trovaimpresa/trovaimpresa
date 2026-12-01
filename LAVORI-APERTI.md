@@ -19,6 +19,14 @@ Ultimo aggiornamento: 29 nov 2026 (sera: Noleggio e app operaio a 44 px veri sul
 - **Stripe**: rimborso di un ANNUNCIO non gestito (`stripe-webhook-pubblicita`) e contestazione carta (`charge.dispute.created`) non ascoltata · tappare ora o quando capita.
 - **Elimina preventivo** c'è solo in `pannello-artigiano.html` · metterlo negli altri 3?
 
+## 🔴 Reparto «Documenti» (1 dic, in costruzione)
+- Fatto in codice, in attesa di «pubblica»: voce «Documenti» in «Conti e documenti» (impresa · artigiano · studio, stesso `gestionale-app.html`), `js/gest-documenti-azienda.js` (v=1dic-doc). Elenco a schede (ultimi salvati in cima), «Apri» → scheda con «Apri il file» (link firmato →300← s), Modifica/Elimina dentro. Nome · categoria (P.IVA, assicurazione, DURC, visura, contratti, altro) · scadenza facoltativa.
+- Deposito: bucket `gestionale-foto` + `gest_foto` (tipo `doc_azienda`, colonne `categoria` e `scadenza`). File in `<utente>/documenti/`, chiusi ai collaboratori (`gest_puo_file`, stesso trattamento di «attestati») e righe chiuse (`foto_read`/`foto_insert`). `sql/2026-12-01-documenti-azienda.sql` ESEGUITO il 1 dic (migrazione `documenti_azienda_1dic2026`), registrato in `js/fondatore.js` PROVE.
+- La scadenza è una riga di `gest_scadenze` con `documento_id`: da sola in Scadenzario, Calendario, email del mattino. Il Cestino la porta con il documento (`CEST_FIGLI.gest_foto`).
+- Banco `node tools/banco-gestionale.js app` → ZERO difetti. Prova con clic veri sul finto (aggiungi, senza nome/file, modifica, data tolta, elimina): →14← su →15← (la 15ª era una frase troppo stretta della prova).
+- Da fare dopo il push: collaudo dal vivo con i due PDF di Alex (certificato P.IVA, delega CAF), prova Calendario + email del mattino, cancellare i dati di prova.
+- Fuori da questo lavoro: noleggio (`gestionale-noleggio.html`) non ha «Documenti»; bucket accetta solo PDF e foto (niente Word).
+
 ## 🔴 Pubblicità a 3 pacchetti (1 dic)
 - Fatti e online: pacchetti Piccolo/Medio/Grande (→63be1e2←, →55508f2←, →28481a0←), «Guarda il tuo logo qui» (→1a55250←), lavoro C schermi piccoli (→6f85f16←: a →1366←/→1440←/→1536← si vedono tutti e 3; a →1280← solo il Grande).
 - DECISO 1 dic: riga «Sui computer piccoli: nella fascia larga, a turno.» sotto i pacchetti · «Metti TrovaImpresa sul telefono» nascosta su pubblicita.html · fascia «Trova un'impresa» (→17← €) resta a parte, fuori dai pacchetti.

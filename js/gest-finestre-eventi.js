@@ -28,7 +28,7 @@
     prezzario:_rt("renderPrezzario"), sal:_rt("renderSalTutti"),
     fatture:_rt("renderFatture"), calendario:_rt("renderCal"), agenda:_rt("renderAgenda"),
     mezzi:_rt("renderMezzi"), attrezzature:_rt("renderAttrezzature"), squadra:_rt("renderDip"),
-    carte:_rt("renderCarte"), clienti:_rt("renderClienti"), scadenzario:_rt("renderScadenze"), crediti:_rt("renderCrediti"), cestino:_rt("renderCestino"),
+    carte:_rt("renderCarte"), documenti:_rt("renderDocumenti"), clienti:_rt("renderClienti"), scadenzario:_rt("renderScadenze"), crediti:_rt("renderCrediti"), cestino:_rt("renderCestino"),
     report:_rt("renderReport"), galleria:_rt("renderGalleria"), mappa:_rt("renderMappa"),
     richieste:_rt("renderRichieste"), dalsito:_rt("renderDalSito"), fornitori:_rt("renderFornitori"),
     assistenza:_rt("renderAssistenza"),
@@ -902,6 +902,7 @@
       renderMezzi();renderAttrezzature();renderScadenze();
       toast(_cestD?((_cosaD.charAt(0).toUpperCase()+_cosaD.slice(1))+" nel cestino"+(nSc?(" con "+nSc+(nSc===1?" scadenza":" scadenze")):"")+": "+(_fD?"la":"lo")+" riprendi da lì"):(_fD?"Eliminata":"Eliminato"));return;
     }
+    if(/-docaz$/.test(a))return window.docAzAzione(a,t,id);
     if(a==="new-carta")return cartaForm(null);
     if(a==="edit-carta")return cartaForm(carteCache.find(c=>String(c.id)===String(id)));
     if(a==="save-carta")return saveCarta(id||null);
@@ -1317,7 +1318,7 @@
          ridisegnano sempre: lavori/agenda cambiano forma con la larghezza
          dello schermo, mappa e richieste si disegnano solo quando le apri. */
       const tb=b.dataset.tab;
-      const SEMPRE=["lavori","agenda","mappa","richieste","dalsito","mezzi","attrezzature","assistenza","fisco","squadra"]; /* 28 nov 2026 (sessione 9): squadra sempre — la scheda dice «Pratiche (N)» e «🔧 Ha: …», che cambiano salvando una pratica o uno strumento */ /* fisco: i soldi da incassare cambiano da Fatture, va sempre riletto */
+      const SEMPRE=["lavori","agenda","mappa","richieste","dalsito","mezzi","attrezzature","assistenza","fisco","squadra","documenti"]; /* 28 nov 2026 (sessione 9): squadra sempre — la scheda dice «Pratiche (N)» e «🔧 Ha: …», che cambiano salvando una pratica o uno strumento */ /* fisco: i soldi da incassare cambiano da Fatture, va sempre riletto */
       if(_tabSporchi.has(tb)||SEMPRE.includes(tb)){
         _tabSporchi.delete(tb);
         const fn=RENDER_TAB[tb];if(fn)fn();
