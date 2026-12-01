@@ -110,7 +110,9 @@
          le fatture PAGATE di TUTTI i reparti (le tasse sono della partita IVA,
          non del reparto: come js/gest-fisco-tasse.js ftCarica) */
       sb.from('gest_fisco_profilo').select('*').eq('user_id', uid).maybeSingle(),
-      sb.from('gest_fatture').select('id,numero,anno,stato,data,data_pagata,cli_nome,cassa_tipo,spese,spese_regime').eq('user_id', uid).eq('stato', 'pagata').is('eliminato_il', null).gte('data', (anno - 1) + '-01-01')
+      sb.from('gest_fatture').select('id,numero,anno,stato,data,data_pagata,cli_nome,cassa_tipo,spese,spese_regime').eq('user_id', uid).eq('stato', 'pagata').is('eliminato_il', null).gte('data', (anno - 1) + '-01-01'),
+      /* 1 dic 2026 — «Manda a Lucia» automatico (lucia-mese.js): l'ultimo mese del registro */
+      sb.from('sito_lucia_invii').select('mese,stato,origine,esito,mandato_il,aggiornato_il').order('mese', { ascending: false }).limit(3)
     ]);
     D.fatture = q[0].data || [];
     D.tot = {}; (q[1].data || []).forEach(function (t) { D.tot[t.fattura_id] = t.totale_documento; });
@@ -128,6 +130,7 @@
     D.az = q[11].error ? null : (q[11].data || {});
     D.fisco = q[12].error ? null : (q[12].data || null);
     D.incF = q[13].data || [];
+    D.luciaReg = q[14].error ? [] : (q[14].data || []);
     D.incT = {};
     if (D.incF.length) {
       var rt = await sb.from('gest_fatture_totali').select('fattura_id,imponibile,cassa').in('fattura_id', D.incF.map(function (f) { return f.id; }));
@@ -157,10 +160,26 @@
   function speseSenzaRic() { return D.spese.filter(function (s) { return !D.ric[s.id]; }); }
   /* 1 dic 2026: spese arrivate per email con qualcosa di incerto (spese-email-background.js) */
   function speseDaControllare() { return D.spese.filter(function (s) { return s.da_controllare; }); }
+  /* «Manda a Lucia» automatico: la riga dell'esito (1 dic 2026) */
+  function giornoLocale(t) { var d = new Date(t); if (isNaN(d)) return ''; d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); }
+  function luciaUltimo() { return D.luciaReg && D.luciaReg[0] || null; }
+  function luciaKo() { var u = luciaUltimo(); return !D.imp.lucia_email || !!(u && ['senza_email', 'quota', 'errore'].indexOf(u.stato) >= 0); }
+  function nomeMese(m) { var p = String(m || '').split('-'); return p.length === 2 ? cap(MESI[+p[1] - 1]) + ' ' + p[0] : m; }
+  function luciaRighe() {
+    var h = '';
+    if (!D.imp.lucia_email) h += '<p class="rosso">Manca l\'email di Lucia: il 1° del mese non parte niente</p>';
+    var u = luciaUltimo(); if (!u) return h;
+    var nm = nomeMese(u.mese);
+    if (u.stato === 'mandato') h += '<p class="verde">' + nm + ': mandato a Lucia il ' + dIt(giornoLocale(u.mandato_il || u.aggiornato_il)) + (u.origine === 'a_mano' ? ' (a mano)' : '') + '</p>';
+    else if (u.stato === 'vuoto') h += '<p>' + nm + ': niente da mandare</p>';
+    else if (u.stato === 'in_corso') h += '<p>' + nm + ': in partenza</p>';
+    else h += '<p class="rosso">' + nm + ': non mandato a Lucia' + (u.stato === 'senza_email' ? '' : ' · ' + esc(u.esito || '')) + '</p>';
+    return h;
+  }
   function conta() {
     var nf = codaAperta().length + (D.ambiente === 'test' ? 1 : 0);
     var ns = D.spazi.filter(spazioScade).length;
-    var na = speseSenzaRic().length + speseDaControllare().length;
+    var na = speseSenzaRic().length + speseDaControllare().length + (luciaKo() ? 1 : 0);
     var nd = D.doc.filter(function (d) { var g = giorniA(d.scadenza); return g != null && g <= 30; }).length;
     var nfa = D.fam.filter(function (x) { return !x.storage_path; }).length;
     var nsdi = D.sdi.filter(function (x) { return !x.vista; }).length;
@@ -181,7 +200,8 @@
   function vCasa() {
     var ca = codaAperta(), att = D.spazi.length, sca = D.spazi.filter(spazioScade), sr = speseSenzaRic();
     var meseScorso = periodoMese(-1);
-    var nonMandate = D.spese.filter(function (s) { return s.data >= meseScorso.da && s.data <= meseScorso.a && !s.mandata_lucia_il; }).length;
+    var regMs = (D.luciaReg || []).filter(function (x) { return x.mese === meseScorso.da.slice(0, 7); })[0];
+    var nonMandate = regMs ? 0 : D.spese.filter(function (s) { return s.data >= meseScorso.da && s.data <= meseScorso.a && !s.mandata_lucia_il; }).length;
     var b = bolloTrimestri(), tq = b[trimestreDi(oggi()) - 1];
     var docVic = D.doc.filter(function (d) { var g = giorniA(d.scadenza); return g != null && g <= 30; });
     var h = '<h1>Da fare oggi</h1><div style="height:18px"></div>';
@@ -196,6 +216,7 @@
     h += box('acq', 'Acquisti e abbonamenti', perchi('p-lucia', 'Per Lucia'),
       (dc ? '<p class="rosso">' + dc + (dc === 1 ? ' spesa arrivata per email da controllare' : ' spese arrivate per email da controllare') + '</p>' : '')
       + (sr.length ? '<p class="rosso">' + sr.length + (sr.length === 1 ? ' ricevuta da caricare' : ' ricevute da caricare') + '</p>' : (D.spese.length ? '<p class="verde">Ricevute tutte caricate</p>' : '<p>Ancora nessuna spesa</p>'))
+      + luciaRighe()
       + (nonMandate ? '<p>' + cap(MESI[meseScorso.m - 1]) + ': non ancora mandato a Lucia</p>' : ''));
     var famNo = D.fam.filter(function (x) { return !x.storage_path; }).length;
     h += box('fam', 'Spese di famiglia', perchi('p-lucia', 'Per Lucia · dichiarazione'),
@@ -395,6 +416,7 @@
     var ndc = speseDaControllare().length;
     if (ndc) h += '<div class="avviso err" style="margin-bottom:14px">' + ndc + (ndc === 1 ? ' spesa arrivata per email da controllare' : ' spese arrivate per email da controllare') + '</div>';
     h += '<p style="margin:0 0 6px;color:var(--testo-2);font-size:16px">Email di Lucia: <b id="lucia-em">' + (D.imp.lucia_email ? esc(D.imp.lucia_email) : 'non ancora scritta') + '</b> · <button type="button" class="btn b2" style="min-height:38px;padding:4px 12px;font-size:15px" id="lucia-cambia">' + (D.imp.lucia_email ? 'Cambia' : 'Scrivila') + '</button></p>';
+    h += '<p style="margin:0 0 6px;color:var(--testo-2);font-size:16px">Il 1° di ogni mese il mese prima parte da solo, con copia a te.</p>' + luciaRighe().replace(/<p class="(rosso|verde)">/g, '<p class="$1" style="margin:0 0 6px;font-size:16px">').replace(/<p>/g, '<p style="margin:0 0 6px;font-size:16px">');
     if (!D.spese.length && !D.sdi.length) h += '<div class="vuoto" style="margin-top:16px">Ancora nessuna spesa. Premi «+ Aggiungi una spesa» e carica la ricevuta (foto o PDF).</div>';
     /* raggruppate per mese, le ultime in cima */
     var gruppi = {}, ordine = [];
