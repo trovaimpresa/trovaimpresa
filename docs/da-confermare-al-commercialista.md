@@ -146,24 +146,30 @@ correggerne una la strada è la **nota di credito**.
 
 ## 8. Le cose di Alessio (gestionale contabilità del sito) — 1 dic 2026
 
-**Risposte di Lucia (WhatsApp, 1 dic 2026 ore 14:38–14:39):**
-- email per mandarle le spese: giulianoceola@virgilio.it (la scrive Alex in «Acquisti e abbonamenti»);
-- le spese le vuole **ogni mese**;
-- il **modello F24 lo manda lei** ogni trimestre: il gestionale non deve dire date né codice tributo;
-- fornitori esteri: «dovrebbe stare tutto nella fattura», non serve altro.
-Ancora senza risposta: Redditi PF o 730 (punto 1), spese di famiglia (punto 2), regola della fattura a mano (punto 4).
-
-Domande per **Lucia**. Il gestionale raccoglie e manda: non calcola tasse né detrazioni,
-e finché Lucia non risponde non scrive regole.
-
+**Ancora APERTE (mandate a Lucia su WhatsApp il 1 dic sera, in attesa):**
 1. **Dichiarazione**: con la partita IVA (forfettario) e il lavoro da dipendente, Lucia fa il
    **Modello Redditi PF** e non il 730? (Fonti cercate il 1 dic: con P.IVA il 730 non si usa.)
-2. **Spese di famiglia** (dentista, spese mediche, farmacia, sport del bambino, altro):
-   quali le servono, in che forma (scontrino parlante col codice fiscale? fattura? pagamento
-   tracciabile?) e quando gliele mando (una volta l'anno o più spesso)?
-3. **Bollo delle fatture**: le date per pagarlo con l'F24 e il codice tributo.
-4. **Fattura a mano** (incassi fuori da Stripe): stessa regola della pubblicità, il bollo da 2 €
-   sopra 77,47 € sta **dentro** quello che ha pagato il cliente (voce = pagato − 2). Va bene così?
+2. **Gestione Separata**: aliquota **24%** (Alex è anche dipendente, già coperto da altra cassa)
+   o **26,07%**? Oggi «Quanto mettere da parte» conta il →26,07←%. Se Lucia dice 24% si cambia il
+   conto (`js/gest-fisco-tasse.js`, letto da `js/gestionale-sito.js`).
+
+**Risposte di Lucia (WhatsApp, 1 dic 2026):**
+- email per mandarle le spese: giulianoceola@virgilio.it — **salvata da Alex il 1 dic alle 18:35**
+  (controllata nel database);
+- le spese le vuole **ogni mese**: vendite + spese + ricevute, come fa già il pacchetto «Manda a Lucia»
+  (dal 1 gen 2027 parte **da solo** il giorno 1 alle 6:05, `netlify/functions/lucia-mese.js`);
+- il **modello F24 lo manda lei**: il gestionale non dice date né codice tributo (chiude il vecchio punto «bollo: date e codice tributo»);
+- fornitori esteri: basta la fattura, non serve altro;
+- **bollo**: solo sopra →77← € (come già fa il gestionale: 2 € sopra →77,47← €).
+
+**Decisioni di Alex (1 dic 2026 sera):**
+- **niente fatture a mano**: i clienti pagano tutti con Stripe. Il tasto «fattura a mano» resta, per i casi strani
+  (chiude il vecchio punto 4 «regola della fattura a mano»);
+- **aliquota 5%** confermata da Alex (la segna lui col tasto 15%/5% in «F24 e bollo»);
+- i →12← € del 7 set 2026 (service.house2024) senza fattura: **lasciare stare**;
+- **spese di famiglia** (mediche, sport del bambino): Lucia le prende da sola con lo SPID di Alex
+  (chiude il vecchio punto 2). La voce «Spese di famiglia» nel gestionale del sito forse non serve più:
+  **chiedere ad Alex se toglierla**.
 
 ---
 

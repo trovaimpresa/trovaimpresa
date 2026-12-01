@@ -74,14 +74,39 @@ async function segnaMese(db, mese, campi) {
   if (error) console.error('[lucia] registro', mese, error.message);
 }
 
+/* ---------- il reparto «TrovaImpresa» di chi manda (un posto solo) ---------- */
+async function repartoSito(db, uid) {
+  const { data: reparti } = await db.from('gest_mestieri').select('id,nome').eq('user_id', uid).is('eliminato_il', null);
+  return (reparti || []).find(x => T(x.nome).toLowerCase() === REPARTO) || null;
+}
+
+/* ---------- come sta un mese (per il promemoria del 25) ----------
+   → null se manca il reparto, altrimenti { spese, vendite, daControllare, senzaRicevuta } */
+async function statoMese(db, uid, da, a) {
+  const rep = await repartoSito(db, uid);
+  if (!rep) return null;
+  const { data: spese } = await db.from('gest_fatture_fornitori').select('id,da_controllare')
+    .eq('user_id', uid).eq('mestiere_id', rep.id).is('eliminato_il', null).gte('data', da).lte('data', a);
+  const { data: fatt } = await db.from('gest_fatture').select('id')
+    .eq('user_id', uid).eq('mestiere_id', rep.id).is('eliminato_il', null).not('numero', 'is', null).gte('data', da).lte('data', a);
+  const ids = (spese || []).map(x => x.id);
+  const { data: foto } = ids.length ? await db.from('gest_foto').select('spesa_id')
+    .eq('user_id', uid).in('spesa_id', ids).is('eliminato_il', null) : { data: [] };
+  const conRic = new Set((foto || []).map(f => f.spesa_id));
+  return {
+    spese: ids.length, vendite: (fatt || []).length,
+    daControllare: (spese || []).filter(x => x.da_controllare).length,
+    senzaRicevuta: ids.filter(id => !conRic.has(id)).length
+  };
+}
+
 /* ---------- IL PACCHETTO: vendite + spese + ricevute + PDF riassunto ---------- */
 // o = { db, uid, lucia, da, a, RESEND, replyTo, cc, soloPdf }
 async function mandaPacchetto(o) {
   const { db, uid, da, a, RESEND } = o;
   const R = (http, body) => ({ http, body });
 
-  const { data: reparti } = await db.from('gest_mestieri').select('id,nome').eq('user_id', uid).is('eliminato_il', null);
-  const rep = (reparti || []).find(x => T(x.nome).toLowerCase() === REPARTO);
+  const rep = await repartoSito(db, uid);
   if (!rep) return R(404, { codice: 'reparto', error: 'Reparto «TrovaImpresa» non trovato.' });
 
   const { data: spese, error: es } = await db.from('gest_fatture_fornitori')
@@ -197,4 +222,4 @@ async function mandaPacchetto(o) {
   return R(200, { ok: true, a: o.lucia, vendite: vendite.length, spese: spese.length, ricevute: allegati.length - 1, mancano: spese.length - conRic.size, segnate, id_email: risp && risp.id });
 }
 
-module.exports = { mandaPacchetto, trovaFondatore, emailLucia, segnaMese, meseScorso, periodoDelMese, meseIntero, giornoRoma, emailOk, FONDATORI, MITTENTE, MESI };
+module.exports = { mandaPacchetto, repartoSito, statoMese, trovaFondatore, emailLucia, segnaMese, meseScorso, periodoDelMese, meseIntero, giornoRoma, emailOk, FONDATORI, MITTENTE, MESI };
