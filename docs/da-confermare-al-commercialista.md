@@ -146,6 +146,13 @@ correggerne una la strada è la **nota di credito**.
 
 ## 8. Le cose di Alessio (gestionale contabilità del sito) — 1 dic 2026
 
+**Risposte di Lucia (WhatsApp, 1 dic 2026 ore 14:38–14:39):**
+- email per mandarle le spese: giulianoceola@virgilio.it (la scrive Alex in «Acquisti e abbonamenti»);
+- le spese le vuole **ogni mese**;
+- il **modello F24 lo manda lei** ogni trimestre: il gestionale non deve dire date né codice tributo;
+- fornitori esteri: «dovrebbe stare tutto nella fattura», non serve altro.
+Ancora senza risposta: Redditi PF o 730 (punto 1), spese di famiglia (punto 2), regola della fattura a mano (punto 4).
+
 Domande per **Lucia**. Il gestionale raccoglie e manda: non calcola tasse né detrazioni,
 e finché Lucia non risponde non scrive regole.
 

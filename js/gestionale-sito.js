@@ -22,8 +22,8 @@
    (stessa coda e stessi conti della pubblicita'). PDF: sdi.js azione «pdf».
    ⛔ Elenchi: in cima le ULTIME cose salvate.
    ⛔ Domande: tiChiedi/tiAvviso (js/ti-finestra.js), mai confirm/alert.
-   ⛔ Regole fiscali: NON se ne inventano. Le date del bollo sono «da
-      confermare con Lucia» (docs/da-confermare-al-commercialista.md).
+   ⛔ Regole fiscali: NON se ne inventano. Il modello F24 lo manda Lucia
+      ogni trimestre (risposta del 1 dic, docs/da-confermare-al-commercialista.md).
    ===================================================================== */
 (function () {
   'use strict';
@@ -650,7 +650,7 @@
     h += '<p style="margin:0 0 16px">Il bollo da 2 € delle fatture sopra 77,47 € si paga con l\'F24, ogni 3 mesi. Qui si contano da sole le fatture del ' + D.anno + '.</p>';
     h += '<table class="trim"><tr><th>Trimestre</th><th>Fatture col bollo</th><th>Da pagare</th></tr>'
       + b.map(function (q) { return '<tr' + (q.t === ora ? ' style="background:#F8FAFF"' : '') + '><td><b>' + q.t + '° trimestre</b>' + (q.t === ora ? ' (adesso)' : '') + '</td><td>' + q.n + '</td><td><b>' + eur(q.euro) + '</b></td></tr>'; }).join('') + '</table>';
-    h += '<div class="avviso info" style="margin-top:18px">Le date per pagare e il codice tributo li conferma Lucia: non li scrivo finché non lo dice lei.</div>';
+    h += '<div class="avviso info" style="margin-top:18px">Il modello F24 da pagare te lo manda Lucia ogni 3 mesi.</div>';
     main.innerHTML = h;
   }
 
