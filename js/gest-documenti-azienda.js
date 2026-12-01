@@ -18,7 +18,7 @@
    il secondo file).
    ============================================================ */
 let docAzCache=[];
-const DOC_AZ_CAT=["Partita IVA","Assicurazione","DURC","Visura camerale","Contratti","Altro"];
+const DOC_AZ_CAT=["Partita IVA","Dichiarazioni dei redditi","Assicurazione","DURC","Visura camerale","Contratti","Altro"];
 
 function docAzIcona(d){
   const p=String(d&&d.storage_path||"").toLowerCase();

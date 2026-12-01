@@ -680,7 +680,7 @@
      <utente>/documenti/, scadenza = una riga di gest_scadenze (documento_id).
      Elimina = nel Cestino del gestionale insieme alla sua scadenza (stesso
      istante in eliminato_il: il Cestino li riporta su insieme). */
-  var DOC_CAT = ['Partita IVA', 'Assicurazione', 'DURC', 'Visura camerale', 'Contratti', 'Altro'];
+  var DOC_CAT = ['Partita IVA', 'Dichiarazioni dei redditi', 'Assicurazione', 'DURC', 'Visura camerale', 'Contratti', 'Altro'];
   function vDoc() {
     var h = '<h1>Documenti</h1>' + perchi('p-te', 'Per te');
     h += '<div class="barra"><button type="button" class="btn" id="doc-nuovo">+ Aggiungi un documento</button></div><div id="doc-modulo"></div>';
