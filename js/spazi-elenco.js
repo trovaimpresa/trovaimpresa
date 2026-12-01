@@ -223,8 +223,47 @@
     return out;
   }
 
+  /* 1 dic 2026 — I 3 PACCHETTI (scelta di Alex del 30 nov).
+     Al cliente si mostrano 3 scelte chiare invece di 14 posizioni. Ogni
+     pacchetto e' UNA fascia che esiste gia' (stessi spazi, stessi prezzi,
+     stesso Stripe): cambia solo come si presenta. Il lato (sinistra/destra)
+     non lo sceglie il cliente: prende quello libero nella sua citta'.
+     «riga» = quale riga del disegnino si colora (0 = in cima). */
+  var PACCHETTI = [
+    { chiave: 'piccolo', nome: 'Piccolo', fascia: 'profiloBasso', riga: 3,
+      dove: 'Accanto alle recensioni delle imprese',
+      telefono: 'Sul telefono: in una fascia larga, a turno' },
+    { chiave: 'medio', nome: 'Medio', fascia: 'perche', riga: 2, consigliato: true,
+      dove: 'Accanto a «Perché TrovaImpresa»',
+      telefono: 'Sul telefono: in una fascia larga, a turno' },
+    { chiave: 'grande', nome: 'Grande', fascia: 'hero', riga: 0,
+      dove: 'In cima alla pagina della tua città',
+      telefono: 'Sul telefono: fascia larga in cima alla pagina' }
+  ];
+  function pacchetti() {
+    return PACCHETTI.map(function (p) {
+      return {
+        chiave: p.chiave, nome: p.nome, riga: p.riga, consigliato: !!p.consigliato,
+        dove: p.dove, telefono: p.telefono, fascia: p.fascia,
+        prezzo: FASCE[p.fascia].prezzo,
+        spazi: SPAZI.filter(function (s) { return s.fascia === p.fascia; })
+                    .map(function (s) { return s.id; })
+      };
+    });
+  }
+  // Il pacchetto di uno spazio (o null se lo spazio non sta in un pacchetto)
+  function pacchettoDi(id) {
+    var f = null;
+    SPAZI.forEach(function (x) { if (x.id === id) f = x.fascia; });
+    var p = null;
+    PACCHETTI.forEach(function (x) { if (x.fascia === f) p = x; });
+    return p ? p.nome : null;
+  }
+
   window.SPAZI_TI = {
-    aggiornato: '2026-11-27',
+    aggiornato: '2026-12-01',
+    pacchetti: pacchetti,
+    pacchettoDi: pacchettoDi,
     LARGHE: LARGHE,
     larghaDi: function (id) { var f = fasciaDi(id); return f ? f.larga : null; },
     FASCE: FASCE,

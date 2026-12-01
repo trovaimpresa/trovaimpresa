@@ -132,6 +132,12 @@ async function preparaDestinatari(sb) {
 }
 
 const handler = async function () {
+  // ⛔ 30 nov 2026: SPENTA per decisione di Alex (piano base Resend, a dicembre
+  // niente email). Al posto dell'email: riquadro «La tua pubblicità» nel pannello.
+  // Per riaccenderla: SPENTA = false.
+  const SPENTA = true;
+  if (SPENTA) return { statusCode: 200, body: 'spenta (decisione 30 nov 2026)' };
+
   const oggi = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Rome' });
   if (oggi < DAL || oggi > AL) return { statusCode: 200, body: 'non e\' il periodo' };
 

@@ -184,6 +184,39 @@
       .form-row{grid-template-columns:1fr;}
       .nav-links{display:none;}
     }
+
+    /* 1 dic 2026 — I 3 PACCHETTI e l'ANTEPRIMA. Azzurrino come i pulsanti
+       «Vai al negozio» delle locandine (#eef1f5 / #0a2a4d), scelto da Alex. */
+    .pk-t{font-family:'Playfair Display',serif;font-size:30px;font-weight:800;text-align:center;margin:0 0 6px;color:#0a2a4d}
+    .pk-s{text-align:center;font-size:17px;color:#0a2a4d;margin:0 0 24px}
+    .pk-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+    .pk{background:#fff;border:3px solid #dbe3ee;border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:14px;cursor:pointer;position:relative}
+    .pk:hover,.pk.sel{border-color:#0066ff;background:#f3f8ff}
+    .pk-top{position:absolute;top:-14px;left:50%;transform:translateX(-50%);background:#0066ff;color:#fff;font-weight:800;font-size:14px;padding:4px 14px;border-radius:20px;white-space:nowrap}
+    .pk-nome{font-size:26px;font-weight:800;color:#0a2a4d;text-align:center}
+    .pk-prezzo{font-size:40px;font-weight:900;color:#0066ff;text-align:center;line-height:1}
+    .pk-prezzo small{font-size:17px;font-weight:600;color:#0a2a4d}
+    .pk-dis{background:#fff;border:1px solid #e1e7ef;border-radius:12px;padding:10px 32px;position:relative;display:flex;flex-direction:column;gap:6px}
+    .pk-r{background:#fff;border:1px solid #e1e7ef;border-radius:6px;font-size:14px;color:#0a2a4d;text-align:center;padding:8px 4px}
+    .pk-r.testa{background:#0a2a4d;color:#fff;border-color:#0a2a4d}
+    .pk-r.qui{background:#e1e7ef;border:2px solid #0a2a4d;font-weight:800}
+    .pk-l{position:absolute;width:20px;border-radius:5px;background:#e1e7ef;border:2px solid #0a2a4d}
+    .pk-dove{font-size:16px;line-height:1.5;color:#0a2a4d;text-align:center}
+    .pk-tel{display:block;font-size:15px;color:#555}
+    .pk-btn{background:#ff8800;color:#fff;border:0;border-radius:12px;font-family:'DM Sans',sans-serif;font-size:18px;font-weight:800;padding:14px;cursor:pointer;margin-top:auto}
+    .pk-btn:hover{background:#e67700}
+    .pk-tutte{display:block;margin:22px auto 30px;background:#fff;border:2px solid #0a2a4d;color:#0a2a4d;border-radius:12px;font-family:'DM Sans',sans-serif;font-size:16px;font-weight:700;padding:12px 22px;cursor:pointer}
+    #tutte-posizioni[hidden]{display:none}
+    .ant-box{margin-top:22px;border:2px solid #0a2a4d;border-radius:14px;background:#fff;padding:14px}
+    .ant-t{font-size:18px;font-weight:800;color:#0a2a4d;margin:0 0 4px}
+    .ant-s{font-size:14px;color:#555;margin:0 0 10px}
+    .ant-tab{display:flex;gap:8px;margin:0 0 10px}
+    .ant-tab button{flex:1;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:700;padding:9px;border-radius:10px;border:2px solid #0a2a4d;background:#fff;color:#0a2a4d;cursor:pointer}
+    .ant-tab button.on{background:#0a2a4d;color:#fff}
+    .ant-vetro{position:relative;overflow:hidden;border-radius:10px;background:#e7eef8;margin:0 auto}
+    .ant-vetro iframe{position:absolute;top:0;left:0;border:0;transform-origin:0 0;pointer-events:none;background:#fff}
+    .ant-caric{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:15px;color:#0a2a4d;font-weight:700}
+    @media(max-width:760px){.pk-grid{grid-template-columns:1fr}.pk-t{font-size:24px}}
   </style>
 <link rel="stylesheet" href="/css/mobile.css?v=3">
   <meta property="og:type" content="website">
@@ -282,6 +315,11 @@
 
 <!-- STEP 1 -->
 <div class="step-page visible" id="page1">
+  <!-- 1 dic 2026 — i 3 pacchetti (js/spazi-elenco.js, PACCHETTI). Le 14
+       posizioni di prima restano qui sotto, dentro «Vedi tutte le posizioni». -->
+  <div id="pacchetti"></div>
+  <button type="button" class="pk-tutte" id="pk-tutte" aria-expanded="false">Vedi tutte le posizioni &#9662;</button>
+  <div id="tutte-posizioni" hidden>
   <h2 class="step-title">Scegli la posizione</h2>
   <p class="step-sub">Più in alto = più visibile = costa di più. Stesso prezzo sui due lati (sinistra/destra).</p>
   <div class="guida-misura"><b>L'immagine da mandare è sempre la stessa forma:</b> 800 × 520 px (PNG o JPG).
@@ -320,6 +358,7 @@
   <div style="max-width:760px;margin:24px auto 0;">
     <button class="btn-avanti" id="btn1" disabled>Continua → Scegli la città</button>
   </div>
+  </div><!-- /tutte-posizioni -->
 </div>
 
 <!-- STEP 2 -->
@@ -442,6 +481,14 @@
       <div style="font-size:11px;color:var(--light);margin-top:10px;line-height:1.6"><svg class="ti-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Online appena paghi<br><svg class="ti-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Pagamento sicuro Stripe</div>
     </div>
   </div>
+    <!-- 1 dic 2026 — ANTEPRIMA: la pagina VERA della citta' col logo dentro -->
+    <div class="ant-box" id="ant-box" style="display:none">
+      <p class="ant-t" id="ant-t">Così ti vedono</p>
+      <p class="ant-s">È la pagina vera della tua città, con il tuo spazio dentro.</p>
+      <div class="ant-tab"><button type="button" id="ant-pc" class="on">Computer</button><button type="button" id="ant-tel">Telefono</button></div>
+      <div class="ant-vetro" id="ant-vetro"><div class="ant-caric" id="ant-caric">Carico la pagina…</div></div>
+      <button type="button" class="btn-ordina" id="ant-paga" style="margin-top:14px">Mi piace, vai al pagamento</button>
+    </div>
 </div>
 
 <!-- SUCCESS (fallback) -->
@@ -483,7 +530,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/geo-italia.js"></script>
-<script src="/js/spazi-elenco.js"></script>
+<script src="/js/spazi-elenco.js?v=1dic"></script>
 <script src="/js/adatta-immagine.js?v=6"></script>
 <script>
 const SUPABASE_URL = 'https://nacvrsgkyfavykxjxszu.supabase.co';
@@ -640,7 +687,7 @@ function buildSchema() {
         '<div class="fmt-desc">' + f.desc + '</div>' +
         '<div class="misura-card">Di lato: largo ' + (MISURE_FASCIA[id] || 260) + ' px</div>' +
         (SPAZI_TI.larghaDi(id) ? ' <div class="misura-card larga-card">+ fascia larga ' + SPAZI_TI.larghaDi(id) + '</div>' : '');
-      card.addEventListener('click', function(){ selSpazio(id); });
+      card.addEventListener('click', function(){ pacchettoSel = null; selSpazio(id); });
       grid.appendChild(card);
     });
     sez.appendChild(grid);
@@ -656,6 +703,152 @@ function selSpazio(id) {
   document.getElementById('btn1').disabled = false;
   aggiornaPrezziPeriodo();
   aggiornaRiepilogo();
+}
+
+
+// === 1 dic 2026 — I 3 PACCHETTI ===========================================
+// Un pacchetto = una fascia di js/spazi-elenco.js. Il cliente sceglie il
+// pacchetto; il lato (sinistra/destra) lo prende inviaOrdine(): il primo
+// libero nella sua citta'. Le 14 posizioni restano sotto «Vedi tutte».
+let pacchettoSel = null;
+function disegnoPacchetto(riga) {
+  var righe = ['In cima, sopra la ricerca', 'Cerchi idee per casa?', 'Perché TrovaImpresa', 'Recensioni'];
+  var h = '<div class="pk-dis" aria-hidden="true"><div class="pk-r testa">La tua città</div>';
+  righe.forEach(function (r, i) { h += '<div class="pk-r' + (i === riga ? ' qui' : '') + '">' + r + '</div>'; });
+  return h + '</div>';
+}
+function buildPacchetti() {
+  var wrap = document.getElementById('pacchetti');
+  if (!wrap || !SPAZI_TI.pacchetti) return;
+  var html = '<p class="pk-t">Scegli il tuo spazio</p><p class="pk-s">Il tuo logo nella pagina della tua città. Disdici quando vuoi.</p><div class="pk-grid">';
+  SPAZI_TI.pacchetti().forEach(function (p) {
+    html += '<div class="pk" id="pk-' + p.chiave + '" data-pk="' + p.chiave + '">'
+      + (p.consigliato ? '<span class="pk-top">Consigliato</span>' : '')
+      + '<div class="pk-nome">' + p.nome + '</div>'
+      + '<div class="pk-prezzo">' + p.prezzo + ' €<small> al mese</small></div>'
+      + disegnoPacchetto(p.riga)
+      + '<div class="pk-dove">' + p.dove + '<span class="pk-tel">' + p.telefono + '</span></div>'
+      + '<button type="button" class="pk-btn">Scegli ' + p.nome + '</button></div>';
+  });
+  wrap.innerHTML = html + '</div>';
+  // la riga colorata ha accanto i due riquadri di lato (sul computer)
+  wrap.querySelectorAll('.pk-dis').forEach(function (d) {
+    var q = d.querySelector('.qui'); if (!q) return;
+    ['left', 'right'].forEach(function (lato) {
+      var l = document.createElement('div'); l.className = 'pk-l';
+      l.style[lato] = '5px'; l.style.top = q.offsetTop + 'px'; l.style.height = q.offsetHeight + 'px';
+      d.appendChild(l);
+    });
+  });
+  wrap.querySelectorAll('.pk').forEach(function (c) {
+    c.addEventListener('click', function () { scegliPacchetto(c.getAttribute('data-pk')); });
+  });
+}
+function scegliPacchetto(chiave) {
+  var p = SPAZI_TI.pacchetti().find(function (x) { return x.chiave === chiave; });
+  if (!p) return;
+  pacchettoSel = p;
+  document.querySelectorAll('.pk').forEach(function (c) { c.classList.toggle('sel', c.getAttribute('data-pk') === chiave); });
+  selSpazio(p.spazi[0]);
+  showPage(2);
+}
+function nomeScelta() {
+  return pacchettoSel ? ('Pacchetto ' + pacchettoSel.nome) : (spazioSel ? fasciaDiSpazio(spazioSel) + ' · ' + latoLabel(spazioSel) : '—');
+}
+
+// === 1 dic 2026 — ANTEPRIMA PRIMA DI PAGARE ================================
+// Dentro un riquadro si apre la pagina VERA della citta' (index.html?citta=X
+// &anteprima=1) e al posto dello spazio scelto si mette l'immagine appena
+// sistemata. js/anteprima-blocca.js, dentro quella pagina, ferma contatori,
+// statistiche e pubblicita' Google: un'anteprima non e' una visita.
+var ANT = { modo: 'pc', url: null, citta: null, spazio: null, giro: null };
+function anteprimaCarica() {
+  var box = document.getElementById('ant-box');
+  if (!box || !cittaSel || !spazioSel || !RIT.pronto) return;
+  var primaVolta = box.style.display === 'none';
+  box.style.display = '';
+  if (primaVolta) setTimeout(function () { box.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 300);
+  document.getElementById('ant-t').textContent = 'Così ti vedono a ' + cittaSel;
+  var vetro = document.getElementById('ant-vetro');
+  var largo = ANT.modo === 'pc' ? 1920 : 375;   // computer: schermo grande
+  var alto  = ANT.modo === 'pc' ? 1080 : 720;
+  var spazio = vetro.parentNode.clientWidth - 28;
+  var k = Math.min(1, spazio / largo);
+  vetro.style.width = Math.round(largo * k) + 'px';
+  vetro.style.height = Math.round(alto * k) + 'px';
+  var fr = vetro.querySelector('iframe');
+  var chiave = ANT.modo + '|' + cittaSel;
+  if (!fr || fr.getAttribute('data-k') !== chiave) {
+    if (fr) fr.remove();
+    document.getElementById('ant-caric').style.display = '';
+    fr = document.createElement('iframe');
+    fr.setAttribute('data-k', chiave);
+    fr.setAttribute('tabindex', '-1');
+    fr.setAttribute('aria-hidden', 'true');
+    fr.src = '/index.html?citta=' + encodeURIComponent(cittaSel) + '&anteprima=1';
+    fr.addEventListener('load', function () { anteprimaMetti(fr, 0); });
+    vetro.appendChild(fr);
+  } else {
+    anteprimaMetti(fr, 0);
+  }
+  fr.style.width = largo + 'px';
+  fr.style.height = alto + 'px';
+  fr.style.transform = 'scale(' + k + ')';
+}
+function anteprimaPosto(d, tentativo) {
+  if (ANT.modo === 'pc') {
+    var lato = d.querySelector('[data-spazio-id="' + spazioSel + '"]');
+    // se di lato non c'e' posto (schermo stretto) si mostra la fascia larga
+    if (lato && (lato.getBoundingClientRect().width || tentativo < 10)) return lato;
+  }
+  var lettera = SPAZI_TI.larghaDi(spazioSel);
+  var fasce = d.querySelectorAll('.fc-ban');
+  var i = { A: 0, B: 1, C: 2 }[lettera];
+  return (i != null && fasce[i]) ? fasce[i] : null;
+}
+function anteprimaMetti(fr, tentativo) {
+  var d; try { d = fr.contentDocument; } catch (e) { return; }
+  if (!d || !ANT.url) return;
+  var posto = anteprimaPosto(d, tentativo);
+  var r = posto ? posto.getBoundingClientRect() : null;
+  if (!posto || !r.width) {
+    if (tentativo < 30) setTimeout(function () { anteprimaMetti(fr, tentativo + 1); }, 300);
+    return;
+  }
+  document.getElementById('ant-caric').style.display = 'none';
+  var vesti = function () {
+    var im = posto.querySelector('img[data-anteprima]');
+    if (im && im.src === ANT.url) return;
+    posto.innerHTML = '';
+    posto.style.setProperty('padding', '0', 'important');
+    posto.style.setProperty('background', '#fff', 'important');
+    posto.style.setProperty('outline', '5px solid #0a2a4d', 'important');
+    posto.style.setProperty('outline-offset', '3px', 'important');
+    im = d.createElement('img');
+    im.setAttribute('data-anteprima', '1');
+    im.src = ANT.url;
+    im.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block;border-radius:10px';
+    posto.appendChild(im);
+  };
+  vesti();
+  clearInterval(ANT.giro);
+  ANT.giro = setInterval(function () { if (!posto.isConnected) { clearInterval(ANT.giro); return; } vesti(); }, 800);
+  var w = fr.contentWindow;
+  var y = posto.getBoundingClientRect().top + w.scrollY - (w.innerHeight - posto.offsetHeight) / 2;
+  w.scrollTo(0, Math.max(0, y));
+}
+var _antAttesa = null;
+function anteprimaAggiorna() {
+  clearTimeout(_antAttesa);
+  _antAttesa = setTimeout(async function () {
+    if (!RIT.pronto) return;
+    try {
+      var im = await ritRitaglia();
+      if (ANT.url) URL.revokeObjectURL(ANT.url);
+      ANT.url = URL.createObjectURL(im.blob);
+      anteprimaCarica();
+    } catch (e) { /* l'anteprima e' un di piu': non blocca mai */ }
+  }, 400);
 }
 
 // === STEP 2: CITTÀ ===
@@ -763,7 +956,7 @@ function aggiornaPrezziPeriodo() {
 
 // === RIEPILOGO / ORDINE ===
 function aggiornaRiepilogo() {
-  document.getElementById('r-formato').textContent = spazioSel ? (fasciaDiSpazio(spazioSel) + ' · ' + latoLabel(spazioSel)) : '—';
+  document.getElementById('r-formato').textContent = nomeScelta();
   document.getElementById('r-citta').textContent = cittaSel || '—';
   document.getElementById('r-periodo').textContent = PERIODI[periodoSel].label;
   var tot = (spazioSel && cittaSel) ? calcolaPrezzo(spazioSel, periodoSel) : 0;
@@ -774,8 +967,12 @@ function aggiornaOrdine() {
   var tot = (spazioSel && cittaSel) ? calcolaPrezzo(spazioSel, periodoSel) : 0;
   document.getElementById('ord-totale').textContent = euro(tot);
   var rows = '';
-  rows += '<div class="ord-row"><span>Posizione</span><span>' + (spazioSel ? latoLabel(spazioSel) : '—') + '</span></div>';
-  rows += '<div class="ord-row"><span>Sezione</span><span>' + (spazioSel ? fasciaDiSpazio(spazioSel) : '—') + '</span></div>';
+  if (pacchettoSel) {
+    rows += '<div class="ord-row"><span>Spazio</span><span>' + nomeScelta() + '</span></div>';
+  } else {
+    rows += '<div class="ord-row"><span>Posizione</span><span>' + (spazioSel ? latoLabel(spazioSel) : '—') + '</span></div>';
+    rows += '<div class="ord-row"><span>Sezione</span><span>' + (spazioSel ? fasciaDiSpazio(spazioSel) : '—') + '</span></div>';
+  }
   rows += '<div class="ord-row"><span>Città</span><span>' + (cittaSel || '—') + '</span></div>';
   rows += '<div class="ord-row"><span>Rinnovo</span><span>' + PERIODI[periodoSel].label + '</span></div>';
   document.getElementById('ord-rows').innerHTML = rows;
@@ -792,7 +989,7 @@ function showPage(n, fromPopstate) {
     document.getElementById('page-ok').classList.add('visible');
   }
   window.scrollTo({top:0, behavior:'smooth'});
-  if (n === 3) aggiornaOrdine();
+  if (n === 3) { aggiornaOrdine(); if (RIT.pronto) anteprimaAggiorna(); }
   if (!fromPopstate) history.pushState({step: n}, '');
 }
 
@@ -806,6 +1003,17 @@ window.addEventListener('DOMContentLoaded', function() {
   initFiltriGeo();
   buildCitta('');
   buildSchema();
+  buildPacchetti();
+  document.getElementById('pk-tutte').addEventListener('click', function () {
+    var t = document.getElementById('tutte-posizioni');
+    t.hidden = !t.hidden;
+    this.setAttribute('aria-expanded', String(!t.hidden));
+    this.innerHTML = t.hidden ? 'Vedi tutte le posizioni &#9662;' : 'Nascondi le posizioni &#9652;';
+    if (!t.hidden) { pacchettoSel = null; document.querySelectorAll('.pk').forEach(function (c) { c.classList.remove('sel'); }); }
+  });
+  document.getElementById('ant-pc').addEventListener('click', function () { ANT.modo = 'pc'; this.classList.add('on'); document.getElementById('ant-tel').classList.remove('on'); anteprimaCarica(); });
+  document.getElementById('ant-tel').addEventListener('click', function () { ANT.modo = 'tel'; this.classList.add('on'); document.getElementById('ant-pc').classList.remove('on'); anteprimaCarica(); });
+  window.addEventListener('resize', function () { if (ANT.url) anteprimaCarica(); });
 
   document.getElementById('nav-prenota').addEventListener('click', function(e){ e.preventDefault(); showPage(1); });
   document.getElementById('btn1').addEventListener('click', function(){ if(spazioSel) showPage(2); });
@@ -820,6 +1028,10 @@ window.addEventListener('DOMContentLoaded', function() {
 
   document.getElementById('citta-input').addEventListener('input', function(){ buildCitta(this.value); });
   document.getElementById('btn-ordina').addEventListener('click', inviaOrdine);
+  document.getElementById('ant-paga').addEventListener('click', function () {
+    var b = this; b.disabled = true;
+    Promise.resolve(inviaOrdine()).finally(function () { b.disabled = false; });
+  });
 
   // Dialog "spazio occupato"
   document.getElementById('dlg-altro-spazio').addEventListener('click', function(){ chiudiDialogOccupato(); showPage(1); });
@@ -891,6 +1103,7 @@ function ritDisegna() {
   im.style.width = RIT.nw + 'px';
   im.style.height = RIT.nh + 'px';
   im.style.transform = 'translate(' + RIT.x + 'px,' + RIT.y + 'px) scale(' + sc + ')';
+  anteprimaAggiorna();   // 1 dic 2026: l'anteprima segue il ritaglio
 }
 
 // Adatta l'annuncio allo spazio prima di salvarlo.
@@ -1183,12 +1396,23 @@ async function inviaOrdine() {
   // ATTENZIONE: questa lettura NON e' la guardia. La guardia vera, quella che
   // regge due imprese che comprano nello stesso secondo, e' la funzione
   // prenota_spazio_pubblicitario qui sotto (serratura nel database).
-  var occ = await supabaseClient.from('annunci_pubblicitari')
-    .select('data_inizio,data_fine')
-    .eq('spazio_id', spazioSel).ilike('citta', cittaSel).eq('stato', 'pagato');
-  var sovr = (occ.data || [])
-    .filter(function(o){ return o.data_inizio <= dataFine && o.data_fine >= dataInizio; })
-    .sort(function(a,b){ return a.data_fine < b.data_fine ? 1 : -1; })[0];
+  async function occupatoFinoA(id) {
+    var occ = await supabaseClient.from('annunci_pubblicitari')
+      .select('data_inizio,data_fine')
+      .eq('spazio_id', id).ilike('citta', cittaSel).eq('stato', 'pagato');
+    return (occ.data || [])
+      .filter(function(o){ return o.data_inizio <= dataFine && o.data_fine >= dataInizio; })
+      .sort(function(a,b){ return a.data_fine < b.data_fine ? 1 : -1; })[0];
+  }
+  // 1 dic 2026: col pacchetto il lato non lo sceglie il cliente: se il primo
+  // e' gia' venduto in questa citta' si prende l'altro (stesso prezzo).
+  var candidati = pacchettoSel ? pacchettoSel.spazi : [spazioSel];
+  var sovr = null;
+  for (var ci = 0; ci < candidati.length; ci++) {
+    var occupato = await occupatoFinoA(candidati[ci]);
+    if (!occupato) { if (candidati[ci] !== spazioSel) selSpazio(candidati[ci]); sovr = null; break; }
+    if (!sovr) sovr = occupato;
+  }
   if (sovr) {
     btn.textContent = '💳 Conferma e vai al pagamento';
     btn.disabled = false;

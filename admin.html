@@ -774,6 +774,7 @@ body .stat-card,body .chart-card,body .table-wrap,body .cre-card,body .loc-card,
 .sa-descr.aperto .sa-resto{display:block;-webkit-line-clamp:unset}
 .sa-descr .sa-tutto{display:inline-block;margin-top:4px;font-size:.85rem;font-weight:700;color:#0066ff}
 </style>
+<script src="/js/spazi-elenco.js?v=1dic"></script>
 </head>
 <body>
 
@@ -2455,18 +2456,19 @@ let _pubImprese = []; // tutte le imprese, per la lista «a chi proporlo»
 
 // Listino completo: deve restare allineato a pubblicita.html e a
 // netlify/functions/crea-checkout-pubblicita.js. Se aggiungi uno spazio, aggiungilo qui.
-const PUB_LISTINO = [
-  { id:'hero-sx',      nome:'Hero · Sinistra',     dove:'Home città (in alto)',   prezzo:20 },
-  { id:'hero-dx',      nome:'Hero · Destra',       dove:'Home città (in alto)',   prezzo:20 },
-  { id:'imprese-sx',   nome:"Trova impresa · Sinistra", dove:'Pagine di ricerca', prezzo:12 },
-  { id:'imprese-dx',   nome:"Trova impresa · Destra",   dove:'Pagine di ricerca', prezzo:12 },
-  { id:'inserzioni-sx',nome:'Lavoro · Sinistra',   dove:'Offerte di lavoro',      prezzo:8  },
-  { id:'inserzioni-dx',nome:'Lavoro · Destra',     dove:'Offerte di lavoro',      prezzo:8  },
-  { id:'profilo-sx-1', nome:'Profilo · Sinistra 1',dove:'Pagine profilo impresa', prezzo:5  },
-  { id:'profilo-sx-2', nome:'Profilo · Sinistra 2',dove:'Pagine profilo impresa', prezzo:5  },
-  { id:'profilo-dx-1', nome:'Profilo · Destra 1',  dove:'Pagine profilo impresa', prezzo:5  },
-  { id:'profilo-dx-2', nome:'Profilo · Destra 2',  dove:'Pagine profilo impresa', prezzo:5  }
-];
+// 1 dic 2026: il listino NON si ricopia piu' a mano qui. Lo legge da
+// js/spazi-elenco.js (unico posto di nomi e prezzi): prima qui c'erano
+// prezzi vecchi e mancavano 4 spazi (Guide e Perche'), cosi' Silvio
+// (perche-sx, 10 EUR) contava 0 nel valore mensile.
+const PUB_LISTINO = (window.SPAZI_TI ? SPAZI_TI.SPAZI : []).map(function (x) {
+  var pk = SPAZI_TI.pacchettoDi ? SPAZI_TI.pacchettoDi(x.id) : null;
+  return {
+    id: x.id,
+    nome: (pk ? pk + ' \u2014 ' : '') + SPAZI_TI.nomeFascia(x.id) + ' \u00b7 ' + SPAZI_TI.latoDi(x.id),
+    dove: x.pagine.map(function (q) { return q.dove; }).join(', '),
+    prezzo: SPAZI_TI.prezzoDi(x.id)
+  };
+});
 const PUB_SPAZI = {};
 PUB_LISTINO.forEach(s => { PUB_SPAZI[s.id] = s.nome; });
 function pubSpazioLabel(sid){ return PUB_SPAZI[sid] || sid || '—'; }
