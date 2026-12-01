@@ -118,7 +118,15 @@ async function scaricaDaOpenapi(base, token, uuid, accetta) {
 }
 
 /* ---------- l'impresa e il suo piano ---------- */
+/* 1 dic 2026 — il fondatore riceve sempre gratis (stesse email di sono_il_fondatore()):
+   il suo chat_pro e' scaduto e le fatture di Aruba/Openapi sarebbero arrivate «da sbloccare». */
+const FONDATORI = ['info@trovaimpresa.com', 'pintoalessio@icloud.com'];
 async function incluso(db, uid) {
+  try {
+    const { data: au } = await db.auth.admin.getUserById(uid);
+    const em = String((au && au.user && au.user.email) || '').toLowerCase();
+    if (FONDATORI.includes(em)) return true;
+  } catch (_) {}
   const { data: imp } = await db.from('imprese').select('chat_pro,chat_pro_scadenza').eq('user_id', uid).maybeSingle();
   const scad = imp && imp.chat_pro_scadenza ? new Date(imp.chat_pro_scadenza).getTime() : null;
   return !!(imp && imp.chat_pro && (scad === null || scad >= Date.now()));

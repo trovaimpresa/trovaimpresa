@@ -165,7 +165,7 @@
     h += box('spazi', 'Spazi venduti', perchi('p-te', 'Per te'),
       '<p>' + att + (att === 1 ? ' spazio attivo' : ' spazi attivi') + '</p>' + (sca.length ? '<p class="rosso">' + sca.length + ' scade presto senza rinnovo</p>' : (att ? '<p class="verde">Nessuno in scadenza</p>' : '')));
     h += box('acq', 'Acquisti e abbonamenti', perchi('p-lucia', 'Per Lucia'),
-      (sr.length ? '<p class="rosso">' + sr.length + (sr.length === 1 ? ' ricevuta da caricare' : ' ricevute da caricare') + '</p>' : '<p class="verde">Ricevute tutte caricate</p>')
+      (sr.length ? '<p class="rosso">' + sr.length + (sr.length === 1 ? ' ricevuta da caricare' : ' ricevute da caricare') + '</p>' : (D.spese.length ? '<p class="verde">Ricevute tutte caricate</p>' : '<p>Ancora nessuna spesa</p>'))
       + (nonMandate ? '<p>' + cap(MESI[meseScorso.m - 1]) + ': non ancora mandato a Lucia</p>' : ''));
     h += box('f24', 'F24 e bollo', perchi('p-stato', 'Per lo Stato'),
       '<p>Bollo ' + tq.t + '° trimestre: <b>' + eur(tq.euro) + '</b> (' + tq.n + (tq.n === 1 ? ' fattura' : ' fatture') + ' sopra 77,47 €)</p>');
