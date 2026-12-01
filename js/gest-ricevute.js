@@ -142,7 +142,14 @@
       + '<button class="btn btn-primary" type="button" data-ric-attiva="1">Attiva la ricezione</button>');
     aggiornaBadge();
   }
+  /* 1 dic 2026 — prima chiede a Openapi le fatture gia' arrivate (quelle di prima
+     dell'accensione o un avviso perso); se non risponde si va avanti lo stesso */
+  async function recupera() {
+    try { const r = await sdiChiama({ azione: "ric_recupera" }); return (r && r.nuove) || 0; } catch (_) { return 0; }
+  }
   async function ricarica() {
+    const n = await recupera();
+    if (n) toast(n === 1 ? "1 fattura nuova" : n + " fatture nuove");
     try { _lista = await leggiLista(); } catch (_) { toast("Non riesco ad aggiornare la lista."); return; }
     mostra();
   }
@@ -162,7 +169,7 @@
     btn.disabled = true; const t = btn.textContent; btn.textContent = "Attivo…";
     const r = await sdiChiama({ azione: "ric_attiva" });
     if (r.error) { btn.disabled = false; btn.textContent = t; toast(r.error); return; }
-    _stato = r; _lista = await leggiLista().catch(() => []);
+    _stato = r; await recupera(); _lista = await leggiLista().catch(() => []);
     toast("Ricezione accesa ✅");
     mostra();
   }

@@ -347,7 +347,39 @@ async function ricevi(db, ctx, corpo) {
   return { status: 200, body: 'ok' };
 }
 
+/* 1 dic 2026 — RECUPERA: le fatture che Openapi ha gia' ricevuto per questa
+   partita IVA (es. arrivate col codice JKKZDGR prima di «Attiva la ricezione»,
+   o un avviso perso). Si passano da ricevi(): stessi controlli, niente doppioni.
+   Max 3 pagine e 15 fatture nuove per volta (Netlify taglia a 30 s). */
+async function recupera(db, ctx) {
+  const { BASE, TOKEN, AMBIENTE, uid, piva } = ctx;
+  if (!piva) return { status: 400, body: { error: 'Manca la tua partita IVA in Dati azienda.' } };
+  const { data: r } = await db.from('gest_sdi_ricezione').select('user_id').eq('user_id', uid).eq('ambiente', AMBIENTE).maybeSingle();
+  if (!r) return { status: 400, body: { error: 'Prima attiva la ricezione.' } };
+  const inizio = Date.now();
+  let nuove = 0, viste = 0;
+  for (let pag = 1; pag <= 3; pag++) {
+    const g = await chiama(BASE, TOKEN, 'GET', '/invoices?type=1&recipient=' + encodeURIComponent(piva) + '&page=' + pag);
+    if (!g.ok) {
+      if (pag === 1) return { status: 502, body: { error: 'Openapi non ha dato l\'elenco: ' + ((g.json && (g.json.message || g.json.error)) || ('errore ' + g.status)) } };
+      break;
+    }
+    const lista = g.json && Array.isArray(g.json.data) ? g.json.data : (Array.isArray(g.json) ? g.json : []);
+    if (!lista.length) break;
+    for (const f of lista) {
+      if (!f || typeof f.uuid !== 'string') continue;
+      viste++;
+      const { data: gia } = await db.from('gest_fatture_ricevute').select('id').eq('user_id', uid).eq('sdi_uuid', f.uuid).maybeSingle();
+      if (gia) continue;
+      const x = await ricevi(db, { BASE, TOKEN, AMBIENTE }, { invoice: { uuid: f.uuid } });
+      if (x.status === 200 && x.body === 'ok') nuove++;
+      if (nuove >= 15 || Date.now() - inizio > 20000) return { status: 200, body: { ok: true, nuove, viste, altre: true } };
+    }
+  }
+  return { status: 200, body: { ok: true, nuove, viste } };
+}
+
 module.exports = {
   CODICE_DESTINATARIO, segretoRicevuta, leggiFattura, trovaUuid,
-  stato, attiva, prova, sblocca, segnaVista, file, ricevi
+  stato, attiva, prova, sblocca, segnaVista, file, ricevi, recupera
 };

@@ -177,10 +177,10 @@ exports.handler = async function (event) {
     const idR = q && q.ricevuta_id;
     let r;
     if (azione === 'ric_stato') r = { status: 200, body: await RIC.stato(db, uid, AMBIENTE) };
-    else if (azione === 'ric_attiva' || azione === 'ric_prova') {
+    else if (azione === 'ric_attiva' || azione === 'ric_prova' || azione === 'ric_recupera') {
       const { data: az } = await db.from('gest_azienda').select('nome,piva,email').eq('user_id', uid).maybeSingle();
       ctx.az = az || {}; ctx.piva = soloCifre(az && az.piva);
-      r = azione === 'ric_attiva' ? await RIC.attiva(db, ctx) : await RIC.prova(db, ctx);
+      r = azione === 'ric_attiva' ? await RIC.attiva(db, ctx) : azione === 'ric_recupera' ? await RIC.recupera(db, ctx) : await RIC.prova(db, ctx);
     }
     else if (!idR) r = { status: 400, body: { error: 'Mancano dei dati.' } };
     else if (azione === 'ric_sblocca') r = await RIC.sblocca(db, uid, idR);
