@@ -193,6 +193,21 @@ exports.handler = async function (event) {
   const { data: f } = await db.from(TAB).select('*').eq('id', fattura_id).eq('user_id', uid).maybeSingle();
   if (!f || f.eliminato_il) return risposta(404, { error: 'Fattura non trovata.' });
 
+  /* ---------- IL PDF DI UNA FATTURA GIA' ALLO SDI (1 dic 2026, gestionale del sito) ----------
+     Lo prepara Openapi dal file elettronico: e' la stessa copia di cortesia
+     che arriva al cliente per email. */
+  if (azione === 'pdf') {
+    if (!f.sdi_uuid) return risposta(400, { error: 'Questa fattura non è ancora andata allo SDI: il PDF c\'è dopo l\'invio.' });
+    try {
+      const rp = await fetch(BASE.replace(/\/+$/, '') + '/invoices_download/' + encodeURIComponent(f.sdi_uuid), {
+        headers: { Authorization: 'Bearer ' + TOKEN, Accept: 'application/pdf' }
+      });
+      const buf = Buffer.from(await rp.arrayBuffer());
+      if (!rp.ok || buf.slice(0, 5).toString() !== '%PDF-') return risposta(502, { error: 'Openapi non ha ancora preparato il PDF: riprova fra qualche minuto.' });
+      return risposta(200, { ok: true, nome: 'Fattura-' + f.numero + '-' + f.anno + '.pdf', tipo: 'application/pdf', base64: buf.toString('base64') });
+    } catch (e) { return risposta(502, { error: 'Openapi non risponde: riprova fra poco.' }); }
+  }
+
   /* ---------- RILEGGI L'ESITO ---------- */
   if (azione === 'stato') {
     if (!f.sdi_uuid) return risposta(200, { ok: true, ambiente: AMBIENTE, fattura: f });

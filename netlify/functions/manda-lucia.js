@@ -1,6 +1,10 @@
 // =====================================================================
 // «MANDA A LUCIA» — 1 dicembre 2026 (gestionale-sito.html)
 //
+// 1 dic 2026 (sera): con { tipo:'famiglia' } manda invece le SPESE DI FAMIGLIA
+// per la dichiarazione (sito_spese_famiglia): elenco + ricevute. Non calcola
+// detrazioni: le valuta Lucia.
+//
 // Manda alla commercialista le SPESE DEL SITO di un periodo (mese o 3 mesi):
 // elenco + ricevute (foto/PDF) attaccate. Serve a Lucia per le autofatture /
 // reverse charge dei fornitori stranieri. NON calcola tasse e NON fa
@@ -55,6 +59,8 @@ exports.handler = async (event) => {
   const { data: imp } = await db.from('sito_impostazioni').select('valore').eq('chiave', 'lucia_email').maybeSingle();
   const lucia = T(imp && imp.valore);
   if (!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(lucia)) return r(400, { codice: 'senza_email', error: 'Manca l\'email di Lucia.' });
+
+  if (q.tipo === 'famiglia') return famiglia(db, uid, email, lucia, da, a, RESEND);
 
   const { data: reparti } = await db.from('gest_mestieri').select('id,nome').eq('user_id', uid).is('eliminato_il', null);
   const rep = (reparti || []).find(x => T(x.nome).toLowerCase() === REPARTO);
@@ -135,3 +141,56 @@ exports.handler = async (event) => {
     .in('id', ids).eq('user_id', uid).select('id');
   return r(200, { ok: true, a: lucia, spese: spese.length, ricevute: allegati.length, mancano: spese.length - conRic.size, segnate: (seg || []).length });
 };
+
+/* ---------- SPESE DI FAMIGLIA PER LA DICHIARAZIONE ---------- */
+const CAT = { dentista: 'Dentista', mediche: 'Spese mediche', farmacia: 'Farmacia', sport: 'Sport del bambino', altro: 'Altro' };
+const CHI = { io: 'Alessio', moglie: 'Moglie', figlio: 'Figlio' };
+async function famiglia(db, uid, email, lucia, da, a, RESEND) {
+  const { data: spese, error } = await db.from('sito_spese_famiglia')
+    .select('id,data,categoria,chi,importo,note,storage_path')
+    .eq('user_id', uid).is('eliminato_il', null).gte('data', da).lte('data', a).order('data', { ascending: true });
+  if (error) return r(500, { error: 'Non riesco a leggere le spese.' });
+  if (!spese || !spese.length) return r(400, { codice: 'vuoto', error: 'Nessuna spesa in questo periodo.' });
+  const allegati = [], conRic = new Set(), fuori = []; let tot = 0;
+  for (const s of spese) {
+    const p = T(s.storage_path);
+    if (!p || !p.startsWith(uid + '/')) continue;
+    const { data: blob } = await db.storage.from(BUCKET).download(p);
+    if (!blob) continue;
+    const buf = Buffer.from(await blob.arrayBuffer());
+    const ext = (/\.([a-z0-9]{2,4})$/i.exec(p) || [, 'pdf'])[1].toLowerCase();
+    const nome = nomeFile(s.data + '_' + (CAT[s.categoria] || 'spesa') + '_' + (CHI[s.chi] || '')) + '_' + (allegati.length + 1) + '.' + ext;
+    if (tot + buf.length > MAX_TOT) { fuori.push(nome); continue; }
+    tot += buf.length; conRic.add(s.id);
+    allegati.push({ filename: nome, content: buf.toString('base64') });
+  }
+  const righe = spese.map(s => '<tr><td>' + dataIt(s.data) + '</td><td><b>' + esc(CAT[s.categoria] || s.categoria) + '</b>' + (s.note ? '<br><small>' + esc(s.note) + '</small>' : '') + '</td>'
+    + '<td>' + esc(CHI[s.chi] || s.chi) + '</td><td style="text-align:right">' + eur(s.importo) + '</td>'
+    + '<td>' + (conRic.has(s.id) ? 'Allegata' : '<b style="color:#c62828">Manca</b>') + '</td></tr>').join('');
+  const totale = spese.reduce((t, s) => t + Math.round((+s.importo || 0) * 100), 0) / 100;
+  const html = '<div style="font-family:Arial,sans-serif;font-size:15px;color:#0f172a;line-height:1.5">'
+    + '<p>Gentile Lucia,</p><p>ti mando le <b>spese di famiglia per la dichiarazione</b> dal <b>' + dataIt(da) + '</b> al <b>' + dataIt(a) + '</b>, con le ricevute in allegato.</p>'
+    + '<table cellpadding="8" style="border-collapse:collapse;border:1px solid #e2e8f0;font-size:14px">'
+    + '<tr style="background:#f1f5f9"><th align="left">Data</th><th align="left">Spesa</th><th align="left">Per chi</th><th align="right">Importo</th><th align="left">Ricevuta</th></tr>'
+    + righe + '<tr><td colspan="3"><b>Totale</b></td><td style="text-align:right"><b>' + eur(totale) + '</b></td><td></td></tr></table>'
+    + (fuori.length ? '<p style="color:#c62828">Alcune ricevute erano troppo pesanti per l\'email: te le mando a parte.</p>' : '')
+    + '<p>Un cordiale saluto,<br>Alessio Pinto</p></div>';
+  const rr = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + RESEND, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      from: '"Alessio Pinto - TrovaImpresa" <' + MITTENTE + '>', to: [lucia], reply_to: email,
+      subject: 'Spese di famiglia per la dichiarazione dal ' + dataIt(da) + ' al ' + dataIt(a),
+      html, attachments: allegati.length ? allegati : undefined
+    })
+  });
+  const risp = await rr.json().catch(() => ({}));
+  if (!rr.ok) {
+    console.error('[manda-lucia] famiglia Resend', rr.status, risp && risp.message);
+    if (rr.status === 429) return r(429, { codice: 'quota', error: 'Oggi le email del sito sono finite: riprova domani.' });
+    return r(502, { error: 'Il servizio email non l\'ha presa: riprova fra poco.' });
+  }
+  await db.from('sito_spese_famiglia').update({ mandata_lucia_il: new Date().toISOString() })
+    .in('id', spese.map(s => s.id)).eq('user_id', uid);
+  return r(200, { ok: true, a: lucia, spese: spese.length, ricevute: allegati.length, mancano: spese.length - conRic.size });
+}

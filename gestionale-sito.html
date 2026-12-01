@@ -7,6 +7,7 @@
 <title>Gestionale contabilità sito TrovaImpresa</title>
 <!-- 1 dic 2026 — IL GESTIONALE DEL SITO (solo per Alessio).
      Si apre dal pannello admin («Gestionale TrovaImpresa Alessio»).
+     1 dic 2026 (sera): basta da sola, nessun link verso gestionale-app.html.
      Voce per voce, con scritto per chi serve. Legge le stesse tabelle del
      gestionale normale (reparto «TrovaImpresa»): quello che c'e' di la' si
      vede qui. Il codice sta in js/gestionale-sito.js. -->
@@ -95,15 +96,16 @@ table.trim th{background:#F1F5F9;font-size:15px;color:var(--testo-2)}
       <button type="button" class="voce" data-v="fatt"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#0B4BC4" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg></span><span class="t"><b>Fatture ai clienti</b><small>Per i clienti</small></span><span class="n" id="n-fatt"></span></button>
       <button type="button" class="voce" data-v="spazi"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#0B4BC4" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M7 21h10"/></svg></span><span class="t"><b>Spazi venduti</b><small>Per te</small></span><span class="n" id="n-spazi"></span></button>
       <button type="button" class="voce" data-v="acq"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#6D28D9" stroke-width="2" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.6 12.4a1 1 0 0 0 1 .8h9.7a1 1 0 0 0 1-.8L21 7H6"/></svg></span><span class="t"><b>Acquisti e abbonamenti</b><small>Per Lucia</small></span><span class="n" id="n-acq"></span></button>
+      <button type="button" class="voce" data-v="fam"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#6D28D9" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/></svg></span><span class="t"><b>Spese di famiglia</b><small>Per Lucia · dichiarazione</small></span><span class="n" id="n-fam"></span></button>
       <button type="button" class="voce" data-v="f24"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#B45309" stroke-width="2" aria-hidden="true"><path d="M3 21h18M5 21V10M19 21V10M9 21V10M15 21V10M2 10l10-6 10 6z"/></svg></span><span class="t"><b>F24 e bollo</b><small>Per lo Stato</small></span><span class="n" id="n-f24"></span></button>
       <button type="button" class="voce" data-v="doc"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="2" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span><span class="t"><b>Documenti</b><small>Per te</small></span><span class="n" id="n-doc"></span></button>
+      <button type="button" class="voce" data-v="az"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="2" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h8l6 6v12z"/><path d="M9 13h6M9 17h6"/></svg></span><span class="t"><b>Dati azienda</b><small>Per te</small></span><span class="n" id="n-az"></span></button>
     </nav>
-    <a class="torna" href="/gestionale-app.html?vedi=" target="_blank" rel="noopener">Apri il gestionale completo ›</a>
   </aside>
   <main id="main"><div class="cent"><p>Apertura…</p></div></main>
 </div>
 <script src="/js/ti-finestra.js?v=1"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="/js/gestionale-sito.js?v=1dic2"></script>
+<script src="/js/gestionale-sito.js?v=1dic3"></script>
 </body>
 </html>

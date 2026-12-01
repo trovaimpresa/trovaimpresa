@@ -89,7 +89,7 @@ function destinatario(d) {
 }
 
 /* ---------- IL FILE PER LO SDI (stesso schema del gestionale, provato in sandbox) ---------- */
-function costruisciXml(az, d, f, c, descrizione) {
+function costruisciXml(az, d, f, c, descrizione, modo) {
   const piva = pul(az.piva);
   const dest = destinatario(d);
   const prog = (Date.now().toString(36) + crypto.randomBytes(2).toString('hex')).toUpperCase().slice(-10);
@@ -132,7 +132,7 @@ function costruisciXml(az, d, f, c, descrizione) {
   x += '        <AliquotaIVA>0.00</AliquotaIVA>\n        <Natura>N2.2</Natura>\n      </DettaglioLinee>\n';
   x += '      <DatiRiepilogo>\n        <AliquotaIVA>0.00</AliquotaIVA>\n        <Natura>N2.2</Natura>\n        <ImponibileImporto>' + num(c.prezzo) + '</ImponibileImporto>\n';
   x += '        <Imposta>0.00</Imposta>\n        <RiferimentoNormativo>Art. 1 c. 54-89 L. 190/2014 - regime forfettario</RiferimentoNormativo>\n      </DatiRiepilogo>\n    </DatiBeniServizi>\n';
-  x += '    <DatiPagamento>\n      <CondizioniPagamento>TP02</CondizioniPagamento>\n      <DettaglioPagamento>\n        <ModalitaPagamento>MP08</ModalitaPagamento>\n';
+  x += '    <DatiPagamento>\n      <CondizioniPagamento>TP02</CondizioniPagamento>\n      <DettaglioPagamento>\n        <ModalitaPagamento>' + (modo === 'bonifico' ? 'MP05' : 'MP08') + '</ModalitaPagamento>\n';
   x += '        <ImportoPagamento>' + num(c.totale) + '</ImportoPagamento>\n      </DettaglioPagamento>\n    </DatiPagamento>\n';
   x += '  </FatturaElettronicaBody>\n</p:FatturaElettronica>\n';
   return x;
@@ -225,10 +225,15 @@ async function lavora(id) {
   let ann = null;
   if (q.annuncio_id) ({ data: ann } = await s.from('annunci_pubblicitari').select('id,impresa_id,spazio_id,citta').eq('id', q.annuncio_id).maybeSingle());
   const impresaId = q.impresa_id || (ann && ann.impresa_id);
-  if (!impresaId) return sbaglio('non so di quale impresa è questo incasso');
-  const { data: imp } = await s.from('imprese').select('id,nome,email').eq('id', impresaId).maybeSingle();
-  const { data: d } = await s.from('dati_fatturazione').select('*').eq('impresa_id', impresaId).maybeSingle();
-  const nomeImp = (imp && imp.nome) || ('Impresa ' + impresaId);
+  /* 1 dic 2026 (sera) — dati_cliente: scritti a mano da Alex nel gestionale
+     del sito (fattura a mano, o impresa che non ha scritto i suoi dati).
+     Valgono al posto di dati_fatturazione. */
+  const aMano = q.dati_cliente && typeof q.dati_cliente === 'object' && q.dati_cliente.denominazione ? q.dati_cliente : null;
+  if (!impresaId && !aMano) return sbaglio('non so di quale impresa è questo incasso');
+  let imp = null, d = aMano;
+  if (impresaId) ({ data: imp } = await s.from('imprese').select('id,nome,email').eq('id', impresaId).maybeSingle());
+  if (!d && impresaId) ({ data: d } = await s.from('dati_fatturazione').select('*').eq('impresa_id', impresaId).maybeSingle());
+  const nomeImp = (aMano && aMano.denominazione) || (imp && imp.nome) || ('Impresa ' + impresaId);
 
   if (!q.fattura_id && !d) {
     await segna({ stato: 'attesa_dati', impresa_id: impresaId });
@@ -257,7 +262,7 @@ async function lavora(id) {
   const c = conti(q.centesimi);
   const spazio = ann ? nomeSpazio(ann.spazio_id) + (ann.citta ? ' a ' + ann.citta : '') : 'spazio pubblicitario';
   const periodo = q.periodo_a ? ' - periodo dal ' + giornoIt(q.periodo_da) + ' al ' + giornoIt(q.periodo_a) : '';
-  const descrizione = 'Spazio pubblicitario su trovaimpresa.com: ' + spazio + periodo;
+  const descrizione = String(q.descrizione || '').trim() || ('Spazio pubblicitario su trovaimpresa.com: ' + spazio + periodo);
 
   /* --- 1. la fattura nel gestionale (il numero lo da' il database) --- */
   if (!q.fattura_id) {
@@ -271,6 +276,7 @@ async function lavora(id) {
     });
     if (error || !nuova) return sbaglio('la fattura non si è creata nel gestionale: ' + (error ? error.message : 'nessuna risposta'));
     q.fattura_id = nuova.id;
+    if (q.modo === 'bonifico') await s.from('gest_fatture').update({ modo_pagamento: 'bonifico' }).eq('id', nuova.id);
     await segna({ stato: 'da_fare', impresa_id: impresaId, errore: null });
   }
   const { data: f } = await s.from('gest_fatture').select('*').eq('id', q.fattura_id).maybeSingle();
@@ -293,7 +299,7 @@ async function lavora(id) {
     const SDI = require('../sdi');
     const xml = costruisciXml(
       { nome: az.nome, piva: az.piva, cod_fiscale: az.cod_fiscale, indirizzo: az.indirizzo, cap: az.cap, citta: az.citta, prov: az.prov },
-      dF, { data: String(f.data).slice(0, 10), numero: f.numero }, c, descrizione);
+      dF, { data: String(f.data).slice(0, 10), numero: f.numero }, c, descrizione, q.modo);
     const errAn = await SDI.assicuraAnagrafica(s, BASE, TOKEN, AMBIENTE, az.user_id, az, pul(az.piva));
     if (errAn) return sbaglio(errAn);
     const inv = await SDI.chiamaOpenapi(BASE, TOKEN, 'POST', '/invoices', xml, 'application/xml');
@@ -314,7 +320,7 @@ async function lavora(id) {
 
   /* --- 3. l'email al cliente col PDF --- */
   if (!q.email_cliente_il) {
-    const a = (imp && imp.email) || null;
+    const a = (aMano && String(aMano.email || '').trim()) || (imp && imp.email) || null;
     if (!a) {
       await segna({ email_cliente_il: new Date().toISOString(), errore: 'impresa senza email: PDF non mandato' });
       return { ok: true, numero: f.numero, email: false };
@@ -330,7 +336,7 @@ async function lavora(id) {
     }
     const nomeFile = 'Fattura-' + f.numero + '-' + f.anno + '-TrovaImpresa.pdf';
     const esito = await email(a, 'La tua fattura n. ' + f.numero + ' del ' + giornoIt(f.data) + ' - TrovaImpresa',
-      LOGO + '<p>Ciao,</p><p>grazie per la tua pubblicità su TrovaImpresa. In allegato trovi la fattura n. <b>' + f.numero + '</b> del ' + giornoIt(f.data)
+      LOGO + '<p>Ciao,</p><p>' + (q.descrizione ? 'grazie per aver scelto TrovaImpresa.' : 'grazie per la tua pubblicità su TrovaImpresa.') + ' In allegato trovi la fattura n. <b>' + f.numero + '</b> del ' + giornoIt(f.data)
       + ' per <b>' + euro(c.totale) + '</b>.</p>'
       + '<p style="color:#555">' + esc(descrizione) + '</p>'
       + (dF.tipo === 'privato'

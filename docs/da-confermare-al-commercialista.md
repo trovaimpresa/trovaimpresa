@@ -144,6 +144,22 @@ correggerne una la strada è la **nota di credito**.
 
 ---
 
+## 8. Le cose di Alessio (gestionale contabilità del sito) — 1 dic 2026
+
+Domande per **Lucia**. Il gestionale raccoglie e manda: non calcola tasse né detrazioni,
+e finché Lucia non risponde non scrive regole.
+
+1. **Dichiarazione**: con la partita IVA (forfettario) e il lavoro da dipendente, Lucia fa il
+   **Modello Redditi PF** e non il 730? (Fonti cercate il 1 dic: con P.IVA il 730 non si usa.)
+2. **Spese di famiglia** (dentista, spese mediche, farmacia, sport del bambino, altro):
+   quali le servono, in che forma (scontrino parlante col codice fiscale? fattura? pagamento
+   tracciabile?) e quando gliele mando (una volta l'anno o più spesso)?
+3. **Bollo delle fatture**: le date per pagarlo con l'F24 e il codice tributo.
+4. **Fattura a mano** (incassi fuori da Stripe): stessa regola della pubblicità, il bollo da 2 €
+   sopra 77,47 € sta **dentro** quello che ha pagato il cliente (voce = pagato − 2). Va bene così?
+
+---
+
 # Per un legale, non per il commercialista
 
 Il gestionale genera anche due documenti che il cliente firma. I testi li ho scritti io e vanno

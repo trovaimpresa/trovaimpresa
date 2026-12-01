@@ -166,6 +166,12 @@ const avHtml=`
           <div class="field"><label>Codice fiscale</label><input id="a-cf" value="${esc(a.cod_fiscale||"")}" placeholder="Se diverso dalla P.IVA"></div>
         </div>
         <div class="sh-nota">Compaiono in cima a ogni PDF di preventivo e fattura.</div>
+        <!-- 1 dic 2026 — inizio attivita' e codice ATECO: facoltativi, dal
+             certificato di attribuzione della partita IVA. -->
+        <div class="row2">
+          <div class="field"><label>Inizio attività (facoltativo)</label><input id="a-inizio" type="date" value="${esc(a.inizio_attivita||"")}"></div>
+          <div class="field"><label>Codice ATECO (facoltativo)</label><input id="a-ateco" value="${esc(a.ateco||"")}" placeholder="Es. 43.39.01"></div>
+        </div>
       </div>
 
       <div class="sh-b">
@@ -288,6 +294,8 @@ const avHtml=`
     row.regime_fiscale = v("#a-regime")||null;
     row.sdi_codice     = v("#a-sdi").toUpperCase()||null;
     row.sdi_pec        = v("#a-pec")||null;
+    if($("#a-inizio"))row.inizio_attivita = v("#a-inizio")||null;
+    if($("#a-ateco"))row.ateco            = v("#a-ateco")||null;
     const gg=parseInt($("#a-gg")?$("#a-gg").value:"",10);
     if(gg>0)row.giorni_pagamento=gg;
     /* obiettivo CFP: il campo c'e' solo per gli studi, quindi si scrive solo
@@ -366,7 +374,7 @@ const avHtml=`
                "cod_fiscale","cap","citta","prov","regime_fiscale","sdi_codice","sdi_pec",
                "pol_compagnia","pol_numero","pol_massimale","pol_scadenza",
                "riepilogo_lunedi","avvisi_esclusi","avvisi_solo_lunedi","tariffa_oraria",
-               "albo_nome","albo_numero","tecnico_firma"];
+               "albo_nome","albo_numero","tecnico_firma","inizio_attivita","ateco"];
     const tolte=[];
     while(error){
       const c=OPZ.find(x=>!tolte.includes(x)&&(error.message||"").indexOf(x)>=0);

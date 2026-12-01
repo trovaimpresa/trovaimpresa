@@ -14,7 +14,12 @@
                                     (spesa_id) · «Manda a Lucia» (manda-lucia.js)
                                     e «Scarica il pacchetto» (zip nel browser)
      f24   F24 e bollo              bollo da 2 € delle fatture emesse, per trimestre
-     doc   Documenti                gest_foto tipo doc_azienda (si aggiungono di la')
+     fam   Spese di famiglia        sito_spese_famiglia (per la dichiarazione, Per Lucia)
+     doc   Documenti                gest_foto tipo doc_azienda + gest_scadenze (documento_id)
+     az    Dati azienda             gest_azienda (gli stessi del gestionale)
+   1 dic 2026 (sera): la pagina basta da sola, niente porte verso
+   gestionale-app.html. Fattura a mano: netlify/functions/fattura-a-mano.js
+   (stessa coda e stessi conti della pubblicita'). PDF: sdi.js azione «pdf».
    ⛔ Elenchi: in cima le ULTIME cose salvate.
    ⛔ Domande: tiChiedi/tiAvviso (js/ti-finestra.js), mai confirm/alert.
    ⛔ Regole fiscali: NON se ne inventano. Le date del bollo sono «da
@@ -79,23 +84,25 @@
     document.querySelectorAll('.voce').forEach(function (b) { b.addEventListener('click', function () { vai(b.dataset.v); }); });
     var v = (location.hash || '').replace('#', '');
     await carica();
-    vai(['casa', 'fatt', 'spazi', 'acq', 'f24', 'doc'].indexOf(v) >= 0 ? v : 'casa');
+    vai(['casa', 'fatt', 'spazi', 'acq', 'fam', 'f24', 'doc', 'az'].indexOf(v) >= 0 ? v : 'casa');
   }
 
   /* ---------- lettura di tutto ---------- */
   async function carica() {
     var anno = new Date().getFullYear();
     var q = await Promise.all([
-      sb.from('gest_fatture').select('id,anno,numero,tipo,data,stato,cli_nome,bollo,sdi_stato,sdi_esito,sdi_ambiente,created_at').eq('user_id', uid).eq('mestiere_id', REP).is('eliminato_il', null).order('created_at', { ascending: false }).limit(300),
+      sb.from('gest_fatture').select('id,anno,numero,tipo,data,stato,data_pagata,cli_nome,bollo,sdi_uuid,sdi_stato,sdi_esito,sdi_ambiente,created_at').eq('user_id', uid).eq('mestiere_id', REP).is('eliminato_il', null).order('created_at', { ascending: false }).limit(300),
       sb.from('gest_fatture_totali').select('fattura_id,totale_documento').eq('user_id', uid).eq('mestiere_id', REP),
-      sb.from('fatture_pubblicita').select('id,impresa_id,centesimi,pagato_il,stato,fattura_id,errore,creata_il').order('creata_il', { ascending: false }).limit(200),
+      sb.from('fatture_pubblicita').select('id,impresa_id,centesimi,pagato_il,stato,fattura_id,errore,creata_il,dati_cliente,descrizione').order('creata_il', { ascending: false }).limit(200),
       sb.from('annunci_pubblicitari').select('id,spazio_id,citta,impresa_id,prezzo,data_inizio,data_fine,stato,rinnovo_auto,disdetto_il,created_at').eq('stato', 'pagato').order('created_at', { ascending: false }),
       sb.from('gest_fornitori').select('id,nome,piva,provenienza').eq('user_id', uid).eq('mestiere_id', REP).is('eliminato_il', null),
       sb.from('gest_fatture_fornitori').select('id,fornitore_id,numero,data,importo,note,pagata_con,abbonamento,mandata_lucia_il,created_at').eq('user_id', uid).eq('mestiere_id', REP).is('eliminato_il', null).order('data', { ascending: false }).order('created_at', { ascending: false }).limit(500),
       sb.from('gest_foto').select('id,spesa_id,storage_path,nome_file').eq('user_id', uid).not('spesa_id', 'is', null).is('eliminato_il', null),
-      sb.from('gest_fatture_ricevute').select('id,fornitore_nome,numero,data,importo,ambiente,ricevuta_il').eq('user_id', uid).order('ricevuta_il', { ascending: false }).limit(200),
+      sb.from('gest_fatture_ricevute').select('id,fornitore_nome,numero,data,importo,ambiente,ricevuta_il,vista,sbloccata').eq('user_id', uid).order('ricevuta_il', { ascending: false }).limit(200),
       sb.from('gest_foto').select('id,nome_file,categoria,scadenza,storage_path,created_at').eq('user_id', uid).eq('tipo', 'doc_azienda').is('eliminato_il', null).order('created_at', { ascending: false }),
-      sb.from('sito_impostazioni').select('chiave,valore')
+      sb.from('sito_impostazioni').select('chiave,valore'),
+      sb.from('sito_spese_famiglia').select('id,data,categoria,chi,importo,note,storage_path,nome_file,mandata_lucia_il,created_at').eq('user_id', uid).is('eliminato_il', null).order('data', { ascending: false }).order('created_at', { ascending: false }).limit(1000),
+      sb.from('gest_azienda').select('*').eq('user_id', uid).maybeSingle()
     ]);
     D.fatture = q[0].data || [];
     D.tot = {}; (q[1].data || []).forEach(function (t) { D.tot[t.fattura_id] = t.totale_documento; });
@@ -109,6 +116,8 @@
     D.sdi = q[7].data || [];
     D.doc = q[8].data || [];
     D.imp = {}; (q[9].data || []).forEach(function (x) { D.imp[x.chiave] = x.valore; });
+    D.fam = q[10].data || [];
+    D.az = q[11].error ? null : (q[11].data || {});
     /* i nomi delle imprese che hanno comprato (coda + spazi) */
     var ids = {}; D.coda.concat(D.spazi).forEach(function (x) { if (x.impresa_id) ids[x.impresa_id] = 1; });
     D.imprese = {};
@@ -136,8 +145,10 @@
     var ns = D.spazi.filter(spazioScade).length;
     var na = speseSenzaRic().length;
     var nd = D.doc.filter(function (d) { var g = giorniA(d.scadenza); return g != null && g <= 30; }).length;
-    badge('fatt', nf); badge('spazi', ns); badge('acq', na); badge('doc', nd);
-    badge('casa', nf + ns + na + nd);
+    var nfa = D.fam.filter(function (x) { return !x.storage_path; }).length;
+    var nsdi = D.sdi.filter(function (x) { return !x.vista; }).length;
+    badge('fatt', nf); badge('spazi', ns); badge('acq', na + nsdi); badge('doc', nd); badge('fam', nfa);
+    badge('casa', nf + ns + na + nsdi + nd + nfa);
   }
 
   /* ---------- navigazione ---------- */
@@ -145,7 +156,7 @@
     voceOra = v;
     document.querySelectorAll('.voce').forEach(function (b) { b.classList.toggle('on', b.dataset.v === v); });
     if (history.replaceState) history.replaceState(null, '', '#' + v);
-    ({ casa: vCasa, fatt: vFatt, spazi: vSpazi, acq: vAcq, f24: vF24, doc: vDoc })[v]();
+    ({ casa: vCasa, fatt: vFatt, spazi: vSpazi, acq: vAcq, fam: vFam, f24: vF24, doc: vDoc, az: vAz })[v]();
     window.scrollTo(0, 0);
   }
 
@@ -167,6 +178,10 @@
     h += box('acq', 'Acquisti e abbonamenti', perchi('p-lucia', 'Per Lucia'),
       (sr.length ? '<p class="rosso">' + sr.length + (sr.length === 1 ? ' ricevuta da caricare' : ' ricevute da caricare') + '</p>' : (D.spese.length ? '<p class="verde">Ricevute tutte caricate</p>' : '<p>Ancora nessuna spesa</p>'))
       + (nonMandate ? '<p>' + cap(MESI[meseScorso.m - 1]) + ': non ancora mandato a Lucia</p>' : ''));
+    var famNo = D.fam.filter(function (x) { return !x.storage_path; }).length;
+    h += box('fam', 'Spese di famiglia', perchi('p-lucia', 'Per Lucia · dichiarazione'),
+      (famNo ? '<p class="rosso">' + famNo + (famNo === 1 ? ' ricevuta da caricare' : ' ricevute da caricare') + '</p>' : '')
+      + '<p>' + D.fam.length + (D.fam.length === 1 ? ' spesa' : ' spese') + ' salvate</p>');
     h += box('f24', 'F24 e bollo', perchi('p-stato', 'Per lo Stato'),
       '<p>Bollo ' + tq.t + '° trimestre: <b>' + eur(tq.euro) + '</b> (' + tq.n + (tq.n === 1 ? ' fattura' : ' fatture') + ' sopra 77,47 €)</p>');
     h += box('doc', 'Documenti', perchi('p-te', 'Per te'),
@@ -180,27 +195,148 @@
   function statoCoda(s) { return s === 'attesa_dati' ? 'aspetta i dati del cliente' : s === 'errore' ? 'errore, da guardare' : s === 'da_fare' ? 'si fa da sola fra poco' : s; }
 
   /* ---------- FATTURE AI CLIENTI ---------- */
+  var BTN_P = 'style="min-height:42px;padding:6px 14px;font-size:16px"';
   function vFatt() {
     var h = '<h1>Fatture ai clienti</h1>' + perchi('p-cli', 'Per i clienti');
     if (D.ambiente === 'test') h += '<div class="avviso err">Le fatture vanno allo SDI di PROVA: non valgono. Su Netlify va messo l\'indirizzo vero di Openapi.</div>';
-    h += '<div class="barra"><a class="btn b2" href="/gestionale-app.html?vedi=" target="_blank" rel="noopener">Apri le fatture nel gestionale</a></div>';
+    h += '<div class="barra"><button type="button" class="btn" id="fa-nuova">+ Nuova fattura</button></div><div id="fa-modulo"></div>';
     var ca = codaAperta();
     if (ca.length) {
       h += '<div class="mese">Da sistemare</div>';
       h += ca.map(function (c) {
-        return '<div class="riga"><div class="chi"><b>' + esc(nomeImp(c.impresa_id)) + '</b><small>Pagato il ' + dIt(String(c.pagato_il || '').slice(0, 10)) + ' · pubblicità</small></div>'
-          + '<span class="tag ' + (c.stato === 'errore' ? 't-no' : 't-att') + '">' + esc(statoCoda(c.stato)) + '</span><div class="soldi">' + eur(c.centesimi / 100) + '</div></div>';
+        var chi = c.dati_cliente && c.dati_cliente.denominazione ? c.dati_cliente.denominazione : nomeImp(c.impresa_id);
+        return '<div class="riga"><div class="chi"><b>' + esc(chi) + '</b><small>Pagato il ' + dIt(String(c.pagato_il || '').slice(0, 10)) + ' · ' + (c.descrizione ? esc(c.descrizione) : 'pubblicità') + '</small></div>'
+          + '<span class="tag ' + (c.stato === 'errore' ? 't-no' : 't-att') + '">' + esc(statoCoda(c.stato)) + '</span><div class="soldi">' + eur(c.centesimi / 100) + '</div>'
+          + (c.stato === 'attesa_dati' || c.stato === 'errore' ? '<button type="button" class="btn b2" ' + BTN_P + ' data-coda="' + esc(c.id) + '">Scrivi tu i dati</button>' : '') + '</div>';
       }).join('');
     }
     h += '<div class="mese">Fatte</div>';
     if (!D.fatture.length) h += '<div class="vuoto">Ancora nessuna fattura. Si fanno da sole a ogni pagamento della pubblicità.</div>';
     h += D.fatture.map(function (f) {
       var sdi = f.sdi_stato ? (/consegn|accett|inviat/i.test(f.sdi_stato) ? 't-ok' : /scart|error/i.test(f.sdi_stato) ? 't-no' : 't-att') : 't-grigio';
+      var pag = !f.numero ? '' : (f.stato === 'pagata' ? '<span class="tag t-ok">Pagata</span>' : '<span class="tag t-att">Da incassare</span>');
+      var bott = (f.sdi_uuid ? '<button type="button" class="btn b2" ' + BTN_P + ' data-fpdf="' + esc(f.id) + '">PDF</button>' : '')
+        + (f.numero && f.stato !== 'pagata' && f.tipo !== 'nota_credito' ? '<button type="button" class="btn b2" ' + BTN_P + ' data-fpag="' + esc(f.id) + '">Segna pagata</button>' : '');
       return '<div class="riga"><div class="chi"><b>' + (f.numero ? 'N. ' + f.numero + '/' + f.anno + ' · ' : 'Bozza · ') + esc(f.cli_nome || '—') + '</b><small>' + dIt(f.data) + (f.bollo > 0 ? ' · con bollo 2 €' : '') + '</small></div>'
-        + '<span class="tag ' + sdi + '">' + (f.sdi_stato ? 'SDI: ' + esc(f.sdi_stato) : 'Non inviata allo SDI') + (f.sdi_ambiente === 'test' ? ' (prova)' : '') + '</span>'
-        + '<div class="soldi">' + (D.tot[f.id] != null ? eur(D.tot[f.id]) : '') + '</div></div>';
+        + pag + '<span class="tag ' + sdi + '">' + (f.sdi_stato ? 'SDI: ' + esc(f.sdi_stato) : 'Non inviata allo SDI') + (f.sdi_ambiente === 'test' ? ' (prova)' : '') + '</span>'
+        + '<div class="soldi">' + (D.tot[f.id] != null ? eur(D.tot[f.id]) : '') + '</div>' + bott + '</div>';
     }).join('');
     main.innerHTML = h;
+    document.getElementById('fa-nuova').addEventListener('click', function () { moduloFattura(null); });
+    main.querySelectorAll('[data-coda]').forEach(function (b) { b.addEventListener('click', function () { moduloFattura(D.coda.find(function (c) { return String(c.id) === b.dataset.coda; })); }); });
+    main.querySelectorAll('[data-fpdf]').forEach(function (b) { b.addEventListener('click', function () { pdfFattura(b.dataset.fpdf, b); }); });
+    main.querySelectorAll('[data-fpag]').forEach(function (b) { b.addEventListener('click', function () { segnaPagata(b.dataset.fpag); }); });
+  }
+  /* il file arriva in base64 dalle funzioni: si scarica col nome giusto */
+  function scaricaB64(nome, tipo, b64) {
+    var bin = atob(b64), arr = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([arr], { type: tipo })); a.download = nome;
+    document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+  }
+  async function sdiChiama(corpo) {
+    try {
+      var r = await fetch('/.netlify/functions/sdi', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ access_token: tok }, corpo)) });
+      var j = await r.json().catch(function () { return {}; });
+      if (!r.ok || j.error) return { error: (j && j.error) || 'Non risponde: riprova fra poco.', codice: j && j.codice };
+      return j;
+    } catch (e) { return { error: 'Non risponde: controlla la connessione.' }; }
+  }
+  async function conBottone(btn, testo, fn) {
+    var old = btn.textContent; btn.disabled = true; btn.textContent = testo;
+    try { return await fn(); } finally { btn.disabled = false; btn.textContent = old; }
+  }
+  async function pdfFattura(id, btn) {
+    var r = await conBottone(btn, 'Preparo…', function () { return sdiChiama({ azione: 'pdf', fattura_id: id }); });
+    if (r.error) { await avvisa(r.error); return; }
+    scaricaB64(r.nome, r.tipo, r.base64);
+  }
+  async function segnaPagata(id) {
+    var f = D.fatture.find(function (x) { return String(x.id) === String(id); }); if (!f) return;
+    if (!(await chiedi('La fattura N. ' + f.numero + '/' + f.anno + ' di ' + (f.cli_nome || '') + ' è stata pagata oggi?', { si: 'Sì, pagata', no: 'No' }))) return;
+    var r = await sb.from('gest_fatture').update({ stato: 'pagata', data_pagata: oggi() }).eq('id', id).eq('user_id', uid).select('id');
+    if (r.error || !r.data || !r.data.length) { await avvisa('Non si è salvata. Riprova.'); return; }
+    await carica(); vFatt();
+  }
+
+  /* il modulo: fattura nuova (c = null) oppure i dati di un incasso fermo (c = riga della coda) */
+  function moduloFattura(c) {
+    var box = document.getElementById('fa-modulo'); if (!box) return;
+    var d = (c && c.dati_cliente) || {};
+    var st = { tipo: d.tipo === 'privato' ? 'privato' : 'piva', modo: 'bonifico' };
+    var C = function (id, lab, val, ph, extra) { return '<div class="campo" id="' + id + '-box"><label for="' + id + '">' + lab + '</label><input id="' + id + '" value="' + esc(val || '') + '" placeholder="' + esc(ph || '') + '"' + (extra || '') + '><div class="err-campo" id="' + id + '-e"></div></div>'; };
+    box.innerHTML = '<div class="modulo"><h2>' + (c ? 'I dati per la fattura di ' + esc(nomeImp(c.impresa_id)) + ' · ' + eur(c.centesimi / 100) : 'Nuova fattura') + '</h2><div class="cols">'
+      + '<div class="campo"><label>Il cliente è</label><div class="scelte" id="fa-tipo"><button type="button" data-t="piva">Ditta con partita IVA</button><button type="button" data-t="privato">Privato</button></div></div>'
+      + C('fa-nome', 'Nome o ragione sociale', d.denominazione, 'Es. Edilizia Bianchi Srl')
+      + C('fa-piva', 'Partita IVA', d.partita_iva, '11 cifre', ' inputmode="numeric" maxlength="13"')
+      + C('fa-cf', 'Codice fiscale', d.codice_fiscale, 'Per il privato: obbligatorio', ' maxlength="16" style="text-transform:uppercase"')
+      + C('fa-ind', 'Via e numero', d.indirizzo, 'Es. Via Roma 10')
+      + '<div class="campo"><label for="fa-cap">CAP · Città · Provincia</label><div style="display:grid;grid-template-columns:1fr 2fr 1fr;gap:8px"><input id="fa-cap" value="' + esc(d.cap || '') + '" placeholder="00100" inputmode="numeric" maxlength="5"><input id="fa-citta" value="' + esc(d.comune || '') + '" placeholder="Roma"><input id="fa-prov" value="' + esc(d.provincia || '') + '" placeholder="RM" maxlength="2" style="text-transform:uppercase"></div><div class="err-campo" id="fa-cap-e"></div></div>'
+      + C('fa-sdi', 'Codice destinatario (facoltativo)', d.codice_sdi, '7 caratteri', ' maxlength="7" style="text-transform:uppercase"')
+      + C('fa-pec', 'PEC (facoltativa)', d.pec, 'nome@pec.it', ' type="email"')
+      + C('fa-email', 'Email per mandargli il PDF (facoltativa)', d.email, 'nome@ditta.it', ' type="email" inputmode="email"')
+      + (c ? '' : C('fa-desc', 'Cosa fatturi', '', 'Es. Spazio pubblicitario a Roma, dicembre 2026')
+        + C('fa-euro', 'Quanto ha pagato il cliente (euro)', '', 'Es. 150,00', ' inputmode="decimal"')
+        + '<div class="campo"><label for="fa-data">Pagato il</label><input id="fa-data" type="date" value="' + oggi() + '" max="' + oggi() + '"><div class="err-campo" id="fa-data-e"></div></div>'
+        + '<div class="campo"><label>Come ha pagato</label><div class="scelte" id="fa-modo"><button type="button" data-m="bonifico">Bonifico</button><button type="button" data-m="carta">Carta</button></div></div>')
+      + '</div>'
+      + (c ? '' : '<div class="avviso info" style="margin-top:16px">Come per la pubblicità: sopra 77,47 € il bollo da 2 € sta dentro quello che ha pagato. Il numero lo dà il gestionale, poi parte da sola allo SDI.</div>')
+      + '<div class="err-campo" id="fa-e" style="margin-top:10px"></div>'
+      + '<div class="az"><button type="button" class="btn b2" id="fa-annulla">Annulla</button><button type="button" class="btn" id="fa-salva">' + (c ? 'Salva e fai la fattura' : 'Fai la fattura') + '</button></div></div>';
+    function segna() {
+      box.querySelectorAll('#fa-tipo button').forEach(function (b) { b.classList.toggle('on', b.dataset.t === st.tipo); });
+      box.querySelectorAll('#fa-modo button').forEach(function (b) { b.classList.toggle('on', b.dataset.m === st.modo); });
+      document.getElementById('fa-piva-box').style.display = st.tipo === 'piva' ? '' : 'none';
+    }
+    segna();
+    box.querySelectorAll('#fa-tipo button').forEach(function (b) { b.onclick = function () { st.tipo = b.dataset.t; segna(); }; });
+    box.querySelectorAll('#fa-modo button').forEach(function (b) { b.onclick = function () { st.modo = b.dataset.m; segna(); }; });
+    pulisciErrori(box);
+    document.getElementById('fa-annulla').onclick = function () { box.innerHTML = ''; };
+    document.getElementById('fa-salva').onclick = function () { salvaFattura(c, st, this); };
+    box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    document.getElementById('fa-nome').focus();
+  }
+  async function salvaFattura(c, st, btn) {
+    var v = function (id) { var e = document.getElementById(id); return e ? e.value.trim() : ''; };
+    var ok = true;
+    function e(id, t) { var x = document.getElementById(id); if (x) x.textContent = t; if (t) ok = false; }
+    ['fa-nome-e', 'fa-piva-e', 'fa-cf-e', 'fa-ind-e', 'fa-cap-e', 'fa-sdi-e', 'fa-pec-e', 'fa-email-e', 'fa-desc-e', 'fa-euro-e', 'fa-data-e', 'fa-e'].forEach(function (id) { e(id, ''); });
+    ok = true;
+    var cli = { tipo: st.tipo, denominazione: v('fa-nome'), partita_iva: v('fa-piva').replace(/\s/g, ''), codice_fiscale: v('fa-cf').toUpperCase().replace(/\s/g, ''),
+      indirizzo: v('fa-ind'), cap: v('fa-cap'), comune: v('fa-citta'), provincia: v('fa-prov').toUpperCase(), codice_sdi: v('fa-sdi').toUpperCase(), pec: v('fa-pec'), email: v('fa-email') };
+    var mail = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/;
+    if (!cli.denominazione) e('fa-nome-e', 'Scrivi il nome del cliente.');
+    if (st.tipo === 'piva' && !/^(IT)?\d{11}$/i.test(cli.partita_iva)) e('fa-piva-e', 'La partita IVA ha 11 cifre.');
+    if (st.tipo === 'privato' && !/^[A-Z0-9]{16}$/.test(cli.codice_fiscale)) e('fa-cf-e', 'Il codice fiscale ha 16 caratteri.');
+    if (cli.codice_fiscale && !/^([A-Z0-9]{16}|\d{11})$/.test(cli.codice_fiscale)) e('fa-cf-e', 'Il codice fiscale ha 16 caratteri (o 11 cifre per una ditta).');
+    if (!cli.indirizzo) e('fa-ind-e', 'Scrivi la via.');
+    if (!/^\d{5}$/.test(cli.cap) || !cli.comune) e('fa-cap-e', 'Scrivi CAP (5 cifre) e città.');
+    if (cli.codice_sdi && cli.codice_sdi.length !== 7) e('fa-sdi-e', 'Il codice destinatario ha 7 caratteri.');
+    if (cli.pec && !mail.test(cli.pec)) e('fa-pec-e', 'La PEC non è giusta.');
+    if (cli.email && !mail.test(cli.email)) e('fa-email-e', 'L\'email non è giusta.');
+    var corpo = { cliente: cli };
+    if (c) { corpo.azione = 'dati'; corpo.coda_id = c.id; }
+    else {
+      var euro = leggiEuro(v('fa-euro')), data = v('fa-data');
+      if (!v('fa-desc')) e('fa-desc-e', 'Scrivi cosa fatturi.');
+      if (!(euro > 0)) e('fa-euro-e', 'Scrivi quanto ha pagato, es. 150,00');
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(data) || data > oggi()) e('fa-data-e', 'Scegli il giorno del pagamento (non nel futuro).');
+      corpo.azione = 'nuova'; corpo.descrizione = v('fa-desc'); corpo.centesimi = cent(euro); corpo.pagato_il = data; corpo.modo = st.modo;
+    }
+    if (!ok) return;
+    if (!c && !(await chiedi('Faccio la fattura a ' + cli.denominazione + ' per ' + eur(corpo.centesimi / 100) + '?\nParte allo SDI e non si può cancellare: si corregge solo con una nota di credito.', { si: 'Sì, falla', no: 'No, controllo' }))) return;
+    var r = await conBottone(btn, 'Preparo…', async function () {
+      try {
+        var x = await fetch('/.netlify/functions/fattura-a-mano', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok }, body: JSON.stringify(corpo) });
+        var j = await x.json().catch(function () { return {}; });
+        return x.ok && j.ok ? j : { error: (j && j.error) || 'Non è partita. Riprova fra poco.' };
+      } catch (er) { return { error: 'Non è partita: controlla la connessione.' }; }
+    });
+    if (r.error) { e('fa-e', r.error); return; }
+    await avvisa('Fatto. La fattura si prepara da sola e va allo SDI: fra un minuto la vedi in «Fatte».');
+    await carica(); vFatt();
+    setTimeout(async function () { if (voceOra === 'fatt') { await carica(); if (voceOra === 'fatt') vFatt(); } }, 20000);
   }
 
   /* ---------- SPAZI VENDUTI ---------- */
@@ -250,7 +386,11 @@
     if (D.sdi.length) {
       h += '<div class="mese">Fatture elettroniche arrivate dallo SDI (fornitori italiani)</div>';
       h += D.sdi.map(function (x) {
-        return '<div class="riga"><div class="chi"><b>' + esc(x.fornitore_nome || '—') + '</b><small>' + dIt(x.data) + ' · n. ' + esc(x.numero || '') + '</small></div><span class="tag t-it">Italia</span><span class="tag t-ok">SDI ✓</span><div class="soldi">' + eur(x.importo) + '</div></div>';
+        return '<div class="riga"><div class="chi"><b>' + esc(x.fornitore_nome || '—') + '</b><small>' + dIt(x.data) + ' · n. ' + esc(x.numero || '') + '</small></div>'
+          + (x.vista ? '<span class="tag t-grigio">Vista</span>' : '<span class="tag t-no">Nuova</span>') + '<span class="tag t-it">Italia</span><div class="soldi">' + eur(x.importo) + '</div>'
+          + '<button type="button" class="btn b2" ' + BTN_P + ' data-ric="' + esc(x.id) + '" data-fmt="pdf">PDF</button>'
+          + '<button type="button" class="btn b2" ' + BTN_P + ' data-ric="' + esc(x.id) + '" data-fmt="xml">XML</button>'
+          + (x.vista ? '' : '<button type="button" class="btn b2" ' + BTN_P + ' data-ricvista="' + esc(x.id) + '">Segna vista</button>') + '</div>';
       }).join('');
     }
     main.innerHTML = h;
@@ -259,6 +399,8 @@
     main.querySelectorAll('[data-lucia]').forEach(function (b) { b.addEventListener('click', function () { mandaLucia(b.dataset.lucia === 'mese' ? periodoMese(-1) : periodoTrim(-1), b); }); });
     main.querySelectorAll('[data-spesa]').forEach(function (b) { b.addEventListener('click', function () { moduloSpesa(D.spese.find(function (s) { return s.id === b.dataset.spesa; })); }); });
     main.querySelectorAll('[data-apri]').forEach(function (b) { b.addEventListener('click', function () { apriFile(b.dataset.apri); }); });
+    main.querySelectorAll('[data-ric]').forEach(function (b) { b.addEventListener('click', function () { fileRicevuta(b.dataset.ric, b.dataset.fmt, b); }); });
+    main.querySelectorAll('[data-ricvista]').forEach(function (b) { b.addEventListener('click', function () { vistaRicevuta(b.dataset.ricvista, b); }); });
     if (apriModulo) moduloSpesa(apriModulo === true ? null : apriModulo);
   }
   function rigaSpesa(s) {
@@ -269,6 +411,29 @@
     var sotto = [dIt(s.data), s.pagata_con, s.abbonamento ? 'abbonamento' : '', s.note].filter(Boolean).map(esc).join(' · ');
     return '<div class="riga"><div class="chi"><b>' + esc(f.nome || '—') + '</b><small>' + sotto + '</small></div>' + prov + ric + luc
       + '<div class="soldi">' + eur(s.importo) + '</div><button type="button" class="btn b2" style="min-height:42px;padding:6px 14px;font-size:16px" data-spesa="' + s.id + '">Modifica</button></div>';
+  }
+
+  /* le fatture arrivate dallo SDI: PDF/XML (sdi.js «ric_file») e «vista» */
+  async function fileRicevuta(id, fmt, btn) {
+    var r = await conBottone(btn, 'Preparo…', async function () {
+      var x = await sdiChiama({ azione: 'ric_file', ricevuta_id: id, formato: fmt === 'xml' ? 'xml' : 'pdf' });
+      if (x.codice === 'da_sbloccare') {
+        var sb1 = await sdiChiama({ azione: 'ric_sblocca', ricevuta_id: id });
+        if (sb1.error) return sb1;
+        x = await sdiChiama({ azione: 'ric_file', ricevuta_id: id, formato: fmt === 'xml' ? 'xml' : 'pdf' });
+      }
+      return x;
+    });
+    if (r.error) { await avvisa(r.error); return; }
+    scaricaB64(r.nome, r.tipo, r.base64);
+    var x = D.sdi.find(function (y) { return String(y.id) === String(id); });
+    if (x && !x.vista) { await sdiChiama({ azione: 'ric_vista', ricevuta_id: id }); x.vista = true; conta(); if (voceOra === 'acq') vAcq(); }
+  }
+  async function vistaRicevuta(id, btn) {
+    var r = await conBottone(btn, '…', function () { return sdiChiama({ azione: 'ric_vista', ricevuta_id: id }); });
+    if (r.error) { await avvisa(r.error); return; }
+    var x = D.sdi.find(function (y) { return String(y.id) === String(id); }); if (x) x.vista = true;
+    conta(); vAcq();
   }
 
   /* il modulo: nuova spesa o modifica */
@@ -486,23 +651,325 @@
     h += '<table class="trim"><tr><th>Trimestre</th><th>Fatture col bollo</th><th>Da pagare</th></tr>'
       + b.map(function (q) { return '<tr' + (q.t === ora ? ' style="background:#F8FAFF"' : '') + '><td><b>' + q.t + '° trimestre</b>' + (q.t === ora ? ' (adesso)' : '') + '</td><td>' + q.n + '</td><td><b>' + eur(q.euro) + '</b></td></tr>'; }).join('') + '</table>';
     h += '<div class="avviso info" style="margin-top:18px">Le date per pagare e il codice tributo li conferma Lucia: non li scrivo finché non lo dice lei.</div>';
-    h += '<div class="barra"><a class="btn b2" href="/gestionale-app.html?vedi=" target="_blank" rel="noopener">Le altre tasse: apri «Tasse e fisco»</a></div>';
     main.innerHTML = h;
   }
 
-  /* ---------- DOCUMENTI ---------- */
+  /* ---------- attrezzi per i file (foto o PDF, come gli acquisti) ---------- */
+  function fileNo(f) {
+    if (!f) return '';
+    if (!/^(application\/pdf|image\/)/.test(f.type)) return 'Va bene solo una foto o un PDF.';
+    if (!f.size) return 'Il file è vuoto.';
+    if (f.size > 10 * 1024 * 1024) return 'Il file pesa più di 10 MB: fanne una foto più leggera.';
+    return '';
+  }
+  /* l'avviso rosso sotto una casella sparisce appena la si corregge */
+  function pulisciErrori(box) {
+    box.addEventListener('input', function (e) {
+      var id = e.target && e.target.id; if (!id) return;
+      var x = document.getElementById(id + '-e') || document.getElementById(id.replace(/-(citta|prov)$/, '-cap') + '-e');
+      if (x) x.textContent = '';
+    });
+  }
+  function nomeSicuro(f, base) {
+    var ext = f.type === 'application/pdf' ? 'pdf' : (/png/.test(f.type) ? 'png' : (/webp/.test(f.type) ? 'webp' : 'jpg'));
+    return String(base || f.name || 'file').replace(/\.[^.]+$/, '').replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 60) + '.' + ext;
+  }
+
+  /* ---------- DOCUMENTI ----------
+     Come js/gest-documenti-azienda.js: gest_foto tipo doc_azienda, file in
+     <utente>/documenti/, scadenza = una riga di gest_scadenze (documento_id).
+     Elimina = nel Cestino del gestionale insieme alla sua scadenza (stesso
+     istante in eliminato_il: il Cestino li riporta su insieme). */
+  var DOC_CAT = ['Partita IVA', 'Assicurazione', 'DURC', 'Visura camerale', 'Contratti', 'Altro'];
   function vDoc() {
     var h = '<h1>Documenti</h1>' + perchi('p-te', 'Per te');
-    h += '<div class="barra"><a class="btn" href="/gestionale-app.html?vedi=" target="_blank" rel="noopener">+ Aggiungi (dal gestionale, voce «Documenti»)</a></div>';
+    h += '<div class="barra"><button type="button" class="btn" id="doc-nuovo">+ Aggiungi un documento</button></div><div id="doc-modulo"></div>';
     if (!D.doc.length) h += '<div class="vuoto">Ancora nessun documento.</div>';
     h += D.doc.map(function (d) {
       var g = giorniA(d.scadenza);
-      var tag = d.scadenza ? '<span class="tag ' + (g != null && g <= 30 ? 't-no' : 't-grigio') + '">Scade il ' + dIt(d.scadenza) + '</span>' : '';
-      return '<div class="riga"><div class="chi"><b>' + esc(d.nome_file || 'Documento') + '</b><small>' + esc(d.categoria || '') + ' · salvato il ' + dIt(String(d.created_at).slice(0, 10)) + '</small></div>' + tag
-        + '<button type="button" class="btn b2" style="min-height:42px;padding:6px 14px;font-size:16px" data-apri="' + esc(d.storage_path) + '">Apri</button></div>';
+      var tag = d.scadenza ? '<span class="tag ' + (g != null && g <= 30 ? 't-no' : 't-grigio') + '">' + (g != null && g < 0 ? 'Scaduto il ' : 'Scade il ') + dIt(d.scadenza) + '</span>' : '';
+      return '<div class="riga"><div class="chi"><b>' + esc(d.nome_file || 'Documento') + '</b><small>' + esc(d.categoria || 'Altro') + ' · salvato il ' + dIt(String(d.created_at).slice(0, 10)) + '</small></div>' + tag
+        + '<button type="button" class="btn b2" ' + BTN_P + ' data-apri="' + esc(d.storage_path) + '">Apri il file</button>'
+        + '<button type="button" class="btn b2" ' + BTN_P + ' data-docmod="' + esc(d.id) + '">Modifica</button>'
+        + '<button type="button" class="btn rosso-b" ' + BTN_P + ' data-docdel="' + esc(d.id) + '">Elimina</button></div>';
     }).join('');
     main.innerHTML = h;
+    document.getElementById('doc-nuovo').addEventListener('click', function () { moduloDoc(null); });
     main.querySelectorAll('[data-apri]').forEach(function (b) { b.addEventListener('click', function () { apriFile(b.dataset.apri); }); });
+    main.querySelectorAll('[data-docmod]').forEach(function (b) { b.addEventListener('click', function () { moduloDoc(trovaDoc(b.dataset.docmod)); }); });
+    main.querySelectorAll('[data-docdel]').forEach(function (b) { b.addEventListener('click', function () { eliminaDoc(trovaDoc(b.dataset.docdel)); }); });
+  }
+  function trovaDoc(id) { return D.doc.find(function (x) { return String(x.id) === String(id); }); }
+  function moduloDoc(d) {
+    var box = document.getElementById('doc-modulo'); if (!box) return;
+    var st = { cat: (d && d.categoria) || 'Partita IVA', file: null };
+    box.innerHTML = '<div class="modulo"><h2>' + (d ? 'Modifica il documento' : 'Nuovo documento') + '</h2><div class="cols">'
+      + '<div class="campo"><label for="dc-nome">Nome</label><input id="dc-nome" value="' + esc(d ? d.nome_file : '') + '" placeholder="Es. Certificato partita IVA"><div class="err-campo" id="dc-nome-e"></div></div>'
+      + '<div class="campo"><label>Categoria</label><div class="scelte" id="dc-cat">' + DOC_CAT.map(function (c) { return '<button type="button" data-c="' + esc(c) + '">' + esc(c) + '</button>'; }).join('') + '</div></div>'
+      + '<div class="campo"><label for="dc-scad">Scade il (facoltativo)</label><input id="dc-scad" type="date" value="' + esc((d && d.scadenza) || '') + '"></div>'
+      + '<div class="campo"><label for="dc-file">' + (d ? 'Cambia il file (facoltativo)' : 'Il file (foto o PDF)') + '</label><input id="dc-file" type="file" accept="application/pdf,image/*"><div class="err-campo" id="dc-file-e"></div></div>'
+      + '</div><div class="az"><button type="button" class="btn b2" id="dc-annulla">Annulla</button><button type="button" class="btn" id="dc-salva">Salva</button></div></div>';
+    function segna() { box.querySelectorAll('#dc-cat button').forEach(function (b) { b.classList.toggle('on', b.dataset.c === st.cat); }); }
+    segna();
+    box.querySelectorAll('#dc-cat button').forEach(function (b) { b.onclick = function () { st.cat = b.dataset.c; segna(); }; });
+    document.getElementById('dc-file').addEventListener('change', function (e) { st.file = e.target.files && e.target.files[0] || null; document.getElementById('dc-file-e').textContent = fileNo(st.file); });
+    pulisciErrori(box);
+    document.getElementById('dc-annulla').onclick = function () { box.innerHTML = ''; };
+    document.getElementById('dc-salva').onclick = function () { salvaDoc(d, st, this); };
+    box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    document.getElementById('dc-nome').focus();
+  }
+  /* la scadenza del documento: una riga di gest_scadenze (come docAzScadenza) */
+  async function scadenzaDoc(docId, nome, cat, data) {
+    var gia = await sb.from('gest_scadenze').select('id').eq('user_id', uid).eq('documento_id', docId).is('eliminato_il', null);
+    if (gia.error) return 'la scadenza però non è salvata';
+    var riga = (gia.data || [])[0], x;
+    if (!data) {
+      if (riga) { x = await sb.from('gest_scadenze').delete().eq('id', riga.id).eq('user_id', uid).select('id'); if (x.error) return 'la scadenza vecchia non si è tolta'; }
+      return '';
+    }
+    if (riga) {
+      x = await sb.from('gest_scadenze').update({ titolo: nome, tipo_pratica: cat, data_scadenza: data, stato: 'aperta', avvisi: null }).eq('id', riga.id).eq('user_id', uid).select('id');
+      return (x.error || !x.data || !x.data.length) ? 'la scadenza però non è aggiornata' : '';
+    }
+    x = await sb.from('gest_scadenze').insert({ user_id: uid, mestiere_id: REP, titolo: nome, tipo_pratica: cat, data_scadenza: data, stato: 'aperta', avvisa: true, documento_id: docId }).select('id');
+    return (x.error || !x.data || !x.data.length) ? 'la scadenza però non è salvata' : '';
+  }
+  async function salvaDoc(d, st, btn) {
+    var nome = document.getElementById('dc-nome').value.trim(), scad = document.getElementById('dc-scad').value || '';
+    var ok = true;
+    function e(id, t) { document.getElementById(id).textContent = t; if (t) ok = false; }
+    e('dc-nome-e', nome ? '' : 'Scrivi il nome del documento.');
+    e('dc-file-e', (!d && !st.file) ? 'Scegli il file (foto o PDF).' : fileNo(st.file));
+    if (!ok) return;
+    var msg = await conBottone(btn, 'Salvo…', async function () {
+      var path = null;
+      if (st.file) {
+        path = uid + '/documenti/' + Date.now() + '_' + nomeSicuro(st.file);
+        var up = await sb.storage.from(BUCKET).upload(path, st.file, { contentType: st.file.type });
+        if (up.error) return { err: 'Il file non si è caricato. Riprova.' };
+      }
+      var docId;
+      if (d) {
+        var patch = { nome_file: nome, categoria: st.cat, scadenza: scad || null }; if (path) patch.storage_path = path;
+        var u = await sb.from('gest_foto').update(patch).eq('id', d.id).eq('user_id', uid).select('id');
+        if (u.error || !u.data || !u.data.length) { if (path) try { await sb.storage.from(BUCKET).remove([path]); } catch (x) {} return { err: 'Non si è salvato. Riprova.' }; }
+        docId = d.id;
+      } else {
+        var ins = await sb.from('gest_foto').insert({ user_id: uid, tipo: 'doc_azienda', operatore: 'Capo', storage_path: path, nome_file: nome, categoria: st.cat, scadenza: scad || null, size_byte: st.file.size }).select('id');
+        if (ins.error || !ins.data || !ins.data.length) { try { await sb.storage.from(BUCKET).remove([path]); } catch (x) {} return { err: 'Non si è salvato. Riprova.' }; }
+        docId = ins.data[0].id;
+      }
+      return { scad: await scadenzaDoc(docId, nome, st.cat, scad) };
+    });
+    if (msg.err) { await avvisa(msg.err); return; }
+    if (msg.scad) await avvisa('Documento salvato, ' + msg.scad + '.');
+    await carica(); vDoc();
+  }
+  async function eliminaDoc(d) {
+    if (!d) return;
+    if (!(await chiedi('Elimino «' + String(d.nome_file || 'documento').slice(0, 80) + '»?\nVa nel Cestino del gestionale con la sua scadenza: da lì si può riprendere.', { si: 'Sì, elimina', no: 'No', rosso: true }))) return;
+    var ora = new Date().toISOString();
+    var x = await sb.from('gest_foto').update({ eliminato_il: ora }).eq('id', d.id).eq('user_id', uid).select('id');
+    if (x.error || !x.data || !x.data.length) { await avvisa('Non sono riuscito a eliminarlo. Riprova.'); return; }
+    await sb.from('gest_scadenze').update({ eliminato_il: ora }).eq('documento_id', d.id).eq('user_id', uid).is('eliminato_il', null).select('id');
+    await carica(); vDoc();
+  }
+
+  /* ---------- SPESE DI FAMIGLIA PER LA DICHIARAZIONE ----------
+     SEPARATE dagli acquisti del sito (tabella sito_spese_famiglia).
+     ⛔ Raccoglie e manda a Lucia: NON calcola detrazioni, non dice cosa
+        si scarica. Le regole le dice Lucia (docs/da-confermare-al-commercialista.md). */
+  var FAM_CAT = [['dentista', 'Dentista'], ['mediche', 'Spese mediche'], ['farmacia', 'Farmacia'], ['sport', 'Sport del bambino'], ['altro', 'Altro']];
+  var FAM_CHI = [['io', 'Io'], ['moglie', 'Moglie'], ['figlio', 'Figlio']];
+  function nomeDi(l, k) { var x = l.find(function (y) { return y[0] === k; }); return x ? x[1] : k; }
+  function vFam() {
+    var anno = new Date().getFullYear();
+    var haScorso = D.fam.some(function (x) { return String(x.data).slice(0, 4) === String(anno - 1); });
+    var h = '<h1>Spese di famiglia per la dichiarazione</h1>' + perchi('p-lucia', 'Per Lucia');
+    h += '<div class="barra"><button type="button" class="btn" id="fam-nuova">+ Aggiungi una spesa</button>'
+      + (haScorso ? '<button type="button" class="btn b2" data-famlucia="' + (anno - 1) + '">Manda a Lucia: tutto il ' + (anno - 1) + '</button>' : '')
+      + '<button type="button" class="btn b2" data-famlucia="' + anno + '">Manda a Lucia: tutto il ' + anno + '</button></div><div id="fam-modulo"></div>';
+    if (!D.fam.length) h += '<div class="vuoto">Ancora nessuna spesa. Premi «+ Aggiungi una spesa» e fai la foto allo scontrino o alla ricevuta.</div>';
+    var gruppi = {}, ordine = [];
+    D.fam.forEach(function (x) { var k = String(x.data || '').slice(0, 7); if (!gruppi[k]) { gruppi[k] = []; ordine.push(k); } gruppi[k].push(x); });
+    ordine.forEach(function (k) {
+      var l = gruppi[k], tot = l.reduce(function (t, x) { return t + cent(x.importo); }, 0) / 100, mm = /^(\d{4})-(\d{2})/.exec(k);
+      h += '<div class="mese">' + (mm ? cap(MESI[+mm[2] - 1]) + ' ' + mm[1] : 'Senza data') + ' · ' + l.length + (l.length === 1 ? ' spesa' : ' spese') + ' · ' + eur(tot) + '</div>';
+      h += l.map(function (x) {
+        var ric = x.storage_path ? '<button type="button" class="tag t-ok" style="border:none;cursor:pointer" data-apri="' + esc(x.storage_path) + '">Ricevuta ✓</button>' : '<span class="tag t-no">Manca la ricevuta</span>';
+        return '<div class="riga"><div class="chi"><b>' + esc(nomeDi(FAM_CAT, x.categoria)) + ' · ' + esc(nomeDi(FAM_CHI, x.chi)) + '</b><small>' + [dIt(x.data), x.note].filter(Boolean).map(esc).join(' · ') + '</small></div>'
+          + ric + (x.mandata_lucia_il ? '<span class="tag t-grigio">Mandata a Lucia</span>' : '') + '<div class="soldi">' + eur(x.importo) + '</div>'
+          + '<button type="button" class="btn b2" ' + BTN_P + ' data-fammod="' + esc(x.id) + '">Modifica</button></div>';
+      }).join('');
+    });
+    main.innerHTML = h;
+    document.getElementById('fam-nuova').addEventListener('click', function () { moduloFam(null); });
+    main.querySelectorAll('[data-apri]').forEach(function (b) { b.addEventListener('click', function () { apriFile(b.dataset.apri); }); });
+    main.querySelectorAll('[data-fammod]').forEach(function (b) { b.addEventListener('click', function () { moduloFam(D.fam.find(function (x) { return String(x.id) === b.dataset.fammod; })); }); });
+    main.querySelectorAll('[data-famlucia]').forEach(function (b) { b.addEventListener('click', function () { mandaFam(+b.dataset.famlucia); }); });
+  }
+  function moduloFam(x) {
+    var box = document.getElementById('fam-modulo'); if (!box) return;
+    var st = { cat: x ? x.categoria : '', chi: x ? x.chi : '', file: null };
+    box.innerHTML = '<div class="modulo"><h2>' + (x ? 'Modifica la spesa' : 'Nuova spesa di famiglia') + '</h2><div class="cols">'
+      + '<div class="campo"><label>Cosa</label><div class="scelte" id="fm-cat">' + FAM_CAT.map(function (c) { return '<button type="button" data-c="' + c[0] + '">' + c[1] + '</button>'; }).join('') + '</div><div class="err-campo" id="fm-cat-e"></div></div>'
+      + '<div class="campo"><label>Per chi</label><div class="scelte" id="fm-chi">' + FAM_CHI.map(function (c) { return '<button type="button" data-c="' + c[0] + '">' + c[1] + '</button>'; }).join('') + '</div><div class="err-campo" id="fm-chi-e"></div></div>'
+      + '<div class="campo"><label for="fm-euro">Quanto (euro)</label><input id="fm-euro" inputmode="decimal" value="' + (x ? String(x.importo).replace('.', ',') : '') + '" placeholder="Es. 18,40"><div class="err-campo" id="fm-euro-e"></div></div>'
+      + '<div class="campo"><label for="fm-data">Quando</label><input id="fm-data" type="date" value="' + esc(x ? x.data : oggi()) + '"><div class="err-campo" id="fm-data-e"></div></div>'
+      + '<div class="campo"><label for="fm-file">' + (x && x.storage_path ? 'Cambia la ricevuta (facoltativo)' : 'Ricevuta o scontrino (foto o PDF)') + '</label><input id="fm-file" type="file" accept="application/pdf,image/*"><div class="err-campo" id="fm-file-e"></div></div>'
+      + '<div class="campo"><label for="fm-note">Nota (facoltativa)</label><input id="fm-note" value="' + esc(x ? (x.note || '') : '') + '" placeholder="Es. iscrizione calcio"></div>'
+      + '</div><div class="az">' + (x ? '<button type="button" class="btn rosso-b" id="fm-elim">Elimina</button>' : '')
+      + '<button type="button" class="btn b2" id="fm-annulla">Annulla</button><button type="button" class="btn" id="fm-salva">Salva</button></div></div>';
+    function segna() {
+      box.querySelectorAll('#fm-cat button').forEach(function (b) { b.classList.toggle('on', b.dataset.c === st.cat); });
+      box.querySelectorAll('#fm-chi button').forEach(function (b) { b.classList.toggle('on', b.dataset.c === st.chi); });
+    }
+    segna();
+    box.querySelectorAll('#fm-cat button').forEach(function (b) { b.onclick = function () { st.cat = b.dataset.c; segna(); document.getElementById('fm-cat-e').textContent = ''; }; });
+    box.querySelectorAll('#fm-chi button').forEach(function (b) { b.onclick = function () { st.chi = b.dataset.c; segna(); document.getElementById('fm-chi-e').textContent = ''; }; });
+    document.getElementById('fm-file').addEventListener('change', function (e) { st.file = e.target.files && e.target.files[0] || null; document.getElementById('fm-file-e').textContent = fileNo(st.file); });
+    pulisciErrori(box);
+    document.getElementById('fm-annulla').onclick = function () { box.innerHTML = ''; };
+    document.getElementById('fm-salva').onclick = function () { salvaFam(x, st, this); };
+    if (x) document.getElementById('fm-elim').onclick = function () { eliminaFam(x); };
+    box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  async function salvaFam(x, st, btn) {
+    var euro = leggiEuro(document.getElementById('fm-euro').value), data = document.getElementById('fm-data').value, note = document.getElementById('fm-note').value.trim();
+    var ok = true;
+    function e(id, t) { document.getElementById(id).textContent = t; if (t) ok = false; }
+    e('fm-cat-e', st.cat ? '' : 'Scegli cosa è.');
+    e('fm-chi-e', st.chi ? '' : 'Scegli per chi.');
+    e('fm-euro-e', euro > 0 ? '' : 'Scrivi quanto hai pagato, es. 18,40');
+    e('fm-data-e', /^\d{4}-\d{2}-\d{2}$/.test(data) ? '' : 'Scegli la data.');
+    e('fm-file-e', fileNo(st.file));
+    if (!ok) return;
+    var err = await conBottone(btn, 'Salvo…', async function () {
+      var path = null, vecchio = x && x.storage_path;
+      if (st.file) {
+        path = uid + '/documenti/famiglia/' + Date.now() + '_' + nomeSicuro(st.file);
+        var up = await sb.storage.from(BUCKET).upload(path, st.file, { contentType: st.file.type });
+        if (up.error) return 'La ricevuta non si è caricata. Riprova.';
+      }
+      var riga = { data: data, categoria: st.cat, chi: st.chi, importo: euro, note: note || null };
+      if (path) { riga.storage_path = path; riga.nome_file = nomeSicuro(st.file); }
+      var r = x ? await sb.from('sito_spese_famiglia').update(riga).eq('id', x.id).eq('user_id', uid).select('id')
+        : await sb.from('sito_spese_famiglia').insert(Object.assign({ user_id: uid }, riga)).select('id');
+      if (r.error || !r.data || !r.data.length) { if (path) try { await sb.storage.from(BUCKET).remove([path]); } catch (y) {} return 'Non si è salvata. Riprova.'; }
+      if (path && vecchio) try { await sb.storage.from(BUCKET).remove([vecchio]); } catch (y) {}
+      return '';
+    });
+    if (err) { await avvisa(err); return; }
+    await carica(); vFam();
+  }
+  async function eliminaFam(x) {
+    if (!(await chiedi('Elimino la spesa di ' + nomeDi(FAM_CAT, x.categoria).toLowerCase() + ' da ' + eur(x.importo) + '?', { si: 'Sì, elimina', no: 'No', rosso: true }))) return;
+    var r = await sb.from('sito_spese_famiglia').update({ eliminato_il: new Date().toISOString() }).eq('id', x.id).eq('user_id', uid).select('id');
+    if (r.error || !r.data || !r.data.length) { await avvisa('Non sono riuscito a eliminarla. Riprova.'); return; }
+    await carica(); vFam();
+  }
+  async function mandaFam(anno) {
+    var da = anno + '-01-01', a = anno + '-12-31';
+    var l = D.fam.filter(function (x) { return x.data >= da && x.data <= a; });
+    if (!l.length) { await avvisa('Nel ' + anno + ' non ci sono spese.'); return; }
+    var senza = l.filter(function (x) { return !x.storage_path; }).length, tot = l.reduce(function (t, x) { return t + cent(x.importo); }, 0) / 100;
+    var box = document.getElementById('fam-modulo');
+    box.innerHTML = '<div class="modulo"><h2>Manda a Lucia: tutto il ' + anno + '</h2>'
+      + '<p style="margin:0 0 6px;font-size:18px">' + l.length + (l.length === 1 ? ' spesa' : ' spese') + ' · <b>' + eur(tot) + '</b></p>'
+      + (senza ? '<p class="rosso" style="margin:0 0 6px">' + senza + (senza === 1 ? ' spesa è senza ricevuta' : ' spese sono senza ricevuta') + '</p>' : '<p class="verde" style="margin:0 0 6px">Tutte con la ricevuta</p>')
+      + (D.imp.lucia_email ? '<p style="margin:0">L\'email va a <b>' + esc(D.imp.lucia_email) + '</b></p>' : '<p class="giallo" style="margin:0">Per l\'email prima scrivi l\'indirizzo di Lucia (in «Acquisti e abbonamenti»).</p>')
+      + '<div class="az"><button type="button" class="btn b2" id="fl-annulla">Annulla</button><button type="button" class="btn b2" id="fl-zip">Scarica per WhatsApp</button>'
+      + (D.imp.lucia_email ? '<button type="button" class="btn" id="fl-email">Manda l\'email</button>' : '') + '</div></div>';
+    box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    document.getElementById('fl-annulla').onclick = function () { box.innerHTML = ''; };
+    document.getElementById('fl-zip').onclick = function () { pacchettoFam(anno, l, this); };
+    var be = document.getElementById('fl-email');
+    if (be) be.onclick = async function () {
+      var r = await conBottone(be, 'Invio…', async function () {
+        try {
+          var x = await fetch('/.netlify/functions/manda-lucia', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok }, body: JSON.stringify({ tipo: 'famiglia', da: da, a: a }) });
+          var j = await x.json().catch(function () { return {}; });
+          return x.ok && j.ok ? j : { error: (j && j.error) || 'Non è partita. Riprova fra poco.' };
+        } catch (e) { return { error: 'Non è partita: controlla la connessione e riprova.' }; }
+      });
+      if (r.error) { await avvisa(r.error); return; }
+      await avvisa('Mandata a ' + r.a + '.\n' + r.spese + (r.spese === 1 ? ' spesa, ' : ' spese, ') + r.ricevute + (r.ricevute === 1 ? ' ricevuta attaccata.' : ' ricevute attaccate.') + (r.mancano ? '\n' + r.mancano + ' senza ricevuta.' : ''));
+      await carica(); vFam();
+    };
+  }
+  async function pacchettoFam(anno, l, btn) {
+    await conBottone(btn, 'Preparo…', async function () {
+      try {
+        var JSZip = await carica_lib('https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js', 'JSZip');
+        var zip = new JSZip(), righe = [['Data', 'Spesa', 'Per chi', 'Importo', 'Nota', 'Ricevuta']];
+        for (var i = 0; i < l.length; i++) {
+          var x = l[i];
+          righe.push([x.data, nomeDi(FAM_CAT, x.categoria), nomeDi(FAM_CHI, x.chi), (cent(x.importo) / 100).toFixed(2).replace('.', ','), x.note || '', x.storage_path ? 'sì' : 'manca']);
+          if (!x.storage_path) continue;
+          var u = await sb.storage.from(BUCKET).createSignedUrl(x.storage_path, 120);
+          if (u.error || !u.data) continue;
+          var b = await (await fetch(u.data.signedUrl)).blob();
+          var ext = (/\.([a-z0-9]{2,4})$/i.exec(x.storage_path) || [, 'pdf'])[1];
+          zip.file((x.data + '_' + nomeDi(FAM_CAT, x.categoria) + '_' + nomeDi(FAM_CHI, x.chi)).replace(/[^a-zA-Z0-9._-]+/g, '_') + '_' + (i + 1) + '.' + ext, b);
+        }
+        zip.file('elenco-spese-famiglia.csv', '﻿' + righe.map(function (r) { return r.map(function (c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(';'); }).join('\r\n'));
+        var blob = await zip.generateAsync({ type: 'blob' });
+        var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'spese-famiglia-' + anno + '.zip';
+        document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+        await avvisa('Pacchetto scaricato: lo trovi nei Download.\nMandalo a Lucia su WhatsApp come documento.');
+      } catch (e) { await avvisa('Non sono riuscito a preparare il pacchetto. Riprova.'); }
+    });
+  }
+
+  /* ---------- DATI AZIENDA ----------
+     Gli stessi di «Dati azienda» del gestionale (gest_azienda): quello che
+     cambi qui si vede di là, e va su fatture e file per lo SDI.
+     ⛔ Se la lettura non e' riuscita il modulo NON si apre: salvando si
+        cancellerebbero i dati veri (lezione del gestionale, gest-azienda.js). */
+  var REGIMI_SITO = [['RF19', 'Forfettario (RF19)'], ['RF01', 'Ordinario (RF01)']];
+  function vAz() {
+    var h = '<h1>Dati azienda</h1>' + perchi('p-te', 'Per te');
+    if (!D.az) { main.innerHTML = h + '<div class="avviso err">Non riesco a leggere i dati dell\'azienda: ricarica la pagina. Non apro il modulo, se no salvando li cancelli.</div>'; return; }
+    var a = D.az, reg = a.regime_fiscale || '';
+    var regimi = REGIMI_SITO.slice(); if (reg && !regimi.some(function (r) { return r[0] === reg; })) regimi.push([reg, reg]);
+    var C = function (id, lab, val, ph, extra) { return '<div class="campo"><label for="' + id + '">' + lab + '</label><input id="' + id + '" value="' + esc(val || '') + '" placeholder="' + esc(ph || '') + '"' + (extra || '') + '><div class="err-campo" id="' + id + '-e"></div></div>'; };
+    h += '<div class="modulo"><h2>I dati che vanno sulle fatture</h2><div class="cols">'
+      + C('az-nome', 'Nome', a.nome, 'Nome e cognome') + C('az-piva', 'Partita IVA', a.piva, '11 cifre', ' inputmode="numeric" maxlength="11"')
+      + C('az-cf', 'Codice fiscale', a.cod_fiscale, '', ' maxlength="16" style="text-transform:uppercase"')
+      + '<div class="campo"><label for="az-reg">Regime</label><select id="az-reg">' + (reg ? '' : '<option value="">— scegli —</option>') + regimi.map(function (r) { return '<option value="' + esc(r[0]) + '"' + (r[0] === reg ? ' selected' : '') + '>' + esc(r[1]) + '</option>'; }).join('') + '</select></div>'
+      + C('az-ind', 'Via e numero', a.indirizzo, 'Es. Via Dante Alighieri, 5 int. 2')
+      + '<div class="campo"><label for="az-cap">CAP · Città · Provincia</label><div style="display:grid;grid-template-columns:1fr 2fr 1fr;gap:8px"><input id="az-cap" value="' + esc(a.cap || '') + '" inputmode="numeric" maxlength="5"><input id="az-citta" value="' + esc(a.citta || '') + '"><input id="az-prov" value="' + esc(a.prov || '') + '" maxlength="2" style="text-transform:uppercase"></div><div class="err-campo" id="az-cap-e"></div></div>'
+      + '<div class="campo"><label for="az-inizio">Inizio attività (facoltativo)</label><input id="az-inizio" type="date" value="' + esc(a.inizio_attivita || '') + '"></div>'
+      + C('az-ateco', 'Codice ATECO (facoltativo)', a.ateco, 'Es. 74.99.99')
+      + C('az-email', 'Email', a.email, '', ' type="email" inputmode="email"') + C('az-tel', 'Telefono', a.tel, '', ' type="tel"')
+      + C('az-iban', 'IBAN (per i bonifici)', a.iban, 'IT…')
+      + C('az-sdi', 'Codice destinatario (per ricevere)', a.sdi_codice, '7 caratteri', ' maxlength="7" style="text-transform:uppercase"')
+      + C('az-pec', 'PEC', a.sdi_pec, 'nome@pec.it', ' type="email"')
+      + '</div><div class="err-campo" id="az-e" style="margin-top:10px"></div><div class="az"><button type="button" class="btn" id="az-salva">Salva</button></div></div>';
+    main.innerHTML = h;
+    pulisciErrori(main);
+    document.getElementById('az-salva').onclick = function () { salvaAz(this); };
+  }
+  async function salvaAz(btn) {
+    var v = function (id) { return document.getElementById(id).value.trim(); };
+    var ok = true;
+    function e(id, t) { document.getElementById(id).textContent = t; if (t) ok = false; }
+    var piva = v('az-piva').replace(/\s/g, ''), cf = v('az-cf').toUpperCase().replace(/\s/g, ''), capv = v('az-cap'), sdi = v('az-sdi').toUpperCase();
+    e('az-nome-e', v('az-nome') ? '' : 'Scrivi il nome.');
+    e('az-piva-e', !piva || /^\d{11}$/.test(piva) ? '' : 'La partita IVA ha 11 cifre.');
+    e('az-cf-e', !cf || /^([A-Z0-9]{16}|\d{11})$/.test(cf) ? '' : 'Il codice fiscale ha 16 caratteri.');
+    e('az-cap-e', !capv || /^\d{5}$/.test(capv) ? '' : 'Il CAP ha 5 cifre.');
+    e('az-sdi-e', !sdi || sdi.length === 7 ? '' : 'Il codice destinatario ha 7 caratteri.');
+    if (!ok) return;
+    var riga = { nome: v('az-nome'), piva: piva, cod_fiscale: cf || null, regime_fiscale: document.getElementById('az-reg').value || null,
+      indirizzo: v('az-ind'), cap: capv || null, citta: v('az-citta') || null, prov: v('az-prov').toUpperCase() || null,
+      inizio_attivita: v('az-inizio') || null, ateco: v('az-ateco') || null,
+      email: v('az-email'), tel: v('az-tel'), iban: v('az-iban').replace(/\s/g, '').toUpperCase(), sdi_codice: sdi || null, sdi_pec: v('az-pec') || null };
+    var r = await conBottone(btn, 'Salvo…', function () { return sb.from('gest_azienda').update(riga).eq('user_id', uid).select('user_id'); });
+    if (r.error || !r.data || !r.data.length) { e('az-e', 'Non si è salvato. Riprova.'); return; }
+    Object.assign(D.az, riga);
+    if (window.tiSpunta) window.tiSpunta('Dati salvati'); else await avvisa('Dati salvati.');
   }
 
   avvio();
