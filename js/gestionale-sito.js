@@ -47,6 +47,9 @@
   var D = {};               /* i dati letti */
   var voceOra = 'casa';
   var main = document.getElementById('main');
+  /* js/gest-fisco-tasse.js (i conti delle tasse, gli stessi del gestionale)
+     chiede todayStr(): qui la da' questa pagina */
+  if (typeof window.todayStr !== 'function') window.todayStr = function () { return oggi(); };
 
   /* ---------- piccoli attrezzi ---------- */
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
@@ -102,7 +105,12 @@
       sb.from('gest_foto').select('id,nome_file,categoria,scadenza,storage_path,created_at').eq('user_id', uid).eq('tipo', 'doc_azienda').is('eliminato_il', null).order('created_at', { ascending: false }),
       sb.from('sito_impostazioni').select('chiave,valore'),
       sb.from('sito_spese_famiglia').select('id,data,categoria,chi,importo,note,storage_path,nome_file,mandata_lucia_il,created_at').eq('user_id', uid).is('eliminato_il', null).order('data', { ascending: false }).order('created_at', { ascending: false }).limit(1000),
-      sb.from('gest_azienda').select('*').eq('user_id', uid).maybeSingle()
+      sb.from('gest_azienda').select('*').eq('user_id', uid).maybeSingle(),
+      /* 1 dic 2026 — «Quanto mettere da parte»: il profilo di Tasse e fisco e
+         le fatture PAGATE di TUTTI i reparti (le tasse sono della partita IVA,
+         non del reparto: come js/gest-fisco-tasse.js ftCarica) */
+      sb.from('gest_fisco_profilo').select('*').eq('user_id', uid).maybeSingle(),
+      sb.from('gest_fatture').select('id,numero,anno,stato,data,data_pagata,cli_nome,cassa_tipo,spese,spese_regime').eq('user_id', uid).eq('stato', 'pagata').is('eliminato_il', null).gte('data', (anno - 1) + '-01-01')
     ]);
     D.fatture = q[0].data || [];
     D.tot = {}; (q[1].data || []).forEach(function (t) { D.tot[t.fattura_id] = t.totale_documento; });
@@ -118,6 +126,13 @@
     D.imp = {}; (q[9].data || []).forEach(function (x) { D.imp[x.chiave] = x.valore; });
     D.fam = q[10].data || [];
     D.az = q[11].error ? null : (q[11].data || {});
+    D.fisco = q[12].error ? null : (q[12].data || null);
+    D.incF = q[13].data || [];
+    D.incT = {};
+    if (D.incF.length) {
+      var rt = await sb.from('gest_fatture_totali').select('fattura_id,imponibile,cassa').in('fattura_id', D.incF.map(function (f) { return f.id; }));
+      (rt.data || []).forEach(function (t) { D.incT[t.fattura_id] = t; });
+    }
     /* i nomi delle imprese che hanno comprato (coda + spazi) */
     var ids = {}; D.coda.concat(D.spazi).forEach(function (x) { if (x.impresa_id) ids[x.impresa_id] = 1; });
     D.imprese = {};
@@ -187,7 +202,8 @@
       (famNo ? '<p class="rosso">' + famNo + (famNo === 1 ? ' ricevuta da caricare' : ' ricevute da caricare') + '</p>' : '')
       + '<p>' + D.fam.length + (D.fam.length === 1 ? ' spesa' : ' spese') + ' salvate</p>');
     h += box('f24', 'F24 e bollo', perchi('p-stato', 'Per lo Stato'),
-      '<p>Bollo ' + tq.t + '° trimestre: <b>' + eur(tq.euro) + '</b> (' + tq.n + (tq.n === 1 ? ' fattura' : ' fatture') + ' sopra 77,47 €)</p>');
+      (function () { var S = salvadanaio(); return S && S.ok ? '<p>Da parte per le tasse: <b>' + eur(S.adesso) + '</b> (' + S.su100 + ' € ogni 100 incassati)</p>' : ''; })()
+      + '<p>Bollo ' + tq.t + '° trimestre: <b>' + eur(tq.euro) + '</b> (' + tq.n + (tq.n === 1 ? ' fattura' : ' fatture') + ' sopra 77,47 €)</p>');
     h += box('doc', 'Documenti', perchi('p-te', 'Per te'),
       '<p>' + D.doc.length + (D.doc.length === 1 ? ' documento' : ' documenti') + '</p>' + (docVic.length ? '<p class="rosso">' + docVic.length + ' in scadenza entro 30 giorni</p>' : '<p>Nessuna scadenza vicina</p>'));
     main.innerHTML = h + '</div>';
@@ -675,14 +691,109 @@
     });
     return t;
   }
+  /* ---------- QUANTO METTERE DA PARTE PER LE TASSE (1 dic 2026) ----------
+     I conti NON si rifanno qui: sono quelli di «Tasse e fisco» del gestionale
+     (js/gest-fisco-tasse.js: ftStima, ftProiezione, ftScadenze, ftCassaFuori,
+     ftArt15), con il profilo di gest_fisco_profilo.
+     Gli incassi: le fatture PAGATE di tutti i reparti, piu' la pubblicita'
+     gia' pagata con la carta ma senza fattura ancora (fatture_pubblicita
+     senza fattura_id, es. chi non ha ancora scritto i dati).
+     ⛔ Il giorno dell'incasso della pubblicita' e' quello del pagamento
+     (pagato_il), non quello in cui nasce la fattura: un incasso del
+     28 dicembre con la fattura fatta a gennaio e' dell'anno del pagamento. */
+  function giornoRoma(ts) { try { return new Date(ts).toLocaleDateString('sv-SE', { timeZone: 'Europe/Rome' }); } catch (e) { return String(ts || '').slice(0, 10); } }
+  function incassiAnno() {
+    var Y = String(D.anno), righe = [], legate = {};
+    D.coda.forEach(function (c) { if (c.fattura_id) legate[c.fattura_id] = c; });
+    (D.incF || []).forEach(function (f) {
+      var c = legate[f.id], t = D.incT[f.id] || {};
+      var giorno = c && c.pagato_il ? giornoRoma(c.pagato_il) : String(f.data_pagata || '');
+      if (giorno.slice(0, 4) !== Y) return;
+      var euro = (+t.imponibile || 0) - (ftCassaFuori(f) ? (+t.cassa || 0) : 0) - ftArt15(f, t);
+      righe.push({ data: giorno, chi: f.cli_nome || (c ? nomeImp(c.impresa_id) : '—'), euro: cent(euro) / 100, nota: 'Fattura N. ' + f.numero + '/' + f.anno });
+    });
+    D.coda.forEach(function (c) {
+      if (c.fattura_id || !c.pagato_il || !(+c.centesimi > 0)) return;
+      var giorno = giornoRoma(c.pagato_il); if (giorno.slice(0, 4) !== Y) return;
+      var tot = cent(c.centesimi / 100) / 100, bollo = tot > SOGLIA_BOLLO ? 2 : 0;
+      righe.push({ data: giorno, chi: nomeImp(c.impresa_id), euro: cent(tot - bollo) / 100, nota: 'pagata, fattura ancora da fare', rossa: true });
+    });
+    righe.sort(function (a, b) { return String(b.data).localeCompare(String(a.data)); });
+    return { righe: righe, tot: righe.reduce(function (t, r) { return t + cent(r.euro); }, 0) / 100 };
+  }
+  function salvadanaio() {
+    if (typeof ftStima !== 'function') return { ok: false, perche: 'conti' };
+    var p = D.fisco; if (!p) return { ok: false, perche: 'profilo' };
+    var inc = incassiAnno();
+    var pr = ftProiezione(inc.tot).val;
+    var st = ftStima(p, pr), ora = ftStima(p, inc.tot);
+    if (!st.calcolabile && st.totale == null) return { ok: false, perche: 'societa', inc: inc, p: p };
+    if (!(pr > 0)) return { ok: false, perche: 'zero', inc: inc, p: p };
+    var su100 = Math.ceil(st.totale / pr * 100);
+    /* si somma quello che si stampa: contributi e imposta a 2 decimali, poi il totale */
+    var adesso = ora.calcolabile ? (cent(ora.contrib.tot) + cent(ora.imposta)) / 100 : cent(ora.totale) / 100;
+    var S = { ok: true, p: p, inc: inc, st: st, ora: ora, su100: su100, adesso: adesso };
+    if (p.regime === 'forfettario' && st.calcolabile) {
+      var altro = ftStima(Object.assign({}, p, { aliquota_5: !p.aliquota_5 }), pr);
+      S.altro = { aliq: altro.aliquota, su100: Math.ceil(altro.totale / pr * 100) };
+    }
+    try { S.quando = ftScadenze(p, st, {}, true).filter(function (x) { return /acconto|saldo/i.test(x.cosa); }).slice(0, 3); } catch (e) { S.quando = []; }
+    return S;
+  }
+  function htmlSalvadanaio() {
+    var S = salvadanaio();
+    var h = '<div class="box salva" style="cursor:default;margin-bottom:28px"><h2>Quanto mettere da parte per le tasse</h2>';
+    if (!S.ok) {
+      if (S.perche === 'profilo') h += '<p>Manca il profilo fiscale (forfettario, cassa, coefficiente): scrivilo in «Tasse e fisco» del gestionale.</p>';
+      else if (S.perche === 'zero') h += '<p>Nel ' + D.anno + ' ancora nessun incasso: appena entra il primo, qui ti dico quanto mettere da parte.</p>';
+      else if (S.perche === 'societa') h += '<p>Per una società il conto lo fa Lucia: chiedile quanti euro mettere da parte su ogni 100.</p>';
+      else h += '<p class="rosso">I conti delle tasse non si sono caricati: ricarica la pagina.</p>';
+      return h + '</div>';
+    }
+    var p = S.p, o = S.ora;
+    h += '<div class="salva-grande">Su ogni <b>100 €</b> che incassi, metti da parte <b class="salva-n">' + S.su100 + ' €</b></div>';
+    h += '<div class="salva-due"><div><small>Incassato nel ' + D.anno + '</small><b>' + eur(S.inc.tot) + '</b></div><div class="salva-ora"><small>Da parte adesso</small><b>' + eur(S.adesso) + '</b></div></div>';
+    if (o.calcolabile) {
+      var cassa = p.cassa === 'separata' ? 'Contributi INPS Gestione Separata (' + String(FT_GS).replace('.', ',') + '%)' : 'Contributi INPS';
+      h += '<table class="trim" style="margin:16px 0"><tr><td>' + cassa + '</td><td style="white-space:nowrap"><b>' + eur(o.contrib.tot) + '</b></td></tr>'
+        + '<tr><td>Imposta ' + (o.aliquota != null ? o.aliquota + '%' : '') + (p.regime === 'forfettario' ? ' (forfettario, sul ' + (+p.coeff || 78) + '% degli incassi)' : '') + '</td><td style="white-space:nowrap"><b>' + eur(o.imposta) + '</b></td></tr>'
+        + '<tr><td><b>Totale da parte</b></td><td style="white-space:nowrap"><b>' + eur(S.adesso) + '</b></td></tr></table>';
+    }
+    if (S.altro) {
+      h += '<div class="campo" style="margin:6px 0 4px"><label>Imposta (da chiedere a Lucia)</label><div class="scelte" id="sv-aliq">'
+        + [15, 5].map(function (a) { return '<button type="button" data-a="' + a + '" class="' + ((p.aliquota_5 ? 5 : 15) === a ? 'on' : '') + '">' + a + '%</button>'; }).join('') + '</div></div>'
+        + '<p style="color:var(--testo-2);margin:6px 0 0">Con il ' + S.altro.aliq + '%: ' + S.altro.su100 + ' € ogni 100.' + (p.cassa === 'separata' ? ' Se Lucia ti dice che la Gestione Separata per te è al 24% (perché sei anche dipendente), ne metti da parte un po\' meno.' : '') + '</p>';
+    }
+    if (S.quando && S.quando.length) {
+      h += '<p style="margin:18px 0 6px"><b>Si pagano con l\'F24 che ti manda Lucia:</b></p>' + S.quando.map(function (x) { return '<p style="margin:0 0 4px">' + dIt(x.d) + ' · ' + esc(x.cosa) + '</p>'; }).join('');
+    }
+    if (S.inc.righe.length) {
+      h += '<p style="margin:18px 0 8px"><b>Gli incassi che conto</b></p>' + S.inc.righe.map(function (r) {
+        return '<div class="riga' + (r.rossa ? ' riga-rossa' : '') + '" style="cursor:default"><div class="chi"><b>' + esc(r.chi) + '</b><small>' + dIt(r.data) + ' · ' + esc(r.nota) + '</small></div><div class="soldi">' + eur(r.euro) + '</div></div>';
+      }).join('');
+    }
+    h += '<p style="color:var(--testo-2);font-size:15px;margin:14px 0 0">È una stima con le regole del 2026. Il conto vero lo fa Lucia.</p>';
+    return h + '</div>';
+  }
+  async function salvaAliquota(a, btn) {
+    if (!D.fisco) return;
+    btn.disabled = true;
+    var r = await sb.from('gest_fisco_profilo').update({ aliquota_5: a === 5, aggiornato_il: new Date().toISOString() }).eq('user_id', uid).select('user_id');
+    btn.disabled = false;
+    if (r.error || !(r.data || []).length) { await avvisa('Non sono riuscito a salvare. Riprova.'); return; }
+    D.fisco.aliquota_5 = a === 5; conta(); vF24();
+  }
   function vF24() {
     var b = bolloTrimestri(), ora = trimestreDi(oggi());
     var h = '<h1>F24 e bollo</h1>' + perchi('p-stato', 'Per lo Stato');
+    h += htmlSalvadanaio();
+    h += '<h2 style="font-size:22px;margin:0 0 10px">Il bollo da 2 €</h2>';
     h += '<p style="margin:0 0 16px">Il bollo da 2 € delle fatture sopra 77,47 € si paga con l\'F24, ogni 3 mesi. Qui si contano da sole le fatture del ' + D.anno + '.</p>';
     h += '<table class="trim"><tr><th>Trimestre</th><th>Fatture col bollo</th><th>Da pagare</th></tr>'
       + b.map(function (q) { return '<tr' + (q.t === ora ? ' style="background:#F8FAFF"' : '') + '><td><b>' + q.t + '° trimestre</b>' + (q.t === ora ? ' (adesso)' : '') + '</td><td>' + q.n + '</td><td><b>' + eur(q.euro) + '</b></td></tr>'; }).join('') + '</table>';
     h += '<div class="avviso info" style="margin-top:18px">Il modello F24 da pagare te lo manda Lucia ogni 3 mesi.</div>';
     main.innerHTML = h;
+    main.querySelectorAll('#sv-aliq button').forEach(function (bt) { bt.addEventListener('click', function () { if (!bt.classList.contains('on')) salvaAliquota(+bt.dataset.a, bt); }); });
   }
 
   /* ---------- attrezzi per i file (foto o PDF, come gli acquisti) ---------- */
