@@ -2,6 +2,7 @@ const Stripe = require('stripe');
 const stripe = Stripe(process.env.STRIPE_SECRET_KEY);
 const { createClient } = require('@supabase/supabase-js');
 const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_KEY);
+const FATTURA = require('./lib/fattura-pubblicita');   // 1 dic 2026: fattura elettronica di ogni incasso
 
 // Nome leggibile della fascia, per le email. Gli id sono quelli del listino.
 const NOMI_SPAZIO = {
@@ -364,6 +365,22 @@ exports.handler = async (event) => {
       } catch (e) {
         console.error('[pagamenti] eccezione:', e.message);
       }
+
+      // 1 dic 2026 (pezzo 2) - LA FATTURA ELETTRONICA di questo incasso.
+      // Qui si segna solo l'incasso e si sveglia chi fa la fattura: il lavoro
+      // (gestionale di Alex, SDI con Openapi, email col PDF) sta in
+      // lib/fattura-pubblicita.js. Se qualcosa va storto non si risponde
+      // errore a Stripe: ci pensa il giro di ogni ora.
+      try {
+        const idFatt = await FATTURA.segnaIncasso({
+          riferimento: session.id, annuncioId: annuncioId,
+          subscriptionId: session.subscription || null, centesimi: session.amount_total,
+          quando: stripeEvent.created ? new Date(stripeEvent.created * 1000).toISOString() : null
+        });
+        await FATTURA.sveglia(idFatt);
+      } catch (e) {
+        console.error('[fattura-pubb] primo incasso:', e.message);
+      }
     }
   }
 
@@ -438,6 +455,20 @@ exports.handler = async (event) => {
       });
     } catch (e) {
       console.error('[pagamenti] rinnovo non segnato:', e.message);
+    }
+
+    // 1 dic 2026 (pezzo 2) - la fattura elettronica anche per ogni rinnovo.
+    try {
+      const idFatt = await FATTURA.segnaIncasso({
+        riferimento: inv.id, annuncioId: annuncioId,
+        subscriptionId: inv.subscription, centesimi: inv.amount_paid,
+        quando: (inv.status_transitions && inv.status_transitions.paid_at)
+          ? new Date(inv.status_transitions.paid_at * 1000).toISOString()
+          : (stripeEvent.created ? new Date(stripeEvent.created * 1000).toISOString() : null)
+      });
+      await FATTURA.sveglia(idFatt);
+    } catch (e) {
+      console.error('[fattura-pubb] rinnovo:', e.message);
     }
 
     // Una riga al cliente, cosi' sa che e' tutto a posto e non si spaventa

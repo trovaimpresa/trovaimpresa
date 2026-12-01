@@ -302,3 +302,6 @@ exports.handler = async function (event) {
 
 exports.segretoNotifica = segretoNotifica;
 exports.statoDaNotifiche = statoDaNotifiche;
+/* 1 dic 2026 — li usa anche lib/fattura-pubblicita.js (fatture degli spazi pubblicitari) */
+exports.assicuraAnagrafica = assicuraAnagrafica;
+exports.chiamaOpenapi = chiamaOpenapi;
