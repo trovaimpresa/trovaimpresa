@@ -78,7 +78,7 @@ exports.handler = async (event) => {
     const pagato = T(q.pagato_il, 10);
     if (!desc) return r(400, { error: 'Scrivi cosa fatturi.' });
     if (!(cent > 0) || cent > 10000000) return r(400, { error: 'Scrivi quanto ha pagato il cliente.' });
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(pagato) || pagato > new Date().toISOString().slice(0, 10)) return r(400, { error: 'La data del pagamento non va bene.' });
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(pagato) || pagato > new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Rome' }).format(new Date())) return r(400, { error: 'La data del pagamento non va bene.' });
     const modo = q.modo === 'carta' ? 'carta' : 'bonifico';
     const { data: riga, error } = await db.from('fatture_pubblicita').insert({
       riferimento: 'mano-' + crypto.randomUUID(), centesimi: cent, pagato_il: pagato + 'T12:00:00+01:00',
