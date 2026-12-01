@@ -109,7 +109,7 @@ window.tiTornaPubblicita = function () {
     var q = new URLSearchParams(location.search);
     if (q.get('redirect') !== 'pubblicita') return null;
     var t = new URLSearchParams();
-    ['spazio', 'citta'].forEach(function (k) {
+    ['spazio', 'citta', 'torna'].forEach(function (k) {
       var v = q.get(k);
       if (v && /^[\p{L}0-9 '\-]{1,40}$/u.test(v)) t.set(k, v);
     });

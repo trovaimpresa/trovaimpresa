@@ -417,6 +417,7 @@
   <button class="btn-back" id="back2">← Indietro</button>
   <div class="step3-grid">
     <div>
+      <div id="dati-box">
       <div class="form-section-title">I tuoi dati</div>
       <div class="form-row">
         <div class="form-group"><label>Nome *</label><input type="text" id="p-nome" placeholder="Mario Rossi"></div>
@@ -427,6 +428,7 @@
         <div class="form-group"><label>Telefono</label><input type="tel" id="p-tel" placeholder="+39 000 0000000"></div>
       </div>
       <div class="form-group"><label>Partita IVA / Cod. Fiscale</label><input type="text" id="p-piva" placeholder="IT12345678901"></div>
+      </div>
 
       <div class="form-group" style="margin-top:14px;">
         <label>Immagine del banner pubblicitario * — PNG/JPG (si ottimizza in automatico)</label>
@@ -447,7 +449,7 @@
         si adatta da sola: le foto riempiono tutto lo spazio, i loghi restano interi.</div>
 
         <!-- 30 nov 2026 (Alex): aiuto ben visibile, gratis per chi compra -->
-        <label id="sist-box" for="sist-check" style="display:flex;gap:12px;align-items:flex-start;margin-top:14px;cursor:pointer;border:2px solid #ff8800;background:#fff6ea;border-radius:12px;padding:14px 16px">
+        <label id="sist-box" for="sist-check" style="text-transform:none;letter-spacing:normal;font-weight:400;display:flex;gap:12px;align-items:flex-start;margin-top:14px;cursor:pointer;border:2px solid #ff8800;background:#fff6ea;border-radius:12px;padding:14px 16px">
           <input type="checkbox" id="sist-check" style="width:22px;height:22px;margin-top:3px;flex:0 0 auto;accent-color:#ff8800">
           <span style="flex:1;min-width:0">
             <span style="display:block;font-weight:800;font-size:17px;color:#0a2a4d">🪄 Vuoi che la sistemiamo noi?</span>
@@ -511,6 +513,19 @@
     <div class="dlg-actions">
       <button class="dlg-btn dlg-btn-secondary" id="dlg-altro-spazio">Prova un altro spazio</button>
       <button class="dlg-btn dlg-btn-primary" id="dlg-lista-attesa">Mettiti in lista d'attesa</button>
+    </div>
+  </div>
+</div>
+
+<!-- 1 dic 2026: chi non ha fatto l'accesso vede tutto; l'accesso si chiede solo qui -->
+<div class="dlg-overlay" id="dlg-accesso">
+  <div class="dlg">
+    <div class="dlg-emoji">🔑</div>
+    <h3>Ultimo passo: entra nel tuo account</h3>
+    <p>La tua scelta e il tuo logo restano salvati: dopo l'accesso torni qui e paghi.</p>
+    <div class="dlg-actions">
+      <a class="dlg-btn dlg-btn-primary" id="dlg-acc-entra" href="login-impresa.html?redirect=pubblicita&amp;torna=1" style="text-decoration:none;display:block">Accedi</a>
+      <a class="dlg-btn dlg-btn-secondary" id="dlg-acc-iscriviti" href="/#registrati" style="text-decoration:none;display:block">Non sei iscritto? Iscriviti gratis</a>
     </div>
   </div>
 </div>
@@ -622,12 +637,10 @@ supabaseClient.auth.onAuthStateChange(async function(event, session) {
   /* 30 nov 2026: chi arriva da «Spazio libero» senza accesso, dopo l'accesso
      torna QUI con lo spazio e la citta' che aveva scelto (prima finiva nel
      pannello e la scelta si perdeva). */
+  /* 1 dic 2026: senza accesso la pagina si vede tutta (pacchetti, citta',
+     periodo, logo, anteprima). L'accesso si chiede solo al pagamento. */
   if (!session) {
-    var torna = new URLSearchParams();
-    if (paramSpazio) torna.set('spazio', paramSpazio);
-    if (paramCitta) torna.set('citta', paramCitta);
-    var coda = torna.toString();
-    window.location.href = 'login-impresa.html?redirect=pubblicita' + (coda ? '&' + coda : '');
+    var db = document.getElementById('dati-box'); if (db) db.style.display = 'none';
     return;
   }
   currentUser = session.user;
@@ -643,7 +656,105 @@ supabaseClient.auth.onAuthStateChange(async function(event, session) {
     ['p-nome','p-azienda','p-email','p-tel','p-piva'].forEach(function(id){ var el=document.getElementById(id); if(el) el.readOnly=true; });
     caricaMieiSpazi();
   }
+  bozzaRiprendi();
 });
+
+// === 1 dic 2026 — LA SCELTA RESTA SALVATA MENTRE SI FA L'ACCESSO ============
+// Chi non ha fatto l'accesso arriva fino all'anteprima. Al pagamento si salva
+// tutto (pacchetto, citta', periodo, link, logo e come e' sistemato) nel
+// browser per 2 giorni: dopo l'accesso (o l'iscrizione e la mail di
+// conferma) la pagina riparte dal passo 3 con l'anteprima pronta.
+var BOZZA_K = 'ti_pub_bozza';
+var BOZZA_ORE = 48;
+function bozzaLeggi() {
+  try {
+    var b = JSON.parse(localStorage.getItem(BOZZA_K) || 'null');
+    if (b && Date.now() - b.t < BOZZA_ORE * 3600000) return b;
+    localStorage.removeItem(BOZZA_K);
+  } catch (e) {}
+  return null;
+}
+function bozzaVia() { try { localStorage.removeItem(BOZZA_K); } catch (e) {} }
+function fileInDataUrl(blob) {
+  return new Promise(function (ok, ko) {
+    var r = new FileReader(); r.onload = function () { ok(r.result); }; r.onerror = ko; r.readAsDataURL(blob);
+  });
+}
+async function bozzaSalva() {
+  var b = {
+    t: Date.now(), pk: pacchettoSel ? pacchettoSel.chiave : null, spazio: spazioSel,
+    citta: cittaSel, periodo: periodoSel,
+    link: document.getElementById('p-link').value || '',
+    sist: !!(document.getElementById('sist-check') || {}).checked,
+    nota: (document.getElementById('sist-nota') || {}).value || ''
+  };
+  var f = document.getElementById('p-logo').files[0] || window._logoRipreso;
+  if (f && RIT.pronto) {
+    try {
+      var r = await ridimensionaImmagine(f, 1600);
+      b.img = await fileInDataUrl(r.blob); b.mime = r.mime; b.nome = f.name || ('logo.' + r.ext);
+      b.rit = ritFoto();
+    } catch (e) {}
+  }
+  try { localStorage.setItem(BOZZA_K, JSON.stringify(b)); }
+  catch (e) { try { delete b.img; delete b.rit; localStorage.setItem(BOZZA_K, JSON.stringify(b)); } catch (e2) {} }
+  return b;
+}
+function chiediAccesso(b) {
+  var q = new URLSearchParams({ redirect: 'pubblicita', torna: '1' });
+  if (b && b.citta) q.set('citta', b.citta);
+  document.getElementById('dlg-acc-entra').href = 'login-impresa.html?' + q.toString();
+  document.getElementById('dlg-accesso').classList.add('show');
+}
+async function bozzaRiprendi() {
+  if (document.readyState === 'loading') await new Promise(function (ok) { document.addEventListener('DOMContentLoaded', ok); });
+  var b = bozzaLeggi();
+  if (!b) return;
+  // chi arriva da un link con spazio/citta' nuovi e senza «torna» ricomincia
+  if (!params.get('torna') && (paramSpazio || paramCitta)) return;
+  var p = b.pk && SPAZI_TI.pacchetti ? SPAZI_TI.pacchetti().find(function (x) { return x.chiave === b.pk; }) : null;
+  if (p) {
+    pacchettoSel = p;
+    document.querySelectorAll('.pk').forEach(function (c) { c.classList.toggle('sel', c.getAttribute('data-pk') === b.pk); });
+  }
+  if (b.spazio && PREZZI_MENSILI[b.spazio] != null) selSpazio(b.spazio);
+  if (!spazioSel) return;
+  if (b.citta && !cittaLocked && cittaSel !== b.citta) selCitta(b.citta);
+  if (b.periodo && PERIODI[b.periodo]) selPeriodo(b.periodo);
+  aggiornaPrezziPeriodo(); aggiornaRiepilogo();
+  document.getElementById('p-link').value = b.link || '';
+  var sc = document.getElementById('sist-check');
+  if (sc && b.sist) { sc.checked = true; document.getElementById('sist-nota').style.display = 'block'; document.getElementById('sist-nota').value = b.nota || ''; }
+  if (!cittaSel) { showPage(2); return; }
+  showPage(3);
+  if (!b.img) return;
+  try {
+    var blob = await (await fetch(b.img)).blob();
+    var file = new File([blob], b.nome || 'logo', { type: b.mime || blob.type });
+    window._logoRipreso = file;
+    try { var dt = new DataTransfer(); dt.items.add(file); document.getElementById('p-logo').files = dt.files; } catch (e) {}
+    RIT.ripresa = b.rit || null;
+    ritAvvia(file);
+  } catch (e) {}
+}
+// com'e' sistemato il logo: il centro del riquadro in proporzione all'immagine
+// (vale su ogni schermo e con l'immagine rimpicciolita)
+function ritFoto() {
+  var sc = RIT.base * RIT.s;
+  return { modo: RIT.modo, s: RIT.s, cx: ((RIT.cw || 0) / 2 - RIT.x) / (RIT.nw * sc), cy: ((RIT.ch || 0) / 2 - RIT.y) / (RIT.nh * sc) };
+}
+// rimette il logo come l'aveva sistemato (chiamata da ritCentra la prima volta)
+function ritRimetti() {
+  var r = RIT.ripresa; RIT.ripresa = null;
+  if (!r) return;
+  var c = document.getElementById('rit-cornice');
+  ritCentra(r.modo || 'entra');
+  RIT.s = r.s || 1;
+  document.getElementById('rit-zoom').value = Math.round(RIT.s * 100);
+  var sc = RIT.base * RIT.s;
+  RIT.x = c.clientWidth / 2 - r.cx * RIT.nw * sc;
+  RIT.y = c.clientHeight / 2 - r.cy * RIT.nh * sc;
+}
 
 // Scorciatoia verso le-mie-inserzioni.html: mostro il riquadro solo a chi
 // ha gia' comprato almeno uno spazio. La gestione (cambio locandina e link)
@@ -1057,6 +1168,7 @@ window.addEventListener('DOMContentLoaded', function() {
   document.getElementById('dlg-altro-spazio').addEventListener('click', function(){ chiudiDialogOccupato(); showPage(1); });
   document.getElementById('dlg-occupato').addEventListener('click', function(e){ if (e.target === this) chiudiDialogOccupato(); });
   document.getElementById('dlg-lista-attesa').addEventListener('click', mettiInListaAttesa);
+  document.getElementById('dlg-accesso').addEventListener('click', function(e){ if (e.target === this) this.classList.remove('show'); });
 
   // Pre-selezione da URL
   if (paramSpazio && PREZZI_MENSILI[paramSpazio] != null) {
@@ -1085,7 +1197,7 @@ function ritAvvia(file) {
     RIT.nw = im.naturalWidth; RIT.nh = im.naturalHeight; RIT.pronto = true;
     box.style.display = 'block';
     RIT.base = 0;
-    if (ritCentra()) ritDisegna();
+    if (ritCentra()) { if (RIT.ripresa) ritRimetti(); ritDisegna(); }
   };
   im.src = url;
 }
@@ -1123,6 +1235,7 @@ function ritDisegna() {
   im.style.width = RIT.nw + 'px';
   im.style.height = RIT.nh + 'px';
   im.style.transform = 'translate(' + RIT.x + 'px,' + RIT.y + 'px) scale(' + sc + ')';
+  RIT.cw = w; RIT.ch = h;
   anteprimaAggiorna();   // 1 dic 2026: l'anteprima segue il ritaglio
 }
 
@@ -1240,11 +1353,16 @@ document.addEventListener('DOMContentLoaded', function () {
   try {
     var ro = new ResizeObserver(function () {
       var box = document.getElementById('rit-cornice');
-      if (RIT.pronto && box.clientWidth > 0 && !RIT.base) { ritCentra(); ritDisegna(); }
+      if (RIT.pronto && box.clientWidth > 0 && !RIT.base) { ritCentra(); if (RIT.ripresa) ritRimetti(); ritDisegna(); }
     });
     ro.observe(c);
   } catch (e) { /* browser vecchio: si centra al primo trascinamento */ }
-  window.addEventListener('resize', function () { if (RIT.pronto) { ritCentra(); ritDisegna(); } });
+  // 1 dic 2026: se cambia la finestra il logo resta come l'ha sistemato il cliente
+  window.addEventListener('resize', function () {
+    if (!RIT.pronto) return;
+    if (RIT.base && RIT.cw) RIT.ripresa = ritFoto();
+    ritCentra(); if (RIT.ripresa) ritRimetti(); ritDisegna();
+  });
 });
 
 // 30 nov 2026 — aggiusta il link scritto dal cliente (caso vero: «https://wa.me 39 3513209620»
@@ -1331,6 +1449,7 @@ function chiudiDialogOccupato() {
 }
 
 async function mettiInListaAttesa() {
+  if (!currentUser) { chiudiDialogOccupato(); chiediAccesso(await bozzaSalva()); return; }
   if (!currentImpresa || !currentImpresa.id) {
     alert('Devi essere registrato come impresa per metterti in lista.');
     return;
@@ -1392,8 +1511,14 @@ async function mettiInListaAttesa() {
 // === SUBMIT: INSERT pending + notifica + Stripe ===
 async function inviaOrdine() {
   if (!spazioSel || !cittaSel) { alert('Seleziona posizione e città!'); return; }
+  if (!document.getElementById('p-logo').files[0] && !window._logoRipreso) {
+    alert('Carica l\'immagine del banner pubblicitario per procedere al pagamento.');
+    return;
+  }
+  // 1 dic 2026: l'accesso si chiede SOLO adesso; la scelta resta salvata
+  if (!currentUser) { chiediAccesso(await bozzaSalva()); return; }
   if (!currentImpresa || !currentImpresa.id) {
-    alert('Devi prima registrarti come impresa per pubblicare annunci.');
+    alert('Per comprare uno spazio serve un account da impresa, artigiano, professionista o negozio.');
     return;
   }
 
@@ -1441,7 +1566,7 @@ async function inviaOrdine() {
   }
 
   // Upload immagine banner (obbligatorio) — ridimensionata/compressa lato client
-  var logoFile = document.getElementById('p-logo').files[0];
+  var logoFile = document.getElementById('p-logo').files[0] || window._logoRipreso;
   if (!logoFile) {
     alert('Carica l\'immagine del banner pubblicitario per procedere al pagamento.');
     btn.textContent = '💳 Conferma e vai al pagamento';
@@ -1583,6 +1708,7 @@ async function inviaOrdine() {
   });
   const checkout = await checkoutRes.json();
   if (checkout && checkout.url) {
+    bozzaVia();
     window.location.href = checkout.url;
   } else {
     alert('Errore checkout: ' + (checkout && checkout.error ? checkout.error : 'riprova'));

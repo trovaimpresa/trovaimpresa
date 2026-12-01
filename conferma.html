@@ -405,6 +405,19 @@ async function adattaAlGestionale(){
   } catch (e) { /* silenzio: il profilo e' attivo lo stesso */ }
 }
 
+// 1 dic 2026: chi si e' iscritto mentre comprava uno spazio pubblicitario
+// torna alla pubblicita' con la sua scelta (salvata in pubblicita.html).
+(function () {
+  try {
+    var b = JSON.parse(localStorage.getItem('ti_pub_bozza') || 'null');
+    if (!b || Date.now() - b.t > 48 * 3600000) return;
+    var a = document.querySelector('#fatto a.btn');
+    if (!a) return;
+    a.href = '/login-impresa.html?redirect=pubblicita&torna=1';
+    a.textContent = 'Torna alla tua pubblicità';
+  } catch (e) {}
+})();
+
 // --- il benvenuto con i 3 mesi di Premium ----------------------------------
 // Non deve MAI bloccare l'attivazione: se qualcosa va storto si tace, e la
 // mail parte lo stesso al primo accesso (login-impresa.html). La funzione sul
