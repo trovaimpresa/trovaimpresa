@@ -99,6 +99,18 @@ function docAzForm(d){
     </div></div>`,
     `<button class="btn b-cancel" data-action="close">Annulla</button>
      <button class="btn-primary b-save" data-action="save-docaz" data-id="${esc(String(d.id||""))}">${isNew?"Salva":"Salva"}</button>`);
+  /* 1 dic 2026 — scelto il file, nome e categoria li propone docNomeDaFile
+     (js/doc-nome-file.js, lo stesso della contabilita' del sito). Solo se il
+     nome e' vuoto e la categoria non l'ha toccata l'utente. */
+  const fEl=$("#da-file"), cEl=$("#da-cat");
+  let catToccata=!isNew;
+  if(cEl)cEl.addEventListener("change",()=>{catToccata=true;});
+  if(fEl)fEl.addEventListener("change",()=>{
+    const f=fEl.files&&fEl.files[0]; if(!f||!window.docNomeDaFile)return;
+    const g=window.docNomeDaFile(f.name), n=$("#da-nome");
+    if(n&&!n.value.trim()&&g.nome)n.value=g.nome;
+    if(cEl&&!catToccata&&g.categoria)cEl.value=g.categoria;
+  });
 }
 
 /* la scadenza del documento = una riga di gest_scadenze (documento_id) */

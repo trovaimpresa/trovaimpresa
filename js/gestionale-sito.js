@@ -702,17 +702,25 @@
   function trovaDoc(id) { return D.doc.find(function (x) { return String(x.id) === String(id); }); }
   function moduloDoc(d) {
     var box = document.getElementById('doc-modulo'); if (!box) return;
-    var st = { cat: (d && d.categoria) || 'Partita IVA', file: null };
+    /* 1 dic: niente categoria accesa da sola (salvava «Partita IVA» senza volerlo).
+       Scelto il file, nome e categoria li propone docNomeDaFile (js/doc-nome-file.js). */
+    var st = { cat: (d && d.categoria) || '', file: null, toccata: !!d };
     box.innerHTML = '<div class="modulo"><h2>' + (d ? 'Modifica il documento' : 'Nuovo documento') + '</h2><div class="cols">'
       + '<div class="campo"><label for="dc-nome">Nome</label><input id="dc-nome" value="' + esc(d ? d.nome_file : '') + '" placeholder="Es. Certificato partita IVA"><div class="err-campo" id="dc-nome-e"></div></div>'
-      + '<div class="campo"><label>Categoria</label><div class="scelte" id="dc-cat">' + DOC_CAT.map(function (c) { return '<button type="button" data-c="' + esc(c) + '">' + esc(c) + '</button>'; }).join('') + '</div></div>'
+      + '<div class="campo"><label>Categoria</label><div class="scelte" id="dc-cat">' + DOC_CAT.map(function (c) { return '<button type="button" data-c="' + esc(c) + '">' + esc(c) + '</button>'; }).join('') + '</div><div class="err-campo" id="dc-cat-e"></div></div>'
       + '<div class="campo"><label for="dc-scad">Scade il (facoltativo)</label><input id="dc-scad" type="date" value="' + esc((d && d.scadenza) || '') + '"></div>'
       + '<div class="campo"><label for="dc-file">' + (d ? 'Cambia il file (facoltativo)' : 'Il file (foto o PDF)') + '</label><input id="dc-file" type="file" accept="application/pdf,image/*"><div class="err-campo" id="dc-file-e"></div></div>'
       + '</div><div class="az"><button type="button" class="btn b2" id="dc-annulla">Annulla</button><button type="button" class="btn" id="dc-salva">Salva</button></div></div>';
     function segna() { box.querySelectorAll('#dc-cat button').forEach(function (b) { b.classList.toggle('on', b.dataset.c === st.cat); }); }
     segna();
-    box.querySelectorAll('#dc-cat button').forEach(function (b) { b.onclick = function () { st.cat = b.dataset.c; segna(); }; });
-    document.getElementById('dc-file').addEventListener('change', function (e) { st.file = e.target.files && e.target.files[0] || null; document.getElementById('dc-file-e').textContent = fileNo(st.file); });
+    box.querySelectorAll('#dc-cat button').forEach(function (b) { b.onclick = function () { st.cat = b.dataset.c; st.toccata = true; segna(); document.getElementById('dc-cat-e').textContent = ''; }; });
+    document.getElementById('dc-file').addEventListener('change', function (e) {
+      st.file = e.target.files && e.target.files[0] || null; document.getElementById('dc-file-e').textContent = fileNo(st.file);
+      if (!st.file || !window.docNomeDaFile) return;
+      var g = window.docNomeDaFile(st.file.name), n = document.getElementById('dc-nome');
+      if (!n.value.trim() && g.nome) { n.value = g.nome; document.getElementById('dc-nome-e').textContent = ''; }
+      if (!st.toccata && g.categoria) { st.cat = g.categoria; segna(); document.getElementById('dc-cat-e').textContent = ''; }
+    });
     pulisciErrori(box);
     document.getElementById('dc-annulla').onclick = function () { box.innerHTML = ''; };
     document.getElementById('dc-salva').onclick = function () { salvaDoc(d, st, this); };
@@ -740,6 +748,7 @@
     var ok = true;
     function e(id, t) { document.getElementById(id).textContent = t; if (t) ok = false; }
     e('dc-nome-e', nome ? '' : 'Scrivi il nome del documento.');
+    e('dc-cat-e', st.cat ? '' : 'Scegli la categoria.');
     e('dc-file-e', (!d && !st.file) ? 'Scegli il file (foto o PDF).' : fileNo(st.file));
     if (!ok) return;
     var msg = await conBottone(btn, 'Salvo…', async function () {
