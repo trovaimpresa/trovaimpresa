@@ -410,6 +410,7 @@ function chiudiModalPersonalizzaPannello() {
 async function rimuoviLogoPersonalizzato() {
   await sb.from('imprese').update({ logo_url: null }).eq('id', impresaCorrente.id);
   impresaCorrente.logo_url = null;
+  if (window.tpRidisegna) window.tpRidisegna();   // riquadro «La tua pubblicità»
   const previewEl = document.getElementById('pers-pannello-logo-preview');
   if (previewEl) previewEl.innerHTML = '<span style="font-size:15px;color:var(--light);">Nessun logo personalizzato</span>';
   document.getElementById('pers-pannello-logo-file').value = '';

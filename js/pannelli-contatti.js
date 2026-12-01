@@ -41,6 +41,7 @@ async function caricaLogoImpresa(event) {
   const logoUrl = urlData.publicUrl + '?v=' + Date.now();
   await sb.from('imprese').update({ logo_url: logoUrl }).eq('id', impresaCorrente.id);
   impresaCorrente.logo_url = logoUrl;
+  if (window.tpRidisegna) window.tpRidisegna();   // riquadro «La tua pubblicità»
   const img = document.getElementById('dash-logo-img');
   const placeholder = document.getElementById('dash-logo-placeholder');
   if (img) { img.src = logoUrl; img.style.display = 'block'; }

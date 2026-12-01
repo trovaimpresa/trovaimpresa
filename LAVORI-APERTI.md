@@ -24,7 +24,8 @@ Ultimo aggiornamento: 29 nov 2026 (sera: Noleggio e app operaio a 44 px veri sul
 - DECISO 1 dic: riga «Sui computer piccoli: nella fascia larga, a turno.» sotto i pacchetti · «Metti TrovaImpresa sul telefono» nascosta su pubblicita.html · fascia «Trova un'impresa» (→17← €) resta a parte, fuori dai pacchetti.
 - DECISO (30 nov, non riaprire): gli altri →8← spazi fuori dai pacchetti restano comprabili sotto «Vedi tutte le posizioni».
 - ✅ D (1 dic): con la città nota (link o passo 2) si leggono gli spazi venduti lì: pacchetto con 2 lati venduti = «Esaurito a <città>» (grigio, non si clicca); nelle 14 posizioni «Preso»; al passo 2 avviso rosso + «Cambia pacchetto» e «Continua» spento. Funzioni `aggiornaPresi`/`mostraPresi` in pubblicita.html.
-- Da fare: riquadro «La tua pubblicità» nel pannello impresa (viste e clic da loghi_statistiche).
+- ✅ 1 dic: riquadro «La tua pubblicità» nei pannelli impresa · artigiano · professionisti (`js/pannelli-pubblicita.js`): scheda, viste/clic da `loghi_statistiche`, «Tieni questo spazio · 5 € al mese» (pk=piccolo) e «Scegli un posto migliore»; chi paga vede «attivo fino al…», chi non ha logo «Metti il logo».
+- Idea da proporre: «Avvisami quando si libera» sui pacchetti esauriti · se i clic sono 0 mostrare solo le viste?
 
 ## 🔴 Messaggi nel pannello (iniziato 30 nov)
 - Deciso con Alex: si ALLARGA la chat che c'è (`supporto_messaggi`, «Parla con TrovaImpresa»), niente tabella nuova. Card «Messaggi da TrovaImpresa». Email «a tutte» con l'invio unico (Broadcast) di Resend, perché il tetto è →100← al giorno e le imprese →300←.
