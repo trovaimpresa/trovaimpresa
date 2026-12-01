@@ -99,7 +99,8 @@
 
     var numeri = '<div class="tp-num">'
       + '<div class="tp-n v"><b>' + num(stat.viste) + '</b><span>volte vista</span></div>'
-      + '<div class="tp-n c"><b>' + num(stat.clic) + '</b><span>volte cliccata</span></div>'
+      // 1 dic 2026: «0 volte cliccata» scoraggia → i clic compaiono dal primo
+      + (stat.clic > 0 ? '<div class="tp-n c"><b>' + num(stat.clic) + '</b><span>volte cliccata</span></div>' : '')
       + '</div>';
 
     var dove = '<p class="tp-dove">Così ti vedono i clienti nelle pagine di <b>' + esc(citta || 'la tua città') + '</b>. Numeri dall\'' + DAL + '.</p>';

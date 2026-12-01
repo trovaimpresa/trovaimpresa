@@ -8,9 +8,8 @@
 //      una tantum (mode: 'payment'), quindi senza questo avviso l'annuncio
 //      sparisce in silenzio e quasi nessuno torna a rinnovare.
 //
-//   2. LISTA D'ATTESA — gli annunci scaduti ieri: per quella citta' prende il
-//      primo in lista e gli mette stato = 'offerto'. Da li' parte da sola
-//      l'email gestita dal webhook notifica-spazio-libero.js.
+//   2. LISTA D'ATTESA — gli annunci scaduti ieri: avvisa per email tutti
+//      quelli in lista per quello spazio in quella citta' (1 dic 2026).
 //
 // Nessuna modifica al database: entrambe le ricerche usano una data esatta,
 // quindi ogni annuncio viene preso in considerazione una volta sola.
@@ -196,6 +195,55 @@ function durataLabel(inizio, fine, mesi) {
   return m > 0 ? m + ' mesi' : '—';
 }
 
+// 1 dic 2026 — i 3 pacchetti di pubblicita.html (stessi di js/spazi-elenco.js,
+// che e' un file del browser: qui serve solo il nome e la chiave per il link).
+const PACCHETTI = [
+  { chiave: 'grande',  nome: 'Grande',  spazi: ['hero-sx', 'hero-dx'] },
+  { chiave: 'medio',   nome: 'Medio',   spazi: ['perche-sx', 'perche-dx'] },
+  { chiave: 'piccolo', nome: 'Piccolo', spazi: ['profilo-sx-2', 'profilo-dx-2'] }
+];
+function pacchettoDiSpazi(spazi) {
+  return PACCHETTI.find(p => spazi.some(id => p.spazi.indexOf(id) >= 0)) || null;
+}
+
+function emailSpazioLibero(nome, pk, citta) {
+  const link = 'https://trovaimpresa.com/pubblicita.html?'
+    + (pk ? 'pk=' + pk.chiave + '&' : '') + 'citta=' + encodeURIComponent(citta);
+  const cosa = pk ? 'il pacchetto <strong>' + esc(pk.nome) + '</strong>' : 'uno spazio pubblicitario';
+  return `
+  <div style="font-family:sans-serif;max-width:560px;margin:0 auto;color:#333">
+        <div style="text-align:center;padding:16px 0 20px">
+          <a href="https://trovaimpresa.com" style="text-decoration:none">
+            <img src="https://trovaimpresa.com/img/logo-email.png" width="220" alt="TrovaImpresa"
+                 style="width:220px;max-width:70%;height:auto;border:0;display:block;margin:0 auto">
+          </a>
+        </div>
+    <div style="background:linear-gradient(135deg,#0052cc,#0066ff);padding:28px 24px;text-align:center;border-radius:12px 12px 0 0">
+      <h1 style="color:white;margin:0;font-size:22px">Si è liberato uno spazio a ${esc(citta)}</h1>
+    </div>
+    <div style="padding:32px 24px;background:#fff;border:1px solid #eee;border-top:none;border-radius:0 0 12px 12px">
+      <p style="font-size:15px;margin:0 0 18px">Gentile <strong>${esc(nome || 'cliente')}</strong>,</p>
+      <p style="font-size:15px;line-height:1.6;margin:0 0 20px">
+        ci avevi chiesto di avvisarti: a <strong>${esc(citta)}</strong> si è liberato ${cosa}.
+        Il tuo logo può tornare nella pagina della città.
+      </p>
+      <p style="font-size:15px;line-height:1.6;margin:0 0 24px">
+        Abbiamo avvisato tutte le imprese in lista: lo spazio va a chi lo prende per primo.
+      </p>
+      <div style="text-align:center;margin:0 0 24px">
+        <a href="${link}"
+           style="display:inline-block;background:#0066ff;color:white;padding:14px 32px;border-radius:8px;font-size:16px;font-weight:700;text-decoration:none">
+          Prendi lo spazio &rarr;
+        </a>
+      </div>
+      <p style="font-size:15px;margin:0 0 18px">Un cordiale saluto,<br>Il Team di TrovaImpresa.com</p>
+      <p style="font-size:13px;color:#999;border-top:1px solid #eee;padding-top:16px;margin:0">
+        Ricevi questa email perché hai chiesto di essere avvisato quando si libera uno spazio su TrovaImpresa.
+      </p>
+    </div>
+  </div>`;
+}
+
 const handler = async function () {
   const SUPABASE_URL = process.env.SUPABASE_URL || 'https://nacvrsgkyfavykxjxszu.supabase.co';
   const SUPABASE_KEY = process.env.SUPABASE_SERVICE_KEY;
@@ -205,7 +253,7 @@ const handler = async function () {
     auth: { autoRefreshToken: false, persistSession: false }
   });
 
-  const risultato = { promemoria: 0, offerte: 0, errori: [] };
+  const risultato = { promemoria: 0, errori: [] };
 
   try {
     // ---------- 1. RINNOVI: annunci in scadenza fra 7 giorni ----------
@@ -271,9 +319,17 @@ const handler = async function () {
     }
 
     // ---------- 2. LISTA D'ATTESA: spazi liberati ieri ----------
-    // 10 set 2026: chi ha l'abbonamento NON libera niente. La sua data di
-    // fine si sposta avanti a ogni rinnovo: offrire il suo spazio alla lista
-    // d'attesa vorrebbe dire venderlo due volte.
+    // 1 dic 2026 — RIFATTO. Prima si metteva il primo in lista a «offerto» e
+    // partiva la mail di notifica-spazio-libero.js, che prometteva «riservato
+    // a te» (nessun codice lo teneva da parte), mandava sempre al pannello
+    // artigiano e scriveva la data gg/mm/aaaa in una colonna data (sbagliata).
+    // Adesso la mail parte da qui, a TUTTI quelli in lista per quello spazio
+    // in quella citta': il primo che paga se lo prende. Le righe passano a
+    // stato «avvisato» (cosi' il vecchio webhook, che guarda solo «offerto»,
+    // resta fermo). spazio_id della riga = gli spazi del pacchetto
+    // («hero-sx,hero-dx», scritto da pubblicita.html); vuoto = qualunque spazio.
+    // Chi ha l'abbonamento NON libera niente finche' non disdice: la disdetta
+    // mette rinnovo_auto = false (disdici_annuncio_abbonamento).
     const { data: scaduti, error: e2 } = await sb
       .from('annunci_pubblicitari')
       .select('spazio_id, citta')
@@ -282,42 +338,48 @@ const handler = async function () {
       .eq('data_fine', giorno(-1));
     if (e2) throw e2;
 
-    // Una sola offerta per citta', anche se si liberano piu' spazi lo stesso giorno
-    const citta = [...new Set((scaduti || []).map(function (s) { return s.citta; }))];
+    // Lo spazio liberato ieri potrebbe essere gia' stato ricomprato stamattina
+    const { data: vivi } = await sb
+      .from('annunci_pubblicitari')
+      .select('spazio_id, citta')
+      .eq('stato', 'pagato')
+      .gte('data_fine', giorno(0));
+    const preso = new Set((vivi || []).map(v => String(v.citta).toLowerCase() + '|' + v.spazio_id));
 
-    for (const c of citta) {
-      // Primo arrivato, primo servito. Se la tabella non avesse created_at
-      // la query fallirebbe in silenzio: in quel caso ripiego sull'id.
-      let coda = null;
-      const perData = await sb
+    const liberi = (scaduti || []).filter(s => !preso.has(String(s.citta).toLowerCase() + '|' + s.spazio_id));
+    const giaAvvisati = new Set();
+    risultato.avvisati = 0;
+
+    for (const lib of liberi) {
+      const { data: coda, error: eC } = await sb
         .from('lista_attesa_pubblicita')
-        .select('id')
-        .ilike('citta', c)
+        .select('id, email, nome_azienda, spazio_id, impresa_id')
+        .ilike('citta', lib.citta)
         .eq('stato', 'attesa')
-        .order('created_at', { ascending: true })
-        .limit(1);
-      if (perData.error) {
-        const perId = await sb
-          .from('lista_attesa_pubblicita')
-          .select('id')
-          .ilike('citta', c)
-          .eq('stato', 'attesa')
-          .order('id', { ascending: true })
-          .limit(1);
-        coda = perId.data;
-      } else {
-        coda = perData.data;
-      }
-      if (!coda || !coda.length) continue;
+        .order('created_at', { ascending: true });
+      if (eC) { risultato.errori.push('lista ' + lib.citta + ': ' + eC.message); continue; }
 
-      // Il webhook notifica-spazio-libero.js scatta su questo passaggio di stato
-      // e manda l'email: qui basta aggiornare il record.
-      const { error: e3 } = await sb
-        .from('lista_attesa_pubblicita')
-        .update({ stato: 'offerto', offerta_scadenza: dataItaliana(giorno(7)) })
-        .eq('id', coda[0].id);
-      if (e3) risultato.errori.push('offerta non salvata per ' + c + ': ' + e3.message);
-      else risultato.offerte++;
+      for (const r of coda || []) {
+        if (giaAvvisati.has(r.id)) continue;
+        const spazi = String(r.spazio_id || '').split(',').map(x => x.trim()).filter(Boolean);
+        if (spazi.length && spazi.indexOf(lib.spazio_id) < 0) continue;
+        if (!r.email) { risultato.errori.push('lista senza email: ' + r.id); continue; }
+        if (!(await unaVolta(sb, 'lista-libero-' + r.id))) { giaAvvisati.add(r.id); continue; }
+
+        const pk = pacchettoDiSpazi(spazi.length ? spazi : [lib.spazio_id]);
+        const ok = await inviaEmail(
+          r.email,
+          'Si è liberato ' + (pk ? 'il pacchetto ' + pk.nome : 'uno spazio') + ' a ' + lib.citta,
+          emailSpazioLibero(r.nome_azienda, pk, lib.citta)
+        );
+        giaAvvisati.add(r.id);
+        if (ok) {
+          risultato.avvisati++;
+          const { error: eU } = await sb.from('lista_attesa_pubblicita')
+            .update({ stato: 'avvisato' }).eq('id', r.id);
+          if (eU) risultato.errori.push('stato non salvato ' + r.id + ': ' + eU.message);
+        }
+      }
     }
 
     return { statusCode: 200, body: JSON.stringify({ ok: true, ...risultato }) };

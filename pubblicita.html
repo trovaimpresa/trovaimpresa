@@ -211,6 +211,11 @@
     .pk.esaurito .pk-prezzo,.pk.esaurito .pk-nome{color:#999}
     .pk-esaurito{background:#c62828;color:#fff;font-weight:800;font-size:16px;text-align:center;border-radius:10px;padding:8px 10px}
     .pk.esaurito .pk-btn{background:#bbb;cursor:not-allowed}
+    /* 1 dic 2026 — «Avvisami quando si libera» sui pacchetti esauriti */
+    .pk.esaurito .pk-btn.pk-avv{background:#0a2a4d;cursor:pointer}
+    .pk.esaurito .pk-btn.pk-avv:hover{background:#06203d}
+    .pk-avv-ok{background:#e8f5ee;border:2px solid #1b7f3b;color:#14532d;border-radius:12px;font-size:16px;font-weight:700;line-height:1.45;text-align:center;padding:12px 10px;margin-top:auto}
+    .pk-avv-no{background:#fdecea;border:2px solid #c62828;color:#7f1d1d;border-radius:12px;font-size:16px;line-height:1.45;text-align:center;padding:12px 10px}
     .pk-nota{text-align:center;font-size:16px;color:#0a2a4d;margin:16px 0 0}
     .fmt-card.taken .fmt-preso{color:#c62828;font-weight:800;font-size:16px;font-family:'DM Sans',sans-serif}
     #citta-esaurito{display:none;background:#fdecea;border:2px solid #c62828;border-radius:12px;padding:12px 14px;margin:12px 0;font-size:16px;color:#7f1d1d;line-height:1.5}
@@ -934,9 +939,11 @@ function mostraPresi() {
     if (es) {
       if (!bad) { bad = document.createElement('div'); bad.className = 'pk-esaurito'; card.insertBefore(bad, btn); }
       bad.textContent = 'Esaurito a ' + presiDi;
-      btn.textContent = 'Esaurito'; btn.disabled = true;
+      avvisamiBottone(card, btn, p);
     } else {
       if (bad) bad.remove();
+      var ok = card.querySelector('.pk-avv-ok, .pk-avv-no'); if (ok) ok.remove();
+      btn.style.display = ''; btn.classList.remove('pk-avv'); btn.onclick = null;
       btn.textContent = 'Scegli ' + p.nome; btn.disabled = false;
     }
   });
@@ -954,12 +961,88 @@ function mostraPresi() {
     if (bloc) {
       var cosa = pacchettoSel ? ('Il pacchetto ' + pacchettoSel.nome) : ('Lo spazio ' + fasciaDiSpazio(spazioSel) + ' · ' + latoLabel(spazioSel));
       av.innerHTML = '<b>' + cosa + ' a ' + presiDi + ' è già preso.</b><br>Scegli un altro pacchetto.'
-        + '<br><button type="button" id="citta-esaurito-torna">Cambia pacchetto</button>';
+        + '<br><button type="button" id="citta-esaurito-torna">Cambia pacchetto</button>'
+        + (pacchettoSel ? ' <button type="button" id="citta-esaurito-avv">Avvisami quando si libera</button>' : '');
       document.getElementById('citta-esaurito-torna').onclick = function () { showPage(1); };
+      var bAvv = document.getElementById('citta-esaurito-avv');
+      if (bAvv) bAvv.onclick = function () {
+        var k = pacchettoSel.chiave; showPage(1);
+        var c = document.getElementById('pk-' + k), b = c && c.querySelector('.pk-btn.pk-avv');
+        if (c) c.scrollIntoView({ block: 'center' });
+        if (b) b.click();
+      };
     }
   }
   var b2 = document.getElementById('btn2');
   if (b2) b2.disabled = !cittaSel || bloc;
+}
+
+// === 1 dic 2026 — «AVVISAMI QUANDO SI LIBERA» =============================
+// Sul pacchetto esaurito il pulsante non e' piu' spento: mette l'impresa nella
+// lista d'attesa che c'era gia' (lista_attesa_pubblicita), con gli spazi del
+// pacchetto in spazio_id («hero-sx,hero-dx»). La mail parte la mattina dopo che
+// uno di quegli spazi si libera: netlify/functions/controlla-scadenze-pubblicita.js.
+var mieAttese = null;   // spazio_id delle righe «attesa» dell'impresa, per citta'
+async function leggiMieAttese() {
+  if (mieAttese || !currentImpresa || !currentImpresa.id) return mieAttese || [];
+  try {
+    var r = await supabaseClient.from('lista_attesa_pubblicita').select('citta,spazio_id')
+      .eq('impresa_id', currentImpresa.id).eq('stato', 'attesa');
+    mieAttese = r.data || [];
+  } catch (e) { mieAttese = []; }
+  return mieAttese;
+}
+function giaInAttesa(p) {
+  return (mieAttese || []).some(function (x) {
+    return String(x.citta || '').toLowerCase() === String(presiDi || '').toLowerCase()
+      && String(x.spazio_id || '') === p.spazi.join(',');
+  });
+}
+function avvisamiFatto(card, btn, testo, errore) {
+  var vecchio = card.querySelector('.pk-avv-ok, .pk-avv-no'); if (vecchio) vecchio.remove();
+  var d = document.createElement('div');
+  d.className = errore ? 'pk-avv-no' : 'pk-avv-ok';
+  d.textContent = testo;
+  card.insertBefore(d, btn);
+  if (!errore) btn.style.display = 'none';
+}
+function avvisamiBottone(card, btn, p) {
+  btn.classList.add('pk-avv'); btn.disabled = false; btn.style.display = '';
+  btn.textContent = 'Avvisami quando si libera';
+  btn.onclick = function (e) { e.stopPropagation(); avvisami(card, btn, p); };
+  leggiMieAttese().then(function () {
+    if (giaInAttesa(p) && card.classList.contains('esaurito'))
+      avvisamiFatto(card, btn, 'Sei in lista. Ti scriviamo appena si libera a ' + presiDi + '.');
+  });
+}
+async function avvisami(card, btn, p) {
+  if (!currentUser) { chiediAccesso(await bozzaSalva()); return; }
+  if (!currentImpresa || !currentImpresa.id) {
+    avvisamiFatto(card, btn, 'Serve un account da impresa, artigiano, professionista o negozio.', true);
+    return;
+  }
+  btn.disabled = true; btn.textContent = 'Un attimo…';
+  await leggiMieAttese();
+  if (!giaInAttesa(p)) {
+    var ins = await supabaseClient.from('lista_attesa_pubblicita').insert({
+      impresa_id: currentImpresa.id,
+      email: currentImpresa.email || '',
+      nome_azienda: currentImpresa.nome_attivita || currentImpresa.nome || '',
+      telefono: currentImpresa.telefono || '',
+      citta: presiDi,
+      spazio_id: p.spazi.join(','),
+      periodo_desiderato: '',
+      note: 'Pacchetto ' + p.nome,
+      stato: 'attesa'
+    });
+    if (ins.error) {
+      btn.disabled = false; btn.textContent = 'Avvisami quando si libera';
+      avvisamiFatto(card, btn, 'Non sono riuscito a salvarlo. Riprova.', true);
+      return;
+    }
+    (mieAttese = mieAttese || []).push({ citta: presiDi, spazio_id: p.spazi.join(',') });
+  }
+  avvisamiFatto(card, btn, 'Fatto. Ti scriviamo a ' + (currentImpresa.email || 'la tua email') + ' appena si libera.');
 }
 
 // === 1 dic 2026 — ANTEPRIMA PRIMA DI PAGARE ================================
