@@ -756,6 +756,19 @@ function nomeScelta() {
   return pacchettoSel ? ('Pacchetto ' + pacchettoSel.nome) : (spazioSel ? fasciaDiSpazio(spazioSel) + ' · ' + latoLabel(spazioSel) : '—');
 }
 
+async function latoLibero() {
+  if (!pacchettoSel || !cittaSel) return;
+  try {
+    var oggi = new Date().toISOString().slice(0, 10);
+    var r = await supabaseClient.from('annunci_pubblicitari').select('spazio_id')
+      .in('spazio_id', pacchettoSel.spazi).ilike('citta', cittaSel)
+      .eq('stato', 'pagato').gte('data_fine', oggi);
+    var presi = (r.data || []).map(function (x) { return x.spazio_id; });
+    var libero = pacchettoSel.spazi.find(function (id) { return presi.indexOf(id) < 0; });
+    if (libero && libero !== spazioSel) selSpazio(libero);
+  } catch (e) { /* se non si legge, decide inviaOrdine() come prima */ }
+}
+
 // === 1 dic 2026 — ANTEPRIMA PRIMA DI PAGARE ================================
 // Dentro un riquadro si apre la pagina VERA della citta' (index.html?citta=X
 // &anteprima=1) e al posto dello spazio scelto si mette l'immagine appena
@@ -798,8 +811,10 @@ function anteprimaCarica() {
 function anteprimaPosto(d, tentativo) {
   if (ANT.modo === 'pc') {
     var lato = d.querySelector('[data-spazio-id="' + spazioSel + '"]');
-    // se di lato non c'e' posto (schermo stretto) si mostra la fascia larga
-    if (lato && (lato.getBoundingClientRect().width || tentativo < 10)) return lato;
+    // la pagina vera mette i riquadri di lato dopo aver letto il database:
+    // si aspetta fino a ~9 secondi; solo se non arriva si mostra la fascia larga
+    if (lato && lato.getBoundingClientRect().width) return lato;
+    if (tentativo < 29) return null;
   }
   var lettera = SPAZI_TI.larghaDi(spazioSel);
   var fasce = d.querySelectorAll('.fc-ban');
@@ -989,7 +1004,12 @@ function showPage(n, fromPopstate) {
     document.getElementById('page-ok').classList.add('visible');
   }
   window.scrollTo({top:0, behavior:'smooth'});
-  if (n === 3) { aggiornaOrdine(); if (RIT.pronto) anteprimaAggiorna(); }
+  if (n === 3) {
+    aggiornaOrdine();
+    // col pacchetto si prende SUBITO il lato libero nella citta', cosi'
+    // l'anteprima non mette il logo sopra quello di chi ha gia' pagato
+    latoLibero().then(function () { aggiornaOrdine(); if (RIT.pronto) anteprimaAggiorna(); });
+  }
   if (!fromPopstate) history.pushState({step: n}, '');
 }
 
