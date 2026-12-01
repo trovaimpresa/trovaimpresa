@@ -19,6 +19,11 @@ Ultimo aggiornamento: 29 nov 2026 (sera: Noleggio e app operaio a 44 px veri sul
 - **Stripe**: rimborso di un ANNUNCIO non gestito (`stripe-webhook-pubblicita`) e contestazione carta (`charge.dispute.created`) non ascoltata · tappare ora o quando capita.
 - **Elimina preventivo** c'è solo in `pannello-artigiano.html` · metterlo negli altri 3?
 
+## 🔴 Pubblicità a 3 pacchetti (1 dic)
+- Fatti e online: pacchetti Piccolo/Medio/Grande (→63be1e2←, →55508f2←, →28481a0←), «Guarda il tuo logo qui» (→1a55250←), lavoro C schermi piccoli (→6f85f16←: a →1366←/→1440←/→1536← si vedono tutti e 3; a →1280← solo il Grande).
+- Da decidere con Alex: riga onesta sotto i pacchetti «Sui computer piccoli: nella fascia larga, a turno»? · la fascia «Trova un'impresa» (imprese-sx/dx, →17← €) non sta in nessun pacchetto · nascondere «Metti TrovaImpresa sul telefono» su pubblicita.html.
+- Da fare: D · «Esaurito a <città>» e card «taken» con gli spazi presi per città. Poi: riquadro «La tua pubblicità» nel pannello impresa (viste e clic da loghi_statistiche).
+
 ## 🔴 Messaggi nel pannello (iniziato 30 nov)
 - Deciso con Alex: si ALLARGA la chat che c'è (`supporto_messaggi`, «Parla con TrovaImpresa»), niente tabella nuova. Card «Messaggi da TrovaImpresa». Email «a tutte» con l'invio unico (Broadcast) di Resend, perché il tetto è →100← al giorno e le imprese →300←.
 - ✅ Database: `sql/messaggi-pannello.sql` ESEGUITO il 30 nov (colonne `modificato_il`, `gruppo`; l'impresa modifica/cancella solo i suoi; sulle risposte di TrovaImpresa solo «letto»; cancello `supporto_messaggi_cancello`). →13← prove di sicurezza giuste + prova del metro (cancello spento → il test se ne accorge). Righe di prova annullate.
