@@ -264,13 +264,19 @@
     if (window.TI_ANTEPRIMA) { b.textContent = 'Spazio libero'; a.appendChild(b); return; }
     b.textContent = 'Spazio libero \u00b7 Guarda il tuo logo qui \u2192';
     b.setAttribute('data-corto', 'Guarda il tuo logo qui \u2192');
+    b.setAttribute('data-cortissimo', 'Il tuo logo qui \u2192');
     b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); location.href = dove; });
     a.appendChild(b);
     accorciaBanda(b);
   }
   function accorciaBanda(b) {
     var lungo = b.textContent, corto = b.getAttribute('data-corto');
-    function prova() { b.textContent = lungo; if (b.scrollWidth > b.clientWidth + 1) b.textContent = corto; }
+    var cortissimo = b.getAttribute('data-cortissimo');
+    function prova() {
+      b.textContent = lungo;
+      if (b.scrollWidth > b.clientWidth + 1) b.textContent = corto;
+      if (cortissimo && b.scrollWidth > b.clientWidth + 1) b.textContent = cortissimo;
+    }
     requestAnimationFrame(prova);
     window.addEventListener('resize', prova);
     setTimeout(prova, 1500);
@@ -750,6 +756,22 @@
   }
 
   // --- geometria: identica alla home nazionale ----------------------------
+  // 1 dic 2026 (lavoro C, ok di Alex sulla foto): sui portatili (1101-1599 px)
+  // Guide e Perche' erano piu' larghe delle altre sezioni (1140 e 1220 px) e
+  // ai lati non avanzava posto: Medio e Piccolo sparivano (a 1536 px, cioe'
+  // monitor 1920 con zoom 125%, spariva il Piccolo). Qui le si porta a 1000 px
+  // come le altre sezioni, guide sempre in 4 colonne. A 1920 non cambia niente.
+  // Insieme: nessun riquadro sotto MINIMA se il posto c'e' (vedi perPasso).
+  function stretteColonna() {
+    if (document.getElementById('ti-colonna-citta')) return;
+    var st = document.createElement('style');
+    st.id = 'ti-colonna-citta';
+    st.textContent = '@media (min-width:1101px) and (max-width:1599px){'
+      + 'body .guide-costi-home>div{max-width:1000px !important}'
+      + 'body .guide-costi-home>div>div[style*="grid-template-columns"]{grid-template-columns:repeat(4,1fr) !important}'
+      + 'body .why-section .why-container{max-width:1000px !important}}';
+    document.head.appendChild(st);
+  }
   function larghezzaSchermo() {
     return document.documentElement.clientWidth || window.innerWidth;
   }
@@ -779,6 +801,7 @@
   }
 
   function sistema() {
+    stretteColonna();
     var telefono = window.matchMedia(TELEFONO).matches;
     var hero = document.querySelector('.hero-inner');
     var largaOk = hero ? Math.min(LARGA, Math.round(spazioLibero(hero))) : 0;
@@ -855,7 +878,7 @@
         if (sz) spazio = Math.min(spazio, Math.round(spazioLibero(sz, BORDO_MIN + DISTANZA_MIN)));
       }
       if (spazio === 99999) { perPasso[p] = 0; continue; }
-      perPasso[p] = Math.max(0, Math.min(spazio, Math.round(precedente * SCALINO)));
+      perPasso[p] = Math.max(0, Math.min(spazio, Math.max(MINIMA, Math.round(precedente * SCALINO))));
       if (perPasso[p] >= MINIMA) precedente = perPasso[p];
     }
 
