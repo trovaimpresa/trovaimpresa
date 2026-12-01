@@ -138,6 +138,7 @@
     .form-group input,.form-group select,.form-group textarea{width:100%;padding:11px 13px;border:1.5px solid var(--border);border-radius:10px;font-family:'DM Sans',sans-serif;font-size:13px;outline:none;transition:border 0.2s;background:#fafafa;}
     .form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--verde);background:#fff;}
     .form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+    #fatt-box input::placeholder{text-transform:none;}
 
     .sidebar-order{background:#fff;border-radius:14px;padding:20px;box-shadow:var(--shadow);border:1px solid var(--border);position:sticky;top:80px;}
     .sidebar-order h3{font-family:'Playfair Display',serif;font-size:17px;margin-bottom:16px;}
@@ -444,7 +445,37 @@
         <div class="form-group"><label>Email *</label><input type="email" id="p-email" placeholder="email@esempio.it"></div>
         <div class="form-group"><label>Telefono</label><input type="tel" id="p-tel" placeholder="+39 000 0000000"></div>
       </div>
-      <div class="form-group"><label>Partita IVA / Cod. Fiscale</label><input type="text" id="p-piva" placeholder="IT12345678901"></div>
+
+      <!-- 1 dic 2026 — DATI PER LA FATTURA (Lucia: fattura elettronica a ogni
+           pagamento, anche al privato). Si salvano in dati_fatturazione, una
+           volta sola: ogni mese la fattura li prende da li'. -->
+      <div id="fatt-box" style="margin-top:18px;border:2px solid var(--verde);border-radius:12px;padding:16px 18px;background:#f6fbf7">
+        <div class="form-section-title" style="margin-bottom:6px">Dati per la fattura</div>
+        <div style="font-size:14px;color:#555;margin-bottom:12px">Ogni mese ti arriva la fattura elettronica. Li scrivi una volta sola.</div>
+        <div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap">
+          <label class="ft-scelta" data-v="piva" style="flex:1;min-width:150px;display:flex;gap:8px;align-items:center;border:2px solid var(--verde);background:#fff;border-radius:10px;padding:12px;font-weight:700;font-size:15px;cursor:pointer"><input type="radio" name="ft-tipo" value="piva" checked style="width:20px;height:20px;accent-color:#1a7a3c"> Ho la Partita IVA</label>
+          <label class="ft-scelta" data-v="privato" style="flex:1;min-width:150px;display:flex;gap:8px;align-items:center;border:1.5px solid var(--border);background:#fff;border-radius:10px;padding:12px;font-weight:700;font-size:15px;cursor:pointer"><input type="radio" name="ft-tipo" value="privato" style="width:20px;height:20px;accent-color:#1a7a3c"> Sono un privato</label>
+        </div>
+        <div class="form-group"><label id="ft-den-lab">Ragione sociale *</label><input type="text" id="ft-den" autocomplete="organization"></div>
+        <div class="form-row">
+          <div class="form-group ft-solo-piva"><label>Partita IVA *</label><input type="text" id="p-piva" inputmode="numeric" maxlength="13" placeholder="11 cifre"></div>
+          <div class="form-group"><label>Codice fiscale *</label><input type="text" id="ft-cf" maxlength="16" style="text-transform:uppercase" placeholder="Anche se uguale alla P.IVA"></div>
+        </div>
+        <div class="form-group"><label id="ft-ind-lab">Indirizzo della sede *</label><input type="text" id="ft-ind" autocomplete="street-address" placeholder="Via e numero"></div>
+        <div class="form-row">
+          <div class="form-group"><label>CAP *</label><input type="text" id="ft-cap" inputmode="numeric" maxlength="5"></div>
+          <div class="form-row" style="grid-template-columns:1fr 90px">
+            <div class="form-group"><label>Comune *</label><input type="text" id="ft-com"></div>
+            <div class="form-group"><label>Prov. *</label><input type="text" id="ft-prov" maxlength="2" style="text-transform:uppercase" placeholder="RI"></div>
+          </div>
+        </div>
+        <div class="form-row ft-solo-piva">
+          <div class="form-group"><label>Codice SDI</label><input type="text" id="ft-sdi" maxlength="7" style="text-transform:uppercase" placeholder="7 caratteri, es. M5UXCR1"></div>
+          <div class="form-group"><label>oppure PEC</label><input type="email" id="ft-pec" placeholder="nome@pec.it"></div>
+        </div>
+        <div class="ft-solo-piva" style="font-size:13px;color:#555">Basta uno dei due: codice SDI o PEC.</div>
+        <div id="ft-errore" style="display:none;margin-top:10px;background:#fdecea;border:1.5px solid #e0a0a0;border-radius:10px;padding:10px 12px;font-size:14px;color:#8a1c1c"></div>
+      </div>
       </div>
 
       <div class="form-group" style="margin-top:14px;">
@@ -661,7 +692,7 @@ supabaseClient.auth.onAuthStateChange(async function(event, session) {
     return;
   }
   currentUser = session.user;
-  const { data } = await supabaseClient.from('imprese').select('id,tipo,nome,nome_attivita,email,telefono,partita_iva,citta,piano').eq('user_id', currentUser.id).single();
+  const { data } = await supabaseClient.from('imprese').select('id,tipo,nome,nome_attivita,email,telefono,partita_iva,citta,piano,indirizzo,cap,provincia').eq('user_id', currentUser.id).single();
   if (data) {
     currentImpresa = data;
     const nomeAz = data.nome_attivita || data.nome || '';
@@ -669,8 +700,8 @@ supabaseClient.auth.onAuthStateChange(async function(event, session) {
     document.getElementById('p-azienda').value = nomeAz;
     document.getElementById('p-email').value = data.email || '';
     document.getElementById('p-tel').value = data.telefono || '';
-    document.getElementById('p-piva').value = data.partita_iva || '';
-    ['p-nome','p-azienda','p-email','p-tel','p-piva'].forEach(function(id){ var el=document.getElementById(id); if(el) el.readOnly=true; });
+    ['p-nome','p-azienda','p-email','p-tel'].forEach(function(id){ var el=document.getElementById(id); if(el) el.readOnly=true; });
+    fattRiempi(data);
     caricaMieiSpazi();
   }
   bozzaRiprendi();
@@ -1702,6 +1733,131 @@ async function mettiInListaAttesa() {
   esito.style.display = 'block';
 }
 
+// === 1 dic 2026 — DATI PER LA FATTURA ======================================
+// Lucia: fattura elettronica a ogni pagamento, anche al privato. Si scrivono
+// una volta in dati_fatturazione; il mese dopo sono gia' li'.
+function fattTipo() {
+  var r = document.querySelector('input[name="ft-tipo"]:checked');
+  return r ? r.value : 'piva';
+}
+function fattMostra() {
+  var t = fattTipo();
+  document.querySelectorAll('.ft-solo-piva').forEach(function (el) { el.style.display = t === 'piva' ? '' : 'none'; });
+  document.getElementById('ft-den-lab').textContent = t === 'piva' ? 'Ragione sociale *' : 'Nome e cognome *';
+  document.getElementById('ft-ind-lab').textContent = t === 'piva' ? 'Indirizzo della sede *' : 'Indirizzo di residenza *';
+  document.getElementById('ft-cf').placeholder = t === 'piva' ? 'Anche se uguale alla P.IVA' : '16 caratteri';
+  document.querySelectorAll('.ft-scelta').forEach(function (l) {
+    var su = l.getAttribute('data-v') === t;
+    l.style.border = su ? '2px solid var(--verde)' : '1.5px solid var(--border)';
+  });
+}
+document.querySelectorAll('input[name="ft-tipo"]').forEach(function (r) { r.addEventListener('change', fattMostra); });
+
+function fattVal(id) { var el = document.getElementById(id); return el ? el.value.trim() : ''; }
+function fattMetti(id, v) { var el = document.getElementById(id); if (el && v != null && el.value === '') el.value = v; }
+
+async function fattRiempi(imp) {
+  var d = null;
+  try {
+    var r = await supabaseClient.from('dati_fatturazione').select('*').eq('impresa_id', imp.id).maybeSingle();
+    d = r && r.data;
+  } catch (e) { d = null; }
+  if (d) {
+    var radio = document.querySelector('input[name="ft-tipo"][value="' + d.tipo + '"]');
+    if (radio) radio.checked = true;
+    fattMetti('ft-den', d.denominazione); fattMetti('p-piva', d.partita_iva); fattMetti('ft-cf', d.codice_fiscale);
+    fattMetti('ft-ind', d.indirizzo); fattMetti('ft-cap', d.cap); fattMetti('ft-com', d.comune);
+    fattMetti('ft-prov', d.provincia); fattMetti('ft-sdi', d.codice_sdi); fattMetti('ft-pec', d.pec);
+  } else {
+    // Prima volta: si parte da quello che c'e' gia' nel profilo
+    fattMetti('ft-den', imp.nome_attivita || imp.nome || '');
+    var piva = String(imp.partita_iva || '').replace(/^IT/i, '').replace(/\s/g, '');
+    if (/^[0-9]{11}$/.test(piva)) fattMetti('p-piva', piva);
+    else if (/^[A-Z0-9]{16}$/i.test(piva)) { fattMetti('ft-cf', piva.toUpperCase()); }
+    fattMetti('ft-ind', imp.indirizzo || ''); fattMetti('ft-cap', imp.cap || '');
+    fattMetti('ft-com', imp.citta || '');
+    var pr = String(imp.provincia || '').trim();
+    if (/^[A-Za-z]{2}$/.test(pr)) fattMetti('ft-prov', pr.toUpperCase());
+  }
+  fattMostra();
+}
+
+// Controlli veri (non solo la lunghezza): la cifra di controllo della P.IVA e
+// la lettera finale del codice fiscale. Uno sbaglio qui = fattura scartata.
+function pivaGiusta(p) {
+  if (!/^[0-9]{11}$/.test(p)) return false;
+  var s = 0;
+  for (var i = 0; i < 11; i++) {
+    var c = +p[i];
+    if (i % 2 === 1) { c *= 2; if (c > 9) c -= 9; }
+    s += c;
+  }
+  return s % 10 === 0;
+}
+function cfGiusto(cf) {
+  cf = cf.toUpperCase();
+  if (/^[0-9]{11}$/.test(cf)) return pivaGiusta(cf);
+  if (!/^[A-Z0-9]{16}$/.test(cf)) return false;
+  var dispari = { '0':1,'1':0,'2':5,'3':7,'4':9,'5':13,'6':15,'7':17,'8':19,'9':21,
+    A:1,B:0,C:5,D:7,E:9,F:13,G:15,H:17,I:19,J:21,K:2,L:4,M:18,N:20,O:11,P:3,Q:6,R:8,S:12,T:14,U:16,V:10,W:22,X:25,Y:24,Z:23 };
+  var s = 0;
+  for (var i = 0; i < 15; i++) {
+    var ch = cf[i];
+    if (i % 2 === 0) s += dispari[ch];
+    else s += /[0-9]/.test(ch) ? +ch : ch.charCodeAt(0) - 65;
+  }
+  return String.fromCharCode(65 + (s % 26)) === cf[15];
+}
+
+function fattLeggi() {
+  var t = fattTipo();
+  var d = {
+    tipo: t,
+    denominazione: fattVal('ft-den'),
+    partita_iva: t === 'piva' ? fattVal('p-piva').replace(/^IT/i, '').replace(/\s/g, '') : null,
+    codice_fiscale: fattVal('ft-cf').replace(/\s/g, '').toUpperCase(),
+    indirizzo: fattVal('ft-ind'),
+    cap: fattVal('ft-cap'),
+    comune: fattVal('ft-com'),
+    provincia: fattVal('ft-prov').toUpperCase(),
+    codice_sdi: t === 'piva' ? (fattVal('ft-sdi').toUpperCase() || null) : null,
+    pec: t === 'piva' ? (fattVal('ft-pec') || null) : null
+  };
+  var err = [];
+  if (d.denominazione.length < 2) err.push(t === 'piva' ? 'la ragione sociale' : 'nome e cognome');
+  if (t === 'piva' && !pivaGiusta(d.partita_iva || '')) err.push('la Partita IVA (11 cifre giuste)');
+  if (t === 'privato' && !(/^[A-Z0-9]{16}$/.test(d.codice_fiscale) && cfGiusto(d.codice_fiscale))) err.push('il codice fiscale (16 caratteri giusti)');
+  if (t === 'piva' && !cfGiusto(d.codice_fiscale)) err.push('il codice fiscale');
+  if (d.indirizzo.length < 3) err.push('l\'indirizzo');
+  if (!/^[0-9]{5}$/.test(d.cap)) err.push('il CAP (5 cifre)');
+  if (d.comune.length < 2) err.push('il comune');
+  if (!/^[A-Z]{2}$/.test(d.provincia)) err.push('la provincia (2 lettere, es. RI)');
+  if (t === 'piva') {
+    if (d.codice_sdi && !/^[A-Z0-9]{7}$/.test(d.codice_sdi)) err.push('il codice SDI (7 caratteri)');
+    if (d.pec && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.pec)) err.push('la PEC');
+    if (!d.codice_sdi && !d.pec) err.push('il codice SDI oppure la PEC');
+  }
+  return { dati: d, errori: err };
+}
+
+function fattErrore(testo) {
+  var box = document.getElementById('ft-errore');
+  if (!testo) { box.style.display = 'none'; return; }
+  box.textContent = testo;
+  box.style.display = 'block';
+  document.getElementById('fatt-box').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+async function fattSalva() {
+  var l = fattLeggi();
+  if (l.errori.length) { fattErrore('Per la fattura controlla: ' + l.errori.join(', ') + '.'); return false; }
+  fattErrore('');
+  var riga = Object.assign({ impresa_id: currentImpresa.id }, l.dati);
+  var r = await supabaseClient.from('dati_fatturazione').upsert(riga, { onConflict: 'impresa_id' });
+  if (r.error) { fattErrore('Non riesco a salvare i dati per la fattura. Riprova tra poco.'); console.error(r.error); return false; }
+  return true;
+}
+
 // === SUBMIT: INSERT pending + notifica + Stripe ===
 async function inviaOrdine() {
   if (!spazioSel || !cittaSel) { alert('Seleziona posizione e città!'); return; }
@@ -1715,6 +1871,10 @@ async function inviaOrdine() {
     alert('Per comprare uno spazio serve un account da impresa, artigiano, professionista o negozio.');
     return;
   }
+
+  // 1 dic 2026: senza i dati per la fattura non si paga
+  var fattOk = await fattSalva();
+  if (!fattOk) return;
 
   var btn = document.getElementById('btn-ordina');
   btn.textContent = '⏳ Attendere...';

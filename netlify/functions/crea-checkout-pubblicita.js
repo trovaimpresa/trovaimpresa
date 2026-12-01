@@ -105,6 +105,15 @@ exports.handler = async (event) => {
       if (imp && imp.stripe_customer_id) clienteStripe = imp.stripe_customer_id;
     }
 
+    // 1 dic 2026 — SENZA DATI PER LA FATTURA NON SI PAGA.
+    // Lucia: fattura elettronica a ogni pagamento, anche al privato. Il
+    // modulo li chiede, ma non ci si fida del browser: si guarda nel database.
+    const { data: fatt } = await supabase
+      .from('dati_fatturazione').select('impresa_id').eq('impresa_id', ann.impresa_id).maybeSingle();
+    if (!fatt) {
+      return { statusCode: 400, body: JSON.stringify({ error: 'Mancano i dati per la fattura' }) };
+    }
+
     const session = await stripe.checkout.sessions.create({
       mode: 'subscription',
       payment_method_types: ['card'],
