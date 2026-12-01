@@ -50,6 +50,7 @@
       '.tp-n span{display:block;font-size:16px;color:#3c4a5c;margin-top:6px;font-weight:600}',
       '.tp-n.v{background:#eef4ff}.tp-n.v b{color:#0066ff}',
       '.tp-n.c{background:#fff4e6}.tp-n.c b{color:#e06f00}',
+      '.tp-vuoto{background:#eef4ff;border-radius:14px;padding:18px;margin:0 0 16px;font-size:18px;font-weight:700;color:#0a2a4d;line-height:1.4}',
       '.tp-nota{font-size:17px;color:#1a1a1a;line-height:1.5;margin:0 0 18px}',
       '.tp-nota.rossa{color:#b3261e;font-weight:700}',
       '.tp-btn{display:flex;gap:12px;flex-wrap:wrap}',
@@ -63,7 +64,7 @@
       '.tp-dx{display:contents}',
       '.tp-tit{order:-2;margin:0}',
       '.tp-dove{order:-1;margin:0}',
-      '.tp-num,.tp-nota{margin:0}',
+      '.tp-num,.tp-nota,.tp-vuoto{margin:0}',
       '.tp-scheda{flex:none;width:100%;max-width:340px;margin:0 auto}',
       '.tp-tit{font-size:22px}',
       '.tp-n b{font-size:34px}',
@@ -97,13 +98,17 @@
       + (imp.mestiere && imp.mestiere !== 'Altro' ? '<div class="o-m">' + esc(imp.mestiere) + '</div>' : '')
       + '<span class="o-v">Vedi la scheda</span></a>';
 
-    var numeri = '<div class="tp-num">'
+    // 1 dic 2026: se non c'e' ancora niente da contare, una frase al posto dei numeri a 0
+    var vuoto = !(stat.viste > 0) && !(stat.clic > 0);
+    var numeri = vuoto
+      ? '<p class="tp-vuoto">I numeri arrivano appena i clienti visitano la tua città.</p>'
+      : '<div class="tp-num">'
       + '<div class="tp-n v"><b>' + num(stat.viste) + '</b><span>volte vista</span></div>'
       // 1 dic 2026: «0 volte cliccata» scoraggia → i clic compaiono dal primo
       + (stat.clic > 0 ? '<div class="tp-n c"><b>' + num(stat.clic) + '</b><span>volte cliccata</span></div>' : '')
       + '</div>';
 
-    var dove = '<p class="tp-dove">Così ti vedono i clienti nelle pagine di <b>' + esc(citta || 'la tua città') + '</b>. Numeri dall\'' + DAL + '.</p>';
+    var dove = '<p class="tp-dove">Così ti vedono i clienti nelle pagine di <b>' + esc(citta || 'la tua città') + '</b>.' + (vuoto ? '' : ' Numeri dall\'' + DAL + '.') + '</p>';
     var nota, bottoni;
     var altro = '<a class="tp-altro" href="' + linkPubblicita(citta) + '">Scegli un posto migliore</a>';
 
