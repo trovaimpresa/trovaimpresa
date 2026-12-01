@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dati per la fattura — TrovaImpresa</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="/favicon.ico">
+  <!--
+    dati-fattura.html — 1 dicembre 2026
+
+    PERCHE' ESISTE
+    Chi ha comprato uno spazio pubblicitario PRIMA che pubblicita.html chiedesse
+    i dati per la fattura (es. Silvio Munerotto, 27 nov) non li ha mai scritti.
+    Il rinnovo lo fa Stripe da solo, quindi nessuno glieli chiederebbe mai.
+    Quando la fattura resta «attesa_dati», lib/fattura-pubblicita.js manda
+    all'impresa un'email con il link a questa pagina (?t=<token della riga>).
+
+    COSA FA
+    Stesso modulo di pubblicita.html (con P.IVA / privato), senza accesso:
+    la chiave e' il token. «Invia» → netlify/functions/dati-fattura.js salva in
+    dati_fatturazione e fa partire la fattura (e quelle dei rinnovi dopo).
+  -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@500;600;700&display=swap">
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{font-family:'IBM Plex Sans',Inter,system-ui,sans-serif;background:#e7eef8;min-height:100vh;padding:32px 20px 48px}
+    .logo-top{display:block;width:240px;max-width:70%;height:auto;margin:0 auto 26px}
+    .container{max-width:760px;margin:0 auto;border-radius:18px;padding:40px 40px 36px;color:#fff;
+      background-color:#0a2a4d;background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px);
+      background-size:40px 40px;border-top:4px solid #ff8800;box-shadow:0 14px 40px rgba(10,42,77,.25)}
+    h1{font-size:32px;line-height:1.2;margin-bottom:12px}
+    p{font-size:19px;color:rgba(255,255,255,.85);line-height:1.55;margin-bottom:14px}
+    .riepilogo{background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.18);border-radius:14px;padding:14px 18px;font-size:18px;margin:6px 0 24px}
+    .riepilogo b{color:#ffb35c}
+    .scelte{display:flex;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+    .scelta{flex:1;min-width:200px;display:flex;gap:10px;align-items:center;background:#fff;color:#0a2a4d;border:3px solid transparent;border-radius:12px;padding:14px 16px;font-weight:700;font-size:18px;cursor:pointer}
+    .scelta.su{border-color:#ff8800;box-shadow:0 0 0 4px rgba(255,136,0,.25)}
+    .scelta input{width:22px;height:22px;accent-color:#ff8800}
+    .riga{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    .riga-cc{display:grid;grid-template-columns:140px 1fr 100px;gap:14px}
+    .campo{margin-bottom:14px}
+    label.lab{display:block;font-size:16px;font-weight:600;color:rgba(255,255,255,.9);margin-bottom:6px}
+    input[type=text],input[type=email]{width:100%;background:#fff;color:#0a2a4d;border:2px solid transparent;border-radius:12px;font:500 18px 'IBM Plex Sans',Inter,sans-serif;padding:14px 16px}
+    input:focus{outline:none;border-color:#ff8800;box-shadow:0 0 0 4px rgba(255,136,0,.25)}
+    .maiu{text-transform:uppercase}
+    .maiu::placeholder{text-transform:none}
+    .nota{font-size:16px;color:rgba(255,255,255,.75);margin:-4px 0 14px}
+    .errore{background:#fdecea;color:#8a1c1c;border-radius:12px;padding:12px 16px;font-size:17px;margin:6px 0 14px}
+    .btn{display:block;width:100%;background:#ff8800;color:#fff;border:none;border-radius:14px;font:700 21px 'IBM Plex Sans',Inter,sans-serif;padding:19px 24px;cursor:pointer;box-shadow:0 6px 18px rgba(255,136,0,.3);margin-top:8px}
+    .btn:hover{background:#ff9a26}
+    .btn[disabled]{opacity:.6;cursor:default}
+    .centro{text-align:center}
+    .cerchio{width:96px;height:96px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 22px;font-size:52px;background:#ff8800;color:#fff}
+    .cerchio.ko{background:#fff;color:#ff8800}
+    .rotella{width:40px;height:40px;border:5px solid rgba(255,255,255,.25);border-top-color:#ff8800;border-radius:50%;animation:gira .9s linear infinite;margin:10px auto 20px}
+    @keyframes gira{to{transform:rotate(360deg)}}
+    .piccolo{color:rgba(255,255,255,.7);font-size:16px;margin-top:18px}
+    .piccolo a{color:#ffb35c}
+    [hidden]{display:none!important}
+    @media (max-width:600px){
+      body{padding:20px 12px 36px}
+      .container{padding:26px 18px 24px}
+      h1{font-size:26px}
+      p,.riepilogo{font-size:17px}
+      .riga,.riga-cc{grid-template-columns:1fr;gap:0}
+      .scelte{flex-direction:column;gap:10px}
+      .scelta{min-width:0;font-size:17px}
+    }
+  </style>
+</head>
+<body>
+  <a href="/"><img class="logo-top" src="/logo.png" alt="TrovaImpresa"></a>
+  <div class="container">
+
+    <div id="v-attesa" class="centro"><div class="rotella"></div><p>Un momento…</p></div>
+
+    <div id="v-errore" class="centro" hidden>
+      <div class="cerchio ko">!</div>
+      <h1 id="err-tit">Link non valido</h1>
+      <p id="err-txt">Questo link non funziona. Scrivici a <a href="mailto:info@trovaimpresa.com" style="color:#ffb35c">info@trovaimpresa.com</a> e ti aiutiamo.</p>
+    </div>
+
+    <div id="v-grazie" class="centro" hidden>
+      <div class="cerchio">✓</div>
+      <h1>Grazie, dati ricevuti!</h1>
+      <p>La fattura ti arriva per email nelle prossime ore. Da ora in poi le fatture partono da sole.</p>
+      <p class="piccolo"><a href="/">Torna su TrovaImpresa</a></p>
+    </div>
+
+    <form id="v-modulo" hidden novalidate>
+      <h1>Dati per la fattura</h1>
+      <p>Quando hai pagato, il sistema non ti ha chiesto i dati per la fattura. Ci scusiamo: scrivili qui una volta sola.</p>
+      <div class="riepilogo" id="riepilogo"></div>
+
+      <div class="scelte">
+        <label class="scelta" data-v="piva"><input type="radio" name="ft-tipo" value="piva" checked> Ho la Partita IVA</label>
+        <label class="scelta" data-v="privato"><input type="radio" name="ft-tipo" value="privato"> Sono un privato</label>
+      </div>
+
+      <div class="campo"><label class="lab" id="ft-den-lab" for="ft-den">Ragione sociale *</label><input type="text" id="ft-den" autocomplete="organization"></div>
+      <div class="riga">
+        <div class="campo ft-solo-piva"><label class="lab" for="p-piva">Partita IVA *</label><input type="text" id="p-piva" inputmode="numeric" maxlength="13" placeholder="11 cifre"></div>
+        <div class="campo"><label class="lab" for="ft-cf">Codice fiscale *</label><input type="text" id="ft-cf" class="maiu" maxlength="16" placeholder="Anche se uguale alla P.IVA"></div>
+      </div>
+      <div class="campo"><label class="lab" id="ft-ind-lab" for="ft-ind">Indirizzo della sede *</label><input type="text" id="ft-ind" autocomplete="street-address" placeholder="Via e numero"></div>
+      <div class="riga-cc">
+        <div class="campo"><label class="lab" for="ft-cap">CAP *</label><input type="text" id="ft-cap" inputmode="numeric" maxlength="5"></div>
+        <div class="campo"><label class="lab" for="ft-com">Comune *</label><input type="text" id="ft-com"></div>
+        <div class="campo"><label class="lab" for="ft-prov">Prov. *</label><input type="text" id="ft-prov" class="maiu" maxlength="2" placeholder="RI"></div>
+      </div>
+      <div class="riga ft-solo-piva">
+        <div class="campo"><label class="lab" for="ft-sdi">Codice SDI</label><input type="text" id="ft-sdi" class="maiu" maxlength="7" placeholder="7 caratteri, es. M5UXCR1"></div>
+        <div class="campo"><label class="lab" for="ft-pec">oppure PEC</label><input type="email" id="ft-pec" placeholder="nome@pec.it"></div>
+      </div>
+      <div class="nota ft-solo-piva">Basta uno dei due: codice SDI o PEC.</div>
+
+      <div class="errore" id="ft-errore" hidden></div>
+      <button type="submit" class="btn" id="btn-invia">Invia i dati</button>
+    </form>
+  </div>
+
+<script>
+(function () {
+  var T = new URLSearchParams(location.search).get('t') || '';
+  var API = '/.netlify/functions/dati-fattura';
+  function $(id) { return document.getElementById(id); }
+  function vedi(id) { ['v-attesa', 'v-errore', 'v-grazie', 'v-modulo'].forEach(function (x) { $(x).hidden = x !== id; }); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function errore(tit, txt) { if (tit) $('err-tit').textContent = tit; if (txt) $('err-txt').textContent = txt; vedi('v-errore'); }
+
+  function tipo() { var r = document.querySelector('input[name="ft-tipo"]:checked'); return r ? r.value : 'piva'; }
+  function mostra() {
+    var t = tipo();
+    document.querySelectorAll('.ft-solo-piva').forEach(function (el) { el.style.display = t === 'piva' ? '' : 'none'; });
+    $('ft-den-lab').textContent = t === 'piva' ? 'Ragione sociale *' : 'Nome e cognome *';
+    $('ft-ind-lab').textContent = t === 'piva' ? 'Indirizzo della sede *' : 'Indirizzo di residenza *';
+    $('ft-cf').placeholder = t === 'piva' ? 'Anche se uguale alla P.IVA' : '16 caratteri';
+    document.querySelectorAll('.scelta').forEach(function (l) { l.classList.toggle('su', l.getAttribute('data-v') === t); });
+  }
+  document.querySelectorAll('input[name="ft-tipo"]').forEach(function (r) { r.addEventListener('change', mostra); });
+  function val(id) { return ($(id).value || '').trim(); }
+  function metti(id, v) { if (v != null && $(id).value === '') $(id).value = v; }
+
+  /* stessi controlli di pubblicita.html: cifra di controllo P.IVA e lettera finale del CF */
+  function pivaGiusta(p) {
+    if (!/^[0-9]{11}$/.test(p)) return false;
+    var s = 0;
+    for (var i = 0; i < 11; i++) { var c = +p[i]; if (i % 2 === 1) { c *= 2; if (c > 9) c -= 9; } s += c; }
+    return s % 10 === 0;
+  }
+  function cfGiusto(cf) {
+    cf = cf.toUpperCase();
+    if (/^[0-9]{11}$/.test(cf)) return pivaGiusta(cf);
+    if (!/^[A-Z0-9]{16}$/.test(cf)) return false;
+    var d = { '0':1,'1':0,'2':5,'3':7,'4':9,'5':13,'6':15,'7':17,'8':19,'9':21,
+      A:1,B:0,C:5,D:7,E:9,F:13,G:15,H:17,I:19,J:21,K:2,L:4,M:18,N:20,O:11,P:3,Q:6,R:8,S:12,T:14,U:16,V:10,W:22,X:25,Y:24,Z:23 };
+    var s = 0;
+    for (var i = 0; i < 15; i++) { var ch = cf[i]; s += i % 2 === 0 ? d[ch] : (/[0-9]/.test(ch) ? +ch : ch.charCodeAt(0) - 65); }
+    return String.fromCharCode(65 + (s % 26)) === cf[15];
+  }
+  function leggi() {
+    var t = tipo();
+    var d = {
+      tipo: t, denominazione: val('ft-den'),
+      partita_iva: t === 'piva' ? val('p-piva').replace(/^IT/i, '').replace(/\s/g, '') : null,
+      codice_fiscale: val('ft-cf').replace(/\s/g, '').toUpperCase(),
+      indirizzo: val('ft-ind'), cap: val('ft-cap'), comune: val('ft-com'), provincia: val('ft-prov').toUpperCase(),
+      codice_sdi: t === 'piva' ? (val('ft-sdi').toUpperCase() || null) : null,
+      pec: t === 'piva' ? (val('ft-pec') || null) : null
+    };
+    var e = [];
+    if (d.denominazione.length < 2) e.push(t === 'piva' ? 'la ragione sociale' : 'nome e cognome');
+    if (t === 'piva' && !pivaGiusta(d.partita_iva || '')) e.push('la Partita IVA (11 cifre giuste)');
+    if (t === 'privato' && !(/^[A-Z0-9]{16}$/.test(d.codice_fiscale) && cfGiusto(d.codice_fiscale))) e.push('il codice fiscale (16 caratteri giusti)');
+    if (t === 'piva' && !cfGiusto(d.codice_fiscale)) e.push('il codice fiscale');
+    if (d.indirizzo.length < 3) e.push('l\'indirizzo');
+    if (!/^[0-9]{5}$/.test(d.cap)) e.push('il CAP (5 cifre)');
+    if (d.comune.length < 2) e.push('il comune');
+    if (!/^[A-Z]{2}$/.test(d.provincia)) e.push('la provincia (2 lettere, es. RI)');
+    if (t === 'piva') {
+      if (d.codice_sdi && !/^[A-Z0-9]{7}$/.test(d.codice_sdi)) e.push('il codice SDI (7 caratteri)');
+      if (d.pec && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.pec)) e.push('la PEC');
+      if (!d.codice_sdi && !d.pec) e.push('il codice SDI oppure la PEC');
+    }
+    return { dati: d, errori: e };
+  }
+  function sbaglio(txt) { var b = $('ft-errore'); b.textContent = txt || ''; b.hidden = !txt; if (txt) b.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+
+  $('v-modulo').addEventListener('submit', async function (ev) {
+    ev.preventDefault();
+    var l = leggi();
+    if (l.errori.length) { sbaglio('Controlla: ' + l.errori.join(', ') + '.'); return; }
+    sbaglio('');
+    var b = $('btn-invia'); b.disabled = true; b.textContent = 'Invio…';
+    try {
+      var r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ t: T, dati: l.dati }) });
+      var j = await r.json().catch(function () { return {}; });
+      if (r.ok && j.ok) { vedi('v-grazie'); window.scrollTo(0, 0); return; }
+      sbaglio(j.errore || 'Non riesco a salvare. Riprova tra poco.');
+    } catch (e) { sbaglio('Non riesco a salvare. Controlla la connessione e riprova.'); }
+    b.disabled = false; b.textContent = 'Invia i dati';
+  });
+
+  (async function avvio() {
+    if (!/^[0-9a-f-]{36}$/i.test(T)) { errore(); return; }
+    try {
+      var r = await fetch(API + '?t=' + encodeURIComponent(T));
+      var j = await r.json().catch(function () { return {}; });
+      if (!r.ok || !j.ok) { errore(); return; }
+      if (j.gia) { vedi('v-grazie'); return; }
+      $('riepilogo').innerHTML = '<b>' + esc(j.nome) + '</b> · pagamento di <b>' + esc(j.importo) + '</b> del ' + esc(j.data);
+      var p = j.profilo || {};
+      metti('ft-den', p.nome);
+      var piva = String(p.partita_iva || '').replace(/^IT/i, '').replace(/\s/g, '');
+      if (/^[0-9]{11}$/.test(piva)) metti('p-piva', piva);
+      else if (/^[A-Z0-9]{16}$/i.test(piva)) metti('ft-cf', piva.toUpperCase());
+      metti('ft-ind', p.indirizzo); metti('ft-cap', p.cap); metti('ft-com', p.citta);
+      if (/^[A-Za-z]{2}$/.test(String(p.provincia || '').trim())) metti('ft-prov', String(p.provincia).trim().toUpperCase());
+      mostra(); vedi('v-modulo');
+    } catch (e) { errore('Qualcosa non va', 'Non riesco a caricare la pagina. Riprova tra poco.'); }
+  })();
+})();
+</script>
+</body>
+</html>

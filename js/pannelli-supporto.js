@@ -106,7 +106,7 @@ function renderSupportoMsg(m) {
   }
   const tx = document.createElement('span');
   tx.className = 'sp-testo';
-  tx.textContent = m.messaggio || '';
+  supportoMettiTesto(tx, m.messaggio || '', !mine);
   div.appendChild(tx);
   if (m.allegato) div.appendChild(supportoAllegatoEl(m));
   /* 7 ott 2026 - la spunta sui messaggi MIEI: «Inviato» appena scritto, «Letto» quando l'assistenza apre la conversazione */
@@ -334,12 +334,28 @@ function supportoSegnaModificato(div) {
   sp.textContent = '(modificato)';
   if (tx) tx.after(sp); else div.appendChild(sp);
 }
+/* 1 dic 2026 — nei messaggi di TrovaImpresa i link a trovaimpresa.com si cliccano
+   (es. il modulo «Dati per la fattura»). Niente innerHTML: solo nodi. */
+function supportoMettiTesto(tx, testo, daTrovaImpresa) {
+  tx.setAttribute('data-testo', testo);
+  tx.textContent = '';
+  if (!daTrovaImpresa) { tx.textContent = testo; return; }
+  const pezzi = String(testo).split(/(https:\/\/trovaimpresa\.com\/[^\s<>"']*)/);
+  pezzi.forEach(function (p, i) {
+    if (i % 2 === 0) { if (p) tx.appendChild(document.createTextNode(p)); return; }
+    const a = document.createElement('a');
+    a.href = p; a.target = '_blank'; a.rel = 'noopener';
+    a.textContent = /\/dati-fattura\.html/.test(p) ? 'Scrivi i dati per la fattura' : p;
+    a.style.cssText = 'display:inline-block;background:#ff8800;color:#fff;font-weight:700;text-decoration:none;padding:10px 18px;border-radius:10px;margin:4px 0;word-break:break-all';
+    tx.appendChild(a);
+  });
+}
 function supportoTestoCambiato(m) {
   if (!m || m.id == null) return;
   const div = supportoBolla(m.id);
   if (!div || div.querySelector('.ti-edit')) return;
   const tx = div.querySelector('.sp-testo');
-  if (tx && typeof m.messaggio === 'string' && tx.textContent !== m.messaggio) tx.textContent = m.messaggio;
+  if (tx && typeof m.messaggio === 'string' && tx.getAttribute('data-testo') !== m.messaggio) supportoMettiTesto(tx, m.messaggio, !!m.da_admin);
   if (m.modificato_il) supportoSegnaModificato(div);
 }
 function supportoTogliBolla(id) {

@@ -162,6 +162,38 @@ async function avvisaAlex(s, q, oggetto, html) {
   await s.from('fatture_pubblicita').update({ avviso_alex_il: new Date().toISOString() }).eq('id', q.id);
 }
 
+/* l'email all'impresa senza dati per la fattura (testo approvato da Alex) */
+function linkDati(q) { return 'https://trovaimpresa.com/dati-fattura.html?t=' + encodeURIComponent(q.token_dati); }
+async function emailDati(q, imp) {
+  const nome = String((imp && imp.nome) || '').trim();
+  const html = LOGO
+    + '<div style="font-family:Arial,sans-serif;font-size:16px;line-height:1.6;color:#0a2a4d;max-width:560px;margin:0 auto">'
+    + '<p>Gentile ' + esc(nome || 'cliente') + ',</p>'
+    + '<p>grazie per aver scelto la pubblicità su TrovaImpresa.</p>'
+    + '<p>Quando hai pagato (<b>' + euro(q.centesimi / 100) + '</b> il ' + giornoIt(giornoRoma(q.pagato_il)) + '), il nostro sistema non ti ha chiesto i dati per la fattura. Ci scusiamo per il disguido.</p>'
+    + '<p>Ti basta un minuto: clicca qui sotto, scegli se hai la Partita IVA o sei un privato, scrivi i dati e premi «Invia».</p>'
+    + '<p style="text-align:center;margin:26px 0"><a href="' + linkDati(q) + '" style="background:#ff8800;color:#fff;text-decoration:none;font-weight:bold;font-size:18px;padding:15px 30px;border-radius:12px;display:inline-block">Scrivi i dati per la fattura</a></p>'
+    + '<p>Li scrivi una volta sola: le prossime fatture partono da sole.</p>'
+    + '<p>Per sicurezza trovi questo stesso messaggio anche nel tuo pannello di TrovaImpresa, alla voce «Messaggi».</p>'
+    + '<p>Un cordiale saluto,<br>Il Team di TrovaImpresa.com</p></div>';
+  return email(imp.email, 'Ci servono i tuoi dati per la fattura', html);
+}
+
+async function messaggioDati(s, q, imp) {
+  if (!imp || !imp.user_id) return false;
+  const nome = String(imp.nome || '').trim();
+  const testo = 'Gentile ' + (nome || 'cliente') + ',\n'
+    + 'grazie per aver scelto la pubblicità su TrovaImpresa.\n\n'
+    + 'Quando hai pagato (' + euro(q.centesimi / 100) + ' il ' + giornoIt(giornoRoma(q.pagato_il)) + '), il nostro sistema non ti ha chiesto i dati per la fattura. Ci scusiamo per il disguido.\n\n'
+    + 'Scrivili qui, ti basta un minuto:\n' + linkDati(q) + '\n\n'
+    + 'Li scrivi una volta sola: le prossime fatture partono da sole.\n\n'
+    + 'Un cordiale saluto,\nIl Team di TrovaImpresa.com';
+  const { data, error } = await s.from('supporto_messaggi')
+    .insert({ user_id: imp.user_id, da_admin: true, messaggio: testo, letto: false, origine: 'sito' }).select('id');
+  if (error) { console.error('[fattura-pubb] messaggio nel pannello:', error.message); return false; }
+  return !!(data && data.length);
+}
+
 /* ============================================================
    1) IL CAMPANELLO SEGNA L'INCASSO (una riga, una volta sola)
    ============================================================ */
@@ -231,12 +263,23 @@ async function lavora(id) {
   const aMano = q.dati_cliente && typeof q.dati_cliente === 'object' && q.dati_cliente.denominazione ? q.dati_cliente : null;
   if (!impresaId && !aMano) return sbaglio('non so di quale impresa è questo incasso');
   let imp = null, d = aMano;
-  if (impresaId) ({ data: imp } = await s.from('imprese').select('id,nome,email').eq('id', impresaId).maybeSingle());
+  if (impresaId) ({ data: imp } = await s.from('imprese').select('id,nome,email,user_id').eq('id', impresaId).maybeSingle());
   if (!d && impresaId) ({ data: d } = await s.from('dati_fatturazione').select('*').eq('impresa_id', impresaId).maybeSingle());
   const nomeImp = (aMano && aMano.denominazione) || (imp && imp.nome) || ('Impresa ' + impresaId);
 
   if (!q.fattura_id && !d) {
     await segna({ stato: 'attesa_dati', impresa_id: impresaId });
+    /* 1 dic 2026 — all'impresa, UNA volta: il link per scrivere i dati da sola
+       (dati-fattura.html). Serve a chi ha pagato prima che la pagina li chiedesse
+       e ai suoi rinnovi, che Stripe fa da solo senza passare dal modulo. */
+    /* + lo stesso testo nei «Messaggi da TrovaImpresa» del suo pannello:
+       se l'email gli sembra una truffa, lo ritrova dentro il sito. */
+    let mandata = !!q.email_dati_il;
+    if (!mandata && imp && q.token_dati) {
+      const r = imp.email ? await emailDati(q, imp) : { ok: false };
+      const m = await messaggioDati(s, q, imp);
+      if (r.ok || m) { await segna({ email_dati_il: new Date().toISOString() }); mandata = true; }
+    }
     const scade = new Date(new Date(q.pagato_il).getTime() + GIORNI_PER_LEGGE * 86400000);
     const restano = Math.ceil((scade.getTime() - Date.now()) / 86400000);
     const ultimo = q.avviso_alex_il ? new Date(q.avviso_alex_il).getTime() : 0;
@@ -245,6 +288,7 @@ async function lavora(id) {
       await avvisaAlex(s, q, (restano <= 4 ? '⏰ ' : '') + 'Mancano i dati per la fattura: ' + nomeImp,
         '<p><b>' + esc(nomeImp) + '</b> ha pagato <b>' + euro(q.centesimi / 100) + '</b> il ' + giornoIt(giornoRoma(q.pagato_il)) + ', ma non ha ancora scritto i dati per la fattura.</p>'
         + '<p>La fattura va fatta entro il <b>' + giornoIt(giornoRoma(scade)) + '</b>' + (restano > 0 ? ' (restano ' + restano + ' giorni)' : ' — <b>il termine è passato</b>') + '.</p>'
+        + (mandata ? '<p>Gli ho mandato un\'email con il link per scriverli da solo.</p>' : '')
         + '<p>Appena li scrive, la fattura parte da sola entro un\'ora.</p>'
         + (imp && imp.email ? '<p>Email dell\'impresa: ' + esc(imp.email) + '</p>' : ''));
     }
@@ -371,4 +415,4 @@ async function giro() {
   return fatti;
 }
 
-module.exports = { segnaIncasso, sveglia, lavora, giro, chiaveInterna, costruisciXml, conti, destinatario, nomeSpazio };
+module.exports = { segnaIncasso, sveglia, lavora, giro, emailDati, linkDati, avvisaAlex, euro, giornoIt, giornoRoma, esc, chiaveInterna, costruisciXml, conti, destinatario, nomeSpazio };

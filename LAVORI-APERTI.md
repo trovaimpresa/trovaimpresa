@@ -26,6 +26,10 @@ Ultimo aggiornamento: 1 dic 2026 sera tardi (spese per email, Lucia con vendite)
 - Riquadro «Fatture elettroniche arrivate dallo SDI» in «Acquisti» provato dal vivo con una riga finta (1920 e 375), riga cancellata.
 - Resta: alla prima fattura vera (Aruba/Openapi) controllare che arrivi da sola; se Openapi continua a dare 0 con fatture già emesse, provare il filtro `recipient` con «IT» davanti.
 
+## 🔴 Dati per la fattura dal link (1 dic, sera)
+- Fattura pubblicità ferma per i dati (`attesa_dati`) → UNA volta email all'impresa + stesso testo nei «Messaggi da TrovaImpresa» del pannello (link cliccabile, `js/pannelli-supporto.js` v=4) → `dati-fattura.html?t=<token_dati>` → `dati-fattura.js` salva in `dati_fatturazione` e sveglia tutte le sue fatture ferme (anche i rinnovi). `sql/2026-12-01-dati-fattura-link.sql` ESEGUITO (`token_dati`, `email_dati_il`). Banco `/home/claude/banco-dati/banco.js` 16/16, 4 sabotaggi accusati.
+- Primo caso: Silvio Munerotto (→10← € del 27 nov, fattura entro il 9 dic). Resta: controllare che email e messaggio partano, e che la fattura parta quando scrive i dati.
+
 ## 🔴 Spese per email + «Manda a Lucia» con vendite (1 dic, sera)
 - Giro: fornitore → `contabilita@trovaimpresa.com` (ALIAS Aruba, gira a `ricevute@spese.trovaimpresa.com` + copia a info@) → Resend (sottodominio `spese.trovaimpresa.com` solo ricezione, verificato; MX/TXT su Aruba) → webhook firmato `spese-email-background.js` (env `RESEND_WEBHOOK_SECRET_SPESE`) → spesa in Acquisti del reparto TrovaImpresa + PDF in gest_foto. Lettura con Haiku 5.5; dubbi (USD, importo, data, fornitore nuovo, provenienza, niente allegato, non passata da contabilita@) → `da_controllare` = riga rossa «Controlla» → «Conferma». Doppioni (stesso fornitore+importo ±3 gg) uniti. Registro `sito_email_spese`. `sql/2026-12-01-spese-da-email.sql` ESEGUITO.
 - «Manda a Lucia»: vendite (fatture emesse del reparto) + riassunto PDF in cima (`lib/riassunto-lucia.js`, pdf-lib); zip WhatsApp con lo stesso PDF (`solo_pdf`) + elenco-vendite.csv.
