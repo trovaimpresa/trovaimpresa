@@ -152,13 +152,16 @@ exports.handler = async (event) => {
 
   try {
     /* il fondatore e il suo reparto TrovaImpresa */
-    const { data: ul } = await db.auth.admin.listUsers({ perPage: 1000 });
-    const fond = ((ul && ul.users) || []).find(u => T(u.email).toLowerCase() === 'info@trovaimpresa.com');
-    if (!fond) { await registra('errore', 'fondatore non trovato'); return ok(); }
-    const uid = fond.id;
-    const { data: reparti } = await db.from('gest_mestieri').select('id,nome').eq('user_id', uid).is('eliminato_il', null);
-    const rep = (reparti || []).find(x => T(x.nome).toLowerCase() === REPARTO);
-    if (!rep) { await registra('errore', 'reparto TrovaImpresa non trovato'); return ok(); }
+    /* 1 dic 2026: listUsers non trovava il fondatore (lista a pagine): si parte
+       dai reparti «TrovaImpresa» e si controlla l'email di chi li possiede */
+    const { data: cand } = await db.from('gest_mestieri').select('id,nome,user_id').ilike('nome', REPARTO).is('eliminato_il', null);
+    let uid = null, rep = null;
+    for (const c of (cand || [])) {
+      if (T(c.nome).toLowerCase() !== REPARTO) continue;
+      const { data: gu } = await db.auth.admin.getUserById(c.user_id);
+      if (gu && gu.user && FONDATORI.includes(T(gu.user.email).toLowerCase())) { uid = c.user_id; rep = c; break; }
+    }
+    if (!rep) { await registra('errore', 'reparto TrovaImpresa del fondatore non trovato'); return ok(); }
     const { data: fornitori } = await db.from('gest_fornitori').select('id,nome,email,provenienza').eq('user_id', uid).eq('mestiere_id', rep.id).is('eliminato_il', null);
     const FORN = fornitori || [];
 
