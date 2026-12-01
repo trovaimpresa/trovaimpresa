@@ -6,7 +6,7 @@ Il quaderno dei lavori a metà. SOLO voci ancora aperte, una riga ciascuna:
 ⛔ Una voce chiusa si TOGLIE da qui lo stesso giorno (una riga nella storia
 dell'argomento, in `docs/storia/`). Tenerlo sotto le →150← righe.
 
-Ultimo aggiornamento: 29 nov 2026 (sera: Noleggio e app operaio a 44 px veri sul telefono, banco a ZERO; in pubblicazione).
+Ultimo aggiornamento: 1 dic 2026 (gestionale del sito) · prima: 29 nov 2026 (sera: Noleggio e app operaio a 44 px veri sul telefono, banco a ZERO; in pubblicazione).
 
 ## ⚖️ Da decidere con Alex (prima di tutto)
 - **Chat con AI: alleggerire il pacco fisso** · 29 nov: tolti i DOPPIONI tra istruzioni e attrezzi (non il manuale né i prezzi di riferimento): istruzioni →27.810←→→26.338← caratteri, attrezzi →21.159←→→20.251← (totale →-4,9 %←, non →10←-→15 %←: il resto è manuale e prezzi, ogni riga serve). Banco `tools/banco-chat-studio.mjs` →38← verdi. ✅ ONLINE (commit →5aa3efe←, Netlify ready) e collaudato dal vivo il 29 nov (impresa + studio): conti, agenda, «lavori aperti», dentro un preventivo, scadenza e preventivo che aprono il modulo, pratiche allo studio: tutto come prima. Una sola risposta con →3.782,00← invece di →3.782,10← (le altre due giuste, controllate sul database): da tenere d'occhio. 29 nov (sera): provati dal vivo anche il computo con l'AI (→11← prezzi proposti in →18← s, nulla scritto nel database) e «che telefono ha…» (numero giusto). Chat di prova cancellate. Variabili Stripe: tolte da Netlify `STRIPE_PRICE_GESTIONALE_ANNUALE`, `STRIPE_WEBHOOK_SECRET_LEAD`, `STRIPE_PRICE_GESTIONALE_MENSILE` (ok di Alex 29 nov; nel codice resta solo un commento).
@@ -18,6 +18,13 @@ Ultimo aggiornamento: 29 nov 2026 (sera: Noleggio e app operaio a 44 px veri sul
 - **Orari delle imprese** · colonna vuota per tutte · contare, poi riempire o togliere.
 - **Stripe**: rimborso di un ANNUNCIO non gestito (`stripe-webhook-pubblicita`) e contestazione carta (`charge.dispute.created`) non ascoltata · tappare ora o quando capita.
 - **Elimina preventivo** c'è solo in `pannello-artigiano.html` · metterlo negli altri 3?
+
+## 🔴 Gestionale TrovaImpresa Alessio (1 dic) · `gestionale-sito.html`
+- Pagina solo per il fondatore, dal pannello admin (pulsante viola sotto «Apri il Gestionale»). Voci: Da fare oggi · Fatture ai clienti (gest_fatture reparto «TrovaImpresa» + coda fatture_pubblicita) · Spazi venduti (annunci_pubblicitari pagato) · Acquisti e abbonamenti (gest_fornitori/gest_fatture_fornitori/gest_foto.spesa_id: le stesse del gestionale) · F24 e bollo (bollo 2 € per trimestre dalle fatture emesse) · Documenti (doc_azienda). Codice: `js/gestionale-sito.js`, `netlify/functions/manda-lucia.js`.
+- `sql/2026-12-01-gestionale-sito.sql` ESEGUITO il 1 dic (provenienza, pagata_con, abbonamento, mandata_lucia_il, gest_foto.spesa_id, tabella sito_impostazioni).
+- «Manda a Lucia»: email con elenco + ricevute (manda-lucia.js) oppure pacchetto .zip per WhatsApp. L'email di Lucia la scrive Alex nella pagina.
+- Banco: `/home/claude/banco-sito/banco.py` (finto Supabase) 40 controlli verdi a 1920 e 375; sabotaggio (spesa fuori reparto) accusato.
+- Resta: date del bollo e codice tributo da Lucia (non scritti apposta) · email vera a Lucia da provare quando Alex scrive l'indirizzo · ricevute in Word non accettate (il deposito prende solo PDF e foto).
 
 ## 🟢 Reparto «Documenti» (1 dic, ONLINE →c3c32a6←)
 - ONLINE dal 1 dic (collaudato dal vivo: aggiungi, scadenza in Scadenzario e Calendario, link pubblico →400← / firmato →200←, Cestino con la scadenza, dati di prova cancellati). Voce «Documenti» in «Conti e documenti» (impresa · artigiano · studio, stesso `gestionale-app.html`), `js/gest-documenti-azienda.js` (v=1dic-doc). Elenco a schede (ultimi salvati in cima), «Apri» → scheda con «Apri il file» (link firmato →300← s), Modifica/Elimina dentro. Nome · categoria (P.IVA, assicurazione, DURC, visura, contratti, altro) · scadenza facoltativa.

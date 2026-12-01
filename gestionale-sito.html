@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Gestionale TrovaImpresa Alessio</title>
+<!-- 1 dic 2026 — IL GESTIONALE DEL SITO (solo per Alessio).
+     Si apre dal pannello admin («Gestionale TrovaImpresa Alessio»).
+     Voce per voce, con scritto per chi serve. Legge le stesse tabelle del
+     gestionale normale (reparto «TrovaImpresa»): quello che c'e' di la' si
+     vede qui. Il codice sta in js/gestionale-sito.js. -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--blu:#0066FF;--blu-scuro:#0B4BC4;--blu-tenue:#E6F0FF;--testo:#0F172A;--testo-2:#475569;--sfondo:#F8FAFC;--bordo:#E2E8F0;--ok:#047857;--ok-bg:#ECFDF5;--attesa:#B45309;--attesa-bg:#FFFBEB;--err:#DC2626;--err-bg:#FEF2F2;--viola:#6D28D9;--viola-bg:#F3EEFF}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--sfondo);color:var(--testo);font-size:17px;line-height:1.45}
+button,input,select,textarea{font:inherit}
+.wrap{display:flex;min-height:100vh}
+.side{width:320px;flex:0 0 320px;background:#fff;border-right:1px solid var(--bordo);padding:20px 16px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.logo{font-size:24px;font-weight:800;margin:4px 8px}.logo b{color:var(--blu)}
+.logo-sub{font-size:15px;color:var(--testo-2);margin:0 8px 20px;font-weight:600}
+.voce{display:flex;gap:14px;align-items:center;width:100%;border:none;background:none;border-radius:12px;padding:12px;text-align:left;cursor:pointer;margin-bottom:6px;color:var(--testo)}
+.voce:hover{background:#F1F5F9}.voce.on{background:var(--blu-tenue)}
+.voce:focus-visible,.btn:focus-visible{outline:3px solid #99c2ff;outline-offset:2px}
+.ic{width:44px;height:44px;border-radius:12px;background:#EEF2F7;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.ic svg{width:24px;height:24px}
+.voce .t b{display:block;font-size:18px}.voce .t small{font-size:15px;color:var(--testo-2);font-weight:600}
+.n{margin-left:auto;background:var(--err);color:#fff;border-radius:999px;font-size:15px;font-weight:800;min-width:28px;height:28px;padding:0 8px;display:flex;align-items:center;justify-content:center}
+.n:empty{display:none}
+.torna{display:block;margin:18px 8px 0;font-size:15px;color:var(--blu-scuro);font-weight:700;text-decoration:none}
+main{flex:1;padding:32px 44px;max-width:1320px;min-width:0}
+h1{font-size:30px;margin:0 0 6px}
+.perchi{display:inline-block;font-size:16px;font-weight:700;border-radius:999px;padding:5px 14px;margin-bottom:22px}
+.p-cli{background:var(--blu-tenue);color:var(--blu-scuro)}.p-lucia{background:var(--viola-bg);color:var(--viola)}.p-stato{background:var(--attesa-bg);color:var(--attesa)}.p-te{background:#EEF2F7;color:#334155}
+.griglia{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:18px}
+.box{background:#fff;border:1px solid var(--bordo);border-radius:14px;padding:22px;cursor:pointer;text-align:left;color:var(--testo);width:100%}
+.box:hover{border-color:#CBD5E1}
+.box h2{font-size:21px;margin:0 0 4px}.box .perchi{margin:6px 0 12px;font-size:15px}
+.box p{margin:0 0 6px}
+.rosso{color:var(--err);font-weight:700}.verde{color:var(--ok);font-weight:700}.giallo{color:var(--attesa);font-weight:700}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:2px solid var(--blu);border-radius:10px;padding:10px 20px;font-size:17px;font-weight:700;cursor:pointer;background:var(--blu);color:#fff;min-height:48px;text-decoration:none}
+.btn.b2{background:#fff;color:var(--blu-scuro)}
+.btn.rosso-b{background:#fff;color:var(--err);border-color:var(--err)}
+.btn[disabled]{opacity:.55;cursor:wait}
+.barra{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.riga{background:#fff;border:1px solid var(--bordo);border-radius:14px;padding:16px 20px;display:flex;gap:14px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+.riga .chi{flex:1;min-width:220px}.riga .chi b{font-size:18px;display:block}.riga .chi small{font-size:15px;color:var(--testo-2)}
+.riga .soldi{font-size:20px;font-weight:800;min-width:110px;text-align:right}
+.tag{font-size:14px;font-weight:700;border-radius:8px;padding:4px 10px;white-space:nowrap}
+.t-it,.t-ok{background:var(--ok-bg);color:var(--ok)}.t-ue{background:var(--blu-tenue);color:var(--blu-scuro)}.t-fuori,.t-att{background:var(--attesa-bg);color:var(--attesa)}.t-no{background:var(--err-bg);color:var(--err)}.t-grigio{background:#EEF2F7;color:#334155}
+.mese{font-size:16px;font-weight:700;color:var(--testo-2);margin:22px 0 10px}
+.vuoto{background:#fff;border:1px dashed #CBD5E1;border-radius:14px;padding:26px;color:var(--testo-2);font-size:17px}
+.avviso{border-radius:14px;padding:16px 20px;margin-bottom:18px;font-weight:600}
+.avviso.err{background:var(--err-bg);color:#991B1B;border:1px solid #FCA5A5}
+.avviso.info{background:var(--blu-tenue);color:var(--blu-scuro)}
+.modulo{background:#fff;border:2px solid var(--blu);border-radius:16px;padding:24px;margin-bottom:22px}
+.modulo h2{margin:0 0 16px;font-size:22px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px 24px}
+.campo label{display:block;font-weight:700;font-size:16px;margin-bottom:6px}
+.campo input,.campo select,.campo textarea{width:100%;min-height:48px;padding:10px 12px;font-size:17px;border:2px solid var(--bordo);border-radius:10px;background:#fff;color:var(--testo)}
+.campo input:focus,.campo select:focus{border-color:var(--blu);outline:none}
+.scelte{display:flex;gap:8px;flex-wrap:wrap}
+.scelte button{min-height:46px;padding:0 16px;border-radius:10px;border:2px solid var(--bordo);background:#fff;font-weight:700;font-size:16px;cursor:pointer;color:var(--testo)}
+.scelte button.on{border-color:var(--blu);background:var(--blu-tenue);color:var(--blu-scuro)}
+.err-campo{color:var(--err);font-size:15px;font-weight:600;margin-top:6px;min-height:0}
+.az{display:flex;gap:12px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap}
+.cent{display:flex;align-items:center;justify-content:center;min-height:70vh;text-align:center}
+.cent .box{max-width:520px;cursor:default}
+table.trim{border-collapse:collapse;width:100%;background:#fff;border:1px solid var(--bordo);border-radius:14px;overflow:hidden}
+table.trim th,table.trim td{padding:14px 16px;text-align:left;border-bottom:1px solid var(--bordo);font-size:17px}
+table.trim th{background:#F1F5F9;font-size:15px;color:var(--testo-2)}
+@media(max-width:900px){
+ .wrap{display:block}
+ .side{width:100%;height:auto;position:sticky;top:0;z-index:20;padding:10px 12px;border-right:none;border-bottom:1px solid var(--bordo)}
+ .logo{font-size:21px}.logo-sub{margin-bottom:8px;font-size:14px}.torna{display:none}
+ .menu{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+ .menu .voce{flex:0 0 auto;width:auto;margin:0;padding:8px 12px;border:1px solid var(--bordo);min-height:48px}
+ .menu .voce .ic{width:34px;height:34px}.menu .voce .t small{display:none}.menu .voce .t b{font-size:16px}.menu .n{margin-left:6px}
+ main{padding:18px 14px}h1{font-size:25px}
+ .griglia{grid-template-columns:1fr}.cols{grid-template-columns:1fr}
+ .riga{gap:8px 12px;padding:14px}.riga .chi{flex:1 1 100%;min-width:0}.riga .soldi{text-align:left;min-width:0}
+ .barra .btn,.az .btn{width:100%}
+ table.trim th,table.trim td{padding:10px;font-size:15px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <aside class="side">
+    <div class="logo">Trova<b>Impresa</b></div>
+    <div class="logo-sub">Il gestionale del sito</div>
+    <nav class="menu" aria-label="Voci">
+      <button type="button" class="voce" data-v="casa"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#0B4BC4" stroke-width="2" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg></span><span class="t"><b>Da fare oggi</b><small>Tutto in un colpo</small></span><span class="n" id="n-casa"></span></button>
+      <button type="button" class="voce" data-v="fatt"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#0B4BC4" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg></span><span class="t"><b>Fatture ai clienti</b><small>Per i clienti</small></span><span class="n" id="n-fatt"></span></button>
+      <button type="button" class="voce" data-v="spazi"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#0B4BC4" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M7 21h10"/></svg></span><span class="t"><b>Spazi venduti</b><small>Per te</small></span><span class="n" id="n-spazi"></span></button>
+      <button type="button" class="voce" data-v="acq"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#6D28D9" stroke-width="2" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.6 12.4a1 1 0 0 0 1 .8h9.7a1 1 0 0 0 1-.8L21 7H6"/></svg></span><span class="t"><b>Acquisti e abbonamenti</b><small>Per Lucia</small></span><span class="n" id="n-acq"></span></button>
+      <button type="button" class="voce" data-v="f24"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#B45309" stroke-width="2" aria-hidden="true"><path d="M3 21h18M5 21V10M19 21V10M9 21V10M15 21V10M2 10l10-6 10 6z"/></svg></span><span class="t"><b>F24 e bollo</b><small>Per lo Stato</small></span><span class="n" id="n-f24"></span></button>
+      <button type="button" class="voce" data-v="doc"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="2" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span><span class="t"><b>Documenti</b><small>Per te</small></span><span class="n" id="n-doc"></span></button>
+    </nav>
+    <a class="torna" href="/gestionale-app.html?vedi=" target="_blank" rel="noopener">Apri il gestionale completo ›</a>
+  </aside>
+  <main id="main"><div class="cent"><p>Apertura…</p></div></main>
+</div>
+<script src="/js/ti-finestra.js?v=1"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/js/gestionale-sito.js?v=1dic"></script>
+</body>
+</html>
