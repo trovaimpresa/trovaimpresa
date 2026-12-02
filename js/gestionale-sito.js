@@ -87,7 +87,7 @@
     document.querySelectorAll('.voce').forEach(function (b) { b.addEventListener('click', function () { vai(b.dataset.v); }); });
     var v = (location.hash || '').replace('#', '');
     await carica();
-    vai(['casa', 'fatt', 'spazi', 'acq', 'fam', 'f24', 'doc', 'az'].indexOf(v) >= 0 ? v : 'casa');
+    vai(['casa', 'fatt', 'spazi', 'acq', 'fam', 'f24', 'doc', 'note', 'az'].indexOf(v) >= 0 ? v : 'casa');
   }
 
   /* ---------- lettura di tutto ---------- */
@@ -112,7 +112,8 @@
       sb.from('gest_fisco_profilo').select('*').eq('user_id', uid).maybeSingle(),
       sb.from('gest_fatture').select('id,numero,anno,stato,data,data_pagata,cli_nome,cassa_tipo,spese,spese_regime').eq('user_id', uid).eq('stato', 'pagata').is('eliminato_il', null).gte('data', (anno - 1) + '-01-01'),
       /* 1 dic 2026 — «Manda a Lucia» automatico (lucia-mese.js): l'ultimo mese del registro */
-      sb.from('sito_lucia_invii').select('mese,stato,origine,esito,mandato_il,aggiornato_il').order('mese', { ascending: false }).limit(3)
+      sb.from('sito_lucia_invii').select('mese,stato,origine,esito,mandato_il,aggiornato_il').order('mese', { ascending: false }).limit(3),
+      sb.from('sito_note').select('id,titolo,testo,ricorda_il,fatta,created_at').eq('user_id', uid).is('eliminato_il', null).order('created_at', { ascending: false }).limit(500)
     ]);
     D.fatture = q[0].data || [];
     D.tot = {}; (q[1].data || []).forEach(function (t) { D.tot[t.fattura_id] = t.totale_documento; });
@@ -131,6 +132,7 @@
     D.fisco = q[12].error ? null : (q[12].data || null);
     D.incF = q[13].data || [];
     D.luciaReg = q[14].error ? [] : (q[14].data || []);
+    D.note = q[15].error ? [] : (q[15].data || []);   /* 2 dic: note e promemoria */
     D.incT = {};
     if (D.incF.length) {
       var rt = await sb.from('gest_fatture_totali').select('fattura_id,imponibile,cassa').in('fattura_id', D.incF.map(function (f) { return f.id; }));
@@ -183,8 +185,9 @@
     var nd = D.doc.filter(function (d) { var g = giorniA(d.scadenza); return g != null && g <= 30; }).length;
     var nfa = D.fam.filter(function (x) { return !x.storage_path; }).length;
     var nsdi = D.sdi.filter(function (x) { return !x.vista; }).length;
-    badge('fatt', nf); badge('spazi', ns); badge('acq', na + nsdi); badge('doc', nd); badge('fam', nfa);
-    badge('casa', nf + ns + na + nsdi + nd + nfa);
+    var nn = noteDaFare().length;
+    badge('fatt', nf); badge('spazi', ns); badge('acq', na + nsdi); badge('doc', nd); badge('fam', nfa); badge('note', nn);
+    badge('casa', nf + ns + na + nsdi + nd + nfa + nn);
   }
 
   /* ---------- navigazione ---------- */
@@ -192,7 +195,7 @@
     voceOra = v;
     document.querySelectorAll('.voce').forEach(function (b) { b.classList.toggle('on', b.dataset.v === v); });
     if (history.replaceState) history.replaceState(null, '', '#' + v);
-    ({ casa: vCasa, fatt: vFatt, spazi: vSpazi, acq: vAcq, fam: vFam, f24: vF24, doc: vDoc, az: vAz })[v]();
+    ({ casa: vCasa, fatt: vFatt, spazi: vSpazi, acq: vAcq, fam: vFam, f24: vF24, doc: vDoc, note: vNote, az: vAz })[v]();
     window.scrollTo(0, 0);
   }
 
@@ -227,6 +230,10 @@
       + '<p>Bollo ' + tq.t + '° trimestre: <b>' + eur(tq.euro) + '</b> (' + tq.n + (tq.n === 1 ? ' fattura' : ' fatture') + ' sopra 77,47 €)</p>');
     h += box('doc', 'Documenti', perchi('p-te', 'Per te'),
       '<p>' + D.doc.length + (D.doc.length === 1 ? ' documento' : ' documenti') + '</p>' + (docVic.length ? '<p class="rosso">' + docVic.length + ' in scadenza entro 30 giorni</p>' : '<p>Nessuna scadenza vicina</p>'));
+    var ndf = noteDaFare();
+    h += box('note', 'Note e promemoria', perchi('p-te', 'Per te'),
+      (ndf.length ? '<p class="rosso">' + ndf.length + (ndf.length === 1 ? ' promemoria per oggi' : ' promemoria per oggi') + '</p>' + ndf.slice(0, 2).map(function (n) { return '<p>' + esc(n.titolo) + '</p>'; }).join('') : '')
+      + '<p>' + D.note.length + (D.note.length === 1 ? ' nota' : ' note') + '</p>');
     main.innerHTML = h + '</div>';
     main.querySelectorAll('[data-vai]').forEach(function (b) { b.addEventListener('click', function () { vai(b.dataset.vai); }); });
   }
@@ -947,6 +954,72 @@
     if (x.error || !x.data || !x.data.length) { await avvisa('Non sono riuscito a eliminarlo. Riprova.'); return; }
     await sb.from('gest_scadenze').update({ eliminato_il: ora }).eq('documento_id', d.id).eq('user_id', uid).is('eliminato_il', null).select('id');
     await carica(); vDoc();
+  }
+
+  /* ---------- NOTE E PROMEMORIA (2 dic 2026) ----------
+     Appunti di Alessio (tabella sito_note). Con una data diventano un
+     promemoria: dal giorno scelto sono rossi qui e in «Da fare oggi»
+     finché non si preme «Fatto». In cima le ultime salvate. */
+  function noteDaFare() { return (D.note || []).filter(function (n) { return n.ricorda_il && !n.fatta && n.ricorda_il <= oggi(); }); }
+  function trovaNota(id) { return (D.note || []).find(function (x) { return String(x.id) === String(id); }); }
+  function vNote() {
+    var h = '<h1>Note e promemoria</h1>' + perchi('p-te', 'Per te');
+    h += '<div class="barra"><button type="button" class="btn" id="nt-nuova">+ Nuova nota</button></div><div id="nt-modulo"></div>';
+    if (!D.note.length) h += '<div class="vuoto">Ancora nessuna nota.</div>';
+    h += D.note.map(function (n) {
+      var g = giorniA(n.ricorda_il), oraSi = n.ricorda_il && !n.fatta && g != null && g <= 0;
+      var tag = n.ricorda_il ? (n.fatta ? '<span class="tag t-ok">Fatto</span>' : '<span class="tag ' + (oraSi ? 't-no' : 't-grigio') + '">' + (oraSi ? 'Da fare: ' : 'Ricordamelo il ') + dIt(n.ricorda_il) + '</span>') : '';
+      return '<div class="riga' + (oraSi ? ' riga-rossa' : '') + '"><div class="chi"><b>' + esc(n.titolo) + '</b>'
+        + (n.testo ? '<div style="white-space:pre-wrap;margin:6px 0 4px">' + esc(n.testo) + '</div>' : '')
+        + '<small>Scritta il ' + dIt(String(n.created_at).slice(0, 10)) + '</small></div>' + tag
+        + (n.ricorda_il && !n.fatta ? '<button type="button" class="btn b2" ' + BTN_P + ' data-ntfatto="' + esc(n.id) + '">Fatto</button>' : '')
+        + '<button type="button" class="btn b2" ' + BTN_P + ' data-ntmod="' + esc(n.id) + '">Modifica</button>'
+        + '<button type="button" class="btn rosso-b" ' + BTN_P + ' data-ntdel="' + esc(n.id) + '">Elimina</button></div>';
+    }).join('');
+    main.innerHTML = h;
+    document.getElementById('nt-nuova').addEventListener('click', function () { moduloNota(null); });
+    main.querySelectorAll('[data-ntmod]').forEach(function (b) { b.addEventListener('click', function () { moduloNota(trovaNota(b.dataset.ntmod)); }); });
+    main.querySelectorAll('[data-ntfatto]').forEach(function (b) { b.addEventListener('click', function () { notaFatta(trovaNota(b.dataset.ntfatto)); }); });
+    main.querySelectorAll('[data-ntdel]').forEach(function (b) { b.addEventListener('click', function () { eliminaNota(trovaNota(b.dataset.ntdel)); }); });
+  }
+  function moduloNota(n) {
+    var box = document.getElementById('nt-modulo'); if (!box) return;
+    box.innerHTML = '<div class="modulo"><h2>' + (n ? 'Modifica la nota' : 'Nuova nota') + '</h2><div class="cols">'
+      + '<div class="campo"><label for="nt-tit">Titolo</label><input id="nt-tit" value="' + esc(n ? n.titolo : '') + '" placeholder="Es. Chiedere a Lucia"><div class="err-campo" id="nt-tit-e"></div></div>'
+      + '<div class="campo"><label for="nt-data">Ricordamelo il (facoltativo)</label><input id="nt-data" type="date" value="' + esc((n && n.ricorda_il) || '') + '"></div>'
+      + '<div class="campo" style="grid-column:1/-1"><label for="nt-testo">Appunti</label><textarea id="nt-testo" rows="6" style="min-height:140px">' + esc(n ? (n.testo || '') : '') + '</textarea></div>'
+      + '</div><div class="err-campo" id="nt-e"></div><div class="az"><button type="button" class="btn b2" id="nt-annulla">Annulla</button><button type="button" class="btn" id="nt-salva">Salva</button></div></div>';
+    pulisciErrori(box);
+    document.getElementById('nt-annulla').onclick = function () { box.innerHTML = ''; };
+    document.getElementById('nt-salva').onclick = function () { salvaNota(n, this); };
+    document.getElementById('nt-tit').focus();
+  }
+  async function salvaNota(n, btn) {
+    var tit = document.getElementById('nt-tit').value.trim();
+    var testo = document.getElementById('nt-testo').value.trim();
+    var data = document.getElementById('nt-data').value || null;
+    if (!tit) { document.getElementById('nt-tit-e').textContent = 'Scrivi un titolo.'; return; }
+    var riga = { titolo: tit.slice(0, 200), testo: testo.slice(0, 5000), ricorda_il: data };
+    if (n && data !== n.ricorda_il) riga.fatta = false;   /* data nuova: torna da fare */
+    btn.disabled = true;
+    var x = n ? await sb.from('sito_note').update(riga).eq('id', n.id).eq('user_id', uid).select('id')
+              : await sb.from('sito_note').insert(Object.assign({ user_id: uid }, riga)).select('id');
+    btn.disabled = false;
+    if (x.error || !x.data || !x.data.length) { document.getElementById('nt-e').textContent = 'Non sono riuscito a salvare. Riprova.'; return; }
+    await carica(); vNote();
+  }
+  async function notaFatta(n) {
+    if (!n) return;
+    var x = await sb.from('sito_note').update({ fatta: true }).eq('id', n.id).eq('user_id', uid).select('id');
+    if (x.error || !x.data || !x.data.length) { await avvisa('Non sono riuscito a segnarla. Riprova.'); return; }
+    await carica(); vNote();
+  }
+  async function eliminaNota(n) {
+    if (!n) return;
+    if (!(await chiedi('Elimino la nota «' + String(n.titolo || '').slice(0, 80) + '»?', { si: 'Sì, elimina', no: 'No', rosso: true }))) return;
+    var x = await sb.from('sito_note').update({ eliminato_il: new Date().toISOString() }).eq('id', n.id).eq('user_id', uid).select('id');
+    if (x.error || !x.data || !x.data.length) { await avvisa('Non sono riuscito a eliminarla. Riprova.'); return; }
+    await carica(); vNote();
   }
 
   /* ---------- SPESE DI FAMIGLIA PER LA DICHIARAZIONE ----------
