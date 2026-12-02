@@ -48,6 +48,14 @@ const FORNITORI_NOTI = [
   ['cloudflare.com', 'Cloudflare', 'fuori']
 ];
 
+/* 2 dic 2026 — quali fornitori sono abbonamenti (Netlify, Supabase, Anthropic,
+   Resend, Aruba, Openapi, Meta, Google, HeyGen, Stripe): la lista sta in UN
+   posto solo, js/ctr-regole.js, la stessa che usa il modulo della spesa.
+   Prima nascevano «abbonamento» solo quelle col dominio in FORNITORI_NOTI:
+   inoltrate da Alessio o di Google/HeyGen restavano «una volta» e non
+   entravano in «Quanto costa il sito al mese». */
+const { eAbbonamento } = require('../../js/ctr-regole.js');
+
 const T = v => String(v == null ? '' : v).trim();
 const ok = () => ({ statusCode: 200, body: '' });
 const indirizzo = s => { const m = /<([^>]+)>/.exec(T(s)); return T(m ? m[1] : s).toLowerCase(); };
@@ -243,7 +251,7 @@ exports.handler = async (event) => {
       const nota = [L && L.numero ? 'n. ' + L.numero : '', motivi.length ? 'da controllare: ' + motivi.join(', ') : ''].filter(Boolean).join(' · ');
       const { data: sp, error: es } = await db.from('gest_fatture_fornitori').insert({
         user_id: uid, mestiere_id: rep.id, fornitore_id: forn.id, numero: (L && L.numero) || null, data, importo,
-        stato: 'pagata', data_pagata: data, note: nota.slice(0, 500) || null, abbonamento: !!noto,
+        stato: 'pagata', data_pagata: data, note: nota.slice(0, 500) || null, abbonamento: !!noto || eAbbonamento(forn.nome) || eAbbonamento(nomeProposto),
         da_controllare: motivi.length > 0, arrivata_email: true
       }).select('id').single();
       if (es) throw es;

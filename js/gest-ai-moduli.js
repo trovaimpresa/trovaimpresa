@@ -1211,39 +1211,17 @@
 
   /* solo le cifre: una partita IVA scritta «IT 012 345 678 90» ha 11 cifre
      vere, e non e' sbagliata. Si contano quelle, non i caratteri. */
-  function ctrCifre(v){ return String(v||"").replace(/\D/g,""); }
-  /* 1 nov 2026 — i controlli di FORMA che non sbagliano mai (regole, non AI) */
-  function ctrPivaOk(n){ /* l'ultima cifra della partita IVA si calcola dalle altre 10 */
-    if(!/^\d{11}$/.test(n)) return false;
-    let t=0; for(let i=0;i<10;i++){ let c=+n[i]; if(i%2===1){ c*=2; if(c>9)c-=9; } t+=c; }
-    return ((10-t%10)%10)===+n[10];
-  }
-  /* 24 nov 2026 (studio, voce Clienti) — il codice fiscale di una persona: la
-     16a lettera si calcola dalle altre 15 (anche con le lettere al posto dei
-     numeri, l'omocodia). Una lettera sbagliata e la fattura la scarta lo SDI. */
-  function ctrCfOk(v){
-    const s=String(v||"").replace(/\s/g,"").toUpperCase();
-    if(!/^[A-Z]{6}[0-9LMNPQRSTUV]{2}[A-Z][0-9LMNPQRSTUV]{2}[A-Z][0-9LMNPQRSTUV]{3}[A-Z]$/.test(s)) return false;
-    const DISP=[1,0,5,7,9,13,15,17,19,21,2,4,18,20,11,3,6,8,12,14,16,10,22,25,24,23];
-    let t=0;
-    for(let i=0;i<15;i++){
-      const ch=s[i], k=/\d/.test(ch)?(+ch):(ch.charCodeAt(0)-65);
-      t+= (i%2===0)?DISP[k]:k;
-    }
-    return String.fromCharCode(65+t%26)===s[15];
-  }
+  /* 2 dic 2026 — LE REGOLE DI FORMA STANNO IN js/ctr-regole.js (CtrRegole),
+     in un posto solo per il gestionale, il noleggio e il Gestionale
+     contabilita' sito. Qui restano solo i nomi di sempre. */
+  function ctrCifre(v){ return CtrRegole.cifre(v); }
+  function ctrPivaOk(n){ return CtrRegole.pivaOk(n); }
+  function ctrCfOk(v){ return CtrRegole.cfOk(v); }
   window.ctrCfOk=ctrCfOk;
-  function ctrIbanOk(v){
-    const s=String(v||"").replace(/\s/g,"").toUpperCase();
-    if(!/^[A-Z]{2}\d{2}[A-Z0-9]{10,30}$/.test(s)) return false;
-    if(s.slice(0,2)==="IT"&&s.length!==27) return false;
-    const r=(s.slice(4)+s.slice(0,4)).replace(/[A-Z]/g,c=>String(c.charCodeAt(0)-55));
-    let m=0; for(let i=0;i<r.length;i++) m=(m*10+(+r[i]))%97;
-    return m===1;
-  }
-  /* un indirizzo scritto bene: qualcosa, la chiocciola, qualcosa, il punto,
-     qualcosa. Non serve di piu': il resto lo dice il server quando rimbalza. */
-  const CTR_EMAIL=/^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+  function ctrIbanOk(v){ return CtrRegole.ibanOk(v); }
+  /* letta solo quando serve: se js/ctr-regole.js non arrivasse, qui non
+     salta tutto il file (provato col sabotaggio del 2 dic) */
+  const CTR_EMAIL={ test:function(v){ return CtrRegole.EMAIL.test(v); } };
   function ctrVale(sel){ const e=$(sel); return e?String(e.value||"").trim():""; }
 
   /* ============================================================
@@ -1305,97 +1283,9 @@
      fatturargli: e li' e' tardi, perche' la fattura elettronica la
      rifiuta lo SDI, non il gestionale.
      ============================================================ */
+  /* 2 dic 2026 — il corpo sta in js/ctr-regole.js (CtrRegole.cliente) */
   function ctrRegoleCliente(L){
-    L=L||ctrDalModulo();
-    const out=[];
-    const tipo=L.tipo();
-
-    if(!L.get("c-nome")) out.push({campo:"c-nome",grave:"rosso",
-      dice:"Manca il nome. Senza, questa scheda non la ritrovi più e nei documenti esce vuota."});
-
-    /* 15 nov 2026 (MANCA 4) — cliente estero: partita IVA, codice fiscale, CAP
-       e codice SDI non hanno la forma italiana. Qui non si controllano: il file
-       per lo SdI di un cliente estero il gestionale non lo fa (paeseEsteroSdi). */
-    const estero=!!(window.paeseEstero&&window.paeseEstero(L.get("c-paese")));
-
-    /* 26 nov 2026 (giro nuovo, sessione 2) — «Edilizia Bianchi srl» segnata
-       «Privato»: la scheda chiedeva il codice fiscale da persona. Se il nome
-       dice srl/snc/spa… e il tipo è privato, si dice prima questo. */
-    const _soc=(tipo==='privato')&&String(L.get("c-nome")||"").match(/\b(s\.?\s?r\.?\s?l\.?s?|s\.?\s?n\.?\s?c|s\.?\s?a\.?\s?s|s\.?\s?p\.?\s?a|coop(erativa)?|societ[aà])\b/i);
-    if(_soc) out.push({campo:"c-nome",grave:"arancio",
-      dice:"Il nome dice «"+_soc[0]+"»: sembra un'azienda, non un privato. Se è così, in «Che tipo di cliente è» scegli «Azienda» e scrivi la partita IVA."});
-
-    /* --- di che cosa ha bisogno, secondo quello che è --- */
-    const nPiva=ctrCifre(L.get("c-piva")), nCf=L.get("c-cf");
-    if(!estero){
-
-    if(tipo==='azienda'){
-      if(!nPiva) out.push({campo:"c-piva",grave:"rosso",
-        dice:"È un'azienda e la partita IVA non c'è: senza, la fattura elettronica non si può fare."});
-      else if(nPiva.length!==11) out.push({campo:"c-piva",grave:"rosso",
-        dice:"La partita IVA ha 11 cifre, questa ne ha "+nPiva.length+". Lo SDI la rifiuta."});
-    }else{
-      if(!nCf){ if(!_soc) out.push({campo:"c-cf",grave:"arancio",
-        dice:(tipo==='condominio'
-              ? "Un condominio ha il codice fiscale: senza, quando gli fatturi ti tocca cercarlo di corsa."
-              : tipo==='ente'
-              ? "Un ente pubblico ha il codice fiscale di 11 cifre: senza, la fattura elettronica non si può fare."
-              : "Manca il codice fiscale: per fatturare a un privato serve, e il giorno che ti serve non ce l'hai.")}); }
-      else if(nCf.length!==16&&nCf.length!==11) out.push({campo:"c-cf",grave:"arancio",
-        dice:"Il codice fiscale di una persona ha 16 caratteri (11 se è un condominio o un ente): questo ne ha "+nCf.length+"."});
-      else if(String(nCf).replace(/\s/g,"").length===16&&!ctrCfOk(nCf)) out.push({campo:"c-cf",grave:"rosso",
-        dice:"Questo codice fiscale ha 16 caratteri ma uno è sbagliato: l'ultima lettera non torna con le altre. Ricontrollalo sulla tessera sanitaria."});
-      else if(String(nCf).replace(/\s/g,"").length===11&&/^\d{11}$/.test(String(nCf).replace(/\s/g,""))&&!ctrPivaOk(String(nCf).replace(/\s/g,""))) out.push({campo:"c-cf",grave:"rosso",
-        dice:"Questo codice fiscale di 11 cifre ha una cifra sbagliata: l'ultima non torna con le altre. Ricontrollalo."});
-      if(nPiva&&nPiva.length!==11) out.push({campo:"c-piva",grave:"arancio",
-        dice:"La partita IVA ha 11 cifre, questa ne ha "+nPiva.length+"."});
-    }
-
-    /* --- dove mandare la fattura elettronica --- */
-    /* 24 nov 2026 — ente pubblico: codice univoco ufficio di 6 caratteri,
-       la PEC da sola non basta (lo SDI alla Pubblica Amministrazione vuole il codice) */
-    if(tipo==='ente'){
-      const hSdiE=L.get("c-sdi");
-      if(!hSdiE) out.push({campo:"c-sdi",grave:"rosso",
-        dice:"Manca il codice univoco ufficio: senza, la fattura a un ente pubblico non parte. Te lo dà l'ente, o lo trovi su indicepa.gov.it."});
-      else if(hSdiE.length!==6) out.push({campo:"c-sdi",grave:"rosso",
-        dice:"Il codice univoco ufficio di un ente pubblico ha 6 caratteri, questo ne ha "+hSdiE.length+"."});
-    }else
-    if(tipo!=='privato'){
-      const hSdi=L.get("c-sdi"), hPec=L.get("c-pec");
-      if(!hSdi&&!hPec) out.push({campo:"c-sdi",grave:"arancio",
-        dice:"Né codice SDI né PEC: la fattura elettronica non sa dove andare e finisce nel cassetto fiscale, dove il cliente non la guarda."});
-      else if(hSdi&&hSdi.length!==7) out.push({campo:"c-sdi",grave:"arancio",
-        dice:"Il codice SDI è di 7 caratteri, questo ne ha "+hSdi.length+"."});
-    }else{
-      /* 17 nov 2026 (voce Clienti) — anche a un privato: un codice di 2
-         caratteri passava zitto e la fattura lo portava allo SDI. */
-      const hSdiP=L.get("c-sdi");
-      if(hSdiP&&hSdiP.length!==7) out.push({campo:"c-sdi",grave:"arancio",
-        dice:"Il codice SDI è di 7 caratteri, questo ne ha "+hSdiP.length+". Se non ce l'ha, lascia vuoto."});
-    }
-
-    if(nPiva.length===11&&!ctrPivaOk(nPiva)) out.push({campo:"c-piva",grave:"rosso",
-      dice:"Questa partita IVA ha 11 cifre ma una è sbagliata: l'ultima non torna con le altre. Ricontrollala."});
-    const hCap=L.get("c-cap"), hProv=L.get("c-prov");
-    if(hCap&&!/^\d{5}$/.test(hCap)) out.push({campo:"c-cap",grave:"rosso",
-      dice:"Il CAP ha 5 cifre: qui ce ne sono "+ctrCifre(hCap).length+"."});
-    if(hProv&&!/^[A-Za-z]{2}$/.test(hProv)) out.push({campo:"c-prov",grave:"arancio",
-      dice:"La provincia si scrive con 2 lettere (es. RI, RM)."});
-    }
-
-    /* --- come lo si chiama --- */
-    const hTel=L.get("c-tel"), hMail=L.get("c-email"), hPec2=L.get("c-pec");
-    if(!hTel&&!hMail) out.push({campo:"c-tel",grave:"arancio",
-      dice:"Nessun telefono e nessuna email: questo cliente non lo puoi richiamare."});
-    /* 17 nov 2026 (voce Clienti) — «abc» nel telefono passava: «Chiama» non chiamava nessuno */
-    if(hTel&&ctrCifre(hTel).length<6) out.push({campo:"c-tel",grave:"arancio",
-      dice:"Questo telefono non sembra un numero: «"+hTel+"». Così il pulsante «Chiama» non funziona."});
-    if(hMail&&!CTR_EMAIL.test(hMail)) out.push({campo:"c-email",grave:"rosso",
-      dice:"Questa email non è scritta bene: «"+hMail+"». Le manca la chiocciola o il punto finale, e così non le arriva niente."});
-    if(hPec2&&!CTR_EMAIL.test(hPec2)) out.push({campo:"c-pec",grave:"rosso",
-      dice:"Questa PEC non è scritta bene: «"+hPec2+"». La fattura elettronica non arriverebbe."});
-    return out;
+    return CtrRegole.cliente(L||ctrDalModulo());
   }
 
   /* ============================================================
@@ -1404,58 +1294,9 @@
      qui si ripete su tutti i documenti. Solo controlli di forma.
      ============================================================ */
   function ctrRegoleAzienda(L){
-    L=L||ctrDalModulo();
-    const out=[];
-    if(!L.get("a-nome")) out.push({campo:"a-nome",grave:"rosso",
-      dice:(ruoloUtente==='professionista'?"Manca il nome dello studio":"Manca il nome dell'azienda")+": sui preventivi e sulle fatture uscirebbe vuoto."});
-    const n=ctrCifre(L.get("a-piva"));
-    if(!n) out.push({campo:"a-piva",grave:"arancio",
-      dice:"Manca la partita IVA: senza, le fatture elettroniche non si possono fare."});
-    else if(n.length!==11) out.push({campo:"a-piva",grave:"rosso",
-      dice:"La partita IVA ha 11 cifre, questa ne ha "+n.length+"."});
-    else if(!ctrPivaOk(n)) out.push({campo:"a-piva",grave:"rosso",
-      dice:"Questa partita IVA ha 11 cifre ma una è sbagliata: l'ultima non torna con le altre."});
-    const cf=L.get("a-cf");
-    if(cf&&cf.length!==16&&cf.length!==11) out.push({campo:"a-cf",grave:"rosso",
-      dice:"Il codice fiscale ha 16 caratteri (11 per una società): questo ne ha "+cf.length+"."});
-    /* 24 nov 2026 (collaudo Dati azienda dello studio) — come nei Clienti:
-       il codice fiscale si controlla con l'ultima lettera (o l'ultima cifra).
-       Il professionista ha quasi sempre il suo personale, diverso dalla P.IVA. */
-    else if(cf&&cf.length===16&&!ctrCfOk(cf)) out.push({campo:"a-cf",grave:"rosso",
-      dice:"Questo codice fiscale ha 16 caratteri ma uno è sbagliato: l'ultima lettera non torna con le altre."});
-    else if(cf&&cf.length===11&&(!/^\d{11}$/.test(cf)||!ctrPivaOk(cf))) out.push({campo:"a-cf",grave:"rosso",
-      dice:"Questo codice fiscale di 11 cifre non torna: l'ultima cifra non va con le altre."});
-    const iban=L.get("a-iban");
-    if(iban&&!ctrIbanOk(iban)) out.push({campo:"a-iban",grave:"rosso",
-      dice:"Questo IBAN non torna: c'è una cifra sbagliata o ne manca una (in Italia sono 27 caratteri, IT + 25). Il cliente pagherebbe sul conto sbagliato."});
-    const cap=L.get("a-cap");
-    if(cap&&!/^\d{5}$/.test(cap)) out.push({campo:"a-cap",grave:"rosso",
-      dice:"Il CAP ha 5 cifre: qui ce ne sono "+ctrCifre(cap).length+"."});
-    const pr=L.get("a-prov");
-    if(pr&&!/^[A-Za-z]{2}$/.test(pr)) out.push({campo:"a-prov",grave:"arancio",
-      dice:"La provincia si scrive con 2 lettere (es. RI, RM)."});
-    const em=L.get("a-email"), pec=L.get("a-pec");
-    if(em&&!CTR_EMAIL.test(em)) out.push({campo:"a-email",grave:"rosso",
-      dice:"Questa email non è scritta bene: «"+em+"». Le manca la chiocciola o il punto finale."});
-    if(pec&&!CTR_EMAIL.test(pec)) out.push({campo:"a-pec",grave:"rosso",
-      dice:"Questa PEC non è scritta bene: «"+pec+"»."});
-    const sdi=L.get("a-sdi");
-    if(sdi&&sdi.length!==7) out.push({campo:"a-sdi",grave:"arancio",
-      dice:"Il codice SDI è di 7 caratteri, questo ne ha "+sdi.length+"."});
-    /* 24 nov 2026 — la polizza dello studio: scaduta, la lettera d'incarico
-       non si scarica; il modulo lo diceva solo quando provavi a scaricarla. */
-    if(document.getElementById("a-pol-scad")){
-      const ps=L.get("a-pol-scad");
-      if(ps&&ps<todayStr()) out.push({campo:"a-pol-scad",grave:"rosso",
-        dice:"La polizza è scaduta il "+fdate(ps)+": finché non scrivi quella nuova, la lettera d'incarico non si scarica."});
-      else if(ps){ const g=Math.round((new Date(ps)-new Date(todayStr()))/864e5);
-        if(g<=30) out.push({campo:"a-pol-scad",grave:"arancio",
-          dice:"La polizza scade fra "+g+(g===1?" giorno":" giorni")+": ricordati di rinnovarla e di scrivere la scadenza nuova."}); }
-      const fatti=["a-pol-comp","a-pol-num","a-pol-mass","a-pol-scad"].filter(k=>L.get(k)).length;
-      if(fatti>0&&fatti<4) out.push({campo:["a-pol-comp","a-pol-num","a-pol-mass","a-pol-scad"].find(k=>!L.get(k)),grave:"arancio",
-        dice:"Della polizza manca ancora qualcosa: servono tutti e quattro (compagnia, numero, massimale, scadenza), se no la lettera d'incarico non si scarica."});
-    }
-    return out;
+    /* 2 dic 2026 — il corpo sta in js/ctr-regole.js (CtrRegole.azienda) */
+    return CtrRegole.azienda(L||ctrDalModulo(),{ studio:ruoloUtente==='professionista',
+      polizza:!!document.getElementById("a-pol-scad"), oggi:todayStr(), fdate:fdate });
   }
 
   /* ============================================================

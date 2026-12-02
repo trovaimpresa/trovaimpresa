@@ -394,6 +394,11 @@
     box.querySelectorAll('#fa-tipo button').forEach(function (b) { b.onclick = function () { st.tipo = b.dataset.t; segna(); }; });
     box.querySelectorAll('#fa-modo button').forEach(function (b) { b.onclick = function () { st.modo = b.dataset.m; segna(); }; });
     pulisciErrori(box);
+    ctrAttacca('fattura', box, {
+      regole: function (L) { return CtrRegole.cliente(L, { perSdi: true, scegliAzienda: 'in «Il cliente è» scegli «Ditta con partita IVA»' }).concat(c ? [] : CtrRegole.incasso(L)); },
+      mappa: { 'c-nome': 'fa-nome', 'c-piva': 'fa-piva', 'c-cf': 'fa-cf', 'c-ind': 'fa-ind', 'c-cap': 'fa-cap', 'c-citta': 'fa-citta', 'c-prov': 'fa-prov',
+        'c-sdi': 'fa-sdi', 'c-pec': 'fa-pec', 'c-email': 'fa-email', desc: 'fa-desc', euro: 'fa-euro', data: 'fa-data' },
+      tipo: function () { return st.tipo === 'piva' ? 'azienda' : 'privato'; }, ai: !c, subito: !!c });
     document.getElementById('fa-annulla').onclick = function () { box.innerHTML = ''; };
     document.getElementById('fa-salva').onclick = function () { salvaFattura(c, st, this); };
     box.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -426,7 +431,7 @@
       if (!/^\d{4}-\d{2}-\d{2}$/.test(data) || data > oggi()) e('fa-data-e', 'Scegli il giorno del pagamento (non nel futuro).');
       corpo.azione = 'nuova'; corpo.descrizione = v('fa-desc'); corpo.centesimi = cent(euro); corpo.pagato_il = data; corpo.modo = st.modo;
     }
-    if (!ok) return;
+    if (!ok) { ctrBlocco('fattura'); return; }
     if (!c && !(await chiedi('Faccio la fattura a ' + cli.denominazione + ' per ' + eur(corpo.centesimi / 100) + '?\nParte allo SDI e non si può cancellare: si corregge solo con una nota di credito.', { si: 'Sì, falla', no: 'No, controllo' }))) return;
     var r = await conBottone(btn, 'Preparo…', async function () {
       try {
@@ -663,6 +668,13 @@
     document.getElementById('sp-salva').onclick = function () { salvaSpesa(s, st, this); };
     if (s) document.getElementById('sp-elim').onclick = function () { eliminaSpesa(s); };
     var bv = document.getElementById('sp-vedi'); if (bv) bv.onclick = function () { apriFile(D.ric[s.id][0].storage_path); };
+    ctrAttacca('spesa', box, {
+      regole: function (L) { return CtrRegole.spesa(L, { haRicevuta: !!(s && D.ric[s.id]),
+        doppione: function (chi, euro, data) { return spesaUguale(s, chi, euro, data); },
+        meseMandato: function (d) { return !(s && s.mandata_lucia_il) && meseGiaMandato(d); } }); },
+      mappa: { chi: 'sp-chi', euro: 'sp-euro', data: 'sp-data', prov: 'sp-prov', abb: 'sp-abb', file: 'sp-file' },
+      valori: { prov: function () { return st.prov; }, abb: function () { return st.abb ? '1' : '0'; }, file: function () { return st.file ? 'si' : ''; } },
+      subito: !!daC });
     box.scrollIntoView({ behavior: 'smooth', block: 'start' });
     if (!s) chi.focus();
   }
@@ -675,6 +687,18 @@
     if (l.indexOf('Altro') < 0) l.push('Altro');
     return l;
   }
+  /* per l'assistenza della spesa: una spesa uguale (stesso fornitore e
+     importo, entro 3 giorni) e un mese gia' mandato a Lucia */
+  function spesaUguale(s, chi, euro, data) {
+    var n = String(chi).toLowerCase(), c = cent(euro), t = new Date(data + 'T12:00:00');
+    var x = D.spese.find(function (y) {
+      if (s && String(y.id) === String(s.id)) return false;
+      var f = D.forn[y.fornitore_id];
+      return f && String(f.nome).toLowerCase() === n && cent(y.importo) === c && Math.abs(Math.round((new Date(y.data + 'T12:00:00') - t) / 864e5)) <= 3;
+    });
+    return x ? { data: x.data, euro: x.importo } : null;
+  }
+  function meseGiaMandato(d) { return (D.luciaReg || []).some(function (x) { return x.mese === String(d).slice(0, 7) && x.stato === 'mandato'; }); }
   function leggiEuro(t) {
     t = String(t || '').trim().replace(/\s|€/g, '');
     if (/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(t)) t = t.replace(/\./g, '');
@@ -693,7 +717,7 @@
     e('sp-prov-e', st.prov ? '' : 'Scegli da dove viene: guarda l\'indirizzo sulla ricevuta.');
     if (st.file && !/^(application\/pdf|image\/)/.test(st.file.type)) e('sp-file-e', 'Va bene solo una foto o un PDF.');
     if (st.file && st.file.size > 10 * 1024 * 1024) e('sp-file-e', 'Il file pesa più di 10 MB: fanne una foto più leggera.');
-    if (!ok) return;
+    if (!ok) { ctrBlocco('spesa'); return; }
     btn.disabled = true; btn.textContent = 'Salvo…';
     try {
       /* il fornitore: si riusa se c'e' gia' (stesso nome), se no si crea */
@@ -1078,6 +1102,10 @@
     box.querySelectorAll('#pf-a5 button').forEach(function (b) { b.onclick = function () { st.a5 = b.dataset.v === '5'; segna(); }; });
     box.querySelectorAll('#pf-r35 button').forEach(function (b) { b.onclick = function () { st.r35 = b.dataset.v === '1'; segna(); }; });
     segna(); pulisciErrori(box);
+    ctrAttacca('profilo', box, { regole: function (L) { return CtrRegole.profilo(L, { annoOra: D.anno }); },
+      mappa: { anno: 'pf-anno', a5: 'pf-a5', coeffAltro: 'pf-coeff-altro', spese: 'pf-spese', perc: 'pf-perc' },
+      valori: { regime: function () { return (st.forma === 'societa_persone' || st.forma === 'srl') ? 'ordinario' : st.regime; },
+        a5: function () { return st.a5 ? '5' : '15'; }, coeff: function () { return st.coeff; } } });
     document.getElementById('pf-annulla').onclick = function () { box.innerHTML = ''; };
     document.getElementById('pf-salva').onclick = function () { salvaProfilo(st, this); };
     box.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -1098,7 +1126,7 @@
     if (speseT && spese == null) e('pf-spese-e', 'Scrivi un numero, es. 12.000');
     var percT = document.getElementById('pf-perc').value.trim(), perc = percT ? leggiNum(percT) : null;
     if (percT && !(perc != null && perc >= 0 && perc <= 100)) e('pf-perc-e', 'Scrivi un numero da 0 a 100.');
-    if (!ok) return;
+    if (!ok) { ctrBlocco('profilo'); return; }
     var riga = { user_id: uid, forma: st.forma, regime: regime, cassa: st.cassa, anno_inizio: anno, coeff: coeff,
       aliquota_5: regime === 'forfettario' && st.a5, riduzione35: regime === 'forfettario' && st.r35 && (st.cassa === 'artigiani' || st.cassa === 'commercianti'),
       iva: regime === 'ordinario' ? st.iva : null, spese_anno: regime === 'ordinario' && !soc ? spese : null, perc_commercialista: perc, aggiornato_il: new Date().toISOString() };
@@ -1106,6 +1134,174 @@
     if (r.error || !r.data || !r.data.length) { e('pf-e', (r.error && r.error.message) || 'Non si è salvato. Riprova.'); return; }
     D.fisco = riga; conta(); vF24();
     if (window.tiSpunta) window.tiSpunta('Profilo salvato');
+  }
+
+  /* ---------- L'ASSISTENZA NEI MODULI (passo 7, 2 dic 2026) ----------
+     Come «IL CONTROLLORE» del gestionale (js/gest-ai-moduli.js): una casella
+     scritta male diventa ROSSA «DA CORREGGERE», una da vedere ARANCIO «DA
+     GUARDARE», una scritta bene VERDE. Si accende uscendo dalla casella e
+     col tasto «Controlla che sia giusto». Mentre batti non succede niente.
+     ⛔ Le regole NON stanno qui: stanno in js/ctr-regole.js (CtrRegole), le
+        stesse del gestionale. Qui c'e' solo la macchina che le mostra.
+     ⛔ Avvisa e basta. Il Salva ferma solo quello che fermava gia' prima
+        (le cose senza cui non si salva, o lo SDI rifiuta la fattura).
+     L'AI solo col suo tasto, solo nella fattura a mano: 1 credito. */
+  var CTR_PAROLA = { rosso: 'DA CORREGGERE', arancio: 'DA GUARDARE' };
+  var CTRM = {};
+  function ctrEl(m, campo) { return document.getElementById((m.mappa && m.mappa[campo]) || campo); }
+  function ctrSiVede(el) { return !!(el && el.getClientRects().length); }
+  function ctrLista(m) {
+    var L = {
+      get: function (k) {
+        if (m.valori && m.valori[k]) return String(m.valori[k]() || '').trim();
+        var e = ctrEl(m, k); return e && e.value != null ? String(e.value).trim() : '';
+      },
+      tipo: function () { return m.tipo ? m.tipo() : 'privato'; }
+    };
+    var l = [];
+    try { l = m.regole(L) || []; } catch (e) { console.warn('[controllore]', e); l = []; }
+    return l.map(function (s) { return s && { el: ctrEl(m, s.campo), grave: s.grave, dice: s.dice }; })
+      .filter(function (s) { return s && s.el && m.box.contains(s.el) && ctrSiVede(s.el); });
+  }
+  function ctrCampo(el) { return (el.closest && el.closest('.campo')) || el.parentNode; }
+  function ctrTogli(el) {
+    if (!el) return;
+    el.classList.remove('ctr-rosso', 'ctr-arancio', 'ctr-verde');
+    ctrCampo(el).querySelectorAll('.ctr-msg').forEach(function (x) { if (x.dataset.per === el.id) x.remove(); });
+  }
+  function ctrSegna(s) {
+    s.el.classList.add('ctr-' + s.grave);
+    var msg = document.createElement('div');
+    msg.className = 'ctr-msg ctr-msg--' + s.grave; msg.dataset.per = s.el.id;
+    var mk = document.createElement('span'); mk.className = 'ctr-mk'; mk.textContent = CTR_PAROLA[s.grave] || '';
+    var tx = document.createElement('span'); tx.className = 'ctr-msg-t'; tx.textContent = s.dice;   /* testo, mai HTML */
+    msg.appendChild(mk); msg.appendChild(tx);
+    var campo = ctrCampo(s.el), err = campo.querySelector(':scope > .err-campo');
+    campo.insertBefore(msg, err || null);
+  }
+  /* verde = «scritto bene», non «giusto»: 50 € al posto di 500 € resta verde */
+  function ctrVerde(el, l) {
+    if (!el || el.tagName !== 'INPUT' && el.tagName !== 'TEXTAREA') return;
+    var ty = (el.type || '').toLowerCase();
+    if (ty === 'file' || ty === 'checkbox' || ty === 'radio' || ty === 'hidden' || ty === 'search') return;
+    if (!String(el.value || '').trim() || l.some(function (s) { return s.el === el; })) { el.classList.remove('ctr-verde'); return; }
+    el.classList.add('ctr-verde');
+  }
+  function ctrBarra(m, l) {
+    var mod = m.box, az = mod.querySelector('.az'); if (!az) return;
+    var b = mod.querySelector('.via-libera');
+    if (!b) {
+      b = document.createElement('button'); b.type = 'button'; b.className = 'via-libera';
+      b.addEventListener('click', function () { if (!b.classList.contains('si')) ctrGuardaTutto(m); });
+      az.parentNode.insertBefore(b, az);
+    }
+    l = l || ctrLista(m);
+    var rossi = l.filter(function (s) { return s.grave === 'rosso'; }).length, altri = l.length - rossi;
+    b.classList.remove('si', 'no', 'forse');
+    if (!l.length) { b.classList.add('si'); b.textContent = '✓ Via libera: tutto scritto bene'; return; }
+    var pezzi = [];
+    if (rossi) pezzi.push(rossi + ' da correggere');
+    if (altri) pezzi.push(altri + ' da guardare');
+    b.classList.add(rossi ? 'no' : 'forse');
+    b.textContent = '✗ ' + pezzi.join(', ') + ' — tocca qui per vederle' + (rossi ? '' : '. Puoi salvare lo stesso');
+  }
+  /* uscendo da una casella si guarda quella; e si rifanno i segni gia'
+     accesi, perche' una scelta ne cambia un'altra (il fornitore sceglie
+     da dove viene, il privato non ha la partita IVA) */
+  function ctrGuardaUna(m, el) {
+    if (!el || !el.id) return;
+    var l = ctrLista(m);
+    var gia = Array.prototype.slice.call(m.box.querySelectorAll('.ctr-rosso,.ctr-arancio'));
+    if (gia.indexOf(el) < 0) gia.push(el);
+    gia.forEach(function (x) { ctrTogli(x); l.filter(function (s) { return s.el === x; }).forEach(ctrSegna); ctrVerde(x, l); });
+    ctrBarra(m, l);
+  }
+  function ctrGuardaTutto(m) {
+    m.box.querySelectorAll('.ctr-msg').forEach(function (x) { x.remove(); });
+    m.box.querySelectorAll('.ctr-rosso,.ctr-arancio,.ctr-verde').forEach(function (x) { x.classList.remove('ctr-rosso', 'ctr-arancio', 'ctr-verde'); });
+    var l = ctrLista(m);
+    l.forEach(ctrSegna);
+    m.box.querySelectorAll('input,textarea').forEach(function (e) { ctrVerde(e, l); });
+    ctrBarra(m, l);
+    if (!l.length) { if (window.tiSpunta) window.tiSpunta('Tutto scritto bene'); return l; }
+    var primo = m.box.querySelector('.ctr-msg');
+    if (primo) primo.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    return l;
+  }
+  /* il Salva si e' fermato (le stesse cose di prima): si accende tutto, e
+     dove c'e' gia' la scritta rossa del Salva non se ne mette una seconda */
+  function ctrBlocco(tipo) {
+    var m = CTRM[tipo]; if (!m || !document.body.contains(m.box)) return;
+    ctrGuardaTutto(m);
+    var primo = null;
+    m.box.querySelectorAll('.err-campo').forEach(function (er) {
+      if (!er.textContent) return;
+      var campo = er.closest('.campo');
+      if (campo) {
+        campo.querySelectorAll('.ctr-msg').forEach(function (x) { x.remove(); });
+        var c = campo.querySelector('input,.scelte'); if (c) { c.classList.remove('ctr-verde', 'ctr-arancio'); c.classList.add('ctr-rosso'); }
+      }
+      if (!primo) primo = er;
+    });
+    if (primo) primo.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }
+  function ctrAttacca(tipo, box, cfg) {
+    var mod = box.querySelector('.modulo') || box;
+    var m = { box: mod, mappa: cfg.mappa || {}, regole: cfg.regole, valori: cfg.valori, tipo: cfg.tipo, ai: cfg.ai };
+    CTRM[tipo] = m;
+    var az = mod.querySelector('.az');
+    if (az) {
+      var h = '<button type="button" class="btn b2 ctr-tasto">Controlla che sia giusto</button>'
+        + (cfg.ai ? '<button type="button" class="btn b2 ctr-tasto-ai"><span class="ctr-ai-lungo">✨ Fai controllare anche all\'AI · 1 credito</span><span class="ctr-ai-corto">✨ Controllo AI · 1 credito</span></button>' : '');
+      az.insertAdjacentHTML('afterbegin', h);
+      az.querySelector('.ctr-tasto').onclick = function () { ctrGuardaTutto(m); };
+      var bai = az.querySelector('.ctr-tasto-ai'); if (bai) bai.onclick = function () { ctrAi(m, bai); };
+    }
+    /* ⛔ provato col banco: scrivi, poi premi SUBITO «Controlla» o «Salva»:
+       uscendo dalla casella compariva il segno, i pulsanti scendevano di
+       qualche riga e il clic andava a vuoto. Se il dito e' gia' sui
+       pulsanti, uscendo non si segna niente: ci pensa il pulsante. */
+    var suiTasti = false;
+    if (az) az.addEventListener('pointerdown', function () { suiTasti = true; setTimeout(function () { suiTasti = false; }, 800); });
+    mod.addEventListener('focusout', function (e) {
+      var t = e.target;
+      if (suiTasti || (az && e.relatedTarget && az.contains(e.relatedTarget))) return;
+      if (t && t.id && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) ctrGuardaUna(m, t);
+    });
+    mod.addEventListener('input', function (e) { var t = e.target; if (t && t.classList && (t.classList.contains('ctr-rosso') || t.classList.contains('ctr-arancio') || t.classList.contains('ctr-verde'))) ctrGuardaUna(m, t); });
+    mod.addEventListener('change', function (e) { var t = e.target; if (t && t.id && (t.tagName === 'SELECT' || t.type === 'file' || t.type === 'date')) ctrGuardaUna(m, t); });
+    mod.addEventListener('click', function (e) {
+      var b = e.target && e.target.closest && e.target.closest('.scelte button'); if (!b) return;
+      setTimeout(function () { ctrGuardaUna(m, b.closest('.scelte')); }, 0);
+    });
+    if (cfg.subito) setTimeout(function () { ctrGuardaTutto(m); }, 0);
+  }
+  /* il tasto dell'AI: legge solo cosa fatturi (niente dati del cliente),
+     e quello che dice e' sempre «DA GUARDARE», in un riquadro suo */
+  async function ctrAi(m, btn) {
+    var desc = String((ctrEl(m, 'desc') || {}).value || '').trim();
+    if (!desc) { await avvisa('Scrivi prima cosa fatturi: l\'AI rilegge quella riga.'); return; }
+    var euro = String((ctrEl(m, 'euro') || {}).value || '').trim();
+    var testo = 'Voci:\n1. ' + desc + '  [quantità 1' + (euro ? ', prezzo ' + euro + ' €' : '') + ']';
+    var riq = m.box.querySelector('.ctr-ai');
+    if (!riq) { riq = document.createElement('div'); riq.className = 'ctr-ai'; var vl = m.box.querySelector('.via-libera') || m.box.querySelector('.az'); vl.parentNode.insertBefore(riq, vl); }
+    riq.innerHTML = '<div class="ctr-ai-cap">L\'AI sta rileggendo…</div><div class="ctr-ai-sub">Ci mette fino a un minuto.</div>';
+    btn.disabled = true;
+    try {
+      var r = await fetch('https://nacvrsgkyfavykxjxszu.supabase.co/functions/v1/ai-generate', { method: 'POST',
+        headers: { Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' }, body: JSON.stringify({ feature: 'controllo_documento', input: testo }) });
+      var j = await r.json().catch(function () { return {}; });
+      if (r.status === 402) { riq.innerHTML = '<div class="ctr-ai-cap">Crediti AI finiti</div><div class="ctr-ai-sub">Ricaricali dal gestionale, poi riprova.</div>'; return; }
+      if (!r.ok) throw new Error(j.error || 'L\'AI non ha risposto. Riprova fra un attimo.');
+      var out = {}; try { out = JSON.parse(j.result || '{}'); } catch (e) { out = {}; }
+      var segn = Array.isArray(out.segnalazioni) ? out.segnalazioni : [];
+      var righe = segn.slice(0, 6).map(function (s) { var che = String((s && s.problema) || '').trim(); return che ? '<div class="ctr-ai-riga"><span class="ctr-mk">DA GUARDARE</span>' + esc(che) + '</div>' : ''; }).join('');
+      riq.innerHTML = righe
+        ? '<div class="ctr-ai-cap">L\'AI l\'ha riletta</div><div class="ctr-ai-sub">Sono cose da guardare, non per forza da correggere: l\'AI può sbagliare.</div>' + righe
+        : '<div class="ctr-ai-cap">L\'AI l\'ha riletta: niente da dire ✔</div>';
+    } catch (e) {
+      riq.innerHTML = '<div class="ctr-ai-cap">L\'AI non è riuscita a rileggerla</div><div class="ctr-ai-sub">' + esc((e && e.message) || 'Riprova fra un attimo.') + '</div>';
+    } finally { btn.disabled = false; }
   }
 
   /* ---------- attrezzi per i file (foto o PDF, come gli acquisti) ---------- */
@@ -1176,6 +1372,9 @@
       if (!st.toccata && g.categoria) { st.cat = g.categoria; segna(); document.getElementById('dc-cat-e').textContent = ''; }
     });
     pulisciErrori(box);
+    ctrAttacca('doc', box, { regole: function (L) { return CtrRegole.documento(L, { nuovo: !d }); },
+      mappa: { nome: 'dc-nome', cat: 'dc-cat', scad: 'dc-scad', file: 'dc-file' },
+      valori: { cat: function () { return st.cat; }, file: function () { return st.file ? 'si' : ''; } } });
     document.getElementById('dc-annulla').onclick = function () { box.innerHTML = ''; };
     document.getElementById('dc-salva').onclick = function () { salvaDoc(d, st, this); };
     box.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -1204,7 +1403,7 @@
     e('dc-nome-e', nome ? '' : 'Scrivi il nome del documento.');
     e('dc-cat-e', st.cat ? '' : 'Scegli la categoria.');
     e('dc-file-e', (!d && !st.file) ? 'Scegli il file (foto o PDF).' : fileNo(st.file));
-    if (!ok) return;
+    if (!ok) { ctrBlocco('doc'); return; }
     var msg = await conBottone(btn, 'Salvo…', async function () {
       var path = null;
       if (st.file) {
@@ -1273,6 +1472,7 @@
       + '<div class="campo" style="grid-column:1/-1"><label for="nt-testo">Appunti</label><textarea id="nt-testo" rows="6" style="min-height:140px">' + esc(n ? (n.testo || '') : '') + '</textarea></div>'
       + '</div><div class="err-campo" id="nt-e"></div><div class="az"><button type="button" class="btn b2" id="nt-annulla">Annulla</button><button type="button" class="btn" id="nt-salva">Salva</button></div></div>';
     pulisciErrori(box);
+    ctrAttacca('nota', box, { regole: function (L) { return CtrRegole.nota(L, { dataPrima: n && n.ricorda_il }); }, mappa: { tit: 'nt-tit', data: 'nt-data' } });
     document.getElementById('nt-annulla').onclick = function () { box.innerHTML = ''; };
     document.getElementById('nt-salva').onclick = function () { salvaNota(n, this); };
     document.getElementById('nt-tit').focus();
@@ -1281,7 +1481,7 @@
     var tit = document.getElementById('nt-tit').value.trim();
     var testo = document.getElementById('nt-testo').value.trim();
     var data = document.getElementById('nt-data').value || null;
-    if (!tit) { document.getElementById('nt-tit-e').textContent = 'Scrivi un titolo.'; return; }
+    if (!tit) { document.getElementById('nt-tit-e').textContent = 'Scrivi un titolo.'; ctrBlocco('nota'); return; }
     var riga = { titolo: tit.slice(0, 200), testo: testo.slice(0, 5000), ricorda_il: data };
     if (n && data !== n.ricorda_il) riga.fatta = false;   /* data nuova: torna da fare */
     btn.disabled = true;
@@ -1478,7 +1678,18 @@
       + '</div><div class="err-campo" id="az-e" style="margin-top:10px"></div><div class="az"><button type="button" class="btn" id="az-salva">Salva</button></div></div>';
     main.innerHTML = h;
     pulisciErrori(main);
+    ctrAttacca('az', main, { regole: function (L) { return CtrRegole.azienda(L, {}).concat(regoleAzSito(L)); },
+      mappa: { 'a-nome': 'az-nome', 'a-piva': 'az-piva', 'a-cf': 'az-cf', 'a-cap': 'az-cap', 'a-prov': 'az-prov', 'a-email': 'az-email',
+        'a-pec': 'az-pec', 'a-sdi': 'az-sdi', 'a-iban': 'az-iban', reg: 'az-reg' } });
     document.getElementById('az-salva').onclick = function () { salvaAz(this); };
+  }
+  /* solo qui: il regime dei dati azienda contro quello del profilo fiscale */
+  function regoleAzSito(L) {
+    var reg = L.get('reg'), p = D.fisco;
+    if (!reg) return [{ campo: 'reg', grave: 'arancio', dice: 'Scegli il regime: va scritto su ogni fattura.' }];
+    if (p && ((reg === 'RF19' && p.regime === 'ordinario') || (reg === 'RF01' && p.regime === 'forfettario')))
+      return [{ campo: 'reg', grave: 'arancio', dice: 'Nel profilo fiscale (in «F24 e bollo») hai «' + p.regime + '»: qui c\'è l\'altro. Uno dei due è sbagliato.' }];
+    return [];
   }
   async function salvaAz(btn) {
     var v = function (id) { return document.getElementById(id).value.trim(); };
@@ -1490,7 +1701,7 @@
     e('az-cf-e', !cf || /^([A-Z0-9]{16}|\d{11})$/.test(cf) ? '' : 'Il codice fiscale ha 16 caratteri.');
     e('az-cap-e', !capv || /^\d{5}$/.test(capv) ? '' : 'Il CAP ha 5 cifre.');
     e('az-sdi-e', !sdi || sdi.length === 7 ? '' : 'Il codice destinatario ha 7 caratteri.');
-    if (!ok) return;
+    if (!ok) { ctrBlocco('az'); return; }
     var riga = { nome: v('az-nome'), piva: piva, cod_fiscale: cf || null, regime_fiscale: document.getElementById('az-reg').value || null,
       indirizzo: v('az-ind'), cap: capv || null, citta: v('az-citta') || null, prov: v('az-prov').toUpperCase() || null,
       inizio_attivita: v('az-inizio') || null, ateco: v('az-ateco') || null,

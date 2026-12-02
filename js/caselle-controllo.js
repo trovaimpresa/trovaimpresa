@@ -19,7 +19,9 @@
    ===================================================================== */
 (function () {
   "use strict";
-  var EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+  /* 2 dic 2026: email, partita IVA e IBAN si controllano con le regole di
+     js/ctr-regole.js (un posto solo per tutti i gestionali) */
+  var EMAIL = { test: function (v) { return window.CtrRegole.EMAIL.test(v); } };
   function cifre(v) { return String(v || "").replace(/\D/g, ""); }
   function num(v) {
     var t = String(v || "").replace(/€/g, "").trim();
@@ -28,21 +30,8 @@
     var n = Number(t);
     return isNaN(n) ? NaN : n;
   }
-  function pivaOk(n) {
-    if (!/^\d{11}$/.test(n)) return false;
-    var t = 0;
-    for (var i = 0; i < 10; i++) { var c = +n[i]; if (i % 2 === 1) { c *= 2; if (c > 9) c -= 9; } t += c; }
-    return ((10 - t % 10) % 10) === +n[10];
-  }
-  function ibanOk(v) {
-    var s = String(v || "").replace(/\s/g, "").toUpperCase();
-    if (!/^[A-Z]{2}\d{2}[A-Z0-9]{10,30}$/.test(s)) return false;
-    if (s.slice(0, 2) === "IT" && s.length !== 27) return false;
-    var r = (s.slice(4) + s.slice(0, 4)).replace(/[A-Z]/g, function (c) { return String(c.charCodeAt(0) - 55); });
-    var m = 0;
-    for (var i = 0; i < r.length; i++) m = (m * 10 + (+r[i])) % 97;
-    return m === 1;
-  }
+  function pivaOk(n) { return window.CtrRegole.pivaOk(n); }
+  function ibanOk(v) { return window.CtrRegole.ibanOk(v); }
   function oggi() { var d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
   function val(id) { var e = document.getElementById(id); return e ? String(e.value || "").trim() : ""; }
 
