@@ -76,6 +76,13 @@ table.trim th{background:#F1F5F9;font-size:15px;color:var(--testo-2)}
 .salva-due{display:flex;gap:18px;flex-wrap:wrap}.salva-due>div{flex:1 1 220px;background:#F1F5F9;border-radius:12px;padding:14px 18px}
 .salva-due small{display:block;font-size:15px;color:var(--testo-2);font-weight:600}.salva-due b{font-size:26px}
 .salva-ora{background:var(--ok-bg)!important}.salva-ora b{color:var(--ok)}
+.scad h2{margin-bottom:10px}
+.filtro-spese{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:20px 0 4px}.filtro-spese input{flex:1 1 260px;min-height:46px;padding:8px 12px;font-size:17px;border:2px solid var(--bordo);border-radius:10px}
+.filtro-spese input:focus{border-color:var(--blu);outline:none}
+.soglia-barra{height:18px;background:#EEF2F7;border-radius:999px;overflow:hidden;margin:10px 0 0}.soglia-barra span{display:block;height:100%;border-radius:999px}
+.scad-riga{display:flex;gap:18px;align-items:baseline;width:100%;border:none;border-top:1px solid var(--bordo);background:none;padding:14px 4px;text-align:left;cursor:pointer;color:var(--testo);font-size:17px}
+.scad-riga:hover{background:#F8FAFC}.scad-riga:focus-visible{outline:3px solid #99c2ff;outline-offset:2px}
+.scad-d{flex:0 0 130px;font-weight:700}.scad-c{flex:1;min-width:0}.scad-e{font-weight:800;white-space:nowrap}
 @media(max-width:900px){
  .wrap{display:block}
  .side{width:100%;height:auto;position:sticky;top:0;z-index:20;padding:10px 12px;border-right:none;border-bottom:1px solid var(--bordo)}
@@ -89,6 +96,7 @@ table.trim th{background:#F1F5F9;font-size:15px;color:var(--testo-2)}
  .barra .btn,.az .btn{width:100%}
  table.trim th,table.trim td{padding:10px;font-size:15px}
  .salva-grande{font-size:20px}.salva-n{font-size:32px}
+ .scad-riga{flex-wrap:wrap;gap:4px 12px;padding:12px 2px}.scad-d{flex:0 0 auto}.scad-c{flex:1 1 100%;order:3}
 }
 </style>
 </head>
@@ -114,7 +122,7 @@ table.trim th{background:#F1F5F9;font-size:15px;color:var(--testo-2)}
 <script src="/js/ti-finestra.js?v=1"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/js/doc-nome-file.js?v=1dic"></script>
-<script src="/js/gest-fisco-tasse.js?v=1dic-sito"></script>
-<script src="/js/gestionale-sito.js?v=2dic1"></script>
+<script src="/js/gest-fisco-tasse.js?v=2dic-sito"></script>
+<script src="/js/gestionale-sito.js?v=2dic7"></script>
 </body>
 </html>

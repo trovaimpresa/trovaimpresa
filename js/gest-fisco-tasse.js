@@ -176,6 +176,22 @@ function ftCassaFuori(f){ if(!f||!('cassa_tipo' in f))return false; return Strin
 
   /* il bollo da 2 € delle fatture: le scadenze, con i bolli veri delle sue
      fatture. Solo se chi chiama ha passato dati.bollo (Le tue tasse). */
+  /* 2 dic 2026 — ENTRO QUANDO si paga il bollo del trimestre n dell'anno y,
+     in UN posto solo (lo usano ftBollo qui sotto e gestionale-sito.js).
+     Regola (verificata il 2/12/2026, edotto.com, fiscal-focus.it):
+     1° trim. 31 maggio, ma 30 settembre se i bolli del 1° restano sotto la
+     soglia, e 30 novembre se anche 1°+2° restano sotto; 2° trim. 30 settembre
+     (30 novembre se 1°+2° sotto); 3° 30 novembre; 4° l'ultimo giorno di
+     febbraio dell'anno dopo. Sabato e domenica → il giorno feriale dopo. */
+  function ftBolloEntro(B, y, n) {
+    const q = k => ((B || {})[y + "-" + k] || { eur: 0 }).eur;
+    const a1 = q(1), a2 = q(2), S = FT_BOLLO_SOGLIA;
+    const febbraio = (y + 1) + "-02-" + (new Date(y + 1, 2, 0).getDate());
+    const d = n === 1 ? (a1 + a2 < S ? y + "-11-30" : a1 < S ? y + "-09-30" : y + "-05-31")
+      : n === 2 ? (a1 + a2 < S ? y + "-11-30" : y + "-09-30")
+      : n === 3 ? y + "-11-30" : febbraio;
+    return ftFeriale(d);
+  }
   function ftBollo(p, dati, add) {
     const B = dati && dati.bollo; if (!B) return;
     const Y = ftAnno(), oggi = todayStr();
@@ -184,13 +200,9 @@ function ftCassaFuori(f){ if(!f||!('cassa_tipo' in f))return false; return Strin
     const usa = p.regime === "forfettario" || Object.keys(B).length > 0;
     if (!usa) return;
     for (let y = Y - 1; y <= Y + 1; y++) {
-      const a1 = q(y, 1).eur, a2 = q(y, 2).eur;
       const gruppi = {};
-      const metti = (d, n) => { d = ftFeriale(d); (gruppi[d] = gruppi[d] || []).push(n); };
-      if (a1 + a2 < FT_BOLLO_SOGLIA) { metti(y + "-11-30", 1); metti(y + "-11-30", 2); }
-      else { metti(a1 < FT_BOLLO_SOGLIA ? y + "-09-30" : y + "-05-31", 1); metti(y + "-09-30", 2); }
-      metti(y + "-11-30", 3);
-      metti((y + 1) + "-02-28", 4);
+      const metti = (d, n) => { (gruppi[d] = gruppi[d] || []).push(n); };
+      [1, 2, 3, 4].forEach(n => metti(ftBolloEntro(B, y, n), n));
       Object.keys(gruppi).forEach(d => {
         if (d < oggi) return;
         const T = gruppi[d];

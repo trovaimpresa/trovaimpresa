@@ -54,7 +54,9 @@
   /* ---------- piccoli attrezzi ---------- */
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
   function cent(n) { return Math.round((+n || 0) * 100); }
-  function eur(n) { return (cent(n) / 100).toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €'; }
+  /* 2 dic 2026: il punto delle migliaia anche a 4 cifre («6.089,47», non «6089,47»):
+     toLocaleString in italiano lo salta sotto i 10.000 */
+  function eur(n) { var c = cent(n), neg = c < 0; c = Math.abs(c); return (neg ? '-' : '') + String(Math.floor(c / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ',' + String(c % 100).padStart(2, '0') + ' €'; }
   var MESI = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
   function dIt(s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || '')); return m ? (+m[3]) + ' ' + MESI[+m[2] - 1].slice(0, 3) + ' ' + m[1] : ''; }
   function oggi() { var d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); }
@@ -113,7 +115,11 @@
       sb.from('gest_fatture').select('id,numero,anno,stato,data,data_pagata,cli_nome,cassa_tipo,spese,spese_regime').eq('user_id', uid).eq('stato', 'pagata').is('eliminato_il', null).gte('data', (anno - 1) + '-01-01'),
       /* 1 dic 2026 — «Manda a Lucia» automatico (lucia-mese.js): l'ultimo mese del registro */
       sb.from('sito_lucia_invii').select('mese,stato,origine,esito,mandato_il,aggiornato_il').order('mese', { ascending: false }).limit(3),
-      sb.from('sito_note').select('id,titolo,testo,ricorda_il,fatta,created_at').eq('user_id', uid).is('eliminato_il', null).order('created_at', { ascending: false }).limit(500)
+      sb.from('sito_note').select('id,titolo,testo,ricorda_il,fatta,created_at').eq('user_id', uid).is('eliminato_il', null).order('created_at', { ascending: false }).limit(500),
+      /* 2 dic 2026 — i bolli da 2 € di TUTTE le fatture emesse (il bollo e'
+         della partita IVA, non del reparto), dall'anno scorso: cosi' a gennaio
+         si vede ancora il 4° trimestre da pagare */
+      sb.from('gest_fatture').select('id,numero,data,bollo').eq('user_id', uid).gt('bollo', 0).not('numero', 'is', null).is('eliminato_il', null).gte('data', (anno - 1) + '-01-01')
     ]);
     D.fatture = q[0].data || [];
     D.tot = {}; (q[1].data || []).forEach(function (t) { D.tot[t.fattura_id] = t.totale_documento; });
@@ -133,6 +139,7 @@
     D.incF = q[13].data || [];
     D.luciaReg = q[14].error ? [] : (q[14].data || []);
     D.note = q[15].error ? [] : (q[15].data || []);   /* 2 dic: note e promemoria */
+    D.bolli = typeof ftBolli === 'function' ? ftBolli(q[16].data || []) : {};
     D.incT = {};
     if (D.incF.length) {
       var rt = await sb.from('gest_fatture_totali').select('fattura_id,imponibile,cassa').in('fattura_id', D.incF.map(function (f) { return f.id; }));
@@ -147,11 +154,12 @@
       (ri.data || []).forEach(function (i) { D.imprese[i.id] = i; });
     }
     /* SDI vero o di prova? lo dice la funzione sdi (azione «ambiente») */
-    D.ambiente = null;
-    try {
+    /* SDI vero o di prova: si chiede UNA volta, non a ogni salvataggio (2 dic) */
+    if (D.ambiente === undefined) try {
       var ra = await fetch('/.netlify/functions/sdi', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ azione: 'ambiente', access_token: tok }) });
       var ja = await ra.json(); D.ambiente = ja && ja.ambiente || null;
     } catch (e) { D.ambiente = null; }
+    if (D.ambiente === undefined) D.ambiente = null;
     D.anno = anno;
     conta();
   }
@@ -187,7 +195,9 @@
     var nsdi = D.sdi.filter(function (x) { return !x.vista; }).length;
     var nn = noteDaFare().length;
     badge('fatt', nf); badge('spazi', ns); badge('acq', na + nsdi); badge('doc', nd); badge('fam', nfa); badge('note', nn);
-    badge('casa', nf + ns + na + nsdi + nd + nfa + nn);
+    var nb = bolliDaPagare().filter(function (x) { var g = giorniA(x.entro); return g != null && g <= 15; }).length;
+    badge('f24', nb);
+    badge('casa', nf + ns + na + nsdi + nd + nfa + nn + nb);
   }
 
   /* ---------- navigazione ---------- */
@@ -205,14 +215,15 @@
     var meseScorso = periodoMese(-1);
     var regMs = (D.luciaReg || []).filter(function (x) { return x.mese === meseScorso.da.slice(0, 7); })[0];
     var nonMandate = regMs ? 0 : D.spese.filter(function (s) { return s.data >= meseScorso.da && s.data <= meseScorso.a && !s.mandata_lucia_il; }).length;
-    var b = bolloTrimestri(), tq = b[trimestreDi(oggi()) - 1];
+    var bp = bolliDaPagare()[0];
     var docVic = D.doc.filter(function (d) { var g = giorniA(d.scadenza); return g != null && g <= 30; });
     var h = '<h1>Da fare oggi</h1><div style="height:18px"></div>';
     if (D.ambiente === 'test') h += '<div class="avviso err">Le fatture vanno allo SDI di PROVA: non valgono. Su Netlify va messo l\'indirizzo vero di Openapi.</div>';
+    h += htmlScadenze();
     h += '<div class="griglia">';
     h += box('fatt', 'Fatture ai clienti', perchi('p-cli', 'Per i clienti'),
       (ca.length ? '<p class="rosso">' + ca.length + (ca.length === 1 ? ' fattura da sistemare' : ' fatture da sistemare') + '</p>' + ca.slice(0, 2).map(function (c) { return '<p>' + esc(nomeImp(c.impresa_id)) + ' · ' + eur(c.centesimi / 100) + ' · ' + statoCoda(c.stato) + '</p>'; }).join('')
-        : '<p class="verde">Tutto a posto</p>') + '<p>' + D.fatture.length + ' fatture nel ' + D.anno + '</p>');
+        : '<p class="verde">Tutto a posto</p>') + (function () { var n = D.fatture.filter(function (f) { return f.numero && String(f.data || '').slice(0, 4) === String(D.anno); }).length; return '<p>' + n + (n === 1 ? ' fattura' : ' fatture') + ' nel ' + D.anno + '</p>'; })());
     h += box('spazi', 'Spazi venduti', perchi('p-te', 'Per te'),
       '<p>' + att + (att === 1 ? ' spazio attivo' : ' spazi attivi') + '</p>' + (sca.length ? '<p class="rosso">' + sca.length + ' scade presto senza rinnovo</p>' : (att ? '<p class="verde">Nessuno in scadenza</p>' : '')));
     var dc = speseDaControllare().length;
@@ -227,7 +238,8 @@
       + '<p>' + D.fam.length + (D.fam.length === 1 ? ' spesa' : ' spese') + ' salvate</p>');
     h += box('f24', 'F24 e bollo', perchi('p-stato', 'Per lo Stato'),
       (function () { var S = salvadanaio(); return S && S.ok ? '<p>Da parte per le tasse: <b>' + eur(S.adesso) + '</b> (' + S.su100 + ' € ogni 100 incassati)</p>' : ''; })()
-      + '<p>Bollo ' + tq.t + '° trimestre: <b>' + eur(tq.euro) + '</b> (' + tq.n + (tq.n === 1 ? ' fattura' : ' fatture') + ' sopra 77,47 €)</p>');
+      + (function () { var C = contoAnno(); return C.stato === 'vicino' ? '<p class="giallo">Ti avvicini alla soglia del forfettario</p>' : C.stato === 'sopra' || C.stato === 'fuori' ? '<p class="rosso">Soglia del forfettario superata: chiama Lucia</p>' : ''; })()
+      + (bp ? '<p' + (giorniA(bp.entro) <= 15 ? ' class="rosso"' : '') + '>Bollo da pagare: <b>' + eur(bp.euro) + '</b> entro il ' + dIt(bp.entro) + '</p>' : '<p>Nessun bollo da pagare</p>'));
     h += box('doc', 'Documenti', perchi('p-te', 'Per te'),
       '<p>' + D.doc.length + (D.doc.length === 1 ? ' documento' : ' documenti') + '</p>' + (docVic.length ? '<p class="rosso">' + docVic.length + ' in scadenza entro 30 giorni</p>' : '<p>Nessuna scadenza vicina</p>'));
     var ndf = noteDaFare();
@@ -236,6 +248,48 @@
       + '<p>' + D.note.length + (D.note.length === 1 ? ' nota' : ' note') + '</p>');
     main.innerHTML = h + '</div>';
     main.querySelectorAll('[data-vai]').forEach(function (b) { b.addEventListener('click', function () { vai(b.dataset.vai); }); });
+  }
+  /* ---------- PROSSIME SCADENZE (2 dic 2026) ----------
+     Tutto quello che ha una data, in UNA lista, in ordine di giorno:
+     tasse, contributi e bollo (ftScadenze di js/gest-fisco-tasse.js: le
+     regole stanno li', qui non se ne scrivono), documenti che scadono,
+     promemoria delle note, spazi venduti che finiscono senza rinnovo.
+     Si vedono i prossimi 60 giorni; se non c'e' niente, la prossima. */
+  var SCAD_GIORNI = 60;
+  function scadenzeTutte() {
+    var l = [], o = oggi();
+    var p = D.fisco;
+    if (p && typeof ftScadenze === 'function' && typeof ftStima === 'function') {
+      var S = salvadanaio(), st = S && S.st ? S.st : ftStima(p, 0);
+      try {
+        ftScadenze(p, st, { bollo: D.bolli }, true).forEach(function (x) {
+          var euro = x.imp != null && +x.imp > 0 ? cent(x.imp) / 100 : null;
+          if (/^Bollo/.test(x.cosa) && !euro) return;   /* il bollo solo se ci sono fatture col bollo */
+          l.push({ d: x.d, cosa: x.cosa, euro: euro, vai: 'f24' });
+        });
+      } catch (e) {}
+    } else {
+      bolliDaPagare().forEach(function (b) { l.push({ d: b.entro, cosa: 'Bollo delle fatture', euro: b.euro, vai: 'f24' }); });
+    }
+    D.doc.forEach(function (d) { if (d.scadenza && d.scadenza >= o) l.push({ d: d.scadenza, cosa: 'Scade: ' + (d.nome_file || 'documento'), euro: null, vai: 'doc' }); });
+    (D.note || []).forEach(function (n) { if (n.ricorda_il && !n.fatta) l.push({ d: n.ricorda_il < o ? o : n.ricorda_il, cosa: n.titolo, euro: null, vai: 'note', gia: n.ricorda_il <= o, tardi: n.ricorda_il < o }); });
+    D.spazi.forEach(function (s) { if (spazioScade(s) && s.data_fine >= o) l.push({ d: s.data_fine, cosa: 'Finisce lo spazio di ' + nomeImp(s.impresa_id) + (s.citta ? ' a ' + s.citta : ''), euro: null, vai: 'spazi' }); });
+    return l.sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : 0; });
+  }
+  function htmlScadenze() {
+    var tutte = scadenzeTutte();
+    var vicine = tutte.filter(function (x) { return giorniA(x.d) <= SCAD_GIORNI; });
+    var h = '<div class="box scad" style="cursor:default;margin-bottom:18px"><h2>Prossime scadenze</h2>';
+    if (!vicine.length) {
+      h += '<p style="margin:8px 0 0">Niente nei prossimi ' + SCAD_GIORNI + ' giorni.' + (tutte[0] ? ' La prossima: <b>' + dIt(tutte[0].d) + '</b> · ' + esc(tutte[0].cosa) : '') + '</p>';
+      return h + '</div>';
+    }
+    h += vicine.map(function (x) {
+      var g = giorniA(x.d), rossa = x.gia || g <= 15;
+      var quando = x.tardi ? 'Da fare' : x.gia || g === 0 ? 'Oggi' : g === 1 ? 'Domani' : dIt(x.d);
+      return '<button type="button" class="scad-riga" data-vai="' + x.vai + '"><span class="scad-d' + (rossa ? ' rosso' : '') + '">' + quando + '</span><span class="scad-c">' + esc(x.cosa) + '</span><span class="scad-e">' + (x.euro ? eur(x.euro) : '') + '</span></button>';
+    }).join('');
+    return h + '</div>';
   }
   function box(v, tit, pc, corpo) { return '<button type="button" class="box" data-vai="' + v + '"><h2>' + tit + '</h2>' + pc + corpo + '</button>'; }
   function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
@@ -413,27 +467,67 @@
     var m1 = t * 3 + 1, m3 = m1 + 2;
     return { t: t + 1, anno: a, da: a + '-' + pad(m1) + '-01', a: a + '-' + pad(m3) + '-' + pad(ultimoGiorno(a, m3)), nome: MESI[m1 - 1] + '–' + MESI[m3 - 1] };
   }
+  /* 2 dic 2026: «tutto l'anno» = l'anno scorso a gennaio e febbraio (quando
+     Lucia prepara la dichiarazione), poi l'anno in corso */
+  function periodoAnno() {
+    var a = D.anno - (+oggi().slice(5, 7) <= 2 ? 1 : 0);
+    return { anno: a, da: a + '-01-01', a: a + '-12-31', nome: 'tutto il' };
+  }
+  /* ---------- filtro di Acquisti (2 dic 2026): anno + cerca ----------
+     Il filtro cambia solo l'elenco, non i conti in alto. */
+  var FA = { anno: '', cerca: '' };
+  function speseFiltrate() {
+    var c = FA.cerca.trim().toLowerCase();
+    return D.spese.filter(function (s) {
+      if (FA.anno && String(s.data || '').slice(0, 4) !== FA.anno) return false;
+      if (!c) return true;
+      var f = D.forn[s.fornitore_id] || {};
+      return [f.nome, s.note, s.numero, s.pagata_con, String(s.importo || '').replace('.', ',')].join(' ').toLowerCase().indexOf(c) >= 0;
+    });
+  }
+  function htmlElencoSpese() {
+    var l = speseFiltrate(), h = '';
+    if (D.spese.length && !l.length) return '<div class="vuoto">Nessuna spesa trovata.</div>';
+    var gruppi = {}, ordine = [];
+    l.forEach(function (s) { var k = String(s.data || '').slice(0, 7); if (!gruppi[k]) { gruppi[k] = []; ordine.push(k); } gruppi[k].push(s); });
+    ordine.forEach(function (k) {
+      var g = gruppi[k], tot = g.reduce(function (t, s) { return t + cent(s.importo); }, 0) / 100;
+      var mm = /^(\d{4})-(\d{2})/.exec(k);
+      h += '<div class="mese">' + (mm ? cap(MESI[+mm[2] - 1]) + ' ' + mm[1] : 'Senza data') + ' · ' + g.length + (g.length === 1 ? ' spesa' : ' spese') + ' · ' + eur(tot) + '</div>';
+      h += g.map(rigaSpesa).join('');
+    });
+    if (FA.anno || FA.cerca.trim()) {
+      var t = l.reduce(function (x, s) { return x + cent(s.importo); }, 0) / 100;
+      h = '<p style="margin:14px 0 0;font-weight:700">' + l.length + (l.length === 1 ? ' spesa' : ' spese') + ' · ' + eur(t) + '</p>' + h;
+    }
+    return h;
+  }
+  function legaElencoSpese(dove) {
+    dove.querySelectorAll('[data-spesa]').forEach(function (b) { b.addEventListener('click', function () { moduloSpesa(D.spese.find(function (s) { return s.id === b.dataset.spesa; })); }); });
+    dove.querySelectorAll('[data-apri]').forEach(function (b) { b.addEventListener('click', function () { apriFile(b.dataset.apri); }); });
+  }
   function vAcq(apriModulo) {
     var ms = periodoMese(-1), ts = periodoTrim(-1);
     var h = '<h1>Acquisti e abbonamenti</h1>' + perchi('p-lucia', 'Per Lucia');
     h += '<div class="barra"><button type="button" class="btn" id="acq-nuova">+ Aggiungi una spesa</button>'
       + '<button type="button" class="btn b2" data-lucia="mese">Manda a Lucia: ' + ms.nome + '</button>'
-      + '<button type="button" class="btn b2" data-lucia="trim">Manda a Lucia: ' + ts.nome + '</button></div>';
+      + '<button type="button" class="btn b2" data-lucia="trim">Manda a Lucia: ' + ts.nome + '</button>'
+      + '<button type="button" class="btn b2" data-lucia="anno">Manda a Lucia: tutto il ' + periodoAnno().anno + '</button></div>';
     h += '<div id="acq-modulo"></div>';
     var ndc = speseDaControllare().length;
     if (ndc) h += '<div class="avviso err" style="margin-bottom:14px">' + ndc + (ndc === 1 ? ' spesa arrivata per email da controllare' : ' spese arrivate per email da controllare') + '</div>';
     h += '<p style="margin:0 0 6px;color:var(--testo-2);font-size:16px">Email di Lucia: <b id="lucia-em">' + (D.imp.lucia_email ? esc(D.imp.lucia_email) : 'non ancora scritta') + '</b> · <button type="button" class="btn b2" style="min-height:38px;padding:4px 12px;font-size:15px" id="lucia-cambia">' + (D.imp.lucia_email ? 'Cambia' : 'Scrivila') + '</button></p>';
     h += '<p style="margin:0 0 6px;color:var(--testo-2);font-size:16px">Il 1° di ogni mese il mese prima parte da solo, con copia a te.</p>' + luciaRighe().replace(/<p class="(rosso|verde)">/g, '<p class="$1" style="margin:0 0 6px;font-size:16px">').replace(/<p>/g, '<p style="margin:0 0 6px;font-size:16px">');
+    h += htmlAbbonamenti();
     if (!D.spese.length && !D.sdi.length) h += '<div class="vuoto" style="margin-top:16px">Ancora nessuna spesa. Premi «+ Aggiungi una spesa» e carica la ricevuta (foto o PDF).</div>';
-    /* raggruppate per mese, le ultime in cima */
-    var gruppi = {}, ordine = [];
-    D.spese.forEach(function (s) { var k = String(s.data || '').slice(0, 7); if (!gruppi[k]) { gruppi[k] = []; ordine.push(k); } gruppi[k].push(s); });
-    ordine.forEach(function (k) {
-      var l = gruppi[k], tot = l.reduce(function (t, s) { return t + cent(s.importo); }, 0) / 100;
-      var mm = /^(\d{4})-(\d{2})/.exec(k);
-      h += '<div class="mese">' + (mm ? cap(MESI[+mm[2] - 1]) + ' ' + mm[1] : 'Senza data') + ' · ' + l.length + (l.length === 1 ? ' spesa' : ' spese') + ' · ' + eur(tot) + '</div>';
-      h += l.map(rigaSpesa).join('');
-    });
+    /* raggruppate per mese, le ultime in cima; sopra il filtro (anno + cerca) */
+    if (D.spese.length) {
+      var anni = []; D.spese.forEach(function (s) { var y = String(s.data || '').slice(0, 4); if (y && anni.indexOf(y) < 0) anni.push(y); });
+      anni.sort().reverse();
+      h += '<div class="filtro-spese"><div class="scelte" id="fs-anno"><button type="button" data-a="">Tutte</button>' + anni.map(function (y) { return '<button type="button" data-a="' + y + '">' + y + '</button>'; }).join('') + '</div>'
+        + '<input id="fs-cerca" type="search" placeholder="Cerca: fornitore, nota, importo" value="' + esc(FA.cerca) + '" aria-label="Cerca nelle spese"></div>';
+    }
+    h += '<div id="elenco-spese">' + htmlElencoSpese() + '</div>';
     if (D.sdi.length) {
       h += '<div class="mese">Fatture elettroniche arrivate dallo SDI (fornitori italiani)</div>';
       h += D.sdi.map(function (x) {
@@ -447,12 +541,46 @@
     main.innerHTML = h;
     document.getElementById('acq-nuova').addEventListener('click', function () { moduloSpesa(null); });
     document.getElementById('lucia-cambia').addEventListener('click', scriviLucia);
-    main.querySelectorAll('[data-lucia]').forEach(function (b) { b.addEventListener('click', function () { mandaLucia(b.dataset.lucia === 'mese' ? periodoMese(-1) : periodoTrim(-1), b); }); });
-    main.querySelectorAll('[data-spesa]').forEach(function (b) { b.addEventListener('click', function () { moduloSpesa(D.spese.find(function (s) { return s.id === b.dataset.spesa; })); }); });
-    main.querySelectorAll('[data-apri]').forEach(function (b) { b.addEventListener('click', function () { apriFile(b.dataset.apri); }); });
+    main.querySelectorAll('[data-lucia]').forEach(function (b) { b.addEventListener('click', function () { mandaLucia(b.dataset.lucia === 'mese' ? periodoMese(-1) : b.dataset.lucia === 'anno' ? periodoAnno() : periodoTrim(-1), b); }); });
+    legaElencoSpese(main);
+    var ridisegna = function () { var el = document.getElementById('elenco-spese'); if (!el) return; el.innerHTML = htmlElencoSpese(); legaElencoSpese(el); };
+    var segnaAnno = function () { main.querySelectorAll('#fs-anno button').forEach(function (b) { b.classList.toggle('on', b.dataset.a === FA.anno); }); };
+    segnaAnno();
+    main.querySelectorAll('#fs-anno button').forEach(function (b) { b.addEventListener('click', function () { FA.anno = b.dataset.a; segnaAnno(); ridisegna(); }); });
+    var fc = document.getElementById('fs-cerca'); if (fc) fc.addEventListener('input', function () { FA.cerca = fc.value; ridisegna(); });
     main.querySelectorAll('[data-ric]').forEach(function (b) { b.addEventListener('click', function () { fileRicevuta(b.dataset.ric, b.dataset.fmt, b); }); });
     main.querySelectorAll('[data-ricvista]').forEach(function (b) { b.addEventListener('click', function () { vistaRicevuta(b.dataset.ricvista, b); }); });
     if (apriModulo) moduloSpesa(apriModulo === true ? null : apriModulo);
+  }
+  /* ---------- QUANTO COSTA IL SITO AL MESE (2 dic 2026) ----------
+     Le spese segnate «abbonamento» degli ultimi 3 mesi interi, fornitore
+     per fornitore (in cima i piu' cari). In alto: il totale diviso 3.
+     Niente medie inventate: un abbonamento annuale pagato in questi 3 mesi
+     pesa tutto qui, ed e' giusto vederlo. Chi non paga da piu' di 45 giorni
+     si vede grigio: forse e' disdetto. */
+  function abbonamenti() {
+    var inizio = periodoMese(-3).da, fine = periodoMese(-1).a, per = {};
+    D.spese.forEach(function (s) {
+      if (!s.abbonamento || !s.data || s.data < inizio) return;
+      var k = s.fornitore_id || '?', x = per[k] || (per[k] = { forn: k, tot: 0, n: 0, ultimo: '' });
+      if (s.data > x.ultimo) x.ultimo = s.data;
+      if (s.data <= fine) { x.tot += cent(s.importo); x.n++; }
+    });
+    var l = Object.keys(per).map(function (k) { var x = per[k]; x.tot = x.tot / 100; x.vecchio = giorniA(x.ultimo) < -45; return x; })
+      .filter(function (x) { return x.tot > 0; }).sort(function (a, b) { return b.tot - a.tot; });
+    var tot = l.reduce(function (t, x) { return t + cent(x.tot); }, 0) / 100;
+    return { l: l, tot: tot, mese: Math.round(cent(tot) / 3) / 100, nome: MESI[+inizio.slice(5, 7) - 1] + '–' + MESI[+fine.slice(5, 7) - 1] };
+  }
+  function htmlAbbonamenti() {
+    var A = abbonamenti(); if (!A.l.length) return '';
+    var h = '<div class="box" style="cursor:default;margin:16px 0 8px"><h2>Quanto costa il sito al mese</h2>'
+      + '<div class="salva-grande" style="margin:8px 0 4px">Circa <b class="salva-n">' + eur(A.mese) + '</b> al mese</div>'
+      + '<p style="margin:0 0 12px;color:var(--testo-2)">Abbonamenti di ' + A.nome + ': ' + eur(A.tot) + ' in tutto</p>';
+    h += '<table class="trim">' + A.l.map(function (x) {
+      var f = D.forn[x.forn] || {};
+      return '<tr' + (x.vecchio ? ' style="color:var(--testo-2)"' : '') + '><td><b>' + esc(f.nome || '—') + '</b><br><small style="font-size:15px;color:var(--testo-2)">' + x.n + (x.n === 1 ? ' pagamento' : ' pagamenti') + ' · l\'ultimo il ' + dIt(x.ultimo) + (x.vecchio ? ' · disdetto?' : '') + '</small></td><td style="white-space:nowrap;text-align:right"><b>' + eur(x.tot) + '</b></td></tr>';
+    }).join('') + '</table>';
+    return h + '</div>';
   }
   function rigaSpesa(s) {
     var f = D.forn[s.fornitore_id] || {}, r = D.ric[s.id];
@@ -503,7 +631,7 @@
       + '<div class="campo"><label for="sp-euro">Quanto (euro)</label><input id="sp-euro" inputmode="decimal" value="' + (s && s.importo != null ? String(s.importo).replace('.', ',') : '') + '" placeholder="Es. 19,00"><div class="err-campo" id="sp-euro-e"></div></div>'
       + '<div class="campo"><label for="sp-data">Quando</label><input id="sp-data" type="date" value="' + esc(s ? s.data : oggi()) + '"><div class="err-campo" id="sp-data-e"></div></div>'
       + '<div class="campo"><label>Da dove viene il fornitore</label><div class="scelte" id="sp-prov">' + ['italia', 'europa', 'fuori'].map(function (p) { return '<button type="button" data-p="' + p + '">' + PROV[p] + '</button>'; }).join('') + '</div><div class="err-campo" id="sp-prov-e"></div></div>'
-      + '<div class="campo"><label>Pagata con</label><div class="scelte" id="sp-con">' + ['Carta Crédit Agricole', 'Conto Crédit Agricole', 'Altro'].map(function (p) { return '<button type="button" data-c="' + p + '">' + p + '</button>'; }).join('') + '</div></div>'
+      + '<div class="campo"><label>Pagata con</label><div class="scelte" id="sp-con">' + modiPagamento(st.con).map(function (p) { return '<button type="button" data-c="' + p + '">' + p + '</button>'; }).join('') + '</div></div>'
       + '<div class="campo"><label>È un abbonamento?</label><div class="scelte" id="sp-abb"><button type="button" data-a="1">Sì, ogni mese/anno</button><button type="button" data-a="0">No, una volta</button></div></div>'
       + '<div class="campo"><label for="sp-file">Ricevuta o fattura (foto o PDF)</label><input id="sp-file" type="file" accept="application/pdf,image/*"><div class="err-campo" id="sp-file-e"></div>'
       + (s && D.ric[s.id] ? '<div style="margin-top:6px;font-size:15px;color:var(--ok);font-weight:700">Ricevuta già caricata: se ne scegli un\'altra si aggiunge.</div>' : '') + '</div>'
@@ -537,6 +665,15 @@
     var bv = document.getElementById('sp-vedi'); if (bv) bv.onclick = function () { apriFile(D.ric[s.id][0].storage_path); };
     box.scrollIntoView({ behavior: 'smooth', block: 'start' });
     if (!s) chi.focus();
+  }
+  /* 2 dic 2026: le carte (anche Amex e Nexi) + quelle gia' scritte nelle spese */
+  var PAGA_CON = ['Carta Crédit Agricole', 'Conto Crédit Agricole', 'American Express', 'Nexi', 'Carta privata'];
+  function modiPagamento(ora) {
+    var l = PAGA_CON.slice();
+    D.spese.forEach(function (s) { if (s.pagata_con && l.indexOf(s.pagata_con) < 0) l.push(s.pagata_con); });
+    if (ora && l.indexOf(ora) < 0) l.push(ora);
+    if (l.indexOf('Altro') < 0) l.push('Altro');
+    return l;
   }
   function leggiEuro(t) {
     t = String(t || '').trim().replace(/\s|€/g, '');
@@ -711,14 +848,23 @@
 
   /* ---------- F24 E BOLLO ---------- */
   function trimestreDi(d) { return Math.floor((+String(d).slice(5, 7) - 1) / 3) + 1; }
-  function bolloTrimestri() {
-    var t = [1, 2, 3, 4].map(function (n) { return { t: n, n: 0, euro: 0 }; });
-    D.fatture.forEach(function (f) {
-      if (!f.numero || !f.data || +String(f.data).slice(0, 4) !== D.anno) return;
-      if (!(+f.bollo > 0)) return;
-      var q = t[trimestreDi(f.data) - 1]; q.n++; q.euro = (cent(q.euro) + cent(f.bollo)) / 100;
-    });
-    return t;
+  /* 2 dic 2026 — i bolli per trimestre li conta ftBolli e la data «entro»
+     la da' ftBolloEntro (js/gest-fisco-tasse.js): la regola sta in UN posto.
+     Righe: i 4 trimestri di quest'anno + il 4° dell'anno scorso finche' non
+     e' scaduto (a gennaio e febbraio si paga ancora). */
+  function bolloRighe() {
+    var B = D.bolli || {}, Y = D.anno, l = [];
+    var entro = function (y, n) { return typeof ftBolloEntro === 'function' ? ftBolloEntro(B, y, n) : ''; };
+    var e4 = entro(Y - 1, 4), x4 = B[(Y - 1) + '-4'] || {};
+    if (e4 && e4 >= oggi()) l.push({ y: Y - 1, t: 4, n: x4.n || 0, euro: cent(x4.eur) / 100, entro: e4 });
+    [1, 2, 3, 4].forEach(function (t) { var x = B[Y + '-' + t] || {}; l.push({ y: Y, t: t, n: x.n || 0, euro: cent(x.eur) / 100, entro: entro(Y, t) }); });
+    return l;
+  }
+  /* quelli con dei soldi e non ancora scaduti, per data: il primo e' il prossimo */
+  function bolliDaPagare() {
+    var g = {};
+    bolloRighe().forEach(function (r) { if (!(r.euro > 0) || !r.entro || r.entro < oggi()) return; g[r.entro] = (cent(g[r.entro] || 0) + cent(r.euro)) / 100; });
+    return Object.keys(g).sort().map(function (d) { return { entro: d, euro: g[d] }; });
   }
   /* ---------- QUANTO METTERE DA PARTE PER LE TASSE (1 dic 2026) ----------
      I conti NON si rifanno qui: sono quelli di «Tasse e fisco» del gestionale
@@ -766,14 +912,57 @@
       var altro = ftStima(Object.assign({}, p, { aliquota_5: !p.aliquota_5 }), pr);
       S.altro = { aliq: altro.aliquota, su100: Math.ceil(altro.totale / pr * 100) };
     }
-    try { S.quando = ftScadenze(p, st, {}, true).filter(function (x) { return /acconto|saldo/i.test(x.cosa); }).slice(0, 3); } catch (e) { S.quando = []; }
+    try { S.quando = ftScadenze(p, st, { bollo: D.bolli }, true).filter(function (x) { return /acconto|saldo/i.test(x.cosa); }).slice(0, 3); } catch (e) { S.quando = []; }
     return S;
+  }
+  /* ---------- IL CONTO DELL'ANNO (2 dic 2026) ----------
+     Incassi (gli stessi del salvadanaio) − spese del sito − tasse da parte
+     = quanto ti resta. Per il forfettario la barra della soglia: i numeri
+     FT_SOGLIA_FORF e FT_USCITA_FORF stanno SOLO in js/gest-fisco-tasse.js
+     (oggi 85.000 e 100.000; la Legge di bilancio 2027 forse li cambia:
+     si cambiano li' e valgono qui e nel gestionale delle imprese). */
+  function contoAnno() {
+    var S = salvadanaio(), inc = S && S.inc ? S.inc : incassiAnno();
+    var Y = String(D.anno);
+    var spese = D.spese.filter(function (x) { return String(x.data || '').slice(0, 4) === Y; })
+      .reduce(function (t, x) { return t + cent(x.importo); }, 0) / 100;
+    var tasse = S && S.ok ? S.adesso : null;
+    var resta = (cent(inc.tot) - cent(spese) - cent(tasse || 0)) / 100;
+    var C = { inc: inc.tot, spese: spese, tasse: tasse, resta: resta };
+    var p = D.fisco;
+    if (p && p.regime === 'forfettario' && typeof FT_SOGLIA_FORF !== 'undefined' && typeof ftProiezione === 'function') {
+      var pr = ftProiezione(inc.tot).val;
+      C.soglia = FT_SOGLIA_FORF; C.uscita = FT_USCITA_FORF; C.pr = cent(pr) / 100;
+      C.su = Math.min(100, Math.round(inc.tot / FT_SOGLIA_FORF * 100));
+      C.stato = inc.tot > FT_USCITA_FORF || pr > FT_USCITA_FORF ? 'fuori' : (inc.tot > FT_SOGLIA_FORF || pr > FT_SOGLIA_FORF) ? 'sopra' : pr > FT_SOGLIA_FORF * 0.85 ? 'vicino' : 'ok';
+    }
+    return C;
+  }
+  function htmlSoglia(C) {
+    if (!C.soglia) return '';
+    var col = C.stato === 'ok' ? 'var(--ok)' : C.stato === 'vicino' ? 'var(--attesa)' : 'var(--err)';
+    var frase = C.stato === 'ok' ? '<p class="verde" style="margin:8px 0 0">Lontano dalla soglia</p>'
+      : C.stato === 'vicino' ? '<p class="giallo" style="margin:8px 0 0">Ti stai avvicinando alla soglia: dillo a Lucia</p>'
+      : C.stato === 'sopra' ? '<p class="rosso" style="margin:8px 0 0">Sopra ' + eur(C.soglia) + ': dall\'anno prossimo passi all\'ordinario. Chiama Lucia prima di dicembre.</p>'
+      : '<p class="rosso" style="margin:8px 0 0">Sopra ' + eur(C.uscita) + ' esci dal forfettario subito. Chiama Lucia adesso.</p>';
+    return '<div style="margin-top:18px"><b>Soglia del forfettario</b>: hai incassato ' + eur(C.inc) + ' su ' + eur(C.soglia)
+      + '<div class="soglia-barra" role="img" aria-label="' + C.su + ' per cento della soglia"><span style="width:' + Math.max(C.su, 1) + '%;background:' + col + '"></span></div>'
+      + '<p style="margin:6px 0 0;color:var(--testo-2)">Se continui così, a fine anno: <b>' + eur(C.pr) + '</b></p>' + frase + '</div>';
+  }
+  function htmlConto() {
+    var C = contoAnno();
+    var h = '<div class="box" style="cursor:default;margin-bottom:28px"><h2>Il conto del ' + D.anno + '</h2>';
+    h += '<table class="trim" style="margin:14px 0 0"><tr><td>Incassato</td><td style="white-space:nowrap;text-align:right"><b>' + eur(C.inc) + '</b></td></tr>'
+      + '<tr><td>Spese del sito</td><td style="white-space:nowrap;text-align:right"><b>− ' + eur(C.spese) + '</b></td></tr>'
+      + '<tr><td>Tasse da mettere da parte</td><td style="white-space:nowrap;text-align:right"><b>' + (C.tasse != null ? '− ' + eur(C.tasse) : '—') + '</b></td></tr>'
+      + '<tr style="background:var(--ok-bg)"><td><b>Ti resta</b></td><td style="white-space:nowrap;text-align:right"><b class="' + (C.resta < 0 ? 'rosso' : 'verde') + '" style="font-size:22px">' + eur(C.resta) + '</b></td></tr></table>';
+    return h + htmlSoglia(C) + '</div>';
   }
   function htmlSalvadanaio() {
     var S = salvadanaio();
     var h = '<div class="box salva" style="cursor:default;margin-bottom:28px"><h2>Quanto mettere da parte per le tasse</h2>';
     if (!S.ok) {
-      if (S.perche === 'profilo') h += '<p>Manca il profilo fiscale (forfettario, cassa, coefficiente): scrivilo in «Tasse e fisco» del gestionale.</p>';
+      if (S.perche === 'profilo') h += '<p>Manca il profilo fiscale: senza non posso fare i conti.</p><p style="margin-top:12px"><button type="button" class="btn" data-profilo="1">Scrivi il profilo fiscale</button></p>';
       else if (S.perche === 'zero') h += '<p>Nel ' + D.anno + ' ancora nessun incasso: appena entra il primo, qui ti dico quanto mettere da parte.</p>';
       else if (S.perche === 'societa') h += '<p>Per una società il conto lo fa Lucia: chiedile quanti euro mettere da parte su ogni 100.</p>';
       else h += '<p class="rosso">I conti delle tasse non si sono caricati: ricarica la pagina.</p>';
@@ -781,7 +970,7 @@
     }
     var p = S.p, o = S.ora;
     h += '<div class="salva-grande">Su ogni <b>100 €</b> che incassi, metti da parte <b class="salva-n">' + S.su100 + ' €</b></div>';
-    h += '<div class="salva-due"><div><small>Incassato nel ' + D.anno + '</small><b>' + eur(S.inc.tot) + '</b></div><div class="salva-ora"><small>Da parte adesso</small><b>' + eur(S.adesso) + '</b></div></div>';
+    /* 2 dic: «Incassato» e «Da parte adesso» stanno nel «Conto dell'anno» qui sopra */
     if (o.calcolabile) {
       var cassa = p.cassa === 'separata' ? 'Contributi INPS Gestione Separata (' + String(FT_GS).replace('.', ',') + '%)' : 'Contributi INPS';
       h += '<table class="trim" style="margin:16px 0"><tr><td>' + cassa + '</td><td style="white-space:nowrap"><b>' + eur(o.contrib.tot) + '</b></td></tr>'
@@ -813,16 +1002,110 @@
     D.fisco.aliquota_5 = a === 5; conta(); vF24();
   }
   function vF24() {
-    var b = bolloTrimestri(), ora = trimestreDi(oggi());
+    var b = bolloRighe(), ora = trimestreDi(oggi());
     var h = '<h1>F24 e bollo</h1>' + perchi('p-stato', 'Per lo Stato');
+    h += htmlProfiloRiga() + '<div id="pf-modulo"></div>';
+    h += htmlConto();
     h += htmlSalvadanaio();
     h += '<h2 style="font-size:22px;margin:0 0 10px">Il bollo da 2 €</h2>';
-    h += '<p style="margin:0 0 16px">Il bollo da 2 € delle fatture sopra 77,47 € si paga con l\'F24, ogni 3 mesi. Qui si contano da sole le fatture del ' + D.anno + '.</p>';
-    h += '<table class="trim"><tr><th>Trimestre</th><th>Fatture col bollo</th><th>Da pagare</th></tr>'
-      + b.map(function (q) { return '<tr' + (q.t === ora ? ' style="background:#F8FAFF"' : '') + '><td><b>' + q.t + '° trimestre</b>' + (q.t === ora ? ' (adesso)' : '') + '</td><td>' + q.n + '</td><td><b>' + eur(q.euro) + '</b></td></tr>'; }).join('') + '</table>';
+    h += '<p style="margin:0 0 16px">Il bollo da 2 € delle fatture sopra 77,47 € si paga con l\'F24. Qui si contano da sole le fatture.</p>';
+    h += '<table class="trim"><tr><th>Trimestre</th><th>Fatture col bollo</th><th>Da pagare</th><th>Entro il</th></tr>'
+      + b.map(function (q) {
+        var adesso = q.y === D.anno && q.t === ora, passato = q.entro && q.entro < oggi(), vicino = q.euro > 0 && !passato && giorniA(q.entro) <= 15;
+        return '<tr' + (adesso ? ' style="background:#F8FAFF"' : '') + '><td><b>' + q.t + '° trimestre' + (q.y !== D.anno ? ' ' + q.y : '') + '</b>' + (adesso ? ' (adesso)' : '') + '</td><td>' + q.n + '</td><td><b>' + eur(q.euro) + '</b></td>'
+          + '<td' + (vicino ? ' class="rosso"' : passato ? ' style="color:var(--testo-2)"' : '') + '>' + (q.entro ? dIt(q.entro) + (passato ? ' (passato)' : '') : '') + '</td></tr>';
+      }).join('') + '</table>';
     h += '<div class="avviso info" style="margin-top:18px">Il modello F24 da pagare te lo manda Lucia ogni 3 mesi.</div>';
     main.innerHTML = h;
+    main.querySelectorAll('[data-profilo]').forEach(function (bt) { bt.addEventListener('click', moduloProfilo); });
     main.querySelectorAll('#sv-aliq button').forEach(function (bt) { bt.addEventListener('click', function () { if (!bt.classList.contains('on')) salvaAliquota(+bt.dataset.a, bt); }); });
+  }
+
+  /* ---------- IL PROFILO FISCALE (2 dic 2026) ----------
+     Prima si scriveva solo in «Tasse e fisco» del gestionale: adesso anche
+     qui (la pagina basta da sola). STESSA tabella gest_fisco_profilo, STESSE
+     domande e STESSI elenchi (FT_FORME, FT_CASSE, FT_COEFF di
+     js/gest-fisco-tasse.js): una societa' non ha il forfettario, l'ordinario
+     chiede l'IVA, l'INPS artigiani/commercianti lo sconto del 35%. */
+  function etich(l, v) { var r = (l || []).find(function (x) { return x[0] === v; }); return r ? r[1] : ''; }
+  function htmlProfiloRiga() {
+    var p = D.fisco; if (!p || typeof FT_FORME === 'undefined') return '';
+    var soc = p.forma === 'societa_persone' || p.forma === 'srl';
+    var pezzi = [etich(FT_FORME, p.forma).split(' (')[0],
+      soc ? '' : (p.regime === 'forfettario' ? 'forfettario ' + (p.aliquota_5 ? '5%' : '15%') + (p.coeff ? ' · coefficiente ' + String(+p.coeff).replace('.', ',') + '%' : '') : 'ordinario'),
+      etich(FT_CASSE, p.cassa)].filter(Boolean);
+    return '<p style="margin:0 0 18px;font-size:16px;color:var(--testo-2)">Il tuo profilo: <b style="color:var(--testo)">' + esc(pezzi.join(' · ')) + '</b> · <button type="button" class="btn b2" style="min-height:38px;padding:4px 12px;font-size:15px" data-profilo="1">Cambia</button></p>';
+  }
+  function leggiNum(t) {
+    t = String(t || '').trim().replace(/\s|%|€/g, '');
+    if (/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(t)) t = t.replace(/\./g, '');
+    t = t.replace(',', '.');
+    return /^\d+(\.\d+)?$/.test(t) ? parseFloat(t) : null;
+  }
+  function moduloProfilo() {
+    var box = document.getElementById('pf-modulo'); if (!box || typeof FT_FORME === 'undefined') return;
+    var p = D.fisco || {}, az = D.az || {};
+    var coeffDef = p.coeff ? String(+p.coeff) : '78';
+    var st = { forma: p.forma || 'professionista', regime: p.regime || (az.regime_fiscale === 'RF01' ? 'ordinario' : 'forfettario'), cassa: p.cassa || 'separata',
+      coeff: FT_COEFF.some(function (x) { return x[0] === coeffDef; }) ? coeffDef : 'altro', a5: !!p.aliquota_5, r35: !!p.riduzione35, iva: p.iva || 'trimestrale' };
+    var sc = function (id, l, attr) { return '<div class="scelte" id="' + id + '">' + l.map(function (x) { return '<button type="button" data-' + attr + '="' + esc(x[0]) + '">' + esc(x[1]) + '</button>'; }).join('') + '</div>'; };
+    box.innerHTML = '<div class="modulo"><h2>Il tuo profilo fiscale</h2><div class="cols">'
+      + '<div class="campo" style="grid-column:1/-1"><label>Che attività hai?</label>' + sc('pf-forma', FT_FORME, 'v') + '</div>'
+      + '<div class="campo pf-indiv"><label>Che regime hai?</label>' + sc('pf-regime', [['forfettario', 'Forfettario (niente IVA in fattura)'], ['ordinario', 'Ordinario (con IVA)']], 'v') + '</div>'
+      + '<div class="campo"><label>Dove paghi i contributi?</label>' + sc('pf-cassa', FT_CASSE, 'v') + '</div>'
+      + '<div class="campo"><label for="pf-anno">In che anno hai aperto la partita IVA?</label><input id="pf-anno" inputmode="numeric" maxlength="4" value="' + esc(p.anno_inizio || '') + '" placeholder="Es. 2026"><div class="err-campo" id="pf-anno-e"></div></div>'
+      + '<div class="campo pf-forf"><label>Che lavoro fai? (il coefficiente)</label>' + sc('pf-coeff', FT_COEFF.concat([['altro', 'Altro: lo scrivo io']]), 'v')
+      + '<input id="pf-coeff-altro" inputmode="decimal" style="margin-top:8px" value="' + esc(st.coeff === 'altro' && p.coeff ? String(+p.coeff).replace('.', ',') : '') + '" placeholder="Es. 67"><div class="err-campo" id="pf-coeff-altro-e"></div></div>'
+      + '<div class="campo pf-forf"><label>Imposta</label>' + sc('pf-a5', [['15', '15%'], ['5', '5% (primi 5 anni)']], 'v') + '</div>'
+      + '<div class="campo pf-forf pf-inps"><label>Sconto del 35% sui contributi INPS?</label>' + sc('pf-r35', [['0', 'No'], ['1', 'Sì, ce l\'ho']], 'v') + '</div>'
+      + '<div class="campo pf-ord"><label>Ogni quanto paghi l\'IVA?</label>' + sc('pf-iva', [['trimestrale', 'Ogni 3 mesi'], ['mensile', 'Ogni mese']], 'v') + '</div>'
+      + '<div class="campo pf-ord pf-indiv"><label for="pf-spese">Spese dell\'anno, circa (facoltativo)</label><input id="pf-spese" inputmode="decimal" value="' + esc(p.spese_anno != null ? String(p.spese_anno).replace('.', ',') : '') + '" placeholder="Es. 12.000"><div class="err-campo" id="pf-spese-e"></div></div>'
+      + '<div class="campo"><label for="pf-perc">Lucia ti ha detto una % da mettere da parte? (facoltativo)</label><input id="pf-perc" inputmode="decimal" value="' + esc(p.perc_commercialista != null ? String(p.perc_commercialista).replace('.', ',') : '') + '" placeholder="Es. 30"><div class="err-campo" id="pf-perc-e"></div></div>'
+      + '</div><div class="err-campo" id="pf-e" style="margin-top:10px"></div><div class="az"><button type="button" class="btn b2" id="pf-annulla">Annulla</button><button type="button" class="btn" id="pf-salva">Salva</button></div></div>';
+    function segna() {
+      var soc = st.forma === 'societa_persone' || st.forma === 'srl', reg = soc ? 'ordinario' : st.regime, inps = st.cassa === 'artigiani' || st.cassa === 'commercianti';
+      var acc = { 'pf-forma': st.forma, 'pf-regime': st.regime, 'pf-cassa': st.cassa, 'pf-coeff': st.coeff, 'pf-a5': st.a5 ? '5' : '15', 'pf-r35': st.r35 ? '1' : '0', 'pf-iva': st.iva };
+      Object.keys(acc).forEach(function (id) { box.querySelectorAll('#' + id + ' button').forEach(function (b) { b.classList.toggle('on', b.dataset.v === acc[id]); }); });
+      var vedi = function (cl, si) { box.querySelectorAll(cl).forEach(function (e) { e.style.display = si ? '' : 'none'; }); };
+      /* l'ordine conta: una casella puo' avere piu' classi, vince l'ultima che la spegne */
+      vedi('.pf-forf', reg === 'forfettario'); vedi('.pf-ord', reg === 'ordinario');
+      if (soc) vedi('.pf-indiv', false); else vedi('.pf-indiv:not(.pf-forf):not(.pf-ord)', true);
+      if (reg === 'forfettario') vedi('.pf-inps', inps);
+      document.getElementById('pf-coeff-altro').style.display = st.coeff === 'altro' ? '' : 'none';
+    }
+    var chiavi = { 'pf-forma': 'forma', 'pf-regime': 'regime', 'pf-cassa': 'cassa', 'pf-coeff': 'coeff', 'pf-iva': 'iva' };
+    Object.keys(chiavi).forEach(function (id) { box.querySelectorAll('#' + id + ' button').forEach(function (b) { b.onclick = function () { st[chiavi[id]] = b.dataset.v; segna(); }; }); });
+    box.querySelectorAll('#pf-a5 button').forEach(function (b) { b.onclick = function () { st.a5 = b.dataset.v === '5'; segna(); }; });
+    box.querySelectorAll('#pf-r35 button').forEach(function (b) { b.onclick = function () { st.r35 = b.dataset.v === '1'; segna(); }; });
+    segna(); pulisciErrori(box);
+    document.getElementById('pf-annulla').onclick = function () { box.innerHTML = ''; };
+    document.getElementById('pf-salva').onclick = function () { salvaProfilo(st, this); };
+    box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  async function salvaProfilo(st, btn) {
+    var ok = true;
+    function e(id, t) { var x = document.getElementById(id); if (x) x.textContent = t; if (t) ok = false; }
+    ['pf-anno-e', 'pf-coeff-altro-e', 'pf-spese-e', 'pf-perc-e', 'pf-e'].forEach(function (id) { e(id, ''); }); ok = true;
+    var soc = st.forma === 'societa_persone' || st.forma === 'srl', regime = soc ? 'ordinario' : st.regime;
+    var annoT = document.getElementById('pf-anno').value.trim(), anno = annoT ? +annoT : null;
+    if (annoT && !(/^\d{4}$/.test(annoT) && anno >= 1950 && anno <= D.anno)) e('pf-anno-e', 'Scrivi l\'anno con 4 cifre, es. 2026.');
+    var coeff = null;
+    if (regime === 'forfettario') {
+      coeff = st.coeff === 'altro' ? leggiNum(document.getElementById('pf-coeff-altro').value) : +st.coeff;
+      if (!(coeff > 0 && coeff <= 100)) e('pf-coeff-altro-e', 'Scrivi il coefficiente: un numero da 1 a 100.');
+    }
+    var speseT = document.getElementById('pf-spese').value.trim(), spese = speseT ? leggiNum(speseT) : null;
+    if (speseT && spese == null) e('pf-spese-e', 'Scrivi un numero, es. 12.000');
+    var percT = document.getElementById('pf-perc').value.trim(), perc = percT ? leggiNum(percT) : null;
+    if (percT && !(perc != null && perc >= 0 && perc <= 100)) e('pf-perc-e', 'Scrivi un numero da 0 a 100.');
+    if (!ok) return;
+    var riga = { user_id: uid, forma: st.forma, regime: regime, cassa: st.cassa, anno_inizio: anno, coeff: coeff,
+      aliquota_5: regime === 'forfettario' && st.a5, riduzione35: regime === 'forfettario' && st.r35 && (st.cassa === 'artigiani' || st.cassa === 'commercianti'),
+      iva: regime === 'ordinario' ? st.iva : null, spese_anno: regime === 'ordinario' && !soc ? spese : null, perc_commercialista: perc, aggiornato_il: new Date().toISOString() };
+    var r = await conBottone(btn, 'Salvo…', function () { return sb.from('gest_fisco_profilo').upsert(riga, { onConflict: 'user_id' }).select('user_id'); });
+    if (r.error || !r.data || !r.data.length) { e('pf-e', (r.error && r.error.message) || 'Non si è salvato. Riprova.'); return; }
+    D.fisco = riga; conta(); vF24();
+    if (window.tiSpunta) window.tiSpunta('Profilo salvato');
   }
 
   /* ---------- attrezzi per i file (foto o PDF, come gli acquisti) ---------- */
