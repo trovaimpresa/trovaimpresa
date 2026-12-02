@@ -1391,23 +1391,42 @@
 
      Qui l'errore non lo vede nessuno finche' non arriva un sollecito.
      ============================================================ */
+  /* 2 dic 2026 — fornitore, importo, data e doppione sono le regole della
+     SPESA (CtrRegole.spesa in js/ctr-regole.js, le stesse del Gestionale
+     contabilita' sito). Questo modulo non ha provenienza, ricevuta e
+     abbonamento: quelle tre si tolgono qui. Numero e scadenza restano
+     qui sotto, perche' le ha solo la fattura da pagare. */
+  const CTR_FF={ chi:"ff-forn", euro:"ff-imp", data:"ff-data" };
   function ctrRegoleFattFornitore(){
-    const out=[];
+    const v=id=>{ const e=document.getElementById(id); return e?String(e.value||"").trim():""; };
     const forn=$("#ff-forn");
-    if(forn&&!forn.value) out.push({el:forn,grave:"rosso",
-      dice:"Manca il fornitore: questa spesa non finisce sotto nessuno e nel conto dei fornitori non la vedi."});
+    const fornId=forn?String(forn.value||""):"";
+    const fornNome=fornId&&forn.selectedOptions&&forn.selectedOptions[0]?String(forn.selectedOptions[0].text||"").trim():"";
+    const io=_ctrIoId("save-fattf");
+    const L={ get:function(n){
+      if(n==="chi") return fornNome;
+      if(n==="euro") return v("ff-imp");
+      /* data vuota: al Salva diventa oggi (fattfForm), quindi si legge oggi */
+      if(n==="data") return v("ff-data")||todayStr();
+      return "";
+    }, tipo:function(){ return ""; } };
+    const out=CtrRegole.spesa(L,{ daPagare:true, euroAlto:20000,
+      chi:"il commercialista", chiA:"al commercialista",
+      /* la stessa fattura gia' segnata: stesso fornitore, stessi euro, entro 3 giorni */
+      doppione:function(chi,euro,data){
+        const t=new Date(data+"T12:00:00");
+        const x=(typeof fattfCache!=="undefined"?fattfCache:[]).find(function(y){
+          if(io&&String(y.id)===io) return false;
+          return String(y.fornitore_id||"")===fornId&&Math.round((+y.importo||0)*100)===Math.round(euro*100)
+            &&y.data&&Math.abs(Math.round((new Date(y.data+"T12:00:00")-t)/864e5))<=3;
+        });
+        return x?{data:x.data,euro:+x.importo||0}:null;
+      } })
+      .filter(x=>CTR_FF[x.campo])
+      .map(x=>Object.assign({},x,{ campo:CTR_FF[x.campo] }));
     const num=$("#ff-num");
     if(num&&!num.value.trim()) out.push({el:num,grave:"arancio",
       dice:"Senza numero di fattura, se il fornitore ti sollecita non sai di quale sta parlando."});
-    const imp=$("#ff-imp");
-    if(imp){
-      const v=String(imp.value||"").trim();
-      const n=_numeroIt(v);
-      if(!v) out.push({el:imp,grave:"rosso",
-        dice:"Manca l'importo: questa fattura nel conto delle spese vale zero."});
-      else if(n===0) out.push({el:imp,grave:"rosso",
-        dice:"Importo a zero: una fattura da pagare di zero euro non esiste."});
-    }
     const data=$("#ff-data"), scad=$("#ff-scad");
     const d=String((data&&data.value)||""), sc=String((scad&&scad.value)||"");
     if(scad&&!sc) out.push({el:scad,grave:"arancio",

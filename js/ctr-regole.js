@@ -8,9 +8,10 @@
 
    Chi le usa:
    - il gestionale delle imprese (js/gest-ai-moduli.js, «IL CONTROLLORE»):
-     ctrPivaOk, ctrCfOk, ctrIbanOk, ctrRegoleCliente, ctrRegoleAzienda
-     chiamano queste;
-   - il gestionale noleggio (js/caselle-controllo.js): pivaOk, ibanOk;
+     ctrPivaOk, ctrCfOk, ctrIbanOk, ctrRegoleCliente, ctrRegoleAzienda,
+     ctrRegoleFiscoProfilo e ctrRegoleFattFornitore (spesa) chiamano queste;
+   - il controllo prima dello SDI (js/gest-fatture.js): pivaOk, ibanOk;
+   - il gestionale noleggio (js/caselle-controllo.js, js/nol-sdi.js): pivaOk, ibanOk;
    - il Gestionale contabilita' sito (js/gestionale-sito.js);
    - netlify/functions/spese-email-background.js: eAbbonamento().
    ⛔ Una regola si cambia QUI, e cambia dappertutto insieme. Niente
@@ -268,10 +269,13 @@
   /* ===============================================================
      L'INCASSO DA FATTURARE (fattura a mano del sito: cosa, quanto, quando)
      Caselle: desc, euro, data (il giorno del pagamento).
+     opz.chiA (2 dic 2026): «a Lucia» nel sito (se manca), «al
+               commercialista» nel gestionale delle imprese
      =============================================================== */
   var DESC_VAGHE = /^(servizi?|vari[ae]?|lavori|pubblicit[aà]|prestazione|consulenza|fattura|pagamento|x|test|prova)\.?$/i;
-  function incasso(L) {
-    var out = [];
+  function incasso(L, opz) {
+    opz = opz || {};
+    var out = [], chiA = opz.chiA || "a Lucia";
     var desc = L.get("desc");
     if (!desc) out.push({ campo: "desc", grave: "rosso", dice: "Scrivi cosa fatturi: sulla fattura la riga resterebbe vuota." });
     else if (DESC_VAGHE.test(desc) || desc.length < 12) out.push({ campo: "desc", grave: "arancio",
@@ -285,7 +289,7 @@
     if (!d) out.push({ campo: "data", grave: "rosso", dice: "Manca il giorno in cui ha pagato." });
     else if (g != null && g > 0) out.push({ campo: "data", grave: "rosso", dice: "Questo giorno è nel futuro: si fattura quello che è già stato pagato." });
     else if (g != null && g < -12) out.push({ campo: "data", grave: "arancio",
-      dice: "Ha pagato " + (-g) + " giorni fa: la fattura andava fatta entro 12 giorni dal pagamento. Falla lo stesso, e dillo a Lucia." });
+      dice: "Ha pagato " + (-g) + " giorni fa: la fattura andava fatta entro 12 giorni dal pagamento. Falla lo stesso, e dillo " + chiA + "." });
     return out;
   }
 
@@ -295,32 +299,42 @@
      opz.haRicevuta  = la spesa ha gia' una ricevuta caricata
      opz.doppione(chi, euro, data) → {data, euro} di una spesa uguale, o null
      opz.meseMandato(data) → true se quel mese e' gia' andato a Lucia
+     opz.chi / opz.chiA (2 dic 2026): «Lucia» / «a Lucia» nel sito (se
+               mancano), «il commercialista» / «al commercialista» nel
+               gestionale delle imprese
+     opz.daPagare = e' la fattura di un fornitore ancora da pagare
+               (gestionale delle imprese): cambiano due parole
+     opz.euroAlto = sopra questa cifra «controlla le cifre» (3000 se manca)
+     ⛔ Le caselle che un modulo non ha (prov, abb, file) le toglie chi
+        chiama: vedi ctrRegoleFattFornitore in js/gest-ai-moduli.js.
      =============================================================== */
   function spesa(L, opz) {
     opz = opz || {};
-    var out = [];
+    var out = [], chi1 = opz.chi || "Lucia", chiA = opz.chiA || "a Lucia", alto = opz.euroAlto || 3000;
     var chi = L.get("chi");
     if (!chi) out.push({ campo: "chi", grave: "rosso", dice: "Manca il fornitore: senza, la spesa non sa sotto chi andare." });
     var e = numIt(L.get("euro"));
-    if (e === null) out.push({ campo: "euro", grave: "rosso", dice: "Manca quanto hai pagato." });
+    if (e === null) out.push({ campo: "euro", grave: "rosso", dice: opz.daPagare ? "Manca l'importo: questa fattura nel conto delle spese vale zero." : "Manca quanto hai pagato." });
     else if (isNaN(e)) out.push({ campo: "euro", grave: "rosso", dice: "Questo importo non si legge: scrivilo così, 19,00 (o 1.500,00)." });
     else if (e <= 0) out.push({ campo: "euro", grave: "rosso", dice: "L'importo deve essere più di zero." });
-    else if (e >= 3000) out.push({ campo: "euro", grave: "arancio", dice: "Sono " + euroIt(e) + ": controlla le cifre, è molto più del solito." });
+    else if (e >= alto) out.push({ campo: "euro", grave: "arancio", dice: "Sono " + euroIt(e) + ": controlla le cifre, è molto più del solito." });
     var d = L.get("data"), g = giorniDa(d);
-    if (!d) out.push({ campo: "data", grave: "rosso", dice: "Manca il giorno della spesa." });
-    else if (g != null && g > 0) out.push({ campo: "data", grave: "arancio", dice: "Questo giorno è nel futuro: una spesa si segna quando è pagata." });
+    if (!d) out.push({ campo: "data", grave: "rosso", dice: opz.daPagare ? "Manca la data della fattura." : "Manca il giorno della spesa." });
+    else if (g != null && g > 0) out.push({ campo: "data", grave: "arancio", dice: opz.daPagare
+      ? "Questo giorno è nel futuro: qui va la data scritta sulla fattura, non quella in cui la paghi."
+      : "Questo giorno è nel futuro: una spesa si segna quando è pagata." });
     else if (g != null && g < -366) out.push({ campo: "data", grave: "arancio", dice: "È di più di un anno fa: controlla l'anno." });
     else if (opz.meseMandato && opz.meseMandato(d)) out.push({ campo: "data", grave: "arancio",
-      dice: "Il mese di " + meseIt(d) + " l'hai già mandato a Lucia: questa spesa non c'era. Mandagliela a parte, se no non la vede." });
-    if (!L.get("prov")) out.push({ campo: "prov", grave: "rosso", dice: "Scegli da dove viene il fornitore (guarda l'indirizzo sulla ricevuta): a Lucia serve per l'IVA." });
+      dice: "Il mese di " + meseIt(d) + " l'hai già mandato " + chiA + ": questa spesa non c'era. Mandagliela a parte, se no non la vede." });
+    if (!L.get("prov")) out.push({ campo: "prov", grave: "rosso", dice: "Scegli da dove viene il fornitore (guarda l'indirizzo sulla ricevuta): " + chiA + " serve per l'IVA." });
     if (chi && eAbbonamento(chi) && L.get("abb") === "0") out.push({ campo: "abb", grave: "arancio",
       dice: chi + " di solito è un abbonamento: segnata «una volta» non entra in «Quanto costa il sito al mese»." });
     if (!L.get("file") && !opz.haRicevuta) out.push({ campo: "file", grave: "arancio",
-      dice: "Manca la ricevuta: senza, Lucia non può scaricare la spesa. Caricala adesso o inoltra l'email a contabilita@." });
+      dice: "Manca la ricevuta: senza, " + chi1 + " non può scaricare la spesa. Caricala adesso o inoltra l'email a contabilita@." });
     if (chi && e > 0 && d && opz.doppione) {
       var dp = opz.doppione(chi, e, d);
       if (dp) out.push({ campo: "euro", grave: "arancio",
-        dice: "C'è già una spesa di " + chi + " da " + euroIt(dp.euro) + " il " + dIt(dp.data) + ": non è la stessa?" });
+        dice: "C'è già " + (opz.daPagare ? "una fattura" : "una spesa") + " di " + chi + " da " + euroIt(dp.euro) + " il " + dIt(dp.data) + ": non è la stessa?" });
     }
     return out;
   }

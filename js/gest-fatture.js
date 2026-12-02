@@ -2592,21 +2592,10 @@
     /* --- chi emette: te --- */
     if(!(az.nome||"").trim())        m.push("Manca il nome della tua azienda — Dati azienda.");
     const pulita=v=>String(v||"").replace(/[^0-9A-Za-z]/g,"").toUpperCase();
-    /* La partita IVA non è un numero qualsiasi: l'ultima cifra è una cifra di
-       controllo calcolata dalle altre dieci. Così una battitura sbagliata si
-       becca subito, invece di scoprirla quando lo SDI scarta la fattura.
-       (Somma le cifre dispari così come sono; raddoppia le pari e se viene
-       più di 9 toglie 9; il totale deve finire con zero.) */
-    const pivaOk=v=>{
-      if(!/^\d{11}$/.test(v))return false;
-      let s=0;
-      for(let i=0;i<11;i++){
-        let d=+v[i];
-        if(i%2===1){d*=2;if(d>9)d-=9;}
-        s+=d;
-      }
-      return s%10===0;
-    };
+    /* La partita IVA: l'ultima cifra si calcola dalle altre dieci, cosi' una
+       battitura sbagliata si becca qui e non quando lo SDI scarta la fattura.
+       2 dic 2026 — la regola sta in js/ctr-regole.js (CtrRegole), una sola. */
+    const pivaOk=v=>window.CtrRegole.pivaOk(v);
     const azPiva=pulita(az.piva);
     if(!azPiva)                      m.push("Manca la tua partita IVA — Dati azienda.");
     else if(!/^\d{11}$/.test(azPiva))
@@ -2637,26 +2626,18 @@
     if(!(az.citta||"").trim())       m.push("Manca la città della tua sede — Dati azienda.");
     if((az.prov||"").trim()&&!/^[A-Za-z]{2}$/.test((az.prov||"").trim()))
       m.push("La provincia della tua sede deve essere di 2 lettere, es. RI — Dati azienda.");
-    /* Anche l'IBAN ha la sua prova del nove: si spostano le prime quattro
-       lettere in fondo, si trasformano le lettere in numeri, e il numerone
-       che viene fuori diviso 97 deve dare resto 1. Se una cifra è sbagliata
-       il resto cambia. Meglio scoprirlo qui che con un bonifico perso. */
-    const ibanOk=v=>{
-      if(!/^IT\d{2}[A-Z]\d{10}[A-Z0-9]{12}$/.test(v))return false;
-      const r=v.slice(4)+v.slice(0,4);
-      let n="";
-      for(const ch of r) n += (ch>="A"&&ch<="Z") ? String(ch.charCodeAt(0)-55) : ch;
-      /* il numero è troppo lungo per una divisione normale: si divide a pezzi */
-      let resto=0;
-      for(const ch of n) resto=(resto*10+(+ch))%97;
-      return resto===1;
-    };
-    const iban=pulita(az.iban);
-    if(iban&&!/^IT\d{2}[A-Z]\d{10}[A-Z0-9]{12}$/.test(iban))
-      m.push("L'IBAN non ha la forma di un IBAN italiano: IT, 2 cifre, 1 lettera e poi 22 caratteri, 27 in tutto — Dati azienda. Se lo lasci vuoto la fattura si fa lo stesso, senza i dati del bonifico.");
-    else if(iban&&!ibanOk(iban))
-      m.push("L'IBAN ha la forma giusta ma non è valido: la sua cifra di controllo non torna. C'è un carattere sbagliato — Dati azienda.");
-
+    /* Anche l'IBAN ha la sua prova del nove (resto 1 diviso 97): se una
+       cifra e' sbagliata il resto cambia. Meglio scoprirlo qui che con un
+       bonifico perso. 2 dic 2026 — la regola sta in js/ctr-regole.js
+       (CtrRegole.ibanOk, la stessa dei Dati azienda), una sola. */
+    /* si guarda l'IBAN che va DAVVERO nel file: quello della fattura, se
+       c'e', se no quello dei Dati azienda (fattIban) */
+    const _ibF=pulita((f&&f.iban)||""), iban=pulita(typeof fattIban==="function"?fattIban(f):az.iban);
+    const _ibDove=_ibF?"apri la fattura, riquadro Pagamento":"Dati azienda";
+    if(iban&&!window.CtrRegole.ibanOk(iban))
+      m.push((!/^[A-Z]{2}\d{2}[A-Z0-9]{10,30}$/.test(iban)||(iban.slice(0,2)==="IT"&&iban.length!==27))
+        ?"L'IBAN non ha la forma giusta: in Italia è IT, 2 cifre e poi 23 caratteri, 27 in tutto — "+_ibDove+". Se lo lasci vuoto la fattura si fa lo stesso, senza i dati del bonifico."
+        :"L'IBAN ha la forma giusta ma non è valido: la sua cifra di controllo non torna. C'è un carattere sbagliato — "+_ibDove+".");
     /* --- chi riceve: il cliente --- */
     if(!f.cliente_id)                m.push("La fattura non ha un cliente.");
     /* 15 nov 2026 (MANCA 4) — cliente estero: il file per lo SdI qui non si fa

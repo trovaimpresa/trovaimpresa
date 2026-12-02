@@ -37,12 +37,8 @@
   function pul(v) { return String(v || "").replace(/[^0-9A-Za-z]/g, "").toUpperCase(); }
   function num(v) { return (Math.round((+v || 0) * 100) / 100).toFixed(2); }
   function fd(d) { var p = String(d || "").slice(0, 10).split("-"); return p.length === 3 ? p[2] + "/" + p[1] + "/" + p[0] : ""; }
-  function pivaOk(v) {
-    if (!/^\d{11}$/.test(v)) return false;
-    var s = 0;
-    for (var i = 0; i < 11; i++) { var d = +v[i]; if (i % 2 === 1) { d *= 2; if (d > 9) d -= 9; } s += d; }
-    return s % 10 === 0;
-  }
+  /* 2 dic 2026 — la regola sta in js/ctr-regole.js (CtrRegole), una sola */
+  function pivaOk(v) { return window.CtrRegole.pivaOk(v); }
   function toast(t) {
     var e = document.getElementById("toast");
     if (e) { e.textContent = t; e.classList.add("show"); clearTimeout(toast._t); toast._t = setTimeout(function () { e.classList.remove("show"); }, 3500); }
@@ -205,7 +201,7 @@
        (js/nol-fatture.js). Una fattura di prima: bonifico con l'IBAN dei
        Dati azienda, come sempre. */
     var iban = pul(f.iban || az.iban);
-    var ibanOk = /^IT\d{2}[A-Z]\d{10}[A-Z0-9]{12}$/.test(iban);
+    var ibanOk = window.CtrRegole.ibanOk(iban);   /* 2 dic 2026: la regola di js/ctr-regole.js */
     var modi = window.NOL_MODI || [];
     var modo = null;
     for (var mi = 0; mi < modi.length; mi++) if (modi[mi][0] === (f.modo_pagamento || "bonifico")) modo = modi[mi];
