@@ -45,7 +45,7 @@
     var fisco = document.createElement("button");
     fisco.type = "button";
     fisco.className = "nol-fisco";
-    fisco.textContent = "Tasse e fisco";
+    fisco.textContent = "Contabilità";   /* 2 dic 2026: era «Tasse e fisco» */
     fisco.addEventListener("click", function () { try { sessionStorage.setItem("ti_dal_noleggio", "1"); } catch (e) {} location.href = "/gestionale-app#fisco"; });
     prima.after(fisco);
 

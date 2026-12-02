@@ -36,15 +36,8 @@
   }
 
   /* le spese dell'anno, le stesse fonti del Riepilogo, di tutti i reparti */
-  function fvSpese(d) {
-    const Y = String(ftAnno());
-    const nel = x => String(x || "").slice(0, 4) === Y;
-    const lav = (d.spese || []).filter(x => nel(x.data)).reduce((s, x) => s + (+x.importo || 0), 0);
-    const carte = (d.carte || []).filter(m => m.tipo === "spesa" && !m.fattura_forn_id && nel(m.data || String(m.created_at || "").slice(0, 10))).reduce((s, m) => s + (+m.importo || 0), 0);
-    const rif = (d.rif || []).filter(r => !r.movimento_id && nel(r.data)).reduce((s, r) => s + (+r.importo || 0), 0);
-    const forn = (d.fornF || []).filter(f => nel(f.data)).reduce((s, f) => s + (+f.importo || 0), 0);
-    return { lav, carte, rif, forn, tot: lav + carte + rif + forn };
-  }
+  /* 2 dic 2026 — il conto sta in js/gest-fisco-tasse.js (ftSpese), uno solo */
+  function fvSpese(d) { return ftSpese(d); }
 
   async function fvCarica() {
     const Y = ftAnno();
@@ -98,7 +91,7 @@
     });
     d.incassi = incassi; d.perMese = perMese;
     const sp = fvSpese(d); d.sp = sp;
-    const st = p ? ftStima(p, incassi) : null; d.st = st;
+    const st = p ? ftStima(p, incassi, { spese: sp.tot, cap: d.az.cap }) : null; d.st = st;   /* 2 dic: spese vere e CAP */
     const inizio = new Date(Y, 0, 1), oggiD = new Date(); oggiD.setHours(0, 0, 0, 0);
     const mesi = Math.max(1, (Math.round((oggiD - inizio) / 86400000) + 1) / 30.42);
 
@@ -193,7 +186,7 @@
       const k = (sc < oggi ? oggi : sc).slice(0, 7); if (riga[k]) riga[k].out += +f.importo;
     });
     if (p && d.st) {
-      const stAnno = ftStima(p, ftProiezione(d.incassi).val);
+      const stAnno = ftStimaAnno(p, d.incassi, d.sp ? d.sp.tot : 0, d.az.cap);
       ftScadenze(p, stAnno, { ivaQ3: null, ivaMese: null, bollo: ftBolli(d.fatture) }).forEach(s => {
         if (s.d > fine || !(s.imp > 0)) return;
         const k = s.d.slice(0, 7); if (riga[k]) { riga[k].fisco += s.imp; riga[k].voci.push(s.cosa); }
@@ -232,7 +225,7 @@
     const pp = Object.assign({}, p);
     if (pp.regime === "ordinario") pp.spese_anno = speseAnno;
     const tasse = G => {
-      const s = ftStima(pp, G);
+      const s = ftStima(pp, G, { spese: speseAnno });
       if (s.totale != null) return s.totale;
       return G * ((+p.perc_commercialista || 0) / 100);
     };

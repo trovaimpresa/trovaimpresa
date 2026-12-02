@@ -21,7 +21,7 @@
    Si apre dal pulsante in «Ti serve aiuto?»: data-action="fc-apri".
    ═════════════════════════════════════════════════════════════════════════ */
 
-  const FC_IRES = 24, FC_IRAP = 3.9, FC_DIVIDENDI = 26;
+  const FC_DIVIDENDI = 26;   /* 2 dic 2026 — IRES e IRAP stanno in js/gest-fisco-tasse.js (ftSrl) */
   /* IL DIPENDENTE (aggiunto il 15/11/2026, chiesto da Alessio) — regole 2026:
      contributi in busta paga 9,19% (un punto in piu' sopra 56.224 €);
      detrazione da lavoro dipendente: 1.955 € fino a 15.000; poi
@@ -78,7 +78,7 @@
   /* Srl con un socio solo che ci lavora e si prende tutto l'utile */
   function fcSrl(incassi, spese, cassa) {
     const utile = Math.max(0, incassi - spese);
-    const ires = utile * FC_IRES / 100, irap = utile * FC_IRAP / 100;
+    const S = ftSrl(utile), ires = S.ires, irap = S.irap;
     const dividendi = (utile - ires - irap) * FC_DIVIDENDI / 100;
     const c = ftContributi({ cassa: cassa === "commercianti" ? "commercianti" : "artigiani", regime: "ordinario" }, utile);
     return { imposta: ires + irap + dividendi, contrib: c.tot, totale: ires + irap + dividendi + c.tot, ires, irap, dividendi };
@@ -117,7 +117,7 @@
     out.push({ k: "forf", nome: "Forfettario", sotto: "imposta " + (S.a5 ? 5 : 15) + "%", imposta: f.imposta, contrib: f.contrib.tot, totale: f.totale,
                no: S.inc > FT_SOGLIA_FORF ? "Sopra " + fcE(FT_SOGLIA_FORF) + " di incassi non si può" : "" });
 
-    const o = ftStima({ forma, regime: "ordinario", cassa, spese_anno: S.spese }, S.inc);
+    const o = ftStima({ forma, regime: "ordinario", cassa, spese_anno: S.spese }, S.inc, { senzaAddiz: true });   /* il confronto e' «senza addizionali» per tutti */
     out.push({ k: "ord", nome: "Ordinario", sotto: "IRPEF a scaglioni", imposta: o.imposta, contrib: o.contrib.tot, totale: o.totale, no: "" });
 
     if (!pro) {

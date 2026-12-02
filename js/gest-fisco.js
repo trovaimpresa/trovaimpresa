@@ -407,7 +407,7 @@
 
     let sc = null;
     if (T && T.profilo) {
-      const st = ftStima(T.profilo, ftProiezione(T.dati.incassi).val);
+      const st = ftStimaAnno(T.profilo, T.dati.incassi, T.dati.spese, T.dati.cap);   /* 2 dic: con spese e CAP */
       sc = ftScadenze(T.profilo, st, T.dati, true)[0] || null;
     }
     const gSc = sc ? _giorniA(sc.d) : null;

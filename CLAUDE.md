@@ -231,7 +231,7 @@ formazione, legge con fatica → risposte corte, passi numerati, numeri tra →�
 **Imprese e artigiani** (menu: Assistente · Chat con AI · Richieste dal sito ·
 Lavori · Preventivi · Fatture · Calendario · Squadra e agenda · Mezzi e
 attrezzature · Computo da prezzare · Acconti (SAL) · Prezzario · Scadenze e
-promemoria · Giornate · Tasse e fisco · Carte · Clienti · Fornitori · Report ·
+promemoria · Giornate · Contabilità (era Tasse e fisco) · Carte · Clienti · Fornitori · Report ·
 Galleria · Mappa · Cestino)
 - Il **Lavoro** è il centro: cliente, preventivo («Accettato → crea lavoro»),
   fattura (voci del preventivo, acconti a dedurre), computo e acconti, giornate

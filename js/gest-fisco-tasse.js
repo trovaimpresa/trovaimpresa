@@ -46,6 +46,20 @@ function ftCassaFuori(f){ if(!f||!('cassa_tipo' in f))return false; return Strin
   const FT_INARCASSA = { perc: 14.5, minimo: 2785 };/* architetti e ingegneri */
   const FT_IRPEF = [[28000, 23], [50000, 33], [Infinity, 43]];
   const FT_SOGLIA_FORF = 85000, FT_USCITA_FORF = 100000;
+  /* 2 dic 2026 — LA CONTABILITA' (la voce si chiama «Contabilità», era «Tasse e
+     fisco»). Numeri verificati il 2/12/2026:
+     - IRPEF 2026: 23% / 33% / 43% (L. 199/2025) — FT_IRPEF qui sopra, gia' giusto.
+       Il DDL di bilancio 2027 porta il 33% fino a 55.000: NON e' ancora legge.
+     - addizionale regionale: almeno 1,23% in tutte le Regioni; LAZIO 2026
+       (L.R. 20/2025, regione.lazio.it): 1,73% fino a 28.000, 3,33% oltre, a
+       scaglioni, meno 60 € fra 28.001 e 30.000. Il Lazio si riconosce dal CAP
+       dei Dati azienda (00–04). Le altre Regioni: per ora l'1,23% di base.
+     - addizionale comunale: la decide il Comune, al massimo 0,8%: si usa lo 0,8.
+     - IRES 24% (il 20% «premiale» valeva solo per il 2025), IRAP 3,9% (Lazio 4,82%).
+     - soglia forfettario: il DDL 2027 dice 100.000 / 115.000 per le imposte
+       (IVA resta 85.000): NON ancora legge, FT_SOGLIA_FORF resta 85.000. */
+  const FT_ADD_REG = 1.23, FT_ADD_LAZIO = [[28000, 1.73], [Infinity, 3.33]], FT_ADD_COM = 0.8;
+  const FT_IRES = 24, FT_IRAP = 3.9, FT_IRAP_LAZIO = 4.82;
   const FT_LEGALE = [["2025-01-01", 2.00], ["2026-01-01", 1.60]];
   /* 28/09/2026 — bollo sulle fatture elettroniche senza IVA sopra 77,47 €:
      si paga a trimestre. Se il 1° trimestre, o 1°+2°, restano sotto i
@@ -75,6 +89,14 @@ function ftCassaFuori(f){ if(!f||!('cassa_tipo' in f))return false; return Strin
     const inizio = new Date(ftAnno(), 0, 1), oggiD = new Date(); oggiD.setHours(0, 0, 0, 0);
     const doy = Math.round((oggiD - inizio) / 86400000) + 1;
     return { doy, val: doy >= 60 ? incassi * 365 / doy : incassi };
+  }
+
+  /* 2 dic 2026 — la stima dell'ANNO INTERO: incassi E spese portati a fine
+     anno con lo stesso passo (prima si portavano solo gli incassi). La usano
+     Le tue tasse, «Da fare adesso», Quanto ti resta (3 mesi) e Chiedi all'AI. */
+  function ftStimaAnno(p, incassi, spese, cap) {
+    const pr = ftProiezione(incassi), k = pr.doy >= 60 ? 365 / pr.doy : 1;
+    return ftStima(p, pr.val, { spese: (+spese || 0) * k, cap });
   }
 
   /* il profilo che si puo' indovinare quando non l'ha ancora scritto:
@@ -129,6 +151,15 @@ function ftCassaFuori(f){ if(!f||!('cassa_tipo' in f))return false; return Strin
     return c;
   }
 
+  /* 2 dic 2026 — i pezzi dell'IRPEF, per farli vedere: [{al, su, imp}] */
+  function ftIrpefPezzi(base) {
+    const out = []; let da = 0;
+    for (const [fino, al] of FT_IRPEF) {
+      if (base > da) { const su = Math.min(base, fino) - da; out.push({ al, su, imp: su * al / 100 }); }
+      da = fino;
+    }
+    return out;
+  }
   function ftIrpef(base) {
     let tot = 0, da = 0;
     for (const [fino, al] of FT_IRPEF) {
@@ -138,13 +169,58 @@ function ftCassaFuori(f){ if(!f||!('cassa_tipo' in f))return false; return Strin
     return tot;
   }
 
-  /* la stima dell'anno su un certo incassato */
-  function ftStima(p, incassi) {
+  /* 2 dic 2026 — le addizionali IRPEF (regione + comune), sulla stessa base dell'IRPEF */
+  function ftLazio(cap) { return /^0[0-4]\d{3}$/.test(String(cap || "").trim()); }
+  function ftAddizionali(base, cap) {
+    base = Math.max(0, +base || 0);
+    const lazio = ftLazio(cap);
+    let reg = 0;
+    if (lazio) {
+      let da = 0;
+      for (const [fino, al] of FT_ADD_LAZIO) { if (base > da) reg += (Math.min(base, fino) - da) * al / 100; da = fino; }
+      if (base > 28000 && base <= 30000) reg = Math.max(0, reg - 60);
+    } else reg = base * FT_ADD_REG / 100;
+    const com = base * FT_ADD_COM / 100;
+    return { reg, com, tot: reg + com, lazio };
+  }
+  /* 2 dic 2026 — la Srl: IRES e IRAP sull'utile (incassi − spese). L'IRAP
+     vera si fa sul «valore della produzione», che e' un po' piu' alto
+     dell'utile se ci sono dipendenti: per questo e' «circa». La usa anche
+     «Chi paga piu' tasse?» (js/gest-fisco-confronto.js), senza CAP (3,9%). */
+  function ftSrl(utile, cap) {
+    utile = Math.max(0, +utile || 0);
+    const alIrap = ftLazio(cap) ? FT_IRAP_LAZIO : FT_IRAP;
+    const ires = utile * FT_IRES / 100, irap = utile * alIrap / 100;
+    return { utile, ires, irap, alIrap, tot: ires + irap };
+  }
+  /* 2 dic 2026 — la soglia del forfettario, in UN posto (la usano «Le tue
+     tasse» e il Gestionale contabilita' sito). stato: ok / vicino / sopra / fuori */
+  function ftSoglia(incassi) {
+    const pr = ftProiezione(incassi).val;
+    const stato = incassi > FT_USCITA_FORF || pr > FT_USCITA_FORF ? "fuori"
+      : (incassi > FT_SOGLIA_FORF || pr > FT_SOGLIA_FORF) ? "sopra"
+      : pr > FT_SOGLIA_FORF * 0.85 ? "vicino" : "ok";
+    return { soglia: FT_SOGLIA_FORF, uscita: FT_USCITA_FORF, inc: incassi, pr, su: Math.min(100, Math.round(incassi / FT_SOGLIA_FORF * 100)), stato };
+  }
+
+  /* la stima dell'anno su un certo incassato.
+     2 dic 2026 — opz (facoltativo): { spese, cap }. spese = le spese VERE
+     segnate nel gestionale (se ci sono vincono su quelle dette nel profilo);
+     cap = il CAP dei Dati azienda (addizionali e IRAP del Lazio). */
+  function ftStima(p, incassi, opz) {
+    opz = opz || {};
     const s = { incassi, reddito: 0, contrib: { tot: 0, fissi: 0, variabili: 0 }, imposta: 0, calcolabile: true, cosa: "" };
     const societa = p.forma === "societa_persone" || p.forma === "srl";
+    const speseVere = +opz.spese > 0 ? +opz.spese : 0;
     if (societa) {
       s.calcolabile = false;
       if (p.perc_commercialista) s.totale = incassi * p.perc_commercialista / 100;
+      else if (p.forma === "srl") {
+        s.srl = ftSrl(incassi - speseVere, opz.cap);
+        s.spese = speseVere;
+        s.totale = s.srl.tot;
+        s.cosa = "IRES e IRAP";
+      }
       return s;
     }
     if (p.regime === "forfettario") {
@@ -155,13 +231,44 @@ function ftCassaFuori(f){ if(!f||!('cassa_tipo' in f))return false; return Strin
       s.imposta = Math.max(0, s.reddito - s.contrib.tot) * s.aliquota / 100;
       s.cosa = "imposta sostitutiva " + s.aliquota + "%";
     } else {
-      s.reddito = Math.max(0, incassi - (+p.spese_anno || 0));
+      s.spese = speseVere || (+p.spese_anno || 0);
+      s.speseVere = speseVere > 0;
+      s.reddito = Math.max(0, incassi - s.spese);
       s.contrib = ftContributi(p, s.reddito);
-      s.imposta = ftIrpef(Math.max(0, s.reddito - s.contrib.tot));
+      const base = Math.max(0, s.reddito - s.contrib.tot);
+      s.imposta = ftIrpef(base);
+      if (!opz.senzaAddiz) s.addiz = ftAddizionali(base, opz.cap);   /* 2 dic 2026 — prima «senza addizionali» */
       s.cosa = "IRPEF";
     }
-    s.totale = s.contrib.tot + s.imposta;
+    s.totale = s.contrib.tot + s.imposta + (s.addiz ? s.addiz.tot : 0);
     return s;
+  }
+
+  /* 2 dic 2026 — LE SPESE DELL'ANNO in UN posto (prima solo in «Quanto ti
+     resta», fvSpese): lavori + carte (non gia' legate a una fattura) +
+     rifornimenti (non gia' pagati con la carta) + fatture dei fornitori.
+     d = { spese, carte, rif, fornF } come li legge ftLeggiSpese. */
+  function ftSpese(d, anno) {
+    const Y = String(anno || ftAnno());
+    const nel = x => String(x || "").slice(0, 4) === Y;
+    const lav = (d.spese || []).filter(x => nel(x.data)).reduce((s, x) => s + (+x.importo || 0), 0);
+    const carte = (d.carte || []).filter(m => m.tipo === "spesa" && !m.fattura_forn_id && nel(m.data || String(m.created_at || "").slice(0, 10))).reduce((s, m) => s + (+m.importo || 0), 0);
+    const rif = (d.rif || []).filter(r => !r.movimento_id && nel(r.data)).reduce((s, r) => s + (+r.importo || 0), 0);
+    const forn = (d.fornF || []).filter(f => nel(f.data)).reduce((s, f) => s + (+f.importo || 0), 0);
+    return { lav, carte, rif, forn, tot: lav + carte + rif + forn };
+  }
+  async function ftLeggiSpese(Y) {
+    const da = Y + "-01-01";
+    try {
+      const [rS, rC, rR, rFF] = await Promise.all([
+        sb.from("gest_spese").select("importo,data").eq("user_id", sbUid).gte("data", da),
+        sb.from("gest_carte_movimenti").select("tipo,importo,data,created_at,fattura_forn_id").eq("user_id", sbUid).gte("created_at", da),
+        sb.from("gest_rifornimenti").select("importo,data,movimento_id").eq("user_id", sbUid).gte("data", da),
+        sb.from("gest_fatture_fornitori").select("importo,data").eq("user_id", sbUid).gte("data", da)
+      ]);
+      const errore = [rS, rC, rR, rFF].some(r => r && r.error);
+      return { spese: rS.data || [], carte: rC.data || [], rif: rR.data || [], fornF: rFF.data || [], errore };
+    } catch (_) { return { spese: [], carte: [], rif: [], fornF: [], errore: true }; }
   }
 
   // ---------------------------------------------------------------------
@@ -302,21 +409,13 @@ function ftCassaFuori(f){ if(!f||!('cassa_tipo' in f))return false; return Strin
       C.push({ tono: "verde", t: "Forse puoi pagare il 5% invece del 15%",
         s: "Nei primi 5 anni, se nei 3 anni prima non avevi un'altra partita IVA e non fai lo stesso lavoro che facevi da dipendente, l'imposta è del 5%. Chiedi al commercialista se vale per te." });
     }
-    if (p.regime === "forfettario" && proiezione > FT_USCITA_FORF) {
-      C.push({ tono: "rosso", t: "Attenzione: stai per uscire dal forfettario",
-        s: "Se quest'anno incassi più di " + eur(FT_USCITA_FORF) + " esci dal forfettario SUBITO, dallo stesso anno: dalla fattura che supera la soglia devi mettere l'IVA. Chiama il commercialista adesso." });
-    } else if (p.regime === "forfettario" && proiezione > FT_SOGLIA_FORF) {
-      C.push({ tono: "giallo", t: "Stai superando gli 85.000 €",
-        s: "Se a fine anno incassi più di " + eur(FT_SOGLIA_FORF) + ", dall'anno prossimo passi all'ordinario: IVA in fattura e tasse diverse. Parlane col commercialista prima di dicembre." });
-    } else if (p.regime === "forfettario" && proiezione > FT_SOGLIA_FORF * 0.85) {
-      C.push({ tono: "giallo", t: "Ti stai avvicinando agli 85.000 €",
-        s: "Se continui così arrivi vicino alla soglia del forfettario. Tieni d'occhio gli incassi degli ultimi mesi." });
-    }
+    /* 2 dic 2026 — le tre frasi della soglia (85.000 / 100.000) sono diventate
+       la barra «Soglia del forfettario» in cima (ftSogliaHTML): qui non si ripetono. */
     if (inps && st.calcolabile && st.incassi > 0 && st.contrib.fissi > st.incassi * 0.25) {
       C.push({ tono: "giallo", t: "I contributi fissi pesano tanto",
         s: "L'INPS ti chiede almeno " + eur(st.contrib.fissi) + " l'anno anche se guadagni poco. Con questi incassi sono una fetta grossa: mettili da parte per primi, rata per rata." });
     }
-    if (p.regime === "ordinario" && !(+p.spese_anno) && st.calcolabile) {
+    if (p.regime === "ordinario" && !(+p.spese_anno) && !st.speseVere && st.calcolabile) {
       C.push({ tono: "giallo", t: "Dimmi quanto spendi",
         s: "Non mi hai detto le spese dell'anno (materiali, furgone, attrezzi…): la stima delle tasse ora è più alta del vero. Scrivile nel profilo." });
     }
@@ -358,12 +457,13 @@ function ftCassaFuori(f){ if(!f||!('cassa_tipo' in f))return false; return Strin
 
   async function ftCarica() {
     const Y = ftAnno(), oggi = todayStr();
-    const [rP, rA, rF, rN] = await Promise.all([
+    const [rP, rA, rF, rN, rSp] = await Promise.all([
       sb.from("gest_fisco_profilo").select("*").eq("user_id", sbUid).maybeSingle(),
-      sb.from("gest_azienda").select("regime_fiscale,albo_nome").eq("user_id", sbUid).maybeSingle(),
+      sb.from("gest_azienda").select("regime_fiscale,albo_nome,cap").eq("user_id", sbUid).maybeSingle(),
       sb.from("gest_fatture").select("id,stato,data,data_pagata,bollo,cassa_tipo,spese,spese_regime").eq("user_id", sbUid)
         .in("stato", ["emessa", "pagata"]).is("eliminato_il", null).gte("data", (Y - 1) + "-01-01"),
-      ftNolFatture(Y)
+      ftNolFatture(Y),
+      ftLeggiSpese(Y)   /* 2 dic 2026 — le spese vere: ordinario e Srl le tolgono dal reddito */
     ]);
     let profilo = rP.data || null, presunto = false;
     ftAzUlt = rA.data || null;
@@ -391,8 +491,9 @@ function ftCassaFuori(f){ if(!f||!('cassa_tipo' in f))return false; return Strin
     const mp = mesePrec[0] + "-" + String(mesePrec[1]).padStart(2, "0");
     /* i bolli per trimestre: conta la data della fattura. Chiave «2026-3» */
     const bollo = ftBolli(ff);
+    const spese = ftSpese(rSp, Y).tot;
     return { profilo, presunto, dati: {
-      incassi, ivaAnno, bollo,
+      incassi, ivaAnno, bollo, spese, speseErrore: !!rSp.errore, cap: (rA.data || {}).cap || "",
       ivaQ3: ivaTra("2026-07-01", "2026-09-30"),
       ivaMese: ivaTra(mp + "-01", mp + "-31")
     } };
@@ -420,7 +521,7 @@ function ftCassaFuori(f){ if(!f||!('cassa_tipo' in f))return false; return Strin
       box.innerHTML = h; return;
     }
     const p = ftProfilo;
-    const st = ftStima(p, proiezione);
+    const st = ftStimaAnno(p, incassi, ftDati.spese, ftDati.cap);
 
     h += `<div class="ft-chi"><div><small>${ftPresunto ? "Il tuo profilo (l'ho indovinato: controllalo)" : "Il tuo profilo"}</small>
       <b>${esc(ftEtich(FT_FORME, p.forma).split(" (")[0])} · ${p.regime === "forfettario" ? "forfettario" + (p.aliquota_5 ? " 5%" : "") : "ordinario"} · ${esc(ftEtich(FT_CASSE, p.cassa))}</b></div>
@@ -431,6 +532,8 @@ function ftCassaFuori(f){ if(!f||!('cassa_tipo' in f))return false; return Strin
       <div class="k-blu">${fpIc("grafico")}<div><small>${doy >= 60 ? "Se continui così, a fine anno" : "A inizio anno conto l'incassato"}</small><b>${eur(proiezione)}</b></div></div>
       <div class="k-neutro">${fpIc("palazzo")}<div><small>Tasse e contributi dell'anno (stima)</small><b>${st.totale != null ? eur(st.totale) : "—"}</b></div></div>
     </div>`;
+    /* 2 dic 2026 — forfettario: la barra della soglia, sempre in vista */
+    if (p.regime === "forfettario" && p.forma !== "srl" && p.forma !== "societa_persone") h += ftSogliaHTML(ftSoglia(incassi));
 
     /* IL SALVADANAIO */
     if (st.totale != null && proiezione > 0) {
@@ -445,10 +548,22 @@ function ftCassaFuori(f){ if(!f||!('cassa_tipo' in f))return false; return Strin
         <div class="ft-salva-d">Cioè circa <b>${eur(st.totale / 12)}</b> al mese. Apri un conto a parte, anche gratuito, e ogni volta che un cliente paga sposta lì la tua parte: a giugno e novembre i soldi ci sono già.</div>`;
       }
       if (st.calcolabile) {
+        const ord = p.regime === "ordinario";
         h += `<table class="fp-tab">
+          ${ord ? `<tr><td>Spese tolte</td><td><b>− ${eur(st.spese || 0)}</b> <span class="ft-grigio">${st.speseVere ? "quelle segnate nel gestionale, portate a fine anno" : (+p.spese_anno ? "quelle scritte nel profilo" : "nessuna: segnale nel gestionale")}</span></td></tr>` : ""}
           <tr><td>Contributi (${esc(ftEtich(FT_CASSE, p.cassa))})</td><td><b>${eur(st.contrib.tot)}</b>${st.contrib.fissi ? ` <span class="ft-grigio">di cui fissi ${eur(st.contrib.fissi)}</span>` : ""}${st.contrib.nota ? `<br><span class="ft-grigio">${esc(st.contrib.nota)}</span>` : ""}</td></tr>
-          <tr><td>Tasse (${esc(st.cosa)})</td><td><b>${eur(st.imposta)}</b>${p.regime === "ordinario" ? ` <span class="ft-grigio">senza detrazioni e addizionali</span>` : ""}</td></tr>
+          <tr><td>Tasse (${esc(st.cosa)})</td><td><b>${eur(st.imposta)}</b>${ord ? `<br><span class="ft-grigio">${ftIrpefPezzi(Math.max(0, st.reddito - st.contrib.tot)).map(x => x.al + "% su " + eur(x.su)).join(" · ")} · senza detrazioni</span>` : ""}</td></tr>
+          ${ord && st.addiz ? `<tr><td>Addizionale regionale</td><td><b>${eur(st.addiz.reg)}</b> <span class="ft-grigio">${st.addiz.lazio ? "Lazio: 1,73% fino a 28.000 €, 3,33% oltre" : "1,23%, il minimo: la tua Regione può chiedere di più"}</span></td></tr>
+          <tr><td>Addizionale comunale</td><td><b>${eur(st.addiz.com)}</b> <span class="ft-grigio">0,8%, il massimo: il tuo Comune può chiedere meno</span></td></tr>` : ""}
         </table>`;
+      } else if (st.srl) {
+        /* 2 dic 2026 — la Srl senza la % del commercialista: IRES + IRAP */
+        h += `<table class="fp-tab">
+          <tr><td>Utile (incassi − spese)</td><td><b>${eur(st.srl.utile)}</b> <span class="ft-grigio">${st.spese > 0 ? "spese segnate nel gestionale, portate a fine anno" : "nessuna spesa segnata: l'utile vero è più basso"}</span></td></tr>
+          <tr><td>IRES ${FT_IRES}%</td><td><b>${eur(st.srl.ires)}</b></td></tr>
+          <tr><td>IRAP ${String(st.srl.alIrap).replace(".", ",")}%</td><td><b>${eur(st.srl.irap)}</b> <span class="ft-grigio">circa${ftLazio(ftDati.cap) ? ", aliquota del Lazio" : ""}</span></td></tr>
+        </table>
+        <p class="ft-grigio">Sono le tasse della società. I tuoi contributi INPS da socio e le tasse sui soldi che ti prendi (stipendio o utili) sono a parte: il conto vero lo fa il commercialista. Se ti dà una %, scrivila nel profilo e uso quella.</p>`;
       } else {
         h += `<p class="ft-grigio">Calcolato con il ${esc(String(p.perc_commercialista))}% che ti ha detto il commercialista.</p>`;
       }
@@ -460,7 +575,7 @@ function ftCassaFuori(f){ if(!f||!('cassa_tipo' in f))return false; return Strin
       }
       h += `</div>`;
     } else if (!st.calcolabile) {
-      h += `<div class="fp-cons giallo"><div>${fpIc("palazzo")}</div><div><b>Per una società le tasse le calcola il commercialista</b>Chiedigli: «su 100 € che incasso, quanti ne devo mettere da parte?». Scrivi il numero nel profilo e ti faccio il salvadanaio.</div></div>`;
+      h += `<div class="fp-cons giallo"><div>${fpIc("palazzo")}</div><div><b>${p.forma === "srl" ? "Ancora nessun incasso quest'anno" : "Per una società le tasse le calcola il commercialista"}</b>Chiedigli: «su 100 € che incasso, quanti ne devo mettere da parte?». Scrivi il numero nel profilo e ti faccio il salvadanaio.</div></div>`;
       if (ftDati.ivaAnno > 0) h += `<div class="fp-cons giallo"><div>${fpIc("avviso")}</div><div><b>L'IVA non è tua</b>Quest'anno la società ha incassato <b>${eur(ftDati.ivaAnno)}</b> di IVA: tienili da parte.</div></div>`;
     } else {
       h += `<div class="fp-cons neutro"><div>${fpIc("salvadanaio")}</div><div><b>Ancora nessun incasso quest'anno</b>Quando segni pagata la prima fattura, qui ti dico quanto mettere da parte.${(p.cassa === "artigiani" || p.cassa === "commercianti") ? " Intanto ricorda: i contributi fissi INPS (" + eur(st.contrib.fissi) + " l'anno) si pagano anche senza incassi." : ""}</div></div>`;
@@ -486,8 +601,20 @@ function ftCassaFuori(f){ if(!f||!('cassa_tipo' in f))return false; return Strin
       `<div class="fp-cons ${c.tono}"><div>${fpIc(c.tono === "verde" ? "euro" : c.tono === "neutro" ? "info" : "avviso")}</div><div><b>${esc(c.t)}</b>${esc(c.s)}${c.t.indexOf("Non riesci") === 0 ? ` <button class="fp-link" data-action="ft-ravv">Calcola quanto costa</button>` : ""}</div></div>`).join("");
 
     h += ftStrumenti();
-    h += `<p class="fp-stima">${fpIc("bilancia")} È una <b>stima</b> fatta con le regole del 2026 sui tuoi incassi: niente detrazioni, niente addizionali, e le fatture che non segni pagate non ci sono. Il conto vero lo fa il tuo commercialista.</p>`;
+    h += `<p class="fp-stima">${fpIc("bilancia")} È una <b>stima</b> fatta con le regole del 2026 sui tuoi incassi: niente detrazioni, e le fatture che non segni pagate non ci sono. Il conto vero lo fa il tuo commercialista.</p>`;
     box.innerHTML = h;
+  }
+
+  /* 2 dic 2026 — la barra della soglia del forfettario (stesso stato di ftSoglia) */
+  function ftSogliaHTML(S) {
+    const col = S.stato === "ok" ? "var(--ok)" : S.stato === "vicino" ? "var(--attesa)" : "var(--err)";
+    const frase = S.stato === "ok" ? `<span class="fp-verde">Sei lontano dalla soglia.</span>`
+      : S.stato === "vicino" ? `<b>Ti stai avvicinando alla soglia:</b> dillo al commercialista.`
+      : S.stato === "sopra" ? `<b class="fp-rosso">Sopra ${eur(S.soglia)}:</b> dall'anno prossimo passi all'ordinario. Chiama il commercialista prima di dicembre.`
+      : `<b class="fp-rosso">Sopra ${eur(S.uscita)} esci dal forfettario subito.</b> Chiama il commercialista adesso.`;
+    return `<div class="ft-soglia"><div class="ft-soglia-t"><b>Soglia del forfettario</b><span>${eur(S.inc)} su ${eur(S.soglia)}</span></div>
+      <div class="ft-soglia-barra" role="img" aria-label="${S.su} per cento della soglia"><span style="width:${Math.max(S.su, 1)}%;background:${col}"></span></div>
+      <div class="ft-soglia-d">Se continui così, a fine anno: <b>${eur(S.pr)}</b> · ${frase}</div></div>`;
   }
 
   function ftStrumenti() {
@@ -531,9 +658,12 @@ function ftCassaFuori(f){ if(!f||!('cassa_tipo' in f))return false; return Strin
         <div class="field"><label>Il tuo commercialista ti ha detto una % da mettere da parte? (facoltativo)</label><input id="ft-perc" type="text" inputmode="decimal" autocomplete="off" value="${esc(fpNumTesto(p.perc_commercialista || ""))}" placeholder="Es. 30"></div>
         <div class="sh-nota">Non sai una risposta? Lascia com'è e chiedi al commercialista: la puoi cambiare quando vuoi.</div>
       </div></div></div>`,
+      (typeof ctrTastoHTML === "function" ? ctrTastoHTML("fiscoprofilo") : "") +
       `<button class="btn b-cancel" data-action="close">Annulla</button>
        <button class="btn-primary b-save" data-action="ft-salva">Salva</button>`);
     ftFormMostra();
+    /* 2 dic 2026 — caselle rosse/arancio/verdi (CtrRegole.profilo, js/ctr-regole.js) */
+    try { if (typeof ctrAscolta === "function") ctrAscolta("fiscoprofilo"); } catch (e) {}
   }
 
   /* mostra solo le domande che servono: una SRL non ha il forfettario */
@@ -696,7 +826,7 @@ function ftCassaFuori(f){ if(!f||!('cassa_tipo' in f))return false; return Strin
   function ftIcsUid(d, t) { let h = 0; for (const c of d + t) h = (h * 31 + c.charCodeAt(0)) | 0; return "ti-fisco-" + d + "-" + (h >>> 0).toString(36) + "@trovaimpresa.com"; }
   function ftIcs() {
     if (!ftProfilo || !ftDati) { toast("Prima compila il profilo fiscale"); return; }
-    const L = ftScadenze(ftProfilo, ftStima(ftProfilo, ftProiezione(ftDati.incassi).val), ftDati, true);
+    const L = ftScadenze(ftProfilo, ftStimaAnno(ftProfilo, ftDati.incassi, ftDati.spese, ftDati.cap), ftDati, true);
     if (!L.length) { toast("Nessuna scadenza da mettere"); return; }
     const ora = new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
     const giornoDopo = d => { const [y, m, g] = d.split("-").map(Number), x = new Date(y, m - 1, g + 1); return x.getFullYear() + String(x.getMonth() + 1).padStart(2, "0") + String(x.getDate()).padStart(2, "0"); };

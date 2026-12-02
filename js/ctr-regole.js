@@ -364,17 +364,20 @@
      IL PROFILO FISCALE — caselle: anno, regime, a5 ("5"/"15"),
      coeff (o "altro" con coeffAltro), spese, perc.
      opz.annoOra = l'anno di adesso
+     opz.chiA / opz.chiCon (2 dic 2026): «a Lucia» / «con Lucia» nel sito
+               (se mancano), «al commercialista» / «col commercialista»
+               nel gestionale delle imprese
      =============================================================== */
   function profilo(L, opz) {
     opz = opz || {};
-    var out = [];
+    var out = [], chiA = opz.chiA || "a Lucia", chiCon = opz.chiCon || "con Lucia";
     var adesso = opz.annoOra || new Date().getFullYear();
     var aT = L.get("anno"), a = aT ? +aT : null, reg = L.get("regime");
     if (aT && !(/^\d{4}$/.test(aT) && a >= 1950 && a <= adesso)) out.push({ campo: "anno", grave: "rosso", dice: "Scrivi l'anno con 4 cifre, es. 2026 (non nel futuro)." });
     else if (reg === "forfettario" && L.get("a5") === "5") {
       if (!aT) out.push({ campo: "anno", grave: "arancio", dice: "Hai scelto il 5%: scrivi l'anno di apertura, il 5% vale solo per i primi 5 anni." });
       else if (a + 4 < adesso) out.push({ campo: "a5", grave: "rosso",
-        dice: "Il 5% vale per i primi 5 anni: hai aperto nel " + a + ", dal " + (a + 5) + " si paga il 15%. Chiedi a Lucia." });
+        dice: "Il 5% vale per i primi 5 anni: hai aperto nel " + a + ", dal " + (a + 5) + " si paga il 15%. Chiedi " + chiA + "." });
     }
     if (reg === "forfettario" && L.get("coeff") === "altro") {
       var c = numIt(L.get("coeffAltro"));
@@ -386,7 +389,7 @@
     if (pT) {
       var p = numIt(pT);
       if (p === null || isNaN(p) || p < 0 || p > 100) out.push({ campo: "perc", grave: "rosso", dice: "Scrivi un numero da 0 a 100." });
-      else if (p > 50) out.push({ campo: "perc", grave: "arancio", dice: "Più della metà di quello che incassi? Controlla con Lucia, sembra troppo." });
+      else if (p > 50) out.push({ campo: "perc", grave: "arancio", dice: "Più della metà di quello che incassi? Controlla " + chiCon + ", sembra troppo." });
     }
     return out;
   }

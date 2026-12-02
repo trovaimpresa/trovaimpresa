@@ -54,7 +54,7 @@
           if (inps) righe.push("Riduzione INPS del 35%: " + (p.riduzione35 ? "ATTIVA (i numeri qui sotto sono già ridotti)." : "NON attiva (non l'ha chiesta: i numeri qui sotto sono pieni)."));
         }
         const pr = ftProiezione(inc);
-        const st = ftStima(p, pr.val);
+        const st = ftStimaAnno(p, inc, sp.tot, (d.az || {}).cap);   /* 2 dic: con spese e CAP */
         if (st.totale != null && st.calcolabile) {
           righe.push((pr.doy >= 60 ? "Incassato previsto a fine " + Y + " (se continua così): " + eur(pr.val) + ". " : "")
             + "Stima tasse e contributi dell'anno intero: " + eur(st.totale) + " (contributi " + eur(st.contrib.tot) + ", di cui fissi " + eur(st.contrib.fissi || 0) + "; " + st.cosa + " " + eur(st.imposta) + ").");

@@ -146,9 +146,9 @@ const avHtml=`
     const _regFisco=_azFisco==="forfettario"?"RF19":(_azFisco==="ordinario"?"RF01":"");
     const reg=a.regime_fiscale||_regFisco||"";
     const _regNota=(!a.regime_fiscale&&_regFisco)
-      ? '<div class="sh-nota">L\'ho preso da «Tasse e fisco»: controllalo e premi Salva.</div>'
+      ? '<div class="sh-nota">L\'ho preso da «Contabilità»: controllalo e premi Salva.</div>'
       : ((a.regime_fiscale&&_regFisco&&((a.regime_fiscale==="RF19")!==(_regFisco==="RF19")))
-        ? '<div class="sh-nota"><b class="az-rosso">Attenzione:</b> in «Tasse e fisco» hai scritto <b>'+_azFisco+'</b>. Qui c\'è un regime diverso: controlla qual è quello giusto.</div>'
+        ? '<div class="sh-nota"><b class="az-rosso">Attenzione:</b> in «Contabilità» hai scritto <b>'+_azFisco+'</b>. Qui c\'è un regime diverso: controlla qual è quello giusto.</div>'
         : (!reg?'<div class="sh-nota">Se non lo sai, chiedilo al commercialista: decide se nella fattura c\'è l\'IVA.</div>':""));
     /* Modulo lungo -> finestra grande a due colonne, come persona, lavoro e
        preventivo. A sinistra chi sei e dove sei, a destra fisco e cantiere.

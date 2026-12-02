@@ -954,11 +954,10 @@
     var resta = (cent(inc.tot) - cent(spese) - cent(tasse || 0)) / 100;
     var C = { inc: inc.tot, spese: spese, tasse: tasse, resta: resta };
     var p = D.fisco;
-    if (p && p.regime === 'forfettario' && typeof FT_SOGLIA_FORF !== 'undefined' && typeof ftProiezione === 'function') {
-      var pr = ftProiezione(inc.tot).val;
-      C.soglia = FT_SOGLIA_FORF; C.uscita = FT_USCITA_FORF; C.pr = cent(pr) / 100;
-      C.su = Math.min(100, Math.round(inc.tot / FT_SOGLIA_FORF * 100));
-      C.stato = inc.tot > FT_USCITA_FORF || pr > FT_USCITA_FORF ? 'fuori' : (inc.tot > FT_SOGLIA_FORF || pr > FT_SOGLIA_FORF) ? 'sopra' : pr > FT_SOGLIA_FORF * 0.85 ? 'vicino' : 'ok';
+    if (p && p.regime === 'forfettario' && typeof ftSoglia === 'function') {
+      /* 2 dic 2026 — la regola della soglia sta in js/gest-fisco-tasse.js (ftSoglia), la stessa di «Contabilità» */
+      var Sg = ftSoglia(inc.tot);
+      C.soglia = Sg.soglia; C.uscita = Sg.uscita; C.pr = cent(Sg.pr) / 100; C.su = Sg.su; C.stato = Sg.stato;
     }
     return C;
   }

@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/gestionale.css?v=28nov-s7">
+<link rel="stylesheet" href="/css/gestionale.css?v=2dic-cont">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@600&family=IBM+Plex+Sans:wght@500;600;700&display=swap">
 <link rel="stylesheet" href="/css/gestionale-stile.css?v=46">
 <link rel="stylesheet" href="/css/app-iphone.css?v=29nov-o">
@@ -251,7 +251,7 @@ try{if(/TrovaImpresaApp/i.test(navigator.userAgent)){
       <!-- 27 settembre 2026 — TASSE E FISCO.
            28 settembre 2026: ACCESA PER TUTTI (ok di Alessio). Vale per
            impresa, artigiano e professionista: stesso file, stessa voce. -->
-      <button data-tab="fisco" id="tab-fisco"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg><span>Tasse e fisco</span><span class="tab-cnt" id="cnt-fisco"></span></button>
+      <button data-tab="fisco" id="tab-fisco"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg><span>Contabilità</span><span class="tab-cnt" id="cnt-fisco"></span></button>
       <button data-tab="prezzario" id="tab-prezzario" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41 12 22l-9-9V3h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg><span>Prezzario</span><span class="tab-cnt" id="cnt-prezzario"></span></button>
       <!-- 20 agosto 2026 — GLI STATI DI AVANZAMENTO, TUTTI IN UN POSTO SOLO.
            Prima per vedere un SAL bisognava entrare nel computo giusto: con
@@ -593,7 +593,7 @@ try{if(/TrovaImpresaApp/i.test(navigator.userAgent)){
 
     <!-- 27 settembre 2026 — la riempie js/gest-fisco.js -->
     <section id="fisco">
-      <div class="sec-head"><h2>Tasse e fisco</h2></div>
+      <div class="sec-head"><h2>Contabilità</h2></div>
       <div class="fp-nav" id="fisco-nav"></div>
       <div id="fisco-corpo"></div>
     </section>
@@ -784,7 +784,7 @@ try{if(/TrovaImpresaApp/i.test(navigator.userAgent)){
 <script src="/js/gest-prev-controllo.js?v=19nov-cest"></script>
 <script src="/js/gest-capo-tel.js?v=7nov1"></script>
 <script src="/js/mappa-indirizzo.js?v=19nov-mappa"></script>
-<script src="/js/gest-azienda.js?v=1dic-ateco"></script>
+<script src="/js/gest-azienda.js?v=2dic-cont"></script>
 <script src="/js/gest-avvisi-telefono.js?v=8nov1"></script>
 <script src="/js/gest-promemoria.js?v=24nov-sp2"></script>
 <script src="/js/gest-giornate.js?v=28nov-s11"></script>
@@ -793,11 +793,11 @@ try{if(/TrovaImpresaApp/i.test(navigator.userAgent)){
 <script src="/js/gest-acquisti.js?v=11nov1"></script>
 <script src="/js/gest-bolle-fatture.js?v=11nov10"></script>
 <script src="/js/gest-parla.js?v=26nov-mz"></script>
-<script src="/js/gest-fisco.js?v=18nov1"></script>
-<script src="/js/gest-fisco-tasse.js?v=2dic"></script>
-<script src="/js/gest-fisco-confronto.js?v=18nov1"></script>
-<script src="/js/gest-fisco-vivere.js?v=28nov-s10b"></script>
-<script src="/js/gest-fisco-ai.js?v=18nov1"></script>
+<script src="/js/gest-fisco.js?v=2dic-cont"></script>
+<script src="/js/gest-fisco-tasse.js?v=2dic-cont"></script>
+<script src="/js/gest-fisco-confronto.js?v=2dic-cont"></script>
+<script src="/js/gest-fisco-vivere.js?v=2dic-cont"></script>
+<script src="/js/gest-fisco-ai.js?v=2dic-cont"></script>
 <script src="/js/gest-fornitori.js?v=27nov-s5"></script>
 <script src="/js/gest-mezzi.js?v=28nov-sq"></script>
 <script src="/js/gest-ai-cantiere.js?v=26nov-sc"></script>
@@ -812,8 +812,8 @@ try{if(/TrovaImpresaApp/i.test(navigator.userAgent)){
 <script src="/js/gest-base.js?v=19nov-pra2"></script>
 <script src="/js/gest-reparti.js?v=28nov-s10b"></script>
 <script src="/js/gest-ingresso.js?v=28nov-s9"></script>
-<script src="/js/ctr-regole.js?v=2dic"></script>
-<script src="/js/gest-ai-moduli.js?v=2dic-ctr"></script>
+<script src="/js/ctr-regole.js?v=2dic-cont"></script>
+<script src="/js/gest-ai-moduli.js?v=2dic-cont"></script>
 <script src="/js/gest-riepilogo-schede.js?v=28nov-s11"></script>
 <script src="/js/gest-schede-clienti.js?v=28nov-sq"></script>
 <script src="/js/gest-carte-documenti.js?v=28nov-s8"></script>

@@ -937,6 +937,12 @@
       caselle:"#cr-tit,#cr-ente,#cr-data,#cr-cfp",
       dentro:[],
       regole:ctrRegoleCorso
+    },
+    /* 2 dic 2026 — il profilo fiscale di «Contabilità» (js/gest-fisco-tasse.js) */
+    fiscoprofilo:{
+      caselle:"#ft-forma,#ft-regime,#ft-anno,#ft-5,#ft-coeff,#ft-coeff-altro,#ft-spese,#ft-perc",
+      dentro:[],
+      regole:ctrRegoleFiscoProfilo
     }
   };
 
@@ -1284,6 +1290,21 @@
      rifiuta lo SDI, non il gestionale.
      ============================================================ */
   /* 2 dic 2026 — il corpo sta in js/ctr-regole.js (CtrRegole.cliente) */
+  /* 2 dic 2026 — IL PROFILO FISCALE: le regole stanno in js/ctr-regole.js
+     (CtrRegole.profilo, le stesse del Gestionale contabilita' sito). Qui solo
+     il lettore: i nomi delle caselle di «Contabilità» sono #ft-… */
+  const CTR_FT={ anno:"ft-anno", regime:"ft-regime", a5:"ft-5", coeff:"ft-coeff", coeffAltro:"ft-coeff-altro", spese:"ft-spese", perc:"ft-perc" };
+  function ctrRegoleFiscoProfilo(){
+    const v=id=>{ const e=document.getElementById(id); return e?String(e.value||"").trim():""; };
+    const f=v("ft-forma"), soc=f==="societa_persone"||f==="srl";
+    const L={ get:function(n){
+      if(n==="regime") return soc?"ordinario":v("ft-regime");
+      if(n==="a5"){ const e=document.getElementById("ft-5"); return e&&e.checked?"5":"15"; }
+      return CTR_FT[n]?v(CTR_FT[n]):"";
+    }, tipo:function(){ return ""; } };
+    return CtrRegole.profilo(L,{ annoOra:+todayStr().slice(0,4), chiA:"al commercialista", chiCon:"col commercialista" })
+      .map(x=>Object.assign({},x,{ campo:CTR_FT[x.campo]||x.campo }));
+  }
   function ctrRegoleCliente(L){
     return CtrRegole.cliente(L||ctrDalModulo());
   }

@@ -5181,6 +5181,7 @@ body:has(#ti-fondatore) .sheet--grande{
 #fisco .fi-msg{font-size:21.5px}
 #fisco .fi-barra textarea{font-size:21.5px}
 #fisco .ft-sc-piu{font-size:20.5px}
+#fisco .ft-soglia-t{font-size:23px} #fisco .ft-soglia-t span{font-size:19px;font-weight:700} #fisco .ft-soglia-d{font-size:20.5px;font-weight:600} #fisco .ft-soglia-barra{height:22px}
 /* «Da fare adesso» in cima al reparto (28/09) */
 #fisco-adesso:empty{display:none}
 .fp-adesso{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center;background:var(--card);border:1px solid var(--bordo);border-left:5px solid #3f6fd8;border-radius:16px;padding:16px 20px;margin:0 0 18px;box-shadow:0 4px 16px rgba(16,24,40,.07)}
@@ -6589,3 +6590,10 @@ body .wrap section .tab-tot span, body .wrap section .tab-tot b{ color:#fff !imp
   .lav-pstati-sel{display:block;flex:1;min-width:0;min-height:44px;font-size:16px;padding:8px 12px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#0f172a}
   .lav-pstati .lav-pstati-t{white-space:nowrap;width:auto;margin-right:0}
 }
+/* 2 dic 2026 — Contabilità: la soglia del forfettario (js/gest-fisco-tasse.js ftSogliaHTML) */
+.ft-soglia{background:var(--card);border:1px solid var(--bordo);border-radius:14px;padding:14px 16px;margin:0 0 14px}
+.ft-soglia-t{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:15.5px}
+.ft-soglia-t span{color:var(--testo-2);font-size:14.5px}
+.ft-soglia-barra{height:18px;background:var(--sfondo);border-radius:999px;overflow:hidden;margin:10px 0 8px}
+.ft-soglia-barra span{display:block;height:100%;border-radius:999px}
+.ft-soglia-d{font-size:14.5px;line-height:1.45}
