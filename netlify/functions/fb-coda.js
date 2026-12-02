@@ -13,7 +13,7 @@
 // Ogni post consegnato si scrive in fb_pubblicati: se Make richiama, quel
 // post non torna (niente doppioni sulla pagina).
 // ⛔ Il gruppo NO: Facebook non lascia pubblicare nei gruppi in automatico.
-const { igSitoDelTurno, testoIgSito, testoInstagram, immaginiInstagram, SITO, marchioDelGiorno, gestionaleDelGiorno, testoVetrina, testoSubappalto, testoOfferta, testoIscritto, testoMarchio, testoGestionale, sezioneDelGiorno, testoSezione } = require('./lib/fb-testi');
+const { igSeraDelGiorno, testoIgSito, testoInstagram, immaginiInstagram, SITO, marchioDelGiorno, gestionaleDelGiorno, testoVetrina, testoSubappalto, testoOfferta, testoIscritto, testoMarchio, testoGestionale, sezioneDelGiorno, testoSezione } = require('./lib/fb-testi');
 
 const SUPABASE_URL = process.env.SUPABASE_URL || 'https://nacvrsgkyfavykxjxszu.supabase.co';
 const SERVICE_KEY = process.env.SUPABASE_SERVICE_KEY;
@@ -94,9 +94,11 @@ exports.handler = async (event) => {
   try {
     const v = await vetrina(giorno, turno);
     if (v) post.push(v);
-    // 28 nov 2026: mattina e sera un post SOLO per Instagram sul sito
-    if (turno === 1 || turno === 3) {
-      const ig = igSitoDelTurno(turno);
+    // 28 nov 2026: un post SOLO per Instagram sul sito.
+    // 2 dic 2026 (scelta B): la mattina su Instagram va la Vetrina 1;
+    // la sera la locandina del giorno della settimana (igSeraDelGiorno).
+    if (turno === 3) {
+      const ig = igSeraDelGiorno();
       post.push({ chiave: `igs:${giorno}:${turno}`, _t: 'igs', _id: ig.id, solo_ig: true, titolo: 'Instagram: ' + ig.id, testo: testoIgSito(ig) });
     }
     if (turno === 1) {
@@ -134,10 +136,14 @@ exports.handler = async (event) => {
       // 28 nov 2026: INSTAGRAM. ig_foto = la prima immagine (post a foto
       // singola); ig_carosello = tutte, solo se sono almeno 2 (post a carosello).
       ...(() => {
-        const im = immaginiInstagram(p._t, p._id);
+        // solo la Vetrina del mattino va anche su Instagram (2 dic 2026)
+        const vetIg = p._t === 'vet' && turno === 1;
+        const im = p._t === 'vet' && !vetIg ? [] : immaginiInstagram(p._t, p._id, p.foto);
+        let igt = p.solo_ig ? p.testo : testoInstagram(p.testo);
+        if (vetIg) igt = igt.replace('Ecco alcuni dei suoi lavori 👇', im.length > 1 ? 'Scorri le foto dei suoi lavori ➡️' : 'Ecco uno dei suoi lavori');
         return {
           ...(p.solo_ig ? { solo_ig: true } : {}),
-          ig_testo: p.solo_ig ? p.testo : testoInstagram(p.testo),
+          ig_testo: igt,
           ig_foto: im[0] || '',
           ig_carosello: im.length > 1 ? im.map(u => ({ media_type: 'IMAGE', image_url: u })) : []
         };

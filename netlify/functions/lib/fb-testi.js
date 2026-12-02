@@ -300,7 +300,10 @@ function fotoInstagram(u) {
 // 28 nov 2026 (Alex): su Instagram SOLO il sito, un pezzo alla volta.
 // Vetrine, marchi e il resto restano su Facebook: per loro niente immagine
 // Instagram, quindi Make salta il ramo di Instagram.
-function immaginiInstagram(tipo, id) {
+// 2 dic 2026 (Alex, scelta B): su Instagram anche la Vetrina del MATTINO,
+// con le foto dei lavori ritagliate 4:5 (max 10, limite del carosello).
+function immaginiInstagram(tipo, id, foto) {
+  if (tipo === 'vet') return (foto || []).slice(0, 10).map(fotoInstagram);
   return tipo === 'igs' && IG_SITO.some(x => x.id === id) ? [`${IG_FISSE}/sito/${id}.jpg`] : [];
 }
 const IG_TAG = '#trovaimpresa #edilizia #ristrutturazione #lavoriincasa #artigiani #impreseedili';
@@ -326,8 +329,25 @@ function igSitoDelTurno(turno, d = new Date()) {
   const n = Math.floor(Date.parse(g + 'T12:00:00Z') / 864e5) * 2 + (turno === 3 ? 1 : 0);
   return IG_SITO[(n + 9) % IG_SITO.length]; // +9: il primo, la sera del 28 nov, e' «cosa»
 }
+// 2 dic 2026 (Alex, scelta B): la SERA su Instagram una locandina decisa dal
+// giorno della settimana, come su Facebook:
+//   lun sito  mar gestionale  mer forum  gio subappalti+offerte (lavoro)
+//   ven sito  sab gestionale  dom sito per chi cerca un'impresa
+// Nei giorni «sito» le locandine girano; la domenica solo quelle per i clienti.
+const IG_SITO_TUTTE = ['cosa', 'trova', 'scheda', 'preventivo', 'citta', 'mestieri', 'vetrina', 'iscrizione', 'guide'];
+const IG_SITO_CLIENTI = ['cosa', 'trova', 'scheda', 'preventivo', 'citta', 'mestieri', 'guide'];
+const IG_SERA = ['dom', 'sito', 'gestionale', 'forum', 'lavoro', 'sito', 'gestionale'];
+function igSeraDelGiorno(d = new Date()) {
+  const g = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Rome' }).format(d);
+  const n = Math.floor(Date.parse(g + 'T12:00:00Z') / 864e5);
+  const wd = GIORNI[new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: 'Europe/Rome' }).format(d)];
+  const tipo = IG_SERA[wd];
+  const id = tipo === 'dom' ? IG_SITO_CLIENTI[n % IG_SITO_CLIENTI.length]
+    : tipo === 'sito' ? IG_SITO_TUTTE[n % IG_SITO_TUTTE.length] : tipo;
+  return IG_SITO.find(x => x.id === id);
+}
 function testoIgSito(x) {
   return [...x.righe, '', '👉 trovaimpresa.com: link nella bio 👆', '', IG_TAG].join('\n');
 }
 
-module.exports = { IG_SITO, igSitoDelTurno, testoIgSito, testoInstagram, immaginiInstagram, testoVetrina, SITO, MARCHI, GIRO, marchioDelGiorno, testoSubappalto, testoOfferta, testoIscritto, testoMarchio, GESTIONALE, gestionaleDelGiorno, testoGestionale, SEZIONI, sezioneDelGiorno, testoSezione };
+module.exports = { IG_SITO, igSitoDelTurno, igSeraDelGiorno, testoIgSito, testoInstagram, immaginiInstagram, testoVetrina, SITO, MARCHI, GIRO, marchioDelGiorno, testoSubappalto, testoOfferta, testoIscritto, testoMarchio, GESTIONALE, gestionaleDelGiorno, testoGestionale, SEZIONI, sezioneDelGiorno, testoSezione };
