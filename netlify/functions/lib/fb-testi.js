@@ -319,6 +319,8 @@ const IG_SITO = [
   { id: 'vetrina', righe: ['🏗️ Hai un\'impresa o sei un artigiano?', '', 'Su TrovaImpresa hai la tua vetrina online, gratis: i clienti della tua zona ti trovano, vedono i tuoi lavori e ti scrivono direttamente.', '', 'Una vetrina in più, sempre aperta.'] },
   { id: 'iscrizione', righe: ['✍️ Iscriversi è facile.', '', 'Nome, mestiere, città: in 2 minuti la tua impresa è online.', 'Con l\'iscrizione hai anche il gestionale e il forum.', '', '✅ Tutto gratis, senza carta di credito.'] },
   { id: 'gestionale', righe: ['💼 Il gestionale per imprese edili e artigiani.', '', 'Preventivi, fatture, cantieri, squadra e scadenze in un posto solo. Funziona anche dal telefono.', '', '✅ Gratis per chi si iscrive a TrovaImpresa.'] },
+  // 2 dic 2026: seconda locandina del gestionale, esce il sabato sera
+  { id: 'gestionale-2', righe: ['📱 Basta fogli e quaderni nel furgone.', '', 'Con il gestionale di TrovaImpresa il preventivo lo fai dal telefono, in cantiere.', 'Il cliente lo firma da un link e dal preventivo nasce la fattura.', '', '✅ Gratis per chi si iscrive a TrovaImpresa.'] },
   { id: 'forum', righe: ['💬 Un problema in casa o un lavoro da fare?', '', 'Nel Forum Edilizia di TrovaImpresa fai la tua domanda e ti rispondono imprese e artigiani veri.', '', 'Gratis, anche senza iscriverti.'] },
   { id: 'lavoro', righe: ['👷 Subappalti e lavoro in edilizia.', '', 'Le imprese trovano subappaltatori, squadre e operai.', 'Chi cerca lavoro trova gli annunci della sua zona.', '', '✅ Pubblicare e cercare è gratis.'] },
   { id: 'guide', righe: ['💶 Quanto costa rifare il bagno? E imbiancare casa?', '', 'Nelle guide di TrovaImpresa trovi i prezzi veri dei lavori, con i calcolatori.', '', 'Prima di chiamare un\'impresa, sai già quanto spendi.'] }
@@ -332,11 +334,11 @@ function igSitoDelTurno(turno, d = new Date()) {
 // 2 dic 2026 (Alex, scelta B): la SERA su Instagram una locandina decisa dal
 // giorno della settimana, come su Facebook:
 //   lun sito  mar gestionale  mer forum  gio subappalti+offerte (lavoro)
-//   ven sito  sab gestionale  dom sito per chi cerca un'impresa
+//   ven sito  sab gestionale (la seconda, gestionale-2)  dom sito per chi cerca un'impresa
 // Nei giorni «sito» le locandine girano; la domenica solo quelle per i clienti.
 const IG_SITO_TUTTE = ['cosa', 'trova', 'scheda', 'preventivo', 'citta', 'mestieri', 'vetrina', 'iscrizione', 'guide'];
 const IG_SITO_CLIENTI = ['cosa', 'trova', 'scheda', 'preventivo', 'citta', 'mestieri', 'guide'];
-const IG_SERA = ['dom', 'sito', 'gestionale', 'forum', 'lavoro', 'sito', 'gestionale'];
+const IG_SERA = ['dom', 'sito', 'gestionale', 'forum', 'lavoro', 'sito', 'gestionale-2']; // sab: la seconda del gestionale
 function igSeraDelGiorno(d = new Date()) {
   const g = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Rome' }).format(d);
   const n = Math.floor(Date.parse(g + 'T12:00:00Z') / 864e5);
