@@ -113,7 +113,7 @@
       /* 29 nov 2026 (Alex: «le pubblicita che ho sul sito mettiamole su ogni pagina
          indicizzata»): un riquadro Google AdSense pulito prima del video, su ogni pagina
          pubblica che non ne ha gia' uno. Se Google non riempie lo spazio, sparisce. */
-      if (!document.querySelector('.ti-ads, ins.adsbygoogle')) {
+      if (!/TrovaImpresaApp-Android/.test(navigator.userAgent) && !document.querySelector('.ti-ads, ins.adsbygoogle')) {
         var cs = document.createElement('style');
         cs.textContent = '.ti-ads{margin:26px auto;text-align:center;clear:both;max-width:970px;padding:0 20px}' +
           '.ti-ads small{display:block;font:600 12px/1.4 system-ui,sans-serif;letter-spacing:.06em;color:#8a94a3;margin-bottom:6px;text-transform:uppercase}' +

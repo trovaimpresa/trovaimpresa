@@ -96,6 +96,7 @@
 
   // l'annuncio Google parte solo quando lo spazio si vede ed ha la sua misura
   function accendiGoogle(box) {
+    if (/TrovaImpresaApp-Android/.test(navigator.userAgent)) return;
     if (box.getAttribute('data-acceso') === '1') return;
     var r = box.getBoundingClientRect();
     if (r.width < 120 || r.height < 80) return;

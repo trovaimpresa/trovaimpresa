@@ -119,7 +119,7 @@
   var privataCmp = /^\/(admin|pannello-|login-|gestionale-(app|negozio|noleggio|operatore|config|invito))/i.test(location.pathname || '/');
   if (!privataCmp) {
     try {
-      if (!document.querySelector('script[src*="adsbygoogle.js"]')) {
+      if (!/TrovaImpresaApp-Android/.test(navigator.userAgent) && !document.querySelector('script[src*="adsbygoogle.js"]')) {
         var ads = document.createElement('script');
         ads.async = true;
         ads.crossOrigin = 'anonymous';
