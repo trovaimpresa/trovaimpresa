@@ -392,7 +392,7 @@ async def mezzi(r):
 async def fisco(r):
     pg = r.pg
     await entra(r)
-    await r.apri_voce("fisco", "Apri «Tutto il resto» e premi «Tasse e fisco».")
+    await r.apri_voce("fisco", "Nel menu, sotto «Conti e documenti», premi «Contabilità».")
     await r.dici("In cima vedi subito se c'è qualcosa da fare adesso.")
     await r.aspetta(2.8)
     await r.dici("«Farsi pagare»: chi ti deve soldi e da quanto.")
@@ -402,6 +402,9 @@ async def fisco(r):
     await r.aspetta(2.6)
     await r.dici("«Quanto ti resta»: quello che ti rimane in tasca, tolte le tasse.")
     await r.clicca(pg.locator('section#fisco [data-action="fp-sez"]:visible').nth(2))
+    await r.aspetta(2.8)
+    await r.dici("«Chiedi all'AI»: fai una domanda sui tuoi conti e ti risponde.")
+    await r.clicca(pg.locator('section#fisco [data-action="fp-sez"]:visible').nth(3))
     await r.aspetta(3)
 
 async def prezzario(r):
