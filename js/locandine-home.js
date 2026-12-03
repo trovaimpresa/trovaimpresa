@@ -18,7 +18,7 @@
   var BORDO_MIN = 6;              // piu' vicino di cosi' al bordo schermo non si va
   var DISTANZA_MIN = 8;           // distanza minima dal riquadro della pagina
   var SCALINO = 0.85;            // ogni fascia e' l'85% di quella sopra
-  var MINIMA = 140;               // sotto questa non si mostra: coprirebbe il testo
+  var MINIMA = 200;               // sotto questa non si mostra: coprirebbe il testo
   var TELEFONO = '(max-width:1100px)';
 
   // Chi sta dove. Ogni posto ha la sua locandina, sempre la stessa.
@@ -82,6 +82,8 @@
     '.tlm-btn{background:#eef1f5;color:#0a2a4d;font-weight:800;font-size:clamp(12px,3.6cqw,15px);padding:8px 12px;border-radius:999px;white-space:nowrap}' +
     '.tlm:hover .tlm-btn{background:#e1e7ef}' +
     '.tlm-box{container-type:inline-size}a.tlm-box,a.tlm-box *{text-decoration:none !important}' +
+    '.ti-loc-riga{display:none;gap:20px;justify-content:center;max-width:1080px;width:100%;margin:20px auto;padding:0 20px;box-sizing:border-box}' +
+    '.ti-loc-in{flex:1 1 0;min-width:0;max-width:520px;height:190px;border-radius:14px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.12)}' +
     '.tlg{width:100%;height:100%;display:flex;flex-direction:column;background:transparent}' +
     '.tlg small{display:block;font:600 11px/1.4 system-ui,sans-serif;letter-spacing:.06em;color:#8a94a3;text-transform:uppercase;text-align:center;margin-bottom:4px}' +
     '.tlg.vuoto{visibility:hidden}';
@@ -137,6 +139,7 @@
     if (!alto.length) return;
 
     creaColonna();
+    creaRighe();
     sistema(alto);
     window.addEventListener('resize', function () { sistema(alto); }, { passive: true });
   }
@@ -167,6 +170,47 @@
       a.setAttribute('data-google', '1');
       a.style.cursor = 'default';
     }
+  }
+
+
+  // 3 dic 2026 (Alex: «nei PC di altre persone non si vedono»): sotto i ~1700 px i
+  // lati non hanno posto e tutto spariva, restavano solo AdSense e la fascia in
+  // fondo. Ora, dove il lato non basta, la stessa coppia entra DENTRO la pagina,
+  // in una riga larga subito dopo la sua sezione (computer; sul telefono resta com'era).
+  function creaRighe() {
+    var passi = {};
+    IN_COLONNA.forEach(function (v) {
+      if (!document.querySelector(v.sez)) return;
+      (passi[v.passo] = passi[v.passo] || []).push(v);
+    });
+    Object.keys(passi).forEach(function (p) {
+      var sez = document.querySelector(passi[p][0].sez);
+      aggiungiRiga(sez, 'p' + p, passi[p].map(function (v) { return v.marchio ? { marchio: v.marchio } : { google: true }; }));
+    });
+    var hero = document.querySelector('section.hero');
+    if (hero) aggiungiRiga(hero, 'alto', [{ marchio: 'plenitude' }]);
+  }
+  function aggiungiRiga(sez, nome, voci) {
+    if (!sez || !sez.parentNode) return;
+    var riga = document.createElement('div');
+    riga.className = 'ti-loc-riga';
+    riga.setAttribute('data-riga', nome);
+    voci.forEach(function (v) {
+      var a = document.createElement(v.marchio ? 'a' : 'div');
+      a.className = 'ti-loc-in tlm-box';
+      if (v.marchio) {
+        var m = M[v.marchio];
+        a.setAttribute('href', linkMarchio(m));
+        a.setAttribute('target', '_blank');
+        a.setAttribute('rel', 'sponsored nofollow noopener');
+        a.setAttribute('data-marchio', v.marchio);
+        a.innerHTML = cartaMarchio(m);
+      } else {
+        a.setAttribute('data-google', '1');
+      }
+      riga.appendChild(a);
+    });
+    sez.parentNode.insertBefore(riga, sez.nextSibling);
   }
 
   function creaColonna() {
@@ -299,14 +343,28 @@
       });
     }
 
+    // dove la colonna e' spenta (lato troppo stretto) la coppia entra nella pagina
+    var righe = document.querySelectorAll('.ti-loc-riga');
+    for (var ri = 0; ri < righe.length; ri++) {
+      var nome = righe[ri].getAttribute('data-riga'), spenta;
+      if (nome === 'alto') spenta = !(alto.length && alto[0].a.style.display === 'flex');
+      else {
+        spenta = true;
+        for (var ci = 0; ci < l.length; ci++)
+          if (l[ci].getAttribute('data-passo') === nome.slice(1) && l[ci].style.display !== 'none') spenta = false;
+      }
+      righe[ri].style.setProperty('display', (!telefono && spenta) ? 'flex' : 'none', 'important');
+    }
+
     // i marchi sono ai lati? allora la fascia dei marchi in mezzo alla pagina
     // si nasconde (stessa regola di js/marchi-lati.js: tutti o nessuno)
-    var marchi = document.querySelectorAll('[data-marchio]'), tutti = marchi.length > 0;
+    var marchi = document.querySelectorAll('[data-marchio]'), visti = {}, nM = Object.keys(M).length, nv = 0;
     for (var q = 0; q < marchi.length; q++) {
-      var rr = marchi[q].getBoundingClientRect();
-      if (!rr.width || !rr.height) { tutti = false; break; }
+      var rr = marchi[q].getBoundingClientRect(), k2 = marchi[q].getAttribute('data-marchio');
+      if (rr.width && rr.height && !visti[k2]) { visti[k2] = 1; nv++; }
     }
-    // se non ci stanno tutti ai lati, i marchi restano tutti nella fascia: niente doppioni
+    var tutti = nv >= nM;
+    // se non ci stanno tutti, i marchi restano tutti nella fascia: niente doppioni
     if (!tutti) for (var z = 0; z < marchi.length; z++) marchi[z].style.setProperty('display', 'none', 'important');
     var prima = document.documentElement.classList.contains('ti-marchi-lati');
     document.documentElement.classList.toggle('ti-marchi-lati', tutti && !telefono);
