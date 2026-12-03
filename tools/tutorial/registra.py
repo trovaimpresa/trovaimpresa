@@ -173,10 +173,18 @@ async def riepilogo(r):
 async def preventivi(r):
     pg = r.pg
     await entra(r)
-    await r.apri_voce("preventivi", "Nel menu premi «Preventivi».")
+    await r.apri_voce("preventivi", "Nel menu premi «Preventivi e richieste».")
     await r.dici("Qui trovi tutti i tuoi preventivi: bozze, inviati e accettati.")
     await r.vai_su(pg.locator("#prev-viste"))
     await r.aspetta(2.6)
+    # 3 dic 2026: «Richieste dal sito» e' una linguetta di questa voce (prima era un video a parte)
+    await r.dici("In alto, «Richieste dal sito»: i clienti che ti scrivono dalla tua pagina.")
+    await r.clicca('section#preventivi [data-st="dalsito"]')
+    await r.aspetta(3.2)
+    await r.dici("Da qui gli fai il preventivo con un clic.")
+    await r.aspetta(2.6)
+    await r.clicca('section#preventivi [data-st="preventivi"]')
+    await r.aspetta(1.0)
     await nuovo(r, "preventivi", "new-prev", "Per farne uno nuovo premi «+ Nuovo preventivo».")
     await r.dici("Scrivi il titolo del lavoro.")
     await r.scrivi("#pv-tit", "Tinteggiatura appartamento")
@@ -200,10 +208,16 @@ async def preventivi(r):
 
 async def computi(r):
     await entra(r)
-    await r.apri_voce("computi", "Nel menu premi «Computo da prezzare».")
+    await r.apri_voce("computi", "Nel menu premi «Computo e acconti».")
     await r.dici("Qui fai il computo metrico, o carichi quello che ti manda il geometra.")
     await r.vai_su(r.pg.locator('section#computi [data-action="comp-geometra"]:visible'))
     await r.aspetta(2.8)
+    # 3 dic 2026: gli «Acconti a lavoro fatto» sono una linguetta di questa voce
+    await r.dici("In alto, «Acconti a lavoro fatto»: i SAL dei tuoi computi, da fatturare o già fatturati.")
+    await r.clicca('section#computi [data-st="sal"]')
+    await r.aspetta(3.2)
+    await r.clicca('section#computi [data-st="computi"]')
+    await r.aspetta(1.0)
     await nuovo(r, "computi", "new-computo", "Per farne uno tuo premi «+ Crea il primo computo».")
     await r.dici("Scrivi il titolo, il cliente e dove si fa il lavoro.")
     await r.scrivi("#co-tit", "Ristrutturazione appartamento")
@@ -325,7 +339,7 @@ async def promemoria(r):
 
 async def scadenzario(r):
     await entra(r)
-    await r.apri_voce("scadenzario", "Apri «Tutto il resto» e premi «Scadenzario».")
+    await r.apri_voce("scadenzario", "Apri «Tutto il resto» e premi «Scadenze e promemoria».")
     await r.dici("Qui tieni le scadenze: DURC, assicurazioni, revisioni, visite.")
     await r.aspetta(2.6)
     await nuovo(r, "scadenzario", "new-scad", "Premi «+ Aggiungi la prima scadenza».")
@@ -337,6 +351,16 @@ async def scadenzario(r):
     await r.scegli("#s-ripeti", {"value": "24"})
     await salva(r, "save-scad", "Premi «Crea». Ti avvisiamo prima che scada.")
     await r.aspetta(2.8)
+    # 3 dic 2026: i «Promemoria» sono una linguetta di questa voce
+    await r.dici("In alto, «Promemoria»: le cose che vuoi ricordarti, con l'avviso al momento giusto.")
+    await r.clicca('section#scadenzario [data-sp="promemoria"]')
+    await r.aspetta(2.4)
+    await nuovo(r, "promemoria", "new-prom", "Premi «+ Scrivi il primo promemoria».")
+    await r.dici("Scrivi cosa devi ricordare e il giorno.")
+    await r.scrivi("#p-testo", "Pagare F24")
+    await r.data("#p-data", 8)
+    await salva(r, "save-prom", "Premi «Salva». Fatto!")
+    await r.aspetta(2.5)
 
 async def agenda(r):
     await entra(r)
@@ -349,7 +373,7 @@ async def agenda(r):
 
 async def squadra(r):
     await entra(r)
-    await r.apri_voce("squadra", "Apri «Tutto il resto» e premi «Squadra».")
+    await r.apri_voce("squadra", "Apri «Tutto il resto» e premi «Squadra e agenda».")
     await r.dici("Qui metti i tuoi operai.")
     await r.aspetta(2)
     await nuovo(r, "squadra", "new-dip", "Premi «+ Aggiungi la prima persona».")
@@ -361,6 +385,10 @@ async def squadra(r):
     await r.scrivi("#d-costo", "22,50")
     await salva(r, "sq-add", "Premi «Aggiungi». Fatto!")
     await r.dici("Dall'app operaio lui segna le ore e le foto dal telefono.")
+    await r.aspetta(3)
+    # 3 dic 2026: l'«Agenda» e' una linguetta di questa voce
+    await r.dici("In alto, «Agenda»: i lavori da fare, operaio per operaio.")
+    await r.clicca('section#squadra [data-ag="agenda"]')
     await r.aspetta(3)
 
 async def mezzi(r):
@@ -468,8 +496,8 @@ async def report(r):
     await r.aspetta(3.2)
     await r.dici("Lavoro per lavoro, vedi quanto ci hai guadagnato davvero.")
     await r.aspetta(3.2)
-    await r.dici("Con «Scarica il report» lo porti al commercialista.")
-    await r.vai_su(r.pg.locator('section#report [data-action="report-csv"]:visible'))
+    await r.dici("Con «Scarica PDF» o «File per Excel» lo porti al commercialista.")
+    await r.vai_su(r.pg.locator('section#report [data-action="report-pdf"]:visible'))
     await r.aspetta(3)
 
 async def galleria(r):
@@ -512,8 +540,8 @@ async def assistenza(r):
     await r.aspetta(2.6)
 
 COPIONI = {f.__name__: f for f in [preventivi, computi, lavori, fatture, clienti, calendario,
-           giornate, dalsito, promemoria, scadenzario, agenda, squadra, mezzi, fisco,
-           prezzario, sal, fornitori, carte, report, galleria, cestino, richieste, assistenza]}
+           giornate, scadenzario, squadra, mezzi, fisco,
+           prezzario, fornitori, carte, report, galleria, cestino, richieste, assistenza]}
 
 
 # ─── il montaggio ──────────────────────────────────────────────────────────
