@@ -342,6 +342,7 @@ body .prezzo-box,body .seo-box,body .card,body .nol-card,body .piano-card,body .
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/geo-italia.js"></script>
 <script src="js/ricerca-mai-vuota.js?v=1"></script>
+<script src="js/vicini-altro-tipo.js?v=4dic"></script>
 <script src="js/zona-citta.js?v=1"></script>
 <script>
   let mappaLeaflet = null;
@@ -732,8 +733,10 @@ body .prezzo-box,body .seo-box,body .card,body .nol-card,body .piano-card,body .
     if (!tuttiRisultati.length) {
       document.getElementById('risultatiCount').textContent = 'Nessun risultato';
       var _dm = parseInt((document.getElementById('distanzaSlider')||{}).value || 100);
-      div.innerHTML = '<div class="no-results">'+rcTestata('un artigiano')+bottoneAllarga(_dm)+formRichiestaClienteHTML()+'<div id="rimando-mestiere" style="margin-top:22px"></div>' + '</div>';
+      div.innerHTML = '<div class="no-results">'+rcTestata('un artigiano')+'<div id="vicini-altro"></div>'+bottoneAllarga(_dm)+formRichiestaClienteHTML()+'<div id="rimando-mestiere" style="margin-top:22px"></div>' + '</div>';
       if(window.RimandoMestiere)RimandoMestiere.monta('rimando-mestiere',mestiereScelto,(document.getElementById('cittaInput')||{}).value);
+      /* 4 dic 2026 — nessun artigiano: le imprese vicine (js/vicini-altro-tipo.js) */
+      if(window.ViciniAltroTipo)ViciniAltroTipo.monta('vicini-altro','impresa',mestiereScelto,((document.getElementById('cittaInput')||{}).value||'').trim(),cittaLat,cittaLng,cardHTML);
       document.getElementById('pagination').innerHTML = ''; return;
     }
     const totale = tuttiRisultati.length;
