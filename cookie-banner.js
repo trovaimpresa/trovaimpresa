@@ -30,7 +30,7 @@
   try {
     if (!window.__tiPromoPagine && !document.querySelector('script[src*="promo-pagine"]')) {
       var promo = document.createElement('script');
-      promo.src = '/js/promo-pagine.js?v=7';
+      promo.src = '/js/promo-pagine.js?v=8';
       promo.defer = true;
       (document.head || document.documentElement).appendChild(promo);
     }
@@ -118,6 +118,17 @@
      pubblicita': li' resta il nostro banner di prima. */
   var privataCmp = /^\/(admin|pannello-|login-|gestionale-(app|negozio|noleggio|operatore|config|invito))/i.test(location.pathname || '/');
   if (!privataCmp) {
+    /* 4 dic 2026 — PAGINE LEGALI SENZA ANNUNCI (Alex: in mezzo ai Termini
+       compariva «Trova Fornitori», un'annotazione degli annunci automatici).
+       Lo script di Google si carica lo stesso (porta il messaggio cookie e
+       «Gestisci i cookie»), ma le richieste di annunci restano FERME.
+       Stesso elenco in js/promo-pagine.js. */
+    try {
+      if (/^\/(termini-condizioni|privacy-policy|cookie-policy)(\.html)?\/?$/i.test(location.pathname || '/')) {
+        window.__tiPaginaLegale = true;
+        (window.adsbygoogle = window.adsbygoogle || []).pauseAdRequests = 1;
+      }
+    } catch (e) {}
     try {
       if (!/TrovaImpresaApp-Android/.test(navigator.userAgent) && !document.querySelector('script[src*="adsbygoogle.js"]')) {
         var ads = document.createElement('script');
