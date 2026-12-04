@@ -14,8 +14,8 @@
     terra:   { nome: 'Terra',   c1: '#5a3a22', c2: '#d98c3d' }
   };
   window.SITO_PIANI = {
-    base: { nome: 'Sito Base', mese: 9,  anno: 89,  lavori: 3, foto: 6, prova: true },
-    star: { nome: 'Sito Star', mese: 19, anno: 189, lavori: 6, foto: 8, prova: false }
+    base: { nome: 'Sito Base', mese: 9,  anno: 89,  lavori: 3, foto: 6 },
+    star: { nome: 'Sito Star', mese: 19, anno: 189, lavori: 6, foto: 8 }
   };
   /* lavori da proporre nel questionario (si aggiungono i mestieri del profilo) */
   window.SITO_LAVORI = {

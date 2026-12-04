@@ -150,7 +150,7 @@
     carta.style.cursor = 'pointer';
     carta.onclick = function () { window.apriSitoWeb(); };
     carta.innerHTML = '<span class="sw-nuovo" id="sw-carta-tag">Nuovo</span><div class="dash-quick-icon">' + ic(IC_WEB, true) +
-      '</div><div class="dash-quick-label">Il tuo sito web</div><div class="dash-quick-sub" id="sw-carta-sub">Primo mese gratis</div>';
+      '</div><div class="dash-quick-label">Il tuo sito web</div><div class="dash-quick-sub" id="sw-carta-sub">Da ' + window.SITO_PIANI.base.mese + ' € al mese</div>';
     griglia.insertBefore(carta, griglia.firstChild);
 
     var P = window.SITO_PIANI;
@@ -166,7 +166,7 @@
 
         '<div class="sw-d"><div class="sw-d-tit"><span class="sw-n">1</span>Quale sito vuoi?</div>' +
         '<div class="sw-piani">' +
-          '<div class="sw-piano" data-p="base"><span class="sw-regalo" id="sw-regalo">Primo mese gratis</span>' +
+          '<div class="sw-piano" data-p="base">' +
             '<div class="sw-piano-nome">' + P.base.nome + '</div>' +
             '<div class="sw-prezzo">' + P.base.mese + ' € <small>al mese</small></div><div class="sw-anno">oppure ' + P.base.anno + ' € all\'anno</div>' +
             '<ul><li>Una pagina, perfetta sul telefono</li><li>' + P.base.lavori + ' lavori, ' + P.base.foto + ' foto, recensioni</li><li>nome.trovaimpresa.com</li></ul></div>' +
@@ -334,9 +334,7 @@
     });
     var star = S.piano === 'star';
     $('sw-fine').textContent = star ? '.it' : '.trovaimpresa.com';
-    /* il regalo si vede solo se la prova non e' gia' stata usata */
-    $('sw-regalo').style.display = (S.riga && S.riga.prova_usata) ? 'none' : '';
-    $('sw-carta-sub').textContent = (S.riga && S.riga.stato === 'attivo') ? 'Il tuo sito è online' : 'Primo mese gratis';
+    $('sw-carta-sub').textContent = (S.riga && S.riga.stato === 'attivo') ? 'Il tuo sito è online' : 'Da ' + window.SITO_PIANI.base.mese + ' € al mese';
     $('sw-carta-tag').style.display = (S.riga && S.riga.stato === 'attivo') ? 'none' : '';
 
     /* lavori */
@@ -391,7 +389,6 @@
     /* pulsante */
     var b = $('sw-attiva');
     if (S.riga && S.riga.stato === 'attivo') b.textContent = 'Salva le modifiche';
-    else if (S.piano === 'base' && !(S.riga && S.riga.prova_usata)) b.textContent = 'Attiva il sito — primo mese gratis';
     else b.textContent = 'Attiva il ' + window.SITO_PIANI[S.piano].nome;
 
     disegnaStato();

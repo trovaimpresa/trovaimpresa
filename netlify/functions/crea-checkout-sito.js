@@ -11,10 +11,9 @@
 //    cambiano, vanno cambiati in TUTTI E DUE (il banco li confronta).
 //    Non servono prezzi creati prima su Stripe: si mandano con
 //    `price_data` (il connettore Stripe di Claude e' in sola lettura).
-// ⚠️ PRIMO MESE GRATIS: solo Sito Base, solo la prima volta (`prova_usata`).
-//    La carta NON si chiede nella prova (`payment_method_collection:
-//    if_required`): se a fine mese la carta non c'e', Stripe chiude
-//    l'abbonamento e il webhook mette il sito in pausa.
+// ⚠️ 4 dic 2026 sera, decisione di Alex: NIENTE MESE GRATIS. Chi apre il
+//    questionario vuole il sito: si paga da subito, carta sempre.
+//    (Il webhook e il pannello sanno ancora leggere `prova_fino`: resta vuoto.)
 // ⚠️ `metadata.prodotto` = 'sito-base' | 'sito-star' va sulla sessione E
 //    sull'abbonamento: il webhook lo guarda PRIMA del ramo «premium»,
 //    se no un sito pagato diventerebbe un gestionale premium.
@@ -23,8 +22,8 @@ const Stripe = require('stripe');
 const { createClient } = require('@supabase/supabase-js');
 
 const PIANI = {
-  base: { nome: 'Sito Base', mese: 900,  anno: 8900,  prova: true },
-  star: { nome: 'Sito Star', mese: 1900, anno: 18900, prova: false }
+  base: { nome: 'Sito Base', mese: 900,  anno: 8900 },
+  star: { nome: 'Sito Star', mese: 1900, anno: 18900 }
 };
 
 const rispondi = (codice, corpo) => ({
@@ -59,7 +58,6 @@ exports.handler = async (event) => {
     const piano = PIANI[sito.piano];
     if (!piano) return rispondi(400, { error: 'Piano non riconosciuto.' });
     const annuale = sito.periodo === 'anno';
-    const conProva = piano.prova && !sito.prova_usata;
 
     let corpo = {};
     try { corpo = JSON.parse(event.body || '{}'); } catch (e) { corpo = {}; }
@@ -99,12 +97,6 @@ exports.handler = async (event) => {
     };
     if (impresa.stripe_customer_id) dati.customer = impresa.stripe_customer_id;
     else if (email) dati.customer_email = email;
-
-    if (conProva) {
-      dati.subscription_data.trial_period_days = 30;
-      dati.subscription_data.trial_settings = { end_behavior: { missing_payment_method: 'cancel' } };
-      dati.payment_method_collection = 'if_required';
-    }
 
     const session = await stripe.checkout.sessions.create(dati);
     return rispondi(200, { url: session.url });
