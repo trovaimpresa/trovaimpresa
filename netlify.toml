@@ -305,6 +305,15 @@
 
 # ===== fine della roba tenuta fuori =====
 
+# ===== 4 dicembre 2026 — IL SITO WEB DELLE IMPRESE =====
+# trovaimpresa.com/sito/rossi -> lo stampo sito.html (che legge «rossi»
+# dall'indirizzo). Gli indirizzi rossi.trovaimpresa.com li gestisce
+# netlify/edge-functions/sito-host.js.
+[[redirects]]
+  from = "/sito/*"
+  to = "/sito.html"
+  status = 200
+
 # ===== 5 novembre 2026 — trovaimpresa.it GIRA SUL .com =====
 # Il .it e' solo un'insegna in piu': chi lo scrive finisce sul .com, alla
 # stessa pagina. 301 = trasloco definitivo, cosi' Google non vede due siti

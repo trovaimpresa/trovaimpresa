@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sito</title>
+<meta name="description" content="">
+<!-- =====================================================================
+     4 dic 2026 — LO STAMPO DEL SITO WEB DELLE IMPRESE (Base e Star)
+
+     Un solo file per tutti i siti. Chi e' l'impresa lo dice l'indirizzo:
+       trovaimpresa.com/sito/<nome>      (regola in netlify.toml)
+       <nome>.trovaimpresa.com           (edge function sito-host.js)
+       www.<dominio>.it                  (Sito Star, stessa edge function)
+     I dati arrivano tutti insieme da `sito_pubblico()` su Supabase:
+     risposte del questionario (siti_imprese) + profilo + foto + recensioni.
+     Un sito in bozza lo vede solo il padrone (anteprima dal pannello).
+
+     Grafica approvata da Alex il 4 dic 2026 (anteprime «Rossi Ristrutturazioni»):
+       Base: testata a quadretti, tondo, lavori, foto, recensioni, contatti, bollino.
+       Star: menu, testata con foto, numeri, servizi, 3 passi, chi siamo,
+             galleria, recensioni, domande, modulo preventivo, piede.
+     Il logo TrovaImpresa sta SOLO nel bollino in fondo.
+     ⚠️ Le richieste dal modulo vanno all'impresa (tabella preventivi) e NON
+        partono mai verso altre imprese: vedi `alternative_inviate_at`.
+     ===================================================================== -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;color:#1a1a1a;background:#fff;font-size:18px;line-height:1.6;--c1:#0a2a4d;--c2:#e8733a}
+  a{color:inherit}
+  img{max-width:100%;display:block}
+  .ic{width:28px;height:28px;flex:0 0 auto}
+  .box{max-width:1280px;margin:0 auto;padding:0 24px}
+  .sez{padding:64px 0}
+  .sez.grigia{background:#f6f8fb}
+  .tit{font-size:36px;font-weight:800;color:var(--c1);margin:0 0 28px;line-height:1.2}
+  .tit-c{text-align:center}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;font:inherit;font-size:19px;font-weight:800;border-radius:14px;padding:16px 26px;text-decoration:none;border:none;cursor:pointer}
+  .btn .ic{width:24px;height:24px}
+  .btn.pieno{background:var(--c2);color:#fff;box-shadow:0 8px 20px rgba(0,0,0,.18)}
+  .btn.bianco{background:#fff;color:var(--c1)}
+  .btn.linea{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.7)}
+
+  /* ---------- testata Base (a quadretti) ---------- */
+  .testa{background-color:var(--c1);color:#fff;text-align:center;padding:64px 24px 60px;
+    background-image:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px);background-size:28px 28px}
+  .tondo{width:128px;height:128px;border-radius:50%;margin:0 auto 20px;background:var(--c2) center/cover no-repeat;border:4px solid rgba(255,255,255,.85);display:flex;align-items:center;justify-content:center;font-size:46px;font-weight:800;color:#fff;box-shadow:0 10px 26px rgba(0,0,0,.25)}
+  .tondo.logo{background-color:#fff}
+  .nome{font-size:46px;font-weight:800;margin:0;line-height:1.15}
+  .citta{font-size:20px;opacity:.85;margin-top:6px;display:flex;align-items:center;justify-content:center;gap:6px}
+  .citta .ic{width:20px;height:20px}
+  .frase{font-size:23px;max-width:720px;margin:18px auto 30px;line-height:1.45}
+  .bottoni{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+  .social{display:flex;gap:14px;justify-content:center;margin-top:26px}
+  .social a{width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;color:#fff}
+  .social a:hover{background:rgba(255,255,255,.28)}
+  .social .ic{width:24px;height:24px}
+  .stelle-testa{margin-top:16px;font-size:18px;font-weight:700;display:flex;gap:8px;justify-content:center;align-items:center}
+
+  /* ---------- lavori / servizi ---------- */
+  .lavori{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+  .lavoro{background:#fff;border:1px solid #e3e8ef;border-top:5px solid var(--c2);border-radius:18px;padding:30px 24px;text-align:center;box-shadow:0 10px 28px rgba(10,42,77,.06)}
+  .lavoro .tondino{width:72px;height:72px;border-radius:50%;background:color-mix(in srgb,var(--c2) 14%,#fff);color:var(--c2);display:flex;align-items:center;justify-content:center;margin:0 auto 16px}
+  .lavoro .tondino .ic{width:36px;height:36px}
+  .lavoro h3{margin:0;font-size:22px;color:var(--c1);font-weight:800}
+
+  /* ---------- foto ---------- */
+  .foto{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .foto.otto{grid-template-columns:repeat(4,1fr)}
+  .foto a{display:block;aspect-ratio:4/3;border-radius:14px;overflow:hidden;background:#eef1f5}
+  .foto img{width:100%;height:100%;object-fit:cover;transition:transform .25s}
+  .foto a:hover img{transform:scale(1.04)}
+
+  /* ---------- recensioni ---------- */
+  .recensioni{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+  .rec{background:#fff;border:1px solid #e3e8ef;border-radius:18px;padding:26px;box-shadow:0 10px 28px rgba(10,42,77,.06)}
+  .rec .st{color:#f2b705;font-size:22px;letter-spacing:2px}
+  .rec p{margin:10px 0 14px;font-size:18px;color:#2b2f36}
+  .rec b{color:var(--c1)}
+
+  /* ---------- contatti ---------- */
+  .contatti{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
+  .prev .contatti{grid-template-columns:1fr}
+  .cont{display:flex;gap:16px;align-items:center;background:#fff;border:1px solid #e3e8ef;border-radius:16px;padding:20px 22px;text-decoration:none;font-size:19px;font-weight:700;color:var(--c1);overflow-wrap:anywhere}
+  .cont .tondino{flex:0 0 52px;width:52px;height:52px;border-radius:50%;background:var(--c1);color:#fff;display:flex;align-items:center;justify-content:center}
+  .cont small{display:block;font-size:15px;font-weight:600;color:#5f6b7a}
+
+  /* ---------- bollino e piede ---------- */
+  .piede{background:var(--c1);color:#fff;padding:36px 24px;text-align:center;font-size:16px}
+  .piede .social{margin:0 0 18px}
+  .bollino{display:inline-flex;align-items:center;gap:10px;background:#fff;color:#1a1a1a;border-radius:999px;padding:10px 20px;font-size:16px;font-weight:700;text-decoration:none;margin-top:6px}
+  .bollino b{color:#0066ff}.bollino b i{color:#e8733a;font-style:normal}
+  .piede .riga{opacity:.8;margin-top:16px;font-size:15px}
+
+  /* ---------- Star: menu ---------- */
+  .menu{position:sticky;top:0;z-index:20;background:#fff;box-shadow:0 2px 14px rgba(10,42,77,.08)}
+  .menu .box{display:flex;align-items:center;gap:22px;height:78px}
+  .menu .marca{display:flex;align-items:center;gap:12px;font-weight:800;font-size:21px;color:var(--c1);text-decoration:none;margin-right:auto;min-width:0}
+  .menu .marca span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .menu .mini{width:48px;height:48px;border-radius:50%;background:var(--c2) center/cover no-repeat;color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;flex:0 0 48px}
+  .menu .mini.logo{background-color:#fff;border:1px solid #e3e8ef}
+  .menu nav{display:flex;gap:22px}
+  .menu nav a{text-decoration:none;font-weight:700;font-size:17px;color:#2b2f36}
+  .menu nav a:hover{color:var(--c2)}
+  .menu .btn{font-size:17px;padding:12px 20px}
+
+  /* ---------- Star: testata con foto ---------- */
+  .eroe{position:relative;color:#fff;background:var(--c1) center/cover no-repeat;min-height:600px;display:flex;align-items:center}
+  .eroe::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,color-mix(in srgb,var(--c1) 92%,transparent) 0%,color-mix(in srgb,var(--c1) 70%,transparent) 55%,color-mix(in srgb,var(--c1) 30%,transparent) 100%)}
+  .eroe .box{position:relative;width:100%;padding-top:70px;padding-bottom:70px}
+  .eroe h1{font-size:56px;line-height:1.1;margin:0 0 16px;font-weight:800;max-width:780px}
+  .eroe .frase{margin:0 0 26px;text-align:left;max-width:680px}
+  .punti{list-style:none;padding:0;margin:0 0 32px;display:grid;gap:12px}
+  .punti li{display:flex;gap:12px;align-items:center;font-size:20px;font-weight:700}
+  .punti .ic{width:26px;height:26px;color:var(--c2)}
+  .eroe .bottoni{justify-content:flex-start}
+
+  .numeri{background:var(--c2);color:#fff}
+  .numeri .box{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px;padding-top:34px;padding-bottom:34px;text-align:center}
+  .numeri b{display:block;font-size:42px;font-weight:800;line-height:1.1}
+  .numeri span{font-size:17px;font-weight:700;opacity:.95}
+
+  .servizi{grid-template-columns:repeat(3,1fr)}
+  .passi{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;counter-reset:p}
+  .passo{background:#fff;border-radius:18px;padding:30px 26px;border:1px solid #e3e8ef;position:relative}
+  .passo .n{width:54px;height:54px;border-radius:50%;background:var(--c1);color:#fff;font-size:24px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-bottom:16px}
+  .passo h3{margin:0 0 8px;font-size:22px;color:var(--c1)}
+  .passo p{margin:0;color:#3f4652}
+
+  .chi{display:grid;grid-template-columns:1fr 1fr;gap:46px;align-items:center}
+  .chi .foto-chi{aspect-ratio:4/3;border-radius:20px;background:#eef1f5 center/cover no-repeat;box-shadow:0 18px 40px rgba(10,42,77,.15)}
+  .chi p{font-size:19px;color:#2b2f36;white-space:pre-line}
+
+  .faq{max-width:860px;margin:0 auto;display:grid;gap:14px}
+  .faq details{background:#fff;border:1px solid #e3e8ef;border-radius:14px;padding:18px 22px}
+  .faq summary{font-size:20px;font-weight:800;color:var(--c1);cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:14px}
+  .faq summary::after{content:"+";color:var(--c2);font-size:26px;line-height:1}
+  .faq details[open] summary::after{content:"\2212"}
+  .faq p{margin:12px 0 0;color:#3f4652}
+
+  .prev{display:grid;grid-template-columns:1.2fr 1fr;gap:34px;align-items:start}
+  .modulo{background:#fff;border-radius:20px;padding:30px;box-shadow:0 14px 36px rgba(10,42,77,.1);display:grid;gap:14px}
+  .modulo label{font-size:16px;font-weight:800;color:#3f4652;display:block;margin-bottom:6px}
+  .modulo input,.modulo select,.modulo textarea{width:100%;font:inherit;font-size:18px;padding:13px 15px;border:1.5px solid #d6dde7;border-radius:12px;background:#fff;color:#1a1a1a}
+  .modulo textarea{min-height:120px;resize:vertical}
+  .modulo .due{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .esito{display:none;border-radius:12px;padding:14px 16px;font-size:17px;font-weight:700}
+  .esito.ok{display:block;background:#e7f7ee;color:#0a5a2c}
+  .esito.ko{display:block;background:#fdecec;color:#9b2c22}
+
+  /* ---------- avvisi ---------- */
+  .anteprima{background:#fff8e6;color:#6b4b00;text-align:center;font-weight:800;font-size:16px;padding:12px 16px;border-bottom:1px solid #f0d9b0}
+  .vuoto{min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:30px;background:#f6f8fb}
+  .vuoto h1{font-size:32px;color:#0a2a4d;margin:0 0 10px}
+  .vuoto a{color:#0066ff;font-weight:800}
+
+  @media(max-width:900px){
+    .lavori,.servizi,.recensioni,.passi{grid-template-columns:1fr}
+    .foto,.foto.otto{grid-template-columns:repeat(2,1fr)}
+    .chi,.prev{grid-template-columns:1fr}
+    .menu nav{display:none}
+    .eroe{min-height:520px}
+    .eroe h1{font-size:38px}
+  }
+  @media(max-width:600px){
+    body{font-size:17px}
+    .sez{padding:46px 0}
+    .box{padding:0 18px}
+    .tit{font-size:28px}
+    .nome{font-size:34px}
+    .frase{font-size:19px}
+    .btn{width:100%}
+    .bottoni{flex-direction:column}
+    .menu .box{height:66px;gap:12px}
+    .menu .marca{font-size:18px}
+    .menu .btn{width:auto;font-size:15px;padding:10px 14px}
+    .eroe h1{font-size:32px}
+    .modulo{padding:20px}
+    .modulo .due{grid-template-columns:1fr}
+  }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/js/sito-web-comune.js?v=1"></script>
+</head>
+<body>
+<div id="sito"></div>
+<script>
+(function () {
+  'use strict';
+  var SU = 'https://nacvrsgkyfavykxjxszu.supabase.co';
+  var SK = 'sb_publishable_TnPNRwYVQu3IlwY4GpZsUg_okv0sI0R';
+  var esc = function (t) { return window.sitoEsc(t); };
+  var sc = (window.supabase && window.supabase.createClient) ? window.supabase.createClient(SU, SK) : null;
+
+  /* ---------- icone a linea (niente emoji) ---------- */
+  var I = {
+    wa: '<path d="M3 21l1.7-5A9 9 0 1 1 8 19.3z"/><path d="M9 9.5c.3 2 2.4 4.2 4.5 4.6l1.2-1.2 2 1-.4 1.6c-3.6.6-8.3-3.9-7.7-7.6L10.2 7l1 2z"/>',
+    tel: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.3 1.8.6 2.7a2 2 0 0 1-.4 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.5 2.7.6a2 2 0 0 1 1.7 2z"/>',
+    mail: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/>',
+    pin: '<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/>',
+    fb: '<path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>',
+    ig: '<rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/>',
+    ok: '<path d="M20 6 9 17l-5-5"/>',
+    star: '<path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/>',
+    orologio: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    /* per i lavori */
+    martello: '<path d="m15 12-8.5 8.5a2.1 2.1 0 0 1-3-3L12 9"/><path d="M17.6 6.4 22 10.8l-3 3-4.4-4.4"/><path d="m11 8 3-3 5 5-3 3z"/>',
+    bagno: '<path d="M4 12h16v3a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M6 12V5a2 2 0 0 1 4 0"/><path d="M7 20l-1 2M17 20l1 2"/>',
+    pavimento: '<rect x="3" y="3" width="18" height="18" rx="1"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/>',
+    tetto: '<path d="M2 12 12 4l10 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
+    fulmine: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+    goccia: '<path d="M12 2.7S5 10 5 14.5a7 7 0 0 0 14 0C19 10 12 2.7 12 2.7z"/>',
+    pennello: '<path d="M18 3H6v6h12z"/><path d="M12 9v4"/><path d="M10 13h4v8h-4z"/>',
+    muro: '<rect x="2" y="4" width="20" height="16" rx="1"/><path d="M2 9h20M2 15h20M8 4v5M16 4v5M12 9v6M6 15v5M18 15v5"/>',
+    finestra: '<rect x="4" y="3" width="16" height="18" rx="1"/><path d="M12 3v18M4 12h16"/>',
+    palazzo: '<path d="M4 21V5l8-3 8 3v16"/><path d="M9 21v-5h6v5"/><path d="M8 8h2M14 8h2M8 12h2M14 12h2"/>',
+    cucina: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><circle cx="8" cy="6" r=".5"/><circle cx="12" cy="6" r=".5"/><path d="M8 13h8v5H8z"/>',
+    righello: '<path d="M21.3 8.7 8.7 21.3a1 1 0 0 1-1.4 0l-4.6-4.6a1 1 0 0 1 0-1.4L15.3 2.7a1 1 0 0 1 1.4 0l4.6 4.6a1 1 0 0 1 0 1.4z"/><path d="m7.5 10.5 2 2M10.5 7.5l2 2M13.5 4.5l2 2M4.5 13.5l2 2"/>',
+    foglio: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v5h5"/><path d="M8 13h8M8 17h6"/>',
+    casco: '<path d="M2 18a1 1 0 0 0 1 1h18a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1z"/><path d="M10 10V5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v5"/><path d="M4 15v-3a6 6 0 0 1 6-6M14 6a6 6 0 0 1 6 6v3"/>',
+    chiave: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>'
+  };
+  function ic(n, cl) { return '<svg class="ic' + (cl ? ' ' + cl : '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (I[n] || I.martello) + '</svg>'; }
+  function icLavoro(t) {
+    t = String(t || '').toLowerCase();
+    var regole = [[/bagn|sanitar/, 'bagno'], [/pavim|piastrel|parquet/, 'pavimento'], [/tett|copertur|grondai/, 'tetto'],
+      [/elettric/, 'fulmine'], [/idraul|tubi|caldai|termo/, 'goccia'], [/imbianc|pittur|tinteg|verniciat/, 'pennello'],
+      [/muratur|cartongess|demoliz|muro/, 'muro'], [/infiss|finestr|serrament|porte/, 'finestra'],
+      [/faccia|cappotto|ristruttur|condomin/, 'palazzo'], [/cucin/, 'cucina'], [/progett|rilievo|direzion|collaud/, 'righello'],
+      [/pratic|catast|certific|perizi|bonus|sanatori|comput/, 'foglio'], [/sicurezz/, 'casco'], [/manutenz|riparaz/, 'chiave']];
+    for (var i = 0; i < regole.length; i++) if (regole[i][0].test(t)) return regole[i][1];
+    return 'martello';
+  }
+  function iniziali(n) {
+    var p = String(n || '').replace(/[^A-Za-zÀ-ÿ0-9 ]/g, ' ').split(/\s+/).filter(function (x) { return x && !/^(srl|snc|sas|spa|di|e|la|il)$/i.test(x); });
+    return ((p[0] || '?')[0] + (p[1] ? p[1][0] : '')).toUpperCase();
+  }
+  function soloNumeri(t) { return String(t || '').replace(/[^0-9+]/g, ''); }
+  function waNumero(t) { var n = soloNumeri(t).replace(/^\+/, ''); if (/^3\d{8,9}$/.test(n)) n = '39' + n; return n; }
+  function urlSicuro(u, dominio) {
+    u = String(u || '').trim(); if (!u) return '';
+    if (!/^https?:\/\//i.test(u)) u = 'https://' + u.replace(/^\/+/, '');
+    try { var x = new URL(u); if (dominio && x.hostname.replace(/^www\./, '').indexOf(dominio) !== 0) return ''; return x.href; } catch (e) { return ''; }
+  }
+  function stelle(n) { n = Math.max(0, Math.min(5, Math.round(n || 0))); return '★★★★★'.slice(0, n) + '<span style="color:#d6dde7">' + '★★★★★'.slice(0, 5 - n) + '</span>'; }
+
+  /* ---------- chi e' l'impresa: dall'indirizzo ---------- */
+  function chiave() {
+    var h = location.hostname.toLowerCase();
+    var m = location.pathname.match(/^\/sito\/([a-z0-9-]+)\/?$/i);
+    if (m) return m[1].toLowerCase();
+    var q = new URLSearchParams(location.search).get('s');
+    if (q) return q.toLowerCase();
+    if (/\.trovaimpresa\.com$/.test(h) && h !== 'www.trovaimpresa.com') return h.replace(/\.trovaimpresa\.com$/, '');
+    if (h.indexOf('trovaimpresa') < 0 && h !== 'localhost' && h !== '127.0.0.1') return h.replace(/^www\./, '');
+    return '';
+  }
+
+  function nonTrovato() {
+    document.title = 'Sito non trovato';
+    document.getElementById('sito').innerHTML = '<div class="vuoto"><div><h1>Questo sito non c’è</h1>' +
+      '<p>Forse l’indirizzo è scritto male, oppure il sito è in pausa.</p>' +
+      '<p><a href="https://trovaimpresa.com">Cerca un’impresa su TrovaImpresa</a></p></div></div>';
+  }
+
+  /* ---------- i pezzi ---------- */
+  function contattiBottoni(D, classiWa, classiTel) {
+    var k = D.sito.contatti || {}, b = [];
+    if (k.whatsapp && k.whatsapp.on && k.whatsapp.numero)
+      b.push('<a class="btn ' + classiWa + '" href="https://wa.me/' + waNumero(k.whatsapp.numero) + '?text=' + encodeURIComponent('Buongiorno, vi scrivo dal vostro sito.') + '" target="_blank" rel="noopener">' + ic('wa') + 'WhatsApp</a>');
+    if (k.telefono && k.telefono.on && k.telefono.numero)
+      b.push('<a class="btn ' + classiTel + '" href="tel:' + soloNumeri(k.telefono.numero) + '">' + ic('tel') + 'Chiama</a>');
+    if (!b.length && k.email && k.email.on && D.impresa.email)
+      b.push('<a class="btn ' + classiTel + '" href="mailto:' + esc(D.impresa.email) + '">' + ic('mail') + 'Scrivici</a>');
+    return b.join('');
+  }
+  function socialHtml(D) {
+    var fb = urlSicuro(D.sito.facebook, 'facebook.com'), ig = urlSicuro(D.sito.instagram, 'instagram.com'), s = '';
+    if (fb) s += '<a href="' + esc(fb) + '" target="_blank" rel="noopener" aria-label="Facebook">' + ic('fb') + '</a>';
+    if (ig) s += '<a href="' + esc(ig) + '" target="_blank" rel="noopener" aria-label="Instagram">' + ic('ig') + '</a>';
+    return s ? '<div class="social">' + s + '</div>' : '';
+  }
+  function tondoHtml(D, cl) {
+    var l = D.impresa.logo_url;
+    if (l && l !== '/img/logo.png') return '<div class="' + cl + ' logo" style="background-image:url(\'' + esc(l).replace(/'/g, '%27') + '\')" role="img" aria-label="Logo"></div>';
+    return '<div class="' + cl + '">' + esc(iniziali(D.impresa.nome)) + '</div>';
+  }
+  function lavoriHtml(D, n) {
+    return '<div class="lavori' + (n > 3 ? ' servizi' : '') + '">' + (D.sito.lavori || []).slice(0, n).map(function (l) {
+      return '<div class="lavoro"><div class="tondino">' + ic(icLavoro(l)) + '</div><h3>' + esc(l) + '</h3></div>';
+    }).join('') + '</div>';
+  }
+  function fotoScelte(D, n) {
+    var f = (D.sito.foto && D.sito.foto.length) ? D.sito.foto : (D.foto_lavori || []);
+    return f.filter(Boolean).slice(0, n);
+  }
+  function fotoHtml(lista, otto) {
+    return '<div class="foto' + (otto ? ' otto' : '') + '">' + lista.map(function (u, i) {
+      return '<a href="' + esc(u) + '" target="_blank" rel="noopener"><img src="' + esc(u) + '" alt="Foto di un lavoro ' + (i + 1) + '" loading="lazy"></a>';
+    }).join('') + '</div>';
+  }
+  function recensioniHtml(D) {
+    var r = (D.recensioni || []).slice(0, 3);
+    if (!r.length) return '';
+    return '<section class="sez grigia" id="recensioni"><div class="box"><h2 class="tit tit-c">Cosa dicono i clienti</h2><div class="recensioni">' +
+      r.map(function (x) {
+        return '<div class="rec"><div class="st">' + stelle(x.stelle) + '</div><p>“' + esc(x.testo) + '”</p><b>' + esc(x.nome || 'Cliente') + '</b></div>';
+      }).join('') + '</div></div></section>';
+  }
+  function contattiHtml(D) {
+    var k = D.sito.contatti || {}, i = D.impresa, c = [];
+    if (k.telefono && k.telefono.on && k.telefono.numero)
+      c.push('<a class="cont" href="tel:' + soloNumeri(k.telefono.numero) + '"><span class="tondino">' + ic('tel') + '</span><span><small>Telefono</small>' + esc(k.telefono.numero) + '</span></a>');
+    if (k.whatsapp && k.whatsapp.on && k.whatsapp.numero)
+      c.push('<a class="cont" href="https://wa.me/' + waNumero(k.whatsapp.numero) + '" target="_blank" rel="noopener"><span class="tondino">' + ic('wa') + '</span><span><small>WhatsApp</small>' + esc(k.whatsapp.numero) + '</span></a>');
+    if (k.email && k.email.on && i.email)
+      c.push('<a class="cont" href="mailto:' + esc(i.email) + '"><span class="tondino">' + ic('mail') + '</span><span><small>Email</small>' + esc(i.email) + '</span></a>');
+    var dove = [i.citta, i.provincia && i.provincia !== i.citta ? '(' + i.provincia + ')' : ''].filter(Boolean).join(' ');
+    if (dove) c.push('<div class="cont"><span class="tondino">' + ic('pin') + '</span><span><small>Dove lavoriamo</small>' + esc(dove) + (i.zone ? ' e ' + esc(i.zone) : '') + '</span></div>');
+    if (i.orari) c.push('<div class="cont"><span class="tondino">' + ic('orologio') + '</span><span><small>Orari</small>' + esc(i.orari) + '</span></div>');
+    return '<div class="contatti">' + c.join('') + '</div>';
+  }
+  function piedeHtml(D) {
+    var anno = new Date().getFullYear();
+    return '<footer class="piede">' + socialHtml(D) +
+      '<a class="bollino" href="https://trovaimpresa.com/profilo-impresa.html?id=' + encodeURIComponent(D.impresa.id) + '" target="_blank" rel="noopener">Ci trovi su <b>Trova<i>Impresa</i></b></a>' +
+      '<div class="riga">© ' + anno + ' ' + esc(D.impresa.nome) + (D.impresa.citta ? ' — ' + esc(D.impresa.citta) : '') + '</div></footer>';
+  }
+  function anni(i) {
+    var y = new Date().getFullYear();
+    if (i.anno_fondazione && i.anno_fondazione > 1900 && i.anno_fondazione <= y) return y - i.anno_fondazione;
+    return i.anni_esperienza || 0;
+  }
+
+  /* ================= SITO BASE ================= */
+  function sitoBase(D) {
+    var i = D.impresa, s = D.sito;
+    var dove = i.citta ? '<div class="citta">' + ic('pin') + esc(i.citta) + '</div>' : '';
+    var voto = (i.num_recensioni > 0 && i.valutazione) ? '<div class="stelle-testa"><span style="color:#f2b705">' + stelle(i.valutazione) + '</span>' + Number(i.valutazione).toFixed(1).replace('.', ',') + ' su ' + i.num_recensioni + ' recensioni</div>' : '';
+    var foto = fotoScelte(D, window.SITO_PIANI.base.foto);
+    return '<header class="testa">' + tondoHtml(D, 'tondo') + '<h1 class="nome">' + esc(i.nome) + '</h1>' + dove +
+        (s.frase ? '<p class="frase">' + esc(s.frase) + '</p>' : '<div style="height:24px"></div>') +
+        '<div class="bottoni">' + contattiBottoni(D, 'pieno', 'bianco') + '</div>' + voto + socialHtml(D) + '</header>' +
+      ((s.lavori || []).length ? '<section class="sez" id="lavori"><div class="box"><h2 class="tit tit-c">I lavori che facciamo</h2>' + lavoriHtml(D, window.SITO_PIANI.base.lavori) + '</div></section>' : '') +
+      (foto.length ? '<section class="sez grigia" id="foto"><div class="box"><h2 class="tit tit-c">Foto dei cantieri</h2>' + fotoHtml(foto, false) + '</div></section>' : '') +
+      (s.chi_siamo ? '<section class="sez"><div class="box" style="max-width:860px;text-align:center"><h2 class="tit">Chi siamo</h2><p style="font-size:20px;white-space:pre-line;margin:0">' + esc(s.chi_siamo) + '</p></div></section>' : '') +
+      recensioniHtml(D) +
+      '<section class="sez" id="contatti"><div class="box"><h2 class="tit tit-c">Contatti</h2>' + contattiHtml(D) + '</div></section>' +
+      piedeHtml(D);
+  }
+
+  /* ================= SITO STAR ================= */
+  function sitoStar(D) {
+    var i = D.impresa, s = D.sito;
+    var foto = fotoScelte(D, window.SITO_PIANI.star.foto);
+    var copertina = i.copertina || foto[0] || '';
+    var a = anni(i);
+    var punti = [];
+    if (a > 0) punti.push(a + ' anni di esperienza');
+    if (i.sopralluogo_gratuito) punti.push('Sopralluogo gratuito');
+    if (i.risponde_24h) punti.push('Rispondiamo entro 24 ore');
+    if (i.citta) punti.push('Lavoriamo a ' + i.citta + (i.zone ? ' e dintorni' : ' e provincia'));
+    if (punti.length < 3) punti.push('Preventivo chiaro, voce per voce');
+    punti = punti.slice(0, 3);
+
+    var numeri = [];
+    if (a > 0) numeri.push([a, 'anni di esperienza']);
+    if (i.num_recensioni > 0) numeri.push([i.num_recensioni, 'recensioni']);
+    if (i.num_recensioni > 0 && i.valutazione) numeri.push([Number(i.valutazione).toFixed(1).replace('.', ','), 'voto medio']);
+    if ((s.lavori || []).length) numeri.push([(s.lavori || []).length, 'tipi di lavori']);
+
+    var nav = '<a href="#servizi">Servizi</a>' + (foto.length ? '<a href="#lavori">Lavori</a>' : '') +
+      '<a href="#chi">Chi siamo</a><a href="#contatti">Contatti</a>';
+
+    var chiTesto = s.chi_siamo || i.descrizione || '';
+    var faq = [
+      ['Quanto costa un lavoro?', 'Dipende da cosa c’è da fare. Scrivici o chiamaci: dopo aver visto il lavoro ti diamo un preventivo chiaro, voce per voce.'],
+      ['In che zona lavorate?', i.citta ? 'Lavoriamo a ' + i.citta + (i.zone ? ' e in ' + i.zone : ' e provincia') + '.' : 'Scrivici dove sono i lavori e ti diciamo subito se ci arriviamo.'],
+      ['Quanto tempo ci vuole?', 'Lo scriviamo nel preventivo, con la data di inizio e quella di fine.'],
+      ['Come vi contatto?', 'Con il modulo qui sotto, oppure con i pulsanti in alto. Ti rispondiamo noi.']
+    ];
+    var opzioni = (s.lavori || []).map(function (l) { return '<option>' + esc(l) + '</option>'; }).join('') + '<option>Altro</option>';
+
+    return '<div class="menu"><div class="box"><a class="marca" href="#top">' + tondoHtml(D, 'mini') + '<span>' + esc(i.nome) + '</span></a>' +
+        '<nav>' + nav + '</nav><a class="btn pieno" href="#preventivo">Chiedi un preventivo</a></div></div>' +
+      '<header class="eroe" id="top" style="' + (copertina ? 'background-image:url(\'' + esc(copertina).replace(/'/g, '%27') + '\')' : '') + '"><div class="box">' +
+        '<h1>' + esc(i.nome) + '</h1>' + (s.frase ? '<p class="frase">' + esc(s.frase) + '</p>' : '') +
+        '<ul class="punti">' + punti.map(function (p) { return '<li>' + ic('ok') + esc(p) + '</li>'; }).join('') + '</ul>' +
+        '<div class="bottoni"><a class="btn pieno" href="#preventivo">Chiedi un preventivo</a>' + contattiBottoni(D, 'linea', 'linea') + '</div>' +
+      '</div></header>' +
+      (numeri.length >= 2 ? '<div class="numeri"><div class="box">' + numeri.map(function (n) { return '<div><b>' + esc(n[0]) + '</b><span>' + esc(n[1]) + '</span></div>'; }).join('') + '</div></div>' : '') +
+      ((s.lavori || []).length ? '<section class="sez" id="servizi"><div class="box"><h2 class="tit tit-c">I nostri servizi</h2>' + lavoriHtml(D, window.SITO_PIANI.star.lavori) + '</div></section>' : '') +
+      '<section class="sez grigia"><div class="box"><h2 class="tit tit-c">Come funziona</h2><div class="passi">' +
+        '<div class="passo"><div class="n">1</div><h3>Ci contatti</h3><p>Con il modulo, WhatsApp o una telefonata. Ci racconti cosa ti serve.</p></div>' +
+        '<div class="passo"><div class="n">2</div><h3>Vediamo il lavoro</h3><p>Veniamo a vedere e ti diamo un preventivo chiaro, voce per voce.</p></div>' +
+        '<div class="passo"><div class="n">3</div><h3>Lavoro fatto</h3><p>Lavoriamo nei tempi detti e ti lasciamo la casa pulita.</p></div>' +
+      '</div></div></section>' +
+      (chiTesto ? '<section class="sez" id="chi"><div class="box chi"><div><h2 class="tit">Chi siamo</h2><p>' + esc(chiTesto) + '</p></div>' +
+        (foto[1] || foto[0] ? '<div class="foto-chi" style="background-image:url(\'' + esc(foto[1] || foto[0]).replace(/'/g, '%27') + '\')"></div>' : '') + '</div></section>' : '<span id="chi"></span>') +
+      (foto.length ? '<section class="sez grigia" id="lavori"><div class="box"><h2 class="tit tit-c">I nostri lavori</h2>' + fotoHtml(foto, true) + '</div></section>' : '') +
+      recensioniHtml(D) +
+      '<section class="sez"><div class="box"><h2 class="tit tit-c">Domande frequenti</h2><div class="faq">' +
+        faq.map(function (f) { return '<details><summary>' + esc(f[0]) + '</summary><p>' + esc(f[1]) + '</p></details>'; }).join('') +
+      '</div></div></section>' +
+      '<section class="sez grigia" id="preventivo"><div class="box prev">' +
+        '<form class="modulo" id="modulo" novalidate><h2 class="tit" style="margin:0 0 4px">Chiedi un preventivo</h2>' +
+          '<div class="due"><div><label for="m-nome">Nome</label><input id="m-nome" autocomplete="name"></div>' +
+          '<div><label for="m-tel">Telefono</label><input id="m-tel" type="tel" autocomplete="tel"></div></div>' +
+          '<div class="due"><div><label for="m-email">Email</label><input id="m-email" type="email" autocomplete="email"></div>' +
+          '<div><label for="m-citta">Dove sono i lavori</label><input id="m-citta" value="' + esc(i.citta || '') + '"></div></div>' +
+          '<div><label for="m-lavoro">Che lavoro ti serve</label><select id="m-lavoro">' + opzioni + '</select></div>' +
+          '<div><label for="m-desc">Raccontaci il lavoro</label><textarea id="m-desc"></textarea></div>' +
+          '<div class="esito" id="m-esito"></div>' +
+          '<button class="btn pieno" type="submit" id="m-invia">Invia la richiesta</button></form>' +
+        '<div><h2 class="tit" id="contatti">Contatti</h2>' + contattiHtml(D) + '</div>' +
+      '</div></section>' +
+      piedeHtml(D);
+  }
+
+  function haLink(t) {
+    var s = String(t || '').replace(/\S+@\S+/g, ' ');
+    if (/(https?:\/\/|www\.|wa\.me\/|t\.me\/)/i.test(s)) return true;
+    return /\b[A-Za-z0-9-]{2,}\.(com|it|net|org|eu|ly|xyz|top|info|link|app|site|online|shop|click|ru|cn|biz|store|live)\b/.test(s);
+  }
+
+  function legaModulo(D) {
+    var f = document.getElementById('modulo'); if (!f) return;
+    f.onsubmit = async function (e) {
+      e.preventDefault();
+      var v = function (id) { return document.getElementById(id).value.trim(); };
+      var es = document.getElementById('m-esito');
+      var no = function (t) { es.className = 'esito ko'; es.textContent = t; };
+      var nome = v('m-nome'), tel = v('m-tel'), email = v('m-email'), citta = v('m-citta'), lavoro = v('m-lavoro'), desc = v('m-desc');
+      if (!nome) return no('Scrivi il tuo nome.');
+      if (tel.replace(/[^0-9]/g, '').length < 8) return no('Scrivi un numero di telefono giusto.');
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return no('Scrivi un’email giusta.');
+      if (!citta) return no('Scrivi dove sono i lavori.');
+      if (haLink(desc) || haLink(nome)) return no('Niente link: descrivi il lavoro a parole.');
+      if (!sc) return no('Invio non riuscito. Chiamaci o scrivici su WhatsApp.');
+      var b = document.getElementById('m-invia'); b.disabled = true; b.textContent = 'Invio…';
+      var riga = {
+        impresa_id: D.impresa.id, nome: nome, email: email, telefono: tel, citta: citta,
+        categoria_lavoro: lavoro, tipo_lavoro: lavoro,
+        descrizione: (desc ? desc + '\n\n' : '') + '(Richiesta arrivata dal sito ' + location.hostname + location.pathname.replace(/\/$/, '') + ')',
+        condivisibile: false,
+        /* ⛔ la richiesta arriva dal sito che l'impresa PAGA: «ti proponiamo
+           altre imprese» (richieste-2-giorni.js) non deve partire mai.
+           Quel giro salta le righe che hanno gia' questa data. */
+        alternative_inviate_at: new Date().toISOString(),
+        created_at: new Date().toISOString()
+      };
+      var r = await sc.from('preventivi').insert(riga);
+      if (r.error && /alternative_inviate_at|condivisibile/i.test(r.error.message || '')) {
+        delete riga.alternative_inviate_at; delete riga.condivisibile;
+        r = await sc.from('preventivi').insert(riga);
+      }
+      b.disabled = false; b.textContent = 'Invia la richiesta';
+      if (r.error) return no('Invio non riuscito. Chiamaci o scrivici su WhatsApp.');
+      try {
+        fetch('/.netlify/functions/notifica-preventivo', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ impresa_id: D.impresa.id, nome: nome, email_cliente: email, telefono: tel, descrizione: riga.descrizione, citta: citta, categoria_lavoro: lavoro, allegati: 0 })
+        }).catch(function () {});
+      } catch (_) {}
+      f.reset();
+      es.className = 'esito ok';
+      es.textContent = 'Richiesta inviata! Ti rispondiamo presto.';
+    };
+  }
+
+  function metti(D) {
+    var C = window.SITO_COLORI[D.sito.colore] || window.SITO_COLORI.blu;
+    document.body.style.setProperty('--c1', C.c1);
+    document.body.style.setProperty('--c2', C.c2);
+    var i = D.impresa;
+    document.title = i.nome + (i.citta ? ' — ' + i.citta : '');
+    var md = document.querySelector('meta[name=description]');
+    if (md) md.setAttribute('content', (D.sito.frase || i.nome) + (D.sito.lavori && D.sito.lavori.length ? '. ' + D.sito.lavori.join(', ') + '.' : ''));
+    var mc = document.createElement('meta'); mc.name = 'theme-color'; mc.content = C.c1; document.head.appendChild(mc);
+    var avviso = D.sito.stato !== 'attivo' ? '<div class="anteprima">Anteprima: solo tu vedi questo sito. Si accende quando lo attivi dal pannello.</div>' : '';
+    if (D.sito.stato !== 'attivo') { var r = document.createElement('meta'); r.name = 'robots'; r.content = 'noindex'; document.head.appendChild(r); }
+    document.getElementById('sito').innerHTML = avviso + (D.sito.piano === 'star' ? sitoStar(D) : sitoBase(D));
+    legaModulo(D);
+  }
+
+  async function avvia() {
+    var k = chiave();
+    if (!k || !sc) return nonTrovato();
+    try {
+      var r = await sc.rpc('sito_pubblico', { _indirizzo: k });
+      if (r.error || !r.data || !r.data.sito) return nonTrovato();
+      metti(r.data);
+    } catch (e) { nonTrovato(); }
+  }
+  window.__sitoMetti = metti;   /* per le prove (banco) */
+  avvia();
+})();
+</script>
+</body>
+</html>

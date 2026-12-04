@@ -1,0 +1,604 @@
+/* =====================================================================
+   4 dic 2026 — «IL TUO SITO WEB» NEI PANNELLI (impresa, artigiano, professionisti)
+
+   Il servizio a pagamento: l'impresa risponde a 8 domande e il sito si
+   disegna da solo (sito.html). Questo file aggiunge ai pannelli:
+     - la carta «Il tuo sito web» (prima di «Gestisci il tuo profilo pubblico»)
+     - la sezione #sec-sito-web con il questionario a sinistra e «Come viene» a destra
+   Grafica approvata da Alex il 4 dic 2026 (foto dell'anteprima).
+
+   Salva in `siti_imprese` (una riga per impresa). Lo STATO (bozza/attivo/
+   sospeso) qui si legge soltanto: lo scrive il webhook di Stripe.
+   Pagamento: netlify/functions/crea-checkout-sito.js.
+   Usa `sb` e `impresaCorrente` del pannello (arrivano DOPO l'avvio: si
+   leggono al clic, non al caricamento).
+   ===================================================================== */
+(function () {
+  'use strict';
+  var esc = function (t) { return window.sitoEsc(t); };
+  var IC_WEB = '<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/><path d="M2 8h20"/>';
+  var ic = function (d, solo) {
+    return '<svg class="ti-ic' + (solo ? ' ti-ic-solo' : '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
+  };
+
+  var S = {             /* lo stato del questionario */
+    riga: null, piano: 'base', periodo: 'mese', indirizzo: '', frase: '', lavori: [], colore: 'blu',
+    foto: [], fotoDisponibili: [], wa: { on: true, numero: '' }, tel: { on: true, numero: '' },
+    email: { on: false }, chi: '', fb: '', ig: '', liberoTimer: null, libero: true, caricato: false
+  };
+
+  /* ------------------------------------------------------------ stile */
+  var CSS = '' +
+  '.sw-carta{position:relative;border-top-color:#0066ff !important}' +
+  '.sw-nuovo{position:absolute;top:10px;right:10px;background:#e8733a;color:#fff;font-size:13px;font-weight:800;border-radius:999px;padding:3px 10px}' +
+  '#sec-sito-web .sw-duo{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(420px,1fr);gap:26px;align-items:start}' +
+  '#sec-sito-web .sw-domande{display:flex;flex-direction:column;gap:18px}' +
+  '#sec-sito-web .sw-d{background:#fff;border-radius:16px;padding:24px 26px;box-shadow:0 12px 32px rgba(10,42,77,.08);border-top:4px solid #0066ff}' +
+  '#sec-sito-web .sw-d-tit{display:flex;align-items:center;gap:12px;font-size:20px;font-weight:800;color:#0a2a4d;margin:0 0 16px;flex-wrap:wrap}' +
+  '#sec-sito-web .sw-n{flex:0 0 36px;width:36px;height:36px;border-radius:50%;background:#0066ff;color:#fff;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:800}' +
+  '#sec-sito-web .sw-facolt{font-size:14px;font-weight:700;color:#5f6b7a;background:#eef1f5;border-radius:999px;padding:3px 10px}' +
+  '#sec-sito-web input[type=text],#sec-sito-web input[type=tel],#sec-sito-web textarea{width:100%;box-sizing:border-box;font:inherit;font-size:17px;padding:13px 15px;border:1.5px solid #d6dde7;border-radius:12px;background:#fff;color:#1a1a1a}' +
+  '#sec-sito-web textarea{min-height:86px;resize:vertical}' +
+  '#sec-sito-web .sw-piani{display:grid;grid-template-columns:1fr 1fr;gap:16px}' +
+  '#sec-sito-web .sw-piano{border:2px solid #d6dde7;border-radius:16px;padding:20px;cursor:pointer;position:relative;background:#fff}' +
+  '#sec-sito-web .sw-piano.on{border-color:#0066ff;background:#f2f7ff;box-shadow:0 0 0 3px rgba(0,102,255,.15)}' +
+  '#sec-sito-web .sw-piano-nome{font-size:22px;font-weight:800;color:#0a2a4d}' +
+  '#sec-sito-web .sw-prezzo{font-size:30px;font-weight:800;color:#0066ff;margin:6px 0 2px}' +
+  '#sec-sito-web .sw-prezzo small{font-size:16px;color:#3f4652;font-weight:700}' +
+  '#sec-sito-web .sw-anno{font-size:15px;color:#3f4652;font-weight:600}' +
+  '#sec-sito-web .sw-piano ul{margin:12px 0 0;padding:0;list-style:none;font-size:16px;color:#1a1a1a;line-height:1.7}' +
+  '#sec-sito-web .sw-piano li::before{content:"\\2713  ";color:#0066ff;font-weight:800}' +
+  '#sec-sito-web .sw-regalo{position:absolute;top:-13px;left:16px;background:#e8733a;color:#fff;font-size:14px;font-weight:800;border-radius:999px;padding:4px 12px}' +
+  '#sec-sito-web .sw-periodo{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}' +
+  '#sec-sito-web .sw-periodo button{font:inherit;font-size:16px;font-weight:700;color:#0a2a4d;background:#fff;border:1.5px solid #cfd8e3;border-radius:999px;padding:10px 18px;cursor:pointer}' +
+  '#sec-sito-web .sw-periodo button.on{background:#0a2a4d;border-color:#0a2a4d;color:#fff}' +
+  '#sec-sito-web .sw-indirizzo{display:flex;align-items:center;border:1.5px solid #d6dde7;border-radius:12px;overflow:hidden}' +
+  '#sec-sito-web .sw-indirizzo input{border:none !important;border-radius:0 !important}' +
+  '#sec-sito-web .sw-indirizzo span{padding:0 15px;font-size:17px;font-weight:700;color:#3f4652;background:#f3f5f8;align-self:stretch;display:flex;align-items:center;white-space:nowrap}' +
+  '#sec-sito-web .sw-libero{margin-top:10px;font-size:15px;font-weight:700;color:#0a7a3a}' +
+  '#sec-sito-web .sw-libero.no{color:#c0392b}' +
+  '#sec-sito-web .sw-chip{display:flex;flex-wrap:wrap;gap:10px}' +
+  '#sec-sito-web .sw-chip button{font:inherit;font-size:16px;font-weight:700;color:#0a2a4d;background:#fff;border:1.5px solid #cfd8e3;border-radius:999px;padding:10px 16px;cursor:pointer}' +
+  '#sec-sito-web .sw-chip button.on{background:#0066ff;border-color:#0066ff;color:#fff}' +
+  '#sec-sito-web .sw-altro{display:flex;gap:10px;margin-top:12px}' +
+  '#sec-sito-web .sw-altro button{font:inherit;font-size:16px;font-weight:800;color:#0066ff;background:#fff;border:2px solid #0066ff;border-radius:12px;padding:0 18px;cursor:pointer;white-space:nowrap}' +
+  '#sec-sito-web .sw-conta{margin-top:10px;font-size:15px;font-weight:700;color:#3f4652}' +
+  '#sec-sito-web .sw-colori{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}' +
+  '#sec-sito-web .sw-col{border:2px solid #d6dde7;border-radius:14px;padding:8px;cursor:pointer;background:#fff;font:inherit;font-size:14px;font-weight:700;color:#3f4652}' +
+  '#sec-sito-web .sw-col.on{border-color:#0066ff;box-shadow:0 0 0 3px rgba(0,102,255,.2)}' +
+  '#sec-sito-web .sw-col i{display:block;height:46px;border-radius:9px;margin-bottom:6px}' +
+  '#sec-sito-web .sw-foto{display:grid;grid-template-columns:repeat(7,1fr);gap:10px}' +
+  '#sec-sito-web .sw-foto > div{aspect-ratio:1;border-radius:10px;position:relative;background:#eef1f5 center/cover no-repeat;cursor:pointer;opacity:.45;outline:2px solid transparent}' +
+  '#sec-sito-web .sw-foto > div.on{opacity:1;outline-color:#0066ff}' +
+  '#sec-sito-web .sw-foto > div.on::after{content:"\\2713";position:absolute;top:6px;right:6px;width:24px;height:24px;border-radius:50%;background:#0066ff;color:#fff;font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center}' +
+  '#sec-sito-web .sw-foto .sw-piu{opacity:1;background:#f3f5f8;border:2px dashed #b9c4d2;display:flex;align-items:center;justify-content:center;font-size:30px;color:#5f6b7a}' +
+  '#sec-sito-web .sw-vuoto{font-size:16px;color:#3f4652;font-weight:600}' +
+  '#sec-sito-web .sw-righe{display:grid;gap:12px}' +
+  '#sec-sito-web .sw-spunta{display:flex;align-items:center;gap:12px;font-size:17px;font-weight:700;color:#1a1a1a;border:1.5px solid #d6dde7;border-radius:12px;padding:12px 15px;cursor:pointer}' +
+  '#sec-sito-web .sw-spunta input[type=checkbox]{width:22px;height:22px;accent-color:#0066ff;flex:0 0 22px}' +
+  '#sec-sito-web .sw-spunta input[type=tel]{margin-left:auto;max-width:220px;padding:9px 12px}' +
+  '#sec-sito-web .sw-social{display:grid;grid-template-columns:1fr 1fr;gap:12px}' +
+  '#sec-sito-web .sw-social label{font-size:15px;font-weight:800;color:#3f4652;display:block;margin-bottom:6px}' +
+  '#sec-sito-web .sw-azioni{display:flex;gap:14px;flex-wrap:wrap}' +
+  '#sec-sito-web .sw-btn{font:inherit;font-size:19px;font-weight:800;border-radius:14px;padding:17px 26px;cursor:pointer;border:none;display:inline-flex;align-items:center;gap:10px;text-decoration:none}' +
+  '#sec-sito-web .sw-btn.blu{background:#0066ff;color:#fff;flex:1;justify-content:center;box-shadow:0 8px 18px rgba(0,102,255,.25)}' +
+  '#sec-sito-web .sw-btn.bianco{background:#fff;color:#0066ff;border:2px solid #0066ff}' +
+  '#sec-sito-web .sw-btn[disabled]{opacity:.55;cursor:wait}' +
+  '#sec-sito-web .sw-btn svg{width:22px;height:22px}' +
+  '#sec-sito-web .sw-msg{display:none;border-radius:12px;padding:14px 16px;font-size:16px;font-weight:700}' +
+  '#sec-sito-web .sw-msg.ok{display:block;background:#e7f7ee;border:1px solid #9fd8b5;color:#0a5a2c}' +
+  '#sec-sito-web .sw-msg.ko{display:block;background:#fdecec;border:1px solid #f5c6c6;color:#9b2c22}' +
+  '#sec-sito-web .sw-stato{display:none;background:#fff;border-radius:16px;padding:20px 24px;box-shadow:0 12px 32px rgba(10,42,77,.08);border-left:6px solid #0a7a3a;font-size:17px;color:#1a1a1a;line-height:1.5}' +
+  '#sec-sito-web .sw-stato.vedi{display:block}' +
+  '#sec-sito-web .sw-stato.sospeso{border-left-color:#c0392b}' +
+  '#sec-sito-web .sw-stato b{font-size:19px;color:#0a2a4d}' +
+  '#sec-sito-web .sw-stato a{color:#0066ff;font-weight:800;word-break:break-all}' +
+  '#sec-sito-web .sw-stato .sw-btn{margin-top:12px;font-size:16px;padding:11px 18px}' +
+  '#sec-sito-web .sw-vede{position:sticky;top:20px;border:1px solid #e3e8ef;border-radius:16px;overflow:hidden;background:#fff;box-shadow:0 12px 32px rgba(10,42,77,.08)}' +
+  '#sec-sito-web .sw-vede-testa{display:flex;align-items:center;gap:10px;padding:14px 18px;background:#0a2a4d;color:#fff;font-weight:800;font-size:16px}' +
+  '#sec-sito-web .sw-vede-testa svg{width:20px;height:20px}' +
+  '#sec-sito-web .sw-vede-testa b{margin-left:auto;font-weight:600;font-size:14px;opacity:.85}' +
+  '#sec-sito-web .sw-m{font-family:system-ui,-apple-system,"Segoe UI",sans-serif}' +
+  '#sec-sito-web .sw-m-head{padding:30px 24px 26px;color:#fff;text-align:center;background-color:var(--c1);background-image:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px);background-size:22px 22px}' +
+  '#sec-sito-web .sw-m-tondo{width:74px;height:74px;border-radius:50%;background:var(--c2) center/cover no-repeat;color:#fff;font-size:28px;font-weight:800;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;border:3px solid rgba(255,255,255,.8)}' +
+  '#sec-sito-web .sw-m-nome{font-size:26px;font-weight:800}' +
+  '#sec-sito-web .sw-m-citta{font-size:15px;opacity:.85;margin-top:2px}' +
+  '#sec-sito-web .sw-m-frase{font-size:17px;margin:10px auto 16px;max-width:380px;line-height:1.4}' +
+  '#sec-sito-web .sw-m-btn{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}' +
+  '#sec-sito-web .sw-m-btn span{background:var(--c2);color:#fff;font-weight:800;font-size:15px;border-radius:10px;padding:10px 16px}' +
+  '#sec-sito-web .sw-m-btn span.ch{background:#fff;color:var(--c1)}' +
+  '#sec-sito-web .sw-m-sez{padding:18px 20px 6px}' +
+  '#sec-sito-web .sw-m-sez h4{margin:0 0 10px;font-size:18px;color:var(--c1);font-weight:800}' +
+  '#sec-sito-web .sw-m-card{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}' +
+  '#sec-sito-web .sw-m-card div{border:1px solid #e3e8ef;border-top:3px solid var(--c2);border-radius:10px;padding:10px 8px;font-size:14px;font-weight:700;color:#1a1a1a;text-align:center;min-height:40px}' +
+  '#sec-sito-web .sw-m-foto{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}' +
+  '#sec-sito-web .sw-m-foto div{aspect-ratio:4/3;border-radius:8px;background:#eef1f5 center/cover no-repeat}' +
+  '#sec-sito-web .sw-m-bollino{margin:16px 20px 18px;padding:10px;border-top:1px solid #eef0f4;text-align:center;font-size:14px;font-weight:700;color:#3f4652}' +
+  '#sec-sito-web .sw-m-bollino b{color:#0066ff}#sec-sito-web .sw-m-bollino b i{color:#e8733a;font-style:normal}' +
+  '#sec-sito-web .sw-vede-piede{padding:14px 18px;border-top:1px solid #eef0f4;font-size:15px;font-weight:700;color:#3f4652;background:#f8fafc}' +
+  '@media(max-width:1100px){#sec-sito-web .sw-duo{grid-template-columns:minmax(0,1fr)}#sec-sito-web .sw-vede{position:static}}' +
+  '@media(max-width:700px){' +
+  ' #sec-sito-web .sw-d{padding:18px 16px}' +
+  ' #sec-sito-web .sw-d-tit{font-size:18px}' +
+  ' #sec-sito-web .sw-piani{grid-template-columns:1fr;gap:22px}' +
+  ' #sec-sito-web .sw-colori{grid-template-columns:repeat(3,1fr)}' +
+  ' #sec-sito-web .sw-foto{grid-template-columns:repeat(4,1fr)}' +
+  ' #sec-sito-web .sw-social{grid-template-columns:1fr}' +
+  ' #sec-sito-web .sw-spunta{flex-wrap:wrap}' +
+  ' #sec-sito-web .sw-spunta input[type=tel]{margin-left:34px;max-width:none;width:calc(100% - 34px)}' +
+  ' #sec-sito-web .sw-indirizzo{flex-direction:column;align-items:stretch}' +
+  ' #sec-sito-web .sw-indirizzo span{padding:10px 15px}' +
+  ' #sec-sito-web .sw-btn{width:100%;justify-content:center}' +
+  ' #sec-sito-web .sw-m-card{grid-template-columns:1fr}' +
+  ' #sec-sito-web .sw-vede-testa{flex-wrap:wrap}' +
+  ' #sec-sito-web .sw-vede-testa b{margin-left:0;width:100%;word-break:break-all}' +
+  '}';
+
+  function costruisci() {
+    if (document.getElementById('sec-sito-web')) return;
+    var main = document.querySelector('#pannello .main');
+    var griglia = document.querySelector('#sec-dashboard .dash-quick-grid');
+    if (!main || !griglia) return;
+
+    var st = document.createElement('style');
+    st.textContent = CSS;
+    document.head.appendChild(st);
+
+    var carta = document.createElement('div');
+    carta.className = 'dash-quick-card sw-carta';
+    carta.setAttribute('data-card-id', 'sito-web');
+    carta.style.cursor = 'pointer';
+    carta.onclick = function () { window.apriSitoWeb(); };
+    carta.innerHTML = '<span class="sw-nuovo" id="sw-carta-tag">Nuovo</span><div class="dash-quick-icon">' + ic(IC_WEB, true) +
+      '</div><div class="dash-quick-label">Il tuo sito web</div><div class="dash-quick-sub" id="sw-carta-sub">Primo mese gratis</div>';
+    griglia.insertBefore(carta, griglia.firstChild);
+
+    var P = window.SITO_PIANI;
+    var sec = document.createElement('div');
+    sec.className = 'section';
+    sec.id = 'sec-sito-web';
+    sec.innerHTML =
+      '<div class="topbar"><div class="topbar-title" style="display:flex;align-items:center;gap:14px">' +
+      '<span onclick="showSection(\'dashboard\')" style="cursor:pointer;color:#7c3aed;font-size:1rem;font-weight:700">← Torna</span>' +
+      ic(IC_WEB) + ' Il tuo sito web</div></div>' +
+      '<div class="sw-duo"><div class="sw-domande">' +
+        '<div class="sw-stato" id="sw-stato"></div>' +
+
+        '<div class="sw-d"><div class="sw-d-tit"><span class="sw-n">1</span>Quale sito vuoi?</div>' +
+        '<div class="sw-piani">' +
+          '<div class="sw-piano" data-p="base"><span class="sw-regalo" id="sw-regalo">Primo mese gratis</span>' +
+            '<div class="sw-piano-nome">' + P.base.nome + '</div>' +
+            '<div class="sw-prezzo">' + P.base.mese + ' € <small>al mese</small></div><div class="sw-anno">oppure ' + P.base.anno + ' € all\'anno</div>' +
+            '<ul><li>Una pagina, perfetta sul telefono</li><li>' + P.base.lavori + ' lavori, ' + P.base.foto + ' foto, recensioni</li><li>nome.trovaimpresa.com</li></ul></div>' +
+          '<div class="sw-piano" data-p="star">' +
+            '<div class="sw-piano-nome">' + P.star.nome + '</div>' +
+            '<div class="sw-prezzo">' + P.star.mese + ' € <small>al mese</small></div><div class="sw-anno">oppure ' + P.star.anno + ' € all\'anno</div>' +
+            '<ul><li>Sito completo con menu</li><li>' + P.star.lavori + ' lavori, ' + P.star.foto + ' foto, domande frequenti</li><li>Modulo per i preventivi</li><li>Il tuo dominio .it compreso</li></ul></div>' +
+        '</div>' +
+        '<div class="sw-periodo"><button type="button" data-per="mese">Pago ogni mese</button><button type="button" data-per="anno">Pago l\'anno intero</button></div>' +
+        '</div>' +
+
+        '<div class="sw-d"><div class="sw-d-tit"><span class="sw-n">2</span>L\'indirizzo del sito</div>' +
+          '<div class="sw-indirizzo"><input type="text" id="sw-nome" maxlength="40" autocomplete="off" spellcheck="false"><span id="sw-fine">.trovaimpresa.com</span></div>' +
+          '<div class="sw-libero" id="sw-libero"></div></div>' +
+
+        '<div class="sw-d"><div class="sw-d-tit"><span class="sw-n">3</span>La frase sotto il tuo nome</div>' +
+          '<input type="text" id="sw-frase" maxlength="110"></div>' +
+
+        '<div class="sw-d"><div class="sw-d-tit"><span class="sw-n">4</span>I lavori che fai</div>' +
+          '<div class="sw-chip" id="sw-lavori"></div>' +
+          '<div class="sw-altro"><input type="text" id="sw-lavoro-altro" maxlength="40" placeholder="Un altro lavoro…"><button type="button" id="sw-lavoro-add">Aggiungi</button></div>' +
+          '<div class="sw-conta" id="sw-conta"></div></div>' +
+
+        '<div class="sw-d"><div class="sw-d-tit"><span class="sw-n">5</span>Il colore</div>' +
+          '<div class="sw-colori" id="sw-colori"></div></div>' +
+
+        '<div class="sw-d"><div class="sw-d-tit"><span class="sw-n">6</span>Le foto dei tuoi lavori</div>' +
+          '<div class="sw-foto" id="sw-foto"></div><div class="sw-conta" id="sw-foto-conta"></div></div>' +
+
+        '<div class="sw-d"><div class="sw-d-tit"><span class="sw-n">7</span>Come ti contattano i clienti</div>' +
+          '<div class="sw-righe">' +
+            '<label class="sw-spunta"><input type="checkbox" id="sw-wa-on">WhatsApp<input type="tel" id="sw-wa"></label>' +
+            '<label class="sw-spunta"><input type="checkbox" id="sw-tel-on">Telefonata<input type="tel" id="sw-tel"></label>' +
+            '<label class="sw-spunta"><input type="checkbox" id="sw-email-on">Email</label>' +
+          '</div></div>' +
+
+        '<div class="sw-d"><div class="sw-d-tit"><span class="sw-n">8</span>Due righe su di te <span class="sw-facolt">Facoltativo</span></div>' +
+          '<textarea id="sw-chi" maxlength="600" data-no-dettato placeholder="Es. Lavoriamo dal 1998, squadra di 5 persone, preventivo gratis in 48 ore."></textarea></div>' +
+
+        '<div class="sw-d" style="border-top-color:#7c3aed"><div class="sw-d-tit">Facebook e Instagram <span class="sw-facolt">Facoltativo</span></div>' +
+          '<div class="sw-social"><div><label for="sw-fb">Facebook</label><input type="text" id="sw-fb" placeholder="facebook.com/..."></div>' +
+          '<div><label for="sw-ig">Instagram</label><input type="text" id="sw-ig" placeholder="instagram.com/..."></div></div></div>' +
+
+        '<div class="sw-msg" id="sw-msg"></div>' +
+        '<div class="sw-azioni">' +
+          '<button type="button" class="sw-btn bianco" id="sw-vedi">' + ic('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>') + ' Vedi il sito</button>' +
+          '<button type="button" class="sw-btn blu" id="sw-attiva">Attiva il sito</button>' +
+        '</div>' +
+      '</div>' +
+
+      '<div class="sw-vede">' +
+        '<div class="sw-vede-testa">' + ic(IC_WEB) + ' Come viene <b id="sw-url"></b></div>' +
+        '<div class="sw-m" id="sw-m">' +
+          '<div class="sw-m-head"><div class="sw-m-tondo" id="sw-m-tondo"></div><div class="sw-m-nome" id="sw-m-nome"></div><div class="sw-m-citta" id="sw-m-citta"></div>' +
+          '<div class="sw-m-frase" id="sw-m-frase"></div><div class="sw-m-btn" id="sw-m-btn"></div></div>' +
+          '<div class="sw-m-sez"><h4>I lavori che facciamo</h4><div class="sw-m-card" id="sw-m-card"></div></div>' +
+          '<div class="sw-m-sez"><h4>Foto dei cantieri</h4><div class="sw-m-foto" id="sw-m-foto"></div></div>' +
+          '<div class="sw-m-bollino">Ci trovi su <b>Trova<i>Impresa</i></b></div>' +
+        '</div>' +
+        '<div class="sw-vede-piede">Nome, logo, città e recensioni li prendiamo dal tuo profilo.</div>' +
+      '</div></div>';
+    main.appendChild(sec);
+    lega(sec);
+  }
+
+  function $(id) { return document.getElementById(id); }
+  function impresa() { try { return (typeof impresaCorrente !== 'undefined' && impresaCorrente) || null; } catch (e) { return null; } }
+  function client() { try { return (typeof sb !== 'undefined' && sb) || null; } catch (e) { return null; } }
+  function nomeImpresa(i) { return (i && (i.nome_attivita || i.nome)) || 'La tua impresa'; }
+  function iniziali(n) {
+    var p = String(n || '').replace(/[^A-Za-zÀ-ÿ0-9 ]/g, ' ').split(/\s+/).filter(function (x) { return x && !/^(srl|snc|sas|spa|di|e|la|il)$/i.test(x); });
+    return ((p[0] || '?')[0] + (p[1] ? p[1][0] : '')).toUpperCase();
+  }
+  function max() { return window.SITO_PIANI[S.piano]; }
+  function messaggio(t, ok) { var m = $('sw-msg'); m.className = 'sw-msg ' + (ok ? 'ok' : 'ko'); m.textContent = t; }
+  function togliMessaggio() { var m = $('sw-msg'); m.className = 'sw-msg'; m.textContent = ''; }
+
+  function lega(sec) {
+    sec.querySelectorAll('.sw-piano').forEach(function (p) {
+      p.onclick = function () {
+        if (S.riga && S.riga.stato === 'attivo') return;   /* il piano acceso lo cambia Stripe */
+        S.piano = p.dataset.p;
+        var lim = max();
+        if (S.lavori.length > lim.lavori) S.lavori = S.lavori.slice(0, lim.lavori);
+        if (S.foto.length > lim.foto) S.foto = S.foto.slice(0, lim.foto);
+        disegna();
+      };
+    });
+    sec.querySelectorAll('.sw-periodo button').forEach(function (b) {
+      b.onclick = function () { if (S.riga && S.riga.stato === 'attivo') return; S.periodo = b.dataset.per; disegna(); };
+    });
+    $('sw-nome').oninput = function () {
+      var v = this.value.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9-]/g, '');
+      if (v !== this.value) this.value = v;
+      S.indirizzo = v;
+      controllaLibero();
+      disegna();
+    };
+    $('sw-frase').oninput = function () { S.frase = this.value; disegnaVede(); };
+    $('sw-lavoro-add').onclick = function () {
+      var t = $('sw-lavoro-altro').value.trim();
+      if (!t) return;
+      if (S.lavori.indexOf(t) < 0) {
+        if (S.lavori.length >= max().lavori) { messaggio('Puoi scegliere al massimo ' + max().lavori + ' lavori: togline uno.', false); return; }
+        S.lavori.push(t);
+      }
+      $('sw-lavoro-altro').value = '';
+      togliMessaggio();
+      disegna();
+    };
+    $('sw-wa-on').onchange = function () { S.wa.on = this.checked; disegnaVede(); };
+    $('sw-tel-on').onchange = function () { S.tel.on = this.checked; disegnaVede(); };
+    $('sw-email-on').onchange = function () { S.email.on = this.checked; disegnaVede(); };
+    $('sw-wa').oninput = function () { S.wa.numero = this.value; };
+    $('sw-tel').oninput = function () { S.tel.numero = this.value; };
+    $('sw-chi').oninput = function () { S.chi = this.value; };
+    $('sw-fb').oninput = function () { S.fb = this.value; };
+    $('sw-ig').oninput = function () { S.ig = this.value; };
+    $('sw-vedi').onclick = vediSito;
+    $('sw-attiva').onclick = attiva;
+  }
+
+  function controllaLibero() {
+    clearTimeout(S.liberoTimer);
+    var el = $('sw-libero');
+    if (!/^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$/.test(S.indirizzo)) {
+      S.libero = false; el.className = 'sw-libero no';
+      el.textContent = S.indirizzo.length < 3 ? 'Almeno 3 lettere' : 'Solo lettere, numeri e trattini';
+      return;
+    }
+    el.className = 'sw-libero'; el.textContent = '';
+    S.liberoTimer = setTimeout(async function () {
+      var c = client(); if (!c) return;
+      var nome = S.indirizzo;
+      var r = await c.rpc('sito_indirizzo_libero', { _nome: nome });
+      if (nome !== S.indirizzo) return;
+      S.libero = !r.error && r.data === true;
+      el.className = 'sw-libero' + (S.libero ? '' : ' no');
+      el.textContent = S.libero ? '✓ Libero, è tuo' : 'Già preso: prova un altro nome';
+    }, 400);
+  }
+
+  function lavoriProposti() {
+    var i = impresa() || {};
+    var base = (i.tipo === 'professionista') ? window.SITO_LAVORI.professionista : window.SITO_LAVORI.edili;
+    var dal = [];
+    (Array.isArray(i.mestieri) ? i.mestieri : []).concat(i.mestiere ? [i.mestiere] : []).forEach(function (m) {
+      m = String(m || '').replace(/[-_]/g, ' ').trim();
+      if (m) dal.push(m.charAt(0).toUpperCase() + m.slice(1));
+    });
+    var tutti = [];
+    S.lavori.concat(dal, base).forEach(function (x) {
+      if (x && !tutti.some(function (y) { return y.toLowerCase() === x.toLowerCase(); })) tutti.push(x);
+    });
+    return tutti;
+  }
+
+  function disegna() {
+    var lim = max();
+    document.querySelectorAll('#sec-sito-web .sw-piano').forEach(function (p) { p.classList.toggle('on', p.dataset.p === S.piano); });
+    document.querySelectorAll('#sec-sito-web .sw-periodo button').forEach(function (b) {
+      b.classList.toggle('on', b.dataset.per === S.periodo);
+      var P = window.SITO_PIANI[S.piano];
+      b.textContent = b.dataset.per === 'mese' ? 'Pago ogni mese: ' + P.mese + ' €' : 'Pago l\'anno intero: ' + P.anno + ' €';
+    });
+    var star = S.piano === 'star';
+    $('sw-fine').textContent = star ? '.it' : '.trovaimpresa.com';
+    /* il regalo si vede solo se la prova non e' gia' stata usata */
+    $('sw-regalo').style.display = (S.riga && S.riga.prova_usata) ? 'none' : '';
+    $('sw-carta-sub').textContent = (S.riga && S.riga.stato === 'attivo') ? 'Il tuo sito è online' : 'Primo mese gratis';
+    $('sw-carta-tag').style.display = (S.riga && S.riga.stato === 'attivo') ? 'none' : '';
+
+    /* lavori */
+    var box = $('sw-lavori');
+    box.innerHTML = lavoriProposti().map(function (l) {
+      return '<button type="button" class="' + (S.lavori.indexOf(l) >= 0 ? 'on' : '') + '" data-l="' + esc(l) + '">' + esc(l) + '</button>';
+    }).join('');
+    box.querySelectorAll('button').forEach(function (b) {
+      b.onclick = function () {
+        var l = b.getAttribute('data-l'), k = S.lavori.indexOf(l);
+        if (k >= 0) S.lavori.splice(k, 1);
+        else if (S.lavori.length < lim.lavori) S.lavori.push(l);
+        else { messaggio('Puoi scegliere al massimo ' + lim.lavori + ' lavori: togline uno.', false); return; }
+        togliMessaggio();
+        disegna();
+      };
+    });
+    $('sw-conta').textContent = 'Scelti ' + S.lavori.length + ' su ' + lim.lavori;
+
+    /* colori */
+    var C = window.SITO_COLORI;
+    $('sw-colori').innerHTML = Object.keys(C).map(function (k) {
+      return '<button type="button" class="sw-col' + (k === S.colore ? ' on' : '') + '" data-c="' + k + '"><i style="background:linear-gradient(90deg,' + C[k].c1 + ' 65%,' + C[k].c2 + ' 65%)"></i>' + C[k].nome + '</button>';
+    }).join('');
+    $('sw-colori').querySelectorAll('button').forEach(function (b) { b.onclick = function () { S.colore = b.dataset.c; disegna(); }; });
+
+    /* foto */
+    var fbox = $('sw-foto');
+    if (!S.fotoDisponibili.length) {
+      fbox.innerHTML = '';
+      fbox.style.display = 'block';
+      fbox.innerHTML = '<div class="sw-vuoto" style="opacity:1;aspect-ratio:auto;cursor:default;background:none">Ancora nessuna foto. <a href="javascript:void(0)" onclick="showSection(\'foto-lavori\')" style="color:#0066ff;font-weight:800">Carica le foto dei lavori</a></div>';
+      $('sw-foto-conta').textContent = '';
+    } else {
+      fbox.style.display = '';
+      fbox.innerHTML = S.fotoDisponibili.map(function (u) {
+        return '<div class="' + (S.foto.indexOf(u) >= 0 ? 'on' : '') + '" data-u="' + esc(u) + '" style="background-image:url(\'' + esc(u).replace(/'/g, '%27') + '\')"></div>';
+      }).join('') + '<div class="sw-piu" title="Carica altre foto" onclick="showSection(\'foto-lavori\')">+</div>';
+      fbox.querySelectorAll('div[data-u]').forEach(function (d) {
+        d.onclick = function () {
+          var u = d.getAttribute('data-u'), k = S.foto.indexOf(u);
+          if (k >= 0) S.foto.splice(k, 1);
+          else if (S.foto.length < lim.foto) S.foto.push(u);
+          else { messaggio('Puoi scegliere al massimo ' + lim.foto + ' foto: togline una.', false); return; }
+          togliMessaggio();
+          disegna();
+        };
+      });
+      $('sw-foto-conta').textContent = 'Scelte ' + S.foto.length + ' su ' + lim.foto;
+    }
+
+    /* pulsante */
+    var b = $('sw-attiva');
+    if (S.riga && S.riga.stato === 'attivo') b.textContent = 'Salva le modifiche';
+    else if (S.piano === 'base' && !(S.riga && S.riga.prova_usata)) b.textContent = 'Attiva il sito — primo mese gratis';
+    else b.textContent = 'Attiva il ' + window.SITO_PIANI[S.piano].nome;
+
+    disegnaStato();
+    disegnaVede();
+  }
+
+  function urlSito() {
+    if (S.riga && S.riga.stato === 'attivo' && S.riga.piano === 'star' && S.riga.dominio) return 'https://www.' + S.riga.dominio;
+    return 'https://' + (S.indirizzo || 'nome') + '.trovaimpresa.com';
+  }
+
+  function disegnaStato() {
+    var el = $('sw-stato'), r = S.riga;
+    if (!r || r.stato === 'bozza') { el.className = 'sw-stato'; el.innerHTML = ''; return; }
+    var data = function (d) { try { return new Date(d).toLocaleDateString('it-IT', { day: 'numeric', month: 'long' }); } catch (e) { return ''; } };
+    if (r.stato === 'attivo') {
+      var prova = r.prova_fino && new Date(r.prova_fino) > new Date();
+      el.className = 'sw-stato vedi';
+      el.innerHTML = '<b>Il tuo sito è online</b><br><a href="' + esc(urlSito()) + '" target="_blank" rel="noopener">' + esc(urlSito().replace('https://', '')) + '</a>' +
+        (prova ? '<br>Prova gratis fino al ' + esc(data(r.prova_fino)) + '.' : '') +
+        '<br><button type="button" class="sw-btn bianco" id="sw-portale">' + (prova ? 'Aggiungi la carta' : 'Pagamento e disdetta') + '</button>';
+      $('sw-portale').onclick = apriPortale;
+    } else {
+      el.className = 'sw-stato vedi sospeso';
+      el.innerHTML = '<b>Il tuo sito è in pausa</b><br>Riattivalo con il pulsante in fondo.';
+    }
+  }
+
+  function disegnaVede() {
+    var i = impresa() || {};
+    var C = window.SITO_COLORI[S.colore] || window.SITO_COLORI.blu;
+    var m = $('sw-m');
+    m.style.setProperty('--c1', C.c1); m.style.setProperty('--c2', C.c2);
+    $('sw-url').textContent = urlSito().replace('https://', '');
+    var t = $('sw-m-tondo');
+    if (i.logo_url && i.logo_url !== '/img/logo.png') { t.textContent = ''; t.style.backgroundImage = 'url("' + String(i.logo_url).replace(/"/g, '%22') + '")'; }
+    else { t.style.backgroundImage = ''; t.textContent = iniziali(nomeImpresa(i)); }
+    $('sw-m-nome').textContent = nomeImpresa(i);
+    $('sw-m-citta').textContent = i.citta || '';
+    $('sw-m-frase').textContent = S.frase;
+    var btn = [];
+    if (S.wa.on) btn.push('<span>WhatsApp</span>');
+    if (S.tel.on) btn.push('<span class="ch">Chiama</span>');
+    if (S.email.on && !btn.length) btn.push('<span class="ch">Scrivici</span>');
+    $('sw-m-btn').innerHTML = btn.join('');
+    $('sw-m-card').innerHTML = S.lavori.map(function (l) { return '<div>' + esc(l) + '</div>'; }).join('');
+    var ff = S.foto.length ? S.foto : S.fotoDisponibili.slice(0, max().foto);
+    $('sw-m-foto').innerHTML = ff.slice(0, 6).map(function (u) { return '<div style="background-image:url(\'' + esc(u).replace(/'/g, '%27') + '\')"></div>'; }).join('');
+  }
+
+  function riempiCampi() {
+    $('sw-nome').value = S.indirizzo;
+    $('sw-frase').value = S.frase;
+    $('sw-wa-on').checked = S.wa.on; $('sw-wa').value = S.wa.numero;
+    $('sw-tel-on').checked = S.tel.on; $('sw-tel').value = S.tel.numero;
+    $('sw-email-on').checked = S.email.on;
+    $('sw-chi').value = S.chi; $('sw-fb').value = S.fb; $('sw-ig').value = S.ig;
+  }
+
+  async function carica() {
+    var c = client(), i = impresa();
+    if (!c || !i || !i.id) { setTimeout(carica, 600); return; }
+    var sess = await c.auth.getSession();
+    var uid = sess && sess.data && sess.data.session && sess.data.session.user && sess.data.session.user.id;
+
+    var r = await c.from('siti_imprese').select('*').eq('impresa_id', i.id).maybeSingle();
+    var f = uid ? await c.from('lavori_foto').select('foto').eq('owner_id', uid)
+      .order('ordine', { ascending: false, nullsFirst: false }).order('created_at', { ascending: false }).limit(30) : { data: [] };
+    S.fotoDisponibili = ((f && f.data) || []).map(function (x) { return x.foto; }).filter(Boolean);
+
+    var riga = r && r.data;
+    S.riga = riga || null;
+    if (riga) {
+      S.piano = riga.piano; S.periodo = riga.periodo; S.indirizzo = riga.indirizzo; S.frase = riga.frase || '';
+      S.lavori = riga.lavori || []; S.colore = riga.colore || 'blu'; S.foto = riga.foto || [];
+      var k = riga.contatti || {};
+      S.wa = { on: !!(k.whatsapp && k.whatsapp.on), numero: (k.whatsapp && k.whatsapp.numero) || '' };
+      S.tel = { on: !!(k.telefono && k.telefono.on), numero: (k.telefono && k.telefono.numero) || '' };
+      S.email = { on: !!(k.email && k.email.on) };
+      S.chi = riga.chi_siamo || ''; S.fb = riga.facebook || ''; S.ig = riga.instagram || '';
+    } else {
+      /* prima volta: tutto quello che si puo' lo prendiamo dal profilo */
+      S.indirizzo = window.sitoIndirizzoDaNome(nomeImpresa(i));
+      var mest = i.mestiere ? String(i.mestiere).replace(/[-_]/g, ' ') : '';
+      S.frase = (mest ? mest.charAt(0).toUpperCase() + mest.slice(1) : 'Lavori fatti bene') + (i.citta ? ' a ' + i.citta + ' e provincia' : '');
+      S.lavori = lavoriProposti().slice(0, max().lavori);
+      S.foto = S.fotoDisponibili.slice(0, max().foto);
+      S.wa = { on: !!(i.whatsapp || i.telefono), numero: i.whatsapp || i.telefono || '' };
+      S.tel = { on: !!i.telefono, numero: i.telefono || '' };
+      S.email = { on: !i.telefono && !i.whatsapp };
+      S.chi = '';
+    }
+    S.caricato = true;
+    riempiCampi();
+    controllaLibero();
+    disegna();
+  }
+
+  function datiDaSalvare() {
+    var i = impresa();
+    return {
+      impresa_id: i.id,
+      piano: S.piano, periodo: S.periodo,
+      indirizzo: S.indirizzo,
+      dominio: S.piano === 'star' ? S.indirizzo + '.it' : null,
+      frase: S.frase.trim().slice(0, 110),
+      lavori: S.lavori.slice(0, max().lavori),
+      colore: S.colore,
+      foto: S.foto.slice(0, max().foto),
+      contatti: {
+        whatsapp: { on: S.wa.on, numero: S.wa.numero.trim() },
+        telefono: { on: S.tel.on, numero: S.tel.numero.trim() },
+        email: { on: S.email.on }
+      },
+      chi_siamo: S.chi.trim().slice(0, 600) || null,
+      facebook: S.fb.trim() || null,
+      instagram: S.ig.trim() || null
+    };
+  }
+
+  async function salva() {
+    togliMessaggio();
+    if (!S.caricato) return false;
+    if (!S.libero) { messaggio('Scegli un indirizzo libero (domanda 2).', false); $('sw-nome').focus(); return false; }
+    if (!S.lavori.length) { messaggio('Scegli almeno un lavoro (domanda 4).', false); return false; }
+    if (!S.wa.on && !S.tel.on && !S.email.on) { messaggio('Scegli almeno un modo per farti contattare (domanda 7).', false); return false; }
+    if ((S.wa.on && !S.wa.numero.trim()) || (S.tel.on && !S.tel.numero.trim())) { messaggio('Scrivi il numero di telefono (domanda 7).', false); return false; }
+    var c = client(), d = datiDaSalvare(), r;
+    if (S.riga) r = await c.from('siti_imprese').update(d).eq('id', S.riga.id).select('*');
+    else r = await c.from('siti_imprese').insert(d).select('*');
+    if (r.error || !r.data || !r.data.length) {
+      var t = (r.error && r.error.message) || '';
+      messaggio(/unique|duplicate/i.test(t) ? 'Questo indirizzo l\'ha appena preso un altro: scegline uno diverso.' : 'Non sono riuscito a salvare. Riprova tra un momento.', false);
+      return false;
+    }
+    S.riga = r.data[0];
+    return true;
+  }
+
+  async function vediSito() {
+    var b = $('sw-vedi');
+    /* la finestra si apre SUBITO (dopo un'attesa il browser la blocca) */
+    var w = window.open('about:blank', '_blank');
+    b.disabled = true;
+    var ok = await salva();
+    b.disabled = false;
+    if (!ok) { if (w) w.close(); return; }
+    var url = '/sito/' + encodeURIComponent(S.riga.indirizzo);
+    if (w) w.location.href = url; else location.href = url;
+    disegna();
+  }
+
+  async function token() {
+    var s = await client().auth.getSession();
+    return s && s.data && s.data.session && s.data.session.access_token;
+  }
+
+  async function attiva() {
+    var b = $('sw-attiva');
+    b.disabled = true;
+    try {
+      if (!(await salva())) return;
+      if (S.riga.stato === 'attivo') { messaggio('Fatto: il sito è aggiornato.', true); disegna(); return; }
+      var t = await token();
+      var r = await fetch('/.netlify/functions/crea-checkout-sito', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t },
+        body: JSON.stringify({ ritorno: location.origin + location.pathname })
+      });
+      var j = await r.json().catch(function () { return {}; });
+      if (r.ok && j.url) { location.href = j.url; return; }
+      messaggio(j.error || 'Il pagamento non si apre. Riprova tra un momento.', false);
+    } finally { b.disabled = false; }
+  }
+
+  async function apriPortale() {
+    var t = await token();
+    var r = await fetch('/.netlify/functions/portale-clienti', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t },
+      body: JSON.stringify({ returnUrl: location.origin + location.pathname + '#sito-web' })
+    });
+    var j = await r.json().catch(function () { return {}; });
+    if (j.url) location.href = j.url; else messaggio(j.messaggio || 'Non riesco ad aprire la pagina del pagamento.', false);
+  }
+
+  window.apriSitoWeb = function () {
+    costruisci();
+    if (typeof showSection === 'function') showSection('sito-web');
+    carica();
+  };
+
+  function avvio() {
+    costruisci();
+    var q = new URLSearchParams(location.search);
+    if (location.hash === '#sito-web' || q.get('sito')) {
+      window.apriSitoWeb();
+      if (q.get('sito') === 'ok') setTimeout(function () { messaggio('Fatto! Il tuo sito si accende tra un minuto.', true); setTimeout(carica, 4000); }, 300);
+      if (q.get('sito') === 'annullato') setTimeout(function () { messaggio('Pagamento annullato: il sito non è ancora acceso.', false); }, 300);
+    } else {
+      /* la carta dice se il sito e' online appena il pannello ha i dati */
+      var giri = 0, t = setInterval(function () {
+        if (impresa() && client()) { clearInterval(t); carica(); }
+        else if (++giri > 40) clearInterval(t);
+      }, 500);
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', avvio);
+  else avvio();
+})();

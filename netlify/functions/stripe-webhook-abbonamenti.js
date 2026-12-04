@@ -244,6 +244,89 @@ async function accreditaCrediti(supabase, s, ev) {
   return true;
 }
 
+// ---------------------------------------------------------------------
+// 4 dic 2026 — IL SITO WEB DELLE IMPRESE (prodotto 'sito-base' | 'sito-star')
+//
+// Pagato (o partita la prova gratis del Base) -> il sito si ACCENDE:
+// `siti_imprese.stato = 'attivo'`. Lo trova per `sito_id` dei metadata
+// (scritti dal server in crea-checkout-sito.js, mai dal browser).
+// ⚠️ Nella prova gratis `payment_status` e' 'no_payment_required' e
+//    l'importo e' 0: il sito si accende lo stesso, l'incasso no.
+// ⚠️ Se il database non risponde: errore a Stripe (riprova) + mail ad Alessio.
+// ---------------------------------------------------------------------
+async function attivaSito(supabase, stripe, s, ev) {
+  const meta = s.metadata || {};
+  const pagato = s.payment_status === 'paid' || s.payment_status === 'no_payment_required';
+  if (!pagato) {
+    console.log('[sito] avviso ricevuto ma non pagato (' + s.payment_status + '):', s.id);
+    return true;
+  }
+  if (!meta.sito_id) {
+    console.error('[sito] AVVISO SENZA sito_id — sessione ' + s.id);
+    await avvisaAlessio('Sito pagato ma non so quale', {
+      'Chi': meta.email || s.customer_email, 'Riferimento Stripe': s.id
+    }, 'Apri Supabase &rarr; tabella <b>siti_imprese</b>, trova il sito di questa email e metti <b>stato = attivo</b>.');
+    return true;
+  }
+  let provaFino = null;
+  const abb = typeof s.subscription === 'string' ? s.subscription : (s.subscription && s.subscription.id) || null;
+  if (abb) {
+    try {
+      const sub = await stripe.subscriptions.retrieve(abb);
+      if (sub && sub.trial_end) provaFino = new Date(sub.trial_end * 1000).toISOString();
+    } catch (e) { console.warn('[sito] abbonamento non letto:', e && e.message); }
+  }
+  const campi = {
+    stato: 'attivo', sospeso_il: null, attivato_il: new Date().toISOString(),
+    stripe_abbonamento: abb, prova_fino: provaFino
+  };
+  if (provaFino) campi.prova_usata = true;
+  if (typeof s.customer === 'string' && s.customer) campi.stripe_customer = s.customer;
+  const up = await supabase.from('siti_imprese').update(campi).eq('id', meta.sito_id).select('id, piano, dominio, indirizzo');
+  if (up.error || !up.data || !up.data.length) {
+    const err = (up.error && up.error.message) || 'nessuna riga aggiornata';
+    console.error('[PAGATO MA NON ACCESO] sito ' + meta.sito_id + ':', err);
+    await avvisaAlessio('Sito pagato ma NON acceso', {
+      'Chi': meta.email, 'Sito': meta.indirizzo, 'Riferimento Stripe': s.id, 'Errore del database': err
+    }, 'Apri Supabase &rarr; tabella <b>siti_imprese</b>, riga con id <b>' + meta.sito_id + '</b>: metti <b>stato = attivo</b>.');
+    return false;
+  }
+  // il «cliente» Stripe serve al portale (carta e disdetta): se l'impresa non ce l'ha, glielo scriviamo
+  if (typeof s.customer === 'string' && s.customer && meta.impresa_id) {
+    await supabase.from('imprese').update({ stripe_customer_id: s.customer })
+      .eq('id', meta.impresa_id).is('stripe_customer_id', null);
+  }
+  if (s.amount_total > 0) {
+    await segnaIncasso(supabase, {
+      prodotto: meta.prodotto, centesimi: s.amount_total, riferimento: s.id,
+      email: meta.email, impresa_id: meta.impresa_id ? Number(meta.impresa_id) : null,
+      valuta: s.currency, tipo_evento: ev.type,
+      quando: ev.created ? new Date(ev.created * 1000).toISOString() : null
+    });
+  }
+  // il lavoro che (per ora) resta a mano ad Alessio: il nome del sito su Netlify e, per lo Star, il dominio
+  const riga = up.data[0];
+  await avvisaAlessio('Nuovo sito acceso: ' + (meta.indirizzo || riga.indirizzo), {
+    'Chi': meta.email, 'Piano': meta.prodotto, 'Prova gratis fino al': provaFino ? provaFino.slice(0, 10) : 'no',
+    'Indirizzo': meta.indirizzo
+  }, riga.piano === 'star'
+    ? 'Compra il dominio <b>' + riga.dominio + '</b> (Aruba) e aggiungi <b>www.' + riga.dominio + '</b> su Netlify &rarr; Domain management. Finch&eacute; non c\'&egrave;, il sito si apre da <b>trovaimpresa.com/sito/' + riga.indirizzo + '</b>.'
+    : 'Su Netlify &rarr; Domain management aggiungi <b>' + riga.indirizzo + '.trovaimpresa.com</b>. Intanto il sito si apre gi&agrave; da <b>trovaimpresa.com/sito/' + riga.indirizzo + '</b>.',
+    'Un\'impresa ha acceso il suo sito.');
+  return true;
+}
+
+// spegne (pausa) il sito: disdetta, prova finita senza carta, rimborso
+async function sospendiSito(supabase, meta, abbId) {
+  let q = supabase.from('siti_imprese').update({ stato: 'sospeso', sospeso_il: new Date().toISOString() });
+  if (meta && meta.sito_id) q = q.eq('id', meta.sito_id);
+  else if (abbId) q = q.eq('stripe_abbonamento', abbId);
+  else return 'NIENTE: non so quale sito';
+  const r = await q.select('id');
+  if (r.error) return 'NON RIUSCITO: ' + r.error.message;
+  return r.data && r.data.length ? 'sito messo in pausa' : 'NIENTE: sito non trovato';
+}
+
 exports.handler = async (event) => {
   const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
   const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_KEY);
@@ -268,7 +351,11 @@ exports.handler = async (event) => {
     // Una ricarica di crediti porta con se' l'email, e senza questa riga
     // finirebbe nel ramo qui sotto: 19 euro di crediti diventerebbero un
     // abbonamento regalato.
-    if (prodotto === 'crediti-ai' || prodotto === 'messaggi-chat' || prodotto === 'invii-sdi') {
+    if (prodotto === 'sito-base' || prodotto === 'sito-star') {
+      // ⚠️ 4 dic 2026: il sito va PRIMA del ramo «premium» (porta l'email)
+      if (!(await attivaSito(supabase, stripe, s, ev))) { tuttoBene = false; motivoErrore = 'sito non acceso'; }
+
+    } else if (prodotto === 'crediti-ai' || prodotto === 'messaggi-chat' || prodotto === 'invii-sdi') {
       tuttoBene = await accreditaCrediti(supabase, s, ev);
 
     } else if (email && prodotto === 'gestionale') {
@@ -386,7 +473,7 @@ exports.handler = async (event) => {
     const prodotto = (inv.metadata && inv.metadata.prodotto) || meta.prodotto || null;
     if (!primaFattura && inv.amount_paid != null && inv.amount_paid > 0) {
       await segnaIncasso(supabase, {
-        prodotto: (prodotto === 'gestionale' || prodotto === 'premium-ai') ? prodotto : 'premium',
+        prodotto: (prodotto === 'gestionale' || prodotto === 'premium-ai' || prodotto === 'sito-base' || prodotto === 'sito-star') ? prodotto : 'premium',
         centesimi: inv.amount_paid, riferimento: inv.id,
         email, valuta: inv.currency, tipo_evento: ev.type,
         quando: ev.created ? new Date(ev.created * 1000).toISOString() : null
@@ -486,6 +573,11 @@ exports.handler = async (event) => {
       // verso lo SDI e non si richiamano: decide Alessio, a mano.
       tolto = 'NIENTE: pacchetto invii SDI rimborsato, tolgo gli invii a mano su Supabase (tabella sdi_crediti) se servono';
 
+    } else if (prodotto === 'sito-base' || prodotto === 'sito-star') {
+      // 4 dic 2026: un sito rimborsato va in pausa; il piano dell'impresa non si tocca
+      tolto = await sospendiSito(supabase, meta, null);
+      if (/^NON RIUSCITO/.test(tolto)) { tuttoBene = false; motivoErrore = 'sito non sospeso dopo il rimborso'; }
+
     } else if (prodotto === 'gestionale' && email) {
       const up = await supabase.from('imprese')
         .update({ gestionale_attivo: false }).eq('email', email);
@@ -557,7 +649,14 @@ exports.handler = async (event) => {
     const email = sub.metadata && sub.metadata.email;
     const prodotto = (sub.metadata && sub.metadata.prodotto) || 'premium';
 
-    if (!email) {
+    if (prodotto === 'sito-base' || prodotto === 'sito-star') {
+      // ⚠️ 4 dic 2026: PRIMA di tutto. Senza questo ramo la disdetta del sito
+      // finiva nell'ultimo «else» e rimetteva l'impresa al piano free.
+      // Arriva anche quando la prova gratis finisce senza carta.
+      const esito = await sospendiSito(supabase, sub.metadata || {}, sub.id);
+      console.log('[disdetta] sito: ' + esito);
+      if (/^NON RIUSCITO/.test(esito)) { tuttoBene = false; motivoErrore = 'sito non sospeso'; }
+    } else if (!email) {
       console.error('[disdetta] abbonamento disdetto SENZA email nei metadata:', sub.id);
     } else if (prodotto === 'gestionale') {
       // ⚠️ qui il verso e' l'opposto: se fallisce, uno che ha disdetto
