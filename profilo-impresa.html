@@ -305,6 +305,17 @@ nav img{height:36px}
 .hero-cbtn .ti-ic{width:38px;height:38px;flex-shrink:0}
 .hero-chiama{color:#2863a7}
 .hero-wa{color:#128C7E}
+/* 4 dic 2026 — SUI COMPUTER PICCOLI (769–1199 px) la fascia non ha posto per
+   nome + Chiama/WhatsApp + sito tutti in riga: la colonna del nome finiva a 0 px.
+   Qui i pulsanti vanno su una riga sotto il nome, larghi quanto la fascia,
+   e il nome ha un minimo di 320 px. Sopra i 1200 px non cambia niente. */
+@media(min-width:769px) and (max-width:1199px){
+  .hero-riga{flex-wrap:wrap}
+  .hero-left-col{min-width:320px}
+  .hero-contatti{order:3;flex-direction:row;width:100%;gap:14px}
+  .hero-contatti .hero-cbtn{flex:1;justify-content:center}
+  .hero-sito{order:3;width:100%;max-width:none;justify-content:center}
+}
 
 
 
