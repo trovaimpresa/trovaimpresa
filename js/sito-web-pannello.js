@@ -123,7 +123,8 @@
   '#sec-sito-web .sw-loca{display:grid;grid-template-columns:220px 1fr;gap:22px;align-items:center}' +
   '#sec-sito-web .sw-loca-foglio{border:1px solid #d6dde7;border-radius:6px;overflow:hidden;box-shadow:0 8px 20px rgba(10,42,77,.12);background:#fff}' +
   '#sec-sito-web .sw-loca-foglio svg{display:block;width:100%;height:auto}' +
-  '#sec-sito-web .sw-loca .sw-btn{width:100%;justify-content:center}' +
+  '#sec-sito-web .sw-loca .sw-btn{width:100%;justify-content:center;box-sizing:border-box}' +
+  '#sec-sito-web .sw-loca .sw-btn + .sw-btn{margin-top:12px}' +
   '#sec-sito-web .sw-m-tondo.lg{width:auto;max-width:92%;height:auto;border-radius:14px;background:#fff;padding:12px 16px;box-sizing:border-box}' +
   '#sec-sito-web .sw-m-tondo.lg svg{display:block;height:58px;width:auto;max-width:100%}' +
   '#sec-sito-web .sw-m-card{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}' +
@@ -303,6 +304,7 @@
         '<div class="sw-d" id="sw-d-loca"><div class="sw-d-tit"><span class="sw-n">10</span>La tua locandina</div>' +
           '<div class="sw-loca"><div class="sw-loca-foglio" id="sw-loca"></div>' +
           '<div><button type="button" class="sw-btn blu" id="sw-loca-pdf">' + ic('<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/>') + ' Scarica la locandina (PDF)</button>' +
+          '<button type="button" class="sw-btn bianco" id="sw-qr-png">' + ic('<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/>') + ' Scarica il QR del sito</button>' +
           '<div class="sw-conta" id="sw-loca-nota"></div></div></div></div>' +
 
         '<div class="sw-d" style="border-top-color:#7c3aed"><div class="sw-d-tit">Facebook e Instagram <span class="sw-facolt">Facoltativo</span></div>' +
@@ -387,6 +389,7 @@
     $('sw-lg-scritta').oninput = function () { S.logo.scritta = this.value; disegnaLogo(); };
     $('sw-lg-sotto').oninput = function () { S.logo.sotto = this.value; disegnaLogo(); };
     $('sw-loca-pdf').onclick = scaricaLocandina;
+    $('sw-qr-png').onclick = scaricaQr;
     $('sw-vedi').onclick = vediSito;
     $('sw-attiva').onclick = attiva;
   }
@@ -565,6 +568,7 @@
     $('sw-loca').innerHTML = window.sitoLocandinaSvg(d);
     var pronto = !!(S.riga && S.riga.stato === 'attivo' && S.riga.piano === 'star');
     $('sw-loca-pdf').disabled = !pronto;
+    $('sw-qr-png').disabled = !pronto;
     $('sw-loca-nota').textContent = pronto ? '' : 'Si scarica quando il Sito Star è acceso.';
     /* il QR vero si prepara una volta sola per indirizzo e colore */
     var chiaveQr = d.url + '|' + d.c1;
@@ -584,6 +588,22 @@
       await window.sitoLocandinaPdf(datiLocandina(), 'locandina-' + (S.indirizzo || 'impresa') + '.pdf');
     } catch (e) {
       messaggio('La locandina non si scarica. Riprova tra un momento.', false);
+    } finally { b.disabled = false; }
+  }
+
+  /* il QR da solo (furgone, biglietti, preventivi): PNG grande col bordo bianco */
+  async function scaricaQr() {
+    var b = $('sw-qr-png');
+    if (b.disabled) return;
+    b.disabled = true;
+    try {
+      var C = window.SITO_COLORI[S.colore] || window.SITO_COLORI.blu;
+      var png = await window.sitoQrPng(urlSito(), C.c1, 60);
+      var a = document.createElement('a');
+      a.href = png; a.download = 'qr-' + (S.indirizzo || 'sito') + '.png';
+      document.body.appendChild(a); a.click(); a.remove();
+    } catch (e) {
+      messaggio('Il QR non si scarica. Riprova tra un momento.', false);
     } finally { b.disabled = false; }
   }
 

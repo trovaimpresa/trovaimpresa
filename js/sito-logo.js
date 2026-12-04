@@ -251,10 +251,10 @@
       document.head.appendChild(s);
     });
   }
-  window.sitoQrPng = async function (url, colore) {
+  window.sitoQrPng = async function (url, colore, margine) {
     await carica('https://cdn.jsdelivr.net/npm/qr-code-styling@1.6.0-rc.1/lib/qr-code-styling.js', function () { return !!window.QRCodeStyling; });
     var q = new window.QRCodeStyling({
-      width: 800, height: 800, type: 'canvas', data: url, margin: 0,
+      width: 800, height: 800, type: 'canvas', data: url, margin: margine || 0,
       qrOptions: { errorCorrectionLevel: 'M' },
       dotsOptions: { color: colore || '#0a2a4d', type: 'rounded' },
       cornersSquareOptions: { color: colore || '#0a2a4d', type: 'extra-rounded' },
