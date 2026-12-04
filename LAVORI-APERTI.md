@@ -19,6 +19,10 @@ Ultimo aggiornamento: 2 dic 2026 («Contabilità» nel gestionale delle imprese)
 - **Stripe**: rimborso di un ANNUNCIO non gestito (`stripe-webhook-pubblicita`) e contestazione carta (`charge.dispute.created`) non ascoltata · tappare ora o quando capita.
 - **Elimina preventivo** c'è solo in `pannello-artigiano.html` · metterlo negli altri 3?
 
+## 🔴 Richiamo a chi non è mai entrato nel pannello (4 dic, riga 4 del piano)
+- `richiamo-pannello.js` ogni mattina 6:00 UTC: giro 1, poi giro 2 dopo 3 giorni a chi ancora non entra; max 50/giorno insieme alle programmate. Pulsante personale `entra-pannello.html?t=` → `entra-diretto.js` (una volta sola, 7 giorni, impronta sha256 in `accessi_diretti`) → `conferma.html?accesso=1`. Lista: `richiamo_mai_entrati()` (→104← il 4 dic). Spegnere: `sito_impostazioni` chiave `richiamo_pannello` = `spento`. `sql/2026-12-04-entra-diretto.sql` ESEGUITO. Banco `/home/claude/banco-richiamo/banco.js` 21/21.
+- Aperture Resend accese con sottodominio `links.trovaimpresa.com` (clic SPENTI): manca il CNAME `links` → `links2.resend-dns.com` su Aruba.
+
 ## 🔴 Lucia — dopo il «Manda a Lucia» automatico (1 dic, ONLINE →bd454c8←)
 - Automatico FATTO: `lucia-mese.js` il giorno 1 alle 6:05 (riprova il 2 e 3), registro `sito_lucia_invii`. Primo invio vero: 1 gen 2027 (dicembre). Risposte e decisioni in `docs/da-confermare-al-commercialista.md` §8.
 - In attesa da Lucia (WhatsApp): Redditi PF o 730 · Gestione Separata 24% o →26,07←% (se 24%: cambiare il conto in `js/gest-fisco-tasse.js`).

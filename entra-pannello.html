@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Entra nel tuo pannello — TrovaImpresa</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="/favicon.ico">
+  <meta name="referrer" content="no-referrer">
+  <!--
+    entra-pannello.html — 4 dicembre 2026
+    Il pulsante «Entra nel tuo pannello» delle email di richiamo porta QUI con
+    ?t=<codice personale>. La pagina:
+    1. toglie subito il codice dalla barra degli indirizzi;
+    2. lo manda (POST) a /.netlify/functions/entra-diretto, che lo brucia
+       (vale una volta sola, scade dopo 7 giorni) e restituisce un accesso fresco;
+    3. passa a conferma.html?accesso=1, che fa entrare nel pannello giusto
+       (stessa strada del «Senza password»: verifica in due passaggi, gestionale,
+       volto/impronta). Se il codice non vale piu', conferma.html mostra la
+       casella «Mandami un nuovo link».
+    Lo stile e' quello di conferma.html (copiato): si vede solo la rotella.
+  -->
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{
+      font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+      background:linear-gradient(135deg,#0066ff 0%,#0052cc 100%);
+      min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;
+    }
+    .container{
+      background:#fff;border-radius:16px;padding:48px 32px;max-width:520px;width:100%;
+      text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.15);
+    }
+    .logo{width:190px;max-width:70%;height:auto;margin:0 auto 26px;display:block}
+    .cerchio{
+      width:80px;height:80px;border-radius:50%;display:flex;align-items:center;
+      justify-content:center;margin:0 auto 24px;font-size:44px;color:#fff;
+    }
+    .cerchio.ok{background:#0066ff;animation:bounce .6s ease-out}
+    .cerchio.ko{background:#e8733a}
+    .cerchio.attesa{background:#eef2f7;color:#0066ff;font-size:34px}
+    @keyframes bounce{0%{transform:scale(0)}50%{transform:scale(1.1)}100%{transform:scale(1)}}
+    @keyframes gira{to{transform:rotate(360deg)}}
+    .rotella{
+      width:34px;height:34px;border:4px solid #dbe3ec;border-top-color:#0066ff;
+      border-radius:50%;animation:gira .9s linear infinite;
+    }
+    h1{font-size:25px;color:#0a2a4d;margin-bottom:12px;line-height:1.25}
+    p{font-size:15.5px;color:#555;line-height:1.65;margin-bottom:14px}
+    .btn{
+      display:inline-block;background:#0066ff;color:#fff;text-decoration:none;
+      border:none;border-radius:10px;padding:14px 30px;font-size:16px;font-weight:700;
+      cursor:pointer;font-family:inherit;margin-top:10px;
+    }
+    .btn:hover{background:#0052cc}
+    .btn[disabled]{opacity:.6;cursor:default}
+    .btn-chiaro{background:#eef2f7;color:#0a2a4d}
+    .btn-chiaro:hover{background:#dbe3ec}
+    .btn-arancio{background:#e8733a}
+    .btn-arancio:hover{background:#c45e28}
+    input[type=email]{
+      width:100%;padding:13px 14px;border:1.5px solid #dbe3ec;border-radius:10px;
+      font-size:15px;font-family:inherit;margin:6px 0 12px;
+    }
+    input[type=email]:focus{outline:none;border-color:#0066ff}
+    .msg{font-size:14.5px;font-weight:600;margin-top:12px;min-height:20px}
+    .msg.ok{color:#1a7f43}
+    .msg.err{color:#c0392b}
+    .piccolo{font-size:13.5px;color:#8a97a8;margin-top:22px}
+    .piccolo a{color:#0066ff}
+    [hidden]{display:none!important}
+  </style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@500;600;700&display=swap">
+<style id="conferma-stile-c">
+/* 11 nov 2026 — la pagina di conferma nello STILE C (come registrazione e accesso):
+   fondo chiaro, scheda blu a quadretti col filo arancione, IBM Plex, tutto grande. */
+body{background:#e7eef8!important;font-family:'IBM Plex Sans',Inter,system-ui,sans-serif!important}
+.container{background-color:#0a2a4d!important;background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px)!important;background-size:40px 40px!important;border-top:4px solid #ff8800!important;border-radius:20px!important;box-shadow:0 10px 34px rgba(10,42,77,.25)!important;max-width:620px!important;padding:44px 44px 36px!important;color:#fff}
+.container .logo{display:none!important} /* il logo c'e' gia' nella barra in alto */
+.cerchio{width:96px!important;height:96px!important;font-size:52px!important}
+.cerchio.ok{background:#ff8800!important}
+.cerchio.ko{background:#fff!important;color:#ff8800!important}
+.cerchio.attesa{background:rgba(255,255,255,.1)!important}
+.rotella{border-color:rgba(255,255,255,.25)!important;border-top-color:#ff8800!important}
+h1{color:#fff!important;font-size:32px!important;font-weight:700}
+p{color:rgba(255,255,255,.85)!important;font-size:19px!important}
+.btn{background:#ff8800!important;color:#fff!important;border-radius:14px!important;font:700 20px 'IBM Plex Sans',Inter,sans-serif!important;padding:18px 36px!important;min-width:280px;box-shadow:0 6px 18px rgba(255,136,0,.3)}
+.btn:hover{background:#ff9a26!important}
+.btn-chiaro{background:transparent!important;border:2px solid rgba(255,255,255,.7)!important;box-shadow:none}
+.btn-arancio{background:#ff8800!important}
+input[type=email]{background:#fff!important;color:#0a2a4d!important;border:2px solid transparent!important;border-radius:12px!important;font-size:18px!important;padding:16px!important}
+input[type=email]:focus{border-color:#ff8800!important;box-shadow:0 0 0 4px rgba(255,136,0,.25)}
+.msg{font-size:17px!important}
+.msg.ok{color:#7ee2a8!important}
+.msg.err{color:#ffb3a8!important}
+.piccolo{color:rgba(255,255,255,.7)!important;font-size:15px!important}
+.piccolo a{color:#ffb35c!important}
+@media (max-width:600px){.container{padding:30px 18px 26px!important;margin-top:18px!important}h1{font-size:26px!important}.btn{min-width:0;width:100%}}
+</style>
+<!-- App sul telefono (15 nov 2026) -->
+<link rel="manifest" href="/manifest-sito.json">
+<link rel="apple-touch-icon" href="/img/app/trovaimpresa-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="TrovaImpresa">
+</head>
+<body>
+  <div class="container">
+    <div id="attesa">
+      <div class="cerchio attesa"><div class="rotella"></div></div>
+      <h1>Ti sto facendo entrare…</h1>
+      <p>Un attimo solo.</p>
+    </div>
+    <p class="piccolo">Problemi? Scrivici a <a href="mailto:info@trovaimpresa.com">info@trovaimpresa.com</a></p>
+  </div>
+<script>
+(function () {
+  var p = new URLSearchParams(location.search);
+  var t = p.get('t') || '';
+  // il codice non resta nella barra, ne' nella cronologia
+  try { history.replaceState(null, '', location.pathname); } catch (e) {}
+  var andato = false;
+  function vai(dove) { if (andato) return; andato = true; location.replace(dove); }
+  // codice che non va: la casella «Mandami un nuovo link» di conferma.html
+  function nonVale() { vai('/conferma.html?accesso=1'); }
+  if (!t) return nonVale();
+  setTimeout(nonVale, 15000);
+  fetch('/.netlify/functions/entra-diretto', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ t: t })
+  }).then(function (r) { return r.json(); }).then(function (j) {
+    if (!j || !j.ok || !j.token_hash) return nonVale();
+    vai('/conferma.html?token_hash=' + encodeURIComponent(j.token_hash) + '&type=magiclink&accesso=1');
+  }).catch(nonVale);
+})();
+</script>
+</body>
+</html>

@@ -629,4 +629,6 @@ exports.handler = async function (event) {
 
 // 30 nov 2026: le stesse parole magiche servono ai messaggi nel pannello (admin-supporto.js)
 exports.riempi = riempi;
+// 4 dic 2026: la stessa veste delle email la usa anche richiamo-pannello.js
+exports.testoInHtml = testoInHtml;
 exports.linkPaginaCitta = linkPaginaCitta;
