@@ -17,7 +17,7 @@
      Un sito in bozza lo vede solo il padrone (anteprima dal pannello).
 
      Grafica approvata da Alex il 4 dic 2026 (anteprime «Rossi Ristrutturazioni»):
-       Base: testata a quadretti, tondo, lavori, foto, recensioni, contatti, bollino.
+       Base: testata a quadretti, tondo, lavori, foto, recensioni, modulo preventivo + contatti, bollino.
        Star: menu, testata con foto, numeri, servizi, 3 passi, chi siamo,
              galleria, recensioni, domande, modulo preventivo, piede.
      Il logo TrovaImpresa sta SOLO nel bollino in fondo.
@@ -183,7 +183,7 @@
   }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="/js/sito-web-comune.js?v=2"></script>
+<script src="/js/sito-web-comune.js?v=3"></script>
 </head>
 <body>
 <div id="sito"></div>
@@ -335,6 +335,27 @@
     return i.anni_esperienza || 0;
   }
 
+  /* ---------- il modulo «Chiedi un preventivo» + i contatti ----------
+     4 dic 2026 sera: lo stesso modulo nel Base e nello Star (deciso da Alex:
+     resta tutto nella pagina dell'impresa, niente link verso TrovaImpresa).
+     Lo lega legaModulo(): stesso salvataggio in `preventivi`. */
+  function moduloSezione(D, sfondo) {
+    var i = D.impresa, s = D.sito;
+    var opzioni = (s.lavori || []).map(function (l) { return '<option>' + esc(l) + '</option>'; }).join('') + '<option>Altro</option>';
+    return '<section class="sez ' + sfondo + '" id="preventivo"><div class="box prev">' +
+        '<form class="modulo" id="modulo" novalidate><h2 class="tit" style="margin:0 0 4px">Chiedi un preventivo</h2>' +
+          '<div class="due"><div><label for="m-nome">Nome</label><input id="m-nome" autocomplete="name"></div>' +
+          '<div><label for="m-tel">Telefono</label><input id="m-tel" type="tel" autocomplete="tel"></div></div>' +
+          '<div class="due"><div><label for="m-email">Email</label><input id="m-email" type="email" autocomplete="email"></div>' +
+          '<div><label for="m-citta">Dove sono i lavori</label><input id="m-citta" value="' + esc(i.citta || '') + '"></div></div>' +
+          '<div><label for="m-lavoro">Che lavoro ti serve</label><select id="m-lavoro">' + opzioni + '</select></div>' +
+          '<div><label for="m-desc">Raccontaci il lavoro</label><textarea id="m-desc"></textarea></div>' +
+          '<div class="esito" id="m-esito"></div>' +
+          '<button class="btn pieno" type="submit" id="m-invia">Invia la richiesta</button></form>' +
+        '<div><h2 class="tit" id="contatti">Contatti</h2>' + contattiHtml(D) + '</div>' +
+      '</div></section>';
+  }
+
   /* ================= SITO BASE ================= */
   function sitoBase(D) {
     var i = D.impresa, s = D.sito;
@@ -343,12 +364,13 @@
     var foto = fotoScelte(D, window.SITO_PIANI.base.foto);
     return '<header class="testa">' + tondoHtml(D, 'tondo') + '<h1 class="nome">' + esc(i.nome) + '</h1>' + dove +
         (s.frase ? '<p class="frase">' + esc(s.frase) + '</p>' : '<div style="height:24px"></div>') +
-        '<div class="bottoni">' + contattiBottoni(D, 'pieno', 'bianco') + '</div>' + voto + socialHtml(D) + '</header>' +
+        '<div class="bottoni">' + contattiBottoni(D, 'pieno', 'bianco') + '<a class="btn linea" href="#preventivo">' + ic('mail') + 'Chiedi un preventivo</a></div>' + voto + socialHtml(D) + '</header>' +
       ((s.lavori || []).length ? '<section class="sez" id="lavori"><div class="box"><h2 class="tit tit-c">I lavori che facciamo</h2>' + lavoriHtml(D, window.SITO_PIANI.base.lavori) + '</div></section>' : '') +
       (foto.length ? '<section class="sez grigia" id="foto"><div class="box"><h2 class="tit tit-c">Foto dei cantieri</h2>' + fotoHtml(foto, false) + '</div></section>' : '') +
       (s.chi_siamo ? '<section class="sez"><div class="box" style="max-width:860px;text-align:center"><h2 class="tit">Chi siamo</h2><p style="font-size:20px;white-space:pre-line;margin:0">' + esc(s.chi_siamo) + '</p></div></section>' : '') +
       recensioniHtml(D) +
-      '<section class="sez" id="contatti"><div class="box"><h2 class="tit tit-c">Contatti</h2>' + contattiHtml(D) + '</div></section>' +
+      /* il fondo si alterna con la sezione di sopra (recensioni e foto sono grigie) */
+      moduloSezione(D, ((D.recensioni || []).length || (!s.chi_siamo && foto.length)) ? '' : 'grigia') +
       piedeHtml(D);
   }
 
@@ -382,7 +404,6 @@
       ['Quanto tempo ci vuole?', 'Lo scriviamo nel preventivo, con la data di inizio e quella di fine.'],
       ['Come vi contatto?', 'Con il modulo qui sotto, oppure con i pulsanti in alto. Ti rispondiamo noi.']
     ];
-    var opzioni = (s.lavori || []).map(function (l) { return '<option>' + esc(l) + '</option>'; }).join('') + '<option>Altro</option>';
 
     return '<div class="menu"><div class="box"><a class="marca" href="#top">' + tondoHtml(D, 'mini') + '<span>' + esc(i.nome) + '</span></a>' +
         '<nav>' + nav + '</nav><a class="btn pieno" href="#preventivo">Chiedi un preventivo</a></div></div>' +
@@ -405,18 +426,7 @@
       '<section class="sez"><div class="box"><h2 class="tit tit-c">Domande frequenti</h2><div class="faq">' +
         faq.map(function (f) { return '<details><summary>' + esc(f[0]) + '</summary><p>' + esc(f[1]) + '</p></details>'; }).join('') +
       '</div></div></section>' +
-      '<section class="sez grigia" id="preventivo"><div class="box prev">' +
-        '<form class="modulo" id="modulo" novalidate><h2 class="tit" style="margin:0 0 4px">Chiedi un preventivo</h2>' +
-          '<div class="due"><div><label for="m-nome">Nome</label><input id="m-nome" autocomplete="name"></div>' +
-          '<div><label for="m-tel">Telefono</label><input id="m-tel" type="tel" autocomplete="tel"></div></div>' +
-          '<div class="due"><div><label for="m-email">Email</label><input id="m-email" type="email" autocomplete="email"></div>' +
-          '<div><label for="m-citta">Dove sono i lavori</label><input id="m-citta" value="' + esc(i.citta || '') + '"></div></div>' +
-          '<div><label for="m-lavoro">Che lavoro ti serve</label><select id="m-lavoro">' + opzioni + '</select></div>' +
-          '<div><label for="m-desc">Raccontaci il lavoro</label><textarea id="m-desc"></textarea></div>' +
-          '<div class="esito" id="m-esito"></div>' +
-          '<button class="btn pieno" type="submit" id="m-invia">Invia la richiesta</button></form>' +
-        '<div><h2 class="tit" id="contatti">Contatti</h2>' + contattiHtml(D) + '</div>' +
-      '</div></section>' +
+      moduloSezione(D, 'grigia') +
       piedeHtml(D);
   }
 
