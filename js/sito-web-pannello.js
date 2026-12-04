@@ -24,7 +24,9 @@
   var S = {             /* lo stato del questionario */
     riga: null, piano: 'base', periodo: 'mese', indirizzo: '', frase: '', lavori: [], colore: 'blu',
     foto: [], fotoDisponibili: [], wa: { on: true, numero: '' }, tel: { on: true, numero: '' },
-    email: { on: false }, chi: '', fb: '', ig: '', liberoTimer: null, libero: true, caricato: false
+    email: { on: false }, chi: '', fb: '', ig: '', liberoTimer: null, libero: true, caricato: false,
+    logo: { modello: 0, scritta: '', sotto: '', icona: 'martello' },   /* solo Sito Star (js/sito-logo.js) */
+    qr: { url: '', png: '' }
   };
 
   /* ------------------------------------------------------------ stile */
@@ -107,6 +109,23 @@
   '#sec-sito-web .sw-m-btn span.ch{background:#fff;color:var(--c1)}' +
   '#sec-sito-web .sw-m-sez{padding:18px 20px 6px}' +
   '#sec-sito-web .sw-m-sez h4{margin:0 0 10px;font-size:18px;color:var(--c1);font-weight:800}' +
+  '#sec-sito-web .sw-lab{display:block;font-size:15px;font-weight:800;color:#3f4652;margin:16px 0 8px}' +
+  '#sec-sito-web .sw-icone{display:flex;flex-wrap:wrap;gap:8px}' +
+  '#sec-sito-web .sw-icone button{width:52px;height:52px;border-radius:12px;border:1.5px solid #cfd8e3;background:#fff;color:#0a2a4d;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}' +
+  '#sec-sito-web .sw-icone button svg{width:28px;height:28px}' +
+  '#sec-sito-web .sw-icone button.on{background:#0066ff;border-color:#0066ff;color:#fff}' +
+  '#sec-sito-web .sw-loghi{display:grid;gap:14px;margin-top:18px}' +
+  '#sec-sito-web .sw-logo{position:relative;border:2px solid #d6dde7;border-radius:16px;background:#fff;cursor:pointer;height:180px;display:flex;align-items:center;justify-content:center;padding:28px 24px 18px;box-sizing:border-box}' +
+  '#sec-sito-web .sw-logo svg{max-width:100%;max-height:100%;width:auto;height:auto}' +
+  '#sec-sito-web .sw-logo.on{border-color:#0066ff;box-shadow:0 0 0 3px rgba(0,102,255,.2)}' +
+  '#sec-sito-web .sw-logo > span{position:absolute;top:8px;left:14px;font-size:14px;font-weight:800;color:#5f6b7a}' +
+  '#sec-sito-web .sw-logo.on > span{color:#0066ff}' +
+  '#sec-sito-web .sw-loca{display:grid;grid-template-columns:220px 1fr;gap:22px;align-items:center}' +
+  '#sec-sito-web .sw-loca-foglio{border:1px solid #d6dde7;border-radius:6px;overflow:hidden;box-shadow:0 8px 20px rgba(10,42,77,.12);background:#fff}' +
+  '#sec-sito-web .sw-loca-foglio svg{display:block;width:100%;height:auto}' +
+  '#sec-sito-web .sw-loca .sw-btn{width:100%;justify-content:center}' +
+  '#sec-sito-web .sw-m-tondo.lg{width:auto;max-width:92%;height:auto;border-radius:14px;background:#fff;padding:12px 16px;box-sizing:border-box}' +
+  '#sec-sito-web .sw-m-tondo.lg svg{display:block;height:58px;width:auto;max-width:100%}' +
   '#sec-sito-web .sw-m-card{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}' +
   '#sec-sito-web .sw-m-card div{border:1px solid #e3e8ef;border-top:3px solid var(--c2);border-radius:10px;padding:10px 8px;font-size:14px;font-weight:700;color:#1a1a1a;text-align:center;min-height:40px}' +
   '#sec-sito-web .sw-m-foto{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}' +
@@ -156,6 +175,9 @@
   ' #sec-sito-web .sw-colori{grid-template-columns:repeat(3,1fr)}' +
   ' #sec-sito-web .sw-foto{grid-template-columns:repeat(4,1fr)}' +
   ' #sec-sito-web .sw-social{grid-template-columns:1fr}' +
+  ' #sec-sito-web .sw-loca{grid-template-columns:1fr}' +
+  ' #sec-sito-web .sw-loca-foglio{max-width:240px;margin:0 auto}' +
+  ' #sec-sito-web .sw-logo{height:130px;padding:26px 14px 12px}' +
   ' #sec-sito-web .sw-spunta{flex-wrap:wrap}' +
   ' #sec-sito-web .sw-spunta input[type=tel]{margin-left:34px;max-width:none;width:calc(100% - 34px)}' +
   ' #sec-sito-web .sw-indirizzo{flex-direction:column;align-items:stretch}' +
@@ -272,6 +294,17 @@
         '<div class="sw-d"><div class="sw-d-tit"><span class="sw-n">8</span>Due righe su di te <span class="sw-facolt">Facoltativo</span></div>' +
           '<textarea id="sw-chi" maxlength="600" data-no-dettato placeholder="Es. Lavoriamo dal 1998, squadra di 5 persone, preventivo gratis in 48 ore."></textarea></div>' +
 
+        '<div class="sw-d" id="sw-d-logo"><div class="sw-d-tit"><span class="sw-n">9</span>Il tuo logo</div>' +
+          '<div class="sw-social"><div><label for="sw-lg-scritta">Cosa c\'è scritto</label><input type="text" id="sw-lg-scritta" maxlength="40"></div>' +
+          '<div><label for="sw-lg-sotto">La riga sotto</label><input type="text" id="sw-lg-sotto" maxlength="40"></div></div>' +
+          '<span class="sw-lab">Il disegno</span><div class="sw-icone" id="sw-lg-icone"></div>' +
+          '<div class="sw-loghi" id="sw-loghi"></div></div>' +
+
+        '<div class="sw-d" id="sw-d-loca"><div class="sw-d-tit"><span class="sw-n">10</span>La tua locandina</div>' +
+          '<div class="sw-loca"><div class="sw-loca-foglio" id="sw-loca"></div>' +
+          '<div><button type="button" class="sw-btn blu" id="sw-loca-pdf">' + ic('<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/>') + ' Scarica la locandina (PDF)</button>' +
+          '<div class="sw-conta" id="sw-loca-nota"></div></div></div></div>' +
+
         '<div class="sw-d" style="border-top-color:#7c3aed"><div class="sw-d-tit">Facebook e Instagram <span class="sw-facolt">Facoltativo</span></div>' +
           '<div class="sw-social"><div><label for="sw-fb">Facebook</label><input type="text" id="sw-fb" placeholder="facebook.com/..."></div>' +
           '<div><label for="sw-ig">Instagram</label><input type="text" id="sw-ig" placeholder="instagram.com/..."></div></div></div>' +
@@ -351,6 +384,9 @@
     $('sw-chi').oninput = function () { S.chi = this.value; };
     $('sw-fb').oninput = function () { S.fb = this.value; };
     $('sw-ig').oninput = function () { S.ig = this.value; };
+    $('sw-lg-scritta').oninput = function () { S.logo.scritta = this.value; disegnaLogo(); };
+    $('sw-lg-sotto').oninput = function () { S.logo.sotto = this.value; disegnaLogo(); };
+    $('sw-loca-pdf').onclick = scaricaLocandina;
     $('sw-vedi').onclick = vediSito;
     $('sw-attiva').onclick = attiva;
   }
@@ -430,6 +466,11 @@
     }).join('');
     $('sw-colori').querySelectorAll('button').forEach(function (b) { b.onclick = function () { S.colore = b.dataset.c; disegna(); }; });
 
+    /* logo e locandina: solo Sito Star */
+    $('sw-d-logo').style.display = star ? '' : 'none';
+    $('sw-d-loca').style.display = star ? '' : 'none';
+    if (star) disegnaLogo();
+
     /* foto */
     var fbox = $('sw-foto');
     if (!S.fotoDisponibili.length) {
@@ -464,6 +505,88 @@
     disegnaVede();
   }
 
+  /* ------------------------------------------------- logo e locandina */
+  function mestiereBello(i) {
+    var m = String((i && i.mestiere) || '').replace(/[-_]/g, ' ').trim();
+    return m ? m.charAt(0).toUpperCase() + m.slice(1) : '';
+  }
+  function logoDiPartenza(i, salvato) {
+    var mest = mestiereBello(i);
+    var base = {
+      modello: 0,
+      scritta: nomeImpresa(i),
+      sotto: [mest, i && i.citta].filter(Boolean).join(' · '),
+      icona: window.sitoIconaLavoro(mest || S.lavori[0] || '')
+    };
+    if (salvato && typeof salvato === 'object') {
+      return {
+        modello: Number(salvato.modello) || 0,
+        scritta: salvato.scritta != null ? String(salvato.scritta) : base.scritta,
+        sotto: salvato.sotto != null ? String(salvato.sotto) : base.sotto,
+        icona: window.SITO_ICONE[salvato.icona] ? salvato.icona : base.icona
+      };
+    }
+    return base;
+  }
+  function logoDati(m) {
+    var C = window.SITO_COLORI[S.colore] || window.SITO_COLORI.blu;
+    return { modello: m, scritta: S.logo.scritta.trim() || nomeImpresa(impresa()), sotto: S.logo.sotto.trim(), icona: S.logo.icona, c1: C.c1, c2: C.c2 };
+  }
+  function disegnaLogo() {
+    var ib = $('sw-lg-icone');
+    ib.innerHTML = window.SITO_ICONE_LOGO.map(function (k) {
+      return '<button type="button" class="' + (k === S.logo.icona ? 'on' : '') + '" data-i="' + k + '">' + ic(window.SITO_ICONE[k]) + '</button>';
+    }).join('');
+    ib.querySelectorAll('button').forEach(function (b) { b.onclick = function () { S.logo.icona = b.dataset.i; disegnaLogo(); }; });
+    var lb = $('sw-loghi');
+    lb.innerHTML = [1, 2, 3].map(function (m) {
+      var on = S.logo.modello === m;
+      return '<div class="sw-logo' + (on ? ' on' : '') + '" data-m="' + m + '"><span>' + (on ? 'Scelto ✓' : 'Proposta ' + m) + '</span>' + window.sitoLogoSvg(logoDati(m)) + '</div>';
+    }).join('');
+    lb.querySelectorAll('.sw-logo').forEach(function (d) {
+      d.onclick = function () { var m = Number(d.dataset.m); S.logo.modello = S.logo.modello === m ? 0 : m; disegnaLogo(); };
+    });
+    disegnaLocandina();
+    disegnaVede();
+  }
+  function datiLocandina() {
+    var i = impresa() || {};
+    var C = window.SITO_COLORI[S.colore] || window.SITO_COLORI.blu;
+    var tel = (S.tel.on && S.tel.numero.trim()) || (S.wa.on && S.wa.numero.trim()) || '';
+    return {
+      logo: S.logo.modello ? logoDati(S.logo.modello) : null,
+      nome: nomeImpresa(i), frase: S.frase.trim(), citta: i.citta || '',
+      lavori: S.lavori.slice(0, max().lavori), telefono: tel, whatsapp: !!(S.wa.on && S.wa.numero.trim()),
+      url: urlSito(), qr: S.qr.url === urlSito() + '|' + C.c1 ? S.qr.png : '', c1: C.c1, c2: C.c2
+    };
+  }
+  function disegnaLocandina() {
+    var d = datiLocandina();
+    $('sw-loca').innerHTML = window.sitoLocandinaSvg(d);
+    var pronto = !!(S.riga && S.riga.stato === 'attivo' && S.riga.piano === 'star');
+    $('sw-loca-pdf').disabled = !pronto;
+    $('sw-loca-nota').textContent = pronto ? '' : 'Si scarica quando il Sito Star è acceso.';
+    /* il QR vero si prepara una volta sola per indirizzo e colore */
+    var chiaveQr = d.url + '|' + d.c1;
+    if (!d.qr && window.sitoQrPng && S.qr.url !== chiaveQr && !S.qr.inCorso) {
+      S.qr.inCorso = true;
+      window.sitoQrPng(d.url, d.c1).then(function (png) {
+        S.qr = { url: chiaveQr, png: png };
+        if ($('sw-loca')) $('sw-loca').innerHTML = window.sitoLocandinaSvg(datiLocandina());
+      }).catch(function () { S.qr.inCorso = false; });
+    }
+  }
+  async function scaricaLocandina() {
+    var b = $('sw-loca-pdf');
+    if (b.disabled) return;
+    b.disabled = true;
+    try {
+      await window.sitoLocandinaPdf(datiLocandina(), 'locandina-' + (S.indirizzo || 'impresa') + '.pdf');
+    } catch (e) {
+      messaggio('La locandina non si scarica. Riprova tra un momento.', false);
+    } finally { b.disabled = false; }
+  }
+
   function urlSito() {
     if (S.riga && S.riga.stato === 'attivo' && S.riga.piano === 'star' && S.riga.dominio) return 'https://www.' + S.riga.dominio;
     return 'https://' + (S.indirizzo || 'nome') + '.trovaimpresa.com';
@@ -493,7 +616,9 @@
     m.style.setProperty('--c1', C.c1); m.style.setProperty('--c2', C.c2);
     $('sw-url').textContent = urlSito().replace('https://', '');
     var t = $('sw-m-tondo');
-    if (i.logo_url && i.logo_url !== '/img/logo.png') { t.textContent = ''; t.style.backgroundImage = 'url("' + String(i.logo_url).replace(/"/g, '%22') + '")'; }
+    t.classList.remove('lg');
+    if (S.piano === 'star' && S.logo.modello) { t.style.backgroundImage = ''; t.classList.add('lg'); t.innerHTML = window.sitoLogoSvg(logoDati(S.logo.modello)); }
+    else if (i.logo_url && i.logo_url !== '/img/logo.png') { t.textContent = ''; t.style.backgroundImage = 'url("' + String(i.logo_url).replace(/"/g, '%22') + '")'; }
     else { t.style.backgroundImage = ''; t.textContent = iniziali(nomeImpresa(i)); }
     $('sw-m-nome').textContent = nomeImpresa(i);
     $('sw-m-citta').textContent = i.citta || '';
@@ -515,6 +640,7 @@
     $('sw-tel-on').checked = S.tel.on; $('sw-tel').value = S.tel.numero;
     $('sw-email-on').checked = S.email.on;
     $('sw-chi').value = S.chi; $('sw-fb').value = S.fb; $('sw-ig').value = S.ig;
+    $('sw-lg-scritta').value = S.logo.scritta; $('sw-lg-sotto').value = S.logo.sotto;
   }
 
   async function carica() {
@@ -538,6 +664,7 @@
       S.tel = { on: !!(k.telefono && k.telefono.on), numero: (k.telefono && k.telefono.numero) || '' };
       S.email = { on: !!(k.email && k.email.on) };
       S.chi = riga.chi_siamo || ''; S.fb = riga.facebook || ''; S.ig = riga.instagram || '';
+      S.logo = logoDiPartenza(i, riga.logo);
     } else {
       /* prima volta: tutto quello che si puo' lo prendiamo dal profilo */
       if (S.pianoScelto) S.piano = S.pianoScelto;
@@ -550,6 +677,7 @@
       S.tel = { on: !!i.telefono, numero: i.telefono || '' };
       S.email = { on: !i.telefono && !i.whatsapp };
       S.chi = '';
+      S.logo = logoDiPartenza(i, null);
     }
     S.caricato = true;
     riempiCampi();
@@ -575,7 +703,12 @@
       },
       chi_siamo: S.chi.trim().slice(0, 600) || null,
       facebook: S.fb.trim() || null,
-      instagram: S.ig.trim() || null
+      instagram: S.ig.trim() || null,
+      logo: (S.piano === 'star' && S.logo.modello) ? {
+        modello: S.logo.modello, icona: S.logo.icona,
+        scritta: (S.logo.scritta.trim() || nomeImpresa(i)).slice(0, 40),
+        sotto: S.logo.sotto.trim().slice(0, 40)
+      } : null
     };
   }
 

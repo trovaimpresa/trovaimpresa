@@ -25,6 +25,7 @@ Ultimo aggiornamento: 2 dic 2026 («Contabilità» nel gestionale delle imprese)
 - Banchi: `/home/claude/banco-sito-web/banco.py` 136/136 (pannelli + stampo 1920/1440/375) e `banco-stripe.js` 27/27; sabotaggi accusati.
 - Sottodomini: FATTI con Cloudflare (CNAME `*` Proxied + Worker `trovaimpresa-sottodomini`), guida `docs/cloudflare-sottodomini.md`. Titolo/descrizione/canonical/og: scritti dal server in `sito-host.js` (4 dic sera, banco `node tools/banco-sito-meta.mjs` 18/18); `titoloDescr` è copiata uguale in `sito.html`.
 - Collaudo dal vivo 4 dic sera: provacollaudo.trovaimpresa.com con titolo/descrizione/canonical giusti; riga di prova cancellata. Worker cambiato (chiede `/sito/nome`, copia in `docs/cloudflare-sottodomini.md`).
+- Logo e locandina (solo Star, 4 dic sera): `js/sito-logo.js` (3 stampi di logo, icone dei lavori in UN posto, locandina A4 → PDF con QR) · domande 9-10 del questionario · colonna `siti_imprese.logo` + `sito_pubblico` con `logo` (`sql/2026-12-04-sito-logo.sql` ESEGUITO) · nel menu del sito Star. La locandina si scarica solo a Star acceso.
 - Resta: 2) Star: il dominio .it lo compra Alex (mail) · 5) foto automatiche da Instagram (solo Star, più avanti).
 
 ## 🔴 Richiamo a chi non è mai entrato nel pannello (4 dic, riga 4 del piano)
