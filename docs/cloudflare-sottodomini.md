@@ -13,9 +13,18 @@ arrivata su GitHub e sul PC non c'è più.
    controllare PRIMA qui.
 2. **CNAME `*`** (asterisco), **Proxied** (nuvola arancione): ogni
    `qualsiasi.trovaimpresa.com` passa da Cloudflare.
-3. **Worker `trovaimpresa-sottodomini`** (Cloudflare → Workers): prende la
-   richiesta del sottodominio e la gira a Netlify. Il codice sta dentro
-   Cloudflare, non in questa cartella.
+3. **Worker `trovaimpresa-sottodomini`** (Cloudflare → Workers & Pages).
+   Per la pagina «/» di `nome.trovaimpresa.com` chiede a Netlify
+   `https://trovaimpresa.com/sito/nome`; le altre strade (css, js, foto) le
+   chiede uguali. Lascia passare senza toccarli `www`, `mail`, `mx`, `send`,
+   `spese`, `api`, `app` e simili. Copia del codice (versione 6c44f2df, 4 dic sera):
+
+```js
+const R=new Set(['www','mail','mx','pop','pop3','smtp','webmail','imap','ftp','admin','autoconfig','autodiscover','send','spese','localhost','api','app']);export default{async fetch(request){const url=new URL(request.url);const host=url.hostname.toLowerCase();if(!host.endsWith('.trovaimpresa.com'))return fetch(request);const nome=host.slice(0,-17);if(!nome||nome.includes('.')||R.has(nome)||!/^[a-z0-9-]+$/.test(nome))return fetch(request);const p=(url.pathname==='/'||url.pathname==='/index.html')?'/sito/'+nome:url.pathname;const r=await fetch(new Request('https://trovaimpresa.com'+p+url.search,request),{redirect:'manual'});return new Response(r.body,r);}};
+```
+
+   ⚠️ Prima del 4 dic sera chiedeva `/sito.html` «nudo»: Netlify non sapeva
+   di quale impresa fosse e il titolo restava «Sito».
 4. **Netlify** → `netlify/edge-functions/sito-host.js` dà lo stampo
    `sito.html` e scrive titolo, descrizione, canonical e anteprima (og:)
    leggendo `sito_pubblico()` su Supabase. Banco: `node tools/banco-sito-meta.mjs`.
