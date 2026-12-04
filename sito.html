@@ -471,14 +471,34 @@
     };
   }
 
+  /* COPIA ESATTA in netlify/edge-functions/sito-host.js (titolo e descrizione
+     scritti anche dal server) — non cambiarne una sola */
+function titoloDescr(D){
+  var i=(D&&D.impresa)||{},s=(D&&D.sito)||{};
+  var nome=String(i.nome||'').trim()||'Impresa';
+  var citta=String(i.citta||'').trim();
+  var lav=Array.isArray(s.lavori)?s.lavori.filter(Boolean).map(function(x){return String(x).trim();}):[];
+  var titolo=nome+(lav.length?' — '+lav[0]:'')+(citta?(lav.length?' a ':' — ')+citta:'');
+  var frase=String(s.frase||'').replace(/\s+/g,' ').trim();
+  var pezzi=[];
+  pezzi.push(frase?(/[.!?…]$/.test(frase)?frase:frase+'.'):nome+'.');
+  if(lav.length) pezzi.push(lav.join(', ')+(citta?' a '+citta:'')+'.');
+  else if(citta) pezzi.push('Lavoriamo a '+citta+' e dintorni.');
+  pezzi.push('Chiedi un preventivo.');
+  var descr=pezzi.join(' ');
+  if(descr.length>300) descr=descr.slice(0,297).replace(/\s+\S*$/,'')+'…';
+  return {titolo:titolo,descrizione:descr};
+}
+
   function metti(D) {
     var C = window.SITO_COLORI[D.sito.colore] || window.SITO_COLORI.blu;
     document.body.style.setProperty('--c1', C.c1);
     document.body.style.setProperty('--c2', C.c2);
     var i = D.impresa;
-    document.title = i.nome + (i.citta ? ' — ' + i.citta : '');
+    var T = titoloDescr(D);
+    document.title = T.titolo;
     var md = document.querySelector('meta[name=description]');
-    if (md) md.setAttribute('content', (D.sito.frase || i.nome) + (D.sito.lavori && D.sito.lavori.length ? '. ' + D.sito.lavori.join(', ') + '.' : ''));
+    if (md) md.setAttribute('content', T.descrizione);
     var mc = document.createElement('meta'); mc.name = 'theme-color'; mc.content = C.c1; document.head.appendChild(mc);
     var avviso = D.sito.stato !== 'attivo' ? '<div class="anteprima">Anteprima: solo tu vedi questo sito. Si accende quando lo attivi dal pannello.</div>' : '';
     if (D.sito.stato !== 'attivo') { var r = document.createElement('meta'); r.name = 'robots'; r.content = 'noindex'; document.head.appendChild(r); }
