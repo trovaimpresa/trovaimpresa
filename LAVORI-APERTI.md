@@ -19,7 +19,7 @@ Ultimo aggiornamento: 2 dic 2026 («Contabilità» nel gestionale delle imprese)
 - **Stripe**: rimborso di un ANNUNCIO non gestito (`stripe-webhook-pubblicita`) e contestazione carta (`charge.dispute.created`) non ascoltata · tappare ora o quando capita.
 - **Elimina preventivo** c'è solo in `pannello-artigiano.html` · metterlo negli altri 3?
 
-## 🔴 Sito web per le imprese (4 dic, servizio a pagamento: Base 9 €/mese·89 €/anno, Star 19 €/mese·189 €/anno)
+## 🔴 Sito web per le imprese (4 dic, servizio a pagamento: Base 9 €/mese·89 €/anno, Star 29 €/mese·290 €/anno)
 - Codice: `js/sito-web-comune.js` (colori, prezzi, limiti: UN posto) · `js/sito-web-pannello.js` (carta + questionario nei pannelli impresa/artigiano/professionisti) · `sito.html` (stampo Base/Star) · `netlify/edge-functions/sito-host.js` (nome.trovaimpresa.com → stampo su «/», e titolo/descrizione scritti dal server anche su /sito/*) · regola `/sito/*` in `netlify.toml` · `crea-checkout-sito.js` (prezzi con `price_data`; dal 4 dic sera NIENTE mese gratis: si paga da subito, decisione di Alex) · rami `sito-base`/`sito-star` in `stripe-webhook-abbonamenti.js` (PRIMA del ramo premium: accende, pausa su disdetta/rimborso).
 - DB: `siti_imprese` + `sito_pubblico()` + `sito_indirizzo_libero()` — `sql/2026-12-04-siti-imprese.sql` ESEGUITO (lucchetto: stato/Stripe li scrive solo il server). Prova in transazione annullata: 11/11.
 - Banchi: `/home/claude/banco-sito-web/banco.py` 136/136 (pannelli + stampo 1920/1440/375) e `banco-stripe.js` 27/27; sabotaggi accusati.

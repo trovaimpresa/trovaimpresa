@@ -23,7 +23,7 @@ const { createClient } = require('@supabase/supabase-js');
 
 const PIANI = {
   base: { nome: 'Sito Base', mese: 900,  anno: 8900 },
-  star: { nome: 'Sito Star', mese: 1900, anno: 18900 }
+  star: { nome: 'Sito Star', mese: 2900, anno: 29000 }
 };
 
 const rispondi = (codice, corpo) => ({

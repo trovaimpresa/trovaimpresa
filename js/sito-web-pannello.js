@@ -29,8 +29,6 @@
 
   /* ------------------------------------------------------------ stile */
   var CSS = '' +
-  '.sw-carta{position:relative;border-top-color:#0066ff !important}' +
-  '.sw-nuovo{position:absolute;top:10px;right:10px;background:#e8733a;color:#fff;font-size:13px;font-weight:800;border-radius:999px;padding:3px 10px}' +
   '#sec-sito-web .sw-duo{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(420px,1fr);gap:26px;align-items:start}' +
   '#sec-sito-web .sw-domande{display:flex;flex-direction:column;gap:18px}' +
   '#sec-sito-web .sw-d{background:#fff;border-radius:16px;padding:24px 26px;box-shadow:0 12px 32px rgba(10,42,77,.08);border-top:4px solid #0066ff}' +
@@ -134,6 +132,41 @@
   ' #sec-sito-web .sw-vede-testa b{margin-left:0;width:100%;word-break:break-all}' +
   '}';
 
+
+  /* ---- 4 dic 2026 sera: LA VETRINA GRANDE (copia lo stile di «Il tuo gestionale», css/porte-unico.css) ---- */
+  var CSS_VETRINA = '' +
+  '.swv{background-color:#0a2a4d;background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px);background-size:40px 40px;border-radius:14px;padding:32px 36px;box-shadow:0 12px 30px rgba(10,42,77,.28);color:#fff;font-family:"IBM Plex Sans",system-ui,sans-serif;margin:0 0 28px}' +
+  '.swv-testa{border-bottom:2px solid rgba(255,255,255,.5);padding-bottom:18px;margin-bottom:28px}' +
+  '.swv-logo{display:inline-flex;margin-bottom:20px}.swv-logo img{height:104px;width:auto;display:block}' +
+  '.swv-tag{display:inline-block;vertical-align:middle;margin-left:14px;color:#ff8800;border:2px solid #ff8800;border-radius:6px;font-family:"IBM Plex Mono",monospace;font-weight:600;letter-spacing:2px;text-transform:uppercase;font-size:15px;padding:4px 12px}' +
+  '.swv-tit{font-size:42px;font-weight:700;color:#fff;line-height:1.1}' +
+  '.swv-sub{font-size:20px;color:#d6e2f4;font-weight:500;margin-top:8px}' +
+  '.swv-online{display:none;font-size:20px;color:#fff;font-weight:600;margin-top:10px}' +
+  '.swv-online a{color:#ff8800;font-weight:700;word-break:break-all}' +
+  '.swv-piani{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}' +
+  '.swv-piano{position:relative;background:rgba(10,42,77,.82);border:2px solid rgba(255,255,255,.55);border-radius:10px;padding:22px;cursor:pointer}' +
+  '.swv-piano.star{border-color:#ff8800;box-shadow:0 0 0 4px rgba(255,136,0,.18)}' +
+  '.swv-consigliato{position:absolute;top:-16px;right:20px;background:#ff8800;color:#0a2a4d;border-radius:6px;font-family:"IBM Plex Mono",monospace;font-weight:700;letter-spacing:2px;text-transform:uppercase;font-size:15px;padding:4px 12px}' +
+  '.swv-foto{border-radius:8px;overflow:hidden;background:#fff;border:2px solid rgba(255,255,255,.7);margin-bottom:20px}' +
+  '.swv-barra{display:flex;align-items:center;gap:6px;background:#eef1f5;padding:8px 12px}' +
+  '.swv-barra i{width:10px;height:10px;border-radius:50%;background:#c5ccd6;flex:0 0 10px}' +
+  '.swv-barra span{margin-left:8px;background:#fff;border-radius:6px;padding:3px 10px;font-size:14px;font-weight:600;color:#3f4652;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}' +
+  '.swv-foto img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;object-position:top}' +
+  '.swv-nome{font-family:"IBM Plex Mono",monospace;color:#ff8800;font-size:15px;font-weight:600;letter-spacing:2px;text-transform:uppercase}' +
+  '.swv-prezzo{font-size:30px;font-weight:700;color:#fff;margin-top:4px;line-height:1.2}' +
+  '.swv-prezzo small{font-size:19px;font-weight:500;color:#d6e2f4}' +
+  '.swv-anno{font-size:19px;color:#d6e2f4;margin-top:2px}' +
+  '.swv-piano ul{list-style:none;margin:16px 0 0;padding:16px 0 0;border-top:1px solid rgba(255,255,255,.3);display:grid;gap:8px}' +
+  '.swv-piano li{font-size:19px;color:#fff;line-height:1.35;display:flex;gap:10px;align-items:flex-start}' +
+  '.swv-piano li svg{width:22px;height:22px;flex:0 0 22px;margin-top:2px;color:#ff8800}' +
+  '.swv-piano li span{min-width:0;overflow-wrap:anywhere}' +
+  '.swv-azione{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:26px}' +
+  '.swv-b{font:inherit;background:#ff8800;color:#0a2a4d;border:none;font-size:19px;font-weight:700;padding:12px 24px;border-radius:8px;cursor:pointer;min-width:120px}' +
+  '.swv-nota{font-size:19px;color:#d6e2f4}' +
+  '@media(min-width:1600px){.swv-piano{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:24px;align-items:center}.swv-foto{margin-bottom:0}.swv-piano ul{margin-top:14px;padding-top:14px}}' +
+  '@media(max-width:900px){.swv-piani{grid-template-columns:minmax(0,1fr);gap:32px}}' +
+  '@media(max-width:560px){.swv{padding:22px 18px}.swv-logo img{height:84px}.swv-tag{margin:10px 0 0;display:table}.swv-tit{font-size:32px}.swv-sub{font-size:18px}.swv-piano{padding:18px}.swv-prezzo{font-size:28px}.swv-piano li{font-size:18px}.swv-b{width:100%}.swv-nota{font-size:17px}}';
+
   function costruisci() {
     if (document.getElementById('sec-sito-web')) return;
     var main = document.querySelector('#pannello .main');
@@ -144,14 +177,22 @@
     st.textContent = CSS;
     document.head.appendChild(st);
 
-    var carta = document.createElement('div');
-    carta.className = 'dash-quick-card sw-carta';
-    carta.setAttribute('data-card-id', 'sito-web');
-    carta.style.cursor = 'pointer';
-    carta.onclick = function () { window.apriSitoWeb(); };
-    carta.innerHTML = '<span class="sw-nuovo" id="sw-carta-tag">Nuovo</span><div class="dash-quick-icon">' + ic(IC_WEB, true) +
-      '</div><div class="dash-quick-label">Il tuo sito web</div><div class="dash-quick-sub" id="sw-carta-sub">Da ' + window.SITO_PIANI.base.mese + ' € al mese</div>';
-    griglia.insertBefore(carta, griglia.firstChild);
+    /* 4 dic 2026 sera: al posto della carta piccola «Il tuo sito web» c'e' la
+       VETRINA grande, sopra «Gestisci il tuo profilo pubblico» (chiesto da Alex). */
+    var stv = document.createElement('style');
+    stv.textContent = CSS_VETRINA;
+    document.head.appendChild(stv);
+    var titoli = document.querySelectorAll('#sec-dashboard .dash-quick-title'), primo = null;
+    for (var t = 0; t < titoli.length; t++) { if (/Gestisci il tuo profilo/i.test(titoli[t].textContent || '')) { primo = titoli[t]; break; } }
+    primo = primo || titoli[0] || griglia;
+    var vetrina = document.createElement('div');
+    vetrina.className = 'swv';
+    vetrina.id = 'sw-vetrina';
+    vetrina.innerHTML = vetrinaHtml();
+    primo.parentNode.insertBefore(vetrina, primo);
+    vetrina.querySelectorAll('[data-vp]').forEach(function (el) {
+      el.onclick = function (e) { e.stopPropagation(); window.apriSitoWeb(el.getAttribute('data-vp')); };
+    });
 
     var P = window.SITO_PIANI;
     var sec = document.createElement('div');
@@ -230,6 +271,55 @@
       '</div></div>';
     main.appendChild(sec);
     lega(sec);
+  }
+
+
+  function vetrinaHtml() {
+    var P = window.SITO_PIANI;
+    var spunta = ic('<path d="M20 6 9 17l-5-5"/>');
+    var li = function (a) { return '<ul>' + a.map(function (x) { return '<li>' + spunta + '<span>' + x + '</span></li>'; }).join('') + '</ul>'; };
+    var piano = function (k, url, punti) {
+      var p = P[k];
+      return '<div class="swv-piano' + (k === 'star' ? ' star' : '') + '" data-vp="' + k + '">' +
+        (k === 'star' ? '<span class="swv-consigliato">Il più completo</span>' : '') +
+        '<div class="swv-foto"><div class="swv-barra"><i></i><i></i><i></i><span>' + url + '</span></div>' +
+        '<img src="/img/sito-esempio-' + k + '.webp" width="960" height="600" loading="lazy" alt="Esempio di ' + p.nome + '"></div>' +
+        '<div class="swv-testo"><div class="swv-nome">' + p.nome + '</div>' +
+        '<div class="swv-prezzo">' + p.mese + ' € <small>al mese</small></div>' +
+        '<div class="swv-anno">oppure ' + p.anno + ' € all\'anno</div>' + li(punti) + '</div></div>';
+    };
+    return '<div class="swv-logo"><img src="/img/trovaimpresa-logo-bianco.svg" alt="TrovaImpresa" height="104"></div>' +
+      '<div class="swv-testa">' +
+        '<div class="swv-tit">Il tuo sito web <span class="swv-tag" id="swv-tag">Nuovo</span></div>' +
+        '<div class="swv-sub" id="swv-sub">Rispondi a 8 domande: il sito si fa da solo, con i tuoi lavori, le tue foto e le tue recensioni.</div>' +
+        '<div class="swv-online" id="swv-online"></div></div>' +
+      '<div class="swv-piani">' +
+        piano('base', 'rossiristrutturazioni.trovaimpresa.com', [
+          'Una pagina, perfetta sul telefono',
+          P.base.lavori + ' lavori, ' + P.base.foto + ' foto e le tue recensioni',
+          'Pulsanti WhatsApp e Chiama',
+          'Indirizzo <b>nome.trovaimpresa.com</b>']) +
+        piano('star', 'www.rossiristrutturazioni.it', [
+          'Sito completo, con menu',
+          P.star.lavori + ' lavori, ' + P.star.foto + ' foto e domande frequenti',
+          'Modulo per chiedere i preventivi',
+          'Il tuo dominio <b>.it</b> compreso, intestato a te']) +
+      '</div>' +
+      '<div class="swv-azione"><button type="button" class="swv-b" id="swv-b" data-vp="">Crea il tuo sito</button>' +
+        '<span class="swv-nota" id="swv-nota">Paghi solo quando lo attivi. Lo disdici quando vuoi.</span></div>';
+  }
+
+  /* la vetrina cambia quando il sito e' online */
+  function disegnaVetrina() {
+    var b = $('swv-b'); if (!b) return;
+    var on = !!(S.riga && S.riga.stato === 'attivo');
+    b.textContent = on ? 'Gestisci il tuo sito' : 'Crea il tuo sito';
+    $('swv-nota').style.display = on ? 'none' : '';
+    $('swv-sub').style.display = on ? 'none' : '';
+    $('swv-tag').style.display = on ? 'none' : '';
+    var o = $('swv-online');
+    o.style.display = on ? 'block' : 'none';
+    o.innerHTML = on ? 'Il tuo sito è online: <a href="' + esc(urlSito()) + '" target="_blank" rel="noopener">' + esc(urlSito().replace('https://', '')) + '</a>' : '';
   }
 
   function $(id) { return document.getElementById(id); }
@@ -334,8 +424,7 @@
     });
     var star = S.piano === 'star';
     $('sw-fine').textContent = star ? '.it' : '.trovaimpresa.com';
-    $('sw-carta-sub').textContent = (S.riga && S.riga.stato === 'attivo') ? 'Il tuo sito è online' : 'Da ' + window.SITO_PIANI.base.mese + ' € al mese';
-    $('sw-carta-tag').style.display = (S.riga && S.riga.stato === 'attivo') ? 'none' : '';
+    disegnaVetrina();
 
     /* lavori */
     var box = $('sw-lavori');
@@ -471,6 +560,7 @@
       S.chi = riga.chi_siamo || ''; S.fb = riga.facebook || ''; S.ig = riga.instagram || '';
     } else {
       /* prima volta: tutto quello che si puo' lo prendiamo dal profilo */
+      if (S.pianoScelto) S.piano = S.pianoScelto;
       S.indirizzo = window.sitoIndirizzoDaNome(nomeImpresa(i));
       var mest = i.mestiere ? String(i.mestiere).replace(/[-_]/g, ' ') : '';
       S.frase = (mest ? mest.charAt(0).toUpperCase() + mest.slice(1) : 'Lavori fatti bene') + (i.citta ? ' a ' + i.citta + ' e provincia' : '');
@@ -575,8 +665,10 @@
     if (j.url) location.href = j.url; else messaggio(j.messaggio || 'Non riesco ad aprire la pagina del pagamento.', false);
   }
 
-  window.apriSitoWeb = function () {
+  /* piano: 'base' o 'star' dalla vetrina (vale solo se il sito non e' ancora salvato) */
+  window.apriSitoWeb = function (piano) {
     costruisci();
+    S.pianoScelto = (piano === 'base' || piano === 'star') ? piano : '';
     if (typeof showSection === 'function') showSection('sito-web');
     carica();
   };
