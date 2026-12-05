@@ -84,7 +84,6 @@
     /* un solo riquadro con tutte le zone, divise da linee bianche */
     '#ho-tutto .ho-zona{margin:0 0 26px}',
     '#ho-tutto .ho-tile{box-shadow:none;border:2px solid rgba(255,255,255,.5)}',
-    '#ho-tutto #ho-fl > *{border:2px solid rgba(255,255,255,.5)}',
     /* Oggi: stesse linee bianche, gestionale e giornata dentro lo stesso riquadro */
     '#ho-z1 > .gest-c,#ho-z1 > .ti-giornata{margin-top:48px !important}',
     '#ho-z1 > .gest-c::before,#ho-z1 > .ti-giornata::before{content:"";position:absolute;left:0;right:0;top:-25px;height:3px;background:#fff}',
@@ -110,6 +109,17 @@
     '#ho-tutto #ho-zv > .ho-tit{color:#0a2a4d;font-size:20px;border:0;padding:0;margin:0 0 12px}',
     '#ho-tutto #ho-zv .ho-tile{border:0;box-shadow:0 10px 28px rgba(10,42,77,.16)}',
     '#ho-tutto #ho-promo{gap:26px}',
+    /* La mia vetrina: ogni parte nel suo riquadro blu, separati da spazio chiaro */
+    '#ho-tutto #ho-z2{background:none !important;box-shadow:none !important;padding:0 !important}',
+    '#ho-tutto #ho-z2 > .ho-tit{color:#0a2a4d;font-size:20px;border:0;padding:0;margin:0 0 12px}',
+    '#ho-z2 > #ho-oggi-riga,#ho-z2 > .dash-stats,#ho-z2 > .dash-quick-grid:not(.ho-nascosto){background-color:#0a2a4d !important;background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px) !important;background-size:40px 40px !important;border-radius:18px !important;box-shadow:0 10px 28px rgba(10,42,77,.16) !important;padding:22px !important;margin:0 0 26px !important;border:0 !important}',
+    '#ho-z2 > #cr-card::before,#ho-z2 > .dash-stats::before,#ho-z2 > .dash-quick-grid::before{display:none !important}',
+    '#ho-z2 > #cr-card{margin:0 0 26px !important}#ho-z2 > #ho-coppia{gap:26px !important;margin:0 0 26px !important}',
+    '#ho-z2 #scheda-completa,#ho-z2 #cv-card,#ho-z2 #cr-card{background-color:#0a2a4d !important;background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px) !important;background-size:40px 40px !important;border-radius:18px !important;box-shadow:0 10px 28px rgba(10,42,77,.16) !important;border-top:0 !important;border-right:0 !important;border-bottom:0 !important}',
+    /* Crescere: Forum e Lavoro nei loro riquadri, come prima */
+    '#ho-tutto #ho-z3{background:none !important;box-shadow:none !important;padding:0 !important}',
+    '#ho-tutto #ho-z3 > .ho-tit{color:#0a2a4d;font-size:20px;border:0;padding:0;margin:0 0 12px}',
+    '#ho-tutto #ho-fl{gap:26px}',
     '.ho-nascosto{display:none !important}',
     '#ho-coppia:empty,#ho-fl:empty{display:none}',
     '#ho-fl > *{display:flex;flex-direction:column}#ho-fl > * > *{flex:1}',
