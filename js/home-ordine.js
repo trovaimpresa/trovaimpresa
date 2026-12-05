@@ -98,6 +98,16 @@
     '#ho-z2 > #cr-card::before{left:-11px !important;right:-2px !important}',
     '#ho-z2 > .dash-quick-grid::before,#ho-z2 > .dash-stats::before{left:0 !important;right:0 !important}',
     '@media(max-width:600px){#ho-tutto .ho-zona{padding:18px 14px 6px}#ho-tutto .ho-zona > .ho-tit{font-size:28px}}',
+    '#ho-z2 > #ho-oggi-riga{margin:0 0 24px !important;padding-bottom:24px;border-bottom:3px solid #fff}',
+    '#ho-promo{gap:0 !important;position:relative}#ho-promo > #ho-pub{margin-right:24px}#ho-promo > #ho-sito{margin-left:24px}',
+    '#ho-promo:has(> #ho-sito)::after{content:"";position:absolute;top:0;bottom:0;left:50%;width:3px;margin-left:-1.5px;background:#fff}',
+    '@media(max-width:980px){#ho-promo > #ho-pub{margin:0 0 24px}#ho-promo > #ho-sito{margin:24px 0 0;position:relative}#ho-promo::after{display:none}#ho-promo > #ho-sito::before{content:"";position:absolute;left:0;right:0;top:-26px;height:3px;background:#fff}}',
+    '#ho-z1 > .ho-tit{display:none}',
+    '#ho-z1 > .gest-c{margin-top:0 !important}#ho-z1 > .gest-c::before{display:none}',
+    '#ho-tutto > .ti-giornata{margin:0 0 26px !important}',
+    '#ho-tutto > .ti-giornata.ho-chiusa{background:#0a2a4d !important;border:0 !important;box-shadow:0 10px 28px rgba(10,42,77,.16) !important}',
+    '#ho-tutto > .ti-giornata.ho-chiusa .tg-titolo,#ho-tutto > .ti-giornata.ho-chiusa .tg-titolo *{color:#fff !important}',
+    '#ho-tutto > .ti-giornata.ho-chiusa .tg-titolo::after{border-color:#fff !important}',
     '.ho-nascosto{display:none !important}',
     '#ho-coppia:empty,#ho-fl:empty{display:none}',
     '#ho-fl > *{display:flex;flex-direction:column}#ho-fl > * > *{flex:1}',
@@ -184,7 +194,7 @@
       hero.parentNode.insertBefore(tutto, hero.nextSibling);
       tutto.appendChild(z1); tutto.appendChild(zv); tutto.appendChild(z2); tutto.appendChild(z3);
       zv.appendChild(promo); zv.appendChild(swAperto);
-      z1.appendChild(oggiRiga);
+      z2.appendChild(oggiRiga);
     }
 
     /* ---- 1. OGGI ---- */
@@ -196,7 +206,8 @@
     var gest = $('#sec-dashboard .gest-c');
     var giornata = $('#sec-dashboard .ti-giornata');
     if (gest && gest.parentNode !== z1) z1.appendChild(gest);
-    if (giornata && giornata.parentNode !== z1) z1.appendChild(giornata);
+    /* la giornata fuori dal gestionale: riquadro suo, subito dopo */
+    if (giornata && z1.nextSibling !== giornata) tutto.insertBefore(giornata, z1.nextSibling);
     if (giornata && !giaGiornata) {
       giaGiornata = true;
       giornata.classList.add('ho-chiusa');
@@ -257,7 +268,7 @@
     var cr = document.getElementById('cr-card');
     if (cr && cr.parentNode !== z2) z2.appendChild(cr);
     /* ordine dentro la zona: vfb, novita, coppia, cr, stat, griglia */
-    var voluto = [document.getElementById('vfb-pan'), document.getElementById('novita-prezzi'), coppia, cr,
+    var voluto = [oggiRiga, document.getElementById('vfb-pan'), document.getElementById('novita-prezzi'), coppia, cr,
       $('#sec-dashboard .dash-stats'), fascia0, titoloOrig, grid1].filter(function (e) { return e && e.parentNode === z2; });
     var fuori = voluto.some(function (e, i) { return z2.children[i + 1] !== e; });
     if (fuori) voluto.forEach(function (e) { z2.appendChild(e); });
