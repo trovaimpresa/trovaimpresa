@@ -19,6 +19,10 @@ Ultimo aggiornamento: 2 dic 2026 («Contabilità» nel gestionale delle imprese)
 - **Stripe**: rimborso di un ANNUNCIO non gestito (`stripe-webhook-pubblicita`) e contestazione carta (`charge.dispute.created`) non ascoltata · tappare ora o quando capita.
 - **Elimina preventivo** c'è solo in `pannello-artigiano.html` · metterlo negli altri 3?
 
+## 📝 Note-agenda dei pannelli (5 dic, commit bdf1f3e, pubblicato e collaudato)
+- Codice: `js/note-agenda.js` (nei 3 pannelli) · `netlify/functions/note-avvisi.js` (ogni 5 min) · `sql/note-agenda.sql` ESEGUITO. Collaudo sul sito vero: salva/modifica/elimina con foto+PDF, file cancellati insieme alla nota, 3 pannelli, 1920 e 375.
+- **Manca solo la prova di Alex dal telefono**: Parla, Vocale e la notifica «Avvisami» (scrivere una nota con avviso fra 10 minuti: suona? il telefono deve avere le notifiche accese in Dati azienda). Se funziona, togliere questa voce.
+
 ## 🔴 Sito web per le imprese (4 dic, servizio a pagamento: Base 9 €/mese·89 €/anno, Star 29 €/mese·290 €/anno)
 - Codice: `js/sito-web-comune.js` (colori, prezzi, limiti: UN posto) · `js/sito-web-pannello.js` (carta + questionario nei pannelli impresa/artigiano/professionisti) · `sito.html` (stampo Base/Star) · `netlify/edge-functions/sito-host.js` (nome.trovaimpresa.com → stampo su «/», e titolo/descrizione scritti dal server anche su /sito/*) · regola `/sito/*` in `netlify.toml` · `crea-checkout-sito.js` (prezzi con `price_data`; dal 4 dic sera NIENTE mese gratis: si paga da subito, decisione di Alex) · rami `sito-base`/`sito-star` in `stripe-webhook-abbonamenti.js` (PRIMA del ramo premium: accende, pausa su disdetta/rimborso).
 - DB: `siti_imprese` + `sito_pubblico()` + `sito_indirizzo_libero()` — `sql/2026-12-04-siti-imprese.sql` ESEGUITO (lucchetto: stato/Stripe li scrive solo il server). Prova in transazione annullata: 11/11.
