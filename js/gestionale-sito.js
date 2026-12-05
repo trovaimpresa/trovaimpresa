@@ -112,7 +112,7 @@
          le fatture PAGATE di TUTTI i reparti (le tasse sono della partita IVA,
          non del reparto: come js/gest-fisco-tasse.js ftCarica) */
       sb.from('gest_fisco_profilo').select('*').eq('user_id', uid).maybeSingle(),
-      sb.from('gest_fatture').select('id,numero,anno,stato,data,data_pagata,cli_nome,cassa_tipo,spese,spese_regime').eq('user_id', uid).eq('stato', 'pagata').is('eliminato_il', null).gte('data', (anno - 1) + '-01-01'),
+      sb.from('gest_fatture').select('id,numero,anno,stato,data,data_pagata,cli_nome,cassa_tipo,spese,spese_regime,bollo').eq('user_id', uid).eq('stato', 'pagata').is('eliminato_il', null).gte('data', (anno - 1) + '-01-01'),
       /* 1 dic 2026 — «Manda a Lucia» automatico (lucia-mese.js): l'ultimo mese del registro */
       sb.from('sito_lucia_invii').select('mese,stato,origine,esito,mandato_il,aggiornato_il').order('mese', { ascending: false }).limit(3),
       sb.from('sito_note').select('id,titolo,testo,ricorda_il,fatta,created_at').eq('user_id', uid).is('eliminato_il', null).order('created_at', { ascending: false }).limit(500),
@@ -908,13 +908,13 @@
       var c = legate[f.id], t = D.incT[f.id] || {};
       var giorno = c && c.pagato_il ? giornoRoma(c.pagato_il) : String(f.data_pagata || '');
       if (giorno.slice(0, 4) !== Y) return;
-      var euro = (+t.imponibile || 0) - (ftCassaFuori(f) ? (+t.cassa || 0) : 0) - ftArt15(f, t);
+      var euro = ftIncasso(f, t);   /* 5 dic: col bollo */
       righe.push({ data: giorno, chi: f.cli_nome || (c ? nomeImp(c.impresa_id) : '—'), euro: cent(euro) / 100, nota: 'Fattura N. ' + f.numero + '/' + f.anno });
     });
     D.coda.forEach(function (c) {
       if (c.fattura_id || !c.pagato_il || !(+c.centesimi > 0)) return;
       var giorno = giornoRoma(c.pagato_il); if (giorno.slice(0, 4) !== Y) return;
-      var tot = cent(c.centesimi / 100) / 100, bollo = tot > SOGLIA_BOLLO ? 2 : 0;
+      var tot = cent(c.centesimi / 100) / 100, bollo = 0;   /* 5 dic: il bollo da 2 € e' un incasso, non si toglie */
       righe.push({ data: giorno, chi: nomeImp(c.impresa_id), euro: cent(tot - bollo) / 100, nota: 'pagata, fattura ancora da fare', rossa: true });
     });
     righe.sort(function (a, b) { return String(b.data).localeCompare(String(a.data)); });

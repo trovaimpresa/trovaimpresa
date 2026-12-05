@@ -2,6 +2,10 @@
 /* 26 nov 2026 — le spese anticipate art. 15 non sono un incasso tuo: si tolgono come la cassa. Stesso segno dell'imponibile (nota di credito). */
 function ftArt15(f,t){ if(!f||f.spese_regime!=='art15')return 0; const s=+f.spese||0; return (+((t||{}).imponibile)||0)<0?-s:s; }
 function ftCassaFuori(f){ if(!f||!('cassa_tipo' in f))return false; return String(f.cassa_tipo||'').trim().toUpperCase()!=='TC22'; }
+/* 5 dic 2026 — QUANTO ENTRA per le tasse da una fattura: imponibile − cassa che non è tua − spese art.15 + bollo
+   (i 2 € di bollo il cliente li paga a te, quindi sono un tuo incasso). Niente bollo sulle note di credito (imponibile negativo).
+   ⛔ La formula sta SOLO qui: la usano Le tue tasse, Quanto ti resta e la contabilità del sito. */
+function ftIncasso(f,t){ t=t||{}; const imp=+t.imponibile||0; return imp-(ftCassaFuori(f)?(+t.cassa||0):0)-ftArt15(f,t)+(imp>=0?(+(f||{}).bollo||0):0); }
 /* ═══ TASSE E FISCO — TAPPA 2: «LE TUE TASSE» ═════════════════════════════
    27 settembre 2026.
 
@@ -522,13 +526,13 @@ function ftCassaFuori(f){ if(!f||!('cassa_tipo' in f))return false; return Strin
     let incassi = 0, ivaAnno = 0;
     ff.forEach(f => {
       if (f.stato === "pagata" && String(f.data_pagata || "").slice(0, 4) === String(Y)) {
-        incassi += (+(tot[f.id] || {}).imponibile || 0) - (ftCassaFuori(f) ? (+(tot[f.id] || {}).cassa || 0) : 0) - ftArt15(f, tot[f.id]);   /* 25 nov: la cassa non è tua */
+        incassi += ftIncasso(f, tot[f.id]);   /* 25 nov: la cassa non è tua */
         ivaAnno += +(tot[f.id] || {}).iva || 0;
       }
     });
     /* 5 dic 2026 — le fatture fatte e non ancora pagate (per il consiglio «conta il giorno in cui ti pagano») */
     const aperte = { n: 0, eur: 0 };
-    ff.forEach(f => { if (f.stato === "emessa") { aperte.n++; aperte.eur += (+(tot[f.id] || {}).imponibile || 0) - (ftCassaFuori(f) ? (+(tot[f.id] || {}).cassa || 0) : 0) - ftArt15(f, tot[f.id]); } });
+    ff.forEach(f => { if (f.stato === "emessa") { aperte.n++; aperte.eur += ftIncasso(f, tot[f.id]); } });
     /* IVA per trimestre / mese: conta la data della fattura, non il pagamento */
     const ivaTra = (da, a) => ff.filter(f => f.data >= da && f.data <= a).reduce((s, f) => s + (+(tot[f.id] || {}).iva || 0), 0);
     const [yy, mm] = oggi.split("-").map(Number);

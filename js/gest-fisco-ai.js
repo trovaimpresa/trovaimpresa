@@ -36,7 +36,7 @@
       const p = d.profiloVero || ftIndovina(d.az);
       const Y = ftAnno();
       let inc = 0;
-      d.fatture.forEach(f => { if (f.stato === "pagata" && String(f.data_pagata || "").slice(0, 4) === String(Y)) inc += +(d.tot[f.id] || {}).imponibile || 0; });
+      d.fatture.forEach(f => { if (f.stato === "pagata" && String(f.data_pagata || "").slice(0, 4) === String(Y)) inc += ftIncasso(f, d.tot[f.id]); });
       /* 18 nov 2026 — quello che manca (tolti gli acconti), come «Farsi pagare» */
       const aperte = d.fatture.filter(f => f.stato === "emessa" && fvResto(d.tot[f.id]) > 0);
       const daIncassare = aperte.reduce((s, f) => s + fvResto(d.tot[f.id]), 0);

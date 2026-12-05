@@ -85,7 +85,7 @@
     const perMese = Array(12).fill(0);
     d.fatture.forEach(f => {
       if (f.stato === "pagata" && String(f.data_pagata || "").slice(0, 4) === String(Y)) {
-        const v = (+(d.tot[f.id] || {}).imponibile || 0) - ((typeof ftCassaFuori==="function"&&ftCassaFuori(f)) ? (+(d.tot[f.id] || {}).cassa || 0) : 0) - (typeof ftArt15==="function" ? ftArt15(f, d.tot[f.id]) : 0);   /* 25 nov: senza cassa */
+        const v = ftIncasso(f, d.tot[f.id]);   /* 5 dic: formula unica, col bollo */
         incassi += v; perMese[+f.data_pagata.slice(5, 7) - 1] += v;
       }
     });
