@@ -168,6 +168,14 @@
   '.sw-vt.attivo .sw-vt-piani,.sw-vt.attivo .sw-vt-giu{display:none}.sw-vt.attivo .sw-vt-on{display:flex}' +
   '@media(max-width:900px){.sw-vt-piani{grid-template-columns:minmax(0,1fr)}}' +
   '@media(max-width:600px){.sw-vt{padding:22px 18px}.sw-vt-logo img{height:84px}.sw-vt-tit{font-size:32px}.sw-vt-sub{font-size:18px}.sw-vt-nome{font-size:26px}.sw-vt-p{padding:20px 18px}.sw-vt-foto{height:200px}.sw-vt-btn{width:100%}}' +
+  '#sec-sito-web .sw-mp-intro{font-size:18px;color:#1a1a1a;line-height:1.5;margin:0 0 18px;font-weight:600}' +
+  '#sec-sito-web .sw-mp-passi{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:12px;counter-reset:mp}' +
+  '#sec-sito-web .sw-mp-passi li{counter-increment:mp;display:flex;gap:14px;align-items:flex-start;font-size:17px;line-height:1.5;color:#1a1a1a;border:1.5px solid #e3e8ef;border-radius:12px;padding:14px 16px;background:#fbfcfe}' +
+  '#sec-sito-web .sw-mp-passi li::before{content:counter(mp);flex:0 0 32px;width:32px;height:32px;border-radius:50%;background:#0a2a4d;color:#fff;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center}' +
+  '#sec-sito-web .sw-mp-passi b{color:#0a2a4d}' +
+  '#sec-sito-web .sw-mp-nota{font-size:16px;font-weight:700;color:#3f4652;background:#eef1f5;border-radius:12px;padding:12px 16px;margin:0 0 18px;line-height:1.5}' +
+  '#sec-sito-web .sw-mp-btn{display:flex;gap:12px;flex-wrap:wrap}' +
+  '#sec-sito-web .sw-mp-btn .sw-btn{flex:1 1 260px;justify-content:center}' +
   '@media(max-width:1100px){#sec-sito-web .sw-duo{grid-template-columns:minmax(0,1fr)}#sec-sito-web .sw-vede{position:static}}' +
   '@media(max-width:700px){' +
   ' #sec-sito-web .sw-d{padding:18px 16px}' +
@@ -309,6 +317,22 @@
           '<button type="button" class="sw-btn bianco" id="sw-adesivo-pdf">' + ic('<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/>') + ' Adesivo per il furgone (PDF)</button>' +
           '<div class="sw-conta" id="sw-loca-nota"></div></div></div></div>' +
 
+        '<div class="sw-d" id="sw-d-maps" style="border-top-color:#0a7a3a"><div class="sw-d-tit"><span class="sw-n" style="background:#0a7a3a">11</span>Fatti trovare su Google Maps <span class="sw-facolt">Gratis</span></div>' +
+          '<p class="sw-mp-intro">Chi cerca un\'impresa vicino a casa guarda prima la mappa di Google. Con la tua scheda compari lì, con il link al tuo sito.</p>' +
+          '<ol class="sw-mp-passi">' +
+            '<li><span>Tocca <b>Apri Google</b> qui sotto ed entra con il tuo account Google (Gmail).</span></li>' +
+            '<li><span>Scrivi il <b>nome della tua impresa</b> e scegli la categoria, per esempio «Impresa edile».</span></li>' +
+            '<li><span>Se i clienti non vengono da te, rispondi <b>No</b> alla sede e scrivi le <b>zone dove lavori</b>.</span></li>' +
+            '<li><span>Nel campo <b>Sito web</b> incolla il tuo indirizzo. Tocca <b>Copia il link</b> qui sotto, poi incolla.</span></li>' +
+            '<li><span>Google ti chiede di <b>verificare</b> che l\'impresa è tua (codice per telefono, email o video). Segui quello che ti chiede.</span></li>' +
+            '<li><span>Carica <b>10 foto</b> dei tuoi lavori finiti. Le trovi già nella tua Galleria.</span></li>' +
+          '</ol>' +
+          '<div class="sw-mp-nota">Google controlla la scheda: ci può volere qualche giorno prima che compaia su Maps.</div>' +
+          '<div class="sw-mp-btn">' +
+            '<a class="sw-btn blu" id="sw-mp-apri" href="https://business.google.com/it/business-profile/" target="_blank" rel="noopener">' + ic('<path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/>') + ' Apri Google</a>' +
+            '<button type="button" class="sw-btn bianco" id="sw-mp-copia">' + ic('<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>') + ' Copia il link del tuo sito</button>' +
+          '</div></div>' +
+
         '<div class="sw-d" style="border-top-color:#7c3aed"><div class="sw-d-tit">Facebook e Instagram <span class="sw-facolt">Facoltativo</span></div>' +
           '<div class="sw-social"><div><label for="sw-fb">Facebook</label><input type="text" id="sw-fb" placeholder="facebook.com/..."></div>' +
           '<div><label for="sw-ig">Instagram</label><input type="text" id="sw-ig" placeholder="instagram.com/..."></div></div></div>' +
@@ -394,6 +418,12 @@
     $('sw-qr-png').onclick = scaricaQr;
     $('sw-cartello-pdf').onclick = function () { scaricaStampa('sw-cartello-pdf', 'sitoCartelloPdf', 'cartello-cantiere-'); };
     $('sw-adesivo-pdf').onclick = function () { scaricaStampa('sw-adesivo-pdf', 'sitoAdesivoPdf', 'adesivo-furgone-'); };
+    $('sw-mp-copia').onclick = async function () {
+      if (!(S.riga && S.riga.dominio) && !S.indirizzo) { messaggio('Prima scegli l\'indirizzo del sito (riquadro 2): poi copi il link.', false); return; }
+      var u = urlSito();
+      try { await navigator.clipboard.writeText(u); messaggio('Link copiato: ' + u, true); }
+      catch (e) { messaggio('Non riesco a copiare. Il link è: ' + u, false); }
+    };
     $('sw-vedi').onclick = vediSito;
     $('sw-attiva').onclick = attiva;
   }
