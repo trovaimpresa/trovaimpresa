@@ -55,6 +55,7 @@
     '.ho-piano.star{border-color:#ff8800;box-shadow:0 0 0 2px #ff8800}',
     '.ho-piano b{display:block;font-size:24px;color:#fff}.ho-piano span{display:block;font-size:17px;color:#d6e2f4;margin-top:3px}',
     '.ho-piano .ho-pr{font-size:30px;font-weight:800;color:#fff;white-space:nowrap;text-align:right}.ho-piano .ho-pr small{font-size:17px;font-weight:500;color:#d6e2f4}',
+    '.ho-piano .ho-pr em{display:block;font-style:normal;font-size:18px;font-weight:600;color:#d6e2f4;margin-top:2px}',
     '.ho-sc ul{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:8px}',
     '.ho-sc li{font-size:18px;color:#fff;display:flex;gap:10px;align-items:flex-start}.ho-sc li::before{content:"\\2713";color:#ff8800;font-weight:800}',
     '.ho-sc-giu{display:flex;align-items:center;gap:14px 22px;flex-wrap:wrap;margin-top:auto;padding-top:6px}',
@@ -288,8 +289,8 @@
       var sc2 = document.createElement('div'); sc2.className = 'ho-sc';
       var base = (P && P.base) || { nome: 'Sito Base', mese: 9 }, star = (P && P.star) || { nome: 'Sito Star', mese: 29 };
       sc2.innerHTML =
-        '<div class="ho-piano"><div><b>' + base.nome + '</b><span>La tua pagina per farti trovare</span></div><div class="ho-pr">' + base.mese + ' &euro;<small> al mese</small></div></div>' +
-        '<div class="ho-piano star"><div><b>' + star.nome + '</b><span>Il tuo sito vero, col tuo nome .it</span></div><div class="ho-pr">' + star.mese + ' &euro;<small> al mese</small></div></div>' +
+        '<div class="ho-piano"><div><b>' + base.nome + '</b><span>La tua pagina per farti trovare</span></div><div class="ho-pr">' + base.mese + ' &euro;<small> al mese</small>' + (base.anno ? '<em>oppure ' + base.anno + ' &euro; all&rsquo;anno</em>' : '') + '</div></div>' +
+        '<div class="ho-piano star"><div><b>' + star.nome + '</b><span>Il tuo sito vero, col tuo nome .it</span></div><div class="ho-pr">' + star.mese + ' &euro;<small> al mese</small>' + (star.anno ? '<em>oppure ' + star.anno + ' &euro; all&rsquo;anno</em>' : '') + '</div></div>' +
         '<ul><li>Perfetto sul telefono</li><li>Pulsanti WhatsApp e Chiama</li><li>Modulo &laquo;Chiedi un preventivo&raquo; nella tua pagina</li></ul>';
       var giu = document.createElement('div'); giu.className = 'ho-sc-giu';
       var cta = document.createElement('button'); cta.type = 'button'; cta.className = 'ho-cta'; cta.textContent = 'Crea il tuo sito';
