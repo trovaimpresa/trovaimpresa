@@ -1,0 +1,978 @@
+<!-- =====================================================================
+     SITO WEB PER LE IMPRESE — pagina pubblica del servizio, 5 dicembre 2026
+     Perche': il servizio si vedeva solo nei pannelli e nei Termini, e ChatGPT
+     o Google non sapevano niente di Sito Base e Sito Star.
+     ⛔ FORMA COPIATA DA gestionale.html (/gestionale): stessi stili (incollati
+     sotto), stessa barra, stesse card dei prezzi, stesso piede.
+     ⛔ Prezzi: si cambiano in js/sito-web-comune.js (SITO_PIANI) E qui
+     (testo di riserva + schema JSON-LD), che leggono Google e ChatGPT.
+     ===================================================================== -->
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sito web per imprese edili e artigiani da 9 &euro; al mese | TrovaImpresa</title>
+<meta name="description" content="Il sito web della tua impresa, fatto da noi. Sito Base 9 € al mese (89 € all'anno), Sito Star 29 € al mese (290 € all'anno) col tuo dominio .it, logo, locandina e QR. Disdici quando vuoi.">
+<link rel="canonical" href="https://trovaimpresa.com/sito-web">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Sito web per imprese edili e artigiani | TrovaImpresa">
+<meta property="og:description" content="Facciamo tutto noi: Sito Base da 9 € al mese, Sito Star da 29 € al mese col tuo dominio .it.">
+<meta property="og:url" content="https://trovaimpresa.com/sito-web">
+<meta property="og:image" content="https://trovaimpresa.com/img/sito-web/esempio-star.webp">
+<link rel="stylesheet" href="/css/fiducia.css?v=1">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "Service",
+ "name": "Sito web per imprese edili, artigiani e professionisti",
+ "serviceType": "Realizzazione sito web",
+ "url": "https://trovaimpresa.com/sito-web",
+ "areaServed": {
+  "@type": "Country",
+  "name": "Italia"
+ },
+ "provider": {
+  "@type": "Organization",
+  "name": "TrovaImpresa",
+  "url": "https://trovaimpresa.com/"
+ },
+ "offers": [
+  {
+   "@type": "Offer",
+   "name": "Sito Base - mensile",
+   "price": "9",
+   "priceCurrency": "EUR",
+   "url": "https://trovaimpresa.com/sito-web#base"
+  },
+  {
+   "@type": "Offer",
+   "name": "Sito Base - annuale",
+   "price": "89",
+   "priceCurrency": "EUR",
+   "url": "https://trovaimpresa.com/sito-web#base"
+  },
+  {
+   "@type": "Offer",
+   "name": "Sito Star - mensile",
+   "price": "29",
+   "priceCurrency": "EUR",
+   "url": "https://trovaimpresa.com/sito-web#star"
+  },
+  {
+   "@type": "Offer",
+   "name": "Sito Star - annuale",
+   "price": "290",
+   "priceCurrency": "EUR",
+   "url": "https://trovaimpresa.com/sito-web#star"
+  }
+ ]
+}
+</script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "FAQPage",
+ "mainEntity": [
+  {
+   "@type": "Question",
+   "name": "Quanto costa un sito web per la mia impresa su TrovaImpresa?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Ci sono due siti. Il Sito Base costa 9 € al mese oppure 89 € all’anno. Il Sito Star costa 29 € al mese oppure 290 € all’anno, con il dominio .it compreso. La scheda della tua impresa dentro TrovaImpresa resta gratis."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Che differenza c’è tra Sito Base e Sito Star?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Il Sito Base è una pagina tua all’indirizzo tuonome.trovaimpresa.com, con 3 lavori, 6 foto, Chiama, WhatsApp e il modulo «Chiedi un preventivo». Il Sito Star è un sito completo col tuo dominio .it, 6 lavori, 8 foto, modulo preventivi, e in più logo con 3 proposte, locandina A4 in PDF e QR del sito da scaricare."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Devo fare qualcosa io per avere il sito?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Poco: rispondi alle domande nel tuo pannello (cosa fai, dove lavori, i tuoi lavori) e carichi le foto. Il sito lo costruiamo noi con le tue risposte."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Come si chiede il sito?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Ti iscrivi gratis a TrovaImpresa come impresa, artigiano o professionista, entri nel tuo pannello e apri «Il tuo sito web». Rispondi alle domande, scegli Base o Star e paghi con carta."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "C’è un periodo di prova gratis?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "No: il sito è un servizio a pagamento e si paga da subito. In compenso non c’è nessun vincolo: lo disdici quando vuoi."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Come si disdice?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Dal tuo pannello, con il pulsante «Pagamento e disdetta», senza penali. Il sito resta online fino alla fine del periodo già pagato. Testi e foto restano salvati: se riprendi, il sito torna com’era."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Di chi è il dominio .it del Sito Star?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "È della tua impresa: lo registriamo noi, ma a nome tuo e con i tuoi dati. Se smetti, puoi chiederci il codice per portarlo da un altro fornitore. L’indirizzo tuonome.trovaimpresa.com del Sito Base invece resta di TrovaImpresa e non si sposta."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "A chi arrivano le richieste di preventivo dal mio sito?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Solo a te. Il modulo «Chiedi un preventivo» sta dentro il tuo sito, e chi lo compila scrive alla tua impresa, non ad altre."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Posso cambiare il sito dopo?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Sì. Dal pannello premi «Modifica il sito», cambi le risposte o le foto e il sito si aggiorna."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Come si paga?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Con carta di credito o di debito, attraverso Stripe: TrovaImpresa non vede e non conserva i numeri della carta. Per ogni pagamento ricevi la fattura."
+   }
+  }
+ ]
+}
+</script>
+<style>
+  :root{
+    --blu:#0066ff;--blu-scuro:#0047b3;--blu-tenue:#eaf2ff;
+    --ink:#0a2a4d;--txt:#3c4a5c;--muted:#5f6c7b;
+    --bg:#f4f6f9;--bd:#e3e8ef;--arancio:#ff8800;--arancio-scuro:#e67a00;
+    --font:'Trebuchet MS','Segoe UI',Roboto,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:var(--font);color:var(--txt);line-height:1.6;background:#fff;font-size:18px;-webkit-text-size-adjust:100%}
+  .wrap{max-width:1140px;margin:0 auto;padding:0 24px}
+  a{color:var(--blu)}
+
+  /* ---------- barra ---------- */
+  .navbar{background:#fff;border-bottom:1px solid var(--bd);padding:8px 26px;display:flex;
+          align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+  .navbar .logo img{height:60px;width:auto;display:block}
+  .navbar .menu{display:flex;gap:18px;align-items:center}
+  .navbar .menu a{text-decoration:none;color:var(--blu);font-weight:700;font-size:15px}
+  .navbar .menu a.btn-arancio{background:var(--arancio);color:#fff;padding:12px 20px;border-radius:9px}
+  .navbar .menu a.btn-arancio:hover{background:var(--arancio-scuro)}
+  /* ⛔ 19 set 2026 — IL BOTTONE DI CHI E' GIA' DENTRO E' QUELLO DEL SITO.
+     Alex: «cambia colore come nel sito». Nel marketplace il bottone per
+     entrare e' bianco con bordo e scritta blu e il lucchetto davanti
+     (`.nav-login` in index.html). Qui e' identico: stessa forma, stesso
+     blu, stesso lucchetto. Cosi' chi conosce il sito lo riconosce subito,
+     e l'arancione resta libero per quello che fa guadagnare.
+     ⚠️ Il lucchetto NON e' una figura da scaricare: e' disegnato nel CSS
+        come maschera, cosi' prende da solo il colore della scritta e
+        diventa bianco quando ci passi sopra col dito o col mouse. */
+  .navbar .menu a.btn-accedi{display:inline-flex;align-items:center;gap:7px;
+    background:#fff;color:var(--blu);border:2px solid var(--blu);
+    padding:8px 15px;border-radius:8px;white-space:nowrap}
+  .navbar .menu a.btn-accedi:hover{background:var(--blu-tenue)}
+  .navbar .menu a.btn-accedi::before{content:"";width:15px;height:15px;flex-shrink:0;
+    background:currentColor;
+    -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='11' width='18' height='11' rx='2'/%3E%3Cpath d='M7 11V7a5 5 0 0 1 10 0v4'/%3E%3C/svg%3E") center/contain no-repeat;
+    mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='11' width='18' height='11' rx='2'/%3E%3Cpath d='M7 11V7a5 5 0 0 1 10 0v4'/%3E%3C/svg%3E") center/contain no-repeat}
+  /* ⛔ 19 set 2026 — IL SECONDO AZZURRO, per la porta del marketplace.
+     Stessa forma, stesso lucchetto, ma piu' tenue: sulla pagina del
+     gestionale la porta del gestionale deve pesare di piu'. */
+  .navbar .menu a.btn-accedi-sito{background:var(--blu-tenue);
+    border-color:#bcd4ff;color:var(--blu-scuro)}
+  .navbar .menu a.btn-accedi-sito:hover{background:#d6e6ff}
+  /* ⚠️ sul telefono la frase lunga non ci sta accanto a «Quanto costa»:
+     li' resta «Accedi» e basta. Due scritte, una sola si vede per volta. */
+  .navbar .menu a.btn-accedi .frase-corta{display:none}
+  @media(max-width:760px){
+    .navbar .menu a.btn-accedi .frase-lunga{display:none}
+    .navbar .menu a.btn-accedi .frase-corta{display:inline}
+  }
+  /* ⛔ 19 set 2026 — SUL TELEFONO LA BARRA TIENE DUE VOCI, NON CINQUE.
+     Restano «Quanto costa» e la porta del gestionale: «Cosa fa» ci si
+     arriva scorrendo, e le due voci del sito stanno gia' nel piede.
+     ⚠️ Questa regola va in FONDO e con `!important`: `display:none` da
+        solo perdeva contro `.navbar .menu a.btn-accedi{display:inline-flex}`,
+        che ha la stessa forza ed e' scritta prima. Risultato: sul telefono
+        spariva la porta del gestionale e restava quella del sito, cioe'
+        esattamente il contrario. */
+  @media(max-width:760px){ .navbar .menu a.solo-grande{display:none !important} }
+
+  /* ---------- il colpo d'occhio ---------- */
+  .hero{background:var(--bg);border-bottom:1px solid var(--bd);padding:52px 0 56px}
+  .hero-logo{display:block;height:84px;width:auto;margin:0 0 18px}
+  .hero-foto{margin:0}
+  .hero-foto img{display:block;width:100%;height:auto}
+  @media(min-width:861px){.hero .wrap{align-items:start}.hero-foto{margin:40px -60px 0 0}}
+  @media(max-width:860px){.hero-logo{height:64px;margin:0 auto 14px}}
+  .hero .wrap{display:grid;grid-template-columns:1.02fr 1.28fr;gap:46px;align-items:center}
+  h1{font-size:40px;line-height:1.12;letter-spacing:-1px;margin:0 0 14px;color:var(--ink)}
+  .senza-carta{font-size:15px;color:var(--muted);margin:8px 0 0}
+  .ti-fiducia-sx{justify-content:flex-start;padding:0;margin:18px 0 0}
+  .claim{font-size:25px;line-height:1.32;font-weight:700;color:var(--ink);margin:0 0 14px}
+  .sotto{font-size:18.5px;color:var(--muted);margin:0 0 26px}
+  .bottoni{display:flex;gap:12px;flex-wrap:wrap}
+  .btn{display:inline-block;text-decoration:none;font-weight:800;font-size:18px;padding:16px 28px;border-radius:11px}
+  .btn-blu{background:var(--blu);color:#fff}
+  .btn-blu:hover{background:var(--blu-scuro)}
+  .btn-vuoto{background:#fff;color:var(--blu);border:2px solid var(--blu)}
+  .btn-vuoto:hover{background:var(--blu-tenue)}
+  .rassicura{font-size:16.5px;color:var(--muted);margin:16px 0 0}
+  .rassicura b{color:var(--ink)}
+
+  /* ---------- la finestra disegnata ---------- */
+  .schermo{background:#fff;border:1px solid var(--bd);border-radius:14px;overflow:hidden;
+           box-shadow:0 18px 50px rgba(10,42,77,.16);font-size:13px;line-height:1.4}
+  .sc-barra{background:#eef2f7;border-bottom:1px solid var(--bd);padding:9px 14px;display:flex;
+            align-items:center;gap:7px}
+  .pall{width:10px;height:10px;border-radius:50%;background:#ccd5e0}
+  .sc-titolo{margin-left:8px;color:#6b7a8c;font-size:13px}
+  .sc-corpo{display:grid;grid-template-columns:150px 1fr;min-height:330px}
+  .sc-menu{background:var(--ink);color:#c7d8ee;padding:14px 0}
+  .sc-menu b{display:block;font-size:13px;letter-spacing:1px;color:#7e9cc4;padding:0 16px 8px}
+  .sc-menu span{display:block;padding:9px 16px;font-weight:600}
+  .sc-menu span.on{background:#123f6d;color:#fff;border-left:3px solid var(--blu)}
+  .sc-main{padding:16px 18px;background:#fbfcfe}
+  .sc-occhiello{font-size:13px;letter-spacing:1px;color:#8899ab;font-weight:800}
+  .sc-h{font-size:17px;font-weight:800;color:var(--ink);margin:2px 0 14px}
+  .sc-kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+  .kpi{background:#fff;border:1px solid var(--bd);border-radius:9px;padding:10px 12px}
+  .kpi i{display:block;font-style:normal;font-size:13px;letter-spacing:.6px;color:#8899ab;font-weight:800}
+  .kpi b{display:block;font-size:19px;color:var(--ink);letter-spacing:-.5px}
+  .kpi b.verde{color:#15803d}
+  .riga{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff;
+        border:1px solid var(--bd);border-radius:9px;padding:10px 12px;margin-bottom:8px}
+  .riga em{font-style:normal;font-weight:700;color:var(--ink);display:block}
+  .riga small{color:#8899ab}
+  .tag{font-size:13px;font-weight:800;padding:4px 9px;border-radius:999px;white-space:nowrap}
+  .t-corso{background:#e0edff;color:#1e40af}
+  .t-fatto{background:#e6f6ec;color:#15803d}
+  .t-attesa{background:#fff2dd;color:#a1560d}
+  .cifra{font-weight:800;color:var(--ink);white-space:nowrap}
+
+  /* ---------- striscia promesse ---------- */
+  .promesse{background:var(--ink);color:#fff;padding:15px 0}
+  .promesse .wrap{display:flex;gap:10px 42px;justify-content:center;flex-wrap:wrap;font-size:16.5px;font-weight:700}
+  .promesse span:before{content:"\2713";color:#7dd3a0;font-weight:900;margin-right:9px}
+
+  /* ---------- fasce ---------- */
+  .fascia{padding:58px 0}
+  .fascia.grigia{background:var(--bg);border-top:1px solid var(--bd);border-bottom:1px solid var(--bd)}
+  .due{display:grid;grid-template-columns:1fr 1fr;gap:44px;align-items:center}
+  .occhiello{font-size:14px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:var(--blu);margin:0 0 8px}
+  .fascia h2{font-size:38px;line-height:1.14;letter-spacing:-1px;margin:0 0 14px;color:var(--ink)}
+  .fascia p{font-size:18.5px;color:var(--muted);margin:0 0 12px}
+  .titolone{font-size:38px;line-height:1.14;letter-spacing:-1px;margin:0 0 12px;color:var(--ink);text-align:center}
+  .introne{font-size:19px;color:var(--muted);max-width:720px;margin:0 auto 34px;text-align:center}
+  /* 26 set 2026: `.fascia p` gli toglieva il margin auto e la riga finiva spostata a sinistra */
+  .fascia .introne{margin:0 auto 34px}
+
+  /* documento disegnato */
+  .doc{background:#fff;border:1px solid var(--bd);border-radius:12px;padding:22px 24px;
+       box-shadow:0 14px 38px rgba(10,42,77,.13);font-size:13.5px}
+  .doc-top{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid var(--bd);padding-bottom:12px;margin-bottom:12px}
+  .doc-top b{font-size:16px;color:var(--ink)}
+  .doc-r{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px dashed #e8edf4;color:var(--muted)}
+  .doc-r span:last-child{color:var(--ink);font-weight:700}
+  .doc-tot{display:flex;justify-content:space-between;margin-top:12px;padding-top:12px;border-top:2px solid var(--ink);font-size:17px;font-weight:800;color:var(--ink)}
+
+  /* telefono disegnato */
+  .tel{width:250px;margin:0 auto;background:var(--ink);border-radius:26px;padding:10px;
+       box-shadow:0 18px 44px rgba(10,42,77,.22)}
+  .tel-dentro{background:#fbfcfe;border-radius:18px;padding:14px 13px;font-size:13px}
+  .tel h4{margin:0 0 2px;font-size:14.5px;color:var(--ink)}
+  .tel .tel-sub{color:#8899ab;font-size:13px;margin:0 0 12px}
+  .tel .campo{background:#fff;border:1px solid var(--bd);border-radius:8px;padding:8px 10px;margin-bottom:8px}
+  .tel .campo i{display:block;font-style:normal;font-size:13px;letter-spacing:.5px;color:#8899ab;font-weight:800}
+  .tel .campo b{color:var(--ink)}
+  .tel .tel-btn{background:var(--blu);color:#fff;text-align:center;font-weight:800;padding:11px;border-radius:9px;margin-top:4px}
+
+  /* ---------- griglia di quello che c'e' dentro ---------- */
+  /* ============ 19 set 2026 — I DISEGNI DELLE FASCE NUOVE ============
+     ⚠️ Sono DISEGNI fatti in HTML, non fotografie dello schermo: cosi'
+        restano nitidi su qualunque telefono e non invecchiano quando il
+        gestionale cambia un bottone. I numeri dentro sono inventati. */
+  /* riga di misura del computo: descrizione + quattro numerini */
+  .mis{display:grid;grid-template-columns:1fr auto;gap:8px;padding:8px 0;
+       border-bottom:1px dashed #e8edf4;font-size:13.5px;color:var(--muted)}
+  .mis b{color:var(--ink);font-weight:700}
+  .mis .num{color:var(--ink);font-weight:800;white-space:nowrap}
+  .mis .meno{color:#b1442a}
+  .mis small{display:block;color:#8899ab;font-size:13px;margin-top:2px;letter-spacing:.3px}
+  /* elenco a gruppi dell'analisi prezzi */
+  .an-g{font-size:13px;font-weight:800;letter-spacing:.8px;color:#8899ab;
+        text-transform:uppercase;margin:12px 0 4px}
+  .an-g:first-child{margin-top:0}
+  /* pastiglie di scadenza: rossa se passata, ambra se manca poco */
+  .pill{display:inline-block;font-size:13px;font-weight:800;border-radius:999px;
+        padding:3px 9px;white-space:nowrap}
+  .pill.rosso{background:#fdeceb;color:#b1442a}
+  .pill.ambra{background:#fff4e0;color:#9a6100}
+  .pill.verde{background:#e8f6ee;color:#0a7a3d}
+  /* la busta della mail del mattino */
+  .mail{background:#fff;border:1px solid var(--bd);border-radius:12px;overflow:hidden;
+        box-shadow:0 14px 38px rgba(10,42,77,.13)}
+  .mail-top{background:var(--ink);color:#fff;padding:12px 16px;font-size:14px;font-weight:700}
+  .mail-top small{display:block;color:#a8bdd4;font-weight:400;font-size:13px;margin-top:2px}
+  .mail-b{padding:14px 16px;font-size:13.5px}
+  .mail-t{font-size:13px;font-weight:800;letter-spacing:.8px;color:#8899ab;
+          text-transform:uppercase;margin:12px 0 5px}
+  .mail-t:first-child{margin-top:0}
+  .mail-r{display:flex;justify-content:space-between;gap:10px;align-items:center;
+          padding:6px 0;border-bottom:1px dashed #e8edf4;color:var(--muted)}
+  .mail-r b{color:var(--ink)}
+  .mail-sot{background:var(--blu-tenue);border-radius:9px;padding:10px 12px;margin-top:12px;
+            font-weight:800;color:var(--ink);display:flex;justify-content:space-between}
+  /* la riga finale che elenca il resto */
+  .epoi{border-top:1px solid var(--bd);margin-top:34px;padding-top:22px;
+        color:var(--muted);font-size:17px;line-height:1.9;max-width:900px}
+  .epoi b{color:var(--ink)}
+  /* ⛔ 19 set 2026 — SUL TELEFONO IL TESTO VA SEMPRE PRIMO.
+     Nelle fasce col disegno a sinistra, sul telefono le due colonne
+     diventano una sola e il disegno finiva SOPRA: uno si trovava una
+     tabella di numeri senza sapere ancora di cosa si parla. Con
+     `order` il disegno scende sotto al testo, e sul computer non
+     cambia niente. Vale anche per la fascia «In cantiere», che aveva
+     lo stesso difetto da prima. */
+  @media(max-width:760px){ .due.rovescia > :first-child{order:2} }
+
+  .sei{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .cosa{background:#fff;border:1px solid var(--bd);border-top:5px solid var(--blu);border-radius:16px;
+        padding:22px 22px 24px;box-shadow:0 8px 24px rgba(10,42,77,.09)}
+  .cosa .ico{font-size:30px;line-height:1;margin-bottom:10px}
+  .cosa h3{font-size:20px;margin:0 0 6px;color:var(--ink)}
+  .cosa p{font-size:16.5px;color:var(--muted);margin:0}
+
+  /* ---------- chi lo usa ---------- */
+  .tre{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .chi{background:#fff;border:1px solid var(--bd);border-top:5px solid #15803d;border-radius:16px;
+       padding:22px 22px 24px;box-shadow:0 8px 24px rgba(10,42,77,.09)}
+  .chi h3{font-size:21px;margin:0 0 6px;color:var(--ink)}
+  .chi p{font-size:16.5px;color:var(--muted);margin:0}
+
+  /* ---------- prezzi ---------- */
+  .prezzi{display:grid;grid-template-columns:1fr 1fr;gap:22px;max-width:880px;margin:0 auto}
+  .piano{border:2px solid var(--blu);border-radius:18px;padding:30px 26px;background:#fff;position:relative;
+         box-shadow:0 10px 30px rgba(10,42,77,.10)}
+  .p-targa{position:absolute;top:-14px;left:26px;background:var(--blu);color:#fff;font-size:13px;
+           font-weight:800;letter-spacing:.6px;padding:5px 12px;border-radius:999px}
+  .p-nome{font-size:20px;font-weight:800;color:var(--blu-scuro)}
+  .p-cifra{font-size:54px;font-weight:800;color:var(--ink);line-height:1;margin:10px 0 2px;letter-spacing:-2px}
+  .p-cifra span{display:block;font-size:16.5px;font-weight:600;color:var(--muted);margin-top:6px;letter-spacing:0}
+  .p-mese{color:var(--muted);font-size:16.5px}
+  .piano ul{list-style:none;padding:0;margin:18px 0 0}
+  .piano li{padding:10px 0 10px 28px;position:relative;font-size:16.5px;border-bottom:1px solid var(--bd)}
+  .piano li:last-child{border-bottom:none}
+  .piano li:before{content:"\2713";position:absolute;left:0;color:var(--blu);font-weight:900}
+
+  /* ---------- la cosa detta chiara ---------- */
+  .onesto{background:#fff;border:1px solid var(--bd);border-left:6px solid var(--blu);border-radius:14px;
+          padding:24px 28px;max-width:840px;margin:0 auto;font-size:17.5px}
+  .onesto h3{margin:0 0 10px;font-size:22px;color:var(--ink)}
+  .onesto p{color:var(--muted);margin:0 0 10px}
+
+  /* ---------- iscriviti ---------- */
+  .iscriviti{background:var(--ink);color:#fff;padding:62px 0}
+  .iscriviti h2{font-size:42px;line-height:1.1;letter-spacing:-1.2px;margin:0 0 10px;text-align:center}
+  .iscriviti .intro{text-align:center;font-size:18.5px;color:#bcd0e8;max-width:720px;margin:0 auto 32px}
+  .scelte{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .scelta{display:flex;flex-direction:column;background:#fff;border-radius:16px;padding:24px 22px 20px;text-decoration:none;color:var(--txt)}
+  .s-t{font-size:21px;font-weight:800;color:var(--blu-scuro);display:block}
+  .s-d{font-size:16px;color:var(--muted);line-height:1.45;margin:8px 0 18px;display:block}
+  .s-go{display:block;margin-top:auto;background:var(--blu);color:#fff;font-weight:800;font-size:17px;
+        text-align:center;padding:14px;border-radius:10px}
+  .scelta:hover .s-go{background:var(--blu-scuro)}
+  .sotto-scelte{text-align:center;color:#bcd0e8;font-size:17px;margin:24px 0 0}
+  .sotto-scelte b{color:#fff}
+
+  footer{padding:34px 0;color:var(--muted);font-size:15px;text-align:center;border-top:1px solid var(--bd)}
+
+  /* ---------- telefono ---------- */
+  @media(max-width:900px){
+    body{font-size:17.5px}
+    .hero{padding:32px 0 36px}
+    .hero .wrap{grid-template-columns:1fr;gap:30px}
+    h1{font-size:29px;letter-spacing:-.6px}
+    .senza-carta{text-align:center}
+    .ti-fiducia-sx{justify-content:center}
+    .claim{font-size:21px}
+    .sotto{font-size:17px}
+    .btn{width:100%;text-align:center}
+    .due{grid-template-columns:1fr;gap:28px}
+    .fascia{padding:42px 0}
+    .fascia h2,.titolone{font-size:28px}
+    .sei,.tre,.prezzi,.scelte{grid-template-columns:1fr}
+    .iscriviti h2{font-size:30px}
+    .p-cifra{font-size:44px}
+    .navbar{padding:7px 14px}
+    .navbar .logo img{height:46px}
+    .navbar .menu{gap:11px}
+    .navbar .menu a{font-size:14px}
+    .navbar .menu a.btn-arancio{padding:11px 15px}
+    .sc-corpo{grid-template-columns:104px 1fr;min-height:0}
+    .sc-menu span{padding:7px 12px;font-size:13px}
+    .sc-kpi{grid-template-columns:1fr 1fr}
+  }
+
+  /* ---------- Cerchi una cosa precisa? (27 pagine) ----------
+     ⚠️ 21 set 2026. PERCHE' ESISTE QUESTO BLOCCO ANCHE QUI.
+     Le 27 pagine erano linkate SOLO da software-gestionale-imprese-edili.
+     Questa pagina - quella che Google mette per prima e che la home indica -
+     non ne linkava nemmeno una: 0 su 27. Google ci arrivava per la strada
+     lunga, e dopo 8 giorni ne aveva prese 5 su 27.
+     ⚠️ I link NON hanno il `.html`: l'indirizzo pulito e' quello scritto nel
+     canonical delle 27 pagine. Con `.html` ogni clic passava da un rimbalzo. */
+  #pagine-precise .pp-h3{font-size:20px;color:var(--ink);margin:26px 0 10px}
+  #pagine-precise .pp-h3:first-of-type{margin-top:6px}
+  #pagine-precise .pp-elenco{list-style:none;margin:0;padding:0;display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:10px 22px}
+  #pagine-precise .pp-elenco li{border-left:3px solid var(--bd);padding:4px 0 4px 14px;font-size:16.5px}
+  #pagine-precise .pp-elenco a{font-weight:700;text-decoration:none}
+  #pagine-precise .pp-elenco a:hover{text-decoration:underline}
+  #pagine-precise .pp-elenco span{display:block;color:var(--muted);font-size:15.5px;line-height:1.45}
+  @media(max-width:700px){
+    #pagine-precise .pp-elenco{grid-template-columns:1fr}
+    #pagine-precise .pp-h3{font-size:18px}
+  }
+
+  /* ---------- 24 set 2026: TRE MODI PER COMINCIARE ----------
+     Gli stessi tre riquadri del pannello (Attiva · Prova 30 giorni · Fai un
+     giro), cosi' chi arriva da Google sceglie come chi e' gia' iscritto. */
+  .comincia{padding:48px 0 10px;background:#fff}
+  /* 26 set 2026: i prezzi stanno subito sotto i tre modi, stesso sfondo:
+     si leggono come un pezzo solo */
+  .comincia + span + #prezzi,.comincia ~ #prezzi{padding-top:34px}
+  .demo-nota a{color:var(--blu);font-weight:700}
+  .comincia h2{font-size:30px;line-height:1.2;color:var(--ink);margin:0 0 6px;text-align:center}
+  .comincia .intro{text-align:center;color:var(--muted);margin:0 0 26px;font-size:17px}
+  .tre{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .tre.coppia{grid-template-columns:repeat(2,1fr);max-width:820px;margin:0 auto;align-items:stretch}
+  .modo{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:20px 20px 22px;display:flex;flex-direction:column}
+  .modo.arancio{border:2px solid var(--arancio);background:#fffaf5}
+  .modo-t{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:800;color:var(--ink);margin:0 0 8px}
+  .modo-t svg{width:26px;height:26px;padding:4px;border-radius:7px;background:var(--blu-tenue);stroke:var(--blu);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+  .modo p{margin:0 0 16px;font-size:16px;line-height:1.5;color:var(--txt);flex:1}
+  .modo .b{display:block;text-align:center;text-decoration:none;font-weight:800;font-size:16px;padding:13px 14px;border-radius:10px}
+  .b-arancio{background:var(--arancio);color:#fff}
+  .b-arancio:hover{background:var(--arancio-scuro)}
+  .b-blu{background:var(--blu);color:#fff}
+  .b-blu:hover{background:var(--blu-scuro)}
+  .modo .modo-chi{font-size:14px;font-weight:700;color:var(--muted);margin:0 0 8px;letter-spacing:.3px}
+  .mestieri3{display:flex;flex-direction:column;gap:8px}
+  .mestieri3 a{display:block;text-align:center;text-decoration:none;font-weight:700;font-size:15px;padding:10px;border-radius:9px;border:1.5px solid var(--blu);color:var(--blu);background:#fff}
+  .mestieri3 a:hover{background:var(--blu-tenue)}
+  .modo small{display:block;text-align:center;color:var(--muted);font-size:14px;margin-top:8px}
+  @media(max-width:860px){.tre,.tre.coppia{grid-template-columns:1fr}.comincia h2{font-size:25px}}
+
+  /* ---------- 24 set 2026: LE TRE DEMO ANIMATE ----------
+     Solo le variabili della pagina (--blu, --ink, --txt, --muted, --bg,
+     --bd, --blu-tenue, --arancio): nessun colore scritto a mano. */
+  .demo-fascia{padding:48px 0 44px;background:#fff;border-bottom:1px solid var(--bd)}
+  .demo-fascia h2{font-size:32px;line-height:1.2;color:var(--ink);text-align:center;margin:0 0 6px}
+  .demo-fascia .intro{text-align:center;color:var(--muted);margin:0 0 30px;font-size:17px}
+  .demo-griglia{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+  .blocco .eti{font-size:13px;letter-spacing:.12em;color:var(--blu);font-weight:800;text-transform:uppercase;margin-bottom:6px}
+  .blocco h3{font-size:21px;line-height:1.25;color:var(--ink);margin:0 0 14px}
+  .demo{background:#fff;border:1px solid var(--bd);border-radius:18px;height:400px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 8px 30px rgba(10,42,77,.07);font-size:14px}
+  .d-testa{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--bd)}
+  .d-logo{width:32px;height:32px;border-radius:50%;background:var(--blu);display:grid;place-items:center;color:#fff;font-weight:800;font-size:14px;flex:none}
+  .d-testa b{font-size:14.5px;display:block;color:var(--ink)}.d-testa small{font-size:13px;color:var(--muted)}
+  .d-corpo{flex:1;padding:12px;display:flex;flex-direction:column;justify-content:flex-end;gap:9px;overflow:hidden}
+  #d3{height:470px}
+  #d3 .d-corpo{justify-content:flex-start}
+  .msg{max-width:88%;padding:9px 12px;border-radius:13px;line-height:1.45;opacity:0;transform:translateY(8px);transition:.35s;color:var(--ink)}
+  .msg.si{opacity:1;transform:none}
+  .msg.io{align-self:flex-end;background:var(--blu-tenue);border-bottom-right-radius:4px}
+  .msg.ai{align-self:flex-start;background:var(--bg);border-bottom-left-radius:4px}
+  .msg b{color:var(--blu-scuro)}
+  .cursore{display:inline-block;width:7px;height:14px;background:var(--blu);vertical-align:-2px;margin-left:2px;animation:d-lamp .8s infinite}
+  @keyframes d-lamp{50%{opacity:0}}
+  .foto{display:flex;align-items:center;gap:10px}
+  .foto .carta{width:44px;height:56px;border-radius:6px;background:#fff;border:1px solid var(--bd);padding:6px 5px;display:flex;flex-direction:column;gap:4px;flex:none}
+  .foto .carta i{display:block;height:3px;background:var(--bd);border-radius:2px}
+  .scan{height:4px;border-radius:2px;background:var(--bd);overflow:hidden;margin-top:6px;width:120px}
+  .scan span{display:block;height:100%;width:0;background:var(--arancio);transition:width 1.4s linear}
+  .d-piede{padding:9px 11px;border-top:1px solid var(--bd);display:flex;gap:8px;align-items:center}
+  .casella{flex:1;border:1px solid var(--bd);border-radius:11px;padding:9px 11px;color:var(--muted);min-height:38px;white-space:nowrap;overflow:hidden}
+  .casella.scrive{color:var(--ink)}
+  .invia{width:36px;height:36px;border-radius:10px;background:var(--blu);display:grid;place-items:center;flex:none}
+  .invia svg{width:17px;height:17px;fill:#fff}
+  .piu{font-size:21px;color:var(--muted);width:22px;text-align:center}
+  .prev-t{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--bd)}
+  .prev-t b{font-size:14.5px;color:var(--ink)}.prev-t small{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+  .stato{font-size:13px;font-weight:800;padding:3px 9px;border-radius:20px;background:var(--bg);color:var(--muted);white-space:nowrap}
+  .bot-ai{margin:10px 14px 0;padding:8px 11px;border-radius:10px;background:var(--blu-tenue);color:var(--blu-scuro);font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px}
+  .pallino{width:8px;height:8px;border-radius:50%;background:var(--arancio);animation:d-lamp 1s infinite;flex:none}
+  .pallino.fermo{animation:none;background:var(--blu)}
+  .riga-p{display:flex;justify-content:space-between;gap:10px;padding:7px 2px;border-bottom:1px solid var(--bd);opacity:0;transform:translateX(-10px);transition:.4s}
+  .riga-p.si{opacity:1;transform:none}
+  .riga-p .d{font-size:13.5px;color:var(--ink)}.riga-p .d small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+  .riga-p .p{font-size:13.5px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--ink)}
+  .totale{padding:11px 14px;border-top:1px solid var(--bd);display:flex;justify-content:space-between;align-items:center;color:var(--txt)}
+  .totale b{font-size:19px;font-variant-numeric:tabular-nums;color:var(--ink)}
+  .demo-nota{text-align:center;color:var(--muted);font-size:14.5px;margin:22px 0 0}
+  @media(max-width:900px){.demo-griglia{grid-template-columns:1fr;max-width:460px;margin:0 auto}.demo-fascia h2{font-size:25px}}
+
+  /* 24 set 2026 — computo e controllo fattura che si muovono (solo con JS;
+     senza JS o con «riduci movimento» resta il disegno fermo di sempre) */
+  .anim-on .mis,.anim-on #anim-fattura-nota{transition:opacity .4s,transform .4s}
+  .anim-giu{opacity:0;transform:translateY(6px)}
+  .mis.lampo .num{animation:d-lampo 1s}
+  @keyframes d-lampo{0%{background:#fdeceb}100%{background:transparent}}
+  .pill.attesa{background:var(--bg);color:var(--muted)}
+  /* ================================================================
+     26 settembre 2026 — LA PAGINA ACCORCIATA
+     indice in cima · voci che si aprono · prezzi con l'interruttore ·
+     bottone fisso sul telefono
+     ================================================================ */
+  .indice{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+  .indice a{font-size:15px;font-weight:700;color:var(--blu);background:#fff;border:1.5px solid #cfe0ff;
+    border-radius:999px;padding:8px 14px;text-decoration:none;white-space:nowrap}
+  .indice a:hover{background:var(--blu-tenue);border-color:var(--blu)}
+  .apri-gruppo{font-size:15px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);
+    max-width:900px;margin:34px auto 10px}
+  .apri-lista{max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+  details.apri{background:#fff;border:1px solid var(--bd);border-radius:14px;overflow:hidden}
+  details.apri[open]{border-color:#cfe0ff;box-shadow:0 8px 24px rgba(15,23,42,.06)}
+  details.apri summary{list-style:none;cursor:pointer;display:flex;flex-direction:column;gap:2px;
+    padding:16px 56px 16px 20px;position:relative}
+  details.apri summary::-webkit-details-marker{display:none}
+  details.apri summary::after{content:"";position:absolute;right:22px;top:50%;width:11px;height:11px;
+    border-right:2.5px solid var(--blu);border-bottom:2.5px solid var(--blu);transform:translateY(-70%) rotate(45deg);transition:transform .2s}
+  details.apri[open] summary::after{transform:translateY(-30%) rotate(-135deg)}
+  details.apri summary:hover{background:var(--blu-tenue)}
+  .apri-occ{font-size:13px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--blu)}
+  .apri-tit{font-size:20px;font-weight:800;color:var(--ink);line-height:1.25}
+  .apri-dentro{padding:6px 20px 26px;border-top:1px solid var(--bd)}
+  .apri-dentro .wrap{padding:0 !important;max-width:none}
+  .apri-dentro .occhiello,.apri-dentro h2,.apri-dentro .titolone{display:none}
+  .apri-dentro .due{gap:28px;margin-top:14px}
+  .apri-dentro .introne{margin-bottom:18px;text-align:left}
+  .periodo{display:flex;justify-content:center;gap:4px;background:var(--bg);border:1px solid var(--bd);
+    border-radius:999px;padding:4px;width:max-content;margin:0 auto 20px}
+  .periodo button{border:none;background:none;font:inherit;font-size:16px;font-weight:700;color:var(--muted);
+    padding:10px 22px;border-radius:999px;cursor:pointer}
+  .periodo button small{font-size:13px;font-weight:800;color:#0a7a3e;margin-left:4px}
+  .periodo button.on{background:#fff;color:var(--ink);box-shadow:0 2px 8px rgba(15,23,42,.12)}
+  .prezzi.vedi-anno .p-mese,.prezzi.vedi-mese .p-anno{display:none !important}
+  .incluso{max-width:880px;margin:22px auto 18px;border:1px solid var(--bd);border-radius:14px;padding:18px 22px}
+  .incluso h4{margin:0 0 8px;font-size:17px;color:var(--ink)}
+  .incluso ul{margin:0;padding:0;list-style:none;columns:2;column-gap:28px}
+  .incluso li{font-size:15.5px;color:var(--muted);padding:6px 0 6px 22px;position:relative;break-inside:avoid}
+  .incluso li::before{content:"\2713";position:absolute;left:0;color:var(--blu);font-weight:800}
+  .barra-fissa{display:none}
+  @media(max-width:760px){
+    .incluso ul{columns:1}
+    .apri-tit{font-size:18px}
+    .barra-fissa{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:50;gap:8px;background:#fff;
+      border-top:1px solid var(--bd);padding:10px 12px calc(10px + env(safe-area-inset-bottom));
+      box-shadow:0 -6px 18px rgba(15,23,42,.08);transform:translateY(110%);transition:transform .25s}
+    .barra-fissa.su{transform:none}
+    .barra-fissa a{flex:1;text-align:center;font-weight:800;font-size:16px;border-radius:12px;padding:13px 8px;text-decoration:none}
+    .barra-fissa .bf-blu{background:var(--blu);color:#fff}
+    .barra-fissa .bf-vuoto{flex:0 0 auto;padding:13px 16px;border:1.5px solid var(--blu);color:var(--blu)}
+    body{padding-bottom:78px}
+    /* le tre demo una accanto all'altra, si scorrono col dito */
+    .demo-griglia{display:grid;grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:86%;max-width:none !important;
+      overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;padding-bottom:8px;margin:0 -16px !important;padding-left:16px;padding-right:16px}
+    .demo-griglia > *{scroll-snap-align:center}
+    /* le pagine precise: sul telefono solo i titoli (le righe restano nella pagina, per Google) */
+    #pagine-precise .pp-elenco span{display:none}
+    #pagine-precise .pp-elenco{gap:4px}
+  }
+
+  /* 26 set 2026 — il video nella cornice del telefono */
+  .video-tel{width:270px;margin:0 auto;background:var(--ink);border-radius:32px;padding:10px;
+    box-shadow:0 24px 48px rgba(15,23,42,.18)}
+  .video-tel video{display:block;width:100%;height:auto;aspect-ratio:9/16;border-radius:23px;background:#eef3fb}
+  .video-pc{max-width:880px;margin:26px auto 0;background:var(--ink);border-radius:18px;padding:12px 12px 16px;
+    box-shadow:0 24px 48px rgba(15,23,42,.18)}
+  .video-pc video{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:10px;background:#eef3fb}
+  #f-computo .introne p{margin:0 0 10px}
+
+</style>
+<!-- 3 ott 2026 — STILE C anche fuori: stesso blu a quadretti del riquadro «Il tuo gestionale».
+     Questo file viene DOPO il CSS della pagina, quindi vince lui. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/css/gestionale-vendita.css?v=1">
+<link rel="stylesheet" href="/css/pubblicita-incrociata.css?v=5">
+<link rel="stylesheet" href="/css/loghi-uguali.css?v=1">
+<style>@media(min-width:1100px){html body img.hero-logo,html body img.pann-logo{zoom:.8696}html body .pb-logo{zoom:.7695}}@media(min-width:1500px){html body img.hero-logo,html body img.pann-logo{zoom:.7692}html body .pb-logo{zoom:.6689}}</style>
+<style>/* 5 ott 2026: pagina grande sugli schermi larghi, come il Forum */
+@media(min-width:1100px){html{zoom:1.15}.pb{zoom:1.13}}
+@media(min-width:1500px){html{zoom:1.3}.pb{zoom:1.15}}
+@media(min-width:1100px){.navbar .logo img{height:100px !important}.hero-logo{height:160px !important}}
+/* allineamento: barra e pubblicita' sulla stessa colonna del resto della pagina (1140px) */
+@media(min-width:1100px){.navbar{padding-left:max(26px,calc((100% - 1140px)/2 + 24px)) !important;padding-right:max(26px,calc((100% - 1140px)/2 + 24px)) !important}.pb-w{max-width:1009px;padding:0 21px}}
+@media(min-width:1500px){.pb-w{max-width:991px;padding:0 21px}}</style>
+<style id="gest-ott10">
+/* 10 ott 2026: barra e logo UGUALI alla home (stessa misura). Solo computer: il telefono non cambia. */
+@media(min-width:1100px){
+  /* la pagina e' ingrandita (zoom 1.15 / 1.3): qui lo annullo, cosi' la barra ha le stesse misure della home */
+  html body .navbar{zoom:.8696}
+  html body .hg-logo-centro{width:330px !important}
+}
+@media(min-width:1500px){
+  html body .navbar{zoom:.7692}
+  html body .hg-logo-centro{width:292px !important}
+}
+@media(min-width:1100px){
+  html body .navbar{display:flex;flex-wrap:wrap;justify-content:flex-start;align-items:center;column-gap:22px;row-gap:0;max-width:none;width:auto;margin:0;padding:10px 40px 0 !important;background:#fff}
+  .navbar .menu{display:contents}
+  .navbar .logo{order:1;margin:0}
+  html body .navbar .logo{display:block;width:268px;height:auto;flex:0 0 268px;margin:0}
+  html body .navbar .logo img{display:block;width:268px !important;height:auto !important;max-width:none !important}
+  .navbar .menu a.btn-accedi{order:2;font-size:21px;font-weight:800;padding:13px 26px;border-radius:12px;border:2px solid #0a2a4d;background:#fff;color:#0a2a4d}
+  .navbar .menu a.btn-accedi::before{display:none}
+  .navbar .menu a.btn-accedi:hover{background:#0a2a4d;color:#fff}
+  .navbar::after{content:"";order:3;flex:0 0 100%;height:0;border-top:3px solid #0a2a4d;margin-top:4px}
+  .navbar .menu a.nav-std{order:4;display:block;flex:1 1 auto;text-align:center;padding:10px 2px;font-size:clamp(16px,1.05vw,21px);font-weight:800;color:#0a2a4d;background:none;border-radius:0;border-bottom:4px solid transparent;white-space:nowrap}
+  .navbar .menu a.nav-std:hover{border-bottom-color:#ff8800}
+  .hero-logo{display:none !important}
+  html body .hg-logo-centro{display:block;width:380px;max-width:90%;height:auto;margin:0 auto 22px}
+  html body .hero .wrap{max-width:1300px}
+}
+@media(max-width:1099px){.hg-logo-centro{display:none}}
+</style>
+<style id="ricariche-1nov">
+#prezzi .rk-intro{font-size:20px;line-height:1.4;margin:14px 0 6px;color:var(--c-chiaro)}
+#prezzi .rk-intro b{color:#fff}
+#prezzi .rk-g{margin-top:16px}
+#prezzi .rk-g h4{margin:0;font-size:22px;color:#fff}
+#prezzi .rk-g p{margin:2px 0 10px;font-size:17px;color:var(--c-chiaro)}
+#prezzi .rk-f{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+#prezzi .rk-t{border:2px solid var(--c-riga);border-radius:12px;padding:10px 12px;text-align:center}
+#prezzi .rk-t b{display:block;font-size:26px;color:#fff;line-height:1.1}
+#prezzi .rk-t span{display:block;font-size:16px;color:var(--c-chiaro)}
+#prezzi .rk-t em{display:block;font-style:normal;font-weight:800;font-size:24px;color:var(--c-ar);margin-top:4px}
+@media(max-width:860px){#prezzi .rk-t b{font-size:22px}#prezzi .rk-t em{font-size:21px}#prezzi .rk-f{gap:8px}#prezzi .rk-t{padding:8px 4px}}
+</style>
+<link rel="apple-touch-icon" href="/img/app/apple-touch-icon.png">
+</head>
+<body>
+
+<!-- ⛔ 5 dic 2026 — LA BARRA E' QUELLA DI /gestionale (stesse classi, stesse misure).
+     Cambia solo il logo (quello del sito, porta alla home) e la porta: qui si entra
+     nel pannello dell'impresa, perche' il sito si chiede da li'. -->
+<nav class="navbar">
+  <a href="/" class="logo"><img src="/img/trovaimpresa-logo.svg" alt="TrovaImpresa"></a>
+  <div class="menu">
+    <a href="/forum" class="solo-grande nav-std">Forum</a>
+    <a href="/gestionale" class="solo-grande nav-std">Gestionale</a>
+    <a href="/sito-web" class="solo-grande nav-std">Sito web</a>
+    <a href="/bandi" class="solo-grande nav-std">Bandi e fondi</a>
+    <a href="/blog" class="solo-grande nav-std">Guide e costi</a>
+    <a href="/prezzi" class="solo-grande nav-std">Prezzi</a>
+    <a href="/pubblicita" class="solo-grande nav-std">Pubblicit&agrave;</a>
+    <a href="/login-impresa.html" class="btn-accedi"><span class="frase-lunga">Accedi al tuo pannello</span><span class="frase-corta">Accedi</span></a>
+  </div>
+</nav>
+
+<!-- ================= IL COLPO D'OCCHIO ================= -->
+<header class="hero">
+  <img class="hg-logo-centro" src="/img/sito-web/trovaimpresa-sito-web-logo-bianco.svg" alt="TrovaImpresa Sito Web" width="380" height="233">
+  <div class="wrap">
+    <div>
+      <img class="hero-logo" src="/img/sito-web/trovaimpresa-sito-web-logo-bianco.svg" alt="TrovaImpresa Sito Web" width="190" height="116">
+      <h1>Il sito web della tua impresa, fatto da noi</h1>
+      <p class="claim">Per imprese edili, artigiani e professionisti iscritti a TrovaImpresa. <b style="color:#fff">Facciamo tutto noi</b>: tu rispondi alle domande, il sito esce con i tuoi lavori e le tue foto.</p>
+      <div class="bottoni">
+        <a class="btn btn-blu" href="#prezzi">Scegli il tuo sito</a>
+        <a class="btn btn-vuoto" href="#come">Come si chiede</a>
+      </div>
+      <p class="senza-carta">Da <span data-sp="base.mese">9</span> &euro; al mese. Disdici quando vuoi, senza penali.</p>
+      <div class="ti-fiducia ti-fiducia-sx">
+        <span><b class="ti-bandiera" aria-hidden="true"></b>100% italiana</span>
+        <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Tutti i comuni d&rsquo;Italia</span>
+        <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>Assistenza in italiano</span>
+      </div>
+    </div>
+    <figure class="hero-foto">
+      <img src="/img/sito-web/esempio-star.webp" width="800" height="500" fetchpriority="high"
+           alt="Esempio di Sito Star di un'impresa edile, con testata, foto dei lavori e modulo per chiedere un preventivo">
+    </figure>
+  </div>
+</header>
+
+<!-- ================= I DUE SITI =================
+     ⛔ I prezzi e i numeri (lavori, foto) NON si cambiano qui: stanno in
+     js/sito-web-comune.js (SITO_PIANI). Lo script in fondo li riscrive da li'
+     su ogni [data-sp]. Quelli scritti nel file sono la riserva per Google e
+     per chi legge la pagina senza JavaScript (ChatGPT): se cambia un prezzo,
+     si cambia anche qui e nello schema JSON-LD in cima. -->
+<style id="sw-pagina">
+/* copiato da #prezzi di /gestionale (14 ott 2026): stesse card, stesse misure */
+#prezzi.fascia{padding:30px 0 44px}
+#prezzi > .wrap{max-width:1300px}
+#prezzi .titolone{font-size:38px;line-height:1.12;margin:0 0 8px;text-align:left}
+#prezzi .introne{font-size:20px;max-width:none;text-align:left;margin:0 0 18px;padding-bottom:14px}
+#prezzi .pz-due{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:stretch}
+#prezzi .pz-card{display:flex;flex-direction:column;border:2px solid var(--c-riga);border-radius:14px;background:rgba(10,42,77,.6);padding:20px 26px 22px;color:var(--c-chiaro)}
+#prezzi .pz-pieno{border-color:var(--c-ar);box-shadow:0 0 0 1px var(--c-ar)}
+#prezzi .pz-tag{align-self:flex-start;font-family:'IBM Plex Mono',Consolas,monospace;font-size:15px;font-weight:600;letter-spacing:.16em;color:var(--c-ar);border:1.5px solid var(--c-ar);border-radius:6px;padding:5px 12px;margin:0 0 14px}
+#prezzi .pz-base .pz-tag{color:#fff;border-color:var(--c-riga)}
+#prezzi .pz-nome{margin:0 0 4px;font-size:30px;line-height:1.15;color:#fff}
+#prezzi .pz-frase{margin:0 0 14px;font-size:19px;color:var(--c-chiaro)}
+#prezzi .pz-foto{display:block;width:100%;height:auto;border-radius:8px;border:2px solid var(--c-riga);background:#fff;margin:0 0 16px}
+#prezzi .pz-cifra{font-family:'IBM Plex Mono',Consolas,monospace;font-weight:600;font-size:54px;line-height:1;color:#fff;letter-spacing:-2px;white-space:nowrap;margin:0 0 4px}
+#prezzi .pz-cifra span{display:block;font-family:'IBM Plex Sans',sans-serif;font-size:19px;font-weight:600;letter-spacing:0;white-space:normal;color:var(--c-chiaro);margin-top:6px}
+#prezzi .pz-cifra span b{color:var(--c-ar)}
+#prezzi .pz-cifra .n{font-weight:inherit}
+#prezzi .pz-cifra i{font-style:normal}
+#prezzi .pz-card ul{list-style:none;margin:12px 0 16px;padding:0}
+#prezzi .pz-card li{position:relative;padding:5px 0 5px 30px;font-size:19px;line-height:1.35;color:var(--c-chiaro);border-bottom:1px solid rgba(255,255,255,.18)}
+#prezzi .pz-card li:last-child{border-bottom:none}
+#prezzi .pz-card li:before{content:"\2713";position:absolute;left:0;top:5px;color:var(--c-ar);font-weight:900}
+#prezzi .pz-card li b{color:#fff}
+#prezzi .pz-sotto{margin-top:auto}
+#prezzi .pz-porte{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#prezzi .pz-porte a{display:block;text-align:center;text-decoration:none;font-weight:700;font-size:20px;padding:13px 8px;border-radius:9px;background:var(--c-ar);color:var(--c-blu);border:2px solid var(--c-ar)}
+#prezzi .pz-porte a:hover{background:#ffa033;border-color:#ffa033}
+#prezzi .pz-porte a.vuoto{background:transparent;color:#fff;border-color:#fff}
+#prezzi .pz-porte a.vuoto:hover{background:#fff;color:var(--c-blu)}
+#prezzi .nota-prezzi{font-size:19px;margin:22px 0 0;color:var(--c-chiaro)}
+#prezzi .nota-prezzi b{color:#fff}
+
+/* le fasce sotto: stessa riga bianca in cima di #tutto su /gestionale */
+#star-in-piu.fascia,#come.fascia,#domande.fascia{background:transparent;border-top:2px solid rgba(255,255,255,.5);border-bottom:0;padding:44px 0}
+#star-in-piu > .wrap,#come > .wrap,#domande > .wrap{max-width:1300px}
+/* tre riquadri: copiati da #prezzi .vant di /gestionale */
+.sw-tre{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.sw-tre > div{border:2px solid var(--c-riga);border-radius:10px;padding:18px 20px;background:rgba(10,42,77,.6)}
+.sw-tre h3{margin:0 0 8px;font-family:'IBM Plex Mono',Consolas,monospace;font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:var(--c-ar)}
+.sw-tre p{margin:0;font-size:19px;line-height:1.4;color:var(--c-chiaro)}
+.sw-tre p b{color:#fff}
+/* i passi numerati: il tondo arancione di #cosa-fa .blocco .eti su /gestionale */
+.sw-passi{counter-reset:passo}
+.sw-passi > div{counter-increment:passo}
+.sw-passi h3{display:flex;align-items:center;gap:12px;font-family:'IBM Plex Sans',sans-serif;font-size:23px;letter-spacing:0;text-transform:none;color:#fff;margin:0 0 10px}
+.sw-passi h3:before{content:counter(passo);flex:0 0 auto;width:34px;height:34px;border-radius:50%;background:var(--c-ar);color:var(--c-blu);font-weight:700;font-size:19px;display:grid;place-items:center}
+#come .bottoni{margin-top:24px}
+/* domande: details.apri di /gestionale, una colonna, risposta in chiaro */
+#domande .apri-lista{grid-template-columns:1fr}
+#domande .apri-dentro p{font-size:19px;color:var(--c-chiaro);margin:14px 0 0}
+#domande .apri-dentro p b{color:#fff}
+@media(max-width:860px){
+  #prezzi .titolone{font-size:30px}
+  #prezzi .introne{font-size:19px}
+  #prezzi .pz-due{grid-template-columns:1fr}
+  #prezzi .pz-card{padding:22px 18px 24px}
+  #prezzi .pz-cifra{font-size:48px}
+  #prezzi .pz-porte{grid-template-columns:1fr}
+  .sw-tre{grid-template-columns:1fr}
+}
+</style>
+<section class="fascia" id="prezzi">
+  <div class="wrap">
+    <h2 class="titolone">Due siti, due prezzi chiari</h2>
+    <p class="introne">Scegli quello che ti serve. Lo costruiamo noi con le tue risposte: testi, lavori, foto e contatti.</p>
+
+    <div class="pz-due">
+      <div class="pz-card pz-base" id="base">
+        <span class="pz-tag">SITO BASE</span>
+        <h3 class="pz-nome" data-sp="base.nome">Sito Base</h3>
+        <p class="pz-frase">La tua pagina per farti trovare</p>
+        <img class="pz-foto" src="/img/sito-web/esempio-base.webp" width="800" height="500" loading="lazy" alt="Esempio di Sito Base sul telefono e sul computer">
+        <div class="pz-cifra"><b class="n" data-sp="base.mese">9</b> &euro;<span>al mese, oppure <b><i data-sp="base.anno">89</i> &euro; all&rsquo;anno</b></span></div>
+        <ul>
+          <li>Indirizzo <b>tuonome.<wbr>trovaimpresa.com</b></li>
+          <li><b><span data-sp="base.lavori">3</span> lavori e <span data-sp="base.foto">6</span> foto</b>, con le tue recensioni</li>
+          <li>Pulsanti <b>Chiama</b> e <b>WhatsApp</b>, i tuoi social</li>
+          <li>Modulo <b>&laquo;Chiedi un preventivo&raquo;</b> dentro la tua pagina</li>
+          <li>Perfetto sul telefono</li>
+        </ul>
+        <div class="pz-sotto">
+          <div class="pz-porte">
+            <a href="/#registrati">Iscriviti gratis</a>
+            <a class="vuoto" href="/login-impresa.html">Sono gi&agrave; iscritto</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="pz-card pz-pieno" id="star">
+        <span class="pz-tag">SITO STAR &middot; CONSIGLIATO</span>
+        <h3 class="pz-nome" data-sp="star.nome">Sito Star</h3>
+        <p class="pz-frase">Il tuo sito vero, col tuo nome .it, che sembra fatto da un&rsquo;agenzia</p>
+        <img class="pz-foto" src="/img/sito-web/esempio-star.webp" width="800" height="500" loading="lazy" alt="Esempio di Sito Star sul computer">
+        <div class="pz-cifra"><b class="n" data-sp="star.mese">29</b> &euro;<span>al mese, oppure <b><i data-sp="star.anno">290</i> &euro; all&rsquo;anno</b></span></div>
+        <ul>
+          <li>Il tuo dominio <b>.it compreso</b>, intestato alla tua impresa</li>
+          <li><b><span data-sp="star.lavori">6</span> lavori e <span data-sp="star.foto">8</span> foto</b>, testata e menu con i tuoi lavori</li>
+          <li>Come lavoriamo, chi siamo, domande frequenti</li>
+          <li>Modulo preventivi, <b>Chiama</b> e <b>WhatsApp</b></li>
+          <li><b>Logo, locandina A4 e QR</b> del sito, compresi</li>
+        </ul>
+        <div class="pz-sotto">
+          <div class="pz-porte">
+            <a href="/#registrati">Iscriviti gratis</a>
+            <a class="vuoto" href="/login-impresa.html">Sono gi&agrave; iscritto</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <p class="nota-prezzi">Si paga da subito con carta, protetto da <b>Stripe</b>. <b>Disdici quando vuoi</b> dal pannello, senza penali. Le richieste di preventivo arrivano <b>solo a te</b>.</p>
+  </div>
+</section>
+
+<!-- ================= COSA C'E' IN PIU' NELLO STAR ================= -->
+<section class="fascia" id="star-in-piu">
+  <div class="wrap">
+    <h2 class="titolone">Con il Sito Star, anche logo, locandina e QR</h2>
+    <p class="introne">Tre cose pronte per il furgone, il cantiere e il negozio. Le prepari dal pannello, insieme al sito.</p>
+    <div class="sw-tre">
+      <div>
+        <h3>Il logo</h3>
+        <p><b>Tre proposte</b> fatte sulla tua attivit&agrave; e sulle scritte che vuoi tu. Scegli quella che ti piace e va sul sito.</p>
+      </div>
+      <div>
+        <h3>La locandina</h3>
+        <p>Un <b>foglio A4 in PDF</b>, coi tuoi lavori e i tuoi contatti, pronto da stampare e appendere.</p>
+      </div>
+      <div>
+        <h3>Il QR del sito</h3>
+        <p>Lo <b>scarichi e lo stampi</b> dove vuoi: biglietti, furgone, cartello di cantiere. Chi lo inquadra apre il tuo sito.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= COME SI CHIEDE ================= -->
+<section class="fascia" id="come">
+  <div class="wrap">
+    <h2 class="titolone">Come si chiede il sito</h2>
+    <p class="introne">Si fa tutto dal tuo pannello di TrovaImpresa, dal telefono o dal computer.</p>
+    <div class="sw-tre sw-passi">
+      <div>
+        <h3>Iscriviti o accedi</h3>
+        <p>L&rsquo;iscrizione a TrovaImpresa &egrave; <b>gratis</b>, per imprese, artigiani e professionisti.</p>
+      </div>
+      <div>
+        <h3>Apri &laquo;Il tuo sito web&raquo;</h3>
+        <p>Lo trovi in alto nel <b>tuo pannello</b>. Rispondi alle domande: cosa fai, dove lavori, i tuoi lavori e le foto.</p>
+      </div>
+      <div>
+        <h3>Scegli Base o Star</h3>
+        <p>Vedi l&rsquo;anteprima, scegli il piano e paghi con carta. <b>Il resto lo facciamo noi.</b></p>
+      </div>
+    </div>
+    <div class="bottoni">
+      <a class="btn btn-blu" href="/#registrati">Iscriviti gratis</a>
+      <a class="btn btn-vuoto" href="/login-impresa.html">Accedi al tuo pannello</a>
+    </div>
+  </div>
+</section>
+
+<!-- ================= DOMANDE FREQUENTI =================
+     ⚠️ Le stesse domande e risposte stanno nello schema FAQPage in cima:
+     se ne cambi una qui, cambiala anche li'. -->
+<section class="fascia" id="domande">
+  <div class="wrap">
+    <h2 class="titolone">Domande frequenti</h2>
+    <div class="apri-lista">
+<details class="apri" open>
+  <summary><span class="apri-tit">Quanto costa un sito web per la mia impresa su TrovaImpresa?</span></summary>
+  <div class="apri-dentro"><p>Ci sono due siti. Il <b>Sito Base</b> costa 9 &euro; al mese oppure 89 &euro; all&rsquo;anno. Il <b>Sito Star</b> costa 29 &euro; al mese oppure 290 &euro; all&rsquo;anno, con il dominio .it compreso. La scheda della tua impresa dentro TrovaImpresa resta gratis.</p></div>
+</details>
+<details class="apri">
+  <summary><span class="apri-tit">Che differenza c&rsquo;&egrave; tra Sito Base e Sito Star?</span></summary>
+  <div class="apri-dentro"><p>Il <b>Sito Base</b> &egrave; una pagina tua all&rsquo;indirizzo tuonome.trovaimpresa.com, con 3 lavori, 6 foto, Chiama, WhatsApp e il modulo &laquo;Chiedi un preventivo&raquo;. Il <b>Sito Star</b> &egrave; un sito completo col tuo dominio .it, 6 lavori, 8 foto, modulo preventivi, e in pi&ugrave; logo con 3 proposte, locandina A4 in PDF e QR del sito da scaricare.</p></div>
+</details>
+<details class="apri">
+  <summary><span class="apri-tit">Devo fare qualcosa io per avere il sito?</span></summary>
+  <div class="apri-dentro"><p>Poco: rispondi alle domande nel tuo pannello (cosa fai, dove lavori, i tuoi lavori) e carichi le foto. <b>Il sito lo costruiamo noi</b> con le tue risposte.</p></div>
+</details>
+<details class="apri">
+  <summary><span class="apri-tit">Come si chiede il sito?</span></summary>
+  <div class="apri-dentro"><p>Ti iscrivi gratis a TrovaImpresa come impresa, artigiano o professionista, entri nel tuo pannello e apri <b>&laquo;Il tuo sito web&raquo;</b>. Rispondi alle domande, scegli Base o Star e paghi con carta.</p></div>
+</details>
+<details class="apri">
+  <summary><span class="apri-tit">C&rsquo;&egrave; un periodo di prova gratis?</span></summary>
+  <div class="apri-dentro"><p>No: il sito &egrave; un servizio a pagamento e si paga da subito. In compenso <b>non c&rsquo;&egrave; nessun vincolo</b>: lo disdici quando vuoi.</p></div>
+</details>
+<details class="apri">
+  <summary><span class="apri-tit">Come si disdice?</span></summary>
+  <div class="apri-dentro"><p>Dal tuo pannello, con il pulsante <b>&laquo;Pagamento e disdetta&raquo;</b>, senza penali. Il sito resta online fino alla fine del periodo gi&agrave; pagato. Testi e foto restano salvati: se riprendi, il sito torna com&rsquo;era.</p></div>
+</details>
+<details class="apri">
+  <summary><span class="apri-tit">Di chi &egrave; il dominio .it del Sito Star?</span></summary>
+  <div class="apri-dentro"><p>&Egrave; <b>della tua impresa</b>: lo registriamo noi, ma a nome tuo e con i tuoi dati. Se smetti, puoi chiederci il codice per portarlo da un altro fornitore. L&rsquo;indirizzo tuonome.trovaimpresa.com del Sito Base invece resta di TrovaImpresa e non si sposta.</p></div>
+</details>
+<details class="apri">
+  <summary><span class="apri-tit">A chi arrivano le richieste di preventivo dal mio sito?</span></summary>
+  <div class="apri-dentro"><p><b>Solo a te.</b> Il modulo &laquo;Chiedi un preventivo&raquo; sta dentro il tuo sito, e chi lo compila scrive alla tua impresa, non ad altre.</p></div>
+</details>
+<details class="apri">
+  <summary><span class="apri-tit">Posso cambiare il sito dopo?</span></summary>
+  <div class="apri-dentro"><p>S&igrave;. Dal pannello premi <b>&laquo;Modifica il sito&raquo;</b>, cambi le risposte o le foto e il sito si aggiorna.</p></div>
+</details>
+<details class="apri">
+  <summary><span class="apri-tit">Come si paga?</span></summary>
+  <div class="apri-dentro"><p>Con carta di credito o di debito, attraverso <b>Stripe</b>: TrovaImpresa non vede e non conserva i numeri della carta. Per ogni pagamento ricevi la fattura.</p></div>
+</details>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p>TrovaImpresa &mdash; il posto dove i clienti trovano imprese edili e artigiani verificati, e dove
+      le imprese tengono in ordine preventivi, fatture e cantieri.</p>
+    <p style="margin:16px 0 10px;font-size:14.5px">
+      <a href="/chi-siamo.html" style="text-decoration:none;margin:0 8px">Chi siamo</a>&middot;
+      <a href="/contatti.html" style="text-decoration:none;margin:0 8px">Contatti</a>&middot;
+      <a href="/blog.html" style="text-decoration:none;margin:0 8px">Tutte le guide</a>&middot;
+      <a href="/prezzi.html" style="text-decoration:none;margin:0 8px">Per le imprese</a>&middot;
+      <a href="/gestionale" style="text-decoration:none;margin:0 8px">Gestionale</a>&middot;
+      <a href="/sito-web" style="text-decoration:none;margin:0 8px">Sito web</a>&middot;
+      <a href="https://www.facebook.com/profile.php?id=61575390415610" target="_blank" rel="noopener" style="text-decoration:none;margin:0 8px">Facebook</a>&middot;
+      <a href="https://www.instagram.com/trovaimpresa/" target="_blank" rel="noopener" style="text-decoration:none;margin:0 8px">Instagram</a>
+    </p>
+    <p style="margin:0 0 10px;font-size:13.5px">
+      <a href="/privacy-policy.html" style="color:#667;text-decoration:none;margin:0 6px">Privacy</a>&middot;
+      <a href="/cookie-policy.html" style="color:#667;text-decoration:none;margin:0 6px">Cookie</a>&middot;
+      <a href="/termini-condizioni.html#s7-sito" style="color:#667;text-decoration:none;margin:0 6px">Termini</a>
+    </p>
+    <p style="margin:0;font-size:13.5px">
+      &copy; 2026 TrovaImpresa &mdash; Alessio Pinto, Rieti (RI) &mdash;
+      <a href="mailto:info@trovaimpresa.com" style="color:#667">info@trovaimpresa.com</a>
+      <br>P.IVA 01285950570
+    </p>
+  </div>
+</footer>
+
+<script src="/cookie-banner.js"></script>
+<script src="/js/sito-web-comune.js"></script>
+<script>
+/* 5 dic 2026 — prezzi e numeri letti da SITO_PIANI (js/sito-web-comune.js), un posto solo */
+(function(){
+  var P=window.SITO_PIANI; if(!P) return;
+  document.querySelectorAll('[data-sp]').forEach(function(el){
+    var k=el.getAttribute('data-sp').split('.'), v=P[k[0]]&&P[k[0]][k[1]];
+    if(v!=null) el.textContent=String(v);
+  });
+})();
+</script>
+</body>
+</html>
