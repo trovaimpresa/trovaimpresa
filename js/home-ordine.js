@@ -65,8 +65,8 @@
     '#ho-sw-aperto > #sw-vt{margin-bottom:0}',
     '#ho-sw-aperto.ho-chiuso{display:none}',
     /* La mia vetrina e Oggi: un solo riquadro blu, come pubblicita e sito web */
-    '#ho-z2,#ho-oggi-riga{background-color:#0a2a4d;background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px);background-size:40px 40px;border-radius:18px;box-shadow:0 10px 28px rgba(10,42,77,.16)}',
-    '#ho-z2{padding:26px 30px 10px;margin-top:26px}',
+    '#ho-tutto{background-color:#0a2a4d;background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px);background-size:40px 40px;border-radius:18px;box-shadow:0 10px 28px rgba(10,42,77,.16)}',
+    '#ho-tutto{padding:26px 30px 14px;margin-top:26px}',
     /* dentro i riquadri blu: card blu con scritte bianche */
     '#ho-z2 #scheda-completa,#ho-z2 #cv-card,#ho-z2 #cr-card,#ho-z2 .dash-stat-card,#ho-z2 .dash-quick-card,#ho-oggi-riga .dash-quick-card,#ho-oggi-riga .dash-stat-card{background:rgba(10,42,77,.82) !important;border:2px solid rgba(255,255,255,.5) !important;box-shadow:none !important}',
     '#ho-z2 #scheda-completa{border-left:9px solid #ff8800 !important}#ho-z2 #cv-card{border-left:9px solid #ff8800 !important}#ho-z2 #cr-card{border-left:9px solid #25d366 !important}',
@@ -77,15 +77,28 @@
     '#ho-z2 .sc-barra{background:rgba(255,255,255,.2) !important}',
     '#ho-z2 .sc-item,#ho-z2 .sc-riga{background:rgba(255,255,255,.08) !important;border-color:rgba(255,255,255,.35) !important}',
     '#ho-z2 .cv-b.sec,#ho-z2 .cr-b.sec{background:transparent !important;color:#fff !important;border:2px solid rgba(255,255,255,.7) !important}',
-    '#ho-z2 > .ho-tit{color:#fff;font-size:34px;line-height:1.12;margin:0 0 22px;padding-bottom:18px;border-bottom:2px solid rgba(255,255,255,.5)}',
+    '#ho-tutto .ho-zona > .ho-tit{color:#fff;font-size:34px;line-height:1.12;margin:0 0 22px;padding-bottom:18px;border-bottom:2px solid rgba(255,255,255,.5)}',
     '#ho-pub .ho-th,#ho-sito .ho-th{margin:0 30px 22px;padding:26px 0 18px;border-bottom:2px solid rgba(255,255,255,.5)}',
-    '#ho-oggi-riga{padding:22px}',
+    '#ho-oggi-riga{padding:0}',
+    /* un solo riquadro con tutte le zone, divise da linee bianche */
+    '#ho-tutto .ho-zona{margin:0}',
+    '#ho-tutto #ho-zv,#ho-tutto #ho-z2,#ho-tutto #ho-z3{position:relative;margin-top:60px}',
+    '#ho-tutto #ho-zv::before,#ho-tutto #ho-z2::before,#ho-tutto #ho-z3::before{content:"";position:absolute;left:0;right:0;top:-31px;height:2px;background:rgba(255,255,255,.5)}',
+    '#ho-tutto .ho-tile{box-shadow:none;border:2px solid rgba(255,255,255,.5)}',
+    '#ho-tutto #ho-fl > *{border:2px solid rgba(255,255,255,.5)}',
+    /* Oggi: stesse linee bianche, gestionale e giornata dentro lo stesso riquadro */
+    '#ho-z1 > .gest-c,#ho-z1 > .ti-giornata{margin-top:48px !important}',
+    '#ho-z1 > .gest-c::before,#ho-z1 > .ti-giornata::before{content:"";position:absolute;left:0;right:0;top:-25px;height:2px;background:rgba(255,255,255,.5)}',
+    '#ho-z1 > .gest-c,#ho-z1 > .ti-giornata{position:relative}',
+    '#ho-z1 > .gest-c{background:none !important;box-shadow:none !important;padding-left:0 !important;padding-right:0 !important;padding-top:0 !important;margin-bottom:0 !important}',
+    '#ho-z1 .ti-giornata.ho-chiusa{background:rgba(10,42,77,.82) !important;border:2px solid rgba(255,255,255,.5) !important;box-shadow:none !important}',
+    '#ho-z1 .ti-giornata.ho-chiusa .tg-titolo,#ho-z1 .ti-giornata.ho-chiusa .tg-titolo *{color:#fff !important}',
     /* linee bianche che dividono le parti dentro «La mia vetrina» */
     '#ho-z2 > #cr-card,#ho-z2 > .dash-stats,#ho-z2 > .dash-quick-grid:not(.ho-nascosto){position:relative;margin-top:48px !important}',
     '#ho-z2 > #cr-card::before,#ho-z2 > .dash-stats::before,#ho-z2 > .dash-quick-grid:not(.ho-nascosto)::before{content:"";position:absolute;left:0;right:0;top:-25px;height:2px;background:rgba(255,255,255,.5)}',
     '#ho-z2 > #cr-card::before{left:-11px !important;right:-2px !important}',
     '#ho-z2 > .dash-quick-grid::before,#ho-z2 > .dash-stats::before{left:0 !important;right:0 !important}',
-    '@media(max-width:600px){#ho-z2{padding:18px 14px 6px}#ho-z2 > .ho-tit{font-size:28px}#ho-oggi-riga{padding:14px}}',
+    '@media(max-width:600px){#ho-tutto{padding:18px 14px 6px}#ho-tutto .ho-zona > .ho-tit{font-size:28px}}',
     '.ho-nascosto{display:none !important}',
     '#ho-coppia:empty,#ho-fl:empty{display:none}',
     '#ho-fl > *{display:flex;flex-direction:column}#ho-fl > * > *{flex:1}',
@@ -131,6 +144,7 @@
     z.appendChild(t); return z;
   }
   var z1 = zona('ho-z1', 'Oggi'), zv = zona('ho-zv', 'Fatti scegliere dai clienti'), z2 = zona('ho-z2', 'La mia vetrina'), z3 = zona('ho-z3', 'Crescere');
+  var tutto = document.createElement('div'); tutto.id = 'ho-tutto';
   var promo = document.createElement('div'); promo.id = 'ho-promo';
   var tilePub = document.createElement('div'); tilePub.id = 'ho-pub'; tilePub.className = 'ho-tile';
   var tileSito = document.createElement('div'); tileSito.id = 'ho-sito'; tileSito.className = 'ho-tile';
@@ -168,11 +182,9 @@
 
     /* le zone stanno subito dopo la copertina, una volta sola */
     if (!z1.parentNode) {
-      hero.parentNode.insertBefore(z1, hero.nextSibling);
-      z1.parentNode.insertBefore(zv, z1.nextSibling);
-      zv.parentNode.insertBefore(z2, zv.nextSibling);
+      hero.parentNode.insertBefore(tutto, hero.nextSibling);
+      tutto.appendChild(z1); tutto.appendChild(zv); tutto.appendChild(z2); tutto.appendChild(z3);
       zv.appendChild(promo); zv.appendChild(swAperto);
-      z2.parentNode.insertBefore(z3, z2.nextSibling);
       z1.appendChild(oggiRiga);
     }
 
