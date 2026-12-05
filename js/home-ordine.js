@@ -89,8 +89,6 @@
     '#ho-z1 > .gest-c::before,#ho-z1 > .ti-giornata::before{content:"";position:absolute;left:0;right:0;top:-25px;height:3px;background:#fff}',
     '#ho-z1 > .gest-c,#ho-z1 > .ti-giornata{position:relative}',
     '#ho-z1 > .gest-c{background:none !important;box-shadow:none !important;padding-left:0 !important;padding-right:0 !important;padding-top:0 !important;margin-bottom:0 !important}',
-    '#ho-z1 .ti-giornata.ho-chiusa{background:rgba(10,42,77,.82) !important;border:2px solid rgba(255,255,255,.5) !important;box-shadow:none !important}',
-    '#ho-z1 .ti-giornata.ho-chiusa .tg-titolo,#ho-z1 .ti-giornata.ho-chiusa .tg-titolo *{color:#fff !important}',
     /* linee bianche che dividono le parti dentro «La mia vetrina» */
     '#ho-z2 > #cr-card,#ho-z2 > .dash-stats,#ho-z2 > .dash-quick-grid:not(.ho-nascosto){position:relative;margin-top:48px !important}',
     '#ho-z2 > #cr-card::before,#ho-z2 > .dash-stats::before,#ho-z2 > .dash-quick-grid:not(.ho-nascosto)::before{content:"";position:absolute;left:0;right:0;top:-25px;height:3px;background:#fff}',
@@ -101,9 +99,6 @@
     '#ho-z1 > .ho-tit{display:none}',
     '#ho-z1 > .gest-c{margin-top:0 !important}#ho-z1 > .gest-c::before{display:none}',
     '#ho-tutto > .ti-giornata{margin:0 0 26px !important}',
-    '#ho-tutto > .ti-giornata.ho-chiusa{background:#0a2a4d !important;border:0 !important;box-shadow:0 10px 28px rgba(10,42,77,.16) !important}',
-    '#ho-tutto > .ti-giornata.ho-chiusa .tg-titolo,#ho-tutto > .ti-giornata.ho-chiusa .tg-titolo *{color:#fff !important}',
-    '#ho-tutto > .ti-giornata.ho-chiusa .tg-titolo::after{border-color:#fff !important}',
     /* pubblicita e sito web: due riquadri blu separati, come prima */
     '#ho-tutto #ho-zv{background:none !important;box-shadow:none !important;padding:0 !important}',
     '#ho-tutto #ho-zv > .ho-tit{color:#0a2a4d;font-size:20px;border:0;padding:0;margin:0 0 12px}',
@@ -140,12 +135,6 @@
     /* carte della vetrina su 4 colonne (schermi larghi) */
     '@media(min-width:1400px){#ho-z2 .dash-quick-grid{grid-template-columns:repeat(4,minmax(0,1fr)) !important}}',
     /* La tua giornata: chiusa su una riga */
-    '.ti-giornata.ho-chiusa{padding-top:14px !important;padding-bottom:14px !important}',
-    '.ti-giornata.ho-chiusa .tg-titolo{margin-bottom:0 !important}',
-    '.ti-giornata.ho-chiusa .cal-section-grid{display:none !important}',
-    '.ti-giornata .tg-titolo{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;user-select:none}',
-    '.ti-giornata .tg-titolo::after{content:"";width:12px;height:12px;border-right:3px solid #0a2a4d;border-bottom:3px solid #0a2a4d;transform:rotate(45deg);margin:-6px 6px 0 0;transition:transform .15s}',
-    '.ti-giornata:not(.ho-chiusa) .tg-titolo::after{transform:rotate(-135deg);margin-top:6px}',
     /* link dentro le carte (pubblicita', subappalti, lavoro) */
     '.ho-links{display:flex;flex-wrap:wrap;align-items:flex-start;align-self:end;gap:10px 12px;margin:16px 0 0;padding-top:16px;border-top:1px solid #e3e8ef;grid-column:1/-1;width:100%;box-sizing:border-box}',
     '.ho-link{font:inherit;font-size:16px;font-weight:700;color:#0052cc;background:#fff;border:1.5px solid #0052cc;border-radius:10px;padding:10px 18px;cursor:pointer}',
@@ -195,8 +184,6 @@
   var DEFAULT_VET = ['foto-lavori', 'prezzi', 'recensioni', 'qr-profilo', 'personalizza-pannello', 'video-azienda', 'visibile', 'vetrina'];
   var DOPPIONI = ['mio-profilo', 'anteprima', 'pubblicita', 'le-mie-inserzioni', 'lista-attesa-pubblicita', 'lavoro', 'subappalto', 'miei-subappalti'];
 
-  var giaGiornata = false;
-
   function ordina() {
     var hero = document.getElementById('dash-hero');
     if (!hero) return;
@@ -220,18 +207,6 @@
     if (gest && gest.parentNode !== z1) z1.appendChild(gest);
     /* la giornata fuori dal gestionale: riquadro suo, subito dopo */
     if (giornata && z1.nextSibling !== giornata) tutto.insertBefore(giornata, z1.nextSibling);
-    if (giornata && !giaGiornata) {
-      giaGiornata = true;
-      giornata.classList.add('ho-chiusa');
-      var tt = $('.tg-titolo', giornata);
-      if (tt) {
-        tt.setAttribute('role', 'button'); tt.setAttribute('tabindex', '0');
-        var apriChiudi = function () { giornata.classList.toggle('ho-chiusa'); tt.setAttribute('aria-expanded', giornata.classList.contains('ho-chiusa') ? 'false' : 'true'); };
-        tt.setAttribute('aria-expanded', 'false');
-        tt.addEventListener('click', apriChiudi);
-        tt.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); apriChiudi(); } });
-      }
-    }
 
     /* ---- 2. LA MIA VETRINA ---- */
     var grid1 = $('#sec-dashboard .dash-quick-grid');
