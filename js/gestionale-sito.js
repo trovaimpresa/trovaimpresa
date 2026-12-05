@@ -970,7 +970,9 @@
       : '<p class="rosso" style="margin:8px 0 0">Sopra ' + eur(C.uscita) + ' esci dal forfettario subito. Chiama Lucia adesso.</p>';
     return '<div style="margin-top:18px"><b>Soglia del forfettario</b>: hai incassato ' + eur(C.inc) + ' su ' + eur(C.soglia)
       + '<div class="soglia-barra" role="img" aria-label="' + C.su + ' per cento della soglia"><span style="width:' + Math.max(C.su, 1) + '%;background:' + col + '"></span></div>'
-      + '<p style="margin:6px 0 0;color:var(--testo-2)">Se continui così, a fine anno: <b>' + eur(C.pr) + '</b></p>' + frase + '</div>';
+      + '<p style="margin:6px 0 0;color:var(--testo-2)">Se continui così, a fine anno: <b>' + eur(C.pr) + '</b></p>' + frase
+      /* 5 dic 2026 — da forfettario conta il giorno del pagamento, non la data della fattura */
+      + '<p style="margin:8px 0 0;color:var(--testo-2)">Conta il giorno in cui ti pagano: una fattura di dicembre pagata a gennaio va sull\'anno dopo.</p></div>';
   }
   function htmlConto() {
     var C = contoAnno();
@@ -1006,7 +1008,7 @@
         + '<p style="color:var(--testo-2);margin:6px 0 0">Con il ' + S.altro.aliq + '%: ' + S.altro.su100 + ' € ogni 100.' + (p.cassa === 'separata' ? ' Se Lucia ti dice che la Gestione Separata per te è al 24% (perché sei anche dipendente), ne metti da parte un po\' meno.' : '') + '</p>';
     }
     if (S.quando && S.quando.length) {
-      h += '<p style="margin:18px 0 6px"><b>Si pagano con l\'F24 che ti manda Lucia:</b></p>' + S.quando.map(function (x) { return '<p style="margin:0 0 4px">' + dIt(x.d) + ' · ' + esc(x.cosa) + '</p>'; }).join('');
+      h += '<p style="margin:18px 0 6px"><b>Si pagano con l\'F24 che ti manda Lucia:</b></p>' + S.quando.map(function (x) { return '<p style="margin:0 0 4px">' + dIt(x.d) + ' · ' + esc(x.cosa) + (x.cod ? ' · <span style="color:var(--testo-2)">codice F24 ' + esc(x.cod) + '</span>' : '') + '</p>'; }).join('');
     }
     if (S.inc.righe.length) {
       h += '<p style="margin:18px 0 8px"><b>Gli incassi che conto</b></p>' + S.inc.righe.map(function (r) {
@@ -1031,11 +1033,11 @@
     h += htmlConto();
     h += htmlSalvadanaio();
     h += '<h2 style="font-size:22px;margin:0 0 10px">Il bollo da 2 €</h2>';
-    h += '<p style="margin:0 0 16px">Il bollo da 2 € delle fatture sopra 77,47 € si paga con l\'F24. Qui si contano da sole le fatture.</p>';
+    h += '<p style="margin:0 0 16px">Il bollo da 2 € delle fatture sopra 77,47 € si paga con l\'F24. Qui si contano da sole le fatture. Se lo fai pagare al cliente, quei 2 € diventano un tuo incasso.</p>';
     h += '<table class="trim"><tr><th>Trimestre</th><th>Fatture col bollo</th><th>Da pagare</th><th>Entro il</th></tr>'
       + b.map(function (q) {
         var adesso = q.y === D.anno && q.t === ora, passato = q.entro && q.entro < oggi(), vicino = q.euro > 0 && !passato && giorniA(q.entro) <= 15;
-        return '<tr' + (adesso ? ' style="background:#F8FAFF"' : '') + '><td><b>' + q.t + '° trimestre' + (q.y !== D.anno ? ' ' + q.y : '') + '</b>' + (adesso ? ' (adesso)' : '') + '</td><td>' + q.n + '</td><td><b>' + eur(q.euro) + '</b></td>'
+        return '<tr' + (adesso ? ' style="background:#F8FAFF"' : '') + '><td><b>' + q.t + '° trimestre' + (q.y !== D.anno ? ' ' + q.y : '') + '</b>' + (adesso ? ' (adesso)' : '') + (typeof ftCodBollo === 'function' ? '<br><span style="color:var(--testo-2)">codice F24 ' + ftCodBollo(q.t) + '</span>' : '') + '</td><td>' + q.n + '</td><td><b>' + eur(q.euro) + '</b></td>'
           + '<td' + (vicino ? ' class="rosso"' : passato ? ' style="color:var(--testo-2)"' : '') + '>' + (q.entro ? dIt(q.entro) + (passato ? ' (passato)' : '') : '') + '</td></tr>';
       }).join('') + '</table>';
     h += '<div class="avviso info" style="margin-top:18px">Il modello F24 da pagare te lo manda Lucia ogni 3 mesi.</div>';

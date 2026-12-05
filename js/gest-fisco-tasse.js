@@ -65,6 +65,14 @@ function ftCassaFuori(f){ if(!f||!('cassa_tipo' in f))return false; return Strin
      si paga a trimestre. Se il 1° trimestre, o 1°+2°, restano sotto i
      5.000 € di bolli si paga piu' tardi (fonte: flextax.it, fiscoetasse.com) */
   const FT_BOLLO_SOGLIA = 5000;
+  /* 5 dic 2026 — i CODICI da scrivere nell'F24 (verificati il 5/12/2026 sulla
+     tabella codici dell'Agenzia delle Entrate e fiscoetasse.com).
+     Forfettario: 1790 primo acconto, 1791 secondo acconto, 1792 saldo.
+     IRPEF (ordinario): 4033 primo acconto, 4034 secondo acconto, 4001 saldo.
+     Bollo delle fatture elettroniche: 2521-2524, uno per trimestre. */
+  const FT_F24 = { forfettario: { acc1: "1790", acc2: "1791", saldo: "1792" },
+                   ordinario: { acc1: "4033", acc2: "4034", saldo: "4001" } };
+  function ftCodBollo(n) { return String(2520 + n); }
   /* 28/09/2026 — ritenuta che la banca trattiene sui bonifici dei bonus casa:
      11% dal 1/3/2024, uguale nel 2026. La banca toglie SEMPRE il 22% di IVA
      prima di calcolarla, anche se in fattura c'e' il 10% o niente IVA. */
@@ -318,9 +326,11 @@ function ftCassaFuori(f){ if(!f||!('cassa_tipo' in f))return false; return Strin
         if (!(eurT > 0) && !(aperto && p.regime === "forfettario")) return;
         if (!(eurT > 0) && y > Y) return;                 /* l'anno prossimo solo se ci sono gia' bolli */
         const nomi = T.length > 1 ? T.slice(0, -1).map(n => n + "°").join(", ") + " e " + T[T.length - 1] + "°" : T[0] + "°";
+        const cod = T.map(n => ftCodBollo(n)).join(" e ");
         const nota = (eurT > 0 ? nT + (nT === 1 ? " fattura" : " fatture") + " col bollo da 2 €" + (aperto ? ", per ora" : "") + ". " : "Ogni fattura senza IVA sopra 77,47 € ha il bollo da 2 €. ")
-          + "L'F24 già pronto lo trovi sul sito dell'Agenzia, in «Fatture e corrispettivi».";
-        add(d, "Bollo delle fatture (" + nomi + " trimestre " + y + ")", eurT > 0 ? eurT : null, nota, true);
+          + "L'F24 già pronto lo trovi sul sito dell'Agenzia, in «Fatture e corrispettivi». "
+          + "Se il bollo lo fai pagare al cliente, quei 2 € diventano un tuo incasso.";
+        add(d, "Bollo delle fatture (" + nomi + " trimestre " + y + ")", eurT > 0 ? eurT : null, nota, true, cod);
       });
     }
   }
@@ -339,6 +349,16 @@ function ftCassaFuori(f){ if(!f||!('cassa_tipo' in f))return false; return Strin
     return bollo;
   }
 
+  /* 5 dic 2026 — acconto e saldo in UN posto solo: li usano le scadenze e il
+     consiglio del primo anno (prima il consiglio diceva un'altra cifra) */
+  function ftAccSaldo(p, st) {
+    const indiv = p.forma === "ditta" || p.forma === "professionista";
+    const inps = p.cassa === "artigiani" || p.cassa === "commercianti";
+    if (!indiv || !st.calcolabile) return { acconto: null, saldo: null, giugnoPrimo: null };
+    const acconto = st.imposta * 0.5 + (inps ? st.contrib.variabili * 0.5 : 0) + (p.cassa === "separata" ? st.contrib.tot * 0.4 : 0);
+    const saldo = st.imposta + (inps ? st.contrib.variabili : 0) + (p.cassa === "separata" ? st.contrib.tot : 0);
+    return { acconto, saldo, giugnoPrimo: saldo + acconto };
+  }
   function ftScadenze(p, st, dati, tutte) {
     const indiv = p.forma === "ditta" || p.forma === "professionista";
     const inps = p.cassa === "artigiani" || p.cassa === "commercianti";
@@ -346,16 +366,25 @@ function ftCassaFuori(f){ if(!f||!('cassa_tipo' in f))return false; return Strin
     /* la rata fissa non dipende da quanto incassi: la conosco anche per le
        societa' (la paga ogni socio che lavora nell'azienda) */
     const rata = inps ? FT_INPS[p.cassa].minimo / 4 * (p.regime === "forfettario" && p.riduzione35 ? 0.65 : 1) : 0;
-    const acconto = indiv && st.calcolabile ? (st.imposta * 0.5 + (inps ? st.contrib.variabili * 0.5 : 0) + (p.cassa === "separata" ? st.contrib.tot * 0.4 : 0)) : null;
+    const AS = ftAccSaldo(p, st), acconto = AS.acconto;
+    /* 5 dic 2026 — IL PRIMO ANNO di partita IVA non si pagano acconti: a
+       novembre niente, ma a giugno arriva tutto l'anno (saldo) PIU' il primo
+       acconto dell'anno dopo. Chi non lo sa a giugno resta senza soldi. */
+    const primoAnno = indiv && +p.anno_inizio === ftAnno();
+    const C = FT_F24[p.regime === "forfettario" ? "forfettario" : "ordinario"];
     const L = [];
-    const add = (d, cosa, imp, nota, chi) => { if (chi) L.push({ d, cosa, imp, nota }); };
+    /* 5 dic 2026 — cod: i codici da scrivere nell'F24, si vedono nella riga */
+    const add = (d, cosa, imp, nota, chi, cod) => { if (chi) L.push({ d, cosa, imp, nota, cod: cod || "" }); };
 
     ["2026-11-16", "2027-02-16", "2027-05-17", "2027-08-20", "2027-11-16"].forEach((d, i) =>
       add(d, "INPS: rata fissa dei contributi" + (indiv ? "" : " (per ogni socio che lavora)"), rata, d > "2027-02-16" ? "Importo 2027 non ancora uscito: stima sul 2026." : "Il modello F24 lo scarichi dal Cassetto previdenziale INPS.", inps));
     add("2026-11-02", "Dichiarazione dei redditi: ultimo giorno per mandarla", null, "La manda il commercialista: chiedigli la ricevuta.", true);
-    add("2026-11-30", "Secondo acconto delle tasse 2026", acconto, "Circa metà delle tasse dell'anno" + (inps ? ", più l'acconto INPS sulla parte oltre il minimo." : "."), indiv);
-    add("2027-06-30", "Saldo 2026 e primo acconto 2027", acconto, p.regime === "forfettario" ? "Di solito per i forfettari arriva la proroga a luglio: per il 2027 non è ancora decisa." : "Si può pagare fino al 30 luglio con lo 0,40% in più.", indiv);
-    add("2027-11-30", "Secondo acconto delle tasse 2027", acconto, "Circa metà delle tasse dell'anno.", indiv);
+    add("2026-11-30", "Secondo acconto delle tasse 2026", acconto, "Circa metà delle tasse dell'anno" + (inps ? ", più l'acconto INPS sulla parte oltre il minimo." : ".") + "", indiv && !primoAnno, C.acc2);
+    add("2027-06-30", "Saldo 2026 e primo acconto 2027", primoAnno && AS.giugnoPrimo != null ? AS.giugnoPrimo : acconto,
+      (primoAnno ? "Primo anno: a novembre non hai pagato acconti, quindi qui paghi tutto il 2026 più il primo acconto del 2027. " : "")
+      + (p.regime === "forfettario" ? "Di solito per i forfettari arriva la proroga a luglio: per il 2027 non è ancora decisa." : "Si può pagare fino al 30 luglio con lo 0,40% in più.")
+      + " Nell'F24: " + C.saldo + " per il saldo, " + C.acc1 + " per l'acconto.", indiv, C.saldo + " e " + C.acc1);
+    add("2027-11-30", "Secondo acconto delle tasse 2027", acconto, "Circa metà delle tasse dell'anno.", indiv, C.acc2);
     add("2027-02-28", "Ultimo giorno per chiedere lo sconto del 35% INPS per il 2027", null, "Domanda online sul sito INPS (o te la fa il commercialista).", p.regime === "forfettario" && inps && !p.riduzione35);
     if (ivaSi && p.iva !== "mensile") {
       add("2026-11-16", "IVA del 3° trimestre (luglio–settembre)", dati.ivaQ3 != null ? dati.ivaQ3 * 1.01 : null, "L'IVA delle tue fatture del trimestre, meno quella delle tue spese, più l'1%.", true);
@@ -411,6 +440,18 @@ function ftCassaFuori(f){ if(!f||!('cassa_tipo' in f))return false; return Strin
     }
     /* 2 dic 2026 — le tre frasi della soglia (85.000 / 100.000) sono diventate
        la barra «Soglia del forfettario» in cima (ftSogliaHTML): qui non si ripetono. */
+    /* 5 dic 2026 — il primo anno sembra gratis, il secondo costa il doppio */
+    if ((p.forma === "ditta" || p.forma === "professionista") && +p.anno_inizio === ftAnno() && st.calcolabile) {
+      C.push({ tono: "giallo", t: "Primo anno: niente acconti, ma non è un regalo",
+        s: "Quest'anno a novembre non paghi acconti. Però arrivano insieme le tasse di tutto quest'anno e il primo acconto del prossimo: circa " + eur(ftAccSaldo(p, st).giugnoPrimo) + " in un colpo solo, a giugno. Metti da parte da subito." });
+    }
+    /* 5 dic 2026 — conta il giorno in cui ti pagano, non la data della fattura */
+    if (p.regime === "forfettario" && (p.forma === "ditta" || p.forma === "professionista")) {
+      const A = (ftDati && ftDati.aperte) || { n: 0, eur: 0 };
+      C.push({ tono: "neutro", t: "Conta il giorno in cui ti pagano",
+        s: "Da forfettario una fattura entra nei conti dell'anno in cui il cliente ti paga, non di quando la fai: una fattura di dicembre pagata a gennaio va sull'anno dopo, anche per la soglia."
+          + (A.n > 0 ? " Adesso hai " + A.n + (A.n === 1 ? " fattura" : " fatture") + " da incassare, per " + eur(A.eur) + "." : "") });
+    }
     if (inps && st.calcolabile && st.incassi > 0 && st.contrib.fissi > st.incassi * 0.25) {
       C.push({ tono: "giallo", t: "I contributi fissi pesano tanto",
         s: "L'INPS ti chiede almeno " + eur(st.contrib.fissi) + " l'anno anche se guadagni poco. Con questi incassi sono una fetta grossa: mettili da parte per primi, rata per rata." });
@@ -484,6 +525,9 @@ function ftCassaFuori(f){ if(!f||!('cassa_tipo' in f))return false; return Strin
         ivaAnno += +(tot[f.id] || {}).iva || 0;
       }
     });
+    /* 5 dic 2026 — le fatture fatte e non ancora pagate (per il consiglio «conta il giorno in cui ti pagano») */
+    const aperte = { n: 0, eur: 0 };
+    ff.forEach(f => { if (f.stato === "emessa") { aperte.n++; aperte.eur += (+(tot[f.id] || {}).imponibile || 0) - (ftCassaFuori(f) ? (+(tot[f.id] || {}).cassa || 0) : 0) - ftArt15(f, tot[f.id]); } });
     /* IVA per trimestre / mese: conta la data della fattura, non il pagamento */
     const ivaTra = (da, a) => ff.filter(f => f.data >= da && f.data <= a).reduce((s, f) => s + (+(tot[f.id] || {}).iva || 0), 0);
     const [yy, mm] = oggi.split("-").map(Number);
@@ -493,7 +537,7 @@ function ftCassaFuori(f){ if(!f||!('cassa_tipo' in f))return false; return Strin
     const bollo = ftBolli(ff);
     const spese = ftSpese(rSp, Y).tot;
     return { profilo, presunto, dati: {
-      incassi, ivaAnno, bollo, spese, speseErrore: !!rSp.errore, cap: (rA.data || {}).cap || "",
+      incassi, ivaAnno, bollo, aperte, spese, speseErrore: !!rSp.errore, cap: (rA.data || {}).cap || "",
       ivaQ3: ivaTra("2026-07-01", "2026-09-30"),
       ivaMese: ivaTra(mp + "-01", mp + "-31")
     } };
@@ -589,7 +633,7 @@ function ftCassaFuori(f){ if(!f||!('cassa_tipo' in f))return false; return Strin
         const g = _giorniA(x.d);
         return `<div class="ft-sc${g <= 15 ? " vicina" : ""}${i >= 3 ? " ft-sc-altra" : ""}"${x.nota ? ' data-action="ft-sc-nota"' : ""}>
           <div class="ft-sc-d"><b>${x.d.slice(8, 10)}</b><span>${["gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic"][+x.d.slice(5, 7) - 1]} ${x.d.slice(2, 4)}</span></div>
-          <div class="ft-sc-t"><b>${esc(x.cosa)}${x.nota ? fpIc("freccia", "ft-sc-apri") : ""}</b>${x.nota ? `<span class="ft-sc-nota">${esc(x.nota)}</span>` : ""}<span class="ft-fra">${g === 0 ? "oggi" : "fra " + g + (g === 1 ? " giorno" : " giorni")}</span></div>
+          <div class="ft-sc-t"><b>${esc(x.cosa)}${x.nota ? fpIc("freccia", "ft-sc-apri") : ""}</b>${x.nota ? `<span class="ft-sc-nota">${esc(x.nota)}</span>` : ""}<span class="ft-fra">${g === 0 ? "oggi" : "fra " + g + (g === 1 ? " giorno" : " giorni")}${x.cod ? ` <span class="ft-grigio">Codice F24: ${esc(x.cod)}</span>` : ""}</span></div>
           <div class="ft-sc-e">${x.imp != null && x.imp > 0 ? '<span class="ft-imp"><small>circa</small><b>' + eur(x.imp) + "</b></span>" : ""}
             <button class="btn" data-action="ft-ricorda" data-d="${x.d}" data-t="${esc(x.cosa)}" data-i="${x.imp != null ? Math.round(x.imp * 100) / 100 : ""}" title="Te lo ricordo 7 giorni prima">${fpIc("campana")}<span>Ricordamelo</span></button></div>
         </div>`;
