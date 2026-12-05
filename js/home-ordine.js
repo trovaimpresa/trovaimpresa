@@ -6,7 +6,7 @@
    dentro #sec-dashboard in tre zone, e nasconde i doppioni.
      1. OGGI          riga di 4 carte · gestionale · «La tua giornata» chiusa
      2. LA MIA VETRINA novita' prezzi · scheda + vetrina online affiancate ·
-                       statistiche · carte · «Il tuo sito web» compatto
+                       statistiche · carte · «Il tuo sito web» (com era)
      3. CRESCERE      pubblicita' · subappalti zona · forum + lavoro affiancati
 
    ⛔ Perche' un osservatore: molti js aggiungono i loro blocchi in ritardo
@@ -28,6 +28,41 @@
   var css = [
     /* copertina piu' bassa (solo schermi larghi: sul telefono resta com'e') */
     '@media(min-width:821px){#sec-dashboard .dash-cover{aspect-ratio:auto !important;height:400px !important;min-height:0 !important;max-height:400px !important}}',
+    '#sec-dashboard #scheda-completa .sc-sub,#sec-dashboard #cv-card .cv-sub,#sec-dashboard #cr-card .cr-sub,#sec-dashboard #cr-card .cr-msg{display:none !important}',
+    /* ZONA VENDITA: pubblicita + sito web (i due che fanno guadagnare) */
+    '#ho-promo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-bottom:22px;align-items:stretch}',
+    '@media(max-width:980px){#ho-promo{grid-template-columns:minmax(0,1fr)}}',
+    '.ho-tile{border-radius:18px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 10px 28px rgba(10,42,77,.16);min-width:0}',
+    '.ho-th{padding:26px 30px 22px;color:#fff}',
+    '.ho-kick{font-size:15px;font-weight:800;letter-spacing:2.5px;text-transform:uppercase;margin:0 0 8px;opacity:.95}',
+    '.ho-th h3{font-size:34px;line-height:1.12;font-weight:800;margin:0 0 10px;color:#fff}',
+    '.ho-th p{font-size:19px;line-height:1.45;margin:0;color:rgba(255,255,255,.95)}',
+    '#ho-pub .ho-th .ho-kick{color:#ff9d2e}',
+    '#ho-pub .tp-box{box-shadow:none !important;border-top:0 !important;border-radius:14px !important;margin:0 30px 26px !important;padding:24px !important;flex:1;flex-wrap:wrap}',
+    '#ho-pub .tp-box .tp-tit{display:none}',
+    '#ho-pub .tp-box{background:rgba(10,42,77,.82) !important;border:2px solid rgba(255,255,255,.55) !important}',
+    '#ho-pub .tp-dove,#ho-pub .tp-nota{color:#fff}#ho-pub .tp-nota.rossa{color:#ffb4ab}',
+    '#ho-pub .tp-vuoto{background:rgba(255,255,255,.12);color:#fff}',
+    '#ho-pub .ho-links{border-top-color:rgba(255,255,255,.3)}',
+    '#ho-pub .ho-link{background:transparent;color:#fff;border-color:rgba(255,255,255,.7)}',
+    '#ho-pub .tp-altro{background:transparent;color:#fff;border-color:rgba(255,255,255,.7)}',
+    '#ho-pub,#ho-sito{background-color:#0a2a4d;background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px);background-size:40px 40px;color:#fff}',
+    '#ho-pub .ho-th,#ho-sito .ho-th{background:none}',
+    '#ho-sito .ho-th .ho-kick{color:#ff9d2e}',
+    '.ho-sc{padding:0 30px 26px;display:flex;flex-direction:column;gap:14px;flex:1}',
+    '.ho-piano{display:flex;align-items:center;justify-content:space-between;gap:16px;border:2px solid rgba(255,255,255,.55);border-radius:12px;padding:16px 20px;background:rgba(10,42,77,.82)}',
+    '.ho-piano.star{border-color:#ff8800;box-shadow:0 0 0 2px #ff8800}',
+    '.ho-piano b{display:block;font-size:24px;color:#fff}.ho-piano span{display:block;font-size:17px;color:#d6e2f4;margin-top:3px}',
+    '.ho-piano .ho-pr{font-size:30px;font-weight:800;color:#fff;white-space:nowrap;text-align:right}.ho-piano .ho-pr small{font-size:17px;font-weight:500;color:#d6e2f4}',
+    '.ho-sc ul{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:8px}',
+    '.ho-sc li{font-size:18px;color:#fff;display:flex;gap:10px;align-items:flex-start}.ho-sc li::before{content:"\\2713";color:#ff8800;font-weight:800}',
+    '.ho-sc-giu{display:flex;align-items:center;gap:14px 22px;flex-wrap:wrap;margin-top:auto;padding-top:6px}',
+    '.ho-cta{font:inherit;font-size:22px;font-weight:800;background:#ff8800;color:#0a2a4d;border:0;border-radius:10px;padding:18px 34px;cursor:pointer;box-shadow:0 8px 18px rgba(0,0,0,.25)}',
+    '.ho-cta:hover{filter:brightness(1.06)}',
+    '.ho-piani-btn{font:inherit;font-size:18px;font-weight:700;color:#d6e2f4;background:none;border:0;text-decoration:underline;cursor:pointer;padding:6px 4px}',
+    '#ho-sw-aperto{margin-bottom:22px}',
+    '#ho-sw-aperto > #sw-vt{margin-bottom:0}',
+    '#ho-sw-aperto.ho-chiuso{display:none}',
     '.ho-nascosto{display:none !important}',
     '#ho-coppia:empty,#ho-fl:empty{display:none}',
     '#ho-fl > *{display:flex;flex-direction:column}#ho-fl > * > *{flex:1}',
@@ -54,22 +89,6 @@
     '.ti-giornata .tg-titolo{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;user-select:none}',
     '.ti-giornata .tg-titolo::after{content:"";width:12px;height:12px;border-right:3px solid #0a2a4d;border-bottom:3px solid #0a2a4d;transform:rotate(45deg);margin:-6px 6px 0 0;transition:transform .15s}',
     '.ti-giornata:not(.ho-chiusa) .tg-titolo::after{transform:rotate(-135deg);margin-top:6px}',
-    /* Il tuo sito web: compatto */
-    '#sw-vt.ho-compatto{display:flex;flex-wrap:wrap;align-items:center;gap:16px 32px;padding:22px 30px !important}',
-    '#sw-vt.ho-compatto .sw-vt-logo,#sw-vt.ho-compatto .sw-vt-sub,#sw-vt.ho-compatto .sw-vt-piani,#sw-vt.ho-compatto .sw-vt-fidati{display:none !important}',
-    '#sw-vt.ho-compatto .sw-vt-testa{border:0;padding:0;margin:0;flex:0 0 auto}',
-    '#sw-vt.ho-compatto .sw-vt-tit{font-size:30px}',
-    '#sw-vt.ho-compatto .sw-vt-giu{margin:0 0 0 auto;gap:0}',
-    '#sw-vt.ho-compatto .sw-vt-btn{font-size:20px;padding:14px 28px}',
-    '#sw-vt .ho-sw-fascia{display:none;flex:1 1 auto;flex-wrap:wrap;align-items:center;gap:10px 14px}',
-    '#sw-vt.ho-compatto:not(.attivo) .ho-sw-fascia{display:flex}',
-    '#sw-vt .ho-sw-p{font-size:19px;color:#fff;border:2px solid rgba(255,255,255,.55);border-radius:8px;padding:10px 16px;font-weight:600;white-space:nowrap}',
-    '#sw-vt .ho-sw-p b{font-size:22px}',
-    '#sw-vt .ho-sw-p.star{border-color:#ff8800}',
-    '#sw-vt .ho-sw-piani-btn{font:inherit;font-size:17px;font-weight:700;color:#d6e2f4;background:none;border:0;text-decoration:underline;cursor:pointer;padding:6px 4px}',
-    '#sw-vt:not(.ho-compatto) .ho-sw-piani-btn.chiudi{display:inline-block;margin-top:14px}',
-    '#sw-vt .ho-sw-piani-btn.chiudi{display:none}',
-    '@media(max-width:700px){#sw-vt.ho-compatto .sw-vt-giu{margin-left:0;width:100%}#sw-vt.ho-compatto .sw-vt-btn{width:100%}}',
     /* link dentro le carte (pubblicita', subappalti, lavoro) */
     '.ho-links{display:flex;flex-wrap:wrap;align-items:flex-start;align-self:end;gap:10px 12px;margin:16px 0 0;padding-top:16px;border-top:1px solid #e3e8ef;grid-column:1/-1;width:100%;box-sizing:border-box}',
     '.ho-link{font:inherit;font-size:16px;font-weight:700;color:#0052cc;background:#fff;border:1.5px solid #0052cc;border-radius:10px;padding:10px 18px;cursor:pointer}',
@@ -88,7 +107,12 @@
     var t = document.createElement('div'); t.className = 'ho-tit'; t.textContent = titolo;
     z.appendChild(t); return z;
   }
-  var z1 = zona('ho-z1', 'Oggi'), z2 = zona('ho-z2', 'La mia vetrina'), z3 = zona('ho-z3', 'Crescere');
+  var z1 = zona('ho-z1', 'Oggi'), zv = zona('ho-zv', 'Fatti scegliere dai clienti'), z2 = zona('ho-z2', 'La mia vetrina'), z3 = zona('ho-z3', 'Crescere');
+  var promo = document.createElement('div'); promo.id = 'ho-promo';
+  var tilePub = document.createElement('div'); tilePub.id = 'ho-pub'; tilePub.className = 'ho-tile';
+  var tileSito = document.createElement('div'); tileSito.id = 'ho-sito'; tileSito.className = 'ho-tile';
+  var swAperto = document.createElement('div'); swAperto.id = 'ho-sw-aperto'; swAperto.className = 'ho-chiuso';
+  var swAperto_ok = false;
   var oggiRiga = document.createElement('div'); oggiRiga.id = 'ho-oggi-riga';
   var coppia = document.createElement('div'); coppia.id = 'ho-coppia';
   var fl = document.createElement('div'); fl.id = 'ho-fl';
@@ -122,7 +146,9 @@
     /* le zone stanno subito dopo la copertina, una volta sola */
     if (!z1.parentNode) {
       hero.parentNode.insertBefore(z1, hero.nextSibling);
-      z1.parentNode.insertBefore(z2, z1.nextSibling);
+      z1.parentNode.insertBefore(zv, z1.nextSibling);
+      zv.parentNode.insertBefore(z2, zv.nextSibling);
+      zv.appendChild(promo); zv.appendChild(swAperto);
       z2.parentNode.insertBefore(z3, z2.nextSibling);
       z1.appendChild(oggiRiga);
     }
@@ -186,53 +212,79 @@
 
     var fascia0 = document.getElementById('fascia-vetrina');
     var seq2 = [document.getElementById('vfb-pan'), document.getElementById('novita-prezzi'), coppia,
-      $('#sec-dashboard .dash-stats'), grid1, document.getElementById('sw-vt')];
+      $('#sec-dashboard .dash-stats'), grid1];
     seq2.forEach(function (el) { if (el && el.parentNode !== z2) z2.appendChild(el); });
     if (titoloOrig && titoloOrig.parentNode !== z2) z2.appendChild(titoloOrig);
     if (fascia0 && fascia0.parentNode !== z2) z2.appendChild(fascia0);
     var sc = document.getElementById('scheda-completa'), cvc = document.getElementById('cv-card');
     [sc, cvc].forEach(function (el) { if (el && el.parentNode !== coppia) coppia.appendChild(el); });
     if (sc && cvc && sc.nextElementSibling !== cvc && sc.parentNode === coppia && cvc.parentNode === coppia) coppia.appendChild(cvc);   /* prima la scheda, poi la vetrina online */
+    var nov = document.getElementById('novita-prezzi'); if (nov) nov.classList.add('ho-nascosto');   /* e' gia' nelle card «I tuoi prezzi» */
     var cr = document.getElementById('cr-card');
     if (cr && cr.parentNode !== z2) z2.appendChild(cr);
-    /* ordine dentro la zona: vfb, novita, coppia, cr, stat, griglia, sito web */
+    /* ordine dentro la zona: vfb, novita, coppia, cr, stat, griglia */
     var voluto = [document.getElementById('vfb-pan'), document.getElementById('novita-prezzi'), coppia, cr,
-      $('#sec-dashboard .dash-stats'), fascia0, titoloOrig, grid1, document.getElementById('sw-vt')].filter(function (e) { return e && e.parentNode === z2; });
+      $('#sec-dashboard .dash-stats'), fascia0, titoloOrig, grid1].filter(function (e) { return e && e.parentNode === z2; });
     var fuori = voluto.some(function (e, i) { return z2.children[i + 1] !== e; });
     if (fuori) voluto.forEach(function (e) { z2.appendChild(e); });
 
-    /* sito web compatto */
-    var vt = document.getElementById('sw-vt');
-    if (vt && !vt.getAttribute('data-ho')) {
-      vt.setAttribute('data-ho', '1');
-      vt.classList.add('ho-compatto');
-      var P = window.SITO_PIANI;
-      var fascia = document.createElement('div'); fascia.className = 'ho-sw-fascia';
-      if (P && P.base && P.star) {
-        fascia.innerHTML = '<span class="ho-sw-p">' + P.base.nome + ' &middot; <b>' + P.base.mese + ' &euro;</b> al mese</span>' +
-          '<span class="ho-sw-p star">' + P.star.nome + ' &middot; <b>' + P.star.mese + ' &euro;</b> al mese</span>';
-      }
-      var apri = document.createElement('button'); apri.type = 'button'; apri.className = 'ho-sw-piani-btn'; apri.textContent = 'Vedi i due piani';
-      apri.addEventListener('click', function () { vt.classList.remove('ho-compatto'); });
-      fascia.appendChild(apri);
-      var testa = $('.sw-vt-testa', vt);
-      if (testa) testa.parentNode.insertBefore(fascia, testa.nextSibling); else vt.appendChild(fascia);
-      var chiudi = document.createElement('button'); chiudi.type = 'button'; chiudi.className = 'ho-sw-piani-btn chiudi'; chiudi.textContent = 'Chiudi i piani';
-      chiudi.addEventListener('click', function () { vt.classList.add('ho-compatto'); });
-      vt.appendChild(chiudi);
+
+    /* ---- ZONA VENDITA: pubblicita + sito web ---- */
+    var tp0 = document.getElementById('tp-box');
+    if (!tilePub.firstChild) {
+      var h = document.createElement('div'); h.className = 'ho-th';
+      h.innerHTML = '<div class="ho-kick">Pubblicit&agrave;</div><h3></h3><p>Chi cerca un&rsquo;impresa nella tua citt&agrave; vede la tua scheda con il tuo logo.</p>';
+      tilePub.appendChild(h);
     }
+    if (tp0) {
+      if (tp0.parentNode !== tilePub) tilePub.appendChild(tp0);
+      var cb = tp0.querySelector('.tp-dove b');
+      var h3 = tilePub.querySelector('h3'); var tx = 'Il tuo logo nelle pagine di ' + (cb ? cb.textContent : 'la tua città');
+      if (h3 && h3.textContent !== tx) h3.textContent = tx;
+    }
+    var vt = document.getElementById('sw-vt');
+    if (vt && vt.parentNode !== swAperto) swAperto.appendChild(vt);
+    var attivo = !!(vt && vt.classList.contains('attivo'));
+    if (!tileSito.firstChild) {
+      var P = window.SITO_PIANI;
+      var hs = document.createElement('div'); hs.className = 'ho-th';
+      hs.innerHTML = '<div class="ho-kick">Sito web</div><h3>Un sito tutto tuo, fatto da noi</h3><p>Rispondi a 8 domande e il sito &egrave; pronto, con i tuoi lavori e le tue foto.</p>';
+      tileSito.appendChild(hs);
+      var sc2 = document.createElement('div'); sc2.className = 'ho-sc';
+      var base = (P && P.base) || { nome: 'Sito Base', mese: 9 }, star = (P && P.star) || { nome: 'Sito Star', mese: 29 };
+      sc2.innerHTML =
+        '<div class="ho-piano"><div><b>' + base.nome + '</b><span>La tua pagina per farti trovare</span></div><div class="ho-pr">' + base.mese + ' &euro;<small> al mese</small></div></div>' +
+        '<div class="ho-piano star"><div><b>' + star.nome + '</b><span>Il tuo sito vero, col tuo nome .it</span></div><div class="ho-pr">' + star.mese + ' &euro;<small> al mese</small></div></div>' +
+        '<ul><li>Perfetto sul telefono</li><li>Pulsanti WhatsApp e Chiama</li><li>Modulo &laquo;Chiedi un preventivo&raquo; nella tua pagina</li></ul>';
+      var giu = document.createElement('div'); giu.className = 'ho-sc-giu';
+      var cta = document.createElement('button'); cta.type = 'button'; cta.className = 'ho-cta'; cta.textContent = 'Crea il tuo sito';
+      cta.addEventListener('click', function () { var b = document.querySelector('#sw-vt .sw-vt-btn'); if (b) b.click(); });
+      var pb = document.createElement('button'); pb.type = 'button'; pb.className = 'ho-piani-btn'; pb.textContent = 'Vedi i due piani con le anteprime';
+      pb.addEventListener('click', function () {
+        var chiuso = swAperto.classList.toggle('ho-chiuso');
+        pb.textContent = chiuso ? 'Vedi i due piani con le anteprime' : 'Chiudi le anteprime';
+      });
+      giu.appendChild(cta); giu.appendChild(pb); sc2.appendChild(giu);
+      tileSito.appendChild(sc2);
+    }
+    /* sito gia' attivo: si vede la scheda vera del sito, a tutta larghezza, al posto del riquadro */
+    if (attivo) { swAperto.classList.remove('ho-chiuso'); if (tileSito.parentNode === promo) promo.removeChild(tileSito); }
+    else if (tileSito.parentNode !== promo) promo.appendChild(tileSito);
+    var vp = [tilePub, tileSito].filter(function (e) { return e.parentNode === promo; });
+    if (tilePub.parentNode !== promo) promo.insertBefore(tilePub, promo.firstChild);
+    if (promo.firstChild !== tilePub) promo.insertBefore(tilePub, promo.firstChild);
+    promo.style.gridTemplateColumns = attivo ? 'minmax(0,1fr)' : '';
 
     /* ---- 3. CRESCERE ---- */
     var tp = document.getElementById('tp-box');
     var sz = document.getElementById('sub-zona');
     var fc = document.getElementById('forum-card');
     var lc = document.getElementById('lavoro-card');
-    if (tp && tp.parentNode !== z3) z3.appendChild(tp);
     if (sz) sz.classList.add('ho-nascosto');   /* stessa lista dei subappalti c'e' gia' in «Lavoro»: uno solo */
     if (fc && fc.parentNode !== fl) fl.appendChild(fc);
     if (lc && lc.parentNode !== fl) fl.appendChild(lc);
     if (fl.children.length && fl.parentNode !== z3) z3.appendChild(fl);
-    var v3 = [tp, fl].filter(function (e) { return e && e.parentNode === z3; });
+    var v3 = [fl].filter(function (e) { return e && e.parentNode === z3; });
     if (v3.some(function (e, i) { return z3.children[i + 1] !== e; })) v3.forEach(function (e) { z3.appendChild(e); });
 
     /* link dentro le carte: cliccano i doppioni nascosti (stesse funzioni) */
