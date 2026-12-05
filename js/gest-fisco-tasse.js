@@ -442,8 +442,9 @@ function ftCassaFuori(f){ if(!f||!('cassa_tipo' in f))return false; return Strin
        la barra «Soglia del forfettario» in cima (ftSogliaHTML): qui non si ripetono. */
     /* 5 dic 2026 — il primo anno sembra gratis, il secondo costa il doppio */
     if ((p.forma === "ditta" || p.forma === "professionista") && +p.anno_inizio === ftAnno() && st.calcolabile) {
+      const g = ftAccSaldo(p, st).giugnoPrimo;   /* senza incassi non si scrive «circa 0,00 €» */
       C.push({ tono: "giallo", t: "Primo anno: niente acconti, ma non è un regalo",
-        s: "Quest'anno a novembre non paghi acconti. Però arrivano insieme le tasse di tutto quest'anno e il primo acconto del prossimo: circa " + eur(ftAccSaldo(p, st).giugnoPrimo) + " in un colpo solo, a giugno. Metti da parte da subito." });
+        s: "Quest'anno a novembre non paghi acconti. Però a giugno arrivano insieme le tasse di tutto quest'anno e il primo acconto del prossimo" + (g > 0 ? ": circa " + eur(g) + " in un colpo solo" : ", in un colpo solo") + ". Metti da parte da subito." });
     }
     /* 5 dic 2026 — conta il giorno in cui ti pagano, non la data della fattura */
     if (p.regime === "forfettario" && (p.forma === "ditta" || p.forma === "professionista")) {
