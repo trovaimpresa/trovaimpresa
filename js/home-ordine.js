@@ -40,6 +40,7 @@
     '#ho-pub .ho-th .ho-kick{color:#ff9d2e}',
     '#ho-pub .tp-box{box-shadow:none !important;border-top:0 !important;border-radius:14px !important;margin:0 30px 26px !important;padding:24px !important;flex:1;flex-wrap:wrap}',
     '#ho-pub .tp-box .tp-tit{display:none}',
+    '@media(max-width:1750px){#ho-pub .tp-box{flex-direction:column !important;flex-wrap:nowrap !important;gap:18px !important}#ho-pub .tp-scheda{flex:0 0 auto !important;width:300px;max-width:100%;align-self:flex-start}}',
     '#ho-pub .tp-box{background:rgba(10,42,77,.82) !important;border:2px solid rgba(255,255,255,.55) !important}',
     '#ho-pub .tp-dove,#ho-pub .tp-nota{color:#fff}#ho-pub .tp-nota.rossa{color:#ffb4ab}',
     '#ho-pub .tp-vuoto{background:rgba(255,255,255,.12);color:#fff}',
