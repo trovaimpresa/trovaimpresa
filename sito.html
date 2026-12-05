@@ -150,6 +150,13 @@
   .modulo label{font-size:16px;font-weight:800;color:#3f4652;display:block;margin-bottom:6px}
   .modulo input,.modulo select,.modulo textarea{width:100%;font:inherit;font-size:18px;padding:13px 15px;border:1.5px solid #d6dde7;border-radius:12px;background:#fff;color:#1a1a1a}
   .modulo textarea{min-height:120px;resize:vertical}
+  .modulo .facolt{font-size:14px;font-weight:700;color:#5f6b7a;background:#eef1f5;border-radius:999px;padding:2px 9px;margin-left:6px}
+  .modulo input[type=file]{padding:11px 12px;font-size:16px}
+  .modulo .m-nota{font-size:15px;font-weight:600;color:#3f4652;margin-top:6px}
+  .modulo .m-lista{display:grid;gap:6px;margin-top:8px}
+  .modulo .m-lista div{font-size:16px;font-weight:700;color:#1a1a1a;background:#f3f5f8;border-radius:10px;padding:9px 12px;word-break:break-all}
+  .modulo .m-lista div.ko{background:#fdecea;color:#c0392b}
+  .modulo .m-lista span{color:#3f4652;font-weight:600;margin-left:8px}
   .modulo .due{display:grid;grid-template-columns:1fr 1fr;gap:14px}
   .esito{display:none;border-radius:12px;padding:14px 16px;font-size:17px;font-weight:700}
   .esito.ok{display:block;background:#e7f7ee;color:#0a5a2c}
@@ -364,8 +371,12 @@
           '<div><label for="m-tel">Telefono</label><input id="m-tel" type="tel" autocomplete="tel"></div></div>' +
           '<div class="due"><div><label for="m-email">Email</label><input id="m-email" type="email" autocomplete="email"></div>' +
           '<div><label for="m-citta">Dove sono i lavori</label><input id="m-citta" value="' + esc(i.citta || '') + '"></div></div>' +
-          '<div><label for="m-lavoro">Che lavoro ti serve</label><select id="m-lavoro">' + opzioni + '</select></div>' +
+          '<div class="due"><div><label for="m-lavoro">Che lavoro ti serve</label><select id="m-lavoro">' + opzioni + '</select></div>' +
+          '<div><label for="m-fretta">Quanto va di fretta</label><select id="m-fretta"><option>Normale</option><option>Entro la settimana</option><option>Urgente</option></select></div></div>' +
           '<div><label for="m-desc">Raccontaci il lavoro</label><textarea id="m-desc"></textarea></div>' +
+          '<div><label for="m-file">Foto del lavoro <span class="facolt">Facoltativo</span></label>' +
+            '<input id="m-file" type="file" multiple accept="image/*,.pdf">' +
+            '<div class="m-nota">Massimo ' + FILE_MAX_N + ' file, ' + FILE_MAX_MB + ' MB l\'uno.</div><div class="m-lista" id="m-lista"></div></div>' +
           '<div class="esito" id="m-esito"></div>' +
           '<button class="btn pieno" type="submit" id="m-invia">Invia la richiesta</button></form>' +
         '<div><h2 class="tit" id="contatti">Contatti</h2>' + contattiHtml(D) + '</div>' +
@@ -446,6 +457,27 @@
       piedeHtml(D);
   }
 
+  /* 5 dic 2026 — foto nel modulo del sito: stesso deposito privato e stessi tipi
+     della scheda pubblica (profilo-impresa.html, «preventivi-allegati»). */
+  var FILE_MAX_MB = 10, FILE_MAX_N = 6;
+  var FILE_TIPI = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', heic: 'image/heic', heif: 'image/heif', gif: 'image/gif', pdf: 'application/pdf' };
+  function fileExt(n) { var p = String(n || '').split('.'); return p.length > 1 ? p.pop().toLowerCase() : ''; }
+  function filePeso(b) { var mb = b / 1048576; return mb >= 1 ? (mb.toFixed(1).replace('.', ',') + ' MB') : (Math.max(1, Math.round(b / 1024)) + ' KB'); }
+  function fileProblema(f) {
+    if (f.size > FILE_MAX_MB * 1048576) return 'troppo grande, il massimo è ' + FILE_MAX_MB + ' MB';
+    if (!FILE_TIPI[fileExt(f.name)]) return 'si possono mandare solo foto e PDF';
+    return '';
+  }
+  function disegnaFile() {
+    var inp = document.getElementById('m-file'), box = document.getElementById('m-lista');
+    if (!inp || !box) return;
+    var fs = Array.prototype.slice.call(inp.files || []);
+    box.innerHTML = fs.map(function (f, i) {
+      var pb = fileProblema(f) || (i >= FILE_MAX_N ? 'ne bastano ' + FILE_MAX_N : '');
+      return '<div' + (pb ? ' class="ko"' : '') + '>' + esc(f.name) + '<span>' + filePeso(f.size) + (pb ? ' — ' + esc(pb) : '') + '</span></div>';
+    }).join('');
+  }
+
   function haLink(t) {
     var s = String(t || '').replace(/\S+@\S+/g, ' ');
     if (/(https?:\/\/|www\.|wa\.me\/|t\.me\/)/i.test(s)) return true;
@@ -454,6 +486,7 @@
 
   function legaModulo(D) {
     var f = document.getElementById('modulo'); if (!f) return;
+    var fi = document.getElementById('m-file'); if (fi) fi.onchange = disegnaFile;
     f.onsubmit = async function (e) {
       e.preventDefault();
       var v = function (id) { return document.getElementById(id).value.trim(); };
@@ -467,12 +500,24 @@
       if (haLink(desc) || haLink(nome)) return no('Niente link: descrivi il lavoro a parole.');
       if (D.demo) { es.className = 'esito ok'; es.textContent = 'Questo è un sito di esempio: la richiesta non è stata inviata a nessuno. Sul tuo sito, la richiesta arriva a te.'; return; }
       if (!sc) return no('Invio non riuscito. Chiamaci o scrivici su WhatsApp.');
+      var scelti = Array.prototype.slice.call((document.getElementById('m-file') || {}).files || []);
+      if (scelti.length > FILE_MAX_N) return no('Puoi mandare al massimo ' + FILE_MAX_N + ' file. Togline qualcuno.');
+      for (var q = 0; q < scelti.length; q++) { var pq = fileProblema(scelti[q]); if (pq) return no('Il file «' + scelti[q].name + '»: ' + pq + '.'); }
       var b = document.getElementById('m-invia'); b.disabled = true; b.textContent = 'Invio…';
+      var allegati = [];
+      for (var k = 0; k < scelti.length; k++) {
+        var fk = scelti[k], ek = fileExt(fk.name);
+        var sicuro = fk.name.replace(/[^a-zA-Z0-9._-]/g, '_').slice(-60);
+        var path = 'preventivi/' + D.impresa.id + '/' + Date.now() + '-' + Math.random().toString(36).slice(2, 7) + '-' + sicuro;
+        var up = await sc.storage.from('preventivi-allegati').upload(path, fk, { contentType: FILE_TIPI[ek], upsert: false });
+        if (up.error) { b.disabled = false; b.textContent = 'Invia la richiesta'; return no('Il file «' + fk.name + '» non è stato caricato. Riprova, oppure toglilo e invia lo stesso.'); }
+        allegati.push({ path: path, nome: fk.name, tipo: FILE_TIPI[ek], dim: fk.size });
+      }
       var riga = {
         impresa_id: D.impresa.id, nome: nome, email: email, telefono: tel, citta: citta,
         categoria_lavoro: lavoro, tipo_lavoro: lavoro,
         descrizione: (desc ? desc + '\n\n' : '') + '(Richiesta arrivata dal sito ' + location.hostname + location.pathname.replace(/\/$/, '') + ')',
-        condivisibile: false,
+        condivisibile: false, urgenza: v('m-fretta') || null, allegati: allegati,
         /* ⛔ la richiesta arriva dal sito che l'impresa PAGA: «ti proponiamo
            altre imprese» (richieste-2-giorni.js) non deve partire mai.
            Quel giro salta le righe che hanno gia' questa data. */
@@ -480,8 +525,8 @@
         created_at: new Date().toISOString()
       };
       var r = await sc.from('preventivi').insert(riga);
-      if (r.error && /alternative_inviate_at|condivisibile/i.test(r.error.message || '')) {
-        delete riga.alternative_inviate_at; delete riga.condivisibile;
+      if (r.error && /alternative_inviate_at|condivisibile|allegati|urgenza/i.test(r.error.message || '')) {
+        delete riga.alternative_inviate_at; delete riga.condivisibile; delete riga.allegati; delete riga.urgenza;
         r = await sc.from('preventivi').insert(riga);
       }
       b.disabled = false; b.textContent = 'Invia la richiesta';
@@ -489,10 +534,10 @@
       try {
         fetch('/.netlify/functions/notifica-preventivo', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ impresa_id: D.impresa.id, nome: nome, email_cliente: email, telefono: tel, descrizione: riga.descrizione, citta: citta, categoria_lavoro: lavoro, allegati: 0 })
+          body: JSON.stringify({ impresa_id: D.impresa.id, nome: nome, email_cliente: email, telefono: tel, descrizione: riga.descrizione, citta: citta, categoria_lavoro: lavoro, urgenza: riga.urgenza || null, allegati: allegati.length })
         }).catch(function () {});
       } catch (_) {}
-      f.reset();
+      f.reset(); disegnaFile();
       es.className = 'esito ok';
       es.textContent = 'Richiesta inviata! Ti rispondiamo presto.';
     };
