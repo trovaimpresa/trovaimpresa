@@ -284,4 +284,140 @@
     pdf.save(nomeFile || 'locandina.pdf');
     return true;
   };
+
+  /* =====================================================================
+     5 dic 2026 — IL CARTELLO DI CANTIERE e L'ADESIVO PER IL FURGONE
+     Stessi dati e stessi colori della locandina. o = { logo|null, nome,
+     frase, citta, mestiere, telefono, whatsapp (bool), url, qr (dataURL), c1, c2 }
+     ===================================================================== */
+  /* il nome a capo senza mai tagliarlo: rimpicciolisce finché sta in «righe» righe (e in «alto») */
+  function nomeARighe(nome, size, min, max, righe, alto) {
+    var sz = size, r;
+    for (; sz > min; sz -= 4) {
+      r = aCapo(nome, sz, max, 12, 800);
+      if (r.length <= righe && r.length * sz * 1.1 <= alto && r.every(function (x) { return largo(x, sz, 800) <= max; })) return { size: sz, righe: r };
+    }
+    return { size: min, righe: aCapo(nome, min, max, righe, 800) };
+  }
+
+  window.sitoCartelloSvg = function (o) {
+    var c1 = o.c1 || '#0a2a4d', c2 = o.c2 || '#e8733a', W = 2100, H = 2970, p = [];
+    p.push('<rect width="' + W + '" height="' + H + '" fill="#fff"/>');
+    /* 1. in alto: «Lavori in corso» e il nome, grandi */
+    var nr = nomeARighe(o.nome, 210, 100, 1850, 3, 560), sf = nr.size, righe = nr.righe;
+    var th = 330 + righe.length * sf * 1.15 + (o.citta ? 120 : 0);
+    p.push('<rect width="' + W + '" height="' + th + '" fill="' + c1 + '"/>');
+    p.push('<rect y="' + th + '" width="' + W + '" height="22" fill="' + c2 + '"/>');
+    p.push('<text x="' + W / 2 + '" y="200" text-anchor="middle" font-family="' + FONT + '" font-weight="800" font-size="104" fill="' + c2 + '">LAVORI IN CORSO</text>');
+    righe.forEach(function (r, i) {
+      p.push('<text x="' + W / 2 + '" y="' + (300 + sf * 0.9 + i * sf * 1.15) + '" text-anchor="middle" font-family="' + FONT + '" font-weight="800" font-size="' + sf + '" fill="#fff">' + esc(r) + '</text>');
+    });
+    if (o.citta) {
+      var sub = [o.mestiere, o.citta].filter(Boolean).join(' · ');
+      p.push('<text x="' + W / 2 + '" y="' + (th - 55) + '" text-anchor="middle" font-family="' + FONT + '" font-weight="700" font-size="74" fill="#fff" opacity=".9">' + esc(sub) + '</text>');
+    }
+    /* 2. il logo (se c'è) oppure la frase */
+    var y0 = th + 22 + 80;
+    if (o.logo) {
+      var L = svgDentro(window.sitoLogoSvg(o.logo));
+      var k = Math.min(1500 / L.w, 400 / L.h), lw = L.w * k, lh = L.h * k;
+      p.push('<g transform="translate(' + ((W - lw) / 2) + ' ' + y0 + ') scale(' + k + ')">' + L.corpo + '</g>');
+      y0 += lh + 40;
+    } else if (o.frase) {
+      var ff = 88, fr = aCapo(o.frase, ff, 1700, 2, 700);
+      fr.forEach(function (r, i) {
+        p.push('<text x="' + W / 2 + '" y="' + (y0 + ff * 0.9 + i * ff * 1.2) + '" text-anchor="middle" font-family="' + FONT + '" font-weight="700" font-size="' + ff + '" fill="' + c1 + '">' + esc(r) + '</text>');
+      });
+      y0 += fr.length * ff * 1.2 + 40;
+    }
+    /* 3. il QR grande, per chi passa */
+    var by = 2420, qy = y0 + 50, ql = Math.min(1100, by - 70 - 150 - qy), qx = (W - ql) / 2;
+    p.push('<rect x="' + (qx - 40) + '" y="' + (qy - 40) + '" width="' + (ql + 80) + '" height="' + (ql + 80) + '" rx="44" fill="#fff" stroke="' + c1 + '" stroke-width="14"/>');
+    if (o.qr) p.push('<image x="' + qx + '" y="' + qy + '" width="' + ql + '" height="' + ql + '" href="' + esc(o.qr) + '"/>');
+    else p.push('<rect x="' + qx + '" y="' + qy + '" width="' + ql + '" height="' + ql + '" fill="#eef2f7"/>');
+    p.push('<text x="' + W / 2 + '" y="' + (qy + ql + 140) + '" text-anchor="middle" font-family="' + FONT + '" font-weight="800" font-size="76" fill="' + c1 + '">Inquadra e guarda i nostri lavori</text>');
+    /* 4. in fondo: telefono e indirizzo */
+    p.push('<rect y="' + by + '" width="' + W + '" height="' + (H - by) + '" fill="' + c1 + '"/>');
+    if (o.telefono) {
+      var st = adatta(o.telefono, 210, 1450, 100, 800), iw = 170, tw = largo(o.telefono, st, 800), tx = (W - (iw + 40 + tw)) / 2;
+      p.push(icona(o.whatsapp ? 'wa' : 'tel', tx, by + 120, iw, c2, 2));
+      p.push('<text x="' + (tx + iw + 40) + '" y="' + (by + 120 + 150) + '" font-family="' + FONT + '" font-weight="800" font-size="' + st + '" fill="#fff">' + esc(o.telefono) + '</text>');
+    }
+    if (o.url) {
+      var u = String(o.url).replace(/^https?:\/\//, '').replace(/\/$/, ''), su = adatta(u, 70, 1800, 40, 700);
+      p.push('<text x="' + W / 2 + '" y="' + (H - 85) + '" text-anchor="middle" font-family="' + FONT + '" font-weight="700" font-size="' + su + '" fill="#fff" opacity=".85">' + esc(u) + '</text>');
+    }
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '">' + p.join('') + '</svg>';
+  };
+
+  /* adesivo per il furgone: 30 x 10 cm, orizzontale */
+  window.sitoAdesivoSvg = function (o) {
+    var c1 = o.c1 || '#0a2a4d', c2 = o.c2 || '#e8733a', W = 3000, H = 1000, p = [];
+    p.push('<rect width="' + W + '" height="' + H + '" fill="#fff"/>');
+    var bh = 130;
+    p.push('<rect y="' + (H - bh - 22) + '" width="' + W + '" height="22" fill="' + c2 + '"/>');
+    p.push('<rect y="' + (H - bh) + '" width="' + W + '" height="' + bh + '" fill="' + c1 + '"/>');
+    var sub = [o.mestiere, o.citta].filter(Boolean).join(' · ');
+    var lx = 110, lmax = 1900;
+    /* nome (o logo) */
+    var yFine = 80 + 360;
+    if (o.logo) {
+      var L = svgDentro(window.sitoLogoSvg(o.logo));
+      var k = Math.min(lmax / L.w, 360 / L.h), lw = L.w * k, lh = L.h * k;
+      p.push('<g transform="translate(' + lx + ' ' + (70 + (360 - lh) / 2) + ') scale(' + k + ')">' + L.corpo + '</g>');
+    } else {
+      var nr = nomeARighe(o.nome, 170, 70, lmax, 3, 330), sn = nr.size, rg = nr.righe;
+      rg.forEach(function (r, i) {
+        p.push('<text x="' + lx + '" y="' + (80 + sn * 0.9 + i * sn * 1.1) + '" font-family="' + FONT + '" font-weight="800" font-size="' + sn + '" fill="' + c1 + '">' + esc(r) + '</text>');
+      });
+      yFine = 80 + rg.length * sn * 1.1;
+    }
+    if (sub && !o.logo) p.push('<text x="' + lx + '" y="' + (yFine + 70) + '" font-family="' + FONT + '" font-weight="700" font-size="74" fill="' + c2 + '">' + esc(sub) + '</text>');
+    /* telefono */
+    if (o.telefono) {
+      var st = adatta(o.telefono, 190, lmax - 190, 100, 800);
+      var ty = Math.max(yFine + 150, 560);
+      p.push(icona(o.whatsapp ? 'wa' : 'tel', lx, ty, 150, c2, 2));
+      p.push('<text x="' + (lx + 190) + '" y="' + (ty + 125) + '" font-family="' + FONT + '" font-weight="800" font-size="' + st + '" fill="' + c1 + '">' + esc(o.telefono) + '</text>');
+    }
+    if (o.url) {
+      var u = String(o.url).replace(/^https?:\/\//, '').replace(/\/$/, ''), su = adatta(u, 64, 2300, 36, 700);
+      p.push('<text x="' + lx + '" y="' + (H - bh / 2 + 22) + '" font-family="' + FONT + '" font-weight="700" font-size="' + su + '" fill="#fff">' + esc(u) + '</text>');
+    }
+    /* QR a destra */
+    var ql = 600, qx = W - 110 - ql - 40, qy = 90;
+    p.push('<rect x="' + (qx - 40) + '" y="' + (qy - 20) + '" width="' + (ql + 80) + '" height="' + (ql + 130) + '" rx="40" fill="#fff" stroke="' + c1 + '" stroke-width="12"/>');
+    if (o.qr) p.push('<image x="' + qx + '" y="' + qy + '" width="' + ql + '" height="' + ql + '" href="' + esc(o.qr) + '"/>');
+    else p.push('<rect x="' + qx + '" y="' + qy + '" width="' + ql + '" height="' + ql + '" fill="#eef2f7"/>');
+    p.push('<text x="' + (qx + ql / 2) + '" y="' + (qy + ql + 78) + '" text-anchor="middle" font-family="' + FONT + '" font-weight="800" font-size="50" fill="' + c1 + '">Inquadra e guarda</text>');
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '">' + p.join('') + '</svg>';
+  };
+
+  /* svg -> PDF (cartello A4 verticale, adesivo 300 x 100 mm) */
+  async function pdfDaSvg(svg, wmm, hmm, nomeFile) {
+    await carica('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js', function () { return !!(window.jspdf && window.jspdf.jsPDF); });
+    var img = await new Promise(function (ok, ko) {
+      var im = new Image();
+      im.onload = function () { ok(im); }; im.onerror = function () { ko(new Error('immagine')); };
+      im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    });
+    var cv = document.createElement('canvas');
+    cv.width = Math.round(wmm / 25.4 * 300); cv.height = Math.round(hmm / 25.4 * 300);
+    var g = cv.getContext('2d');
+    g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height);
+    g.drawImage(img, 0, 0, cv.width, cv.height);
+    var pdf = new window.jspdf.jsPDF({ orientation: wmm > hmm ? 'landscape' : 'portrait', unit: 'mm', format: [wmm, hmm] });
+    pdf.addImage(cv.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, wmm, hmm);
+    pdf.save(nomeFile);
+    return true;
+  }
+  window.sitoCartelloPdf = async function (o, nomeFile) {
+    if (o.url && !o.qr) o.qr = await window.sitoQrPng(o.url, o.c1);
+    return pdfDaSvg(window.sitoCartelloSvg(o), 210, 297, nomeFile || 'cartello-cantiere.pdf');
+  };
+  window.sitoAdesivoPdf = async function (o, nomeFile) {
+    if (o.url && !o.qr) o.qr = await window.sitoQrPng(o.url, o.c1);
+    return pdfDaSvg(window.sitoAdesivoSvg(o), 300, 100, nomeFile || 'adesivo-furgone.pdf');
+  };
+
 })();

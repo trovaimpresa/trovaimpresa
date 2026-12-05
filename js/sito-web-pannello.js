@@ -305,6 +305,8 @@
           '<div class="sw-loca"><div class="sw-loca-foglio" id="sw-loca"></div>' +
           '<div><button type="button" class="sw-btn blu" id="sw-loca-pdf">' + ic('<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/>') + ' Scarica la locandina (PDF)</button>' +
           '<button type="button" class="sw-btn bianco" id="sw-qr-png">' + ic('<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/>') + ' Scarica il QR del sito</button>' +
+          '<button type="button" class="sw-btn bianco" id="sw-cartello-pdf">' + ic('<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/>') + ' Cartello di cantiere (PDF)</button>' +
+          '<button type="button" class="sw-btn bianco" id="sw-adesivo-pdf">' + ic('<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/>') + ' Adesivo per il furgone (PDF)</button>' +
           '<div class="sw-conta" id="sw-loca-nota"></div></div></div></div>' +
 
         '<div class="sw-d" style="border-top-color:#7c3aed"><div class="sw-d-tit">Facebook e Instagram <span class="sw-facolt">Facoltativo</span></div>' +
@@ -390,6 +392,8 @@
     $('sw-lg-sotto').oninput = function () { S.logo.sotto = this.value; disegnaLogo(); };
     $('sw-loca-pdf').onclick = scaricaLocandina;
     $('sw-qr-png').onclick = scaricaQr;
+    $('sw-cartello-pdf').onclick = function () { scaricaStampa('sw-cartello-pdf', 'sitoCartelloPdf', 'cartello-cantiere-'); };
+    $('sw-adesivo-pdf').onclick = function () { scaricaStampa('sw-adesivo-pdf', 'sitoAdesivoPdf', 'adesivo-furgone-'); };
     $('sw-vedi').onclick = vediSito;
     $('sw-attiva').onclick = attiva;
   }
@@ -569,6 +573,8 @@
     var pronto = !!(S.riga && S.riga.stato === 'attivo' && S.riga.piano === 'star');
     $('sw-loca-pdf').disabled = !pronto;
     $('sw-qr-png').disabled = !pronto;
+    $('sw-cartello-pdf').disabled = !pronto;
+    $('sw-adesivo-pdf').disabled = !pronto;
     $('sw-loca-nota').textContent = pronto ? '' : 'Si scarica quando il Sito Star è acceso.';
     /* il QR vero si prepara una volta sola per indirizzo e colore */
     var chiaveQr = d.url + '|' + d.c1;
@@ -588,6 +594,20 @@
       await window.sitoLocandinaPdf(datiLocandina(), 'locandina-' + (S.indirizzo || 'impresa') + '.pdf');
     } catch (e) {
       messaggio('La locandina non si scarica. Riprova tra un momento.', false);
+    } finally { b.disabled = false; }
+  }
+
+  /* cartello di cantiere e adesivo per il furgone: stessi dati della locandina */
+  async function scaricaStampa(idTasto, funzione, prefisso) {
+    var b = $(idTasto);
+    if (b.disabled) return;
+    b.disabled = true;
+    try {
+      var d = datiLocandina(), i = impresa() || {};
+      d.mestiere = mestiereBello(i);
+      await window[funzione](d, prefisso + (S.indirizzo || 'impresa') + '.pdf');
+    } catch (e) {
+      messaggio('Il file non si scarica. Riprova tra un momento.', false);
     } finally { b.disabled = false; }
   }
 
