@@ -156,7 +156,19 @@
   .modulo .m-lista{display:grid;gap:6px;margin-top:8px}
   .modulo .m-lista div{font-size:16px;font-weight:700;color:#1a1a1a;background:#f3f5f8;border-radius:10px;padding:9px 12px;word-break:break-all}
   .modulo .m-lista div.ko{background:#fdecea;color:#c0392b}
-  .modulo .m-lista span{color:#3f4652;font-weight:600;margin-left:8px}
+  .modulo .m-lista div{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 12px}
+  .modulo .m-lista span{color:#3f4652;font-weight:600}
+  .modulo .m-lista button{margin-left:auto;font:inherit;font-size:15px;font-weight:800;color:#c0392b;background:#fff;border:1.5px solid #e6b8b2;border-radius:9px;padding:6px 12px;cursor:pointer;flex:0 0 auto}
+  .modulo .m-svuota{font:inherit;font-size:17px;font-weight:800;color:#3f4652;background:#fff;border:2px solid #cfd8e3;border-radius:14px;padding:13px;cursor:pointer;width:100%}
+  .modulo.fatto{text-align:center;gap:16px}
+  .modulo.fatto .ok-grande{font-size:26px;font-weight:800;color:#0a7a3a;margin:0}
+  .modulo.fatto p{margin:0;font-size:18px;color:#1a1a1a;line-height:1.5}
+  .modulo .m-annulla{font:inherit;font-size:18px;font-weight:800;color:#c0392b;background:#fff;border:2px solid #c0392b;border-radius:14px;padding:15px;cursor:pointer;width:100%}
+  .modulo .m-due{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .modulo .m-due button{font:inherit;font-size:18px;font-weight:800;border-radius:14px;padding:15px;cursor:pointer;border:2px solid #c0392b}
+  .modulo .m-sicuro{background:#c0392b;color:#fff}
+  .modulo .m-tieni{background:#fff;color:#0a2a4d;border-color:#0a2a4d !important}
+  .modulo .m-blu{font:inherit;font-size:18px;font-weight:800;color:#fff;background:#0066ff;border:none;border-radius:14px;padding:15px;cursor:pointer;width:100%}
   .modulo .due{display:grid;grid-template-columns:1fr 1fr;gap:14px}
   .esito{display:none;border-radius:12px;padding:14px 16px;font-size:17px;font-weight:700}
   .esito.ok{display:block;background:#e7f7ee;color:#0a5a2c}
@@ -378,7 +390,8 @@
             '<input id="m-file" type="file" multiple accept="image/*,.pdf">' +
             '<div class="m-nota">Massimo ' + FILE_MAX_N + ' file, ' + FILE_MAX_MB + ' MB l\'uno.</div><div class="m-lista" id="m-lista"></div></div>' +
           '<div class="esito" id="m-esito"></div>' +
-          '<button class="btn pieno" type="submit" id="m-invia">Invia la richiesta</button></form>' +
+          '<button class="btn pieno" type="submit" id="m-invia">Invia la richiesta</button>' +
+          '<button class="m-svuota" type="button" id="m-svuota">Svuota il modulo</button></form>' +
         '<div><h2 class="tit" id="contatti">Contatti</h2>' + contattiHtml(D) + '</div>' +
       '</div></section>';
   }
@@ -468,14 +481,34 @@
     if (!FILE_TIPI[fileExt(f.name)]) return 'si possono mandare solo foto e PDF';
     return '';
   }
+  var fileScelti = [];   /* i file scelti: si aggiungono a ogni scelta e si tolgono uno a uno */
   function disegnaFile() {
-    var inp = document.getElementById('m-file'), box = document.getElementById('m-lista');
-    if (!inp || !box) return;
-    var fs = Array.prototype.slice.call(inp.files || []);
-    box.innerHTML = fs.map(function (f, i) {
+    var box = document.getElementById('m-lista');
+    if (!box) return;
+    box.innerHTML = fileScelti.map(function (f, i) {
       var pb = fileProblema(f) || (i >= FILE_MAX_N ? 'ne bastano ' + FILE_MAX_N : '');
-      return '<div' + (pb ? ' class="ko"' : '') + '>' + esc(f.name) + '<span>' + filePeso(f.size) + (pb ? ' — ' + esc(pb) : '') + '</span></div>';
+      return '<div' + (pb ? ' class="ko"' : '') + '>' + esc(f.name) + '<span>' + filePeso(f.size) + (pb ? ' — ' + esc(pb) : '') + '</span><button type="button" data-togli="' + i + '">Togli</button></div>';
     }).join('');
+    Array.prototype.forEach.call(box.querySelectorAll('button[data-togli]'), function (bt) {
+      bt.onclick = function () { fileScelti.splice(Number(bt.getAttribute('data-togli')), 1); disegnaFile(); };
+    });
+  }
+  function legaFile(f) {
+    var fi = document.getElementById('m-file');
+    if (fi) fi.onchange = function () {
+      Array.prototype.forEach.call(fi.files || [], function (x) { fileScelti.push(x); });
+      fi.value = '';
+      disegnaFile();
+    };
+    var sv = document.getElementById('m-svuota');
+    if (sv) sv.onclick = function () {
+      f.reset(); fileScelti = []; disegnaFile();
+      var es = document.getElementById('m-esito'); if (es) { es.className = 'esito'; es.textContent = ''; }
+    };
+  }
+  function nuovoCodice() {
+    try { if (window.crypto && crypto.randomUUID) return crypto.randomUUID(); } catch (e) {}
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (ch) { var r = Math.random() * 16 | 0; return (ch === 'x' ? r : (r & 3 | 8)).toString(16); });
   }
 
   function haLink(t) {
@@ -484,9 +517,46 @@
     return /\b[A-Za-z0-9-]{2,}\.(com|it|net|org|eu|ly|xyz|top|info|link|app|site|online|shop|click|ru|cn|biz|store|live)\b/.test(s);
   }
 
+  /* Dopo l'invio: «Richiesta inviata» + «Annulla la richiesta» (2 passi, niente finestre del browser).
+     Annullare = richiesta-annulla.js: toglie richiesta e file e avvisa l'impresa. Solo se l'impresa
+     non ha ancora risposto. «Fai una nuova richiesta» rimette il modulo com'era. */
+  function mostraInviata(f, codice) {
+    var htmlModulo = f.innerHTML;
+    var mostra = function (html) { f.className = 'modulo fatto'; f.innerHTML = html; };
+    var schermo = function () {
+      mostra('<p class="ok-grande">✅ Richiesta inviata!</p><p>Ti rispondiamo presto. Ti scriviamo un’email con il link per seguirla.</p>' +
+        (codice ? '<button type="button" class="m-annulla" id="m-annulla">Annulla la richiesta</button>' : ''));
+      var an = document.getElementById('m-annulla'); if (an) an.onclick = chiedi;
+    };
+    var chiedi = function () {
+      mostra('<p class="ok-grande" style="color:#c0392b">Vuoi annullare la richiesta?</p><p>Avvisiamo l’impresa che non ti serve più.</p>' +
+        '<div class="m-due"><button type="button" class="m-sicuro" id="m-si">Sì, annulla</button><button type="button" class="m-tieni" id="m-no">No, tienila</button></div>');
+      document.getElementById('m-no').onclick = schermo;
+      document.getElementById('m-si').onclick = annulla;
+    };
+    var annulla = async function () {
+      var si = document.getElementById('m-si'); si.disabled = true; si.textContent = 'Annullo…';
+      var msg = '';
+      try {
+        var r = await fetch('/.netlify/functions/richiesta-annulla', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ t: codice }) });
+        var j = await r.json().catch(function () { return {}; });
+        if (r.ok) {
+          mostra('<p class="ok-grande" style="color:#0a2a4d">Richiesta annullata.</p><p>Abbiamo avvisato l’impresa.</p><button type="button" class="m-blu" id="m-nuova">Fai una nuova richiesta</button>');
+          document.getElementById('m-nuova').onclick = function () { f.className = 'modulo'; f.innerHTML = htmlModulo; fileScelti = []; legaFile(f); disegnaFile(); var e0 = document.getElementById('m-esito'); if (e0) { e0.className = 'esito'; e0.textContent = ''; } };
+          return;
+        }
+        msg = j.error || 'Non sono riuscito ad annullarla. Riprova.';
+      } catch (e) { msg = 'Non sono riuscito ad annullarla. Controlla la connessione e riprova.'; }
+      mostra('<p class="ok-grande" style="color:#c0392b">Non annullata</p><p>' + esc(msg) + '</p><button type="button" class="m-tieni" id="m-ok" style="border:2px solid #0a2a4d;border-radius:14px;padding:15px;font:inherit;font-size:18px;font-weight:800;background:#fff;color:#0a2a4d;cursor:pointer">Va bene</button>');
+      document.getElementById('m-ok').onclick = schermo;
+    };
+    fileScelti = [];
+    schermo();
+  }
+
   function legaModulo(D) {
     var f = document.getElementById('modulo'); if (!f) return;
-    var fi = document.getElementById('m-file'); if (fi) fi.onchange = disegnaFile;
+    legaFile(f);
     f.onsubmit = async function (e) {
       e.preventDefault();
       var v = function (id) { return document.getElementById(id).value.trim(); };
@@ -500,7 +570,7 @@
       if (haLink(desc) || haLink(nome)) return no('Niente link: descrivi il lavoro a parole.');
       if (D.demo) { es.className = 'esito ok'; es.textContent = 'Questo è un sito di esempio: la richiesta non è stata inviata a nessuno. Sul tuo sito, la richiesta arriva a te.'; return; }
       if (!sc) return no('Invio non riuscito. Chiamaci o scrivici su WhatsApp.');
-      var scelti = Array.prototype.slice.call((document.getElementById('m-file') || {}).files || []);
+      var scelti = fileScelti.slice();
       if (scelti.length > FILE_MAX_N) return no('Puoi mandare al massimo ' + FILE_MAX_N + ' file. Togline qualcuno.');
       for (var q = 0; q < scelti.length; q++) { var pq = fileProblema(scelti[q]); if (pq) return no('Il file «' + scelti[q].name + '»: ' + pq + '.'); }
       var b = document.getElementById('m-invia'); b.disabled = true; b.textContent = 'Invio…';
@@ -518,6 +588,7 @@
         categoria_lavoro: lavoro, tipo_lavoro: lavoro,
         descrizione: (desc ? desc + '\n\n' : '') + '(Richiesta arrivata dal sito ' + location.hostname + location.pathname.replace(/\/$/, '') + ')',
         condivisibile: false, urgenza: v('m-fretta') || null, allegati: allegati,
+        token_cliente: nuovoCodice(),   /* serve per «Annulla la richiesta» (richiesta-annulla.js) */
         /* ⛔ la richiesta arriva dal sito che l'impresa PAGA: «ti proponiamo
            altre imprese» (richieste-2-giorni.js) non deve partire mai.
            Quel giro salta le righe che hanno gia' questa data. */
@@ -525,8 +596,8 @@
         created_at: new Date().toISOString()
       };
       var r = await sc.from('preventivi').insert(riga);
-      if (r.error && /alternative_inviate_at|condivisibile|allegati|urgenza/i.test(r.error.message || '')) {
-        delete riga.alternative_inviate_at; delete riga.condivisibile; delete riga.allegati; delete riga.urgenza;
+      if (r.error && /alternative_inviate_at|condivisibile|allegati|urgenza|token_cliente/i.test(r.error.message || '')) {
+        delete riga.alternative_inviate_at; delete riga.condivisibile; delete riga.allegati; delete riga.urgenza; delete riga.token_cliente;
         r = await sc.from('preventivi').insert(riga);
       }
       b.disabled = false; b.textContent = 'Invia la richiesta';
@@ -537,9 +608,7 @@
           body: JSON.stringify({ impresa_id: D.impresa.id, nome: nome, email_cliente: email, telefono: tel, descrizione: riga.descrizione, citta: citta, categoria_lavoro: lavoro, urgenza: riga.urgenza || null, allegati: allegati.length })
         }).catch(function () {});
       } catch (_) {}
-      f.reset(); disegnaFile();
-      es.className = 'esito ok';
-      es.textContent = 'Richiesta inviata! Ti rispondiamo presto.';
+      mostraInviata(f, riga.token_cliente || '');
     };
   }
 

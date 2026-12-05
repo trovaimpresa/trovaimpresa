@@ -37,6 +37,13 @@
   textarea{width:100%;min-height:78px;border:1px solid #cbd5e1;border-radius:10px;padding:12px;font:inherit;font-size:16px;resize:vertical}
   .btn{display:block;width:100%;text-align:center;padding:16px;border:0;border-radius:10px;background:#ff8800;color:#fff;font-size:17px;font-weight:700;margin-top:10px;cursor:pointer;font-family:inherit;text-decoration:none}
   .btn:disabled{opacity:.6;cursor:default}
+  .annulla-box{margin-top:22px;padding-top:18px;border-top:1.5px solid #e3e8ef}
+  .annulla-box b{display:block;font-size:18px;color:#0a2a4d;margin-bottom:10px}
+  .annulla-box button{font:inherit;font-size:18px;font-weight:800;border-radius:14px;padding:14px 20px;cursor:pointer;border:2px solid #c0392b;color:#c0392b;background:#fff;width:100%}
+  .annulla-box .due{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .annulla-box button.si{background:#c0392b;color:#fff}
+  .annulla-box button.no{color:#0a2a4d;border-color:#0a2a4d}
+  .annulla-box p{margin:0 0 12px;font-size:17px}
   .btn.blu{background:#0066ff;display:inline-block;width:auto;padding:10px 16px;font-size:15px;margin:0}
   .err{display:none;margin-top:10px;padding:12px 14px;border-radius:8px;background:#fdecea;color:#a61b1b;font-size:15px;font-weight:700}
   .altra{border:1px solid #e6ebf1;border-radius:10px;padding:14px 16px;margin:10px 0;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
@@ -98,10 +105,33 @@
         h+='<div class="altra"><div><b>'+esc(a.nome)+'</b><span>'+esc(a.mestiere)+(a.citta?' · '+esc(a.citta):'')+'</span></div><a class="btn blu" href="'+esc(a.link)+'">Guarda e scrivi</a></div>';
       });
     }
+    if(d.puoAnnullare){
+      h+='<div class="annulla-box" id="annulla-box"><b>Hai cambiato idea?</b><button type="button" id="an1">Annulla la richiesta</button></div>';
+    }
     h+='<p class="nota">'+(d.puoScrivere?esc(imp)+' riceve un’email quando scrivi. ':'')+'Per la tua sicurezza: TrovaImpresa non ti chiede mai soldi, password o codici. Il link di questa pagina è solo tuo.</p>';
     document.getElementById('corpo').innerHTML=h;
     var b=document.getElementById('manda');
     if(b) b.onclick=manda;
+    var an=document.getElementById('an1');
+    if(an) an.onclick=function(){ chiediAnnulla(imp); };
+  }
+  function chiediAnnulla(imp){
+    var box=document.getElementById('annulla-box');
+    box.innerHTML='<b>Vuoi annullare la richiesta?</b><p>Avvisiamo '+esc(imp)+' che non ti serve più.</p>'
+      +'<div class="due"><button type="button" class="si" id="an-si">Sì, annulla</button><button type="button" class="no" id="an-no">No, tienila</button></div>'
+      +'<div class="err" id="an-err" role="alert"></div>';
+    document.getElementById('an-no').onclick=function(){ carica(); };
+    document.getElementById('an-si').onclick=function(){
+      var si=this, e=document.getElementById('an-err'); si.disabled=true; si.textContent='Annullo…'; e.style.display='none';
+      fetch('/.netlify/functions/richiesta-annulla',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({t:t})})
+        .then(function(r){ return r.json().catch(function(){return {};}).then(function(j){ if(!r.ok) throw new Error(j.error||'Non sono riuscito ad annullarla. Riprova.'); return j; }); })
+        .then(function(){
+          document.getElementById('titolo').textContent='Richiesta annullata';
+          document.getElementById('sotto').textContent='';
+          document.getElementById('corpo').innerHTML='<p>Abbiamo avvisato '+esc(imp)+'. Non c’è altro da fare.</p><a class="btn" style="text-decoration:none" href="/">Torna a TrovaImpresa</a>';
+        })
+        .catch(function(err){ si.disabled=false; si.textContent='Sì, annulla'; e.textContent=err.message||'Non sono riuscito ad annullarla. Riprova.'; e.style.display='block'; });
+    };
   }
   function carica(){
     if(!/^[0-9a-f-]{36}$/i.test(t)) return ko('Il collegamento non è completo. Riaprilo dall’email che ti abbiamo mandato.');

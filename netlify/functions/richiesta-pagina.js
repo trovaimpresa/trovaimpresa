@@ -43,6 +43,7 @@ exports.handler = async (event) => {
         impresa: { id: c.impresaId, nome: giro.nomeImpresa(imp), tipo: imp && imp.tipo },
         richiesta: { lavoro: c.lavoro, dove: c.dove, testo: c.testo, quando: c.created_at, nome: giro.primoNome(c.nome) },
         puoScrivere: !!c.email,
+        puoAnnullare: !risposto && c.tab === 'preventivi',   /* 5 dic 2026: «Annulla la richiesta» (richiesta-annulla.js) */
         risposto, messaggi, altre
       });
     }
