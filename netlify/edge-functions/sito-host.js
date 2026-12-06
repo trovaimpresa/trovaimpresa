@@ -125,9 +125,23 @@ function blocco(D) {
     `<meta property="og:url" content="${esc(url)}">`,
     '<meta property="og:locale" content="it_IT">'
   ];
-  if (/^https:\/\//i.test(img)) {
-    r.push(`<meta property="og:image" content="${esc(img)}">`);
-    r.push('<meta name="twitter:card" content="summary_large_image">');
+  // 6 dic 2026 — senza foto ne' logo: l'anteprima disegnata (nome + colore),
+  // fatta da netlify/functions/sito-immagine.mjs. Stessa cosa per l'icona:
+  // il logo dell'impresa se c'e', se no le iniziali sul colore del sito.
+  const fatte = 'https://trovaimpresa.com/sito-immagine/' + encodeURIComponent(S.indirizzo);
+  const ogImg = /^https:\/\//i.test(img) ? img : fatte + '.png';
+  r.push(`<meta property="og:image" content="${esc(ogImg)}">`);
+  if (ogImg !== img) {
+    r.push('<meta property="og:image:width" content="1200">', '<meta property="og:image:height" content="630">');
+  }
+  r.push('<meta name="twitter:card" content="summary_large_image">');
+  const logo = String(I.logo_url || '').trim();
+  if (/^https:\/\//i.test(logo)) {
+    r.push(`<link rel="icon" href="${esc(logo)}">`, `<link rel="apple-touch-icon" href="${esc(logo)}">`);
+  } else {
+    r.push(`<link rel="icon" type="image/svg+xml" href="${esc(fatte)}-icona.svg">`,
+      `<link rel="icon" type="image/png" sizes="180x180" href="${esc(fatte)}-icona.png">`,
+      `<link rel="apple-touch-icon" href="${esc(fatte)}-icona.png">`);
   }
   r.push(datiStrutturati(D, url, T.descrizione));
   return { titolo: T.titolo, righe: r.join('\n') };
