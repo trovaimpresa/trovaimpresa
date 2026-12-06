@@ -78,6 +78,15 @@
   .rec .st{color:#f2b705;font-size:22px;letter-spacing:2px}
   .rec p{margin:10px 0 14px;font-size:18px;color:#2b2f36}
   .rec b{color:var(--c1)}
+  .recensioni.n1,.recensioni.n2{margin:0 auto}
+  .recensioni.n1{grid-template-columns:minmax(0,420px);justify-content:center}
+  .recensioni.n2{grid-template-columns:repeat(2,minmax(0,1fr));max-width:860px}
+  .rec-sint{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;justify-content:center;margin:-10px 0 28px;font-size:20px}
+  .rec-sint .st{color:#f2b705;font-size:28px;letter-spacing:2px}
+  .rec-sint b{color:var(--c1);font-size:22px}
+  .rec-sint .q{color:#5f6b7a;font-weight:600}
+  body.scuro .rec-sint b{color:#fff}
+  body.scuro .rec-sint .q{color:var(--tx2)}
 
   /* ---------- contatti ---------- */
   .contatti{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
@@ -253,6 +262,7 @@
 
   @media(max-width:900px){
     .lavori,.servizi,.recensioni,.passi{grid-template-columns:1fr}
+    .recensioni.n1,.recensioni.n2{grid-template-columns:1fr;max-width:none}
     .foto,.foto.otto{grid-template-columns:repeat(2,1fr)}
     .chi,.prev{grid-template-columns:1fr}
     .menu nav{display:none}
@@ -487,9 +497,13 @@
     }).join('') + '</div>';
   }
   function recensioniHtml(D) {
-    var r = (D.recensioni || []).slice(0, 3);
+    var r = (D.recensioni || []).slice(0, 6);
     if (!r.length) return '';
-    return '<section class="sez@@SF@@" id="recensioni"><div class="box"><h2 class="tit tit-c">Cosa dicono i clienti</h2><div class="recensioni">' +
+    /* 6 dic 2026: riga riassuntiva (media e quante). Il database ne manda al massimo 6. */
+    var media = r.reduce(function (t, x) { return t + (Number(x.stelle) || 0); }, 0) / r.length;
+    var quante = r.length >= 6 ? 'ultime 6 recensioni' : (r.length === 1 ? '1 recensione' : r.length + ' recensioni');
+    var sint = '<div class="rec-sint"><span class="st">' + stelle(media) + '</span><b>' + media.toFixed(1).replace('.', ',') + ' su 5</b><span class="q">' + quante + '</span></div>';
+    return '<section class="sez@@SF@@" id="recensioni"><div class="box"><h2 class="tit tit-c">Cosa dicono i clienti</h2>' + sint + '<div class="recensioni' + (r.length < 3 ? ' n' + r.length : '') + '">' +
       r.map(function (x) {
         return '<div class="rec"><div class="st">' + stelle(x.stelle) + '</div><p>“' + esc(x.testo) + '”</p><b>' + esc(x.nome || 'Cliente') + '</b></div>';
       }).join('') + '</div></div></section>';
@@ -504,6 +518,9 @@
       c.push('<a class="cont" href="mailto:' + esc(i.email) + '"><span class="tondino">' + ic('mail') + '</span><span><small>Email</small>' + esc(i.email) + '</span></a>');
     var dove = [i.citta, i.provincia && i.provincia !== i.citta ? '(' + i.provincia + ')' : ''].filter(Boolean).join(' ');
     if (dove) c.push('<div class="cont"><span class="tondino">' + ic('pin') + '</span><span><small>Dove lavoriamo</small>' + esc(dove) + (i.zone ? ' e ' + esc(i.zone) : '') + '</span></div>');
+    /* 6 dic 2026: «Come arrivare» = solo un link a Google Maps (niente mappa incorporata: niente cookie di terzi) */
+    if (D.sito.piano === 'star' && i.indirizzo && String(i.indirizzo).trim())
+      c.push('<a class="cont" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent([i.indirizzo, i.citta, i.provincia].filter(Boolean).join(', ')) + '" target="_blank" rel="noopener"><span class="tondino">' + ic('dx') + '</span><span><small>Come arrivare</small>Apri su Google Maps</span></a>');
     if (i.orari) c.push('<div class="cont"><span class="tondino">' + ic('orologio') + '</span><span><small>Orari</small>' + esc(i.orari) + '</span></div>');
     return '<div class="contatti">' + c.join('') + '</div>';
   }
