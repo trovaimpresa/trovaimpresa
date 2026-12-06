@@ -3732,7 +3732,10 @@ async function inizializza() {
     return Promise.resolve().then(fn).catch(function (err) { console.error('avvio pannello, ' + fn.name + ':', err); });
   }));
   caricaProfilo();
-  aggiornaBadgeMessaggi();
+  /* 6 dic 2026: pannelli-messaggi.js si carica in fondo alla pagina e a volte arriva DOPO:
+     senza questo controllo l'avvio dava errore e il numerino dei messaggi non compariva */
+  if (typeof aggiornaBadgeMessaggi === 'function') aggiornaBadgeMessaggi();
+  else window.addEventListener('load', function () { if (typeof aggiornaBadgeMessaggi === 'function') aggiornaBadgeMessaggi(); });
 }
 
 // CARICA RICHIESTE DI INCARICO (riusa la card/sezione ex "preventivi")

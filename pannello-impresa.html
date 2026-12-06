@@ -4079,7 +4079,10 @@ async function inizializza() {
   caricaNote();
   if (typeof sidebarMap !== 'undefined' && sidebarMap) sidebarMap.invalidateSize();
   caricaProfilo();
-  aggiornaBadgeMessaggi();
+  /* 6 dic 2026: pannelli-messaggi.js si carica in fondo alla pagina e a volte arriva DOPO:
+     senza questo controllo l'avvio dava errore e il numerino dei messaggi non compariva */
+  if (typeof aggiornaBadgeMessaggi === 'function') aggiornaBadgeMessaggi();
+  else window.addEventListener('load', function () { if (typeof aggiornaBadgeMessaggi === 'function') aggiornaBadgeMessaggi(); });
 
   // Apri la sezione indicata dall'hash (se presente e valida)
   const hashIniziale = window.location.hash.replace('#', '');
