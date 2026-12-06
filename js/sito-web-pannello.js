@@ -168,6 +168,10 @@
   '.sw-vt-giu{display:flex;align-items:center;gap:22px 30px;flex-wrap:wrap;margin-top:24px}' +
   '.sw-vt-btn{font:inherit;font-size:22px;font-weight:700;background:#ff8800;color:#0a2a4d;border:none;border-radius:8px;padding:18px 34px;cursor:pointer;box-shadow:0 8px 18px rgba(0,0,0,.25)}' +
   '.sw-vt-btn:hover{filter:brightness(1.06)}' +
+  '.sw-vt-perche{margin-top:24px;padding:22px 26px;border:1px solid rgba(255,255,255,.35);border-radius:14px}' +
+  '.sw-vt-perche h3{margin:0 0 12px;font-size:26px;color:#fff}' +
+  '.sw-vt-perche p{margin:0 0 10px;font-size:18px;line-height:1.5;color:#d6e2f4}.sw-vt-perche p:last-child{margin:0}.sw-vt-perche b{color:#fff}' +
+  '.sw-vt.attivo .sw-vt-perche{display:none}' +
   '.sw-vt-fidati{display:flex;flex-wrap:wrap;gap:10px 24px;list-style:none;margin:0;padding:0}' +
   '.sw-vt-fidati li{display:flex;gap:8px;align-items:center;font-size:18px;color:#d6e2f4}' +
   '.sw-vt-fidati svg{width:20px;height:20px;color:#ff8800;flex:0 0 20px}' +
@@ -244,6 +248,12 @@
             voce('Come lavoriamo, chi siamo, domande frequenti') + voce(P0.star.lavori + ' lavori e ' + P0.star.foto + ' foto') +
             voce('Modulo preventivi, WhatsApp e Chiama') + '</ul></div>' +
       '</div>' +
+      '<div class="sw-vt-perche"><h3>Perché si paga ogni mese?</h3>' +
+        '<p><b>Il sito è tuo.</b> Testi e foto restano salvati nel tuo pannello anche se smetti, e li scarichi quando vuoi.</p>' +
+        '<p><b>Non paghi il sito:</b> paghi perché resti online, sicuro e aggiornato, e perché c’è qualcuno che ti risponde.</p>' +
+        '<p><b>Smetti quando vuoi.</b> Il sito resta online fino alla fine del periodo pagato, poi si spegne. Se riprendi, torna com’era.</p>' +
+        '<p><b>Star:</b> il dominio .it è intestato a te. <b>Base:</b> l’indirizzo nome.trovaimpresa.com resta di TrovaImpresa.</p>' +
+        '<p><b>Con l’annuale spendi meno:</b> Base ' + P0.base.anno + ' € all’anno, Star ' + P0.star.anno + ' € all’anno.</p></div>' +
       '<div class="sw-vt-giu"><button type="button" class="sw-vt-btn" id="sw-vt-crea">Crea il tuo sito</button>' +
         '<ul class="sw-vt-fidati">' + voce('Le richieste arrivano solo a te') + voce('Paghi con carta, protetto da Stripe') + voce('Disdici quando vuoi') + '</ul></div>' +
       '<div class="sw-vt-on"><span>Il tuo sito è online: <a id="sw-vt-link" href="#" target="_blank" rel="noopener"></a></span>' +
