@@ -190,6 +190,17 @@
   '#sec-sito-web .sw-mp-btn .sw-btn{flex:1 1 260px;justify-content:center}' +
   '@media(min-width:1101px){body:has(#sec-sito-web.active){overflow-x:clip;overflow-y:visible}}' +
   'body:has(#sec-sito-web.active) #sidebar-map,body:has(#sec-sito-web.active) #vdc{display:none}' +
+  '@media(min-width:1101px){body:has(#sec-sito-web.active) .sidebar,body:has(#sec-sito-web.active) .mob-menu-btn,body:has(#sec-sito-web.active) .sidebar-overlay{display:none!important}body:has(#sec-sito-web.active) .main{margin-left:0!important}' +
+  '#sec-sito-web .sw-vede{top:64px;display:flex;flex-direction:column;height:calc(100vh - 90px);min-height:560px}' +
+  '#sec-sito-web .sw-vede .sw-m{flex:1;display:flex;flex-direction:column;overflow:auto}' +
+  '#sec-sito-web .sw-vede .sw-m-head{padding:64px 28px 56px}' +
+  '#sec-sito-web .sw-vede .sw-m-tondo{width:116px;height:116px;font-size:42px;margin-bottom:18px}' +
+  '#sec-sito-web .sw-vede .sw-m-nome{font-size:40px}#sec-sito-web .sw-vede .sw-m-citta{font-size:19px}' +
+  '#sec-sito-web .sw-vede .sw-m-frase{font-size:22px;max-width:520px;margin:14px auto 22px}' +
+  '#sec-sito-web .sw-vede .sw-m-btn span{font-size:19px;padding:14px 24px}' +
+  '#sec-sito-web .sw-vede .sw-m-sez{padding:28px 30px 8px}#sec-sito-web .sw-vede .sw-m-sez h4{font-size:23px;margin-bottom:14px}' +
+  '#sec-sito-web .sw-vede .sw-m-card div{font-size:17px;padding:16px 10px;min-height:56px}' +
+  '#sec-sito-web .sw-vede .sw-m-bollino{margin-top:auto;font-size:16px}}' +
   '@media(max-width:1100px){#sec-sito-web .sw-duo{grid-template-columns:minmax(0,1fr)}#sec-sito-web .sw-vede{position:static}}' +
   '@media(max-width:700px){' +
   ' #sec-sito-web .sw-d{padding:18px 16px}' +
