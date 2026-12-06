@@ -165,7 +165,7 @@ formazione, legge con fatica → risposte corte, passi numerati, numeri tra →�
   - Supabase → Edge Functions → Secrets: `ANTHROPIC_API_KEY` («supabase-max-sempre»).
   - Console Anthropic: organizzazione «Alex's Individual Org», ricarica automatica.
 - **Account**: il fondatore entra con `info@trovaimpresa.com` (stesso account di
-  prima); `pintoalessio@hotmail.it` è l'account di PROVA. `sono_il_fondatore()`
+  prima); l'account di PROVA è `prova.capo.impresa@trovaimpresa.com` (`pintoalessio@hotmail.it` non esiste più). `sono_il_fondatore()`
   è vera solo per il fondatore. Imprese finte «PROVA …» e
   `prova.operaio@trovaimpresa.com` (codice PROVA1): restano, decise da Alex.
 - **Email** (Resend): mittente `info@trovaimpresa.com`, tetto giornaliero → le
