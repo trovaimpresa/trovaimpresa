@@ -62,18 +62,33 @@
   .social a{width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;color:#fff}
   .social a:hover{background:rgba(255,255,255,.28)}
   .social .ic{width:24px;height:24px}
+  /* 6 dic 2026: Base — i punti veri dell'impresa (solo se accesi nel profilo) e le zone */
+  .punti-b{list-style:none;padding:0;margin:0 0 30px;display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+  .punti-b li{display:flex;align-items:center;gap:8px;font-size:18px;font-weight:700;background:rgba(255,255,255,.14);border-radius:999px;padding:9px 18px}
+  .punti-b .ic{width:22px;height:22px;color:var(--c2)}
+  .frase+.punti-b{margin-top:-8px}
+  .zone-b{margin-top:30px}
+  .zone-b h3{font-size:22px;color:var(--c1);margin:0 0 14px;display:flex;align-items:center;justify-content:center;gap:8px}
+  .zone-b h3 .ic{width:24px;height:24px;color:var(--c2s)}
+  .zone-b ul{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+  .zone-b li{background:#fff;border:1px solid #e3e8ef;border-radius:999px;padding:8px 18px;font-size:18px;font-weight:700;color:#2b2f36}
+  body.scuro .zone-b li{background:var(--card);border-color:var(--bordo);color:#eef1f5}
   .stelle-testa{margin-top:16px;font-size:18px;font-weight:700;display:flex;gap:8px;justify-content:center;align-items:center}
 
   /* ---------- lavori / servizi ---------- */
-  .lavori{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+  /* 6 dic 2026: le schede si centrano (con 2 lavori a 1440 px restava un buco a destra) */
+  .lavori{display:flex;flex-wrap:wrap;justify-content:center;gap:22px}
+  .lavori>.lavoro{flex:0 1 calc((100% - 44px) / 3);min-width:0}
   .lavoro{background:#fff;border:1px solid #e3e8ef;border-top:5px solid var(--c2);border-radius:18px;padding:30px 24px;text-align:center;box-shadow:0 10px 28px rgba(10,42,77,.06)}
   .lavoro .tondino{width:72px;height:72px;border-radius:50%;background:color-mix(in srgb,var(--c2) 14%,#fff);color:var(--c2s);display:flex;align-items:center;justify-content:center;margin:0 auto 16px}
   .lavoro .tondino .ic{width:36px;height:36px}
   .lavoro h3{margin:0;font-size:22px;color:var(--c1);font-weight:800}
 
   /* ---------- foto ---------- */
-  .foto{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-  .foto.otto{grid-template-columns:repeat(4,1fr)}
+  /* 6 dic 2026: anche le foto si centrano (con 4 foto restava un buco nell'ultima riga) */
+  .foto{display:flex;flex-wrap:wrap;justify-content:center;gap:14px}
+  .foto>a{flex:0 1 calc((100% - 28px) / 3);min-width:0}
+  .foto.otto>a{flex-basis:calc((100% - 42px) / 4)}
   .foto a{display:block;aspect-ratio:4/3;border-radius:14px;overflow:hidden;background:#eef1f5}
   .foto img{width:100%;height:100%;object-fit:cover;transition:transform .25s}
   .foto a:hover img{transform:scale(1.04)}
@@ -170,7 +185,6 @@
   .numeri b{display:block;font-size:42px;font-weight:800;line-height:1.1}
   .numeri span{font-size:17px;font-weight:700;opacity:.95}
 
-  .servizi{grid-template-columns:repeat(3,1fr)}
   .passi{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;counter-reset:p}
   .passo{background:#fff;border-radius:18px;padding:30px 26px;border:1px solid #e3e8ef;position:relative}
   .passo .n{width:54px;height:54px;border-radius:50%;background:var(--c1);color:#fff;font-size:24px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-bottom:16px}
@@ -267,9 +281,10 @@
   body.scuro .freccia{background:var(--card);color:#fff;box-shadow:0 8px 22px rgba(0,0,0,.5)}
 
   @media(max-width:900px){
-    .lavori,.servizi,.recensioni,.passi{grid-template-columns:1fr}
+    .lavori>.lavoro{flex-basis:100%}
+    .recensioni,.passi{grid-template-columns:1fr}
     .recensioni.n1,.recensioni.n2{grid-template-columns:1fr;max-width:none}
-    .foto,.foto.otto{grid-template-columns:repeat(2,1fr)}
+    .foto>a,.foto.otto>a{flex-basis:calc((100% - 14px) / 2)}
     .chi,.prev{grid-template-columns:1fr}
     .menu nav{display:none}
     .eroe{min-height:520px}
@@ -594,12 +609,26 @@
     var pezzo = {
       lavori: function () { return (s.lavori || []).length ? '<section class="sez@@SF@@" id="lavori"><div class="box"><h2 class="tit tit-c">I lavori che facciamo</h2>' + lavoriHtml(D, window.SITO_PIANI.base.lavori) + '</div></section>' : ''; },
       foto: function () { return foto.length ? '<section class="sez@@SF@@" id="foto"><div class="box"><h2 class="tit tit-c">Foto dei cantieri</h2>' + fotoHtml(foto, false) + '</div></section>' : ''; },
-      chi: function () { return s.chi_siamo ? '<section class="sez@@SF@@"><div class="box" style="max-width:860px;text-align:center"><h2 class="tit">Chi siamo</h2><p style="font-size:20px;white-space:pre-line;margin:0">' + esc(s.chi_siamo) + '</p></div></section>' : ''; },
+      chi: function () {
+        /* 6 dic 2026: se l'impresa non ha scritto «Chi siamo» nel modulo, si usa la descrizione del profilo (come lo Star) + le zone intere */
+        var chiTesto = String(s.chi_siamo || i.descrizione || '').trim();
+        var zone = String(i.zone || '').split(/\s*,\s*/).filter(Boolean);
+        if (!chiTesto && !zone.length) return '';
+        var zoneHtml = zone.length ? '<div class="zone-b"><h3>' + ic('pin') + 'Dove lavoriamo</h3><ul>' + [i.citta].concat(zone).filter(Boolean).map(function (z) { return '<li>' + esc(z) + '</li>'; }).join('') + '</ul></div>' : '';
+        return '<section class="sez@@SF@@" id="chi"><div class="box" style="max-width:860px;text-align:center"><h2 class="tit">' + (chiTesto ? 'Chi siamo' : 'Dove lavoriamo') + '</h2>' +
+          (chiTesto ? '<p style="font-size:20px;white-space:pre-line;margin:0">' + esc(chiTesto) + '</p>' + zoneHtml : zoneHtml.replace(/<h3>[\s\S]*?<\/h3>/, '')) + '</div></section>';
+      },
       recensioni: function () { return recensioniHtml(D); }
     };
     var mezzo = inFila(sezioniAccese(D).map(function (k) { return pezzo[k](); }));
+    /* 6 dic 2026: i punti veri, solo quelli accesi nel profilo (niente frasi inventate) */
+    var a = anni(i), pb = [];
+    if (a > 0) pb.push(a + (a === 1 ? ' anno' : ' anni') + ' di esperienza');
+    if (i.sopralluogo_gratuito) pb.push('Sopralluogo gratuito');
+    if (i.risponde_24h) pb.push('Rispondiamo entro 24 ore');
+    var puntiB = pb.length ? '<ul class="punti-b">' + pb.map(function (p) { return '<li>' + ic('ok') + esc(p) + '</li>'; }).join('') + '</ul>' : '';
     return '<header class="testa' + (sfondo ? ' su-foto' : '') + '"' + (sfondo ? ' style="background-image:url(\'' + esc(sfondo).replace(/'/g, '%27') + '\')"' : '') + '>' + tondoHtml(D, 'tondo') + '<h1 class="nome">' + esc(i.nome) + '</h1>' + dove +
-        (s.frase ? '<p class="frase">' + esc(s.frase) + '</p>' : '<div style="height:24px"></div>') +
+        (s.frase ? '<p class="frase">' + esc(s.frase) + '</p>' : '<div style="height:24px"></div>') + puntiB +
         '<div class="bottoni">' + contattiBottoni(D, 'pieno', 'bianco') + '<a class="btn linea" href="#preventivo">' + ic('mail') + 'Chiedi un preventivo</a></div>' + voto + socialHtml(D) + '</header>' +
       mezzo.html +
       moduloSezione(D, mezzo.sfondoDopo) +

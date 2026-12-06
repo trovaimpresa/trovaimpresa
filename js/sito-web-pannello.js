@@ -203,6 +203,9 @@
   '#sec-sito-web .sw-foto .sw-piu{opacity:1;background:#f3f5f8;border:2px dashed #b9c4d2;display:flex;align-items:center;justify-content:center;font-size:30px;color:#5f6b7a}' +
   '#sec-sito-web .sw-vuoto{font-size:16px;color:#3f4652;font-weight:600}' +
   '#sec-sito-web .sw-righe{display:grid;gap:12px}' +
+  '#sec-sito-web .sw-num-prof{display:none;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px;font-size:16px;font-weight:700;color:#0a2a4d;background:#eef5ff;border-radius:12px;padding:12px 15px}' +
+  '#sec-sito-web .sw-num-prof.on{display:flex}' +
+  '#sec-sito-web .sw-num-prof button{font:inherit;font-size:16px;font-weight:800;color:#fff;background:#0066ff;border:0;border-radius:10px;padding:9px 16px;cursor:pointer}' +
   '#sec-sito-web .sw-spunta{display:flex;align-items:center;gap:12px;font-size:17px;font-weight:700;color:#1a1a1a;border:1.5px solid #d6dde7;border-radius:12px;padding:12px 15px;cursor:pointer}' +
   '#sec-sito-web .sw-spunta input[type=checkbox]{width:22px;height:22px;accent-color:#0066ff;flex:0 0 22px}' +
   '#sec-sito-web .sw-spunta input[type=tel]{margin-left:auto;max-width:220px;padding:9px 12px}' +
@@ -453,7 +456,7 @@
           '<div class="sw-libero" id="sw-libero"></div></div>' +
 
         '<div class="sw-d"><div class="sw-d-tit"><span class="sw-n">3</span>La frase sotto il tuo nome</div>' +
-          '<input type="text" id="sw-frase" maxlength="110"></div>' +
+          '<input type="text" id="sw-frase" maxlength="110" placeholder="Es. Bagni e pavimenti a Rieti, con il preventivo scritto prima di iniziare."></div>' +
 
         '<div class="sw-d"><div class="sw-d-tit"><span class="sw-n">4</span>I lavori che fai</div>' +
           '<div class="sw-chip" id="sw-lavori"></div>' +
@@ -477,9 +480,9 @@
             '<label class="sw-spunta"><input type="checkbox" id="sw-wa-on">WhatsApp<input type="tel" id="sw-wa"></label>' +
             '<label class="sw-spunta"><input type="checkbox" id="sw-tel-on">Telefonata<input type="tel" id="sw-tel"></label>' +
             '<label class="sw-spunta"><input type="checkbox" id="sw-email-on">Email</label>' +
-          '</div></div>' +
+          '</div><div class="sw-num-prof" id="sw-num-prof"></div></div>' +
 
-        '<div class="sw-d"><div class="sw-d-tit"><span class="sw-n">8</span>Due righe su di te <span class="sw-facolt">Facoltativo</span></div>' +
+        '<div class="sw-d"><div class="sw-d-tit"><span class="sw-n">8</span>Due righe su di te</div>' +
           '<textarea id="sw-chi" maxlength="600" data-no-dettato placeholder="Es. Lavoriamo dal 1998, squadra di 5 persone, preventivo gratis in 48 ore."></textarea></div>' +
 
         '<div class="sw-d" id="sw-d-logo"><div class="sw-d-tit"><span class="sw-n">9</span>Il tuo logo</div>' +
@@ -590,11 +593,11 @@
       togliMessaggio();
       disegna();
     };
-    $('sw-wa-on').onchange = function () { S.wa.on = this.checked; disegnaVede(); };
-    $('sw-tel-on').onchange = function () { S.tel.on = this.checked; disegnaVede(); };
+    $('sw-wa-on').onchange = function () { S.wa.on = this.checked; disegnaVede(); numeroProfilo(); };
+    $('sw-tel-on').onchange = function () { S.tel.on = this.checked; disegnaVede(); numeroProfilo(); };
     $('sw-email-on').onchange = function () { S.email.on = this.checked; disegnaVede(); };
-    $('sw-wa').oninput = function () { S.wa.numero = this.value; };
-    $('sw-tel').oninput = function () { S.tel.numero = this.value; };
+    $('sw-wa').oninput = function () { S.wa.numero = this.value; numeroProfilo(); };
+    $('sw-tel').oninput = function () { S.tel.numero = this.value; numeroProfilo(); };
     $('sw-chi').oninput = function () { S.chi = this.value; disegnaSezioni(); disegnaVede(); };
     sec.querySelectorAll('input[name=sw-em]').forEach(function (r) { r.onchange = function () { S.emailImpresa = this.value; }; });
     $('sw-fb').oninput = function () { S.fb = this.value; };
@@ -1275,6 +1278,26 @@
     $('sw-m-sezioni').innerHTML = vedeSezioni();
   }
 
+  /* 6 dic 2026 — il numero si prende dal profilo SOLO quando il sito si crea.
+     Se poi l'impresa cambia numero nel profilo, qui compare «Usa il numero del
+     profilo»: lo mette nelle caselle, il Salva resta suo (niente cambia da solo). */
+  function cifre(t) { return String(t || '').replace(/[^0-9]/g, '').replace(/^(00)?39(?=3\d{8,9}$)/, ''); }
+  function numeroProfilo() {
+    var box = $('sw-num-prof'), i = impresa() || {};
+    if (!box) return;
+    var nWa = i.whatsapp || i.telefono || '', nTel = i.telefono || '';
+    var diverso = (S.wa.on && nWa && cifre(nWa) !== cifre(S.wa.numero)) || (S.tel.on && nTel && cifre(nTel) !== cifre(S.tel.numero));
+    box.className = 'sw-num-prof' + (diverso ? ' on' : '');
+    if (!diverso) { box.innerHTML = ''; return; }
+    box.innerHTML = '<span>Nel tuo profilo il numero è ' + esc(nTel || nWa) + '</span><button type="button" id="sw-num-usa">Usa il numero del profilo</button>';
+    $('sw-num-usa').onclick = function () {
+      if (S.wa.on && nWa) S.wa.numero = nWa;
+      if (S.tel.on && nTel) S.tel.numero = nTel;
+      $('sw-wa').value = S.wa.numero; $('sw-tel').value = S.tel.numero;
+      disegnaVede(); numeroProfilo();
+    };
+  }
+
   function riempiCampi() {
     $('sw-nome').value = S.indirizzo;
     $('sw-frase').value = S.frase;
@@ -1282,6 +1305,7 @@
     $('sw-tel-on').checked = S.tel.on; $('sw-tel').value = S.tel.numero;
     $('sw-email-on').checked = S.email.on;
     $('sw-chi').value = S.chi; $('sw-fb').value = S.fb; $('sw-ig').value = S.ig;
+    numeroProfilo();
     $('sw-lg-scritta').value = S.logo.scritta; $('sw-lg-sotto').value = S.logo.sotto;
   }
 
@@ -1317,14 +1341,14 @@
       /* prima volta: tutto quello che si puo' lo prendiamo dal profilo */
       if (S.pianoScelto) S.piano = S.pianoScelto;
       S.indirizzo = window.sitoIndirizzoDaNome(nomeImpresa(i));
-      var mest = i.mestiere ? String(i.mestiere).replace(/[-_]/g, ' ') : '';
-      S.frase = (mest ? mest.charAt(0).toUpperCase() + mest.slice(1) : 'Lavori fatti bene') + (i.citta ? ' a ' + i.citta + ' e provincia' : '');
+      /* 6 dic 2026: niente frase uguale per tutti («Muratore a Rieti e provincia»): la scrive l'impresa, obbligatoria */
+      S.frase = '';
       S.lavori = lavoriProposti().slice(0, max().lavori);
       S.foto = S.fotoDisponibili.slice(0, max().foto);
       S.wa = { on: !!(i.whatsapp || i.telefono), numero: i.whatsapp || i.telefono || '' };
       S.tel = { on: !!i.telefono, numero: i.telefono || '' };
       S.email = { on: !i.telefono && !i.whatsapp };
-      S.chi = '';
+      S.chi = String(i.descrizione || '').trim().slice(0, 600);   /* le sue parole del profilo, da ritoccare */
       S.logo = logoDiPartenza(i, null);
     }
     S.caricato = true;
@@ -1404,9 +1428,12 @@
     togliMessaggio();
     if (!S.caricato) return false;
     if (!S.libero) { messaggio('Scegli un indirizzo libero (domanda 2).', false); $('sw-nome').focus(); return false; }
+    /* 6 dic 2026: frase e «Due righe su di te» obbligatorie — ogni sito diverso dagli altri (per Google) */
+    if (S.frase.trim().length < 15) { messaggio('Scrivi la frase sotto il tuo nome (domanda 3): almeno 15 lettere.', false); $('sw-frase').focus(); return false; }
     if (!S.lavori.length) { messaggio('Scegli almeno un lavoro (domanda 4).', false); return false; }
     if (!S.wa.on && !S.tel.on && !S.email.on) { messaggio('Scegli almeno un modo per farti contattare (domanda 7).', false); return false; }
     if ((S.wa.on && !S.wa.numero.trim()) || (S.tel.on && !S.tel.numero.trim())) { messaggio('Scrivi il numero di telefono (domanda 7).', false); return false; }
+    if (S.chi.trim().length < 40) { messaggio('Scrivi due righe su di te (domanda 8): almeno 40 lettere.', false); $('sw-chi').focus(); return false; }
     var c = client(), d = datiDaSalvare(), r;
     if (S.riga) r = await c.from('siti_imprese').update(d).eq('id', S.riga.id).select('*');
     else r = await c.from('siti_imprese').insert(d).select('*');

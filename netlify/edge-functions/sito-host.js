@@ -94,7 +94,10 @@ function datiStrutturati(D, url, descr) {
   if (I.provincia) ind.addressRegion = String(I.provincia).trim();
   if (S.piano === 'star' && I.indirizzo && String(I.indirizzo).trim()) ind.streetAddress = String(I.indirizzo).trim();
   if (ind.addressLocality) o.address = ind;
-  const zone = [I.citta, I.zone].map(x => String(x || '').trim()).filter(Boolean);
+  /* 6 dic 2026: niente doppioni («Rieti, rieti»), senza badare alle maiuscole */
+  const visti = new Set();
+  const zone = [I.citta].concat(String(I.zone || '').split(/\s*[,;]\s*/)).map(x => String(x || '').trim())
+    .filter(z => { const k = z.toLowerCase(); if (!z || visti.has(k)) return false; visti.add(k); return true; });
   if (zone.length) o.areaServed = zone.join(', ');
   const logo = httpsOk(I.logo_url);
   if (logo) o.logo = logo;

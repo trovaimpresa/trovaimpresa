@@ -66,3 +66,48 @@
   a.onload = metti; a.onerror = metti;
   document.head.appendChild(a);
 })();
+
+/* 6 dic 2026 — «Visita il sito web» sotto le schede delle imprese che hanno il
+   Sito Base o Star ACCESO (pagine città e mestiere+città). Una sola chiamata
+   (sql/2026-12-06-siti-di-imprese.sql). Serve anche a Google: arriva ai siti
+   delle imprese da pagine che conosce già. Errore o nessun sito: niente cambia. */
+(function () {
+  var URL_RPC = 'https://nacvrsgkyfavykxjxszu.supabase.co/rest/v1/rpc/siti_di_imprese';
+  var CHIAVE = 'sb_publishable_TnPNRwYVQu3IlwY4GpZsUg_okv0sI0R';
+  function avvio() {
+    var carte = [], ids = [];
+    Array.prototype.forEach.call(document.querySelectorAll('a[href^="/profilo-impresa?id="]'), function (a) {
+      if (a.closest('.ti-sito-carta')) return;
+      var m = a.getAttribute('href').match(/[?&]id=(\d+)/);
+      if (!m) return;
+      carte.push({ a: a, id: m[1] });
+      if (ids.indexOf(Number(m[1])) < 0) ids.push(Number(m[1]));
+    });
+    if (!ids.length) return;
+    fetch(URL_RPC, { method: 'POST', headers: { apikey: CHIAVE, 'Content-Type': 'application/json' }, body: JSON.stringify({ _ids: ids.slice(0, 200) }) })
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (righe) {
+        var siti = {};
+        (righe || []).forEach(function (x) { if (x && /^https:\/\/[a-z0-9.-]+\/$/i.test(x.url || '')) siti[String(x.id)] = x.url; });
+        carte.forEach(function (c) {
+          var url = siti[c.id];
+          if (!url || !c.a.parentNode) return;
+          var box = document.createElement('div');
+          box.className = 'ti-sito-carta';
+          /* il link sta DENTRO il riquadro della scheda (in basso), ma non dentro il suo link */
+          var cs = getComputedStyle(c.a), pad = (parseFloat(cs.paddingLeft) || 18) + (parseFloat(cs.borderLeftWidth) || 0);
+          box.style.cssText = 'position:relative;display:flex;flex-direction:column;min-width:0';
+          c.a.parentNode.insertBefore(box, c.a);
+          box.appendChild(c.a);
+          c.a.style.flex = '1';
+          c.a.style.setProperty('padding-bottom', '50px', 'important');
+          var l = document.createElement('a');
+          l.href = url; l.target = '_blank'; l.rel = 'noopener';
+          l.textContent = 'Visita il sito web →';
+          l.style.cssText = 'position:absolute;left:' + pad + 'px;bottom:14px;font-size:15px;font-weight:800;color:#0066ff;text-decoration:none;padding:4px 0';
+          box.appendChild(l);
+        });
+      }).catch(function () {});
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', avvio); else avvio();
+})();
