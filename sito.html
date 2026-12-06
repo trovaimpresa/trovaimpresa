@@ -317,6 +317,15 @@
   body.scuro #priv h1,body.scuro #priv h2,body.scuro #priv a{color:#fff}
   body.scuro #priv .agg,body.scuro .m-priv{color:var(--tx2)}
   @media (max-width:640px){#priv .carta{margin:0;border-radius:0;padding:0 18px 28px;min-height:100%}#priv .testa-p{border-radius:0}#priv h1{font-size:23px}}
+  /* 6 dic 2026 — WHATSAPP FISSO sul telefono (solo sotto i 640 px, solo se l'impresa ha acceso WhatsApp).
+     Si nasconde quando il modulo preventivo e' a schermo (non copre «Invia la richiesta»). */
+  #wa-fisso{display:none}
+  @media (max-width:640px){
+    #wa-fisso{display:inline-flex;align-items:center;gap:10px;position:fixed;right:16px;bottom:16px;z-index:900;background:#128c4a;color:#fff;font:inherit;font-size:19px;font-weight:800;text-decoration:none;border-radius:999px;padding:0 24px 0 18px;height:62px;box-shadow:0 8px 24px rgba(0,0,0,.3);transition:opacity .2s,transform .2s}
+    #wa-fisso svg{width:30px;height:30px;flex:0 0 auto}
+    #wa-fisso.nascosto{opacity:0;pointer-events:none;transform:translateY(16px)}
+    body.con-wa .piede{padding-bottom:128px}
+  }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/js/sito-web-comune.js?v=7"></script>
@@ -864,6 +873,28 @@ function titoloDescr(D){
     legaFrecce();
     legaModulo(D);
     legaPrivacy(D);
+    legaWaFisso(D);
+  }
+
+  function legaWaFisso(D) {
+    var k = (D.sito.contatti || {}).whatsapp;
+    if (!k || !k.on || !k.numero || document.getElementById('wa-fisso')) return;
+    var a = document.createElement('a');
+    a.id = 'wa-fisso'; a.target = '_blank'; a.rel = 'noopener';
+    a.href = 'https://wa.me/' + waNumero(k.numero) + '?text=' + encodeURIComponent('Buongiorno, vi scrivo dal vostro sito.');
+    a.setAttribute('aria-label', 'Scrivici su WhatsApp');
+    a.innerHTML = ic('wa') + 'WhatsApp';
+    document.body.appendChild(a);
+    document.body.classList.add('con-wa');
+    /* nascosto finche' si vedono i pulsanti in alto o il modulo (li' c'e' gia' WhatsApp / «Invia») */
+    var da = [document.querySelector('.bottoni'), document.getElementById('modulo')].filter(Boolean), vis = {};
+    if (da.length && window.IntersectionObserver) {
+      var io = new IntersectionObserver(function (es) {
+        es.forEach(function (e) { vis[e.target.id || 'alto'] = e.isIntersecting; });
+        a.classList.toggle('nascosto', Object.keys(vis).some(function (k) { return vis[k]; }));
+      }, { threshold: 0.05 });
+      da.forEach(function (x) { if (!x.id) x.id = 'alto'; io.observe(x); });
+    }
   }
 
   /* ---------- PRIVACY E COOKIE (6 dic 2026) ----------
