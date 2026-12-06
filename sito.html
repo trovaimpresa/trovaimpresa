@@ -350,9 +350,33 @@
   .altri a{font-size:17px;font-weight:800;color:var(--c1);background:#fff;border:1.5px solid #d6dde7;border-radius:999px;padding:10px 18px;text-decoration:none}
   body.scuro .comprende li{color:var(--tx2)}
   body.scuro .altri a{background:transparent;color:#fff;border-color:rgba(255,255,255,.3)}
+  /* 6 dic 2026 notte — foto prima/dopo (si trascina la riga) */
+  .pd-griglia{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+  .pd-griglia.uno{grid-template-columns:minmax(0,640px);justify-content:center}
+  .pd{background:#fff;border:1px solid #e3e8ef;border-radius:18px;overflow:hidden;box-shadow:0 10px 28px rgba(10,42,77,.07)}
+  .pd-foto{position:relative;aspect-ratio:4/3;background:#eef1f5;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+  .pd-foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+  .pd-foto .pd-prima{clip-path:inset(0 calc(100% - var(--x,50%)) 0 0)}
+  .pd-linea{position:absolute;top:0;bottom:0;left:var(--x,50%);width:4px;margin-left:-2px;background:#fff;box-shadow:0 0 8px rgba(0,0,0,.35);pointer-events:none}
+  .pd-mano{position:absolute;top:50%;left:var(--x,50%);width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:#fff;color:var(--c1);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.3);pointer-events:none}
+  .pd-mano .ic{width:22px;height:22px}
+  .pd-foto input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}
+  .pd-et{position:absolute;top:14px;padding:6px 14px;border-radius:30px;font-size:15px;font-weight:800;letter-spacing:.04em;pointer-events:none}
+  .pd-et.p{left:14px;background:rgba(10,10,10,.65);color:#fff}
+  .pd-et.d{right:14px;background:var(--c2);color:var(--t2)}
+  .pd-testo{padding:24px 26px 26px}
+  .pd-testo h3{margin:0 0 14px;font-size:24px;color:var(--c1);line-height:1.25;display:flex;align-items:center;gap:8px}
+  .pd-testo h3 .ic{width:24px;height:24px;flex:0 0 24px;color:var(--c2s)}
+  .pd-testo p{margin:0 0 8px;font-size:17px}
+  .pd-vai{display:inline-block;margin-top:8px;font-weight:800;color:var(--c2s);text-decoration:none;font-size:17px}
+  body.scuro .pd{background:var(--card);border-color:var(--bordo);box-shadow:none}
+  body.scuro .pd-testo h3{color:#fff}
+  body.scuro .pd-testo p{color:var(--tx2)}
+  body.scuro .pd-vai,body.scuro .pd-testo h3 .ic,body.scuro a.lavoro .vai,body.scuro .comprende li .ic{color:var(--c2)}
+  @media(max-width:820px){.pd-griglia{grid-template-columns:1fr}.pd-testo{padding:20px}.pd-testo h3{font-size:22px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="/js/sito-web-comune.js?v=9"></script>
+<script src="/js/sito-web-comune.js?v=10"></script>
 <script src="/js/sito-logo.js?v=3"></script>
 </head>
 <body>
@@ -419,7 +443,12 @@
         facebook: '', instagram: '', stato: 'attivo',
         pagine: {
           'Bagni': { t: 'Rifacciamo il bagno completo in circa 10 giorni: togliamo il vecchio, rifacciamo tubi e scarichi, mettiamo piastrelle e sanitari nuovi.',
-            v: ['Bagno completo chiavi in mano', 'Vasca sostituita con la doccia', 'Tubi e scarichi nuovi', 'Piastrelle, sanitari e mobile'], f: [FOTO_ESEMPIO[1], FOTO_ESEMPIO[4], FOTO_ESEMPIO[6]] },
+            v: ['Bagno completo chiavi in mano', 'Vasca sostituita con la doccia', 'Tubi e scarichi nuovi', 'Piastrelle, sanitari e mobile'], f: [FOTO_ESEMPIO[1], FOTO_ESEMPIO[4], FOTO_ESEMPIO[6]],
+            pd: [{ p: '/img/sito-web/esempio/prima-1.svg', d: '/img/sito-web/esempio/dopo-1.svg', z: 'Fiumicino',
+              e: 'Piastrelle rotte, la vasca perdeva e c’era muffa sul soffitto.', a: 'Tolto tutto, tubi e scarichi nuovi, doccia al posto della vasca, piastrelle e sanitari nuovi. 9 giorni.' }] },
+          'Pavimenti': { t: '', v: [], f: [],
+            pd: [{ p: '/img/sito-web/esempio/prima-2.svg', d: '/img/sito-web/esempio/dopo-2.svg', z: 'Roma, Monteverde',
+              e: 'Vecchio pavimento in graniglia crepato e non in piano.', a: 'Massetto rifatto e parquet in rovere posato su 40 m².' }] },
           'Cucine': { t: 'Prepariamo la cucina prima che arrivino i mobili: impianto elettrico, attacchi dell’acqua e del gas, rivestimento e pavimento.',
             v: ['Prese e linee nuove', 'Attacchi acqua e gas al posto giusto', 'Rivestimento e pavimento'], f: [FOTO_ESEMPIO[2]] }
         },
@@ -433,7 +462,7 @@
   /* ---------- chi e' l'impresa: dall'indirizzo ---------- */
   function chiave() {
     var h = location.hostname.toLowerCase();
-    var m = location.pathname.match(/^\/sito\/([a-z0-9-]+)(\/servizi\/[a-z0-9-]+)?\/?$/i);
+    var m = location.pathname.match(/^\/sito\/([a-z0-9-]+)(\/servizi\/[a-z0-9-]+(\/[a-z0-9-]+)?)?\/?$/i);
     if (m) return m[1].toLowerCase() === 'esempio-base' ? 'esempio-star' : m[1].toLowerCase();
     var q = new URLSearchParams(location.search).get('s');
     if (q) return q.toLowerCase() === 'esempio-base' ? 'esempio-star' : q.toLowerCase();
@@ -448,7 +477,12 @@
 
   /* 6 dic 2026 sera — la pagina di un lavoro: /servizi/<slug> (sul .it) o /sito/<nome>/servizi/<slug> */
   function slugChiesto() {
-    var m = location.pathname.match(/\/servizi\/([a-z0-9-]+)\/?$/i);
+    var m = location.pathname.match(/\/servizi\/([a-z0-9-]+)(?:\/[a-z0-9-]+)?\/?$/i);
+    return m ? m[1].toLowerCase() : '';
+  }
+  /* 6 dic 2026 notte — la zona: /servizi/bagni/cittaducale */
+  function zonaChiesta() {
+    var m = location.pathname.match(/\/servizi\/[a-z0-9-]+\/([a-z0-9-]+)\/?$/i);
     return m ? m[1].toLowerCase() : '';
   }
   /* dove sta la home del sito: «» sul .it e sul sottodominio, «/sito/<nome>» su trovaimpresa.com */
@@ -462,6 +496,7 @@
     return '';
   }
   function linkPagina(slug) { return radice() + '/servizi/' + slug; }
+  function linkZona(slug, zs) { return radice() + '/servizi/' + slug + '/' + zs; }
   function linkCasa() { return radice() + '/' + location.search; }
 
   function paginaNonTrovata() {
@@ -637,6 +672,69 @@
     return '<header class="eroe" id="top" style="' + (copertina ? 'background-image:' + url(copertina) : '') + '"><div class="box">' + dentro + '</div></header>';
   }
 
+  /* ================= FOTO PRIMA/DOPO (6 dic 2026 notte, solo Star) =================
+     Regola in js/sito-web-comune.js (sitoPd, sitoPrimaDopo, sitoZone). Sotto ogni
+     prima/dopo il link porta alla pagina della sua zona (se c'e') o del suo lavoro. */
+  function pdCarta(D, y, conLink) {
+    var c = String(D.impresa.citta || '').trim(), vai = '';
+    if (conLink) {
+      var Z = window.sitoZone(D.sito, c).filter(function (z) { return z.slug === y.slug && z.zs === y.zs; })[0];
+      var P = window.sitoPagine(D.sito).filter(function (x) { return x.slug === y.slug; })[0];
+      if (Z) vai = '<a class="pd-vai" href="' + esc(linkZona(Z.slug, Z.zs)) + '">' + esc(Z.lavoro + ' a ' + Z.zona) + ' →</a>';
+      else if (P && conLink !== 'zone') vai = '<a class="pd-vai" href="' + esc(linkPagina(P.slug)) + '">' + esc(P.lavoro + (c ? ' a ' + c : '')) + ' →</a>';
+    }
+    var tit = esc(y.lavoro) + ' · ' + esc(y.z);
+    return '<div class="pd"><div class="pd-foto" style="--x:50%">' +
+      '<img src="' + esc(y.d) + '" alt="' + tit + ', dopo" loading="lazy">' +
+      '<img class="pd-prima" src="' + esc(y.p) + '" alt="' + tit + ', prima" loading="lazy">' +
+      '<span class="pd-et p">PRIMA</span><span class="pd-et d">DOPO</span><span class="pd-linea"></span>' +
+      '<span class="pd-mano">' + ic('sx') + ic('dx') + '</span>' +
+      '<input type="range" min="0" max="100" value="50" aria-label="Sposta per vedere prima e dopo"></div>' +
+      '<div class="pd-testo"><h3>' + ic('pin') + '<span>' + esc(y.lavoro) + ' · ' + esc(y.z) + '</span></h3>' +
+      (y.e ? '<p><b>Com’era:</b> ' + esc(y.e) + '</p>' : '') +
+      (y.a ? '<p><b>Cosa abbiamo fatto:</b> ' + esc(y.a) + '</p>' : '') + vai + '</div></div>';
+  }
+  /* i prima/dopo di una pagina (sitoPagine/sitoZone) non portano il loro lavoro: si aggiunge */
+  function pdDi(P, lista) { return lista.map(function (y) { return Object.assign({}, y, { lavoro: P.lavoro, slug: P.slug }); }); }
+  function pdSezione(D, lista, titolo, conLink) {
+    if (!lista.length) return '';
+    return '<section class="sez@@SF@@" id="prima-dopo"><div class="box"><h2 class="tit tit-c">' + esc(titolo) + '</h2>' +
+      '<div class="pd-griglia' + (lista.length < 2 ? ' uno' : '') + '">' + lista.map(function (y) { return pdCarta(D, y, conLink); }).join('') + '</div></div></section>';
+  }
+  function legaPd() {
+    Array.prototype.forEach.call(document.querySelectorAll('.pd-foto input'), function (r) {
+      r.oninput = function () { r.parentNode.style.setProperty('--x', r.value + '%'); };
+    });
+  }
+  /* COPIA in sito-host.js (titoloZona, descrZona) */
+  function titoloZona(D, Z) { return Z.lavoro + ' a ' + Z.zona + ' — ' + D.impresa.nome; }
+  function descrZona(Z) {
+    var y = Z.pd[0], t = (y.e ? 'Com’era: ' + y.e + ' ' : '') + (y.a ? 'Cosa abbiamo fatto: ' + y.a : '');
+    var d = t.trim() || Z.t;
+    return d.length > 160 ? d.slice(0, 157).replace(/\s+\S*$/, '') + '…' : d;
+  }
+  /* la pagina di una zona: /servizi/bagni/cittaducale */
+  function paginaZona(D, P, Z) {
+    var casa = linkCasa();
+    var nav = '<a href="' + esc(casa) + '#servizi">Servizi</a><a href="' + esc(casa) + '#chi">Chi siamo</a><a href="#contatti">Contatti</a>';
+    var menu = '<div class="menu"><div class="box">' + marcaHtml(D).replace('href="#top"', 'href="' + esc(casa) + '"') +
+      '<nav>' + nav + '</nav><a class="btn pieno" href="#preventivo"><span class="lng">Chiedi un preventivo</span><span class="cor">Preventivo</span></a></div></div>';
+    var testa = '<header class="eroe a-colore pag" id="top"><div class="box">' +
+      '<div class="briciole"><a href="' + esc(casa) + '">Home</a> › <a href="' + esc(linkPagina(P.slug)) + '">' + esc(P.lavoro) + '</a> › ' + esc(Z.zona) + '</div>' +
+      '<h1>' + esc(Z.lavoro) + ' a ' + esc(Z.zona) + '</h1><p class="frase">' + esc(P.t) + '</p>' +
+      '<div class="bottoni"><a class="btn pieno" href="#preventivo">Chiedi un preventivo</a>' + contattiBottoni(D, 'linea', 'linea') + '</div></div></header>';
+    var altre = window.sitoZone(D.sito, D.impresa.citta).filter(function (z) { return z.slug === P.slug && z.zs !== Z.zs; });
+    var c = String(D.impresa.citta || '').trim();
+    var pezzi = [pdSezione(D, pdDi(Z, Z.pd), 'Prima e dopo', false),
+      '<section class="sez@@SF@@"><div class="box"><h2 class="tit tit-c">' + esc(P.lavoro) + ' anche</h2><div class="altri" style="margin-top:0">' +
+        '<a href="' + esc(linkPagina(P.slug)) + '">' + esc(P.lavoro + (c ? ' a ' + c : '')) + '</a>' +
+        altre.map(function (z) { return '<a href="' + esc(linkZona(z.slug, z.zs)) + '">' + esc(z.lavoro + ' a ' + z.zona) + '</a>'; }).join('') +
+      '</div></div></section>',
+      recensioniHtml(D)];
+    var mezzo = inFila(pezzi);
+    return menu + testa + mezzo.html + moduloSezione(D, mezzo.sfondoDopo) + piedeHtml(D);
+  }
+
   /* ================= PAGINA DI UN LAVORO (6 dic 2026 sera, solo Star) =================
      Solo dati veri: le righe scritte dall'impresa, le sue voci, le sue foto,
      le sue zone, le sue recensioni. Il titolo lo scrive anche il server (sito-host.js). */
@@ -663,6 +761,9 @@
       (foto[0] ? '<div class="foto-chi" style="background-image:url(\'' + esc(foto[0]).replace(/'/g, '%27') + '\')" role="img" aria-label="' + esc(P.lavoro) + '"></div>' : '') + '</div></section>');
     if (foto.length > (P.v.length ? 1 : 0)) pezzi.push('<section class="sez@@SF@@"><div class="box"><h2 class="tit tit-c">I nostri lavori: ' + esc(P.lavoro) + '</h2>' +
       fotoHtml(P.v.length ? foto.slice(1) : foto, false).replace(/alt="Foto di un lavoro (\d+)"/g, 'alt="' + esc(P.lavoro) + ', lavoro $1"') + '</div></section>');
+    /* 6 dic 2026 notte: i prima/dopo di questo lavoro, subito dopo «Cosa comprende» */
+    var pdSez = pdSezione(D, pdDi(P, P.pd), P.lavoro + ': prima e dopo', 'zone');
+    if (pdSez) pezzi.splice(P.v.length ? 1 : 0, 0, pdSez);
     var altri = tutte.filter(function (x) { return x.slug !== P.slug; });
     pezzi.push('<section class="sez@@SF@@"><div class="box"><h2 class="tit tit-c">Dove lavoriamo</h2><p class="pag-zone">' + esc(zone.join(', ')) + (i.zone ? '' : (i.provincia ? ' e provincia' : ' e dintorni')) + '</p>' +
       (altri.length ? '<p class="pag-zone" style="margin-top:30px;font-weight:800">Facciamo anche</p><div class="altri" style="margin-top:14px">' + altri.map(function (x) { return '<a href="' + esc(linkPagina(x.slug)) + '">' + esc(x.lavoro) + '</a>'; }).join('') + '</div>' : '') + '</div></section>');
@@ -725,7 +826,13 @@
         '</div></div></section>';
       }
     };
-    var mezzo = inFila(accese.map(function (k) { return pezzo[k](); }));
+    /* 6 dic 2026 notte: «Prima e dopo» subito dopo «I nostri lavori» (o dopo i servizi, o in fondo) */
+    var pdSez = pdSezione(D, window.sitoPrimaDopo(s).slice(0, window.SITO_PD_MAX.n), 'Prima e dopo', true);
+    var dopoPd = accese.indexOf('foto') >= 0 && foto.length ? 'foto' : (accese.indexOf('lavori') >= 0 ? 'lavori' : '');
+    var fila = [];
+    accese.forEach(function (k) { fila.push(pezzo[k]()); if (k === dopoPd) fila.push(pdSez); });
+    if (!dopoPd) fila.push(pdSez);
+    var mezzo = inFila(fila);
 
     return '<div class="menu"><div class="box">' + marcaHtml(D) +
         '<nav>' + nav + '</nav><a class="btn pieno" href="#preventivo"><span class="lng">Chiedi un preventivo</span><span class="cor">Preventivo</span></a></div></div>' +
@@ -936,15 +1043,23 @@ function titoloDescr(D){
     document.body.classList.toggle('pul-tondi', R.pulsanti === 'tondi');
     document.body.classList.toggle('pul-squadrati', R.pulsanti === 'squadrati');
     if (R.tema === 'scuro') mc.content = getComputedStyle(document.body).getPropertyValue('--sf2').trim() || C.c1;
-    var slug = slugChiesto(), P = null;
+    var slug = slugChiesto(), P = null, zona = zonaChiesta(), Z = null;
     if (slug) {
       P = window.sitoPagine(D.sito).filter(function (x) { return x.slug === slug; })[0];
       if (!P) return paginaNonTrovata();
       document.title = titoloPagina(D, P);
       if (md) md.setAttribute('content', P.t.length > 160 ? P.t.slice(0, 157).replace(/\s+\S*$/, '') + '…' : P.t);
+      if (zona) {
+        Z = window.sitoZone(D.sito, i.citta).filter(function (x) { return x.slug === slug && x.zs === zona; })[0];
+        if (!Z) return paginaNonTrovata();
+        document.title = titoloZona(D, Z);
+        if (md) md.setAttribute('content', descrZona(Z));
+      }
     }
-    document.getElementById('sito').innerHTML = avviso + (P ? paginaLavoro(D, P) : sitoStar(D));
+    document.getElementById('sito').innerHTML = avviso + (Z ? paginaZona(D, P, Z) : P ? paginaLavoro(D, P) : sitoStar(D));
+    legaPd();
     if (P) { var sel = document.getElementById('m-lavoro'); if (sel) sel.value = P.lavoro; }
+    if (Z) { var dove = document.getElementById('m-citta'); if (dove) dove.value = Z.zona; }
     legaFrecce();
     legaModulo(D);
     legaPrivacy(D);

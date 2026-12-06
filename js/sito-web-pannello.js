@@ -79,6 +79,18 @@
   '#sec-sito-web .sw-pag-foto div{aspect-ratio:1;border-radius:10px;background:#eef1f5 center/cover;cursor:pointer;border:3px solid transparent;position:relative}' +
   '#sec-sito-web .sw-pag-foto div.on{border-color:#0066ff}' +
   '#sec-sito-web .sw-pag-foto div.on::after{content:"✓";position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;background:#0066ff;color:#fff;font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center}' +
+  /* 6 dic 2026 notte: prima e dopo, dentro ogni lavoro */
+  '#sec-sito-web .sw-pd-lista{display:flex;flex-direction:column;gap:12px}' +
+  '#sec-sito-web .sw-pd{border:1.5px solid #d6dde7;border-radius:14px;background:#fff;padding:14px}' +
+  '#sec-sito-web .sw-pd-foto{display:grid;grid-template-columns:1fr 1fr;gap:10px}' +
+  '#sec-sito-web .sw-pag-in label.sw-pd-f{position:relative;aspect-ratio:4/3;border-radius:12px;background:#eef1f5 center/cover no-repeat;border:2px dashed #b9c4d2;display:flex;align-items:center;justify-content:center;text-align:center;padding:8px;font-size:16px;font-weight:800;color:#0a2a4d;cursor:pointer;margin:0}' +
+  '#sec-sito-web .sw-pag-in label.sw-pd-f.pieno{border:2px solid transparent}' +
+  '#sec-sito-web .sw-pd-f input{display:none}' +
+  '#sec-sito-web .sw-pd-f span{position:absolute;top:8px;left:8px;background:rgba(10,10,10,.65);color:#fff;font-size:14px;font-weight:800;padding:3px 10px;border-radius:30px}' +
+  '#sec-sito-web .sw-pd-f.d span{background:#0066ff}' +
+  '#sec-sito-web .sw-pd-giu{display:flex;justify-content:flex-end;margin-top:10px}' +
+  '#sec-sito-web .sw-pd-togli{background:none;border:0;color:#c62828;font:inherit;font-size:15px;font-weight:800;cursor:pointer;padding:6px 4px}' +
+  '#sec-sito-web .sw-pd-add{width:100%;margin-top:12px;padding:14px;border:2px dashed #0066ff;border-radius:12px;background:#f4f8ff;color:#0066ff;font:inherit;font-size:17px;font-weight:800;cursor:pointer}' +
   '#sec-sito-web .sw-conta{margin-top:10px;font-size:15px;font-weight:700;color:#3f4652}' +
   '#sec-sito-web .sw-colori{display:grid;grid-template-columns:repeat(8,1fr);gap:12px}' +
   /* 6 dic 2026: la scrittura (dentro la domanda 5) */
@@ -703,11 +715,13 @@
         (foto.length ? '<label>Le foto di questo lavoro <span class="sw-facolt">Facoltativo</span></label><div class="sw-pag-foto">' + foto.map(function (u) {
           return '<div class="' + ((P.f || []).indexOf(u) >= 0 ? 'on' : '') + '" data-u="' + esc(u) + '" style="background-image:url(\'' + esc(u).replace(/'/g, '%27') + '\')"></div>';
         }).join('') + '</div>' : '') +
+        '<label>Prima e dopo <span class="sw-facolt">Facoltativo</span></label><div class="sw-pd-box"></div>' +
         '</div></details>';
     }).join('');
     box.querySelectorAll('details').forEach(function (det) {
       var P = pagina(det.getAttribute('data-l'));
       statoPagina(det);
+      disegnaPd(det.querySelector('.sw-pd-box'), P);
       det.querySelector('[data-k=t]').oninput = function () { P.t = this.value; statoPagina(det); };
       det.querySelector('[data-k=v]').oninput = function () {
         P.v = this.value.split('\n').map(function (x) { return x.trim().slice(0, M.voce); }).filter(Boolean).slice(0, M.voci);
@@ -724,13 +738,116 @@
       });
     });
   }
+  /* 6 dic 2026 notte — PRIMA E DOPO dentro ogni lavoro: P.pd = [{p, d, z, e, a}]
+     (regola di cosa si vede sul sito: sitoPd in js/sito-web-comune.js).
+     Le foto vanno nel deposito pubblico «foto-lavori», cartella dell'impresa, nome
+     «sito-pd-…»: quelle non piu' usate si tolgono dopo il salvataggio (pdPulisci). */
+  function disegnaPd(box, P) {
+    if (!box) return;
+    var M = window.SITO_PD_MAX;
+    if (!Array.isArray(P.pd)) P.pd = [];
+    box.innerHTML = '<div class="sw-pd-lista">' + P.pd.map(function (y, k) {
+      var f = function (q, tit) {
+        var u = y[q] || '';
+        return '<label class="sw-pd-f ' + q + (u ? ' pieno' : '') + '"' + (u ? ' style="background-image:url(\'' + esc(u).replace(/'/g, '%27') + '\')"' : '') + '><span>' + tit + '</span>' +
+          (y['_' + q] ? 'Carico…' : (u ? '' : '+ Foto ' + tit.toLowerCase())) + '<input type="file" accept="image/*" data-k="' + k + '" data-q="' + q + '"></label>';
+      };
+      return '<div class="sw-pd"><div class="sw-pd-foto">' + f('p', 'Prima') + f('d', 'Dopo') + '</div>' +
+        '<label>Dove (paese o quartiere)</label><input type="text" data-k="' + k + '" data-c="z" maxlength="' + M.z + '" placeholder="Es. Cittaducale" value="' + esc(y.z || '') + '">' +
+        '<label>Com’era</label><textarea rows="2" data-k="' + k + '" data-c="e" maxlength="' + M.e + '" placeholder="Es. Piastrelle rotte e la vasca che perdeva.">' + esc(y.e || '') + '</textarea>' +
+        '<label>Cosa abbiamo fatto</label><textarea rows="2" data-k="' + k + '" data-c="a" maxlength="' + M.e + '" placeholder="Es. Doccia al posto della vasca, tubi e piastrelle nuove.">' + esc(y.a || '') + '</textarea>' +
+        '<div class="sw-pd-giu"><button type="button" class="sw-pd-togli" data-k="' + k + '">Togli</button></div></div>';
+    }).join('') + '</div>' +
+      (P.pd.length < M.n ? '<button type="button" class="sw-pd-add">+ Aggiungi un prima e dopo</button>' : '');
+    box.querySelectorAll('[data-c]').forEach(function (el) {
+      el.oninput = function () { P.pd[+el.getAttribute('data-k')][el.getAttribute('data-c')] = el.value; };
+    });
+    box.querySelectorAll('.sw-pd-togli').forEach(function (b) {
+      b.onclick = function () { P.pd.splice(+b.getAttribute('data-k'), 1); disegnaPd(box, P); };
+    });
+    var add = box.querySelector('.sw-pd-add');
+    /* le ultime aggiunte in cima */
+    if (add) add.onclick = function () { P.pd.unshift({ p: '', d: '', z: '', e: '', a: '' }); disegnaPd(box, P); };
+    box.querySelectorAll('input[type=file]').forEach(function (inp) {
+      inp.onchange = function () {
+        var file = inp.files && inp.files[0]; if (!file) return;
+        var y = P.pd[+inp.getAttribute('data-k')], q = inp.getAttribute('data-q');
+        pdCarica(file, y, q, function () { disegnaPd(box, P); });
+      };
+    });
+  }
+  async function pdCarica(file, y, q, ridisegna) {
+    var c = client(), i = impresa();
+    if (!c || !i) return;
+    togliMessaggio();
+    y['_' + q] = 1; ridisegna();
+    try {
+      var prep = (typeof preparaFileUpload === 'function') ? await preparaFileUpload(file) : { file: file, compressa: false };
+      if (prep.errore) throw new Error(prep.errore);
+      var ext = prep.compressa ? 'jpg' : ((file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg');
+      var path = String(i.id) + '/sito-pd-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7) + '.' + ext;
+      var up = await c.storage.from('foto-lavori').upload(path, prep.file, { upsert: false, contentType: prep.compressa ? 'image/jpeg' : (file.type || 'image/jpeg'), cacheControl: '31536000' });
+      if (up.error) throw new Error(up.error.message);
+      var url = c.storage.from('foto-lavori').getPublicUrl(path).data.publicUrl;
+      y[q] = url;
+      S.pdCaricate = S.pdCaricate || [];
+      S.pdCaricate.push(url);
+    } catch (e) {
+      messaggio('Non sono riuscito a caricare la foto: ' + ((e && e.message) || 'riprova') + '.', false);
+    }
+    delete y['_' + q];
+    ridisegna();
+  }
+  /* i prima/dopo a meta' (una foto sola, zona vuota): si dice quale manca */
+  function pdManca() {
+    for (var n = 0; n < S.lavori.length; n++) {
+      var l = S.lavori[n], P = S.pagine[l];
+      var lista = (P && Array.isArray(P.pd)) ? P.pd : [];
+      for (var k = 0; k < lista.length; k++) {
+        var y = lista[k], vuoto = !y.p && !y.d && !String(y.z || '').trim() && !String(y.e || '').trim() && !String(y.a || '').trim();
+        if (vuoto) continue;
+        if (y._p || y._d) return 'Aspetta: una foto del prima e dopo di «' + l + '» si sta ancora caricando.';
+        if (!y.p) return 'Nel prima e dopo di «' + l + '» manca la foto di prima (domanda 4).';
+        if (!y.d) return 'Nel prima e dopo di «' + l + '» manca la foto di dopo (domanda 4).';
+        if (!window.sitoSlug(y.z)) return 'Nel prima e dopo di «' + l + '» scrivi dove (paese o quartiere) (domanda 4).';
+      }
+    }
+    return '';
+  }
+  /* le foto «sito-pd-» che non usa piu' nessuno: si tolgono dal deposito */
+  function pdUrl(pagine) {
+    var out = [];
+    Object.keys(pagine || {}).forEach(function (l) {
+      ((pagine[l] && pagine[l].pd) || []).forEach(function (y) { if (y && y.p) out.push(y.p); if (y && y.d) out.push(y.d); });
+    });
+    return out;
+  }
+  async function pdPulisci(prima, dopo) {
+    var c = client(), i = impresa();
+    if (!c || !i) return;
+    var tieni = {}, via = [];
+    dopo.forEach(function (u) { tieni[u] = 1; });
+    var cart = '/foto-lavori/' + String(i.id) + '/sito-pd-';
+    prima.concat(S.pdCaricate || []).forEach(function (u) {
+      var k = String(u || '').indexOf(cart);
+      if (k < 0 || tieni[u]) return;
+      var path = decodeURIComponent(String(u).slice(k + '/foto-lavori/'.length));
+      if (via.indexOf(path) < 0) via.push(path);
+    });
+    S.pdCaricate = [];
+    if (via.length) { try { await c.storage.from('foto-lavori').remove(via); } catch (e) { /* resta un file in piu', il sito va bene */ } }
+  }
+
   /* quello che si salva: solo i lavori scelti, solo se c'e' scritto qualcosa */
   function paginePerSalvare() {
-    var M = window.SITO_PAGINA_MAX, out = {};
+    var M = window.SITO_PAGINA_MAX, Q = window.SITO_PD_MAX, out = {};
     S.lavori.forEach(function (l) {
       var P = S.pagine[l]; if (!P) return;
       var t = String(P.t || '').trim().slice(0, M.t), v = (P.v || []).slice(0, M.voci), f = (P.f || []).slice(0, M.foto);
-      if (t || v.length || f.length) out[l] = { t: t, v: v, f: f };
+      var pd = (Array.isArray(P.pd) ? P.pd : []).filter(function (y) { return y.p && y.d && window.sitoSlug(y.z); }).slice(0, Q.n).map(function (y) {
+        return { p: y.p, d: y.d, z: String(y.z || '').trim().slice(0, Q.z), e: String(y.e || '').trim().slice(0, Q.e), a: String(y.a || '').trim().slice(0, Q.e) };
+      });
+      if (t || v.length || f.length || pd.length) out[l] = pd.length ? { t: t, v: v, f: f, pd: pd } : { t: t, v: v, f: f };
     });
     return out;
   }
@@ -1462,7 +1579,9 @@
     if (!S.wa.on && !S.tel.on && !S.email.on) { messaggio('Scegli almeno un modo per farti contattare (domanda 7).', false); return false; }
     if ((S.wa.on && !S.wa.numero.trim()) || (S.tel.on && !S.tel.numero.trim())) { messaggio('Scrivi il numero di telefono (domanda 7).', false); return false; }
     if (S.chi.trim().length < 40) { messaggio('Scrivi due righe su di te (domanda 8): almeno 40 lettere.', false); $('sw-chi').focus(); return false; }
-    var c = client(), d = datiDaSalvare(), r;
+    var pdM = pdManca();
+    if (pdM) { messaggio(pdM, false); return false; }
+    var c = client(), d = datiDaSalvare(), r, pdPrima = pdUrl(S.riga && S.riga.pagine);
     if (S.riga) r = await c.from('siti_imprese').update(d).eq('id', S.riga.id).select('*');
     else r = await c.from('siti_imprese').insert(d).select('*');
     if (r.error || !r.data || !r.data.length) {
@@ -1471,6 +1590,7 @@
       return false;
     }
     S.riga = r.data[0];
+    pdPulisci(pdPrima, pdUrl(S.riga.pagine));
     fotoSalvato();
     return true;
   }

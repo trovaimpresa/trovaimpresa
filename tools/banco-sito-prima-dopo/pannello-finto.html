@@ -1,0 +1,27 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;background:#f3f6fa;color:#1a1a1a}
+#lato{position:fixed;left:0;top:0;bottom:0;width:260px;background:#0a2a4d}
+#pannello .main{margin-left:260px;padding:28px}
+@media(max-width:900px){#lato{display:none}#pannello .main{margin-left:0;padding:12px}}
+</style></head><body>
+<div id="lato"></div>
+<div id="pannello"><div class="main"><section id="sec-dashboard"><div class="dash-quick-grid"></div></section></div></div>
+<script>
+window.open=function(){return {close:function(){},location:{}}};
+var impresaCorrente={id:1,nome_attivita:'Rossi Ristrutturazioni',citta:'Rieti',telefono:'3330000000',mestiere:'Muratore',descrizione:'Ristrutturiamo case a Rieti e provincia dal 2004, con il preventivo scritto prima di iniziare.'};
+var RIGA={id:'r1',impresa_id:1,piano:'star',periodo:'mese',indirizzo:'rossi',frase:'Bagni e pavimenti a Rieti',lavori:['Bagni','Pavimenti','Cucine'],colore:'verde',foto:[],contatti:{telefono:{on:true,numero:'3330000000'}},chi_siamo:'Ristrutturiamo case a Rieti e provincia dal 2004 con una squadra nostra.',stato:'attivo',aspetto:{},
+ pagine:{Bagni:{t:'Rifacciamo il bagno completo in circa 10 giorni: tubi, scarichi, piastrelle e sanitari nuovi.',v:['Tubi e scarichi nuovi'],f:[],pd:[{p:'/img/sito-web/esempio/prima-1.svg',d:'/img/sito-web/esempio/dopo-1.svg',z:'Cittaducale',e:'Piastrelle rotte, la vasca perdeva.',a:'Doccia al posto della vasca, piastrelle nuove.'}]}}};
+var LAST=null;function Q(tab){var agg=false;var q={update:function(d){LAST=d;agg=true;return q},select:function(){return q},eq:function(){return q},order:function(){return q},limit:function(){return q},
+  maybeSingle:function(){return Promise.resolve({data:tab==='siti_imprese'?RIGA:null})},
+  then:function(r){if(agg)return Promise.resolve({data:[Object.assign({},RIGA,LAST,{id:'r1'})]}).then(r);return Promise.resolve({data:tab==='lavori_foto'?[1,2,3,4,5,6].map(function(n){return{foto:'/img/sito-web/esempio/foto-'+n+'.svg'}}):[]}).then(r)}};return q;}
+var CARICATI=[],TOLTI=[];var sb={storage:{from:function(){return{upload:function(p){CARICATI.push(p);return Promise.resolve({data:{path:p}})},getPublicUrl:function(p){return{data:{publicUrl:'https://x.supabase.co/storage/v1/object/public/foto-lavori/'+p}}},remove:function(l){TOLTI.push.apply(TOLTI,l);return Promise.resolve({})}}}},from:Q,auth:{getSession:function(){return Promise.resolve({data:{session:{user:{id:'u1'}}}})}},rpc:function(){return Promise.resolve({data:true})}};
+function showSection(){var s=document.getElementById('sec-sito-web');if(s)s.style.display='block';}
+</script>
+<script src="/js/sito-web-comune.js"></script>
+<script src="/js/sito-logo.js"></script><script src="/js/sito-web-pannello.js"></script>
+<script>
+var t=setInterval(function(){var det=document.querySelector('#sw-pagine details[data-l="Bagni"]');if(!det)return;clearInterval(t);det.open=true;
+setTimeout(function(){det.scrollIntoView();document.body.dataset.pronto=1;},300);},150);
+</script>
+</body></html>
