@@ -120,6 +120,34 @@
   .punti .ic{width:26px;height:26px;color:var(--c2)}
   .eroe .bottoni{justify-content:flex-start}
 
+  /* 6 dic 2026 (gradino 2): gli stili della parte in alto (aspetto.testata) */
+  .testa.su-foto{position:relative;background:var(--c1) center/cover no-repeat;padding:96px 24px 90px}
+  .testa.su-foto::before{content:"";position:absolute;inset:0;background:color-mix(in srgb,var(--c1) 72%,transparent)}
+  .testa.su-foto>*{position:relative}
+  .eroe.a-colore{background-repeat:repeat;background-position:0 0;min-height:0;background-image:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px);background-size:28px 28px}
+  .eroe.a-colore::before{display:none}
+  .eroe.a-colore .box,.eroe.a-logo .box{text-align:center;padding-top:80px;padding-bottom:84px}
+  .eroe.a-colore h1,.eroe.a-colore .frase{margin-left:auto;margin-right:auto;text-align:center}
+  .eroe.a-colore .punti,.eroe.a-logo .punti{justify-content:center;grid-auto-flow:column;gap:26px}
+  .eroe.a-colore .bottoni,.eroe.a-logo .bottoni{justify-content:center}
+  .eroe.a-meta{display:grid;grid-template-columns:11fr 9fr;align-items:stretch;padding:0}
+  .eroe.a-meta::before{display:none}
+  .eroe.a-meta .testo{display:flex;align-items:center;justify-content:flex-end;padding:70px 48px 70px 24px;background-image:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px);background-size:28px 28px}
+  .eroe.a-meta .testo>div{width:100%;max-width:664px}
+  .eroe.a-meta .lato{background:#eef1f5 center/cover no-repeat;min-height:600px}
+  .eroe.a-logo{background:#f6f8fb;color:var(--c1);text-align:center;min-height:0}
+  .eroe.a-logo::before{display:none}
+  .eroe.a-logo .box{padding-top:56px;padding-bottom:64px}
+  .eroe .logo-gr{display:flex;justify-content:center;margin:0 auto 22px}
+  .eroe .logo-gr svg{display:block;width:auto;height:230px;max-width:100%}
+  .eroe .logo-gr .tondo{width:190px;height:190px;font-size:66px;margin:0}
+  .eroe.a-logo h1{margin:0 auto 14px}
+  .eroe.a-logo .frase{margin:0 auto 22px;text-align:center;color:#2b2f36}
+  .eroe.a-logo .punti{justify-content:center;grid-auto-flow:column;gap:26px;color:#1a1a1a}
+  .eroe.a-logo .punti .ic{color:var(--c2s)}
+  .eroe.a-logo .bottoni{justify-content:center}
+  .btn.scura{background:#fff;color:var(--c1);border:2px solid var(--c1)}
+
   .numeri{background:var(--c2);color:var(--t2)}
   .numeri .box{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px;padding-top:34px;padding-bottom:34px;text-align:center}
   .numeri b{display:block;font-size:42px;font-weight:800;line-height:1.1}
@@ -185,6 +213,13 @@
     .menu nav{display:none}
     .eroe{min-height:520px}
     .eroe h1{font-size:38px}
+    .eroe.a-meta{grid-template-columns:1fr}
+    .eroe.a-meta .lato{min-height:300px;order:-1}
+    .eroe.a-meta .testo{padding:46px 24px;justify-content:flex-start}
+    .eroe.a-colore .box{padding-top:56px;padding-bottom:60px}
+    .eroe.a-colore .punti,.eroe.a-logo .punti{grid-auto-flow:row;justify-content:start;text-align:left;max-width:420px;margin-left:auto;margin-right:auto}
+    .eroe .logo-gr svg{height:150px}
+    .eroe .logo-gr .tondo{width:140px;height:140px;font-size:48px}
   }
   @media(max-width:600px){
     body{font-size:17px}
@@ -201,6 +236,9 @@
     .menu .marca-logo svg{height:auto;max-height:50px}
     .menu .btn{width:auto;font-size:15px;padding:10px 14px}
     .eroe h1{font-size:32px}
+    .testa.su-foto{padding:64px 18px 60px}
+    .eroe.a-meta .lato{min-height:230px}
+    .eroe .logo-gr svg{height:110px}
     .modulo{padding:20px}
     .modulo .due{grid-template-columns:1fr}
   }
@@ -208,7 +246,7 @@
   .tit,.nome,.lavoro h3,.menu .marca,.eroe h1,.numeri b,.faq summary{font-family:var(--f-tit,inherit);font-weight:var(--f-peso,800);font-synthesis:none}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="/js/sito-web-comune.js?v=4"></script>
+<script src="/js/sito-web-comune.js?v=5"></script>
 <script src="/js/sito-logo.js?v=2"></script>
 </head>
 <body>
@@ -319,6 +357,8 @@
     return window.sitoLogoSvg({ modello: Number(l.modello), scritta: l.scritta || D.impresa.nome, sotto: l.sotto || '', icona: l.icona, c1: C.c1, c2: C.c2 });
   }
   function marcaHtml(D) {
+    /* «Logo grande»: il logo sta gia' al centro, nel menu resta solo il nome */
+    if (window.sitoTestata('star', (D.sito.aspetto || {}).testata) === 'logo' && logoScelto(D)) return '<a class="marca" href="#top"><span>' + esc(D.impresa.nome) + '</span></a>';
     var lg = logoScelto(D);
     if (lg) return '<a class="marca marca-logo" href="#top" aria-label="' + esc(D.impresa.nome) + '">' + lg + '</a>';
     return '<a class="marca" href="#top">' + tondoHtml(D, 'mini') + '<span>' + esc(D.impresa.nome) + '</span></a>';
@@ -402,7 +442,9 @@
     var dove = i.citta ? '<div class="citta">' + ic('pin') + esc(i.citta) + '</div>' : '';
     var voto = (i.num_recensioni > 0 && i.valutazione) ? '<div class="stelle-testa"><span style="color:#f2b705">' + stelle(i.valutazione) + '</span>' + Number(i.valutazione).toFixed(1).replace('.', ',') + ' su ' + i.num_recensioni + ' recensioni</div>' : '';
     var foto = fotoScelte(D, window.SITO_PIANI.base.foto);
-    return '<header class="testa">' + tondoHtml(D, 'tondo') + '<h1 class="nome">' + esc(i.nome) + '</h1>' + dove +
+    var stile = window.sitoTestata('base', (s.aspetto || {}).testata);
+    var sfondo = stile === 'foto' ? (i.copertina || foto[0] || '') : '';
+    return '<header class="testa' + (sfondo ? ' su-foto' : '') + '"' + (sfondo ? ' style="background-image:url(\'' + esc(sfondo).replace(/'/g, '%27') + '\')"' : '') + '>' + tondoHtml(D, 'tondo') + '<h1 class="nome">' + esc(i.nome) + '</h1>' + dove +
         (s.frase ? '<p class="frase">' + esc(s.frase) + '</p>' : '<div style="height:24px"></div>') +
         '<div class="bottoni">' + contattiBottoni(D, 'pieno', 'bianco') + '<a class="btn linea" href="#preventivo">' + ic('mail') + 'Chiedi un preventivo</a></div>' + voto + socialHtml(D) + '</header>' +
       ((s.lavori || []).length ? '<section class="sez" id="lavori"><div class="box"><h2 class="tit tit-c">I lavori che facciamo</h2>' + lavoriHtml(D, window.SITO_PIANI.base.lavori) + '</div></section>' : '') +
@@ -412,6 +454,27 @@
       /* il fondo si alterna con la sezione di sopra (recensioni e foto sono grigie) */
       moduloSezione(D, ((D.recensioni || []).length || (!s.chi_siamo && foto.length)) ? '' : 'grigia') +
       piedeHtml(D);
+  }
+
+  /* 6 dic 2026 (gradino 2): la parte in alto dello Star, 4 stili (aspetto.testata) */
+  function testaStar(D, copertina, punti) {
+    var i = D.impresa, s = D.sito;
+    var stile = window.sitoTestata('star', (s.aspetto || {}).testata);
+    if (!copertina && stile === 'meta') stile = 'colore';   /* senza foto la «foto grande» resta com'era (solo colore) */
+    var url = function (u) { return 'url(\'' + esc(u).replace(/'/g, '%27') + '\')'; };
+    var chiara = stile === 'logo';
+    var dentro = '<h1>' + esc(i.nome) + '</h1>' + (s.frase ? '<p class="frase">' + esc(s.frase) + '</p>' : '') +
+      '<ul class="punti">' + punti.map(function (p) { return '<li>' + ic('ok') + esc(p) + '</li>'; }).join('') + '</ul>' +
+      '<div class="bottoni"><a class="btn pieno" href="#preventivo">Chiedi un preventivo</a>' + contattiBottoni(D, chiara ? 'scura' : 'linea', chiara ? 'scura' : 'linea') + '</div>';
+    if (stile === 'meta')
+      return '<header class="eroe a-meta" id="top"><div class="testo"><div>' + dentro + '</div></div><div class="lato" style="background-image:' + url(copertina) + '" role="img" aria-label="Foto di un lavoro"></div></header>';
+    if (stile === 'logo') {
+      var lg = logoScelto(D);
+      return '<header class="eroe a-logo" id="top"><div class="box"><div class="logo-gr">' + (lg || tondoHtml(D, 'tondo')) + '</div>' +
+        (lg ? dentro.replace(/^<h1>[\s\S]*?<\/h1>/, '') : dentro) + '</div></header>';
+    }
+    if (stile === 'colore') return '<header class="eroe a-colore" id="top"><div class="box">' + dentro + '</div></header>';
+    return '<header class="eroe" id="top" style="' + (copertina ? 'background-image:' + url(copertina) : '') + '"><div class="box">' + dentro + '</div></header>';
   }
 
   /* ================= SITO STAR ================= */
@@ -447,11 +510,7 @@
 
     return '<div class="menu"><div class="box">' + marcaHtml(D) +
         '<nav>' + nav + '</nav><a class="btn pieno" href="#preventivo">Chiedi un preventivo</a></div></div>' +
-      '<header class="eroe" id="top" style="' + (copertina ? 'background-image:url(\'' + esc(copertina).replace(/'/g, '%27') + '\')' : '') + '"><div class="box">' +
-        '<h1>' + esc(i.nome) + '</h1>' + (s.frase ? '<p class="frase">' + esc(s.frase) + '</p>' : '') +
-        '<ul class="punti">' + punti.map(function (p) { return '<li>' + ic('ok') + esc(p) + '</li>'; }).join('') + '</ul>' +
-        '<div class="bottoni"><a class="btn pieno" href="#preventivo">Chiedi un preventivo</a>' + contattiBottoni(D, 'linea', 'linea') + '</div>' +
-      '</div></header>' +
+      testaStar(D, copertina, punti) +
       (numeri.length >= 2 ? '<div class="numeri"><div class="box">' + numeri.map(function (n) { return '<div><b>' + esc(n[0]) + '</b><span>' + esc(n[1]) + '</span></div>'; }).join('') + '</div></div>' : '') +
       ((s.lavori || []).length ? '<section class="sez" id="servizi"><div class="box"><h2 class="tit tit-c">I nostri servizi</h2>' + lavoriHtml(D, window.SITO_PIANI.star.lavori) + '</div></section>' : '') +
       '<section class="sez grigia"><div class="box"><h2 class="tit tit-c">Come funziona</h2><div class="passi">' +

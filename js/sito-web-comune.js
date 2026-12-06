@@ -51,6 +51,18 @@
     var C = window.SITO_COLORI[colore] || window.SITO_COLORI.blu, t2 = window.sitoTestoSu(C.c2);
     return { '--c1': C.c1, '--c2': C.c2, '--t2': t2, '--c2s': t2 === '#ffffff' ? C.c2 : C.c1 };
   };
+  /* 6 dic 2026 (gradino 2): la parte in alto del sito. Si sceglie in siti_imprese.aspetto.testata.
+     Senza scelta: Base = colore, Star = foto (come prima). Uno stile non del piano torna al suo. */
+  window.SITO_TESTATE = {
+    colore: { nome: 'Colore pieno', piani: ['base', 'star'] },
+    foto:   { nome: 'Foto grande',  piani: ['base', 'star'] },
+    meta:   { nome: 'Foto a metà',  piani: ['star'] },
+    logo:   { nome: 'Logo grande',  piani: ['star'] }
+  };
+  window.sitoTestata = function (piano, k) {
+    var T = window.SITO_TESTATE[k], p = piano === 'star' ? 'star' : 'base';
+    return (T && T.piani.indexOf(p) >= 0) ? k : (p === 'star' ? 'foto' : 'colore');
+  };
   window.SITO_PIANI = {
     base: { nome: 'Sito Base', mese: 9,  anno: 89,  lavori: 3, foto: 6 },
     star: { nome: 'Sito Star', mese: 29, anno: 290, lavori: 6, foto: 8 }
