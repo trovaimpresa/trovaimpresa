@@ -188,6 +188,33 @@
   /* 6 dic 2026 — AREA IMPRESA (#agenda): i sopralluoghi chiesti dal sito, solo per l'impresa */
   #area{position:fixed;inset:0;z-index:1000;background:#f4f6f9;overflow-y:auto;color:#1a1a1a}
   #area[hidden]{display:none}
+  /* 6 dic 2026 — STATISTICHE del sito nell'Area impresa (foto approvate da Alex) */
+  #area .st{display:grid;gap:16px;margin:4px 0 30px}
+  #area .st-t{font-size:26px;color:var(--c1);margin:8px 0 2px}
+  #area .st-carte{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  #area .st-c{background:#fff;border-radius:18px;padding:22px 24px;box-shadow:0 10px 30px rgba(10,42,77,.08);border-top:6px solid var(--c2);display:grid;gap:6px}
+  #area .st-c b{font-size:46px;line-height:1;color:var(--c1)}
+  #area .st-c span{font-size:17px;font-weight:700;color:#3f4652}
+  #area .st-due{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+  #area .st-b{background:#fff;border-radius:18px;padding:20px 24px;box-shadow:0 10px 30px rgba(10,42,77,.08)}
+  #area .st-b h3{font-size:19px;margin:0 0 14px;color:var(--c1)}
+  #area .st-giorni{display:flex;align-items:flex-end;gap:3px;height:150px}
+  #area .st-giorni i{flex:1;background:var(--c2);border-radius:4px 4px 0 0;min-height:4px}
+  #area .st-asse{display:flex;justify-content:space-between;font-size:14px;color:#5f6b7a;margin-top:6px}
+  #area .st-f{display:grid;grid-template-columns:170px minmax(0,1fr) 50px;align-items:center;gap:10px;font-size:16px;margin:9px 0}
+  #area .st-f b,#area .st-p b{text-align:right;color:var(--c1)}
+  #area .st-bar{background:#eef2f7;border-radius:8px;height:16px;overflow:hidden}
+  #area .st-bar i{display:block;height:100%;background:var(--c2);border-radius:8px}
+  #area .st-p{display:flex;justify-content:space-between;font-size:17px;padding:10px 0;border-top:1px solid #eef2f7}
+  #area .st-p:first-of-type{border-top:0}
+  #area .st-nota{font-size:15px;color:#5f6b7a;margin:0}
+  #area .ar-testa-btn{display:flex;gap:10px;flex:0 0 auto}
+  @media(max-width:760px){#area .ar-testa-btn{gap:8px}#area .ar-testa-btn .chiudi{padding:10px 12px;font-size:16px}#area .testa-p{gap:10px}}
+  @media(max-width:760px){
+    #area .st-carte,#area .st-due{grid-template-columns:minmax(0,1fr)}
+    #area .st-c{padding:16px 18px}#area .st-c b{font-size:38px}
+    #area .st-f{grid-template-columns:120px minmax(0,1fr) 40px;font-size:15px}
+  }
   #area .ar-box{max-width:1100px;margin:0 auto;padding:28px 24px 60px}
   #area .testa-p{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px}
   #area h1{font-size:34px;color:var(--c1);margin:0;line-height:1.2}
@@ -430,7 +457,7 @@
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/js/sito-web-comune.js?v=10"></script>
-<script src="/js/sito-logo.js?v=3"></script>
+<script src="/js/sito-logo.js?v=4"></script>
 </head>
 <body>
 <div id="sito"></div>
@@ -1174,6 +1201,64 @@ function titoloDescr(D){
     legaModulo(D);
     legaPrivacy(D); legaArea(D);
     legaWaFisso(D);
+    contaSito(D);
+  }
+
+  /* ================= 6 dic 2026 — STATISTICHE: IL SITO CONTA LE VISITE =================
+     Alex ha approvato dalle foto. Una riga per pagina aperta e per tocco su
+     «Chiama»/«WhatsApp» → sito_conta() (sql/2026-12-06-sito-statistiche.sql).
+     ⛔ Niente cookie, niente localStorage/sessionStorage, niente IP: si manda solo
+     la pagina, da dove arriva (dal referrer, ridotto a una parola) e telefono sì/no.
+     La Privacy (sezione «Cookie») lo dice: se cambia cosa si manda, cambia anche lei.
+     Non conta: il sito di esempio, l'anteprima su trovaimpresa.com/sito/…, i robot,
+     e il titolare entrato nell'Area impresa su questo indirizzo.
+     I tocchi dentro l'Area impresa e la Privacy non contano (lì ci sono i telefoni dei clienti). */
+  function contaSito(D) {
+    try {
+      if (D.demo || !D.impresa || !D.impresa.id || D.sito.stato !== 'attivo') return;
+      var h = location.hostname;
+      if (/^(www\.)?trovaimpresa\.(com|it)$/.test(h) || /netlify\.app$|^localhost$|^127\./.test(h)) return;
+      var ua = navigator.userAgent || '';
+      if (/bot|crawl|spider|slurp|preview|headless|lighthouse|pingdom|gtmetrix|semrush|ahrefs|mediapartners|adsbot|google-|googleother/i.test(ua) || navigator.webdriver) return;
+      if (document.visibilityState === 'prerender') return;
+      var tel = (window.innerWidth || 1000) < 768;
+      var fonte = (function () {
+        if (/[?&]da=qr\b/.test(location.search)) return 'qr';
+        var r = ''; try { r = document.referrer ? new URL(document.referrer).hostname.toLowerCase() : ''; } catch (_) {}
+        if (!r) return 'diretto';
+        if (r === h) return 'interno';
+        if (/(^|\.)google\./.test(r)) return 'google';
+        if (/(^|\.)bing\.com$/.test(r)) return 'bing';
+        if (/whatsapp|^wa\.me$/.test(r)) return 'whatsapp';
+        if (/trovaimpresa\./.test(r)) return 'trovaimpresa';
+        if (/facebook\.|(^|\.)fb\.|instagram\.|(^|\.)t\.co$|linkedin\.|tiktok\.|(^|\.)x\.com$|twitter\./.test(r)) return 'social';
+        return 'altro';
+      })();
+      var manda = function (tipo, fon) {
+        try {
+          fetch(SU + '/rest/v1/rpc/sito_conta', { method: 'POST', keepalive: true,
+            headers: { 'apikey': SK, 'Authorization': 'Bearer ' + SK, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ _impresa: D.impresa.id, _tipo: tipo, _pagina: (location.pathname || '/').slice(0, 120), _fonte: fon, _telefono: tel })
+          })['catch'](function () {});
+        } catch (_) {}
+      };
+      var titolare = false;
+      var via = function () {
+        if (titolare) return;
+        manda('visita', fonte);
+        document.addEventListener('click', function (e) {
+          if (titolare || !e.target.closest) return;
+          var a = e.target.closest('a[href]'); if (!a || a.closest('#area,#priv')) return;
+          var href = a.getAttribute('href') || '';
+          if (/^tel:/i.test(href)) manda('chiama', null);
+          else if (/wa\.me\//i.test(href)) manda('whatsapp', null);
+        }, true);
+      };
+      if (sc && sc.auth) {
+        sc.auth.getSession().then(function (r) { titolare = !!(r && r.data && r.data.session); via(); }, via);
+      } else via();
+      window.__sitoTitolare = function () { titolare = true; };   /* chi entra nell'Area impresa smette di contare */
+    } catch (_) {}
   }
 
   function legaWaFisso(D) {
@@ -1201,7 +1286,8 @@ function titoloDescr(D){
      Titolare = l'impresa (i dati del modulo arrivano a lei). TrovaImpresa e' il
      fornitore tecnico. Il testo si scrive con i dati dell'impresa; se manca un dato
      la riga si salta. ⛔ Se il sito comincia a usare cookie, statistiche o mappe di
-     altri, cambia ANCHE la sezione «Cookie». */
+     altri, cambia ANCHE la sezione «Cookie». 6 dic 2026: aggiunte le statistiche
+     anonime (contaSito → sito_conta): scritte nel paragrafo «Statistiche anonime». */
   function privacyHtml(D) {
     var i = D.impresa, nome = esc(i.nome || 'L’impresa');
     var dove = [i.indirizzo, [i.citta, i.provincia && i.provincia !== i.citta ? '(' + i.provincia + ')' : ''].filter(Boolean).join(' ')].filter(Boolean).join(', ');
@@ -1229,7 +1315,8 @@ function titoloDescr(D){
       '<p>Puoi chiedere all’impresa di vedere i tuoi dati, correggerli, cancellarli, limitarne l’uso o avere una copia. Scrivi' + (i.email ? ' a ' + mail : ' ai contatti qui sopra') + '. Se pensi che i tuoi dati non siano trattati bene, puoi fare reclamo al Garante per la protezione dei dati personali (<a href="https://www.garanteprivacy.it" target="_blank" rel="noopener">garanteprivacy.it</a>).</p>' +
       '<p>Dopo aver inviato una richiesta puoi anche annullarla dal pulsante «Annulla la richiesta».</p>' +
       '<h2>Cookie</h2>' +
-      '<p>Questo sito <b>non salva cookie</b> sul tuo telefono o computer e non usa statistiche, pubblicità né strumenti che ti seguono. Per questo non vedi nessun banner dei cookie. Solo se il titolare entra nella sua «Area impresa», il browser tiene un dato tecnico per restare dentro (non serve un consenso: e’ necessario al servizio).</p>' +
+      '<p>Questo sito <b>non salva cookie</b> sul tuo telefono o computer e non usa pubblicità né strumenti che ti seguono. Per questo non vedi nessun banner dei cookie. Solo se il titolare entra nella sua «Area impresa», il browser tiene un dato tecnico per restare dentro (non serve un consenso: e’ necessario al servizio).</p>' +
+      '<p><b>Statistiche anonime.</b> Per far sapere all’impresa quante persone guardano il sito, ogni volta che apri una pagina o tocchi «Chiama» o «WhatsApp» il sito segna soltanto: quale pagina, da dove arrivi (per esempio «Google» o «Facebook»), se usi un telefono o un computer, e l’ora. Non salva niente sul tuo dispositivo, non segna il tuo indirizzo IP e non può sapere chi sei: per questo non serve il consenso. I numeri li vede solo l’impresa, tutti insieme.</p>' +
       '<p>Alcuni file tecnici del sito arrivano da un servizio di distribuzione (jsDelivr): come ogni sito, vede il tuo indirizzo IP nel momento in cui li scarica. I pulsanti WhatsApp, Facebook e Instagram sono semplici collegamenti: se li tocchi, esci dal sito e vale la privacy di quel servizio.</p>' +
       '<p class="agg">Ultimo aggiornamento: dicembre 2026.</p></div>';
   }
@@ -1285,8 +1372,12 @@ function titoloDescr(D){
     var box = document.getElementById('area');
     if (!box) { box = document.createElement('div'); box.id = 'area'; box.setAttribute('hidden', ''); box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Area impresa'); document.body.appendChild(box); }
     var aperto = false, righe = [], mese = new Date(); mese.setDate(1);
-    var testa = '<div class="testa-p"><h1>Area impresa</h1><button type="button" class="chiudi" data-area-chiudi>Chiudi ✕</button></div>';
-    var mostra = function (h) { box.innerHTML = '<div class="ar-box">' + testa + h + '</div>'; };
+    var testa = function (esci) {
+      return '<div class="testa-p"><h1>Area impresa</h1><div class="ar-testa-btn">' + (esci ? '<button type="button" class="chiudi" data-ar-esci>Esci</button>' : '') +
+        '<button type="button" class="chiudi" data-area-chiudi>Chiudi ✕</button></div></div>';
+    };
+    var stat = null;   /* le statistiche del sito (mio_sito_statistiche) */
+    var mostra = function (h, esci) { box.innerHTML = '<div class="ar-box">' + testa(esci) + h + '</div>'; };
     var entra = function (msg) {
       mostra('<div class="ar-carta"><form class="ar-entra" id="ar-form" novalidate>' +
         '<p style="margin:0;font-size:17px">Entra con l’email e la password di TrovaImpresa.</p>' +
@@ -1306,6 +1397,51 @@ function titoloDescr(D){
         carica();
       };
     };
+
+    /* 6 dic 2026 — STATISTICHE in cima all'Area impresa (foto approvate da Alex) */
+    var ST_FONTI = { google: 'Google', bing: 'Bing', trovaimpresa: 'TrovaImpresa', social: 'Facebook, Instagram e social',
+      whatsapp: 'WhatsApp', qr: 'QR (locandina, cartello, furgone)', diretto: 'Scritto a mano o da un’app', altro: 'Altri siti' };
+    var stPagina = function (pth) {
+      var m = String(pth || '/').match(/\/servizi\/([^/]+)(?:\/([^/]+))?/);
+      if (!m) return 'La pagina principale';
+      if (m[2]) { var z = window.sitoZone(D.sito, D.impresa.citta).filter(function (x) { return x.slug === m[1] && x.zs === m[2]; })[0]; if (z) return z.lavoro + ' a ' + z.zona; }
+      var p = window.sitoPagine(D.sito).filter(function (x) { return x.slug === m[1]; })[0];
+      return p ? p.lavoro : m[1].replace(/-/g, ' ');
+    };
+    var stHtml = function (S) {
+      if (!S) return '';
+      var n = function (x) { return Number(x || 0).toLocaleString('it-IT'); };
+      var fonti = (S.fonti || []).filter(function (f) { return f.n > 0; });
+      var pagine = S.pagine || [];
+      var giorni = S.giorni || [];
+      var max = Math.max.apply(null, fonti.map(function (f) { return f.n; }).concat([1]));
+      var maxg = Math.max.apply(null, giorni.concat([1]));
+      var barre = giorni.map(function (v) { return '<i style="height:' + (v ? Math.max(4, Math.round(v / maxg * 100)) : 0) + '%" title="' + v + '"></i>'; }).join('');
+      var dal = '';
+      try { dal = S.conta_dal ? new Date(S.conta_dal).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' }) : ''; } catch (_) {}
+      return '<div class="st">' +
+        '<h2 class="st-t">Il tuo sito negli ultimi 30 giorni</h2>' +
+        '<div class="st-carte">' +
+          '<div class="st-c"><b>' + n(S.visite) + '</b><span>visite al sito</span></div>' +
+          '<div class="st-c"><b>' + n(S.richieste) + '</b><span>richieste di preventivo</span></div>' +
+          '<div class="st-c"><b>' + n((S.chiama || 0) + (S.whatsapp || 0)) + '</b><span>hanno toccato «Chiama» o «WhatsApp»</span></div>' +
+        '</div>' +
+        '<div class="st-due">' +
+          '<div class="st-b"><h3>Visite giorno per giorno</h3><div class="st-giorni">' + barre + '</div><div class="st-asse"><span>30 giorni fa</span><span>oggi</span></div></div>' +
+          '<div class="st-b"><h3>Da dove arrivano</h3>' + (fonti.length ? fonti.map(function (f) {
+            return '<div class="st-f"><span>' + esc(ST_FONTI[f.fonte] || 'Altri siti') + '</span><div class="st-bar"><i style="width:' + Math.round(f.n / max * 100) + '%"></i></div><b>' + n(f.n) + '</b></div>';
+          }).join('') : '<p class="st-nota">Ancora nessuna visita.</p>') + '</div>' +
+        '</div>' +
+        (pagine.length ? '<div class="st-b"><h3>Le pagine più viste</h3>' + pagine.map(function (p) {
+          return '<div class="st-p"><span>' + esc(stPagina(p.pagina)) + '</span><b>' + n(p.n) + '</b></div>';
+        }).join('') + '</div>' : '') +
+        '<p class="st-nota">' + (dal ? 'Si conta dal ' + esc(dal) + '. ' : 'Si conta da oggi. ') + 'Il sito conta le visite senza cookie e senza sapere chi è il visitatore. Le tue visite, quando sei entrato qui, non si contano.</p>' +
+        '</div><h2 class="st-t">I sopralluoghi</h2>';
+    };
+    var stDemo = { visite: 214, richieste: 9, chiama: 22, whatsapp: 9, conta_dal: '2026-12-07T08:00:00Z',
+      giorni: [3,5,4,8,6,2,1,7,9,6,5,8,10,4,3,6,9,11,7,8,5,4,9,12,8,6,7,10,9,11],
+      fonti: [{ fonte: 'google', n: 118 }, { fonte: 'diretto', n: 41 }, { fonte: 'trovaimpresa', n: 27 }, { fonte: 'social', n: 18 }, { fonte: 'qr', n: 7 }, { fonte: 'bing', n: 3 }],
+      pagine: [{ pagina: '/', n: 162 }, { pagina: '/servizi/bagni', n: 38 }, { pagina: '/servizi/bagni/fiumicino', n: 9 }] };
     var disegna = function () {
       var oggi = arYmd(new Date());
       var y = mese.getFullYear(), m = mese.getMonth(), lead = (new Date(y, m, 1).getDay() + 6) % 7, giorni = new Date(y, m + 1, 0).getDate();
@@ -1326,16 +1462,17 @@ function titoloDescr(D){
           '<div class="ar-az" data-ar-cont="' + esc(String(x.id)) + '"><button type="button" class="ar-btn" data-ar-tel="' + esc(String(x.id)) + '">Mostra il telefono</button>' +
           '<a class="ar-btn lin" href="' + arPannello(D) + '" target="_blank" rel="noopener">Apri nel pannello</a></div></div>';
       }).join('') : '<div class="ar-vuota">Nessun sopralluogo in programma.</div>';
-      mostra('<div class="ar-sotto"><div class="ar-mese"><button type="button" class="chiudi" data-ar-mese="-1" aria-label="Mese prima">‹</button><b>' + AR_MESI[m].replace(/^./, function (c) { return c.toUpperCase(); }) + ' ' + y + '</b><button type="button" class="chiudi" data-ar-mese="1" aria-label="Mese dopo">›</button></div>' +
-        '<button type="button" class="chiudi" data-ar-esci>Esci</button></div>' +
+      mostra(stHtml(stat) + '<div class="ar-sotto"><div class="ar-mese"><button type="button" class="chiudi" data-ar-mese="-1" aria-label="Mese prima">‹</button><b>' + AR_MESI[m].replace(/^./, function (c) { return c.toUpperCase(); }) + ' ' + y + '</b><button type="button" class="chiudi" data-ar-mese="1" aria-label="Mese dopo">›</button></div>' +
+        '</div>' +
         '<div class="ar-griglia">' + gr + '</div>' +
-        '<h2>Prossimi sopralluoghi</h2><div class="ar-lista">' + lista + '</div>');
+        '<h2>Prossimi sopralluoghi</h2><div class="ar-lista">' + lista + '</div>', true);
     };
     var carica = async function () {
       if (D.demo) {   /* il sito di esempio: due sopralluoghi finti, niente database */
         var g = function (n) { var d = new Date(); d.setDate(d.getDate() + n); return arYmd(d); };
         righe = [{ id: 'e1', nome: 'Mario Bianchi', giorno: g(2), fascia: 'mattina', lavoro: 'Bagni', citta: D.impresa.citta, demo: 1 },
                  { id: 'e2', nome: 'Laura Conti', giorno: g(4), fascia: 'pomeriggio', lavoro: 'Tetti', citta: D.impresa.citta, demo: 1 }];
+        stat = stDemo;
         return disegna();
       }
       if (!sc) return entra('Non riesco a collegarmi. Riprova tra poco.');
@@ -1346,12 +1483,14 @@ function titoloDescr(D){
       var mie = await sc.from('imprese').select('id').eq('user_id', uid);
       var ids = ((mie && mie.data) || []).map(function (x) { return String(x.id); });
       if (ids.indexOf(String(D.impresa.id)) < 0) {
-        mostra('<div class="ar-carta"><p style="margin:0 0 14px;font-size:18px">Questo sito non è della tua impresa.</p><button type="button" class="chiudi" data-ar-esci>Esci</button></div>');
+        mostra('<div class="ar-carta"><p style="margin:0 0 14px;font-size:18px">Questo sito non è della tua impresa.</p></div>', true);
         return;
       }
       var r = await sc.from('preventivi_safe').select('id,nome,cognome,citta,tipo_lavoro,categoria_lavoro,data_preferita,note_aggiuntive')
         .eq('impresa_id', D.impresa.id).not('data_preferita', 'is', null);
-      if (r.error) { mostra('<div class="ar-carta"><p class="ar-msg">Non riesco a leggere le richieste. Chiudi e riapri.</p></div>'); return; }
+      if (r.error) { mostra('<div class="ar-carta"><p class="ar-msg">Non riesco a leggere le richieste. Chiudi e riapri.</p></div>', true); return; }
+      if (window.__sitoTitolare) window.__sitoTitolare();
+      try { var rs = await sc.rpc('mio_sito_statistiche', { _impresa: D.impresa.id, _giorni: 30 }); stat = rs && !rs.error ? rs.data : null; } catch (_) { stat = null; }
       righe = (r.data || []).map(function (x) {
         return { id: x.id, giorno: String(x.data_preferita).slice(0, 10), fascia: arFascia(x.note_aggiuntive),
           nome: [x.nome, x.cognome].filter(Boolean).join(' ') || 'Cliente', lavoro: x.tipo_lavoro || x.categoria_lavoro || '', citta: x.citta || '' };

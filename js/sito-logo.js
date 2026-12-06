@@ -254,10 +254,17 @@
       document.head.appendChild(s);
     });
   }
+  /* 6 dic 2026 — statistiche del Sito Star: il QR porta «?da=qr» in coda, cosi' il sito
+     sa che la visita arriva dalla locandina/cartello/adesivo (contaSito in sito.html).
+     Il testo stampato sotto il QR resta l'indirizzo pulito. */
+  function conQr(url) {
+    var u = String(url || '');
+    return /^https?:\/\//.test(u) && !/[?&]da=/.test(u) ? u + (u.indexOf('?') < 0 ? '?' : '&') + 'da=qr' : u;
+  }
   window.sitoQrPng = async function (url, colore, margine) {
     await carica('https://cdn.jsdelivr.net/npm/qr-code-styling@1.6.0-rc.1/lib/qr-code-styling.js', function () { return !!window.QRCodeStyling; });
     var q = new window.QRCodeStyling({
-      width: 800, height: 800, type: 'canvas', data: url, margin: margine || 0,
+      width: 800, height: 800, type: 'canvas', data: conQr(url), margin: margine || 0,
       qrOptions: { errorCorrectionLevel: 'M' },
       dotsOptions: { color: colore || '#0a2a4d', type: 'rounded' },
       cornersSquareOptions: { color: colore || '#0a2a4d', type: 'extra-rounded' },

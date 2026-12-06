@@ -244,6 +244,8 @@
   '#sec-sito-web .sw-msg.ko{display:block;background:#fdecec;border:1px solid #f5c6c6;color:#9b2c22}' +
   '#sec-sito-web .sw-stato{display:none;background:#fff;border-radius:16px;padding:20px 24px;box-shadow:0 12px 32px rgba(10,42,77,.08);border-left:6px solid #0a7a3a;font-size:17px;color:#1a1a1a;line-height:1.5}' +
   '#sec-sito-web .sw-stato.vedi{display:block}' +
+  '#sec-sito-web .sw-stat{margin-top:12px;padding-top:12px;border-top:1px solid #e3e8ef;font-size:17px;color:#3f4652}' +
+  '#sec-sito-web .sw-stat b{font-size:19px;color:#0a2a4d}' +
   '#sec-sito-web .sw-stato.sospeso{border-left-color:#c0392b}' +
   '#sec-sito-web .sw-stato b{font-size:19px;color:#0a2a4d}' +
   '#sec-sito-web .sw-stato a{color:#0066ff;font-weight:800;word-break:break-all}' +
@@ -1082,6 +1084,25 @@
     return 'https://' + (S.indirizzo || 'nome') + '.trovaimpresa.com';
   }
 
+  /* 6 dic 2026 — STATISTICHE del sito (foto approvate da Alex): una riga sotto
+     «Il tuo sito è online»; il dettaglio sta nell'Area impresa del sito (#agenda).
+     Legge mio_sito_statistiche() (sql/2026-12-06-sito-statistiche.sql). Se la
+     funzione non risponde la riga resta nascosta. */
+  async function statistiche() {
+    var c = client(), i = impresa(), el = $('sw-stat');
+    if (!c || !i || !i.id || !el) return;
+    try {
+      var r = await c.rpc('mio_sito_statistiche', { _impresa: i.id, _giorni: 30 });
+      var d = r && !r.error ? r.data : null;
+      if (!d || !$('sw-stat')) return;
+      var n = function (x) { return '<b>' + Number(x || 0).toLocaleString('it-IT') + '</b>'; };
+      el.innerHTML = 'Ultimi 30 giorni: ' + n(d.visite) + ' visite · ' + n(d.richieste) + ' richieste · ' +
+        n((d.chiama || 0) + (d.whatsapp || 0)) + ' «Chiama» o WhatsApp' +
+        '<br><a href="' + esc(urlSito()) + '/#agenda" target="_blank" rel="noopener">Vedi tutte le statistiche →</a>';
+      el.hidden = false;
+    } catch (e) { /* la riga resta nascosta */ }
+  }
+
   function disegnaStato() {
     var el = $('sw-stato'), r = S.riga;
     if (!r || r.stato === 'bozza') { el.className = 'sw-stato'; el.innerHTML = ''; return; }
@@ -1091,9 +1112,11 @@
       el.className = 'sw-stato vedi';
       el.innerHTML = '<b>Il tuo sito è online</b><br><a href="' + esc(urlSito()) + '" target="_blank" rel="noopener">' + esc(urlSito().replace('https://', '')) + '</a>' +
         (prova ? '<br>Prova gratis fino al ' + esc(data(r.prova_fino)) + '.' : '') +
+        '<div class="sw-stat" id="sw-stat" hidden></div>' +
         '<div class="sw-stato-btn"><button type="button" class="sw-btn bianco" id="sw-portale">' + (prova ? 'Aggiungi la carta' : 'Pagamento e disdetta') + '</button>' +
         BTN_SCARICA + '</div><div class="sw-scarica-nota" id="sw-scarica-nota"></div>';
       $('sw-portale').onclick = apriPortale;
+      statistiche();
     } else {
       el.className = 'sw-stato vedi sospeso';
       el.innerHTML = '<b>Il tuo sito è in pausa</b><br>Riattivalo con il pulsante in fondo.' +
