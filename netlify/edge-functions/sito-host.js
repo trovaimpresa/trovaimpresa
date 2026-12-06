@@ -62,6 +62,35 @@ function titoloDescr(D){
   return {titolo:titolo,descrizione:descr};
 }
 
+/* 6 dic 2026 sera — PAGINE DEI LAVORI (www.rossi.it/servizi/bagni).
+   ⚠️ sitoSlug e sitoPagine sono COPIE ESATTE di quelle in js/sito-web-comune.js
+      (banco: tools/banco-sito-pagine.mjs). Se ne cambi una, cambia anche l'altra. */
+const SITO_PAGINA_MIN = 60;
+function sitoSlug(t) {
+    return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+      .replace(/&/g, ' e ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60).replace(/-+$/, '');
+}
+function sitoPagine(sito) {
+    var s = sito || {}, P = (s.pagine && typeof s.pagine === 'object') ? s.pagine : {}, visti = {};
+    if (s.piano !== 'star') return [];
+    return (Array.isArray(s.lavori) ? s.lavori : []).map(function (l) {
+      var x = P[l] || {}, slug = sitoSlug(l);
+      return { lavoro: String(l || '').trim(), slug: slug, t: String(x.t || '').replace(/\s+/g, ' ').trim(),
+        v: (Array.isArray(x.v) ? x.v : []).map(function (y) { return String(y || '').trim(); }).filter(Boolean),
+        f: (Array.isArray(x.f) ? x.f : []).filter(function (y) { return typeof y === 'string' && /^(https:\/\/|\/img\/)/.test(y); }) };
+    }).filter(function (x) {
+      if (!x.slug || x.t.length < SITO_PAGINA_MIN || visti[x.slug]) return false;
+      visti[x.slug] = 1; return true;
+    });
+}
+/* COPIA di titoloPagina e della descrizione in sito.html */
+function titoloPagina(D, P) {
+  const c = String(D.impresa.citta || '').trim();
+  return P.lavoro + (c ? ' a ' + c : '') + ' — ' + D.impresa.nome;
+}
+function descrPagina(P) { return P.t.length > 160 ? P.t.slice(0, 157).replace(/\s+\S*$/, '') + '…' : P.t; }
+function slugDi(pathname) { const m = pathname.match(/\/servizi\/([a-z0-9-]+)\/?$/i); return m ? m[1].toLowerCase() : ''; }
+
 function indirizzoVero(S) {
   const dom = String(S.dominio || '').trim().toLowerCase()
     .replace(/^https?:\/\//, '').replace(/\/.*$/, '');
@@ -111,10 +140,11 @@ function datiStrutturati(D, url, descr) {
   return '<script type="application/ld+json">' + JSON.stringify(o).replace(/</g, '\\u003c') + '</script>';
 }
 
-function blocco(D) {
-  const T = titoloDescr(D);
+function blocco(D, P) {
+  const T = P ? { titolo: titoloPagina(D, P), descrizione: descrPagina(P) } : titoloDescr(D);
   const S = D.sito, I = D.impresa;
-  const url = indirizzoVero(S);
+  const casa = indirizzoVero(S);
+  const url = P ? casa + 'servizi/' + P.slug : casa;
   const foto = Array.isArray(D.foto_lavori) && D.foto_lavori.length ? D.foto_lavori[0] : '';
   const img = String(I.copertina || foto || I.logo_url || '').trim();
   const r = [
@@ -146,7 +176,7 @@ function blocco(D) {
       `<link rel="icon" type="image/png" sizes="180x180" href="${esc(fatte)}-icona.png">`,
       `<link rel="apple-touch-icon" href="${esc(fatte)}-icona.png">`);
   }
-  r.push(datiStrutturati(D, url, T.descrizione));
+  r.push(datiStrutturati(D, casa, P ? titoloDescr(D).descrizione : T.descrizione));
   return { titolo: T.titolo, righe: r.join('\n') };
 }
 
@@ -177,14 +207,15 @@ async function fileDelSito(tipo, k) {
   const casa = indirizzoVero(D.sito);
   const origine = new URL(casa).origin;
   if (tipo === 'sitemap') {
-    return risposta(XML + '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>' + esc(casa) + '</loc></url>\n</urlset>\n', 'application/xml');
+    const tutte = [casa].concat(sitoPagine(D.sito).map(x => casa + 'servizi/' + x.slug));
+    return risposta(XML + '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + tutte.map(u => '  <url><loc>' + esc(u) + '</loc></url>\n').join('') + '</urlset>\n', 'application/xml');
   }
   const righe = ['User-agent: *', 'Allow: /', 'Sitemap: ' + origine + '/sitemap.xml'];
   return risposta(righe.join('\n') + '\n', 'text/plain');
 }
 
 function chiave(url, host) {
-  const m = url.pathname.match(/^\/sito\/([a-z0-9-]+)\/?$/i);
+  const m = url.pathname.match(/^\/sito\/([a-z0-9-]+)(\/servizi\/[a-z0-9-]+)?\/?$/i);
   if (m) return m[1].toLowerCase();
   if (host.endsWith('.trovaimpresa.com')) return host.replace(/\.trovaimpresa\.com$/, '');
   return host.replace(/^www\./, '');
@@ -237,7 +268,16 @@ export default async (request, context) => {
 
     let html = await risposta.text();
     if (!/<title>Sito<\/title>/.test(html)) return new Response(html, risposta);
-    const B = blocco(D);
+    // 6 dic 2026 sera: la pagina di un lavoro; se non c'e' (meno di 60 lettere, lavoro tolto) → 404 e noindex
+    const slug = slugDi(url.pathname);
+    const P = slug ? sitoPagine(D.sito).find(x => x.slug === slug) : null;
+    if (slug && !P) {
+      const t404 = new Headers(risposta.headers);
+      t404.set('content-type', 'text/html; charset=utf-8'); t404.delete('content-length');
+      t404.set('cache-control', 'public, max-age=0, must-revalidate');
+      return new Response(html.replace(/<meta name="description" content="">/, '<meta name="robots" content="noindex">'), { status: 404, headers: t404 });
+    }
+    const B = blocco(D, P);
     html = html
       .replace(/<title>Sito<\/title>/, '<title>' + esc(B.titolo) + '</title>')
       .replace(/<meta name="description" content="">/, B.righe);
@@ -252,4 +292,4 @@ export default async (request, context) => {
   }
 };
 
-export const config = { path: ['/', '/sito/*', '/robots.txt', '/sitemap.xml', '/sito-robots/*', '/sito-sitemap/*'] };
+export const config = { path: ['/', '/sito/*', '/servizi/*', '/robots.txt', '/sitemap.xml', '/sito-robots/*', '/sito-sitemap/*'] };

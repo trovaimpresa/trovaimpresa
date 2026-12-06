@@ -22,7 +22,7 @@
   };
 
   var S = {             /* lo stato del questionario */
-    riga: null, piano: 'star', periodo: 'mese', indirizzo: '', frase: '', lavori: [], colore: 'blu', carattere: 'moderno', testata: '', sezioni: null, rit: {},
+    riga: null, piano: 'star', periodo: 'mese', indirizzo: '', frase: '', lavori: [], pagine: {}, pagineChiave: '', colore: 'blu', carattere: 'moderno', testata: '', sezioni: null, rit: {},
     foto: [], fotoDisponibili: [], wa: { on: true, numero: '' }, tel: { on: true, numero: '' },
     email: { on: false }, emailImpresa: '', chi: '', fb: '', ig: '', liberoTimer: null, libero: true, caricato: false,
     logo: { modello: 0, scritta: '', sotto: '', icona: 'martello' },   /* solo Sito Star (js/sito-logo.js) */
@@ -62,6 +62,23 @@
   '#sec-sito-web .sw-chip button.on{background:#0066ff;border-color:#0066ff;color:#fff}' +
   '#sec-sito-web .sw-altro{display:flex;gap:10px;margin-top:12px}' +
   '#sec-sito-web .sw-altro button{font:inherit;font-size:16px;font-weight:800;color:#0066ff;background:#fff;border:2px solid #0066ff;border-radius:12px;padding:0 18px;cursor:pointer;white-space:nowrap}' +
+  /* 6 dic 2026 sera: una pagina per ogni lavoro (siti_imprese.pagine) */
+  '#sec-sito-web .sw-pag-nota{font-size:15px;color:#3f4652;margin:-4px 0 12px}' +
+  '#sec-sito-web .sw-pag{border:1.5px solid #d6dde7;border-radius:14px;margin:0 0 10px;background:#fbfcfe}' +
+  '#sec-sito-web .sw-pag summary{display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer;font-size:17px;font-weight:800;color:#0a2a4d;list-style:none}' +
+  '#sec-sito-web .sw-pag summary::-webkit-details-marker{display:none}' +
+  '#sec-sito-web .sw-pag summary::after{content:"›";margin-left:auto;font-size:24px;line-height:1;color:#5f6b7a;transition:transform .15s}' +
+  '#sec-sito-web .sw-pag[open] summary::after{transform:rotate(90deg)}' +
+  '#sec-sito-web .sw-pag-st{font-size:14px;font-weight:800;border-radius:999px;padding:4px 11px;background:#eef1f5;color:#5f6b7a}' +
+  '#sec-sito-web .sw-pag-st.on{background:#e3f6ea;color:#17703a}' +
+  '#sec-sito-web .sw-pag-in{padding:2px 16px 16px}' +
+  '#sec-sito-web .sw-pag-in label{display:block;font-size:15px;font-weight:800;color:#0a2a4d;margin:12px 0 6px}' +
+  '#sec-sito-web .sw-pag-conta{font-size:14px;font-weight:700;color:#5f6b7a;margin-top:5px}' +
+  '#sec-sito-web .sw-pag-conta.ok{color:#17703a}' +
+  '#sec-sito-web .sw-pag-foto{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:8px}' +
+  '#sec-sito-web .sw-pag-foto div{aspect-ratio:1;border-radius:10px;background:#eef1f5 center/cover;cursor:pointer;border:3px solid transparent;position:relative}' +
+  '#sec-sito-web .sw-pag-foto div.on{border-color:#0066ff}' +
+  '#sec-sito-web .sw-pag-foto div.on::after{content:"✓";position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;background:#0066ff;color:#fff;font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center}' +
   '#sec-sito-web .sw-conta{margin-top:10px;font-size:15px;font-weight:700;color:#3f4652}' +
   '#sec-sito-web .sw-colori{display:grid;grid-template-columns:repeat(8,1fr);gap:12px}' +
   /* 6 dic 2026: la scrittura (dentro la domanda 5) */
@@ -443,7 +460,10 @@
         '<div class="sw-d"><div class="sw-d-tit"><span class="sw-n">4</span>I lavori che fai</div>' +
           '<div class="sw-chip" id="sw-lavori"></div>' +
           '<div class="sw-altro"><input type="text" id="sw-lavoro-altro" maxlength="40" placeholder="Un altro lavoro…"><button type="button" id="sw-lavoro-add">Aggiungi</button></div>' +
-          '<div class="sw-conta" id="sw-conta"></div></div>' +
+          '<div class="sw-conta" id="sw-conta"></div>' +
+          '<div class="sw-sotto">Una pagina per ogni lavoro <span class="sw-facolt">Facoltativo</span></div>' +
+          '<div class="sw-pag-nota">Scrivi almeno ' + window.SITO_PAGINA_MIN + ' lettere su un lavoro: diventa una pagina del tuo sito, che mandiamo a Google e Bing.</div>' +
+          '<div id="sw-pagine"></div></div>' +
 
         '<div class="sw-d"><div class="sw-d-tit"><span class="sw-n">5</span>Il colore e la grafica<button type="button" class="sw-indietro" id="sw-indietro" style="display:none">' + ic('<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>') + ' Torna a com\'era prima</button></div>' +
           '<div class="sw-colori" id="sw-colori"></div>' +
@@ -655,6 +675,66 @@
     return tutti;
   }
 
+  /* 6 dic 2026 sera — UNA PAGINA PER OGNI LAVORO. Si ridisegna solo se cambiano i lavori
+     scelti o le foto (scrivendo non si perde il punto dove si sta scrivendo). */
+  function pagina(l) { if (!S.pagine[l]) S.pagine[l] = { t: '', v: [], f: [] }; return S.pagine[l]; }
+  function statoPagina(det) {
+    var l = det.getAttribute('data-l'), n = String(pagina(l).t || '').replace(/\s+/g, ' ').trim().length, min = window.SITO_PAGINA_MIN;
+    var st = det.querySelector('.sw-pag-st'), co = det.querySelector('.sw-pag-conta');
+    st.className = 'sw-pag-st' + (n >= min ? ' on' : '');
+    st.textContent = n >= min ? 'Pagina accesa' : 'Senza pagina';
+    co.className = 'sw-pag-conta' + (n >= min ? ' ok' : '');
+    co.textContent = n >= min ? n + ' lettere: la pagina c\'è' : n + ' lettere su ' + min;
+  }
+  function disegnaPagine() {
+    var box = $('sw-pagine'); if (!box) return;
+    var foto = S.fotoDisponibili.slice(0, 30), M = window.SITO_PAGINA_MAX;
+    var chiave = S.lavori.join('|') + '#' + foto.join('|');
+    if (chiave === S.pagineChiave && box.children.length) return;
+    var aperti = {};
+    box.querySelectorAll('details[open]').forEach(function (d) { aperti[d.getAttribute('data-l')] = 1; });
+    S.pagineChiave = chiave;
+    box.innerHTML = S.lavori.map(function (l) {
+      var P = pagina(l);
+      return '<details class="sw-pag" data-l="' + esc(l) + '"' + (aperti[l] ? ' open' : '') + '><summary>' + esc(l) + '<span class="sw-pag-st"></span></summary><div class="sw-pag-in">' +
+        '<label>Due righe su questo lavoro</label><textarea rows="4" data-k="t" maxlength="' + M.t + '" placeholder="Es. Rifacciamo il bagno completo in circa 10 giorni: tubi, scarichi, piastrelle e sanitari nuovi.">' + esc(P.t || '') + '</textarea>' +
+        '<div class="sw-pag-conta"></div>' +
+        '<label>Cosa comprende <span class="sw-facolt">Facoltativo</span></label><textarea rows="3" data-k="v" placeholder="Una voce per riga, es. Tubi e scarichi nuovi">' + esc((P.v || []).join('\n')) + '</textarea>' +
+        (foto.length ? '<label>Le foto di questo lavoro <span class="sw-facolt">Facoltativo</span></label><div class="sw-pag-foto">' + foto.map(function (u) {
+          return '<div class="' + ((P.f || []).indexOf(u) >= 0 ? 'on' : '') + '" data-u="' + esc(u) + '" style="background-image:url(\'' + esc(u).replace(/'/g, '%27') + '\')"></div>';
+        }).join('') + '</div>' : '') +
+        '</div></details>';
+    }).join('');
+    box.querySelectorAll('details').forEach(function (det) {
+      var P = pagina(det.getAttribute('data-l'));
+      statoPagina(det);
+      det.querySelector('[data-k=t]').oninput = function () { P.t = this.value; statoPagina(det); };
+      det.querySelector('[data-k=v]').oninput = function () {
+        P.v = this.value.split('\n').map(function (x) { return x.trim().slice(0, M.voce); }).filter(Boolean).slice(0, M.voci);
+      };
+      det.querySelectorAll('.sw-pag-foto div').forEach(function (d) {
+        d.onclick = function () {
+          var u = d.getAttribute('data-u'), k = P.f.indexOf(u);
+          if (k >= 0) P.f.splice(k, 1);
+          else if (P.f.length < M.foto) P.f.push(u);
+          else { messaggio('Al massimo ' + M.foto + ' foto per ogni lavoro.', false); return; }
+          togliMessaggio();
+          d.classList.toggle('on', k < 0);
+        };
+      });
+    });
+  }
+  /* quello che si salva: solo i lavori scelti, solo se c'e' scritto qualcosa */
+  function paginePerSalvare() {
+    var M = window.SITO_PAGINA_MAX, out = {};
+    S.lavori.forEach(function (l) {
+      var P = S.pagine[l]; if (!P) return;
+      var t = String(P.t || '').trim().slice(0, M.t), v = (P.v || []).slice(0, M.voci), f = (P.f || []).slice(0, M.foto);
+      if (t || v.length || f.length) out[l] = { t: t, v: v, f: f };
+    });
+    return out;
+  }
+
   function disegna() {
     var lim = max();
     document.querySelectorAll('#sec-sito-web .sw-piano').forEach(function (p) { p.classList.toggle('on', p.dataset.p === S.piano); });
@@ -687,6 +767,7 @@
       };
     });
     $('sw-conta').textContent = 'Scelti ' + S.lavori.length + ' su ' + lim.lavori;
+    disegnaPagine();
 
     /* colori */
     var C = window.SITO_COLORI;
@@ -1271,7 +1352,7 @@
     fotoSalvato();
     if (riga) {
       S.piano = (riga.piano === 'base' && riga.stato !== 'attivo') ? 'star' : riga.piano; S.periodo = riga.periodo; S.indirizzo = riga.indirizzo; S.frase = riga.frase || '';
-      S.lavori = riga.lavori || []; S.colore = window.SITO_COLORI[riga.colore] ? riga.colore : 'blu'; S.foto = riga.foto || [];
+      S.lavori = riga.lavori || []; S.pagine = (riga.pagine && typeof riga.pagine === 'object') ? JSON.parse(JSON.stringify(riga.pagine)) : {}; S.pagineChiave = ''; S.colore = window.SITO_COLORI[riga.colore] ? riga.colore : 'blu'; S.foto = riga.foto || [];
       S.carattere = window.SITO_CARATTERI[(riga.aspetto || {}).carattere] ? riga.aspetto.carattere : 'moderno';
       S.testata = window.SITO_TESTATE[(riga.aspetto || {}).testata] ? riga.aspetto.testata : '';
       S.sezioni = null;   /* si legge da S.riga.aspetto.sezioni finché non si tocca */
@@ -1350,6 +1431,7 @@
       dominio: S.piano === 'star' ? S.indirizzo + '.it' : null,
       frase: S.frase.trim().slice(0, 110),
       lavori: S.lavori.slice(0, max().lavori),
+      pagine: paginePerSalvare(),
       colore: S.colore,
       aspetto: aspettoPerSalvare(),
       foto: S.foto.slice(0, max().foto),

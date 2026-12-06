@@ -333,9 +333,26 @@
     #wa-fisso.nascosto{opacity:0;pointer-events:none;transform:translateY(16px)}
     body.con-wa .piede{padding-bottom:128px}
   }
+  /* 6 dic 2026 sera — pagine dei lavori (www.rossi.it/servizi/bagni) */
+  a.lavoro{display:block;color:inherit;text-decoration:none;transition:transform .15s,box-shadow .15s}
+  a.lavoro:hover{transform:translateY(-3px);box-shadow:0 16px 34px rgba(10,42,77,.12)}
+  a.lavoro .vai{display:inline-block;margin-top:12px;font-size:16px;font-weight:800;color:var(--c2s)}
+  .eroe.pag .box{text-align:left;padding-top:46px;padding-bottom:60px}
+  .eroe.pag h1,.eroe.pag .frase{margin-left:0;margin-right:0;text-align:left}
+  .eroe.pag .bottoni{justify-content:flex-start}
+  .briciole{font-size:17px;margin:0 0 14px;opacity:.92}
+  .briciole a{color:inherit;text-decoration:underline}
+  .comprende{list-style:none;padding:0;margin:0}
+  .comprende li{display:flex;gap:12px;align-items:flex-start;font-size:19px;line-height:1.5;padding:6px 0;color:#2b2f36}
+  .comprende li .ic{flex:0 0 24px;width:24px;height:24px;color:var(--c2s);margin-top:3px}
+  .pag-zone{text-align:center;font-size:19px;margin:0}
+  .altri{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:26px}
+  .altri a{font-size:17px;font-weight:800;color:var(--c1);background:#fff;border:1.5px solid #d6dde7;border-radius:999px;padding:10px 18px;text-decoration:none}
+  body.scuro .comprende li{color:var(--tx2)}
+  body.scuro .altri a{background:transparent;color:#fff;border-color:rgba(255,255,255,.3)}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="/js/sito-web-comune.js?v=8"></script>
+<script src="/js/sito-web-comune.js?v=9"></script>
 <script src="/js/sito-logo.js?v=3"></script>
 </head>
 <body>
@@ -400,6 +417,12 @@
         contatti: { whatsapp: { on: true, numero: '3330000000' }, telefono: { on: true, numero: '0600000000' }, email: { on: true } },
         chi_siamo: 'Dal 2004 ristrutturiamo case e appartamenti a Roma e provincia. Siamo una squadra di muratori, elettricisti e idraulici che lavora insieme: così non devi cercare e coordinare tre ditte diverse. Prima di iniziare ricevi un preventivo scritto, voce per voce.',
         facebook: '', instagram: '', stato: 'attivo',
+        pagine: {
+          'Bagni': { t: 'Rifacciamo il bagno completo in circa 10 giorni: togliamo il vecchio, rifacciamo tubi e scarichi, mettiamo piastrelle e sanitari nuovi.',
+            v: ['Bagno completo chiavi in mano', 'Vasca sostituita con la doccia', 'Tubi e scarichi nuovi', 'Piastrelle, sanitari e mobile'], f: [FOTO_ESEMPIO[1], FOTO_ESEMPIO[4], FOTO_ESEMPIO[6]] },
+          'Cucine': { t: 'Prepariamo la cucina prima che arrivino i mobili: impianto elettrico, attacchi dell’acqua e del gas, rivestimento e pavimento.',
+            v: ['Prese e linee nuove', 'Attacchi acqua e gas al posto giusto', 'Rivestimento e pavimento'], f: [FOTO_ESEMPIO[2]] }
+        },
         logo: { modello: 1, scritta: 'Rossi Ristrutturazioni', sotto: 'Roma dal 2004', icona: 'martello' } },
       impresa: { id: 0, nome: 'Rossi Ristrutturazioni', citta: 'Roma', provincia: 'RM', telefono: '0600000000', email: 'esempio@trovaimpresa.com',
         zone: 'provincia di Roma', orari: 'Lun–Ven 8:00–18:00', anno_fondazione: 2004, sopralluogo_gratuito: true, risponde_24h: true },
@@ -410,7 +433,7 @@
   /* ---------- chi e' l'impresa: dall'indirizzo ---------- */
   function chiave() {
     var h = location.hostname.toLowerCase();
-    var m = location.pathname.match(/^\/sito\/([a-z0-9-]+)\/?$/i);
+    var m = location.pathname.match(/^\/sito\/([a-z0-9-]+)(\/servizi\/[a-z0-9-]+)?\/?$/i);
     if (m) return m[1].toLowerCase() === 'esempio-base' ? 'esempio-star' : m[1].toLowerCase();
     var q = new URLSearchParams(location.search).get('s');
     if (q) return q.toLowerCase() === 'esempio-base' ? 'esempio-star' : q.toLowerCase();
@@ -423,6 +446,30 @@
     return '';
   }
 
+  /* 6 dic 2026 sera — la pagina di un lavoro: /servizi/<slug> (sul .it) o /sito/<nome>/servizi/<slug> */
+  function slugChiesto() {
+    var m = location.pathname.match(/\/servizi\/([a-z0-9-]+)\/?$/i);
+    return m ? m[1].toLowerCase() : '';
+  }
+  /* dove sta la home del sito: «» sul .it e sul sottodominio, «/sito/<nome>» su trovaimpresa.com */
+  function radice() {
+    var m = location.pathname.match(/^\/sito\/([a-z0-9-]+)/i);
+    if (m) return '/sito/' + m[1].toLowerCase();
+    /* nome.trovaimpresa.com: il Worker di Cloudflare gira a trovaimpresa.com solo «/»,
+       le altre strade passano com'sono → si usa /sito/<nome>/servizi/... che il Worker lascia passare */
+    var h = location.hostname.toLowerCase();
+    if (/\.trovaimpresa\.com$/.test(h) && h !== 'www.trovaimpresa.com') return '/sito/' + h.replace(/\.trovaimpresa\.com$/, '');
+    return '';
+  }
+  function linkPagina(slug) { return radice() + '/servizi/' + slug; }
+  function linkCasa() { return radice() + '/' + location.search; }
+
+  function paginaNonTrovata() {
+    var r = document.createElement('meta'); r.name = 'robots'; r.content = 'noindex'; document.head.appendChild(r);
+    document.title = 'Pagina non trovata';
+    document.getElementById('sito').innerHTML = '<div class="vuoto"><div><h1>Questa pagina non c’è</h1>' +
+      '<p>Forse il lavoro non è più nel sito.</p><p><a href="' + esc(linkCasa()) + '">Torna al sito</a></p></div></div>';
+  }
   function nonTrovato() {
     document.title = 'Sito non trovato';
     document.getElementById('sito').innerHTML = '<div class="vuoto"><div><h1>Questo sito non c’è</h1>' +
@@ -468,8 +515,11 @@
     return '<a class="marca" href="#top">' + tondoHtml(D, 'mini') + '<span>' + esc(D.impresa.nome) + '</span></a>';
   }
   function lavoriHtml(D, n) {
+    var pag = {};
+    window.sitoPagine(D.sito).forEach(function (p) { pag[p.lavoro] = p.slug; });
     return '<div class="lavori' + (n > 3 ? ' servizi' : '') + '">' + (D.sito.lavori || []).slice(0, n).map(function (l) {
-      return '<div class="lavoro"><div class="tondino">' + ic(icLavoro(l)) + '</div><h3>' + esc(l) + '</h3></div>';
+      var dentro = '<div class="tondino">' + ic(icLavoro(l)) + '</div><h3>' + esc(l) + '</h3>';
+      return pag[l] ? '<a class="lavoro" href="' + esc(linkPagina(pag[l])) + '">' + dentro + '<span class="vai">Scopri di più →</span></a>' : '<div class="lavoro">' + dentro + '</div>';
     }).join('') + '</div>';
   }
   function fotoScelte(D, n) {
@@ -585,6 +635,40 @@
     }
     if (stile === 'colore') return '<header class="eroe a-colore" id="top"><div class="box">' + dentro + '</div></header>';
     return '<header class="eroe" id="top" style="' + (copertina ? 'background-image:' + url(copertina) : '') + '"><div class="box">' + dentro + '</div></header>';
+  }
+
+  /* ================= PAGINA DI UN LAVORO (6 dic 2026 sera, solo Star) =================
+     Solo dati veri: le righe scritte dall'impresa, le sue voci, le sue foto,
+     le sue zone, le sue recensioni. Il titolo lo scrive anche il server (sito-host.js). */
+  function titoloPagina(D, P) {
+    var c = String(D.impresa.citta || '').trim();
+    return P.lavoro + (c ? ' a ' + c : '') + ' — ' + D.impresa.nome;
+  }
+  function paginaLavoro(D, P) {
+    var i = D.impresa, casa = linkCasa();
+    var tutte = window.sitoPagine(D.sito);
+    var zone = [i.citta].concat(String(i.zone || '').split(/\s*,\s*/)).map(function (z) { return String(z || '').trim(); }).filter(Boolean);
+    var foto = P.f.slice(0, window.SITO_PAGINA_MAX.foto);
+    var c = String(i.citta || '').trim();
+    var nav = '<a href="' + esc(casa) + '#servizi">Servizi</a><a href="' + esc(casa) + '#chi">Chi siamo</a><a href="#contatti">Contatti</a>';
+    var menu = '<div class="menu"><div class="box">' + marcaHtml(D).replace('href="#top"', 'href="' + esc(casa) + '"') +
+      '<nav>' + nav + '</nav><a class="btn pieno" href="#preventivo"><span class="lng">Chiedi un preventivo</span><span class="cor">Preventivo</span></a></div></div>';
+    var testa = '<header class="eroe a-colore pag" id="top"><div class="box">' +
+      '<div class="briciole"><a href="' + esc(casa) + '">Home</a> › ' + esc(P.lavoro) + '</div>' +
+      '<h1>' + esc(P.lavoro) + (c ? ' a ' + esc(c) : '') + '</h1><p class="frase">' + esc(P.t) + '</p>' +
+      '<div class="bottoni"><a class="btn pieno" href="#preventivo">Chiedi un preventivo</a>' + contattiBottoni(D, 'linea', 'linea') + '</div></div></header>';
+    var pezzi = [];
+    if (P.v.length) pezzi.push('<section class="sez@@SF@@"><div class="box' + (foto[0] ? ' chi' : '') + '"><div><h2 class="tit">Cosa comprende</h2><ul class="comprende">' +
+      P.v.slice(0, window.SITO_PAGINA_MAX.voci).map(function (v) { return '<li>' + ic('ok') + '<span>' + esc(v) + '</span></li>'; }).join('') + '</ul></div>' +
+      (foto[0] ? '<div class="foto-chi" style="background-image:url(\'' + esc(foto[0]).replace(/'/g, '%27') + '\')" role="img" aria-label="' + esc(P.lavoro) + '"></div>' : '') + '</div></section>');
+    if (foto.length > (P.v.length ? 1 : 0)) pezzi.push('<section class="sez@@SF@@"><div class="box"><h2 class="tit tit-c">I nostri lavori: ' + esc(P.lavoro) + '</h2>' +
+      fotoHtml(P.v.length ? foto.slice(1) : foto, false).replace(/alt="Foto di un lavoro (\d+)"/g, 'alt="' + esc(P.lavoro) + ', lavoro $1"') + '</div></section>');
+    var altri = tutte.filter(function (x) { return x.slug !== P.slug; });
+    pezzi.push('<section class="sez@@SF@@"><div class="box"><h2 class="tit tit-c">Dove lavoriamo</h2><p class="pag-zone">' + esc(zone.join(', ')) + (i.zone ? '' : (i.provincia ? ' e provincia' : ' e dintorni')) + '</p>' +
+      (altri.length ? '<p class="pag-zone" style="margin-top:30px;font-weight:800">Facciamo anche</p><div class="altri" style="margin-top:14px">' + altri.map(function (x) { return '<a href="' + esc(linkPagina(x.slug)) + '">' + esc(x.lavoro) + '</a>'; }).join('') + '</div>' : '') + '</div></section>');
+    pezzi.push(recensioniHtml(D));
+    var mezzo = inFila(pezzi);
+    return menu + testa + mezzo.html + moduloSezione(D, mezzo.sfondoDopo) + piedeHtml(D);
   }
 
   /* ================= SITO STAR ================= */
@@ -852,7 +936,15 @@ function titoloDescr(D){
     document.body.classList.toggle('pul-tondi', R.pulsanti === 'tondi');
     document.body.classList.toggle('pul-squadrati', R.pulsanti === 'squadrati');
     if (R.tema === 'scuro') mc.content = getComputedStyle(document.body).getPropertyValue('--sf2').trim() || C.c1;
-    document.getElementById('sito').innerHTML = avviso + sitoStar(D);
+    var slug = slugChiesto(), P = null;
+    if (slug) {
+      P = window.sitoPagine(D.sito).filter(function (x) { return x.slug === slug; })[0];
+      if (!P) return paginaNonTrovata();
+      document.title = titoloPagina(D, P);
+      if (md) md.setAttribute('content', P.t.length > 160 ? P.t.slice(0, 157).replace(/\s+\S*$/, '') + '…' : P.t);
+    }
+    document.getElementById('sito').innerHTML = avviso + (P ? paginaLavoro(D, P) : sitoStar(D));
+    if (P) { var sel = document.getElementById('m-lavoro'); if (sel) sel.value = P.lavoro; }
     legaFrecce();
     legaModulo(D);
     legaPrivacy(D);

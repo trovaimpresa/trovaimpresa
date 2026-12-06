@@ -127,4 +127,30 @@
     return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;')
       .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   };
+
+  /* 6 dic 2026 sera — PAGINE DEI LAVORI (solo Sito Star): www.rossi.it/servizi/bagni.
+     Una pagina esiste SOLO se l'impresa ha scritto almeno SITO_PAGINA_MIN lettere su
+     quel lavoro (niente pagine vuote: Google le scarta). Dati in siti_imprese.pagine:
+     { "Bagni": { t: "due righe", v: ["voce", ...], f: ["url foto", ...] } }.
+     ⚠️ sitoSlug e sitoPagine sono COPIATE in netlify/edge-functions/sito-host.js
+        (banco: tools/banco-sito-pagine.mjs). Se ne cambi una, cambia anche l'altra. */
+  window.SITO_PAGINA_MIN = 60;
+  window.SITO_PAGINA_MAX = { t: 500, voci: 6, voce: 70, foto: 6 };
+  window.sitoSlug = function (t) {
+    return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+      .replace(/&/g, ' e ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60).replace(/-+$/, '');
+  };
+  window.sitoPagine = function (sito) {
+    var s = sito || {}, P = (s.pagine && typeof s.pagine === 'object') ? s.pagine : {}, visti = {};
+    if (s.piano !== 'star') return [];
+    return (Array.isArray(s.lavori) ? s.lavori : []).map(function (l) {
+      var x = P[l] || {}, slug = window.sitoSlug(l);
+      return { lavoro: String(l || '').trim(), slug: slug, t: String(x.t || '').replace(/\s+/g, ' ').trim(),
+        v: (Array.isArray(x.v) ? x.v : []).map(function (y) { return String(y || '').trim(); }).filter(Boolean),
+        f: (Array.isArray(x.f) ? x.f : []).filter(function (y) { return typeof y === 'string' && /^(https:\/\/|\/img\/)/.test(y); }) };
+    }).filter(function (x) {
+      if (!x.slug || x.t.length < window.SITO_PAGINA_MIN || visti[x.slug]) return false;
+      visti[x.slug] = 1; return true;
+    });
+  };
 })();
