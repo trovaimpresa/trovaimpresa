@@ -100,6 +100,14 @@ export default async (request, context) => {
   // la home di TrovaImpresa: passa senza nemmeno leggerla
   if (!suSito && nostro) return context.next();
 
+  // 6 dic 2026 — dominio .it dello Star SENZA www (rossi.it): rinvio a
+  // www.rossi.it, la versione vera (canonical e indirizzoVero() usano www).
+  // Solo nomi di due pezzi che non sono nostri: i sottodomini
+  // nome.trovaimpresa.com e i .netlify.app restano com'e'.
+  if (!nostro && !host.endsWith('.trovaimpresa.com') && host.split('.').length === 2) {
+    return Response.redirect('https://www.' + host + url.pathname + url.search, 301);
+  }
+
   const risposta = suSito ? await context.next() : await context.rewrite('/sito.html');
   try {
     if (!(risposta.headers.get('content-type') || '').includes('text/html')) return risposta;
