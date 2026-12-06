@@ -61,6 +61,7 @@ exports.handler = async function(event) {
   }
   impresa_id = Number(impresa_id);
   let trovata = false;   /* fuori dal blocco: serve anche sotto (studio) */
+  let senzaAltre = false; /* 6 dic 2026: richiesta dal Sito Star (alternative_inviate_at gia' scritta): niente «altre imprese» */
   let rigaTrovata = null; /* 28 nov 2026: la riga vera, per l'email «arrivata» al cliente e il link alla richiesta */
   {
     const soglia = encodeURIComponent(new Date(Date.now() - 60 * 60 * 1000).toISOString());
@@ -73,7 +74,7 @@ exports.handler = async function(event) {
       const rr = await fetch(`${SUPABASE_URL}/rest/v1/${tab}?${col}=eq.${impresa_id}&created_at=gte.${soglia}&select=*&order=created_at.desc&limit=30`, { headers: sbHeaders });
       const righe = rr.ok ? await rr.json() : [];
       const r0 = Array.isArray(righe) ? righe.find(combacia) : null;
-      if (r0) { trovata = tab; rigaTrovata = giro.campi(tab, r0); break; }
+      if (r0) { trovata = tab; rigaTrovata = giro.campi(tab, r0); senzaAltre = !!r0.alternative_inviate_at; break; }
     }
     if (!trovata) {
       return { statusCode: 403, body: 'Nessuna richiesta appena arrivata per questa impresa' };
@@ -208,7 +209,7 @@ exports.handler = async function(event) {
               Rispondi a ${chiNome}
             </a>
           </div>
-          <p style="font-size:15px;line-height:1.6;color:#5b6574;margin:0 0 20px">Chi risponde presto di solito prende il lavoro. Se non rispondi entro 2 giorni, a ${chiNome} proponiamo anche altre imprese della zona.</p>
+          <p style="font-size:15px;line-height:1.6;color:#5b6574;margin:0 0 20px">Chi risponde presto di solito prende il lavoro.${senzaAltre ? '' : ` Se non rispondi entro 2 giorni, a ${chiNome} proponiamo anche altre imprese della zona.`}</p>
           ${require('./lib/avviso-sicurezza')('impresa')}
           <p style="font-size:13px;color:#999;border-top:1px solid #eee;padding-top:16px;margin:0">
             Ricevi questa email perché sei registrato ${studio ? 'come professionista' : 'come impresa'} su TrovaImpresa.
@@ -264,7 +265,8 @@ exports.handler = async function(event) {
             + giro.tabella([['Lavoro', c.lavoro], ['Dove', c.dove], ['Cosa hai scritto', c.testo]])
             + '<p>Quando ti risponde ti arriva un\'email. Puoi seguire tutto dalla pagina della tua richiesta.</p>',
             'Vedi la tua richiesta', giro.linkRichiesta(c.token),
-            'Se entro 2 giorni non ti risponde, ti mandiamo altre imprese della tua zona. Scegli tu a chi scrivere: i tuoi dati non li giriamo a nessuno.',
+            senzaAltre ? 'I tuoi dati li vede solo questa impresa: non li giriamo a nessuno.'
+              : 'Se entro 2 giorni non ti risponde, ti mandiamo altre imprese della tua zona. Scegli tu a chi scrivere: i tuoi dati non li giriamo a nessuno.',
             'cliente');
           const ok = await giro.mandaEmail(c.email, '✅ La tua richiesta è arrivata a ' + String(nImp).replace(/[<>]/g, ''), htmlCli);
           cliente = ok ? 'mandata' : 'non-partita';
