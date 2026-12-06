@@ -69,6 +69,45 @@ function indirizzoVero(S) {
   return 'https://' + S.indirizzo + '.trovaimpresa.com/';
 }
 
+// 6 dic 2026 — DATI STRUTTURATI (JSON-LD «LocalBusiness») per Google.
+// ⛔ Ci va SOLO quello che il sito mostra gia' a schermo (stesse regole di
+//    contattiHtml in sito.html): telefono/WhatsApp/email solo se accesi nel
+//    sito, via e numero civico solo sullo Star (sul Base non si vedono).
+// Niente voto medio: Google non mostra le stelle di recensioni raccolte
+// dall'impresa stessa sul suo sito, e un dato che non usa e' solo rischio.
+function httpsOk(u) { u = String(u || '').trim(); return /^https:\/\//i.test(u) ? u : ''; }
+function socialOk(u, dom) {
+  u = String(u || '').trim(); if (!u) return '';
+  if (!/^https?:\/\//i.test(u)) u = 'https://' + u.replace(/^\/+/, '');
+  try { const x = new URL(u); return x.hostname.replace(/^www\./, '').indexOf(dom) === 0 ? x.href : ''; } catch (_e) { return ''; }
+}
+function datiStrutturati(D, url, descr) {
+  const S = D.sito || {}, I = D.impresa || {}, k = S.contatti || {};
+  const tipo = (I.tipo === 'impresa' || I.tipo === 'artigiano') ? 'HomeAndConstructionBusiness' : 'LocalBusiness';
+  const o = { '@context': 'https://schema.org', '@type': tipo, '@id': url + '#impresa', name: String(I.nome || '').trim(), url: url };
+  if (descr) o.description = descr;
+  const tel = (k.telefono && k.telefono.on && k.telefono.numero) || (k.whatsapp && k.whatsapp.on && k.whatsapp.numero) || '';
+  if (tel) o.telephone = String(tel).replace(/[^0-9+]/g, '');
+  if (k.email && k.email.on && I.email) o.email = String(I.email).trim();
+  const ind = { '@type': 'PostalAddress', addressCountry: 'IT' };
+  if (I.citta) ind.addressLocality = String(I.citta).trim();
+  if (I.provincia) ind.addressRegion = String(I.provincia).trim();
+  if (S.piano === 'star' && I.indirizzo && String(I.indirizzo).trim()) ind.streetAddress = String(I.indirizzo).trim();
+  if (ind.addressLocality) o.address = ind;
+  const zone = [I.citta, I.zone].map(x => String(x || '').trim()).filter(Boolean);
+  if (zone.length) o.areaServed = zone.join(', ');
+  const logo = httpsOk(I.logo_url);
+  if (logo) o.logo = logo;
+  const foto = [I.copertina].concat(Array.isArray(D.foto_lavori) ? D.foto_lavori.slice(0, 5) : [])
+    .map(httpsOk).filter(Boolean);
+  const imm = [...new Set(foto.length ? foto : (logo ? [logo] : []))];
+  if (imm.length) o.image = imm;
+  const social = [socialOk(S.facebook, 'facebook.com'), socialOk(S.instagram, 'instagram.com')].filter(Boolean);
+  if (social.length) o.sameAs = social;
+  // «<» scritto come <: nessun testo dell'impresa puo' chiudere lo script
+  return '<script type="application/ld+json">' + JSON.stringify(o).replace(/</g, '\\u003c') + '</script>';
+}
+
 function blocco(D) {
   const T = titoloDescr(D);
   const S = D.sito, I = D.impresa;
@@ -90,6 +129,7 @@ function blocco(D) {
     r.push(`<meta property="og:image" content="${esc(img)}">`);
     r.push('<meta name="twitter:card" content="summary_large_image">');
   }
+  r.push(datiStrutturati(D, url, T.descrizione));
   return { titolo: T.titolo, righe: r.join('\n') };
 }
 
