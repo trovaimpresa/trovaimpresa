@@ -185,6 +185,59 @@
   .modulo label{font-size:16px;font-weight:800;color:#3f4652;display:block;margin-bottom:6px}
   .modulo input,.modulo select,.modulo textarea{width:100%;font:inherit;font-size:18px;padding:13px 15px;border:1.5px solid #d6dde7;border-radius:12px;background:#fff;color:#1a1a1a}
   .modulo textarea{min-height:120px;resize:vertical}
+  /* 6 dic 2026 — AREA IMPRESA (#agenda): i sopralluoghi chiesti dal sito, solo per l'impresa */
+  #area{position:fixed;inset:0;z-index:90;background:#f4f6f9;overflow-y:auto;color:#1a1a1a}
+  #area[hidden]{display:none}
+  #area .ar-box{max-width:1100px;margin:0 auto;padding:28px 24px 60px}
+  #area .testa-p{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px}
+  #area h1{font-size:34px;color:var(--c1);margin:0;line-height:1.2}
+  #area h2{font-size:24px;color:var(--c1);margin:30px 0 14px}
+  #area .chiudi{font:inherit;font-size:17px;font-weight:800;border:2px solid #cfd8e3;background:#fff;border-radius:12px;padding:10px 16px;cursor:pointer;color:#1a1a1a}
+  #area .ar-carta{background:#fff;border-radius:18px;padding:26px;box-shadow:0 10px 30px rgba(10,42,77,.08)}
+  #area .ar-entra{max-width:480px;display:grid;gap:14px}
+  #area label{font-size:16px;font-weight:800;color:#3f4652;display:block;margin-bottom:6px}
+  #area input{width:100%;font:inherit;font-size:18px;padding:13px 15px;border:1.5px solid #d6dde7;border-radius:12px;box-sizing:border-box}
+  #area .ar-btn{font:inherit;font-size:17px;font-weight:800;border:0;border-radius:12px;padding:13px 18px;cursor:pointer;background:var(--c2);color:var(--t2);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+  #area .ar-btn.lin{background:#fff;color:var(--c1);border:2px solid #cfd8e3}
+  #area .ar-btn.wa{background:#25d366;color:#fff}
+  #area .ar-msg{font-size:16px;font-weight:700;color:#c0392b;min-height:0}
+  #area .ar-sotto{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+  #area .ar-mese{display:flex;align-items:center;gap:10px}
+  #area .ar-mese b{font-size:22px;color:var(--c1);min-width:200px;text-align:center}
+  #area .ar-griglia{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+  #area .ar-dow{font-size:14px;font-weight:800;color:#5f6b7a;text-align:center;padding:4px 0}
+  #area .ar-g{background:#fff;border:1.5px solid #e3e8ef;border-radius:12px;min-height:96px;padding:8px;font-size:15px}
+  #area .ar-g.vuoto{background:transparent;border:0}
+  #area .ar-g.oggi{border-color:var(--c1);box-shadow:inset 0 0 0 1.5px var(--c1)}
+  #area .ar-g .n{font-weight:800;color:#3f4652}
+  #area .ar-s{display:block;margin-top:5px;background:color-mix(in srgb,var(--c2) 14%,#fff);border-left:4px solid var(--c2);border-radius:6px;padding:4px 6px;font-size:14px;font-weight:700;line-height:1.3;color:#1a1a1a;cursor:pointer;text-align:left;width:100%;font-family:inherit;border-top:0;border-right:0;border-bottom:0}
+  #area .ar-lista{display:grid;gap:12px}
+  #area .ar-r{background:#fff;border:1.5px solid #e3e8ef;border-left:6px solid var(--c2);border-radius:14px;padding:16px 18px;display:grid;gap:6px}
+  #area .ar-r .q{font-size:15px;font-weight:800;color:#5f6b7a;text-transform:uppercase;letter-spacing:.03em}
+  #area .ar-r .chi{font-size:20px;font-weight:800;color:var(--c1)}
+  #area .ar-r .cosa{font-size:16px;color:#3f4652}
+  #area .ar-az{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+  #area .ar-vuota{background:#fff;border-radius:14px;padding:22px;font-size:17px;color:#5f6b7a}
+  @media(max-width:760px){
+    #area h1{font-size:26px}
+    #area .ar-griglia,#area .ar-mese{display:none}
+    #area .ar-mese b{min-width:0}
+  }
+  /* 6 dic 2026 — «Voglio anche un sopralluogo» (foto approvate da Alex) */
+  .sp-box{border:1.5px solid #d6dde7;border-radius:14px;padding:14px 16px;background:#f8fafc}
+  .modulo .sp-chk{display:flex;align-items:center;gap:12px;margin:0;font-size:18px;font-weight:800;color:var(--c1);cursor:pointer}
+  .modulo .sp-chk input{width:26px;height:26px;flex:0 0 26px;margin:0;padding:0;accent-color:var(--c2)}
+  .sp-dentro{margin-top:14px}
+  .sp-giorni{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+  .sp-g{font:inherit;border:1.5px solid #d6dde7;border-radius:12px;background:#fff;padding:9px 4px;text-align:center;cursor:pointer;color:#1a1a1a;line-height:1.25}
+  .sp-g small{display:block;font-size:14px;font-weight:700;color:#5f6b7a}
+  .sp-g b{font-size:20px}
+  .sp-g.on,.sp-f.on{border-color:var(--c2);background:color-mix(in srgb,var(--c2) 12%,#fff);box-shadow:inset 0 0 0 1.5px var(--c2)}
+  .sp-fasce{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+  .sp-f{font:inherit;font-size:17px;font-weight:700;border:1.5px solid #d6dde7;border-radius:12px;background:#fff;padding:11px;cursor:pointer;color:#1a1a1a}
+  .sp-nota{font-size:15px;color:#5f6b7a;margin-top:8px}
+  body.scuro .sp-box{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.25)}
+  @media(max-width:640px){.sp-giorni{grid-template-columns:repeat(3,1fr)}}
   .modulo .facolt{font-size:14px;font-weight:700;color:#5f6b7a;background:#eef1f5;border-radius:999px;padding:2px 9px;margin-left:6px}
   .modulo input[type=file]{padding:11px 12px;font-size:16px}
   .modulo .m-nota{font-size:15px;font-weight:600;color:#3f4652;margin-top:6px}
@@ -602,7 +655,7 @@
     return '<footer class="piede">' + socialHtml(D) +
       '<a class="bollino" href="' + (D.demo ? 'https://trovaimpresa.com/sito-web' : 'https://trovaimpresa.com/profilo-impresa.html?id=' + encodeURIComponent(D.impresa.id)) + '" target="_blank" rel="noopener">Ci trovi su <b>Trova<i>Impresa</i></b></a>' +
       '<div class="riga">© ' + anno + ' ' + esc(D.impresa.nome) + (D.impresa.citta ? ' — ' + esc(D.impresa.citta) : '') + '</div>' +
-      '<div class="leg"><a href="#privacy" data-priv>Privacy e cookie</a></div></footer>';
+      '<div class="leg"><a href="#privacy" data-priv>Privacy e cookie</a> · <a href="#agenda" data-area>Area impresa</a></div></footer>';
   }
   function anni(i) {
     var y = new Date().getFullYear();
@@ -625,6 +678,7 @@
           '<div><label for="m-citta">Dove sono i lavori</label><input id="m-citta" value="' + esc(i.citta || '') + '"></div></div>' +
           '<div class="due"><div><label for="m-lavoro">Che lavoro ti serve</label><select id="m-lavoro">' + opzioni + '</select></div>' +
           '<div><label for="m-fretta">Quanto va di fretta</label><select id="m-fretta"><option>Normale</option><option>Entro la settimana</option><option>Urgente</option></select></div></div>' +
+          spHtml() +
           '<div><label for="m-desc">Raccontaci il lavoro</label><textarea id="m-desc"></textarea></div>' +
           '<div><label for="m-file">Foto del lavoro <span class="facolt">Facoltativo</span></label>' +
             '<input id="m-file" type="file" multiple accept="image/*,.pdf">' +
@@ -709,7 +763,7 @@
   /* COPIA in sito-host.js (titoloZona, descrZona) */
   function titoloZona(D, Z) { return Z.lavoro + ' a ' + Z.zona + ' — ' + D.impresa.nome; }
   function descrZona(Z) {
-    var y = Z.pd[0], t = (y.e ? 'Com’era: ' + y.e + ' ' : '') + (y.a ? 'Cosa abbiamo fatto: ' + y.a : '');
+    var y = Z.pd[0], e = String(y.e || '').trim(), t = (e ? 'Com’era: ' + e + (/[.!?…]$/.test(e) ? '' : '.') + ' ' : '') + (y.a ? 'Cosa abbiamo fatto: ' + y.a : '');
     var d = t.trim() || Z.t;
     return d.length > 160 ? d.slice(0, 157).replace(/\s+\S*$/, '') + '…' : d;
   }
@@ -865,7 +919,59 @@
       bt.onclick = function () { fileScelti.splice(Number(bt.getAttribute('data-togli')), 1); disegnaFile(); };
     });
   }
+  /* ---------- 6 dic 2026: «Voglio anche un sopralluogo» ----------
+     Il cliente spunta la casella, sceglie il giorno (i prossimi 6, senza la
+     domenica) e mattina o pomeriggio. Si salva in preventivi.data_preferita
+     (la stessa colonna di «Quando vorresti il sopralluogo» della scheda
+     pubblica) e la fascia in note_aggiuntive («Sopralluogo: mattina»): il
+     Calendario del gestionale la legge da li' (calSopralluoghi). E' una
+     richiesta: l'impresa chiama e conferma l'orario. */
+  var SP_GG = ['domenica', 'lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato'];
+  var SP_MESI = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
+  function spGiorni() {
+    var d = new Date(), out = [];
+    while (out.length < 6) {
+      d.setDate(d.getDate() + 1);
+      if (d.getDay() === 0) continue;
+      out.push({ ymd: d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'),
+        gg: d.getDay(), n: d.getDate(), m: d.getMonth() });
+    }
+    return out;
+  }
+  function spHtml() {
+    return '<div class="sp-box"><label class="sp-chk"><input type="checkbox" id="m-sopr">Voglio anche un sopralluogo</label>' +
+      '<div class="sp-dentro" id="m-sopr-box" hidden><label>Quando possiamo venire a vedere?</label><div class="sp-giorni">' +
+      spGiorni().map(function (g) {
+        return '<button type="button" class="sp-g" data-sp-g="' + g.ymd + '" aria-pressed="false"><small>' + SP_GG[g.gg].slice(0, 3).replace(/^./, function (c) { return c.toUpperCase(); }) + '</small><b>' + g.n + '</b></button>';
+      }).join('') + '</div>' +
+      '<div class="sp-fasce"><button type="button" class="sp-f" data-sp-f="mattina" aria-pressed="false">Mattina</button><button type="button" class="sp-f" data-sp-f="pomeriggio" aria-pressed="false">Pomeriggio</button></div>' +
+      '<div class="sp-nota">Ti chiamiamo per confermare l’orario.</div></div></div>';
+  }
+  /* la scelta del cliente: null = niente sopralluogo; {} senza giorno o fascia = da completare */
+  function spScelta() {
+    var c = document.getElementById('m-sopr');
+    if (!c || !c.checked) return null;
+    var g = document.querySelector('.sp-g.on'), f = document.querySelector('.sp-f.on');
+    var r = { giorno: g ? g.getAttribute('data-sp-g') : '', fascia: f ? f.getAttribute('data-sp-f') : '' };
+    if (r.giorno) { var d = new Date(r.giorno + 'T12:00:00'); r.testo = SP_GG[d.getDay()] + ' ' + d.getDate() + ' ' + SP_MESI[d.getMonth()] + (r.fascia ? ', ' + r.fascia : ''); }
+    return r;
+  }
+  function spScegli(sel, el) {
+    Array.prototype.forEach.call(document.querySelectorAll(sel), function (x) { x.classList.toggle('on', x === el); x.setAttribute('aria-pressed', x === el ? 'true' : 'false'); });
+  }
+  function legaSopr() {
+    var c = document.getElementById('m-sopr'), box = document.getElementById('m-sopr-box');
+    if (!c || !box) return;
+    c.onchange = function () { box.hidden = !c.checked; };
+    Array.prototype.forEach.call(box.querySelectorAll('.sp-g'), function (b) { b.onclick = function () { spScegli('.sp-g', b); }; });
+    Array.prototype.forEach.call(box.querySelectorAll('.sp-f'), function (b) { b.onclick = function () { spScegli('.sp-f', b); }; });
+  }
+  function spSvuota() {
+    var box = document.getElementById('m-sopr-box'); if (box) box.hidden = true;
+    spScegli('.sp-g', null); spScegli('.sp-f', null);
+  }
   function legaFile(f) {
+    legaSopr();
     var fi = document.getElementById('m-file');
     if (fi) fi.onchange = function () {
       Array.prototype.forEach.call(fi.files || [], function (x) { fileScelti.push(x); });
@@ -874,7 +980,7 @@
     };
     var sv = document.getElementById('m-svuota');
     if (sv) sv.onclick = function () {
-      f.reset(); fileScelti = []; disegnaFile();
+      f.reset(); fileScelti = []; disegnaFile(); spSvuota();
       var es = document.getElementById('m-esito'); if (es) { es.className = 'esito'; es.textContent = ''; }
     };
   }
@@ -940,6 +1046,9 @@
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return no('Scrivi un’email giusta.');
       if (!citta) return no('Scrivi dove sono i lavori.');
       if (haLink(desc) || haLink(nome)) return no('Niente link: descrivi il lavoro a parole.');
+      var sop = spScelta();
+      if (sop && !sop.giorno) return no('Scegli il giorno del sopralluogo.');
+      if (sop && !sop.fascia) return no('Scegli mattina o pomeriggio.');
       if (D.demo) { es.className = 'esito ok'; es.textContent = 'Questo è un sito di esempio: la richiesta non è stata inviata a nessuno. Sul tuo sito, la richiesta arriva a te.'; return; }
       if (!sc) return no('Invio non riuscito. Chiamaci o scrivici su WhatsApp.');
       var scelti = fileScelti.slice();
@@ -963,6 +1072,7 @@
            database (blocca_link, TI001): la richiesta dal Sito Star veniva RESPINTA.
            Sui nostri indirizzi il nome resta, sui domini dell'impresa no. */
         condivisibile: false, urgenza: v('m-fretta') || null, allegati: allegati,
+        data_preferita: sop ? sop.giorno : null, note_aggiuntive: sop ? 'Sopralluogo: ' + sop.fascia : null,
         token_cliente: nuovoCodice(),   /* serve per «Annulla la richiesta» (richiesta-annulla.js) */
         /* ⛔ la richiesta arriva dal sito che l'impresa PAGA: «ti proponiamo
            altre imprese» (richieste-2-giorni.js) non deve partire mai.
@@ -980,7 +1090,7 @@
       try {
         fetch('/.netlify/functions/notifica-preventivo', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ impresa_id: D.impresa.id, nome: nome, email_cliente: email, telefono: tel, descrizione: riga.descrizione, citta: citta, categoria_lavoro: lavoro, urgenza: riga.urgenza || null, allegati: allegati.length })
+          body: JSON.stringify({ impresa_id: D.impresa.id, nome: nome, email_cliente: email, telefono: tel, descrizione: riga.descrizione, citta: citta, categoria_lavoro: lavoro, urgenza: riga.urgenza || null, data_preferita: sop ? sop.testo : null, allegati: allegati.length })
         }).catch(function () {});
       } catch (_) {}
       mostraInviata(f, riga.token_cliente || '');
@@ -1062,7 +1172,7 @@ function titoloDescr(D){
     if (Z) { var dove = document.getElementById('m-citta'); if (dove) dove.value = Z.zona; }
     legaFrecce();
     legaModulo(D);
-    legaPrivacy(D);
+    legaPrivacy(D); legaArea(D);
     legaWaFisso(D);
   }
 
@@ -1119,7 +1229,7 @@ function titoloDescr(D){
       '<p>Puoi chiedere all’impresa di vedere i tuoi dati, correggerli, cancellarli, limitarne l’uso o avere una copia. Scrivi' + (i.email ? ' a ' + mail : ' ai contatti qui sopra') + '. Se pensi che i tuoi dati non siano trattati bene, puoi fare reclamo al Garante per la protezione dei dati personali (<a href="https://www.garanteprivacy.it" target="_blank" rel="noopener">garanteprivacy.it</a>).</p>' +
       '<p>Dopo aver inviato una richiesta puoi anche annullarla dal pulsante «Annulla la richiesta».</p>' +
       '<h2>Cookie</h2>' +
-      '<p>Questo sito <b>non salva cookie</b> sul tuo telefono o computer e non usa statistiche, pubblicità né strumenti che ti seguono. Per questo non vedi nessun banner dei cookie.</p>' +
+      '<p>Questo sito <b>non salva cookie</b> sul tuo telefono o computer e non usa statistiche, pubblicità né strumenti che ti seguono. Per questo non vedi nessun banner dei cookie. Solo se il titolare entra nella sua «Area impresa», il browser tiene un dato tecnico per restare dentro (non serve un consenso: e’ necessario al servizio).</p>' +
       '<p>Alcuni file tecnici del sito arrivano da un servizio di distribuzione (jsDelivr): come ogni sito, vede il tuo indirizzo IP nel momento in cui li scarica. I pulsanti WhatsApp, Facebook e Instagram sono semplici collegamenti: se li tocchi, esci dal sito e vale la privacy di quel servizio.</p>' +
       '<p class="agg">Ultimo aggiornamento: dicembre 2026.</p></div>';
   }
@@ -1147,6 +1257,150 @@ function titoloDescr(D){
     document.addEventListener('keydown', function (e) { if (aperto && e.key === 'Escape') chiudi(); });
     window.addEventListener('hashchange', function () { if (location.hash === '#privacy') { if (!aperto) apri(); } else chiudi(); });
     if (location.hash === '#privacy') apri();
+  }
+
+  /* ================= 6 dic 2026 — AREA IMPRESA (#agenda) =================
+     Alex: «e' ovvio che deve essere integrato»: l'impresa vede i sopralluoghi
+     chiesti dal suo sito SENZA uscire dal sito. Si apre dal piede («Area
+     impresa») o con www.rossi.it/#agenda, come la Privacy (#priv).
+     - Entra con l'email e la password di TrovaImpresa (le scrive l'impresa:
+       stesso account del pannello). La sessione resta su questo indirizzo.
+     - Vede SOLO se il sito e' suo (imprese.user_id = chi e' entrato).
+     - Legge preventivi_safe (le stesse righe del pannello e del gestionale:
+       data_preferita + «Sopralluogo: mattina» in note_aggiuntive).
+     - Telefono ed email del cliente: contatto-preventivo (come il pannello).
+     - Non scrive niente: per rispondere c'e' «Apri nel pannello».
+     Niente cookie nuovi per i visitatori: la sessione si salva solo se
+     l'impresa entra (spiegato nella Privacy, voce «Cookie»). */
+  var AR_MESI = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
+  var AR_GG = ['domenica', 'lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato'];
+  function arYmd(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function arGiorno(k) { var d = new Date(k + 'T12:00:00'); return AR_GG[d.getDay()] + ' ' + d.getDate() + ' ' + AR_MESI[d.getMonth()]; }
+  function arFascia(t) { var m = String(t || '').match(/sopralluogo:\s*(mattina|pomeriggio)/i); return m ? m[1].toLowerCase() : ''; }
+  function arPannello(D) {
+    var t = String((D.impresa && D.impresa.tipo) || '').toLowerCase();
+    return 'https://trovaimpresa.com/' + (t === 'artigiano' ? 'pannello-artigiano.html' : /profession/.test(t) ? 'pannello-professionisti.html' : 'pannello-impresa.html');
+  }
+  function legaArea(D) {
+    var box = document.getElementById('area');
+    if (!box) { box = document.createElement('div'); box.id = 'area'; box.setAttribute('hidden', ''); box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Area impresa'); document.body.appendChild(box); }
+    var aperto = false, righe = [], mese = new Date(); mese.setDate(1);
+    var testa = '<div class="testa-p"><h1>Area impresa</h1><button type="button" class="chiudi" data-area-chiudi>Chiudi ✕</button></div>';
+    var mostra = function (h) { box.innerHTML = '<div class="ar-box">' + testa + h + '</div>'; };
+    var entra = function (msg) {
+      mostra('<div class="ar-carta"><form class="ar-entra" id="ar-form" novalidate>' +
+        '<p style="margin:0;font-size:17px">Entra con l’email e la password di TrovaImpresa.</p>' +
+        '<div><label for="ar-email">Email</label><input id="ar-email" type="email" autocomplete="username"></div>' +
+        '<div><label for="ar-pw">Password</label><input id="ar-pw" type="password" autocomplete="current-password"></div>' +
+        '<div class="ar-msg" id="ar-msg">' + esc(msg || '') + '</div>' +
+        '<button class="ar-btn" type="submit">Entra</button></form></div>');
+      document.getElementById('ar-form').onsubmit = async function (e) {
+        e.preventDefault();
+        var em = document.getElementById('ar-email').value.trim(), pw = document.getElementById('ar-pw').value;
+        var ms = document.getElementById('ar-msg');
+        if (!em || !pw) { ms.textContent = 'Scrivi email e password.'; return; }
+        if (!sc) { ms.textContent = 'Non riesco a collegarmi. Riprova tra poco.'; return; }
+        ms.textContent = '';
+        var r = await sc.auth.signInWithPassword({ email: em, password: pw });
+        if (r.error) { ms.textContent = 'Email o password sbagliate.'; return; }
+        carica();
+      };
+    };
+    var disegna = function () {
+      var oggi = arYmd(new Date());
+      var y = mese.getFullYear(), m = mese.getMonth(), lead = (new Date(y, m, 1).getDay() + 6) % 7, giorni = new Date(y, m + 1, 0).getDate();
+      var gr = ['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom'].map(function (g) { return '<div class="ar-dow">' + g + '</div>'; }).join('');
+      for (var i = 0; i < lead; i++) gr += '<div class="ar-g vuoto"></div>';
+      for (var d = 1; d <= giorni; d++) {
+        var k = arYmd(new Date(y, m, d));
+        gr += '<div class="ar-g' + (k === oggi ? ' oggi' : '') + '"><span class="n">' + d + '</span>' +
+          righe.filter(function (x) { return x.giorno === k; }).map(function (x) {
+            return '<button type="button" class="ar-s" data-ar-vai="' + esc(String(x.id)) + '">' + esc(x.nome) + (x.fascia ? ' · ' + esc(x.fascia) : '') + '</button>';
+          }).join('') + '</div>';
+      }
+      var prossimi = righe.filter(function (x) { return x.giorno >= oggi; });
+      var lista = prossimi.length ? prossimi.map(function (x) {
+        return '<div class="ar-r" id="ar-r-' + esc(String(x.id)) + '"><div class="q">' + esc(arGiorno(x.giorno)) + (x.fascia ? ' · ' + esc(x.fascia) : '') + '</div>' +
+          '<div class="chi">' + esc(x.nome) + '</div>' +
+          '<div class="cosa">' + esc([x.lavoro, x.citta].filter(Boolean).join(' · ')) + '</div>' +
+          '<div class="ar-az" data-ar-cont="' + esc(String(x.id)) + '"><button type="button" class="ar-btn" data-ar-tel="' + esc(String(x.id)) + '">Mostra il telefono</button>' +
+          '<a class="ar-btn lin" href="' + arPannello(D) + '" target="_blank" rel="noopener">Apri nel pannello</a></div></div>';
+      }).join('') : '<div class="ar-vuota">Nessun sopralluogo in programma.</div>';
+      mostra('<div class="ar-sotto"><div class="ar-mese"><button type="button" class="chiudi" data-ar-mese="-1" aria-label="Mese prima">‹</button><b>' + AR_MESI[m].replace(/^./, function (c) { return c.toUpperCase(); }) + ' ' + y + '</b><button type="button" class="chiudi" data-ar-mese="1" aria-label="Mese dopo">›</button></div>' +
+        '<button type="button" class="chiudi" data-ar-esci>Esci</button></div>' +
+        '<div class="ar-griglia">' + gr + '</div>' +
+        '<h2>Prossimi sopralluoghi</h2><div class="ar-lista">' + lista + '</div>');
+    };
+    var carica = async function () {
+      if (D.demo) {   /* il sito di esempio: due sopralluoghi finti, niente database */
+        var g = function (n) { var d = new Date(); d.setDate(d.getDate() + n); return arYmd(d); };
+        righe = [{ id: 'e1', nome: 'Mario Bianchi', giorno: g(2), fascia: 'mattina', lavoro: 'Bagni', citta: D.impresa.citta, demo: 1 },
+                 { id: 'e2', nome: 'Laura Conti', giorno: g(4), fascia: 'pomeriggio', lavoro: 'Tetti', citta: D.impresa.citta, demo: 1 }];
+        return disegna();
+      }
+      if (!sc) return entra('Non riesco a collegarmi. Riprova tra poco.');
+      mostra('<div class="ar-vuota">Un momento…</div>');
+      var u = await sc.auth.getUser();
+      var uid = u && u.data && u.data.user ? u.data.user.id : null;
+      if (!uid) return entra('');
+      var mie = await sc.from('imprese').select('id').eq('user_id', uid);
+      var ids = ((mie && mie.data) || []).map(function (x) { return String(x.id); });
+      if (ids.indexOf(String(D.impresa.id)) < 0) {
+        mostra('<div class="ar-carta"><p style="margin:0 0 14px;font-size:18px">Questo sito non è della tua impresa.</p><button type="button" class="chiudi" data-ar-esci>Esci</button></div>');
+        return;
+      }
+      var r = await sc.from('preventivi_safe').select('id,nome,cognome,citta,tipo_lavoro,categoria_lavoro,data_preferita,note_aggiuntive')
+        .eq('impresa_id', D.impresa.id).not('data_preferita', 'is', null);
+      if (r.error) { mostra('<div class="ar-carta"><p class="ar-msg">Non riesco a leggere le richieste. Chiudi e riapri.</p></div>'); return; }
+      righe = (r.data || []).map(function (x) {
+        return { id: x.id, giorno: String(x.data_preferita).slice(0, 10), fascia: arFascia(x.note_aggiuntive),
+          nome: [x.nome, x.cognome].filter(Boolean).join(' ') || 'Cliente', lavoro: x.tipo_lavoro || x.categoria_lavoro || '', citta: x.citta || '' };
+      }).sort(function (a, b) { return a.giorno < b.giorno ? -1 : a.giorno > b.giorno ? 1 : 0; });
+      disegna();
+    };
+    var telefono = async function (id) {
+      var zona = box.querySelector('[data-ar-cont="' + id + '"]'); if (!zona) return;
+      var x = righe.filter(function (r) { return String(r.id) === String(id); })[0];
+      var scrivi = function (tel, email) {
+        var t = String(tel || '').trim(), n = t.replace(/\D/g, '');
+        if (/^(\+|00)/.test(t)) n = n.replace(/^00/, ''); else if (/^3/.test(n)) n = '39' + n;
+        zona.innerHTML = (t ? '<a class="ar-btn" href="tel:' + esc(t.replace(/[^\d+]/g, '')) + '">Chiama ' + esc(t) + '</a>' : '') +
+          (/^393/.test(n) ? '<a class="ar-btn wa" href="https://wa.me/' + n + '" target="_blank" rel="noopener">WhatsApp</a>' : '') +
+          (email ? '<a class="ar-btn lin" href="mailto:' + esc(email) + '">' + esc(email) + '</a>' : '') +
+          '<a class="ar-btn lin" href="' + arPannello(D) + '" target="_blank" rel="noopener">Apri nel pannello</a>';
+      };
+      if (x && x.demo) return scrivi('333 123 4567', 'cliente@esempio.it');
+      try {
+        var se = await sc.auth.getSession();
+        var tok = se && se.data && se.data.session ? se.data.session.access_token : '';
+        var res = await fetch('/.netlify/functions/contatto-preventivo', { method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tok }, body: JSON.stringify({ preventivo_id: id }) });
+        if (!res.ok) throw new Error('no');
+        var c = await res.json(); scrivi(c.telefono, c.email);
+      } catch (e) { zona.insertAdjacentHTML('beforeend', '<span class="ar-msg">Non riesco a leggere il telefono. Riprova.</span>'); }
+    };
+    var apri = function () {
+      if (aperto) return; aperto = true; box.removeAttribute('hidden'); document.body.style.overflow = 'hidden'; box.scrollTop = 0;
+      if (location.hash !== '#agenda') try { history.replaceState(null, '', location.pathname + location.search + '#agenda'); } catch (_) {}
+      carica();
+    };
+    var chiudi = function () {
+      if (!aperto) return; aperto = false; box.setAttribute('hidden', ''); document.body.style.overflow = '';
+      if (location.hash === '#agenda') try { history.replaceState(null, '', location.pathname + location.search); } catch (_) {}
+    };
+    document.addEventListener('click', async function (e) {
+      var t = e.target.closest ? e.target : null; if (!t) return;
+      if (t.closest('[data-area]')) { e.preventDefault(); apri(); return; }
+      if (!aperto) return;
+      if (t.closest('[data-area-chiudi]')) return chiudi();
+      var ms = t.closest('[data-ar-mese]'); if (ms) { mese.setMonth(mese.getMonth() + Number(ms.getAttribute('data-ar-mese'))); return disegna(); }
+      var vai = t.closest('[data-ar-vai]'); if (vai) { var c = document.getElementById('ar-r-' + vai.getAttribute('data-ar-vai')); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+      var tl = t.closest('[data-ar-tel]'); if (tl) return telefono(tl.getAttribute('data-ar-tel'));
+      if (t.closest('[data-ar-esci]')) { if (sc && !D.demo) try { await sc.auth.signOut(); } catch (_) {} righe = []; return D.demo ? chiudi() : entra(''); }
+    });
+    document.addEventListener('keydown', function (e) { if (aperto && e.key === 'Escape') chiudi(); });
+    window.addEventListener('hashchange', function () { if (location.hash === '#agenda') apri(); else chiudi(); });
+    if (location.hash === '#agenda') apri();
   }
 
   /* 6 dic 2026 (gradino 4): le frecce della galleria a scorrimento */

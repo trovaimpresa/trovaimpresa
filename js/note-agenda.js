@@ -99,7 +99,10 @@
       '.na-conf{font-weight:700;color:#b91c1c;margin-top:8px}',
       '#cal-griglia > div.na-giorno{position:relative;cursor:pointer}',
       '#cal-griglia > div.na-giorno.na-sel{box-shadow:inset 0 0 0 3px #0066ff;border-radius:8px}',
-      '#cal-griglia .na-pallino{position:absolute;bottom:3px;left:50%;margin-left:-5px;width:10px;height:10px;border-radius:50%;background:#f59e0b;border:1.5px solid #fff;pointer-events:none}'
+      '#cal-griglia .na-pallino{position:absolute;bottom:3px;left:50%;margin-left:-5px;width:10px;height:10px;border-radius:50%;background:#f59e0b;border:1.5px solid #fff;pointer-events:none}' +
+      '#cal-griglia .na-pallino.na-sop{background:#0066ff}#cal-griglia .na-pallino.na-due{margin-left:-12px}#cal-griglia .na-pallino.na-sop.na-due{margin-left:2px}' +
+      '.na-sopr{border:2px solid #0066ff;background:#f0f6ff;border-radius:12px;padding:12px 14px;margin-bottom:10px}' +
+      '.na-sopr .na-testo{font-weight:800;color:#0a2a4d}'
     ].join('\n');
     document.head.appendChild(s);
   }
@@ -222,15 +225,17 @@
     var gr = document.getElementById('cal-griglia'); if (!gr) return;
     S.sistemo = true;
     var con = {}; S.note.forEach(function (n) { con[n.giorno] = true; });
+    var sop = {}; (S.sopr || []).forEach(function (x) { sop[x.giorno] = true; });
     Array.prototype.forEach.call(gr.children, function (c) {
       var k = chiaveDaCella(c);
-      var vecchio = c.querySelector('.na-pallino'); if (vecchio) vecchio.remove();
+      Array.prototype.forEach.call(c.querySelectorAll('.na-pallino'), function (x) { x.remove(); });
       c.classList.remove('na-giorno', 'na-sel');
       if (!k) return;
       c.classList.add('na-giorno');
       c.setAttribute('title', 'Note di questo giorno');
       if (k === S.giorno) c.classList.add('na-sel');
-      if (con[k]) { var p = document.createElement('i'); p.className = 'na-pallino'; c.appendChild(p); }
+      if (con[k]) { var p = document.createElement('i'); p.className = 'na-pallino' + (sop[k] ? ' na-due' : ''); c.appendChild(p); }
+      if (sop[k]) { var q = document.createElement('i'); q.className = 'na-pallino na-sop' + (con[k] ? ' na-due' : ''); c.appendChild(q); c.setAttribute('title', con[k] ? 'Note e sopralluogo di questo giorno' : 'Sopralluogo di questo giorno'); }
     });
     setTimeout(function () { S.sistemo = false; }, 0);
   }
@@ -264,7 +269,29 @@
         (u.data || []).forEach(function (x) { if (x.signedUrl) S.urls[x.path] = x.signedUrl; });
       } catch (e) { /* le foto non si vedono, il testo si */ }
     }
+    await caricaSopralluoghi();
     disegnaTesta(); segnaCalendario(); disegnaLista();
+  }
+
+  /* 6 dic 2026 (si' di Alex) — I SOPRALLUOGHI CHIESTI DAL SITO.
+     Il cliente sceglie il giorno nel modulo del Sito Star («Voglio anche un
+     sopralluogo») o della scheda pubblica: sta in preventivi.data_preferita.
+     Sul calendario un pallino BLU (le note restano arancio), nell'elenco la
+     riga «Sopralluogo: Nome · mattina» con «Apri la richiesta» (apriModal).
+     Lo stesso nel Calendario del gestionale (calSopralluoghi). */
+  async function caricaSopralluoghi() {
+    var imp = (typeof impresaCorrente !== 'undefined') ? impresaCorrente : null;
+    S.sopr = [];
+    if (!imp || !imp.id) return;
+    try {
+      var r = await sb.from('preventivi_safe').select('id,nome,cognome,data_preferita,note_aggiuntive')
+        .eq('impresa_id', imp.id).not('data_preferita', 'is', null);
+      S.sopr = ((r && r.data) || []).map(function (x) {
+        var f = String(x.note_aggiuntive || '').match(/sopralluogo:\s*(mattina|pomeriggio)/i);
+        return { id: x.id, giorno: String(x.data_preferita).slice(0, 10),
+          titolo: 'Sopralluogo: ' + ([x.nome, x.cognome].filter(Boolean).join(' ') || 'cliente') + (f ? ' \u00b7 ' + f[1].toLowerCase() : '') };
+      });
+    } catch (e) { S.sopr = []; }
   }
 
   async function utente() {
@@ -296,11 +323,22 @@
     return '<div class="na-allegati">' + (foto ? '<div class="na-foto">' + foto + '</div>' : '') + altro + '</div>';
   }
 
+  function htmlSopr() {
+    if (S.cerca) return '';
+    var oggi = oggiChiave();
+    return (S.sopr || []).filter(function (x) { return S.giorno ? x.giorno === S.giorno : x.giorno >= oggi; })
+      .sort(function (a, b) { return a.giorno < b.giorno ? -1 : a.giorno > b.giorno ? 1 : 0; })
+      .map(function (x) {
+        return '<div class="na-nota na-sopr"><div class="na-data">' + esc(giornoLungo(x.giorno)) + '</div><div class="na-testo">' + esc(x.titolo) + '</div>' +
+          '<div class="na-az"><button type="button" class="na-btn" data-sopr="' + esc(String(x.id)) + '">Apri la richiesta</button></div></div>';
+      }).join('');
+  }
+
   function disegnaLista() {
     if (!el.lista) return;
-    var v = visibili();
+    var v = visibili(), sp = htmlSopr();
     if (!v.length) {
-      el.lista.innerHTML = '<div class="na-vuota">' + (S.cerca ? 'Nessuna nota trovata' : S.giorno ? 'Nessuna nota in questo giorno' : 'Nessuna nota') + '</div>';
+      el.lista.innerHTML = sp + '<div class="na-vuota">' + (S.cerca ? 'Nessuna nota trovata' : S.giorno ? 'Nessuna nota in questo giorno' : 'Nessuna nota') + '</div>';
       return;
     }
     el.lista.innerHTML = v.map(function (n) {
@@ -314,11 +352,14 @@
       return '<div class="na-nota"><div class="na-data">' + esc(giornoLungo(n.giorno)) + oraTxt + '</div>' +
         (n.testo ? '<div class="na-testo">' + esc(n.testo) + '</div>' : '') + htmlAllegati(n) + mod + az + '</div>';
     }).join('');
+    if (sp) el.lista.innerHTML = sp + el.lista.innerHTML;
   }
 
   function trova(id) { return S.note.filter(function (n) { return String(n.id) === String(id); })[0]; }
 
   function clicLista(e) {
+    var so = e.target.closest && e.target.closest('[data-sopr]');
+    if (so) { if (typeof apriModal === 'function') apriModal(Number(so.getAttribute('data-sopr')) || so.getAttribute('data-sopr')); return; }
     var b = e.target.closest('button'); if (!b) return;
     if (b.hasAttribute('data-mod')) return iniziaModifica(trova(b.getAttribute('data-mod')));
     if (b.hasAttribute('data-del')) { S.conferma = b.getAttribute('data-del'); return disegnaLista(); }

@@ -913,14 +913,47 @@
     ok(rff).forEach(x=>{ if(!x.scadenza)return;
       out.push({id:x.id,titolo:(fn[x.fornitore_id]||"fornitore")+(x.numero?" · n. "+x.numero:""),data:x.scadenza,fatta:false,
         _pre:"",_lab:"Da pagare: ",_az:vai("fornitori","edit-fattf",x.id)}); });
+    /* 6 dic 2026 (si' di Alex, foto approvata) — I SOPRALLUOGHI CHIESTI DAL SITO.
+       Il cliente sceglie il giorno nel modulo (Sito Star: «Voglio anche un
+       sopralluogo»; scheda pubblica: «Quando vorresti il sopralluogo»): la data
+       sta in preventivi.data_preferita. Si vedono tutte, in tutti i reparti
+       (la richiesta e' dell'impresa, non di un reparto), tranne le chiuse.
+       Un clic apre la richiesta in «Richieste dal sito». */
+    try{
+      const ri=await calSopralluoghi();
+      if(ri===null)calAltreDate._ko=true;
+      (ri||[]).forEach(x=>out.push(x));
+    }catch(e){ calAltreDate._ko=true; }
     /* nella cella e nel riquadro del giorno la parola sta davanti al titolo */
     out.forEach(x=>{ if(x._lab&&x._pre==="")x.titolo=x._lab+x.titolo, x._lab=""; });
     return out;
   }
+  /* le richieste dal sito con un giorno per il sopralluogo. null = non lette */
+  async function calSopralluoghi(){
+    const mie=await sb.from("imprese").select("id").eq("user_id",sbUid);
+    if(!mie||mie.error)return null;
+    const ids=(mie.data||[]).map(x=>x.id);
+    if(!ids.length)return [];
+    const [r,rs]=await Promise.all([
+      sb.from("preventivi").select("id,nome,cognome,data_preferita,note_aggiuntive").in("impresa_id",ids).not("data_preferita","is",null),
+      sb.from("gest_dalsito").select("preventivo_id,stato").eq("user_id",sbUid)
+    ]);
+    if(!r||r.error)return null;
+    const chiuse={};((rs&&rs.data)||[]).forEach(x=>{ if(x.stato==="chiusa")chiuse[String(x.preventivo_id)]=1; });
+    return (r.data||[]).filter(x=>!chiuse[String(x.id)]).map(x=>{
+      const f=calFascia(x.note_aggiuntive);
+      return {id:x.id,data:String(x.data_preferita).slice(0,10),fatta:false,_sopr:true,
+        titolo:"Sopralluogo: "+([x.nome,x.cognome].filter(Boolean).join(" ")||"cliente")+(f?" · "+f:""),
+        _pre:"",_lab:"",_az:'data-action="cal-vai" data-tab="dalsito" data-azione="ds-apri" data-id="'+esc(String(x.id))+'"'};
+    });
+  }
+  /* «Sopralluogo: mattina» scritto dal modulo del Sito Star */
+  function calFascia(t){ const m=String(t||"").match(/sopralluogo:\s*(mattina|pomeriggio)/i); return m?m[1].toLowerCase():""; }
   /* apre la sezione giusta e, appena il suo elenco e' caricato, la scheda */
   const CAL_PRONTO={"edit-prom":()=>typeof promCache!=="undefined"&&promCache,"edit-mezzo":()=>typeof mezziCache!=="undefined"&&mezziCache,
     "edit-fatt":()=>typeof fattCache!=="undefined"&&fattCache,"edit-fattf":()=>typeof fattfCache!=="undefined"&&fattfCache,
-    "carta-dettaglio":()=>typeof carteCache!=="undefined"&&carteCache};
+    "carta-dettaglio":()=>typeof carteCache!=="undefined"&&carteCache,
+    "ds-apri":()=>typeof dsCache!=="undefined"&&dsCache};
   async function calVai(tab,azione,id){
     if(typeof closeSheet==="function")closeSheet();
     /* 18 nov 2026 — si torna DA DOVE si e' partiti: dallo Scadenzario si apre

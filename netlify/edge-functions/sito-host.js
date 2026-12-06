@@ -139,7 +139,7 @@ function zonaDi(pathname) { const m = pathname.match(/\/servizi\/[a-z0-9-]+\/([a
 /* COPIA di titoloZona e descrZona in sito.html */
 function titoloZona(D, Z) { return Z.lavoro + ' a ' + Z.zona + ' — ' + D.impresa.nome; }
 function descrZona(Z) {
-  const y = Z.pd[0], t = (y.e ? 'Com’era: ' + y.e + ' ' : '') + (y.a ? 'Cosa abbiamo fatto: ' + y.a : '');
+  const y = Z.pd[0], e = String(y.e || '').trim(), t = (e ? 'Com’era: ' + e + (/[.!?…]$/.test(e) ? '' : '.') + ' ' : '') + (y.a ? 'Cosa abbiamo fatto: ' + y.a : '');
   const d = t.trim() || Z.t;
   return d.length > 160 ? d.slice(0, 157).replace(/\s+\S*$/, '') + '…' : d;
 }

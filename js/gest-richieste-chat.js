@@ -128,7 +128,7 @@
         <div class="sh-tit">Cosa chiede</div>
         ${riga(r._inc?"Prestazione":"Lavoro",_dsCosa(r))}
         ${riga("Descrizione",r.descrizione)}
-        ${riga("Quando gli servirebbe",r.data_preferita?fdate(String(r.data_preferita).slice(0,10)):"")}
+        ${riga("Sopralluogo chiesto per",r.data_preferita?fdate(String(r.data_preferita).slice(0,10)):"")}
         ${riga("Urgenza",_dsUrg(r.urgenza))}
         ${riga("Budget",r.budget)}
         ${riga("Metri quadri",r.mq)}

@@ -171,7 +171,7 @@ exports.handler = async function(event) {
               </tr>` : ''}
               ${data_preferita ? `
               <tr style="border-bottom:1px solid #e5e5e5">
-                <td style="padding:10px 0;color:#666">Data preferita</td>
+                <td style="padding:10px 0;color:#666">Sopralluogo chiesto per</td>
                 <td style="padding:10px 0">${data_preferita}</td>
               </tr>` : ''}
               ${urgenza ? `
