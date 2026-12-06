@@ -94,6 +94,9 @@
   '#sec-sito-web .sw-stato b{font-size:19px;color:#0a2a4d}' +
   '#sec-sito-web .sw-stato a{color:#0066ff;font-weight:800;word-break:break-all}' +
   '#sec-sito-web .sw-stato .sw-btn{margin-top:12px;font-size:16px;padding:11px 18px}' +
+  '#sec-sito-web .sw-stato-btn{display:flex;gap:0 12px;flex-wrap:wrap}' +
+  '#sec-sito-web .sw-scarica-nota{margin-top:10px;font-size:15px;font-weight:700;color:#0a5a2c}' +
+  '#sec-sito-web .sw-scarica-nota.ko{color:#9b2c22}' +
   '#sec-sito-web .sw-vede{position:sticky;top:20px;border:1px solid #e3e8ef;border-radius:16px;overflow:hidden;background:#fff;box-shadow:0 12px 32px rgba(10,42,77,.08)}' +
   '#sec-sito-web .sw-vede-testa{display:flex;align-items:center;gap:10px;padding:14px 18px;background:#0a2a4d;color:#fff;font-weight:800;font-size:16px}' +
   '#sec-sito-web .sw-vede-testa svg{width:20px;height:20px}' +
@@ -379,6 +382,7 @@
         var lim = max();
         if (S.lavori.length > lim.lavori) S.lavori = S.lavori.slice(0, lim.lavori);
         if (S.foto.length > lim.foto) S.foto = S.foto.slice(0, lim.foto);
+        controllaLibero();   /* Base e Star controllano cose diverse (il .it) */
         disegna();
       };
     });
@@ -440,11 +444,30 @@
     S.liberoTimer = setTimeout(async function () {
       var c = client(); if (!c) return;
       var nome = S.indirizzo;
+      var piano = S.piano;
       var r = await c.rpc('sito_indirizzo_libero', { _nome: nome });
-      if (nome !== S.indirizzo) return;
+      if (nome !== S.indirizzo || piano !== S.piano) return;
       S.libero = !r.error && r.data === true;
-      el.className = 'sw-libero' + (S.libero ? '' : ' no');
-      el.textContent = S.libero ? '✓ Libero, è tuo' : 'Già preso: prova un altro nome';
+      if (!S.libero) { el.className = 'sw-libero no'; el.textContent = 'Già preso: prova un altro nome'; return; }
+      /* 6 dic 2026, difetto (b): col Sito Star il .it deve essere libero DAVVERO,
+         non solo nella nostra tabella. Chiede al Registro .it (netlify/functions/dominio-libero.js).
+         Un .it gia' comprato per QUESTO sito e' suo: non si richiede. */
+      if (piano === 'star' && !(S.riga && S.riga.stato !== 'bozza' && S.riga.dominio === nome + '.it')) {
+        el.className = 'sw-libero'; el.textContent = 'Controllo ' + nome + '.it…';
+        var j = null;
+        try { j = await (await fetch('/.netlify/functions/dominio-libero?nome=' + encodeURIComponent(nome))).json(); } catch (e) { j = null; }
+        if (nome !== S.indirizzo || piano !== S.piano) return;
+        if (j && j.libero === false) {
+          S.libero = false; el.className = 'sw-libero no';
+          el.textContent = nome + '.it è già di qualcun altro: prova un altro nome';
+          return;
+        }
+        el.className = 'sw-libero';
+        el.textContent = (j && j.libero === true) ? '✓ ' + nome + '.it è libero, è tuo' : '✓ Libero. Il .it lo ricontrolliamo noi prima di registrarlo';
+        return;
+      }
+      el.className = 'sw-libero';
+      el.textContent = '✓ Libero, è tuo';
     }, 400);
   }
 
@@ -659,6 +682,8 @@
 
   function urlSito() {
     if (S.riga && S.riga.stato === 'attivo' && S.riga.piano === 'star' && S.riga.dominio) return 'https://www.' + S.riga.dominio;
+    /* 6 dic 2026: col Sito Star scelto l'indirizzo e' il suo .it, anche prima di pagare (difetto (a) della prova) */
+    if (S.piano === 'star') return 'https://www.' + (S.indirizzo || 'nome') + '.it';
     return 'https://' + (S.indirizzo || 'nome') + '.trovaimpresa.com';
   }
 
@@ -671,12 +696,183 @@
       el.className = 'sw-stato vedi';
       el.innerHTML = '<b>Il tuo sito è online</b><br><a href="' + esc(urlSito()) + '" target="_blank" rel="noopener">' + esc(urlSito().replace('https://', '')) + '</a>' +
         (prova ? '<br>Prova gratis fino al ' + esc(data(r.prova_fino)) + '.' : '') +
-        '<br><button type="button" class="sw-btn bianco" id="sw-portale">' + (prova ? 'Aggiungi la carta' : 'Pagamento e disdetta') + '</button>';
+        '<div class="sw-stato-btn"><button type="button" class="sw-btn bianco" id="sw-portale">' + (prova ? 'Aggiungi la carta' : 'Pagamento e disdetta') + '</button>' +
+        BTN_SCARICA + '</div><div class="sw-scarica-nota" id="sw-scarica-nota"></div>';
       $('sw-portale').onclick = apriPortale;
     } else {
       el.className = 'sw-stato vedi sospeso';
-      el.innerHTML = '<b>Il tuo sito è in pausa</b><br>Riattivalo con il pulsante in fondo.';
+      el.innerHTML = '<b>Il tuo sito è in pausa</b><br>Riattivalo con il pulsante in fondo.' +
+        '<div class="sw-stato-btn">' + BTN_SCARICA + '</div><div class="sw-scarica-nota" id="sw-scarica-nota"></div>';
     }
+    $('sw-scarica').onclick = scaricaTutto;
+  }
+
+  /* ---------------------------------------------------------------------
+     6 dic 2026 — «SCARICA I MIEI TESTI E LE MIE FOTO» (punto 3)
+     Un file .zip con dentro:
+       - «I miei testi.txt»  (le risposte del questionario + il profilo)
+       - foto/               (TUTTE le foto dei lavori, le ultime per prime)
+       - logo e copertina del profilo, e il logo del Sito Star se scelto
+     Lo zip si fa qui nel browser, senza librerie: le foto sono gia'
+     compresse (jpg/webp), quindi si mettono dentro «cosi' come sono».
+     --------------------------------------------------------------------- */
+  var BTN_SCARICA = '<button type="button" class="sw-btn bianco" id="sw-scarica">' +
+    ic('<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/>') + ' Scarica i miei testi e le mie foto</button>';
+
+  var CRC_T = null;
+  function crc32(b) {
+    if (!CRC_T) { CRC_T = new Uint32Array(256); for (var n = 0; n < 256; n++) { var c = n; for (var k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; CRC_T[n] = c >>> 0; } }
+    var x = 0xFFFFFFFF; for (var i = 0; i < b.length; i++) x = CRC_T[(x ^ b[i]) & 255] ^ (x >>> 8);
+    return (x ^ 0xFFFFFFFF) >>> 0;
+  }
+  /* file = [{ nome: 'foto/01.jpg', dati: Uint8Array }] → Blob .zip (metodo «stored», nomi UTF-8) */
+  function faiZip(file) {
+    var enc = new TextEncoder(), pezzi = [], centrale = [], pos = 0;
+    var ora = new Date();
+    var tempo = (ora.getHours() << 11) | (ora.getMinutes() << 5) | (ora.getSeconds() >> 1);
+    var data = ((ora.getFullYear() - 1980) << 9) | ((ora.getMonth() + 1) << 5) | ora.getDate();
+    file.forEach(function (f) {
+      var nome = enc.encode(f.nome), crc = crc32(f.dati), n = f.dati.length;
+      var t = new DataView(new ArrayBuffer(30));
+      t.setUint32(0, 0x04034b50, true); t.setUint16(4, 20, true); t.setUint16(6, 0x0800, true); t.setUint16(8, 0, true);
+      t.setUint16(10, tempo, true); t.setUint16(12, data, true); t.setUint32(14, crc, true);
+      t.setUint32(18, n, true); t.setUint32(22, n, true); t.setUint16(26, nome.length, true); t.setUint16(28, 0, true);
+      var c = new DataView(new ArrayBuffer(46));
+      c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true);
+      c.setUint16(10, 0, true); c.setUint16(12, tempo, true); c.setUint16(14, data, true); c.setUint32(16, crc, true);
+      c.setUint32(20, n, true); c.setUint32(24, n, true); c.setUint16(28, nome.length, true);
+      c.setUint32(42, pos, true);
+      pezzi.push(t.buffer, nome, f.dati);
+      centrale.push(c.buffer, nome);
+      pos += 30 + nome.length + n;
+    });
+    var dimC = centrale.reduce(function (s, p) { return s + (p.byteLength || p.length); }, 0);
+    var e = new DataView(new ArrayBuffer(22));
+    e.setUint32(0, 0x06054b50, true); e.setUint16(8, file.length, true); e.setUint16(10, file.length, true);
+    e.setUint32(12, dimC, true); e.setUint32(16, pos, true);
+    return new Blob(pezzi.concat(centrale, [e.buffer]), { type: 'application/zip' });
+  }
+  function nomeFile(t) {
+    return String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9 _-]+/g, ' ').trim().replace(/\s+/g, ' ').slice(0, 50);
+  }
+  function estensione(url, tipo) {
+    var m = String(url).split('?')[0].match(/\.(jpe?g|png|webp|gif|heic|avif|svg)$/i);
+    if (m) return m[1].toLowerCase().replace('jpeg', 'jpg');
+    if (/png/.test(tipo)) return 'png'; if (/webp/.test(tipo)) return 'webp'; if (/svg/.test(tipo)) return 'svg';
+    return 'jpg';
+  }
+  async function prendi(url) {
+    var r = await fetch(url, { cache: 'no-store' });
+    if (!r.ok) throw new Error('http ' + r.status);
+    return { dati: new Uint8Array(await r.arrayBuffer()), tipo: r.headers.get('content-type') || '' };
+  }
+
+  function testoRiassunto(i, righeFoto, mancate) {
+    var k = (S.riga && S.riga.contatti) || {}, r = S.riga || {}, R = [];
+    var riga = function (t, v) { if (v != null && String(v).trim() !== '') R.push(t + ': ' + String(v).trim()); };
+    R.push('I TESTI DEL TUO SITO — ' + nomeImpresa(i));
+    R.push('Scaricato da TrovaImpresa il ' + new Date().toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' }));
+    R.push('');
+    R.push('== IL SITO ==');
+    riga('Piano', window.SITO_PIANI[r.piano || S.piano].nome);
+    riga('Indirizzo', urlSito().replace('https://', ''));
+    riga('Frase sotto il nome', r.frase);
+    riga('Colore', (window.SITO_COLORI[r.colore] || {}).nome || r.colore);
+    if ((r.lavori || []).length) { R.push('I lavori che fai:'); r.lavori.forEach(function (l) { R.push('  - ' + l); }); }
+    if (r.chi_siamo) { R.push('Due righe su di te:'); R.push(r.chi_siamo); }
+    R.push('');
+    R.push('== COME TI CONTATTANO ==');
+    if (k.whatsapp && k.whatsapp.on) riga('WhatsApp', k.whatsapp.numero);
+    if (k.telefono && k.telefono.on) riga('Telefono', k.telefono.numero);
+    if (k.email && k.email.on) riga('Email', i.email || 'sì');
+    riga('Facebook', r.facebook);
+    riga('Instagram', r.instagram);
+    if (r.logo && r.logo.modello) {
+      R.push('');
+      R.push('== IL LOGO ==');
+      riga('Scritta', r.logo.scritta); riga('Riga sotto', r.logo.sotto);
+      R.push('Il disegno del logo è nel file «logo del sito.svg».');
+    }
+    R.push('');
+    R.push('== DAL TUO PROFILO ==');
+    riga('Nome', nomeImpresa(i));
+    riga('Città', [i.citta, i.provincia && i.provincia !== i.citta ? '(' + i.provincia + ')' : ''].filter(Boolean).join(' '));
+    riga('Zone', i.zone);
+    riga('Indirizzo', i.indirizzo);
+    riga('Telefono', i.telefono);
+    riga('Email', i.email);
+    riga('Orari', i.orari);
+    if (i.descrizione) { R.push('Descrizione:'); R.push(i.descrizione); }
+    if (righeFoto.length) {
+      R.push('');
+      R.push('== LE FOTO (cartella «foto», le ultime per prime) ==');
+      righeFoto.forEach(function (t) { R.push(t); });
+    }
+    if (mancate.length) {
+      R.push('');
+      R.push('Queste foto non si sono scaricate, puoi aprirle dal link:');
+      mancate.forEach(function (u) { R.push('  ' + u); });
+    }
+    return R.join('\r\n') + '\r\n';
+  }
+
+  async function scaricaTutto() {
+    var b = $('sw-scarica');
+    if (!b || b.disabled) return;
+    var c = client(), i = impresa();
+    if (!c || !i) return;
+    var testoPrima = b.innerHTML;
+    var nota = function (t, ok) { var el = $('sw-scarica-nota'); if (!el) return; el.className = 'sw-scarica-nota' + (ok ? '' : ' ko'); el.textContent = t; };
+    nota('', true);
+    b.disabled = true;
+    try {
+      b.textContent = 'Preparo il file…';
+      var sess = await c.auth.getSession();
+      var uid = sess && sess.data && sess.data.session && sess.data.session.user && sess.data.session.user.id;
+      var f = uid ? await c.from('lavori_foto').select('foto,titolo,descrizione,created_at').eq('owner_id', uid)
+        .order('created_at', { ascending: false }).limit(500) : { data: [] };
+      var lista = ((f && f.data) || []).filter(function (x) { return x.foto; });
+      /* le foto scelte per il sito che non stanno piu' nella Galleria: dentro anche quelle */
+      (S.riga && S.riga.foto || []).forEach(function (u) {
+        if (!lista.some(function (x) { return x.foto === u; })) lista.push({ foto: u, titolo: 'foto del sito' });
+      });
+      var file = [], righe = [], mancate = [], fatte = 0;
+      var enc = new TextEncoder();
+      for (var n = 0; n < lista.length; n++) {
+        var x = lista[n];
+        b.textContent = 'Scarico le foto: ' + (n + 1) + ' di ' + lista.length;
+        try {
+          var p = await prendi(x.foto);
+          var num = String(++fatte).padStart(2, '0');
+          var nome = 'foto/' + num + (nomeFile(x.titolo) ? ' - ' + nomeFile(x.titolo) : '') + '.' + estensione(x.foto, p.tipo);
+          file.push({ nome: nome, dati: p.dati });
+          righe.push(nome.replace('foto/', '') + (x.descrizione ? ' — ' + String(x.descrizione).replace(/\s+/g, ' ').trim() : ''));
+        } catch (e) { mancate.push(x.foto); }
+      }
+      var extra = [['logo del profilo', i.logo_url], ['copertina del profilo', i.foto_copertina_url]];
+      for (var k = 0; k < extra.length; k++) {
+        var u = extra[k][1];
+        if (!u || u === '/img/logo.png') continue;
+        try { var q = await prendi(u); file.push({ nome: extra[k][0] + '.' + estensione(u, q.tipo), dati: q.dati }); }
+        catch (e) { mancate.push(u); }
+      }
+      if (S.riga && S.riga.piano === 'star' && S.riga.logo && S.riga.logo.modello && window.sitoLogoSvg) {
+        var C = window.SITO_COLORI[S.riga.colore] || window.SITO_COLORI.blu;
+        var svg = window.sitoLogoSvg({ modello: S.riga.logo.modello, scritta: S.riga.logo.scritta, sotto: S.riga.logo.sotto, icona: S.riga.logo.icona, c1: C.c1, c2: C.c2 });
+        if (svg.indexOf('xmlns=') < 0) svg = svg.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
+        file.push({ nome: 'logo del sito.svg', dati: enc.encode(svg) });
+      }
+      file.unshift({ nome: 'I miei testi.txt', dati: enc.encode('﻿' + testoRiassunto(i, righe, mancate)) });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(faiZip(file));
+      a.download = 'sito-' + ((S.riga && S.riga.indirizzo) || 'impresa') + '-testi-e-foto.zip';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 60000);
+      nota('Fatto: hai scaricato i testi e ' + fatte + (fatte === 1 ? ' foto.' : ' foto.') +
+        (mancate.length ? ' ' + mancate.length + ' non si sono scaricate: i link sono nel file dei testi.' : ''), !mancate.length);
+    } catch (e) {
+      nota('Il file non si scarica. Riprova tra un momento.', false);
+    } finally { b.disabled = false; b.innerHTML = testoPrima; }
   }
 
   function disegnaVede() {

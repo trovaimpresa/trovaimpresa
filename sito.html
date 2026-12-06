@@ -631,7 +631,21 @@ function titoloDescr(D){
   return {titolo:titolo,descrizione:descr};
 }
 
+  /* 6 dic 2026, difetto (c) della prova: «Dove lavoriamo: Rieti e rieti».
+     Le zone scritte nel profilo si puliscono UNA volta qui, e valgono per tutto il sito:
+     via quelle uguali alla città o alla provincia, prima lettera maiuscola. */
+  function zonePulite(i) {
+    var giaDette = [i.citta, i.provincia].map(function (x) { return String(x || '').trim().toLowerCase(); });
+    return String(i.zone || '').split(/\s*[,;]\s*/).map(function (z) { return z.trim(); })
+      .filter(function (z, k, tutte) {
+        var b = z.toLowerCase();
+        return b && giaDette.indexOf(b) < 0 && tutte.findIndex(function (y) { return y.toLowerCase() === b; }) === k;
+      })
+      .map(function (z) { return z === z.toLowerCase() ? z.charAt(0).toUpperCase() + z.slice(1) : z; })
+      .join(', ');
+  }
   function metti(D) {
+    if (D.impresa) D.impresa.zone = zonePulite(D.impresa);
     var C = window.SITO_COLORI[D.sito.colore] || window.SITO_COLORI.blu;
     document.body.style.setProperty('--c1', C.c1);
     document.body.style.setProperty('--c2', C.c2);
