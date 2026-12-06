@@ -104,6 +104,7 @@
   .menu .marca-logo{flex:0 1 auto}
   .menu .marca-logo svg{display:block;height:74px;width:auto;max-width:100%}
   .menu .btn{white-space:nowrap}
+  .menu .cor{display:none}
   .menu nav{display:flex;gap:22px}
   .menu nav a{text-decoration:none;font-weight:700;font-size:17px;color:#2b2f36}
   .menu nav a:hover{color:var(--c2s)}
@@ -280,6 +281,10 @@
     .menu .box:has(.marca-logo){height:74px}
     .menu .marca-logo svg{height:auto;max-height:50px}
     .menu .btn{width:auto;font-size:15px;padding:10px 14px}
+    /* 6 dic 2026: sul telefono il pulsante in alto dice «Preventivo» (il nome dell'impresa non si taglia piu') */
+    .menu .lng{display:none}
+    .menu .cor{display:inline}
+    .menu .marca span{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.15}
     .eroe h1{font-size:32px}
     .testa.su-foto{padding:64px 18px 60px}
     .eroe.a-meta .lato{min-height:230px}
@@ -605,7 +610,7 @@
     var mezzo = inFila(accese.map(function (k) { return pezzo[k](); }));
 
     return '<div class="menu"><div class="box">' + marcaHtml(D) +
-        '<nav>' + nav + '</nav><a class="btn pieno" href="#preventivo">Chiedi un preventivo</a></div></div>' +
+        '<nav>' + nav + '</nav><a class="btn pieno" href="#preventivo"><span class="lng">Chiedi un preventivo</span><span class="cor">Preventivo</span></a></div></div>' +
       testaStar(D, copertina, punti) +
       mezzo.html +
       moduloSezione(D, mezzo.sfondoDopo) +
