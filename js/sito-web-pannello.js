@@ -395,14 +395,14 @@
           '<div class="sw-vt-prezzo">' + P0.base.mese + ' € <small>al mese</small></div><div class="sw-vt-anno">oppure ' + P0.base.anno + ' € all\'anno</div>' +
           '<ul>' + voce('Perfetta sul telefono') + voce('Pulsanti WhatsApp e Chiama, i tuoi social') +
             voce('Modulo «Chiedi un preventivo» nella tua pagina') + voce(P0.base.lavori + ' lavori, ' + P0.base.foto + ' foto e le recensioni') +
-            voce('Indirizzo <b>tuonome.<wbr>trovaimpresa.com</b>') + '</ul></div>' +
+            voce('Indirizzo <b>tuonome.<wbr>trovaimpresa.com</b>') + voce('<b>16 colori e 4 scritture</b>: scegli tu come appare') + voce('Ti aiutiamo a comparire su <b>Google Maps</b>') + voce('Pagina <b>Privacy e cookie</b> già pronta') + voce('Aggiornamenti, lucchetto https e copie: ci pensiamo noi') + '</ul></div>' +
         '<div class="sw-vt-p star" data-vp="star" title="Scegli il Sito Star"><div class="sw-vt-tag">Consigliato</div><div class="sw-vt-nome">' + P0.star.nome + '</div>' +
           '<div class="sw-vt-frase">Il tuo sito vero, col tuo nome .it, che sembra fatto da un\'agenzia</div>' +
           '<div class="sw-vt-foto" style="background-image:url(\'/img/sito-web/esempio-star.webp\')" role="img" aria-label="Esempio di Sito Star sul computer"></div>' +
           '<div class="sw-vt-prezzo">' + P0.star.mese + ' € <small>al mese</small></div><div class="sw-vt-anno">oppure ' + P0.star.anno + ' € all\'anno</div>' +
           '<ul>' + voce('Il tuo dominio <b>.it</b> compreso, intestato a te') + voce('Menu e testata con le foto dei tuoi lavori') +
             voce('Come lavoriamo, chi siamo, domande frequenti') + voce(P0.star.lavori + ' lavori e ' + P0.star.foto + ' foto') +
-            voce('Modulo preventivi, WhatsApp e Chiama') + '</ul></div>' +
+            voce('Modulo preventivi, WhatsApp e Chiama') + voce('Indicizzazione su <b>Google e Bing</b> inclusa: ci pensiamo noi') + voce('<b>Logo, locandina A4 e QR</b> compresi') + voce('Pulsante «Come arrivare» con Google Maps') + voce('<b>Grafica tutta tua</b>: chiaro o scuro, 4 stili in alto, foto a scorrimento') + voce('E tutto quello del Sito Base') + '</ul></div>' +
       '</div>' +
       '<div class="sw-vt-perche"><h3>Perché si paga ogni mese?</h3>' +
         '<p><b>Il sito è tuo.</b> Testi e foto restano salvati nel tuo pannello anche se smetti, e li scarichi quando vuoi.</p>' +
@@ -443,7 +443,7 @@
           '<div class="sw-piano" data-p="star">' +
             '<div class="sw-piano-nome">' + P.star.nome + '</div>' +
             '<div class="sw-prezzo">' + P.star.mese + ' € <small>al mese</small></div><div class="sw-anno">oppure ' + P.star.anno + ' € all\'anno</div>' +
-            '<ul><li>Sito completo con menu e testata con foto</li><li>Come lavoriamo, chi siamo, domande frequenti</li><li>' + P.star.lavori + ' lavori, ' + P.star.foto + ' foto</li><li>Il tuo dominio .it compreso</li></ul></div>' +
+            '<ul><li>Sito completo con menu e testata con foto</li><li>Come lavoriamo, chi siamo, domande frequenti</li><li>' + P.star.lavori + ' lavori, ' + P.star.foto + ' foto</li><li>Il tuo dominio .it compreso</li><li>Indicizzazione su Google e Bing inclusa: ci pensiamo noi</li></ul></div>' +
         '</div>' +
         '<div class="sw-periodo"><button type="button" data-per="mese">Pago ogni mese</button><button type="button" data-per="anno">Pago l\'anno intero</button></div>' +
         '</div>' +
