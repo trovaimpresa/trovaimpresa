@@ -207,6 +207,49 @@
   .vuoto h1{font-size:32px;color:#0a2a4d;margin:0 0 10px}
   .vuoto a{color:#0066ff;font-weight:800}
 
+  /* 6 dic 2026 (gradino 4): i ritocchi del Sito Star (aspetto.tema/pulsanti/galleria) */
+  body.pul-tondi .btn{border-radius:999px}
+  body.pul-squadrati .btn{border-radius:4px}
+  .galleria{position:relative}
+  .foto.scorri{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;padding-bottom:2px}
+  .foto.scorri::-webkit-scrollbar{display:none}
+  .foto.scorri a{flex:0 0 calc(42% - 8px);aspect-ratio:3/2;scroll-snap-align:start}
+  .freccia{position:absolute;top:50%;transform:translateY(-50%);width:60px;height:60px;border-radius:50%;border:none;background:#fff;color:var(--c1);box-shadow:0 8px 22px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:2}
+  .freccia .ic{width:30px;height:30px}
+  .freccia.sx{left:-12px}.freccia.dx{right:-12px}
+  .freccia[disabled]{opacity:0;pointer-events:none}
+  body.scuro{--sf:color-mix(in srgb,var(--c1) 20%,#0b0d11);--sf2:color-mix(in srgb,var(--c1) 30%,#13161c);--card:color-mix(in srgb,#fff 7%,var(--sf));--bordo:rgba(255,255,255,.13);--tx2:#c3cad4;background:var(--sf);color:#eef1f5}
+  body.scuro .sez.grigia{background:var(--sf2)}
+  body.scuro .tit,body.scuro .lavoro h3,body.scuro .passo h3,body.scuro .rec b,body.scuro .faq summary,body.scuro .cont{color:#fff}
+  body.scuro .lavoro,body.scuro .rec,body.scuro .passo,body.scuro .faq details,body.scuro .cont,body.scuro .modulo{background:var(--card);border-color:var(--bordo);box-shadow:none}
+  body.scuro .lavoro{border-top-color:var(--c2)}
+  body.scuro .lavoro .tondino{background:color-mix(in srgb,var(--c2) 22%,transparent);color:var(--c2)}
+  body.scuro .rec p,body.scuro .passo p,body.scuro .faq p,body.scuro .chi p,body.scuro .cont small{color:var(--tx2)}
+  body.scuro .passo .n,body.scuro .cont .tondino{background:var(--c2);color:var(--t2)}
+  body.scuro .faq summary::after{color:var(--c2)}
+  body.scuro .chi .foto-chi{box-shadow:none}
+  body.scuro .foto a{background:var(--card)}
+  body.scuro .menu{background:var(--sf2);box-shadow:0 2px 14px rgba(0,0,0,.4)}
+  body.scuro .menu .marca{color:#fff}
+  body.scuro .menu nav a{color:#e3e8ef}
+  body.scuro .menu nav a:hover{color:var(--c2)}
+  body.scuro .menu .mini.logo{border-color:var(--bordo)}
+  body.scuro .eroe.a-logo{background:var(--sf2);color:#fff}
+  body.scuro .eroe.a-logo .frase{color:var(--tx2)}
+  body.scuro .eroe.a-logo .punti{color:#eef1f5}
+  body.scuro .eroe.a-logo .punti .ic{color:var(--c2)}
+  body.scuro .btn.scura{background:transparent;color:#fff;border-color:rgba(255,255,255,.75)}
+  body.scuro .modulo label,body.scuro .modulo .m-nota{color:var(--tx2)}
+  body.scuro .modulo input,body.scuro .modulo select,body.scuro .modulo textarea{background:var(--sf);border-color:var(--bordo);color:#fff}
+  body.scuro .modulo .facolt{background:rgba(255,255,255,.1);color:var(--tx2)}
+  body.scuro .modulo .m-lista div{background:var(--sf);color:#fff}
+  body.scuro .modulo.fatto p{color:#eef1f5}
+  body.scuro .modulo .m-svuota,body.scuro .modulo .m-tieni{background:transparent;color:#eef1f5;border-color:rgba(255,255,255,.35) !important}
+  body.scuro .modulo .m-annulla{background:transparent}
+  body.scuro .modulo.fatto .ok-grande{color:#5fd48f}
+  body.scuro .piede{background:color-mix(in srgb,var(--c1) 35%,#06080b)}
+  body.scuro .freccia{background:var(--card);color:#fff;box-shadow:0 8px 22px rgba(0,0,0,.5)}
+
   @media(max-width:900px){
     .lavori,.servizi,.recensioni,.passi{grid-template-columns:1fr}
     .foto,.foto.otto{grid-template-columns:repeat(2,1fr)}
@@ -243,13 +286,15 @@
     .eroe .logo-gr svg{height:110px}
     .modulo{padding:20px}
     .modulo .due{grid-template-columns:1fr}
+    .foto.scorri a{flex-basis:86%}
+    .freccia{width:48px;height:48px}.freccia.sx{left:4px}.freccia.dx{right:4px}
   }
   /* 6 dic 2026: scrittura scelta dall'impresa (siti_imprese.aspetto.carattere) */
   .tit,.nome,.lavoro h3,.menu .marca,.eroe h1,.numeri b,.faq summary{font-family:var(--f-tit,inherit);font-weight:var(--f-peso,800);font-synthesis:none}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="/js/sito-web-comune.js?v=6"></script>
-<script src="/js/sito-logo.js?v=2"></script>
+<script src="/js/sito-web-comune.js?v=7"></script>
+<script src="/js/sito-logo.js?v=3"></script>
 </head>
 <body>
 <div id="sito"></div>
@@ -360,7 +405,8 @@
     var l = D.sito.logo;
     if (D.sito.piano !== 'star' || !l || !(Number(l.modello) >= 1)) return '';
     var C = window.SITO_COLORI[D.sito.colore] || window.SITO_COLORI.blu;
-    return window.sitoLogoSvg({ modello: Number(l.modello), scritta: l.scritta || D.impresa.nome, sotto: l.sotto || '', icona: l.icona, c1: C.c1, c2: C.c2 });
+    var scuro = window.sitoRitocchi(D.sito.piano, D.sito.aspetto).tema === 'scuro';
+    return window.sitoLogoSvg({ modello: Number(l.modello), scritta: l.scritta || D.impresa.nome, sotto: l.sotto || '', icona: l.icona, c1: C.c1, c2: C.c2, testo: scuro ? '#ffffff' : '' });
   }
   function marcaHtml(D) {
     /* «Logo grande»: il logo sta gia' al centro, nel menu resta solo il nome */
@@ -378,7 +424,10 @@
     var f = (D.sito.foto && D.sito.foto.length) ? D.sito.foto : (D.foto_lavori || []);
     return f.filter(Boolean).slice(0, n);
   }
-  function fotoHtml(lista, otto) {
+  function fotoHtml(lista, otto, scorri) {
+    if (scorri && lista.length > 2) return '<div class="galleria"><button type="button" class="freccia sx" data-scorri="-1" aria-label="Foto prima" disabled>' + ic('sx') + '</button>' +
+      fotoHtml(lista, false).replace('class="foto"', 'class="foto scorri"').replace(/ loading="lazy"/g, '') +
+      '<button type="button" class="freccia dx" data-scorri="1" aria-label="Foto dopo">' + ic('dx') + '</button></div>';
     return '<div class="foto' + (otto ? ' otto' : '') + '">' + lista.map(function (u, i) {
       return '<a href="' + esc(u) + '" target="_blank" rel="noopener"><img src="' + esc(u) + '" alt="Foto di un lavoro ' + (i + 1) + '" loading="lazy"></a>';
     }).join('') + '</div>';
@@ -519,9 +568,10 @@
     if (i.num_recensioni > 0 && i.valutazione) numeri.push([Number(i.valutazione).toFixed(1).replace('.', ','), 'voto medio']);
     if ((s.lavori || []).length) numeri.push([(s.lavori || []).length, 'tipi di lavori']);
 
-    var accese = sezioniAccese(D), si = function (k) { return accese.indexOf(k) >= 0; };
-    var nav = (si('lavori') ? '<a href="#servizi">Servizi</a>' : '') + (si('foto') && foto.length ? '<a href="#lavori">Lavori</a>' : '') +
-      (si('chi') ? '<a href="#chi">Chi siamo</a>' : '') + '<a href="#contatti">Contatti</a>';
+    var accese = sezioniAccese(D), rit = window.sitoRitocchi('star', s.aspetto);
+    /* 6 dic 2026 (gradino 4): il menu segue l'ordine delle parti scelto dall'impresa */
+    var voceMenu = { lavori: '<a href="#servizi">Servizi</a>', foto: foto.length ? '<a href="#lavori">Lavori</a>' : '', chi: '<a href="#chi">Chi siamo</a>' };
+    var nav = accese.map(function (k) { return voceMenu[k] || ''; }).join('') + '<a href="#contatti">Contatti</a>';
 
     var chiTesto = s.chi_siamo || i.descrizione || '';
     var faq = [
@@ -544,7 +594,7 @@
         return chiTesto ? '<section class="sez@@SF@@" id="chi"><div class="box chi"><div><h2 class="tit">Chi siamo</h2><p>' + esc(chiTesto) + '</p></div>' +
           (foto[1] || foto[0] ? '<div class="foto-chi" style="background-image:url(\'' + esc(foto[1] || foto[0]).replace(/'/g, '%27') + '\')"></div>' : '') + '</div></section>' : '<span id="chi"></span>';
       },
-      foto: function () { return foto.length ? '<section class="sez@@SF@@" id="lavori"><div class="box"><h2 class="tit tit-c">I nostri lavori</h2>' + fotoHtml(foto, true) + '</div></section>' : ''; },
+      foto: function () { return foto.length ? '<section class="sez@@SF@@" id="lavori"><div class="box"><h2 class="tit tit-c">I nostri lavori</h2>' + fotoHtml(foto, true, rit.galleria === 'scorrimento') + '</div></section>' : ''; },
       recensioni: function () { return recensioniHtml(D); },
       domande: function () {
         return '<section class="sez@@SF@@"><div class="box"><h2 class="tit tit-c">Domande frequenti</h2><div class="faq">' +
@@ -755,8 +805,25 @@ function titoloDescr(D){
     var avviso = D.sito.stato !== 'attivo' ? '<div class="anteprima">Anteprima: solo tu vedi questo sito. Si accende quando lo attivi dal pannello.</div>' : '';
     if (D.demo) avviso = '<div class="anteprima">Questo è un sito di esempio, con dati inventati. <a href="https://trovaimpresa.com/sito-web" style="text-decoration:underline">Fai il tuo su TrovaImpresa →</a></div>';
     if (D.sito.stato !== 'attivo' || D.demo) { var r = document.createElement('meta'); r.name = 'robots'; r.content = 'noindex'; document.head.appendChild(r); }
+    var R = window.sitoRitocchi(D.sito.piano, D.sito.aspetto);
+    document.body.classList.toggle('scuro', R.tema === 'scuro');
+    document.body.classList.toggle('pul-tondi', R.pulsanti === 'tondi');
+    document.body.classList.toggle('pul-squadrati', R.pulsanti === 'squadrati');
+    if (R.tema === 'scuro') mc.content = getComputedStyle(document.body).getPropertyValue('--sf2').trim() || C.c1;
     document.getElementById('sito').innerHTML = avviso + (D.sito.piano === 'star' ? sitoStar(D) : sitoBase(D));
+    legaFrecce();
     legaModulo(D);
+  }
+
+  /* 6 dic 2026 (gradino 4): le frecce della galleria a scorrimento */
+  function legaFrecce() {
+    Array.prototype.forEach.call(document.querySelectorAll('.galleria'), function (g) {
+      var f = g.querySelector('.foto.scorri'), sx = g.querySelector('.freccia.sx'), dx = g.querySelector('.freccia.dx');
+      var aggiorna = function () { sx.disabled = f.scrollLeft < 8; dx.disabled = f.scrollLeft + f.clientWidth > f.scrollWidth - 8; };
+      [sx, dx].forEach(function (b) { b.onclick = function () { f.scrollBy({ left: Number(b.dataset.scorri) * f.clientWidth * 0.8, behavior: 'smooth' }); }; });
+      f.addEventListener('scroll', aggiorna, { passive: true });
+      aggiorna();
+    });
   }
 
   async function avvia() {

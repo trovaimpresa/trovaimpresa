@@ -22,7 +22,7 @@
   };
 
   var S = {             /* lo stato del questionario */
-    riga: null, piano: 'base', periodo: 'mese', indirizzo: '', frase: '', lavori: [], colore: 'blu', carattere: 'moderno', testata: '', sezioni: null,
+    riga: null, piano: 'base', periodo: 'mese', indirizzo: '', frase: '', lavori: [], colore: 'blu', carattere: 'moderno', testata: '', sezioni: null, rit: {},
     foto: [], fotoDisponibili: [], wa: { on: true, numero: '' }, tel: { on: true, numero: '' },
     email: { on: false }, emailImpresa: '', chi: '', fb: '', ig: '', liberoTimer: null, libero: true, caricato: false,
     logo: { modello: 0, scritta: '', sotto: '', icona: 'martello' },   /* solo Sito Star (js/sito-logo.js) */
@@ -122,6 +122,47 @@
   '#sec-sito-web .sw-sez.fissa em{font-style:normal;font-size:15px;font-weight:700;color:#5f6b7a;white-space:nowrap}' +
   '#sec-sito-web .sw-sez.sposta{animation:swSposta .45s ease}' +
   '@keyframes swSposta{from{background:#fff4d6}}' +
+  /* 6 dic 2026 (gradino 4): i ritocchi solo Star (domanda 5) */
+  '#sec-sito-web .sw-rit{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}' +
+  '#sec-sito-web .sw-rit.due{grid-template-columns:repeat(2,1fr)}' +
+  '#sec-sito-web .sw-rit button{border:2px solid #d6dde7;border-radius:14px;padding:8px 8px 10px;cursor:pointer;background:#fff;font:inherit;font-size:15px;font-weight:700;color:#3f4652;text-align:center}' +
+  '#sec-sito-web .sw-rit button.on{border-color:#0066ff;box-shadow:0 0 0 3px rgba(0,102,255,.2)}' +
+  '#sec-sito-web .sw-rs{height:92px;border-radius:9px;margin-bottom:8px;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;background:#f3f5f8;border:1px solid #e3e8ef;position:relative}' +
+  '#sec-sito-web .sw-rs.tema{justify-content:flex-start;gap:6px;padding:0 0 8px;background:#fff}' +
+  '#sec-sito-web .sw-rs.tema u{display:block;width:100%;height:16px;background:var(--tc1);margin-bottom:6px}' +
+  '#sec-sito-web .sw-rs.tema i{display:block;height:6px;border-radius:99px;background:#c9d1db}' +
+  '#sec-sito-web .sw-rs.tema s{display:flex;gap:6px}#sec-sito-web .sw-rs.tema s b{width:30px;height:22px;border-radius:5px;background:#fff;border:1px solid #e3e8ef;border-top:3px solid var(--tc2)}' +
+  '#sec-sito-web .sw-rs.tema.scuro{background:color-mix(in srgb,var(--tc1) 20%,#0b0d11);border-color:#0b0d11}' +
+  '#sec-sito-web .sw-rs.tema.scuro u{background:color-mix(in srgb,var(--tc1) 30%,#13161c)}' +
+  '#sec-sito-web .sw-rs.tema.scuro i{background:rgba(255,255,255,.55)}' +
+  '#sec-sito-web .sw-rs.tema.scuro s b{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.15);border-top-color:var(--tc2)}' +
+  '#sec-sito-web .sw-rs em{font-style:normal;background:var(--tc2);color:var(--tt2,#fff);font-size:14px;font-weight:800;padding:9px 16px}' +
+  '#sec-sito-web .sw-rs.gal{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;padding:10px}' +
+  '#sec-sito-web .sw-rs.gal{grid-template-rows:1fr 1fr;align-items:stretch;justify-content:stretch}' +
+  '#sec-sito-web .sw-rs.gal b{background:#c9d1db;border-radius:4px}' +
+  '#sec-sito-web .sw-rs.gal.scorri{display:flex;flex-direction:row;justify-content:flex-start;gap:6px;padding:14px 0 14px 10px}' +
+  '#sec-sito-web .sw-rs.gal.scorri b{flex:0 0 44%;height:100%}' +
+  '#sec-sito-web .sw-rs.gal.scorri .fr{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;color:#0a2a4d;font-weight:800;font-size:15px}' +
+  /* «Come viene» coi ritocchi */
+  '#sec-sito-web .sw-m.pul-tondi .sw-m-btn span,#sec-sito-web .sw-m.pul-tondi .sw-m-prev i.bt{border-radius:999px}' +
+  '#sec-sito-web .sw-m.pul-squadrati .sw-m-btn span,#sec-sito-web .sw-m.pul-squadrati .sw-m-prev i.bt{border-radius:3px}' +
+  '#sec-sito-web .sw-m-foto.scorri{display:flex;overflow:hidden;position:relative}' +
+  '#sec-sito-web .sw-m-foto.scorri div{flex:0 0 44%;aspect-ratio:3/2}' +
+  '#sec-sito-web .sw-m-scorri{position:relative}#sec-sito-web .sw-m-scorri .fr{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;background:#fff;box-shadow:0 3px 10px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;color:var(--c1);font-weight:800;font-size:20px}' +
+  '#sec-sito-web .sw-m.scuro{--sf:color-mix(in srgb,var(--c1) 20%,#0b0d11);--sf2:color-mix(in srgb,var(--c1) 30%,#13161c);--card:color-mix(in srgb,#fff 7%,var(--sf));background:var(--sf);color:#eef1f5}' +
+  '#sec-sito-web .sw-m.scuro .sw-m-sez.gr{background:var(--sf2)}' +
+  '#sec-sito-web .sw-m.scuro .sw-m-sez h4{color:#fff}' +
+  '#sec-sito-web .sw-m.scuro .sw-m-card div,#sec-sito-web .sw-m.scuro .sw-m-passi div,#sec-sito-web .sw-m.scuro .sw-m-rec div,#sec-sito-web .sw-m.scuro .sw-m-prev>div{background:var(--card);border-color:rgba(255,255,255,.13);color:#eef1f5}' +
+  '#sec-sito-web .sw-m.scuro .sw-m-card div{border-top-color:var(--c2)}' +
+  '#sec-sito-web .sw-m.scuro .sw-m-passi i{background:var(--c2);color:var(--t2,#fff)}' +
+  '#sec-sito-web .sw-m.scuro .sw-m-chi,#sec-sito-web .sw-m.scuro .sw-m-rec div{color:#c3cad4}' +
+  '#sec-sito-web .sw-m.scuro .sw-m-faq div{color:#eef1f5;border-color:rgba(255,255,255,.13)}' +
+  '#sec-sito-web .sw-m.scuro .sw-m-prev i{background:rgba(255,255,255,.12)}#sec-sito-web .sw-m.scuro .sw-m-prev i.bt{background:var(--c2)}' +
+  '#sec-sito-web .sw-m.scuro .sw-m-head.st-logo{background:var(--sf2);color:#fff;border-color:rgba(255,255,255,.1)}' +
+  '#sec-sito-web .sw-m.scuro .sw-m-head.st-logo .sw-m-frase{color:#c3cad4}' +
+  '#sec-sito-web .sw-m.scuro .sw-m-head.st-logo .sw-m-btn span.ch{background:transparent;color:#fff;border-color:rgba(255,255,255,.75)}' +
+  '#sec-sito-web .sw-m.scuro .sw-m-bollino{border-color:rgba(255,255,255,.1);color:#c3cad4}' +
+  '#sec-sito-web .sw-m.scuro .sw-m-bollino b{color:#6aa8ff}' +
   '#sec-sito-web .sw-m-sez.gr{background:#f6f8fb}' +
   '#sec-sito-web .sw-m-sez.ult{padding-bottom:18px}' +
   '#sec-sito-web .sw-m-num{display:flex;justify-content:space-around;gap:8px;background:var(--c2);color:var(--t2,#fff);padding:14px 10px;text-align:center}' +
@@ -298,6 +339,7 @@
   ' #sec-sito-web .sw-indirizzo span{padding:10px 15px}' +
   ' #sec-sito-web .sw-btn{width:100%;justify-content:center}' +
   ' #sec-sito-web .sw-m-card{grid-template-columns:1fr}' +
+  ' #sec-sito-web .sw-rit{gap:8px}#sec-sito-web .sw-rit button{padding:6px 5px 9px}#sec-sito-web .sw-rs em{font-size:14px;padding:8px 10px}' +
   ' #sec-sito-web .sw-vede-testa{flex-wrap:wrap}' +
   ' #sec-sito-web .sw-vede-testa b{margin-left:0;width:100%;word-break:break-all}' +
   '}';
@@ -402,7 +444,10 @@
           '<div class="sw-colori" id="sw-colori"></div>' +
           '<div class="sw-sotto">La scrittura dei titoli</div><div class="sw-car" id="sw-car"></div>' +
           '<div class="sw-sotto">La parte in alto</div><div class="sw-testate" id="sw-testate"></div>' +
-          '<div class="sw-sotto">Le parti del sito</div><div class="sw-sezioni" id="sw-sezioni"></div></div>' +
+          '<div class="sw-sotto">Le parti del sito</div><div class="sw-sezioni" id="sw-sezioni"></div>' +
+          '<div id="sw-ritocchi"><div class="sw-sotto">Chiaro o scuro</div><div class="sw-rit due" id="sw-rit-tema"></div>' +
+          '<div class="sw-sotto">La forma dei pulsanti</div><div class="sw-rit" id="sw-rit-pulsanti"></div>' +
+          '<div class="sw-sotto">Le foto dei lavori</div><div class="sw-rit due" id="sw-rit-galleria"></div></div></div>' +
 
         '<div class="sw-d"><div class="sw-d-tit"><span class="sw-n">6</span>Le foto dei tuoi lavori</div>' +
           '<div class="sw-foto" id="sw-foto"></div><div class="sw-conta" id="sw-foto-conta"></div></div>' +
@@ -665,6 +710,7 @@
     }).join('');
     $('sw-testate').querySelectorAll('button').forEach(function (b) { b.onclick = function () { S.testata = b.dataset.t; disegna(); }; });
     disegnaSezioni();
+    disegnaRitocchi(star, CC);
 
     /* logo e locandina: solo Sito Star */
     $('sw-d-logo').style.display = star ? '' : 'none';
@@ -1085,6 +1131,28 @@
       });
     });
   }
+  /* 6 dic 2026 (gradino 4): i ritocchi, solo Star (SITO_RITOCCHI in sito-web-comune.js).
+     S.rit tiene solo quello che l'impresa tocca; il resto si legge dalla riga salvata. */
+  function ritocchiOra() { return window.sitoRitocchi(S.piano, Object.assign({}, (S.riga && S.riga.aspetto) || {}, S.rit)); }
+  function disegnaRitocchi(star, CC) {
+    $('sw-ritocchi').style.display = star ? '' : 'none';
+    if (!star) return;
+    var R = window.SITO_RITOCCHI, ora = ritocchiOra(), t2 = window.sitoTestoSu(CC.c2);
+    var stile = '--tc1:' + CC.c1 + ';--tc2:' + CC.c2 + ';--tt2:' + t2;
+    var schizzo = {
+      tema: function (k) { return '<div class="sw-rs tema' + (k === 'scuro' ? ' scuro' : '') + '"><u></u><i style="width:58%"></i><i style="width:40%"></i><s><b></b><b></b><b></b></s></div>'; },
+      pulsanti: function (k) { return '<div class="sw-rs"><em style="border-radius:' + ({ arrotondati: '10px', tondi: '999px', squadrati: '3px' })[k] + '">Chiama</em></div>'; },
+      galleria: function (k) { return k === 'griglia' ? '<div class="sw-rs gal"><b></b><b></b><b></b><b></b><b></b><b></b></div>' : '<div class="sw-rs gal scorri"><b></b><b></b><b></b><span class="fr">›</span></div>'; }
+    };
+    ['tema', 'pulsanti', 'galleria'].forEach(function (g) {
+      var box = $('sw-rit-' + g);
+      box.innerHTML = Object.keys(R[g]).map(function (k) {
+        return '<button type="button" class="' + (ora[g] === k ? 'on' : '') + '" data-v="' + k + '" style="' + stile + '">' + schizzo[g](k) + R[g][k] + '</button>';
+      }).join('');
+      box.querySelectorAll('button').forEach(function (b) { b.onclick = function () { S.rit[g] = b.dataset.v; disegna(); }; });
+    });
+  }
+
   /* «Come viene»: le parti nello stesso ordine e con le stesse regole del sito vero */
   function vedeSezioni() {
     var i = impresa() || {}, star = S.piano === 'star', n = 0;
@@ -1102,7 +1170,7 @@
       lavori: function () { return S.lavori.length ? blocco(star ? 'I nostri servizi' : 'I lavori che facciamo', '<div class="sw-m-card">' + S.lavori.map(function (l) { return '<div>' + esc(l) + '</div>'; }).join('') + '</div>') : ''; },
       passi: function () { return blocco('Come funziona', '<div class="sw-m-passi"><div><i>1</i>Ci contatti</div><div><i>2</i>Vediamo il lavoro</div><div><i>3</i>Lavoro fatto</div></div>'); },
       chi: function () { var t = S.chi.trim() || (star ? (i.descrizione || '') : ''); return t ? blocco('Chi siamo', '<p class="sw-m-chi">' + esc(t) + '</p>') : ''; },
-      foto: function () { return ff.length ? blocco(star ? 'I nostri lavori' : 'Foto dei cantieri', '<div class="sw-m-foto">' + ff.map(function (u) { return '<div style="background-image:url(\'' + esc(u).replace(/'/g, '%27') + '\')"></div>'; }).join('') + '</div>') : ''; },
+      foto: function () { var sc = star && ritocchiOra().galleria === 'scorrimento' && ff.length > 2; return ff.length ? blocco(star ? 'I nostri lavori' : 'Foto dei cantieri', (sc ? '<div class="sw-m-scorri"><span class="fr">›</span>' : '') + '<div class="sw-m-foto' + (sc ? ' scorri' : '') + '">' + ff.map(function (u) { return '<div style="background-image:url(\'' + esc(u).replace(/'/g, '%27') + '\')"></div>'; }).join('') + '</div>' + (sc ? '</div>' : '')) : ''; },
       recensioni: function () { return i.num_recensioni > 0 ? blocco('Cosa dicono i clienti', '<div class="sw-m-rec"><div><b>★★★★★</b>Dal tuo profilo</div><div><b>★★★★★</b>Dal tuo profilo</div></div>') : ''; },
       domande: function () { return blocco('Domande frequenti', '<div class="sw-m-faq"><div>Quanto costa un lavoro?</div><div>In che zona lavorate?</div></div>'); }
     };
@@ -1121,6 +1189,10 @@
     $('sw-m-lato').style.backgroundImage = st === 'meta' ? 'url("' + String(ft).replace(/"/g, '%22') + '")' : '';
     var C = window.SITO_COLORI[S.colore] || window.SITO_COLORI.blu;
     var m = $('sw-m');
+    var R = ritocchiOra();
+    m.classList.toggle('scuro', R.tema === 'scuro');
+    m.classList.toggle('pul-tondi', R.pulsanti === 'tondi');
+    m.classList.toggle('pul-squadrati', R.pulsanti === 'squadrati');
     var V = window.sitoVariabili(S.colore);
     Object.keys(V).forEach(function (k) { m.style.setProperty(k, V[k]); });
     var F = window.SITO_CARATTERI[S.carattere] || window.SITO_CARATTERI.moderno;
@@ -1131,7 +1203,7 @@
     $('sw-url').textContent = urlSito().replace('https://', '');
     var t = $('sw-m-tondo');
     t.classList.remove('lg');
-    if (S.piano === 'star' && S.logo.modello) { t.style.backgroundImage = ''; t.classList.add('lg'); t.innerHTML = window.sitoLogoSvg(logoDati(S.logo.modello)); }
+    if (S.piano === 'star' && S.logo.modello) { t.style.backgroundImage = ''; t.classList.add('lg'); t.innerHTML = window.sitoLogoSvg(Object.assign(logoDati(S.logo.modello), (R.tema === 'scuro' && st === 'logo') ? { testo: '#ffffff' } : {})); }
     else if (i.logo_url && i.logo_url !== '/img/logo.png') { t.textContent = ''; t.style.backgroundImage = 'url("' + String(i.logo_url).replace(/"/g, '%22') + '")'; }
     else { t.style.backgroundImage = ''; t.textContent = iniziali(nomeImpresa(i)); }
     $('sw-m-nome').textContent = nomeImpresa(i);
@@ -1174,6 +1246,7 @@
       S.carattere = window.SITO_CARATTERI[(riga.aspetto || {}).carattere] ? riga.aspetto.carattere : 'moderno';
       S.testata = window.SITO_TESTATE[(riga.aspetto || {}).testata] ? riga.aspetto.testata : '';
       S.sezioni = null;   /* si legge da S.riga.aspetto.sezioni finché non si tocca */
+      S.rit = {};         /* idem per i ritocchi (aspetto.tema/pulsanti/galleria) */
       var k = riga.contatti || {};
       S.wa = { on: !!(k.whatsapp && k.whatsapp.on), numero: (k.whatsapp && k.whatsapp.numero) || '' };
       S.tel = { on: !!(k.telefono && k.telefono.on), numero: (k.telefono && k.telefono.numero) || '' };
@@ -1211,7 +1284,7 @@
       frase: S.frase.trim().slice(0, 110),
       lavori: S.lavori.slice(0, max().lavori),
       colore: S.colore,
-      aspetto: Object.assign({}, (S.riga && S.riga.aspetto) || {}, { carattere: S.carattere }, S.testata ? { testata: window.sitoTestata(S.piano, S.testata) } : {}, S.sezioni ? { sezioni: S.sezioni } : {}),
+      aspetto: Object.assign({}, (S.riga && S.riga.aspetto) || {}, { carattere: S.carattere }, S.testata ? { testata: window.sitoTestata(S.piano, S.testata) } : {}, S.sezioni ? { sezioni: S.sezioni } : {}, S.rit),
       foto: S.foto.slice(0, max().foto),
       contatti: {
         whatsapp: { on: S.wa.on, numero: S.wa.numero.trim() },

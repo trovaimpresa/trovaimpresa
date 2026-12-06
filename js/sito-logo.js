@@ -25,6 +25,7 @@
     ok: '<path d="M20 6 9 17l-5-5"/>',
     star: '<path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/>',
     orologio: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    sx: '<path d="m15 18-6-6 6-6"/>', dx: '<path d="m9 18 6-6-6-6"/>',   /* frecce della galleria (6 dic) */
     /* per i lavori */
     martello: '<path d="m15 12-8.5 8.5a2.1 2.1 0 0 1-3-3L12 9"/><path d="M17.6 6.4 22 10.8l-3 3-4.4-4.4"/><path d="m11 8 3-3 5 5-3 3z"/>',
     bagno: '<path d="M4 12h16v3a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M6 12V5a2 2 0 0 1 4 0"/><path d="M7 20l-1 2M17 20l1 2"/>',
@@ -109,6 +110,8 @@
      ===================================================================== */
   window.sitoLogoSvg = function (o) {
     var c1 = o.c1 || '#0a2a4d', c2 = o.c2 || '#e8733a';
+    /* 6 dic 2026 (gradino 4): sul sito scuro la scritta del logo e' bianca (o.testo) */
+    var tx = o.testo || c1;
     var scritta = String(o.scritta || '').trim() || 'La tua impresa';
     var sotto = String(o.sotto || '').trim();
     var ico = I[o.icona] ? o.icona : 'martello';
@@ -124,7 +127,7 @@
       dentro = '<circle cx="' + cx + '" cy="62" r="58" fill="' + c1 + '"/>' +
         '<circle cx="' + cx + '" cy="62" r="49" fill="none" stroke="' + c2 + '" stroke-width="4"/>' +
         icona(ico, cx - 30, 32, 60, '#fff', 2) +
-        '<text x="' + cx + '" y="' + (138 + s2 * 0.72) + '" text-anchor="middle" font-family="' + FONT + '" font-weight="800" font-size="' + s2 + '" fill="' + c1 + '">' + esc(scritta) + '</text>' +
+        '<text x="' + cx + '" y="' + (138 + s2 * 0.72) + '" text-anchor="middle" font-family="' + FONT + '" font-weight="800" font-size="' + s2 + '" fill="' + tx + '">' + esc(scritta) + '</text>' +
         (t2 ? '<text x="' + cx + '" y="' + (h - 12) + '" text-anchor="middle" font-family="' + FONT + '" font-weight="700" font-size="' + z2 + '" letter-spacing="3" fill="' + c2 + '">' + esc(t2) + '</text>' : '');
     } else if (m === 3) {
       /* INIZIALI: le lettere nel cerchio, una riga di colore, il nome in maiuscolo */
@@ -137,9 +140,9 @@
         '<text x="56" y="' + (56 + (ini.length > 1 ? 15 : 17)) + '" text-anchor="middle" font-family="' + FONT + '" font-weight="800" font-size="' + (ini.length > 1 ? 42 : 48) + '" fill="' + c1 + '">' + esc(ini) + '</text>' +
         '<rect x="124" y="16" width="5" height="80" rx="2.5" fill="' + c2 + '"/>' +
         (t3
-          ? '<text x="142" y="' + (54) + '" font-family="' + FONT + '" font-weight="800" font-size="' + s3 + '" letter-spacing="1" fill="' + c1 + '">' + esc(up) + '</text>' +
+          ? '<text x="142" y="' + (54) + '" font-family="' + FONT + '" font-weight="800" font-size="' + s3 + '" letter-spacing="1" fill="' + tx + '">' + esc(up) + '</text>' +
             '<text x="142" y="' + (54 + z3 + 14) + '" font-family="' + FONT + '" font-weight="700" font-size="' + z3 + '" fill="' + c2 + '">' + esc(t3) + '</text>'
-          : '<text x="142" y="' + (56 + s3 * 0.36) + '" font-family="' + FONT + '" font-weight="800" font-size="' + s3 + '" letter-spacing="1" fill="' + c1 + '">' + esc(up) + '</text>');
+          : '<text x="142" y="' + (56 + s3 * 0.36) + '" font-family="' + FONT + '" font-weight="800" font-size="' + s3 + '" letter-spacing="1" fill="' + tx + '">' + esc(up) + '</text>');
     } else {
       /* CLASSICO: quadrato col l'icona del mestiere, il nome a fianco */
       var s1 = adatta(scritta, 46, 600, 26, 800);
@@ -150,9 +153,9 @@
         '<rect x="74" y="74" width="30" height="30" rx="10" fill="' + c2 + '"/>' +
         icona(ico, 24, 22, 62, '#fff', 2) +
         (t1
-          ? '<text x="132" y="' + (58) + '" font-family="' + FONT + '" font-weight="800" font-size="' + s1 + '" fill="' + c1 + '">' + esc(scritta) + '</text>' +
+          ? '<text x="132" y="' + (58) + '" font-family="' + FONT + '" font-weight="800" font-size="' + s1 + '" fill="' + tx + '">' + esc(scritta) + '</text>' +
             '<text x="133" y="' + (58 + z1 + 16) + '" font-family="' + FONT + '" font-weight="700" font-size="' + z1 + '" letter-spacing="2.5" fill="' + c2 + '">' + esc(t1) + '</text>'
-          : '<text x="132" y="' + (56 + s1 * 0.36) + '" font-family="' + FONT + '" font-weight="800" font-size="' + s1 + '" fill="' + c1 + '">' + esc(scritta) + '</text>');
+          : '<text x="132" y="' + (56 + s1 * 0.36) + '" font-family="' + FONT + '" font-weight="800" font-size="' + s1 + '" fill="' + tx + '">' + esc(scritta) + '</text>');
     }
     w = Math.ceil(w);
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '" role="img" aria-label="' + esc(scritta) + '">' + dentro + '</svg>';

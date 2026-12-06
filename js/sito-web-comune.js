@@ -93,6 +93,19 @@
       return { k: k, nome: d.nome, on: !(s && s.on === false) };
     });
   };
+  /* 6 dic 2026 (gradino 4): i ritocchi, SOLO Sito Star. Si salvano in
+     siti_imprese.aspetto.tema / .pulsanti / .galleria solo se l'impresa tocca.
+     Senza scelta (e sempre nel Base) = come oggi: chiaro, arrotondati, griglia. */
+  window.SITO_RITOCCHI = {
+    tema:     { chiaro: 'Chiaro', scuro: 'Scuro' },
+    pulsanti: { arrotondati: 'Arrotondati', tondi: 'Tondi', squadrati: 'Squadrati' },
+    galleria: { griglia: 'A griglia', scorrimento: 'A scorrimento' }
+  };
+  window.sitoRitocchi = function (piano, a) {
+    var R = window.SITO_RITOCCHI, star = piano === 'star', x = a || {};
+    var scegli = function (k, def) { return (star && R[k][x[k]]) ? x[k] : def; };
+    return { tema: scegli('tema', 'chiaro'), pulsanti: scegli('pulsanti', 'arrotondati'), galleria: scegli('galleria', 'griglia') };
+  };
   window.SITO_PIANI = {
     base: { nome: 'Sito Base', mese: 9,  anno: 89,  lavori: 3, foto: 6 },
     star: { nome: 'Sito Star', mese: 29, anno: 290, lavori: 6, foto: 8 }
