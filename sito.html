@@ -296,6 +296,27 @@
   }
   /* 6 dic 2026: scrittura scelta dall'impresa (siti_imprese.aspetto.carattere) */
   .tit,.nome,.lavoro h3,.menu .marca,.eroe h1,.numeri b,.faq summary{font-family:var(--f-tit,inherit);font-weight:var(--f-peso,800);font-synthesis:none}
+  /* 6 dic 2026 — PRIVACY E COOKIE: pagina sopra al sito, si apre dal piede e dal modulo (#privacy) */
+  .piede .leg{margin-top:14px;font-size:16px}
+  .piede .leg a{color:#fff;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+  .m-priv{margin:0;font-size:15px;line-height:1.5;color:#3f4652}
+  .m-priv a{color:inherit;font-weight:800;text-decoration:underline}
+  #priv{position:fixed;inset:0;z-index:1000;background:rgba(10,20,35,.62);overflow:auto;display:none;-webkit-overflow-scrolling:touch}
+  #priv.on{display:block}
+  #priv .carta{max-width:820px;margin:28px auto;background:#fff;color:#1a1a1a;border-radius:20px;padding:0 34px 34px;font-size:18px;line-height:1.6;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+  #priv .testa-p{position:sticky;top:0;background:inherit;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:22px 0 14px;border-bottom:2px solid #e6ebf2;margin-bottom:8px;border-radius:20px 20px 0 0}
+  #priv h1{margin:0;font-size:28px;line-height:1.2;color:var(--c1)}
+  #priv .chiudi{font:inherit;font-size:17px;font-weight:800;background:var(--c1);color:#fff;border:0;border-radius:12px;padding:11px 18px;cursor:pointer;flex:0 0 auto}
+  #priv h2{font-size:21px;margin:26px 0 6px;color:var(--c1)}
+  #priv p,#priv li{margin:0 0 10px}
+  #priv ul{margin:0 0 10px;padding-left:22px}
+  #priv a{color:var(--c1);font-weight:700}
+  #priv .agg{font-size:15px;color:#5f6b7a;margin-top:22px}
+  body.scuro #priv .carta{background:var(--card);color:#eef1f5}
+  body.scuro #priv .testa-p{border-color:var(--bordo)}
+  body.scuro #priv h1,body.scuro #priv h2,body.scuro #priv a{color:#fff}
+  body.scuro #priv .agg,body.scuro .m-priv{color:var(--tx2)}
+  @media (max-width:640px){#priv .carta{margin:0;border-radius:0;padding:0 18px 28px;min-height:100%}#priv .testa-p{border-radius:0}#priv h1{font-size:23px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/js/sito-web-comune.js?v=7"></script>
@@ -462,7 +483,8 @@
     var anno = new Date().getFullYear();
     return '<footer class="piede">' + socialHtml(D) +
       '<a class="bollino" href="' + (D.demo ? 'https://trovaimpresa.com/sito-web' : 'https://trovaimpresa.com/profilo-impresa.html?id=' + encodeURIComponent(D.impresa.id)) + '" target="_blank" rel="noopener">Ci trovi su <b>Trova<i>Impresa</i></b></a>' +
-      '<div class="riga">© ' + anno + ' ' + esc(D.impresa.nome) + (D.impresa.citta ? ' — ' + esc(D.impresa.citta) : '') + '</div></footer>';
+      '<div class="riga">© ' + anno + ' ' + esc(D.impresa.nome) + (D.impresa.citta ? ' — ' + esc(D.impresa.citta) : '') + '</div>' +
+      '<div class="leg"><a href="#privacy" data-priv>Privacy e cookie</a></div></footer>';
   }
   function anni(i) {
     var y = new Date().getFullYear();
@@ -489,6 +511,7 @@
           '<div><label for="m-file">Foto del lavoro <span class="facolt">Facoltativo</span></label>' +
             '<input id="m-file" type="file" multiple accept="image/*,.pdf">' +
             '<div class="m-nota">Massimo ' + FILE_MAX_N + ' file, ' + FILE_MAX_MB + ' MB l\'uno.</div><div class="m-lista" id="m-lista"></div></div>' +
+          '<p class="m-priv">Inviando la richiesta, l’impresa riceve i tuoi dati per risponderti. <a href="#privacy" data-priv>Leggi la privacy</a>.</p>' +
           '<div class="esito" id="m-esito"></div>' +
           '<button class="btn pieno" type="submit" id="m-invia">Invia la richiesta</button>' +
           '<button class="m-svuota" type="button" id="m-svuota">Svuota il modulo</button></form>' +
@@ -821,6 +844,69 @@ function titoloDescr(D){
     document.getElementById('sito').innerHTML = avviso + (D.sito.piano === 'star' ? sitoStar(D) : sitoBase(D));
     legaFrecce();
     legaModulo(D);
+    legaPrivacy(D);
+  }
+
+  /* ---------- PRIVACY E COOKIE (6 dic 2026) ----------
+     Titolare = l'impresa (i dati del modulo arrivano a lei). TrovaImpresa e' il
+     fornitore tecnico. Il testo si scrive con i dati dell'impresa; se manca un dato
+     la riga si salta. ⛔ Se il sito comincia a usare cookie, statistiche o mappe di
+     altri, cambia ANCHE la sezione «Cookie». */
+  function privacyHtml(D) {
+    var i = D.impresa, nome = esc(i.nome || 'L’impresa');
+    var dove = [i.indirizzo, [i.citta, i.provincia && i.provincia !== i.citta ? '(' + i.provincia + ')' : ''].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+    var k = (D.sito.contatti || {});
+    var mail = i.email ? '<a href="mailto:' + esc(i.email) + '">' + esc(i.email) + '</a>' : '';
+    var tel = i.telefono ? esc(i.telefono) : '';
+    var riga = [dove ? esc(dove) : '', mail, tel].filter(Boolean).join(' · ');
+    return '<div class="carta" role="dialog" aria-modal="true" aria-labelledby="priv-t">' +
+      '<div class="testa-p"><h1 id="priv-t">Privacy e cookie</h1><button type="button" class="chiudi" data-priv-chiudi>Chiudi ✕</button></div>' +
+      '<h2>Chi tratta i tuoi dati</h2>' +
+      '<p><b>' + nome + '</b>' + (riga ? '<br>' + riga : '') + '</p>' +
+      '<p>È l’impresa che riceve la tua richiesta e decide come usarla: è il «titolare» dei tuoi dati.</p>' +
+      '<h2>Quali dati raccogliamo</h2>' +
+      '<p>Solo quelli che scrivi nel modulo «Chiedi un preventivo»:</p>' +
+      '<ul><li>nome, telefono ed email</li><li>la città dei lavori</li><li>il lavoro che ti serve, quanto va di fretta e quello che racconti</li><li>le foto o i file che alleghi, se ne alleghi</li></ul>' +
+      '<p>Non ti chiediamo altro e non facciamo nessun account.</p>' +
+      '<h2>Perché li usiamo</h2>' +
+      '<p>Per rispondere alla tua richiesta e prepararti un preventivo. Lo facciamo perché lo hai chiesto tu (art. 6.1.b del GDPR). Non li usiamo per pubblicità e non li vendiamo.</p>' +
+      '<h2>Per quanto tempo</h2>' +
+      '<p>Per il tempo che serve a risponderti. Se nasce un lavoro, per il tempo previsto dalla legge per i documenti del lavoro. Se non nasce niente, puoi chiedere in ogni momento di cancellarli.</p>' +
+      '<h2>Chi li vede</h2>' +
+      '<ul><li>L’impresa.</li><li><b>TrovaImpresa.com</b>, che realizza e ospita questo sito e fa partire l’avviso all’impresa: tratta i dati solo per questo, su incarico dell’impresa.</li><li>I servizi tecnici che fanno funzionare il sito e l’avviso: Supabase (archivio dei dati), Netlify (il sito), Resend (le email).</li></ul>' +
+      '<p>Nessun altro, salvo obblighi di legge.</p>' +
+      '<h2>I tuoi diritti</h2>' +
+      '<p>Puoi chiedere all’impresa di vedere i tuoi dati, correggerli, cancellarli, limitarne l’uso o avere una copia. Scrivi' + (i.email ? ' a ' + mail : ' ai contatti qui sopra') + '. Se pensi che i tuoi dati non siano trattati bene, puoi fare reclamo al Garante per la protezione dei dati personali (<a href="https://www.garanteprivacy.it" target="_blank" rel="noopener">garanteprivacy.it</a>).</p>' +
+      '<p>Dopo aver inviato una richiesta puoi anche annullarla dal pulsante «Annulla la richiesta».</p>' +
+      '<h2>Cookie</h2>' +
+      '<p>Questo sito <b>non salva cookie</b> sul tuo telefono o computer e non usa statistiche, pubblicità né strumenti che ti seguono. Per questo non vedi nessun banner dei cookie.</p>' +
+      '<p>Alcuni file tecnici del sito arrivano da un servizio di distribuzione (jsDelivr): come ogni sito, vede il tuo indirizzo IP nel momento in cui li scarica. I pulsanti WhatsApp, Facebook e Instagram sono semplici collegamenti: se li tocchi, esci dal sito e vale la privacy di quel servizio.</p>' +
+      '<p class="agg">Ultimo aggiornamento: dicembre 2026.</p></div>';
+  }
+  function legaPrivacy(D) {
+    var box = document.getElementById('priv');
+    if (!box) { box = document.createElement('div'); box.id = 'priv'; box.setAttribute('hidden', ''); document.body.appendChild(box); }
+    var aperto = false, prima = null;
+    var apri = function () {
+      box.innerHTML = privacyHtml(D); box.removeAttribute('hidden'); box.className = 'on'; aperto = true;
+      prima = document.activeElement; document.body.style.overflow = 'hidden'; box.scrollTop = 0;
+      var b = box.querySelector('[data-priv-chiudi]'); if (b) b.focus();
+      if (location.hash !== '#privacy') try { history.replaceState(null, '', location.pathname + location.search + '#privacy'); } catch (_) {}
+    };
+    var chiudi = function () {
+      if (!aperto) return; aperto = false; box.className = ''; box.setAttribute('hidden', ''); document.body.style.overflow = '';
+      if (location.hash === '#privacy') try { history.replaceState(null, '', location.pathname + location.search); } catch (_) {}
+      if (prima && prima.focus) try { prima.focus(); } catch (_) {}
+    };
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest ? e.target.closest('[data-priv]') : null;
+      if (a) { e.preventDefault(); apri(); return; }
+      if (e.target.closest && e.target.closest('[data-priv-chiudi]')) { chiudi(); return; }
+      if (aperto && e.target === box) chiudi();
+    });
+    document.addEventListener('keydown', function (e) { if (aperto && e.key === 'Escape') chiudi(); });
+    window.addEventListener('hashchange', function () { if (location.hash === '#privacy') { if (!aperto) apri(); } else chiudi(); });
+    if (location.hash === '#privacy') apri();
   }
 
   /* 6 dic 2026 (gradino 4): le frecce della galleria a scorrimento */
