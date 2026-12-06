@@ -276,7 +276,7 @@
      Valori COPIATI da «Il tuo gestionale» (.gest-c in css/porte-unico.css):
      blu #0a2a4d a quadretti 40px, logo alto 104, titolo 42, sotto 20 #d6e2f4,
      carte rgba(10,42,77,.82) bordo bianco .55, arancio #ff8800. Niente misure nuove. */
-  '.sw-vt{background-color:#0a2a4d;background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px);background-size:40px 40px;border-radius:14px;padding:32px 36px;box-shadow:0 12px 30px rgba(10,42,77,.28);color:#fff;font-family:"IBM Plex Sans",system-ui,sans-serif;margin-bottom:24px;text-align:left}' +
+  '.sw-vt{position:relative;background-color:#0a2a4d;background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px);background-size:40px 40px;border-radius:14px;padding:32px 36px;box-shadow:0 12px 30px rgba(10,42,77,.28);color:#fff;font-family:"IBM Plex Sans",system-ui,sans-serif;margin-bottom:24px;text-align:left}' +
   '.sw-vt-logo{display:inline-flex;padding:2px 0;margin-bottom:20px}.sw-vt-logo img{height:104px;width:auto;display:block}' +
   '.sw-vt-testa{border-bottom:2px solid rgba(255,255,255,.5);padding-bottom:18px;margin-bottom:22px}' +
   '.sw-vt-tit{font-size:42px;font-weight:700;color:#fff;line-height:1.1}' +
@@ -305,11 +305,17 @@
   '.sw-vt-fidati{display:flex;flex-wrap:wrap;gap:10px 24px;list-style:none;margin:0;padding:0}' +
   '.sw-vt-fidati li{display:flex;gap:8px;align-items:center;font-size:18px;color:#d6e2f4}' +
   '.sw-vt-fidati svg{width:20px;height:20px;color:#ff8800;flex:0 0 20px}' +
-  '.sw-vt-on{display:none;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:20px;color:#d6e2f4}' +
-  '.sw-vt-on a{color:#fff;font-weight:700;word-break:break-all}' +
+  '.sw-vt-on{display:none;align-items:center;justify-content:flex-end;gap:16px;flex-wrap:wrap;font-size:20px;color:#d6e2f4}' +
+  /* 6 dic 2026: «Il tuo sito è online» in alto a destra, scritto grosso (foto approvate da Alex) */
+  '.sw-vt-on-top{display:none}' +
+  '.sw-vt.attivo .sw-vt-on-top{display:block;position:absolute;top:36px;right:36px;text-align:right}' +
+  '.sw-vt-on-s{display:inline-flex;align-items:center;gap:14px;font-size:40px;font-weight:800;color:#fff;line-height:1.15}' +
+  '.sw-vt-pallino{flex:0 0 20px;width:20px;height:20px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 7px rgba(34,197,94,.3)}' +
+  '.sw-vt-on-top a{display:inline-block;margin-top:12px;background:#fff;color:#0a2a4d;font-size:30px;font-weight:800;padding:10px 22px;border-radius:10px;text-decoration:none;word-break:break-all}' +
+  '.sw-vt-on-top a::after{content:" ↗"}' +
   '.sw-vt.attivo .sw-vt-piani,.sw-vt.attivo .sw-vt-giu{display:none}.sw-vt.attivo .sw-vt-on{display:flex}' +
-  '@media(max-width:900px){.sw-vt-piani{grid-template-columns:minmax(0,1fr)}}' +
-  '@media(max-width:600px){.sw-vt{padding:22px 18px}.sw-vt-logo img{height:84px}.sw-vt-tit{font-size:32px}.sw-vt-sub{font-size:18px}.sw-vt-nome{font-size:26px}.sw-vt-p{padding:20px 18px}.sw-vt-foto{height:200px}.sw-vt-btn{width:100%}}' +
+  '@media(max-width:900px){.sw-vt-piani{grid-template-columns:minmax(0,1fr)}.sw-vt.attivo .sw-vt-on-top{position:static;text-align:left;margin-bottom:20px}.sw-vt-on-s{font-size:32px}}' +
+  '@media(max-width:600px){.sw-vt{padding:22px 18px}.sw-vt-logo img{height:84px}.sw-vt-tit{font-size:32px}.sw-vt-sub{font-size:18px}.sw-vt-nome{font-size:26px}.sw-vt-p{padding:20px 18px}.sw-vt-foto{height:200px}.sw-vt-btn{width:100%}.sw-vt-on-s{font-size:26px}.sw-vt-pallino{flex-basis:16px;width:16px;height:16px}.sw-vt-on-top a{font-size:17px;padding:10px 16px}}' +
   '#sec-sito-web .sw-mp-intro{font-size:18px;color:#1a1a1a;line-height:1.5;margin:0 0 18px;font-weight:600}' +
   '#sec-sito-web .sw-mp-passi{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:12px;counter-reset:mp}' +
   '#sec-sito-web .sw-mp-passi li{counter-increment:mp;display:flex;gap:14px;align-items:flex-start;font-size:17px;line-height:1.5;color:#1a1a1a;border:1.5px solid #e3e8ef;border-radius:12px;padding:14px 16px;background:#fbfcfe}' +
@@ -378,6 +384,7 @@
     vt.className = 'sw-vt';
     vt.id = 'sw-vt';
     vt.innerHTML =
+      '<div class="sw-vt-on-top"><span class="sw-vt-on-s"><i class="sw-vt-pallino"></i>Il tuo sito è online</span><br><a id="sw-vt-link" href="#" target="_blank" rel="noopener"></a></div>' +
       '<div class="sw-vt-logo"><img src="/img/sito-web/trovaimpresa-sito-web-logo-bianco.svg" alt="TrovaImpresa Sito Web" width="170" height="104"></div>' +
       '<div class="sw-vt-testa"><div class="sw-vt-tit">Il tuo sito web</div>' +
         '<div class="sw-vt-sub"><b style="color:#fff">Facciamo tutto noi.</b> Tu rispondi a 8 domande e il sito è pronto, con i tuoi lavori e le tue foto.</div></div>' +
@@ -405,8 +412,7 @@
         '<p><b>Con l’annuale spendi meno:</b> Base ' + P0.base.anno + ' € all’anno, Star ' + P0.star.anno + ' € all’anno.</p></div>' +
       '<div class="sw-vt-giu"><button type="button" class="sw-vt-btn" id="sw-vt-crea">Crea il tuo sito</button>' +
         '<ul class="sw-vt-fidati">' + voce('Le richieste arrivano solo a te') + voce('Paghi con carta, protetto da Stripe') + voce('Disdici quando vuoi') + '</ul></div>' +
-      '<div class="sw-vt-on"><span>Il tuo sito è online: <a id="sw-vt-link" href="#" target="_blank" rel="noopener"></a></span>' +
-        '<button type="button" class="sw-vt-btn" id="sw-vt-modifica">Modifica il sito</button></div>';
+      '<div class="sw-vt-on"><button type="button" class="sw-vt-btn" id="sw-vt-modifica">Se vuoi fare delle modifiche entra</button></div>';
     var titolo = griglia.previousElementSibling;
     var prima = (titolo && titolo.classList.contains('dash-quick-title')) ? titolo : griglia;
     prima.parentNode.insertBefore(vt, prima);
