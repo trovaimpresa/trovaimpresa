@@ -37,6 +37,12 @@
   .fs-links a.acc:hover{background:#0a2a4d;color:#fff;text-decoration:none}
   .fs-links a.isc{display:none !important;order:3;margin:0;font-size:21px;font-weight:800;padding:15px 28px;border-radius:12px}
   .fs-cerca{order:4;margin-left:auto;max-width:300px}
+  /* 6 dic 2026: col quinto pulsante «Accedi al sito web» la casella Cerca scendeva sotto i pulsanti.
+     Stessa scritta (21px), un po' meno aria ai lati dei pulsanti, e la casella si stringe. */
+  html body .fs-links a.acc{padding-left:clamp(10px,.95vw,18px) !important;padding-right:clamp(10px,.95vw,18px) !important;white-space:nowrap}
+  html body .fs-nav .in{column-gap:clamp(8px,.9vw,18px)}
+  .fs-cerca{flex:1 1 150px;min-width:150px;max-width:260px}
+  html body .fs-cerca input{width:100%;box-sizing:border-box;padding-left:40px;padding-right:10px}
   .fs-nav .in::after{content:"";order:5;flex:0 0 100%;height:0;border-top:3px solid #0a2a4d;margin-top:4px}
   .fs-links a:not(.acc):not(.isc){order:6;flex:1 1 auto;text-align:center;display:block;padding:10px 2px;font-size:clamp(16px,1.05vw,21px);font-weight:800;color:#0a2a4d;background:none !important;border-radius:0;border-bottom:4px solid transparent;white-space:nowrap}
   .fs-links a:not(.acc):not(.isc):hover,.fs-links a.on{border-bottom-color:#ff8800;text-decoration:none;color:#0a2a4d}
@@ -73,7 +79,7 @@ html body .fs-hero{background-image:linear-gradient(rgba(255,255,255,.06) 1px,tr
 <div class="fs-strip"><div class="in"><span>Gratis e senza registrarti</span><span>Rispondono imprese e artigiani</span><span>Scrivi una richiesta con foto</span><a href="/registrazione-impresa.html">Sei un'impresa? Iscriviti gratis</a></div></div>
 <div class="fs-nav"><div class="in">
   <a class="fs-logo" href="/forum"><img src="/img/trovaimpresa-forum-edilizia-logo.svg" alt="TrovaImpresa Forum Edilizia"></a>
-  <form class="fs-cerca" action="/forum" method="get" role="search"><input type="search" name="q" maxlength="60" placeholder="Cerca nel forum…" aria-label="Cerca una richiesta nel forum"></form>
+  <form class="fs-cerca" action="/forum" method="get" role="search"><input type="search" name="q" maxlength="60" placeholder="Cerca…" aria-label="Cerca una richiesta nel forum"></form>
   <nav class="fs-links">
     <a class="on hide" href="/forum">Forum</a>
     <a class="hide" href="/gestionale">Gestionale</a>
@@ -85,6 +91,7 @@ html body .fs-hero{background-image:linear-gradient(rgba(255,255,255,.06) 1px,tr
     <a class="hide" href="/pubblicita">Pubblicit&agrave;</a>
     <a class="acc" href="/">Accedi al sito TrovaImpresa</a>
     <a class="acc acc2 hide" href="/gestionale">Accedi al gestionale</a>
+    <a class="acc acc2 hide" href="/sito-web">Accedi al sito web</a>
     <a class="acc acc2 hide" href="/login-impresa.html?redirect=forum">Accedi al forum</a>
     <a class="acc acc2 hide" href="/lavoro-edilizia">Accedi a Lavoro Edilizia</a>
     <a class="isc" href="/registrazione-impresa.html">Iscrivi la tua impresa</a>

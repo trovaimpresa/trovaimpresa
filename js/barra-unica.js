@@ -66,6 +66,7 @@
       var h = '<div class="tbm-top"><a class="tbm-logo" href="' + home + '"><img src="' + logo + '" alt="TrovaImpresa"></a><button type="button" class="tbm-mn" aria-expanded="false">&#9776; Menu</button></div><div class="tbm-panel">' +
         '<a class="tbm-btn" href="' + (path === '/' || path === '/index' ? '/login-impresa' : '/') + '">Accedi al sito TrovaImpresa</a>' +
         '<a class="tbm-btn" href="' + (/^\/gestionale/.test(path) ? '/login-impresa?redirect=gestionale' : '/gestionale') + '">Accedi al gestionale</a>' +
+        '<a class="tbm-btn" href="' + (/^\/sito-web/.test(path) ? '/login-impresa' : '/sito-web') + '">Accedi al sito web</a>' +
         '<a class="tbm-btn" href="' + (/^\/forum/.test(path) ? '/login-impresa?redirect=forum' : '/forum') + '">Accedi al forum</a>' +
         /* 25 ott 2026: anche Lavoro Edilizia, tranne quando ci sei gia' dentro */
         (/^\/lavoro-edilizia/.test(path) ? '' : '<a class="tbm-btn" href="/lavoro-edilizia">Accedi a Lavoro Edilizia</a>');
@@ -147,13 +148,15 @@
       if (el.getAttribute('data-tb-nuovo')) el.setAttribute('data-abs', '1');
       var accessoGestPc = /^\/login-impresa/.test(path) && /[?&]redirect=gestionale(&|$)/.test(location.search);
       var h = '<div class="tb-top"><a class="tb-logo" href="/"><img src="' + (accessoGestPc ? '/img/trovaimpresa-gestionale-logo.svg' : '/img/trovaimpresa-logo.svg') + '" alt="TrovaImpresa"></a>' +
-        '<a class="tb-btn" href="/login-impresa">Accedi al sito TrovaImpresa</a><a class="tb-btn" href="/gestionale">Accedi al gestionale</a><a class="tb-btn" href="/forum">Accedi al forum</a><a class="tb-btn" href="/lavoro-edilizia">Accedi a Lavoro Edilizia</a></div><div class="tb-links">';
+        '<a class="tb-btn" href="/login-impresa">Accedi al sito TrovaImpresa</a><a class="tb-btn" href="/gestionale">Accedi al gestionale</a><a class="tb-btn" href="/sito-web">Accedi al sito web</a><a class="tb-btn" href="/forum">Accedi al forum</a><a class="tb-btn" href="/lavoro-edilizia">Accedi a Lavoro Edilizia</a></div><div class="tb-links">';
       LINKS.forEach(function (l) {
         h += '<a href="' + l[0] + '"' + (voceAccesa(path) === l[0] ? ' class="on"' : '') + '>' + l[1] + '</a>';
       });
       h += '</div>';
       var st = document.createElement('style');
-      st.textContent = '@media(min-width:1100px){' + CSS + '}';
+      st.textContent = '@media(min-width:1100px){' + CSS + '}' +
+        /* 6 dic 2026: 5 pulsanti (c'e' anche «Accedi al sito web»): sui portatili si stringono, non escono dallo schermo */
+        '@media(min-width:1100px) and (max-width:1800px){.tb-bar .tb-top{gap:clamp(6px,.7vw,22px)}.tb-bar .tb-logo,.tb-bar .tb-logo img{width:clamp(150px,13vw,268px);flex-basis:clamp(150px,13vw,268px)}.tb-bar a.tb-btn{font-size:clamp(12px,1.05vw,21px);padding:10px clamp(7px,.75vw,26px)}}';
       document.head.appendChild(st);
       el.className = 'tb-bar';
       var nuovo = el.getAttribute('data-tb-nuovo'); if (el.getAttribute('data-abs')) { el.className = 'tb-bar tb-abs'; if (!nuovo) document.body.style.paddingTop = '230px'; }
