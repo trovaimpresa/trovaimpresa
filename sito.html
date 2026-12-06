@@ -24,12 +24,10 @@
      ⚠️ Le richieste dal modulo vanno all'impresa (tabella preventivi) e NON
         partono mai verso altre imprese: vedi `alternative_inviate_at`.
      ===================================================================== -->
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
-  body{margin:0;font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;color:#1a1a1a;background:#fff;font-size:18px;line-height:1.6;--c1:#0a2a4d;--c2:#e8733a}
+  body{margin:0;font-family:var(--f-testo,'Inter'),system-ui,-apple-system,'Segoe UI',sans-serif;color:#1a1a1a;background:#fff;font-size:18px;line-height:1.6;--c1:#0a2a4d;--c2:#e8733a;--t2:#fff;--c2s:#e8733a}
   a{color:inherit}
   img{max-width:100%;display:block}
   .ic{width:28px;height:28px;flex:0 0 auto}
@@ -40,14 +38,14 @@
   .tit-c{text-align:center}
   .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;font:inherit;font-size:19px;font-weight:800;border-radius:14px;padding:16px 26px;text-decoration:none;border:none;cursor:pointer}
   .btn .ic{width:24px;height:24px}
-  .btn.pieno{background:var(--c2);color:#fff;box-shadow:0 8px 20px rgba(0,0,0,.18)}
+  .btn.pieno{background:var(--c2);color:var(--t2);box-shadow:0 8px 20px rgba(0,0,0,.18)}
   .btn.bianco{background:#fff;color:var(--c1)}
   .btn.linea{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.7)}
 
   /* ---------- testata Base (a quadretti) ---------- */
   .testa{background-color:var(--c1);color:#fff;text-align:center;padding:64px 24px 60px;
     background-image:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px);background-size:28px 28px}
-  .tondo{width:128px;height:128px;border-radius:50%;margin:0 auto 20px;background:var(--c2) center/cover no-repeat;border:4px solid rgba(255,255,255,.85);display:flex;align-items:center;justify-content:center;font-size:46px;font-weight:800;color:#fff;box-shadow:0 10px 26px rgba(0,0,0,.25)}
+  .tondo{width:128px;height:128px;border-radius:50%;margin:0 auto 20px;background:var(--c2) center/cover no-repeat;border:4px solid rgba(255,255,255,.85);display:flex;align-items:center;justify-content:center;font-size:46px;font-weight:800;color:var(--t2);box-shadow:0 10px 26px rgba(0,0,0,.25)}
   .tondo.logo{background-color:#fff}
   .nome{font-size:46px;font-weight:800;margin:0;line-height:1.15}
   .citta{font-size:20px;opacity:.85;margin-top:6px;display:flex;align-items:center;justify-content:center;gap:6px}
@@ -63,7 +61,7 @@
   /* ---------- lavori / servizi ---------- */
   .lavori{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
   .lavoro{background:#fff;border:1px solid #e3e8ef;border-top:5px solid var(--c2);border-radius:18px;padding:30px 24px;text-align:center;box-shadow:0 10px 28px rgba(10,42,77,.06)}
-  .lavoro .tondino{width:72px;height:72px;border-radius:50%;background:color-mix(in srgb,var(--c2) 14%,#fff);color:var(--c2);display:flex;align-items:center;justify-content:center;margin:0 auto 16px}
+  .lavoro .tondino{width:72px;height:72px;border-radius:50%;background:color-mix(in srgb,var(--c2) 14%,#fff);color:var(--c2s);display:flex;align-items:center;justify-content:center;margin:0 auto 16px}
   .lavoro .tondino .ic{width:36px;height:36px}
   .lavoro h3{margin:0;font-size:22px;color:var(--c1);font-weight:800}
 
@@ -100,7 +98,7 @@
   .menu .box{display:flex;align-items:center;gap:22px;height:78px}
   .menu .marca{display:flex;align-items:center;gap:12px;font-weight:800;font-size:21px;color:var(--c1);text-decoration:none;margin-right:auto;min-width:0}
   .menu .marca span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .menu .mini{width:48px;height:48px;border-radius:50%;background:var(--c2) center/cover no-repeat;color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;flex:0 0 48px}
+  .menu .mini{width:48px;height:48px;border-radius:50%;background:var(--c2) center/cover no-repeat;color:var(--t2);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;flex:0 0 48px}
   .menu .mini.logo{background-color:#fff;border:1px solid #e3e8ef}
   .menu .box:has(.marca-logo){height:98px}
   .menu .marca-logo{flex:0 1 auto}
@@ -206,9 +204,11 @@
     .modulo{padding:20px}
     .modulo .due{grid-template-columns:1fr}
   }
+  /* 6 dic 2026: scrittura scelta dall'impresa (siti_imprese.aspetto.carattere) */
+  .tit,.nome,.lavoro h3,.menu .marca,.eroe h1,.numeri b,.faq summary{font-family:var(--f-tit,inherit);font-weight:var(--f-peso,800);font-synthesis:none}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="/js/sito-web-comune.js?v=3"></script>
+<script src="/js/sito-web-comune.js?v=4"></script>
 <script src="/js/sito-logo.js?v=2"></script>
 </head>
 <body>
@@ -647,8 +647,13 @@ function titoloDescr(D){
   function metti(D) {
     if (D.impresa) D.impresa.zone = zonePulite(D.impresa);
     var C = window.SITO_COLORI[D.sito.colore] || window.SITO_COLORI.blu;
-    document.body.style.setProperty('--c1', C.c1);
-    document.body.style.setProperty('--c2', C.c2);
+    var V = window.sitoVariabili(D.sito.colore);
+    Object.keys(V).forEach(function (k) { document.body.style.setProperty(k, V[k]); });
+    var ck = (D.sito.aspetto || {}).carattere, F = window.SITO_CARATTERI[ck] || window.SITO_CARATTERI.moderno;
+    var st = document.createElement('style'); st.textContent = window.sitoCaratteriCss(ck); document.head.appendChild(st);
+    document.body.style.setProperty('--f-tit', F.tit + ',system-ui,sans-serif');
+    document.body.style.setProperty('--f-testo', F.testo + ',system-ui,sans-serif');
+    document.body.style.setProperty('--f-peso', F.peso);
     var i = D.impresa;
     var T = titoloDescr(D);
     document.title = T.titolo;

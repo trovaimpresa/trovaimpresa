@@ -22,7 +22,7 @@
   };
 
   var S = {             /* lo stato del questionario */
-    riga: null, piano: 'base', periodo: 'mese', indirizzo: '', frase: '', lavori: [], colore: 'blu',
+    riga: null, piano: 'base', periodo: 'mese', indirizzo: '', frase: '', lavori: [], colore: 'blu', carattere: 'moderno',
     foto: [], fotoDisponibili: [], wa: { on: true, numero: '' }, tel: { on: true, numero: '' },
     email: { on: false }, emailImpresa: '', chi: '', fb: '', ig: '', liberoTimer: null, libero: true, caricato: false,
     logo: { modello: 0, scritta: '', sotto: '', icona: 'martello' },   /* solo Sito Star (js/sito-logo.js) */
@@ -63,7 +63,13 @@
   '#sec-sito-web .sw-altro{display:flex;gap:10px;margin-top:12px}' +
   '#sec-sito-web .sw-altro button{font:inherit;font-size:16px;font-weight:800;color:#0066ff;background:#fff;border:2px solid #0066ff;border-radius:12px;padding:0 18px;cursor:pointer;white-space:nowrap}' +
   '#sec-sito-web .sw-conta{margin-top:10px;font-size:15px;font-weight:700;color:#3f4652}' +
-  '#sec-sito-web .sw-colori{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}' +
+  '#sec-sito-web .sw-colori{display:grid;grid-template-columns:repeat(8,1fr);gap:12px}' +
+  /* 6 dic 2026: la scrittura (dentro la domanda 5) */
+  '#sec-sito-web .sw-sotto{font-size:17px;font-weight:800;color:#0a2a4d;margin:22px 0 10px}' +
+  '#sec-sito-web .sw-car{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}' +
+  '#sec-sito-web .sw-car button{border:2px solid #d6dde7;border-radius:14px;padding:14px 10px;cursor:pointer;background:#fff;font:inherit;font-size:15px;font-weight:700;color:#3f4652}' +
+  '#sec-sito-web .sw-car button.on{border-color:#0066ff;box-shadow:0 0 0 3px rgba(0,102,255,.2)}' +
+  '#sec-sito-web .sw-car b{display:block;font-size:30px;color:#0a2a4d;margin-bottom:6px;line-height:1.1;font-synthesis:none}' +
   '#sec-sito-web .sw-col{border:2px solid #d6dde7;border-radius:14px;padding:8px;cursor:pointer;background:#fff;font:inherit;font-size:14px;font-weight:700;color:#3f4652}' +
   '#sec-sito-web .sw-col.on{border-color:#0066ff;box-shadow:0 0 0 3px rgba(0,102,255,.2)}' +
   '#sec-sito-web .sw-col i{display:block;height:46px;border-radius:9px;margin-bottom:6px}' +
@@ -106,14 +112,15 @@
   '#sec-sito-web .sw-vede-testa{display:flex;align-items:center;gap:10px;padding:14px 18px;background:#0a2a4d;color:#fff;font-weight:800;font-size:16px}' +
   '#sec-sito-web .sw-vede-testa svg{width:20px;height:20px}' +
   '#sec-sito-web .sw-vede-testa b{margin-left:auto;font-weight:600;font-size:14px;opacity:.85}' +
-  '#sec-sito-web .sw-m{font-family:system-ui,-apple-system,"Segoe UI",sans-serif}' +
+  '#sec-sito-web .sw-m{font-family:var(--f-testo,system-ui),-apple-system,"Segoe UI",sans-serif}' +
+  '#sec-sito-web .sw-m-nome,#sec-sito-web .sw-m-sez h4{font-family:var(--f-tit,inherit);font-synthesis:none}' +
   '#sec-sito-web .sw-m-head{padding:30px 24px 26px;color:#fff;text-align:center;background-color:var(--c1);background-image:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px);background-size:22px 22px}' +
-  '#sec-sito-web .sw-m-tondo{width:74px;height:74px;border-radius:50%;background:var(--c2) center/cover no-repeat;color:#fff;font-size:28px;font-weight:800;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;border:3px solid rgba(255,255,255,.8)}' +
-  '#sec-sito-web .sw-m-nome{font-size:26px;font-weight:800}' +
+  '#sec-sito-web .sw-m-tondo{width:74px;height:74px;border-radius:50%;background:var(--c2) center/cover no-repeat;color:var(--t2,#fff);font-size:28px;font-weight:800;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;border:3px solid rgba(255,255,255,.8)}' +
+  '#sec-sito-web .sw-m-nome{font-size:26px;font-weight:var(--f-peso,800)}' +
   '#sec-sito-web .sw-m-citta{font-size:15px;opacity:.85;margin-top:2px}' +
   '#sec-sito-web .sw-m-frase{font-size:17px;margin:10px auto 16px;max-width:380px;line-height:1.4}' +
   '#sec-sito-web .sw-m-btn{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}' +
-  '#sec-sito-web .sw-m-btn span{background:var(--c2);color:#fff;font-weight:800;font-size:15px;border-radius:10px;padding:10px 16px}' +
+  '#sec-sito-web .sw-m-btn span{background:var(--c2);color:var(--t2,#fff);font-weight:800;font-size:15px;border-radius:10px;padding:10px 16px}' +
   '#sec-sito-web .sw-m-btn span.ch{background:#fff;color:var(--c1)}' +
   '#sec-sito-web .sw-m-sez{padding:18px 20px 6px}' +
   '#sec-sito-web .sw-m-sez h4{margin:0 0 10px;font-size:18px;color:var(--c1);font-weight:800}' +
@@ -206,7 +213,8 @@
   ' #sec-sito-web .sw-d{padding:18px 16px}' +
   ' #sec-sito-web .sw-d-tit{font-size:18px}' +
   ' #sec-sito-web .sw-piani{grid-template-columns:1fr;gap:22px}' +
-  ' #sec-sito-web .sw-colori{grid-template-columns:repeat(3,1fr)}' +
+  ' #sec-sito-web .sw-colori{grid-template-columns:repeat(4,1fr)}' +
+  ' #sec-sito-web .sw-car{grid-template-columns:repeat(2,1fr)}' +
   ' #sec-sito-web .sw-foto{grid-template-columns:repeat(4,1fr)}' +
   ' #sec-sito-web .sw-social{grid-template-columns:1fr}' +
   ' #sec-sito-web .sw-loca{grid-template-columns:1fr}' +
@@ -318,8 +326,9 @@
           '<div class="sw-altro"><input type="text" id="sw-lavoro-altro" maxlength="40" placeholder="Un altro lavoro…"><button type="button" id="sw-lavoro-add">Aggiungi</button></div>' +
           '<div class="sw-conta" id="sw-conta"></div></div>' +
 
-        '<div class="sw-d"><div class="sw-d-tit"><span class="sw-n">5</span>Il colore</div>' +
-          '<div class="sw-colori" id="sw-colori"></div></div>' +
+        '<div class="sw-d"><div class="sw-d-tit"><span class="sw-n">5</span>Il colore e la scrittura</div>' +
+          '<div class="sw-colori" id="sw-colori"></div>' +
+          '<div class="sw-sotto">La scrittura dei titoli</div><div class="sw-car" id="sw-car"></div></div>' +
 
         '<div class="sw-d"><div class="sw-d-tit"><span class="sw-n">6</span>Le foto dei tuoi lavori</div>' +
           '<div class="sw-foto" id="sw-foto"></div><div class="sw-conta" id="sw-foto-conta"></div></div>' +
@@ -561,6 +570,13 @@
       return '<button type="button" class="sw-col' + (k === S.colore ? ' on' : '') + '" data-c="' + k + '"><i style="background:linear-gradient(90deg,' + C[k].c1 + ' 65%,' + C[k].c2 + ' 65%)"></i>' + C[k].nome + '</button>';
     }).join('');
     $('sw-colori').querySelectorAll('button').forEach(function (b) { b.onclick = function () { S.colore = b.dataset.c; disegna(); }; });
+    /* scrittura: si carica una volta sola la pagina dei caratteri, poi si mostra la parola d'esempio */
+    caricaCaratteri();
+    var F = window.SITO_CARATTERI;
+    $('sw-car').innerHTML = Object.keys(F).map(function (k) {
+      return '<button type="button" class="' + (k === S.carattere ? 'on' : '') + '" data-f="' + k + '"><b style="font-family:' + F[k].tit + ',system-ui,sans-serif;font-weight:' + F[k].peso + '">' + esc(nomeCorto()) + '</b>' + F[k].nome + '</button>';
+    }).join('');
+    $('sw-car').querySelectorAll('button').forEach(function (b) { b.onclick = function () { S.carattere = b.dataset.f; disegna(); }; });
 
     /* logo e locandina: solo Sito Star */
     $('sw-d-logo').style.display = star ? '' : 'none';
@@ -818,6 +834,7 @@
     riga('Indirizzo', urlSito().replace('https://', ''));
     riga('Frase sotto il nome', r.frase);
     riga('Colore', (window.SITO_COLORI[r.colore] || {}).nome || r.colore);
+    riga('Scrittura', ((window.SITO_CARATTERI[(r.aspetto || {}).carattere] || window.SITO_CARATTERI.moderno)).nome);
     if ((r.lavori || []).length) { R.push('I lavori che fai:'); r.lavori.forEach(function (l) { R.push('  - ' + l); }); }
     if (r.chi_siamo) { R.push('Due righe su di te:'); R.push(r.chi_siamo); }
     R.push('');
@@ -915,11 +932,28 @@
     } finally { b.disabled = false; b.innerHTML = testoPrima; }
   }
 
+  /* le 4 scritture servono tutte nella domanda 5: si caricano una volta sola */
+  function caricaCaratteri() {
+    if (document.getElementById('sw-caratteri-css')) return;
+    var st = document.createElement('style'); st.id = 'sw-caratteri-css';
+    st.textContent = Object.keys(window.SITO_CARATTERI).map(function (k) { return window.sitoCaratteriCss(k); }).join('');
+    document.head.appendChild(st);
+  }
+  function nomeCorto() {
+    var n = String(nomeImpresa(impresa() || {}) || 'Rossi').trim().split(/\s+/)[0];
+    return n.length > 10 ? n.slice(0, 10) : n;
+  }
   function disegnaVede() {
     var i = impresa() || {};
     var C = window.SITO_COLORI[S.colore] || window.SITO_COLORI.blu;
     var m = $('sw-m');
-    m.style.setProperty('--c1', C.c1); m.style.setProperty('--c2', C.c2);
+    var V = window.sitoVariabili(S.colore);
+    Object.keys(V).forEach(function (k) { m.style.setProperty(k, V[k]); });
+    var F = window.SITO_CARATTERI[S.carattere] || window.SITO_CARATTERI.moderno;
+    caricaCaratteri();
+    m.style.setProperty('--f-tit', F.tit + ',system-ui,sans-serif');
+    m.style.setProperty('--f-testo', F.testo + ',system-ui,sans-serif');
+    m.style.setProperty('--f-peso', F.peso);
     $('sw-url').textContent = urlSito().replace('https://', '');
     var t = $('sw-m-tondo');
     t.classList.remove('lg');
@@ -964,7 +998,8 @@
     S.riga = riga || null;
     if (riga) {
       S.piano = riga.piano; S.periodo = riga.periodo; S.indirizzo = riga.indirizzo; S.frase = riga.frase || '';
-      S.lavori = riga.lavori || []; S.colore = riga.colore || 'blu'; S.foto = riga.foto || [];
+      S.lavori = riga.lavori || []; S.colore = window.SITO_COLORI[riga.colore] ? riga.colore : 'blu'; S.foto = riga.foto || [];
+      S.carattere = window.SITO_CARATTERI[(riga.aspetto || {}).carattere] ? riga.aspetto.carattere : 'moderno';
       var k = riga.contatti || {};
       S.wa = { on: !!(k.whatsapp && k.whatsapp.on), numero: (k.whatsapp && k.whatsapp.numero) || '' };
       S.tel = { on: !!(k.telefono && k.telefono.on), numero: (k.telefono && k.telefono.numero) || '' };
@@ -1002,6 +1037,7 @@
       frase: S.frase.trim().slice(0, 110),
       lavori: S.lavori.slice(0, max().lavori),
       colore: S.colore,
+      aspetto: Object.assign({}, (S.riga && S.riga.aspetto) || {}, { carattere: S.carattere }),
       foto: S.foto.slice(0, max().foto),
       contatti: {
         whatsapp: { on: S.wa.on, numero: S.wa.numero.trim() },

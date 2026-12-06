@@ -5,13 +5,51 @@
    se cambiano, cambiano in un posto solo.
    ===================================================================== */
 (function () {
+  /* 6 dic 2026: da 6 a 16 colori. Le prime 6 chiavi NON si toccano (siti gia' fatti). */
   window.SITO_COLORI = {
-    blu:     { nome: 'Blu',     c1: '#0a2a4d', c2: '#e8733a' },
-    rosso:   { nome: 'Rosso',   c1: '#7a1f14', c2: '#c9a227' },
-    verde:   { nome: 'Verde',   c1: '#1f4d2e', c2: '#d9a13b' },
-    grafite: { nome: 'Grafite', c1: '#2b2f36', c2: '#f2b705' },
-    azzurro: { nome: 'Azzurro', c1: '#0b5c8a', c2: '#ff7a45' },
-    terra:   { nome: 'Terra',   c1: '#5a3a22', c2: '#d98c3d' }
+    blu:      { nome: 'Blu',      c1: '#0a2a4d', c2: '#e8733a' },
+    rosso:    { nome: 'Rosso',    c1: '#7a1f14', c2: '#c9a227' },
+    verde:    { nome: 'Verde',    c1: '#1f4d2e', c2: '#d9a13b' },
+    grafite:  { nome: 'Grafite',  c1: '#2b2f36', c2: '#f2b705' },
+    azzurro:  { nome: 'Azzurro',  c1: '#0b5c8a', c2: '#ff7a45' },
+    terra:    { nome: 'Terra',    c1: '#5a3a22', c2: '#d98c3d' },
+    notte:    { nome: 'Notte',    c1: '#141b2d', c2: '#d4a73c' },
+    bordeaux: { nome: 'Bordeaux', c1: '#5c1a2b', c2: '#d18b47' },
+    petrolio: { nome: 'Petrolio', c1: '#0f4c5c', c2: '#e36b3d' },
+    bosco:    { nome: 'Bosco',    c1: '#24452f', c2: '#9bbf3f' },
+    ardesia:  { nome: 'Ardesia',  c1: '#3d4b5c', c2: '#e8a33d' },
+    mattone:  { nome: 'Mattone',  c1: '#8a3a24', c2: '#f0b44c' },
+    oliva:    { nome: 'Oliva',    c1: '#4a5320', c2: '#d9822b' },
+    prugna:   { nome: 'Prugna',   c1: '#4a2545', c2: '#e0a43a' },
+    mare:     { nome: 'Mare',     c1: '#0e5e63', c2: '#f2a541' },
+    cantiere: { nome: 'Cantiere', c1: '#1d1d1d', c2: '#f5c400' }
+  };
+  /* 6 dic 2026: 4 scritture, file in /fonts (niente Google). Si sceglie in siti_imprese.aspetto.carattere */
+  window.SITO_CARATTERI = {
+    moderno:    { nome: 'Moderna',    tit: "'Inter'",  testo: "'Inter'",  peso: 800, file: ['inter-latin-400-normal', 'inter-latin-700-normal', 'inter-latin-800-normal'] },
+    robusto:    { nome: 'Robusta',    tit: "'Oswald'", testo: "'Inter'",  peso: 600, file: ['inter-latin-400-normal', 'inter-latin-700-normal', 'inter-latin-800-normal', 'oswald-latin-600-normal'] },
+    classico:   { nome: 'Classica',   tit: "'Lora'",   testo: "'Inter'",  peso: 700, file: ['inter-latin-400-normal', 'inter-latin-700-normal', 'inter-latin-800-normal', 'lora-latin-700-normal'] },
+    amichevole: { nome: 'Amichevole', tit: "'Nunito'", testo: "'Nunito'", peso: 800, file: ['nunito-latin-400-normal', 'nunito-latin-700-normal', 'nunito-latin-800-normal'] }
+  };
+  /* le regole @font-face della scrittura scelta (si scaricano solo quelle) */
+  window.sitoCaratteriCss = function (k) {
+    var F = window.SITO_CARATTERI[k] || window.SITO_CARATTERI.moderno;
+    return F.file.map(function (f) {
+      var p = f.split('-'), fam = p[0].charAt(0).toUpperCase() + p[0].slice(1);
+      return "@font-face{font-family:'" + fam + "';font-weight:" + p[2] + ";font-display:swap;src:url(/fonts/" + f + ".woff2) format('woff2')}";
+    }).join('');
+  };
+  /* testo sopra un colore: bianco o scuro, quello che si legge meglio (contrasto >= 3) */
+  window.sitoTestoSu = function (hex) {
+    var h = String(hex || '').replace('#', '');
+    var v = [0, 2, 4].map(function (i) { var c = parseInt(h.substr(i, 2), 16) / 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); });
+    var L = 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2];
+    return (1.05 / (L + 0.05)) >= 3 ? '#ffffff' : '#1a1a1a';
+  };
+  /* le variabili del sito per un colore: --c1 --c2, --t2 (testo sui pulsanti), --c2s (icone su bianco) */
+  window.sitoVariabili = function (colore) {
+    var C = window.SITO_COLORI[colore] || window.SITO_COLORI.blu, t2 = window.sitoTestoSu(C.c2);
+    return { '--c1': C.c1, '--c2': C.c2, '--t2': t2, '--c2s': t2 === '#ffffff' ? C.c2 : C.c1 };
   };
   window.SITO_PIANI = {
     base: { nome: 'Sito Base', mese: 9,  anno: 89,  lavori: 3, foto: 6 },
