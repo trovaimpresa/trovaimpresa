@@ -42,7 +42,7 @@ const apri = async u => { const r = await fn(new Request(u), ctx); return { r, t
 
 let x = await apri('https://www.rossi.it/robots.txt');
 prova('Star robots: Allow e sitemap propria', x.t.includes('Allow: /') && x.t.includes('Sitemap: https://www.rossi.it/sitemap.xml'));
-prova('Star robots: anche l elenco unico', x.t.includes('Sitemap: https://trovaimpresa.com/sitemap-siti.xml'));
+prova('Star robots: niente elenco unico (tolto il 6 dic sera)', !x.t.includes('sitemap-siti'));
 prova('Star robots: testo semplice', x.r.headers.get('content-type').startsWith('text/plain'));
 x = await apri('https://www.rossi.it/sitemap.xml');
 prova('Star sitemap: un indirizzo con www', x.t.includes('<loc>https://www.rossi.it/</loc>') && (x.t.match(/<url>/g) || []).length === 1);
@@ -67,18 +67,11 @@ for (const u of ['https://trovaimpresa.com/robots.txt', 'https://trovaimpresa.co
 }
 
 x = await apri('https://trovaimpresa.com/sitemap-siti.xml');
-prova('elenco: 3 indirizzi', (x.t.match(/<loc>/g) || []).length === 3);
-prova('elenco: Base e Star con l indirizzo giusto', x.t.includes('<loc>https://rossi.trovaimpresa.com/</loc>') && x.t.includes('<loc>https://www.rossi.it/</loc>'));
-prova('elenco: ultimi in cima (ordine del database)', x.t.indexOf('rossi.trovaimpresa.com') < x.t.indexOf('www.rossi.it'));
-prova('elenco: lastmod solo se e una data', x.t.includes('<lastmod>2026-12-06</lastmod>') && !x.t.includes('ieri'));
-prova('elenco: simboli scritti sicuri', x.t.includes('x&amp;y') && !x.t.includes('x&y.'));
-prova('elenco: cache un\'ora', /max-age=3600/.test(x.r.headers.get('cache-control')));
+prova('elenco tolto: la strada passa intatta', x.t === PASSA);
 
 giu = true;
 x = await apri('https://www.rossi.it/robots.txt');
 prova('Supabase giu: robots passa intatto', x.t === PASSA);
-x = await apri('https://trovaimpresa.com/sitemap-siti.xml');
-prova('Supabase giu: elenco dice 503', x.r.status === 503);
 
 console.log(`\n${ok} ok, ${ko} rotti`);
 process.exit(ko ? 1 : 0);

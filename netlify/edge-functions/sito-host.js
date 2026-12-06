@@ -1,7 +1,7 @@
 // netlify/edge-functions/sito-host.js
 // 4 dic 2026 — IL SITO DELLE IMPRESE SUL LORO INDIRIZZO
 //
-// Quando qualcuno apre  rossi.trovaimpresa.com  (Sito Base) oppure
+// Quando qualcuno apre  rossi.trovaimpresa.com  (anteprima) oppure
 // www.rossi.it  (Sito Star), Netlify gli darebbe la HOME di TrovaImpresa.
 // Questa funzione, sulla pagina «/», gli da' invece lo stampo del
 // sito (sito.html), che legge da solo il nome dall'indirizzo.
@@ -18,8 +18,8 @@
 //   /sito-robots/<nome> e /sito-sitemap/<nome>: li chiede il Worker di Cloudflare
 //     per nome.trovaimpresa.com (il Worker passa da trovaimpresa.com, qui l'host
 //     non dice di quale impresa si parla: serve il nome nella strada).
-//   /sitemap-siti.xml: l'ELENCO UNICO di tutti i siti attivi (funzione SQL
-//     sito_elenco). Sta nel robots.txt di trovaimpresa.com.
+//   6 dic 2026 sera: TOLTO /sitemap-siti.xml (elencava solo i Base, e il Base non
+//     c'e' piu'). Ogni Star ha la sua sitemap sul suo .it.
 //   Sito non trovato o in bozza: la strada passa intatta (come prima).
 //
 // ⚠️ `titoloDescr` qui sotto e' la COPIA ESATTA di quella in sito.html.
@@ -180,20 +180,7 @@ async function fileDelSito(tipo, k) {
     return risposta(XML + '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>' + esc(casa) + '</loc></url>\n</urlset>\n', 'application/xml');
   }
   const righe = ['User-agent: *', 'Allow: /', 'Sitemap: ' + origine + '/sitemap.xml'];
-  if (D.sito.piano === 'star') righe.push('Sitemap: https://trovaimpresa.com/sitemap-siti.xml');
   return risposta(righe.join('\n') + '\n', 'text/plain');
-}
-
-// l'elenco unico di tutti i siti accesi: in cima gli ultimi cambiati
-async function elencoSiti() {
-  const L = await rpc('sito_elenco');
-  const righe = (Array.isArray(L) ? L : []).slice(0, 50000).map(x => {
-    const loc = indirizzoVero({ piano: x.piano, dominio: x.dominio, indirizzo: x.indirizzo });
-    const d = String(x.aggiornato || '').slice(0, 10);
-    return '  <url><loc>' + esc(loc) + '</loc>' + (/^\d{4}-\d{2}-\d{2}$/.test(d) ? '<lastmod>' + d + '</lastmod>' : '') + '</url>';
-  });
-  return risposta(XML + '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + righe.join('\n') + '\n</urlset>\n',
-    'application/xml', 'public, max-age=3600');
 }
 
 function chiave(url, host) {
@@ -211,9 +198,6 @@ export default async (request, context) => {
 
   // 6 dic 2026 — sitemap e robots dei siti delle imprese
   const p = url.pathname;
-  if (p === '/sitemap-siti.xml') {
-    try { return await elencoSiti(); } catch (_e) { return new Response('elenco non disponibile', { status: 503 }); }
-  }
   const mf = p.match(/^\/sito-(robots|sitemap)\/([a-z0-9-]{2,40})\/?$/);
   const fileSito = mf || ((p === '/robots.txt' || p === '/sitemap.xml') && !nostro ? [null, p === '/robots.txt' ? 'robots' : 'sitemap', chiave(url, host)] : null);
   if (fileSito) {
@@ -268,4 +252,4 @@ export default async (request, context) => {
   }
 };
 
-export const config = { path: ['/', '/sito/*', '/robots.txt', '/sitemap.xml', '/sito-robots/*', '/sito-sitemap/*', '/sitemap-siti.xml'] };
+export const config = { path: ['/', '/sito/*', '/robots.txt', '/sitemap.xml', '/sito-robots/*', '/sito-sitemap/*'] };

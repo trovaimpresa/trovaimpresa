@@ -22,7 +22,7 @@
   };
 
   var S = {             /* lo stato del questionario */
-    riga: null, piano: 'base', periodo: 'mese', indirizzo: '', frase: '', lavori: [], colore: 'blu', carattere: 'moderno', testata: '', sezioni: null, rit: {},
+    riga: null, piano: 'star', periodo: 'mese', indirizzo: '', frase: '', lavori: [], colore: 'blu', carattere: 'moderno', testata: '', sezioni: null, rit: {},
     foto: [], fotoDisponibili: [], wa: { on: true, numero: '' }, tel: { on: true, numero: '' },
     email: { on: false }, emailImpresa: '', chi: '', fb: '', ig: '', liberoTimer: null, libero: true, caricato: false,
     logo: { modello: 0, scritta: '', sotto: '', icona: 'martello' },   /* solo Sito Star (js/sito-logo.js) */
@@ -39,7 +39,7 @@
   '#sec-sito-web .sw-facolt{font-size:14px;font-weight:700;color:#5f6b7a;background:#eef1f5;border-radius:999px;padding:3px 10px}' +
   '#sec-sito-web input[type=text],#sec-sito-web input[type=tel],#sec-sito-web textarea{width:100%;box-sizing:border-box;font:inherit;font-size:17px;padding:13px 15px;border:1.5px solid #d6dde7;border-radius:12px;background:#fff;color:#1a1a1a}' +
   '#sec-sito-web textarea{min-height:86px;resize:vertical}' +
-  '#sec-sito-web .sw-piani{display:grid;grid-template-columns:1fr 1fr;gap:16px}' +
+  '#sec-sito-web .sw-piani{display:grid;grid-template-columns:1fr 1fr;gap:16px}#sec-sito-web .sw-piani.uno{grid-template-columns:1fr}#sec-sito-web .sw-piani.uno .sw-piano{cursor:default}' +
   '#sec-sito-web .sw-piano{border:2px solid #d6dde7;border-radius:16px;padding:20px;cursor:pointer;position:relative;background:#fff}' +
   '#sec-sito-web .sw-piano.on{border-color:#0066ff;background:#f2f7ff;box-shadow:0 0 0 3px rgba(0,102,255,.15)}' +
   '#sec-sito-web .sw-piano-nome{font-size:22px;font-weight:800;color:#0a2a4d}' +
@@ -67,18 +67,6 @@
   /* 6 dic 2026: la scrittura (dentro la domanda 5) */
   '#sec-sito-web .sw-indietro{margin-left:auto;font:inherit;font-size:16px;font-weight:800;color:#0066ff;background:#fff;border:2px solid #0066ff;border-radius:12px;padding:9px 16px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}' +
   '#sec-sito-web .sw-indietro svg{width:20px;height:20px}' +
-  '#sec-sito-web .sw-luc{display:flex;width:max-content;max-width:100%;box-sizing:border-box;align-items:center;gap:5px;background:#0a2a4d;color:#fff;font-size:14px;font-weight:800;line-height:1;padding:6px 11px;border-radius:999px;margin:8px auto 0}' +
-  '#sec-sito-web .sw-luc .corto{display:none}' +
-  '@media (max-width:480px){#sec-sito-web .sw-luc .lungo{display:none}#sec-sito-web .sw-luc .corto{display:inline}#sec-sito-web .sw-luc{padding:6px 9px;font-size:13px}}' +
-  '#sec-sito-web .sw-luc svg{width:15px;height:15px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}' +
-  '.sw-fin{position:fixed;inset:0;background:rgba(10,42,77,.55);z-index:99999;display:flex;align-items:center;justify-content:center;padding:18px}' +
-  '.sw-fin-box{background:#fff;border-radius:20px;max-width:520px;width:100%;padding:30px 28px;box-sizing:border-box;font-family:inherit;box-shadow:0 20px 60px rgba(0,0,0,.35)}' +
-  '.sw-fin-tit{font-size:26px;font-weight:800;color:#0a2a4d;margin:0 0 12px;line-height:1.25}' +
-  '.sw-fin-txt{font-size:18px;color:#1a1a1a;line-height:1.5;margin:0 0 22px}' +
-  '.sw-fin-btn{display:flex;flex-direction:column;gap:12px}' +
-  '.sw-fin-btn a,.sw-fin-btn button{font:inherit;font-size:19px;font-weight:800;border-radius:14px;padding:16px 22px;cursor:pointer;text-align:center;text-decoration:none;box-sizing:border-box}' +
-  '.sw-fin-si{background:#0066ff;color:#fff;border:none}' +
-  '.sw-fin-no{background:#fff;color:#0066ff;border:2px solid #0066ff}' +
   '#sec-sito-web .sw-sotto{font-size:17px;font-weight:800;color:#0a2a4d;margin:22px 0 10px}' +
   '#sec-sito-web .sw-car{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}' +
   '#sec-sito-web .sw-car button{border:2px solid #d6dde7;border-radius:14px;padding:14px 10px;cursor:pointer;background:#fff;font:inherit;font-size:15px;font-weight:700;color:#3f4652}' +
@@ -288,6 +276,11 @@
   '.sw-vt-p{position:relative;background:rgba(10,42,77,.82);border:2px solid rgba(255,255,255,.55);border-radius:10px;padding:24px;display:flex;flex-direction:column}' +
   '.sw-vt-p{cursor:pointer;transition:border-color .15s}.sw-vt-p:hover{border-color:#fff}.sw-vt-p.star:hover{border-color:#ff8800}' +
   '.sw-vt-p.star{border-color:#ff8800;box-shadow:0 0 0 2px #ff8800}' +
+  /* 6 dic 2026 sera: tolto il Sito Base, resta la sola carta Star, larga: a sinistra foto e prezzo, a destra le voci */
+  '.sw-vt-piani.uno{grid-template-columns:minmax(0,1fr)}' +
+  '.sw-vt-piani.uno .sw-vt-p{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 34px;align-items:start}' +
+  '.sw-vt-piani.uno .sw-vt-p ul{margin:0;padding:0 0 0 30px;border-top:0;border-left:2px solid rgba(255,255,255,.3)}' +
+  '.sw-vt-piani.uno .sw-vt-foto{height:300px}' +
   '.sw-vt-tag{font-family:"IBM Plex Mono",monospace;color:#ff8800;font-size:15px;letter-spacing:2px;text-transform:uppercase;font-weight:600;margin-bottom:6px;min-height:20px}' +
   '.sw-vt-nome{font-size:32px;font-weight:700;color:#fff;line-height:1.15}' +
   '.sw-vt-frase{font-size:19px;color:#d6e2f4;margin-top:6px;line-height:1.4}' +
@@ -317,7 +310,7 @@
   '.sw-vt-on-top a{display:inline-block;margin-top:12px;background:#fff;color:#0a2a4d;font-size:30px;font-weight:800;padding:10px 22px;border-radius:10px;text-decoration:none;word-break:break-all}' +
   '.sw-vt-on-top a::after{content:" ↗"}' +
   '.sw-vt.attivo .sw-vt-piani,.sw-vt.attivo .sw-vt-giu{display:none}.sw-vt.attivo .sw-vt-on{display:flex}' +
-  '@media(max-width:900px){.sw-vt-piani{grid-template-columns:minmax(0,1fr)}.sw-vt.attivo .sw-vt-on-top{position:static;text-align:left;margin-bottom:20px}.sw-vt-on-s{font-size:32px}}' +
+  '@media(max-width:900px){.sw-vt-piani{grid-template-columns:minmax(0,1fr)}.sw-vt-piani.uno .sw-vt-p{grid-template-columns:minmax(0,1fr)}.sw-vt-piani.uno .sw-vt-p ul{margin:16px 0 0;padding:16px 0 0;border-left:0;border-top:2px solid rgba(255,255,255,.3)}.sw-vt-piani.uno .sw-vt-foto{height:240px}.sw-vt.attivo .sw-vt-on-top{position:static;text-align:left;margin-bottom:20px}.sw-vt-on-s{font-size:32px}}' +
   '@media(max-width:600px){.sw-vt{padding:22px 18px}.sw-vt-logo img{height:84px}.sw-vt-tit{font-size:32px}.sw-vt-sub{font-size:18px}.sw-vt-nome{font-size:26px}.sw-vt-p{padding:20px 18px}.sw-vt-foto{height:200px}.sw-vt-btn{width:100%}.sw-vt-on-s{font-size:26px}.sw-vt-pallino{flex-basis:16px;width:16px;height:16px}.sw-vt-on-top a{font-size:17px;padding:10px 16px}}' +
   '#sec-sito-web .sw-mp-intro{font-size:18px;color:#1a1a1a;line-height:1.5;margin:0 0 18px;font-weight:600}' +
   '#sec-sito-web .sw-mp-passi{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:12px;counter-reset:mp}' +
@@ -391,28 +384,21 @@
       '<div class="sw-vt-logo"><img src="/img/sito-web/trovaimpresa-sito-web-logo-bianco.svg" alt="TrovaImpresa Sito Web" width="170" height="104"></div>' +
       '<div class="sw-vt-testa"><div class="sw-vt-tit">Il tuo sito web</div>' +
         '<div class="sw-vt-sub"><b style="color:#fff">Facciamo tutto noi.</b> Tu rispondi a 8 domande e il sito è pronto, con i tuoi lavori e le tue foto.</div></div>' +
-      '<div class="sw-vt-piani">' +
-        '<div class="sw-vt-p" data-vp="base" title="Scegli il Sito Base"><div class="sw-vt-tag">&nbsp;</div><div class="sw-vt-nome">' + P0.base.nome + '</div>' +
-          '<div class="sw-vt-frase">La tua pagina per farti trovare</div>' +
-          '<div class="sw-vt-foto" style="background-image:url(\'/img/sito-web/esempio-base.webp\')" role="img" aria-label="Esempio di Sito Base"></div>' +
-          '<div class="sw-vt-prezzo">' + P0.base.mese + ' € <small>al mese</small></div><div class="sw-vt-anno">oppure ' + P0.base.anno + ' € all\'anno</div>' +
-          '<ul>' + voce('Perfetta sul telefono') + voce('Pulsanti WhatsApp e Chiama, i tuoi social') +
-            voce('Modulo «Chiedi un preventivo» nella tua pagina') + voce(P0.base.lavori + ' lavori, ' + P0.base.foto + ' foto e le recensioni') +
-            voce('Indirizzo <b>tuonome.<wbr>trovaimpresa.com</b>') + voce('<b>16 colori e 4 scritture</b>: scegli tu come appare') + voce('Ti aiutiamo a comparire su <b>Google Maps</b>') + voce('Pagina <b>Privacy e cookie</b> già pronta') + voce('Aggiornamenti, lucchetto https e copie: ci pensiamo noi') + '</ul></div>' +
-        '<div class="sw-vt-p star" data-vp="star" title="Scegli il Sito Star"><div class="sw-vt-tag">Consigliato</div><div class="sw-vt-nome">' + P0.star.nome + '</div>' +
+      '<div class="sw-vt-piani uno">' +
+        '<div class="sw-vt-p star" data-vp="star" title="Crea il tuo Sito Star"><div class="sw-vt-sx"><div class="sw-vt-tag">Il sito della tua impresa</div><div class="sw-vt-nome">' + P0.star.nome + '</div>' +
           '<div class="sw-vt-frase">Il tuo sito vero, col tuo nome .it, che sembra fatto da un\'agenzia</div>' +
           '<div class="sw-vt-foto" style="background-image:url(\'/img/sito-web/esempio-star.webp\')" role="img" aria-label="Esempio di Sito Star sul computer"></div>' +
-          '<div class="sw-vt-prezzo">' + P0.star.mese + ' € <small>al mese</small></div><div class="sw-vt-anno">oppure ' + P0.star.anno + ' € all\'anno</div>' +
+          '<div class="sw-vt-prezzo">' + P0.star.mese + ' € <small>al mese</small></div><div class="sw-vt-anno">oppure ' + P0.star.anno + ' € all\'anno</div></div>' +
           '<ul>' + voce('Il tuo dominio <b>.it</b> compreso, intestato a te') + voce('Menu e testata con le foto dei tuoi lavori') +
             voce('Come lavoriamo, chi siamo, domande frequenti') + voce(P0.star.lavori + ' lavori e ' + P0.star.foto + ' foto') +
-            voce('Modulo preventivi, WhatsApp e Chiama') + voce('Indicizzazione su <b>Google e Bing</b> inclusa: ci pensiamo noi') + voce('<b>Logo, locandina A4 e QR</b> compresi') + voce('Pulsante «Come arrivare» con Google Maps') + voce('<b>Grafica tutta tua</b>: chiaro o scuro, 4 stili in alto, foto a scorrimento') + voce('E tutto quello del Sito Base') + '</ul></div>' +
+            voce('Modulo preventivi, WhatsApp e Chiama') + voce('Indicizzazione su <b>Google e Bing</b> inclusa: ci pensiamo noi') + voce('<b>Logo, locandina A4 e QR</b> compresi') + voce('Pulsante «Come arrivare» con Google Maps') + voce('<b>Grafica tutta tua</b>: 16 colori, 4 scritture, chiaro o scuro, foto a scorrimento') + voce('Perfetto sul telefono, con <b>WhatsApp</b> sempre a portata di dito') + voce('Pagina <b>Privacy e cookie</b> già pronta') + '</ul></div>' +
       '</div>' +
       '<div class="sw-vt-perche"><h3>Perché si paga ogni mese?</h3>' +
         '<p><b>Il sito è tuo.</b> Testi e foto restano salvati nel tuo pannello anche se smetti, e li scarichi quando vuoi.</p>' +
         '<p><b>Non paghi il sito:</b> paghi perché resti online, sicuro e aggiornato, e perché c’è qualcuno che ti risponde.</p>' +
         '<p><b>Smetti quando vuoi.</b> Il sito resta online fino alla fine del periodo pagato, poi si spegne. Se riprendi, torna com’era.</p>' +
-        '<p><b>Star:</b> il dominio .it è intestato a te. <b>Base:</b> l’indirizzo nome.trovaimpresa.com resta di TrovaImpresa.</p>' +
-        '<p><b>Con l’annuale spendi meno:</b> Base ' + P0.base.anno + ' € all’anno, Star ' + P0.star.anno + ' € all’anno.</p></div>' +
+        '<p><b>Il dominio .it è intestato a te.</b></p>' +
+        '<p><b>Con l’annuale spendi meno:</b> ' + P0.star.anno + ' € all’anno invece di ' + (P0.star.mese * 12) + '.</p></div>' +
       '<div class="sw-vt-giu"><button type="button" class="sw-vt-btn" id="sw-vt-crea">Crea il tuo sito</button>' +
         '<ul class="sw-vt-fidati">' + voce('Le richieste arrivano solo a te') + voce('Paghi con carta, protetto da Stripe') + voce('Disdici quando vuoi') + '</ul></div>' +
       '<div class="sw-vt-on"><button type="button" class="sw-vt-btn" id="sw-vt-modifica">Se vuoi fare delle modifiche entra</button></div>';
@@ -437,12 +423,8 @@
       '<div class="sw-duo"><div class="sw-domande">' +
         '<div class="sw-stato" id="sw-stato"></div>' +
 
-        '<div class="sw-d"><div class="sw-d-tit"><span class="sw-n">1</span>Quale sito vuoi?</div>' +
-        '<div class="sw-piani">' +
-          '<div class="sw-piano" data-p="base">' +
-            '<div class="sw-piano-nome">' + P.base.nome + '</div>' +
-            '<div class="sw-prezzo">' + P.base.mese + ' € <small>al mese</small></div><div class="sw-anno">oppure ' + P.base.anno + ' € all\'anno</div>' +
-            '<ul><li>Una pagina, perfetta sul telefono</li><li>WhatsApp, Chiama e modulo preventivi</li><li>' + P.base.lavori + ' lavori, ' + P.base.foto + ' foto, recensioni</li><li>nome.trovaimpresa.com</li></ul></div>' +
+        '<div class="sw-d"><div class="sw-d-tit"><span class="sw-n">1</span>Come vuoi pagare?</div>' +
+        '<div class="sw-piani uno">' +
           '<div class="sw-piano" data-p="star">' +
             '<div class="sw-piano-nome">' + P.star.nome + '</div>' +
             '<div class="sw-prezzo">' + P.star.mese + ' € <small>al mese</small></div><div class="sw-anno">oppure ' + P.star.anno + ' € all\'anno</div>' +
@@ -1159,43 +1141,7 @@
   /* 6 dic 2026 (gradino 4): i ritocchi, solo Star (SITO_RITOCCHI in sito-web-comune.js).
      S.rit tiene solo quello che l'impresa tocca; il resto si legge dalla riga salvata. */
   function ritocchiOra() { return window.sitoRitocchi(S.piano, Object.assign({}, (S.riga && S.riga.aspetto) || {}, S.rit)); }
-  /* conta i clic sul lucchetto (tabella sito_lucchetto_clic: se non c'è, non succede niente) */
-  function contaLucchetto(voce, passato) {
-    try {
-      var i = impresa(), c = client();
-      if (!i || !c) return;
-      var q = c.from('sito_lucchetto_clic').insert({ impresa_id: i.id, voce: voce, passato: !!passato });
-      if (q && q.then) q.then(function () {}, function () {});
-    } catch (e) {}
-  }
-  function apriLucchetto(voce) {
-    contaLucchetto(voce, false);
-    var acceso = !!(S.riga && S.riga.stato === 'attivo');
-    var f = document.createElement('div'); f.className = 'sw-fin';
-    f.innerHTML = '<div class="sw-fin-box" role="dialog" aria-modal="true">' +
-      '<div class="sw-fin-tit">Con lo Star scegli anche questo</div>' +
-      '<p class="sw-fin-txt">Chiaro o scuro, forma dei pulsanti e foto a scorrimento sono nel Sito Star.</p>' +
-      '<div class="sw-fin-btn">' +
-      (acceso
-        ? '<a class="sw-fin-si" id="sw-fin-si" href="mailto:info@trovaimpresa.com?subject=' + encodeURIComponent('Voglio passare al Sito Star') + '">Passa allo Star</a>'
-        : '<button type="button" class="sw-fin-si" id="sw-fin-si">Passa allo Star</button>') +
-      '<button type="button" class="sw-fin-no" id="sw-fin-no">No, resto col Base</button></div></div>';
-    document.body.appendChild(f);
-    var chiudi = function () { f.remove(); };
-    f.onclick = function (e) { if (e.target === f) chiudi(); };
-    $('sw-fin-no').onclick = chiudi;
-    $('sw-fin-si').onclick = function () {
-      contaLucchetto(voce, true);
-      if (acceso) { chiudi(); return; }
-      chiudi();
-      var st = document.querySelector('#sec-sito-web .sw-piano[data-p="star"]');
-      if (st) st.click();
-      messaggio('Hai scelto il Sito Star: ora scegli i ritocchi.', true);
-    };
-  }
   function disegnaRitocchi(star, CC) {
-    /* 6 dic 2026: nel Sito Base i 3 ritocchi si vedono col lucchetto «Solo Sito Star» */
-    var LUC = '<span class="sw-luc"><svg viewBox="0 0 24 24">' + IC_LUC + '</svg><span class="lungo">Solo Sito Star</span><span class="corto">Star</span></span>';
     var R = window.SITO_RITOCCHI, ora = ritocchiOra(), t2 = window.sitoTestoSu(CC.c2);
     var stile = '--tc1:' + CC.c1 + ';--tc2:' + CC.c2 + ';--tt2:' + t2;
     var schizzo = {
@@ -1206,10 +1152,10 @@
     ['tema', 'pulsanti', 'galleria'].forEach(function (g) {
       var box = $('sw-rit-' + g);
       box.innerHTML = Object.keys(R[g]).map(function (k) {
-        return '<button type="button" class="' + (ora[g] === k ? 'on' : '') + (star ? '' : ' lock') + '" data-v="' + k + '" style="' + stile + '">' + schizzo[g](k) + R[g][k] + (star ? '' : LUC) + '</button>';
+        return '<button type="button" class="' + (ora[g] === k ? 'on' : '') + '" data-v="' + k + '" style="' + stile + '">' + schizzo[g](k) + R[g][k] + '</button>';
       }).join('');
       box.querySelectorAll('button').forEach(function (b) {
-        b.onclick = function () { if (!star) { apriLucchetto(g); return; } S.rit[g] = b.dataset.v; disegna(); };
+        b.onclick = function () { S.rit[g] = b.dataset.v; disegna(); };
       });
     });
   }
@@ -1324,7 +1270,7 @@
     S.riga = riga || null;
     fotoSalvato();
     if (riga) {
-      S.piano = riga.piano; S.periodo = riga.periodo; S.indirizzo = riga.indirizzo; S.frase = riga.frase || '';
+      S.piano = (riga.piano === 'base' && riga.stato !== 'attivo') ? 'star' : riga.piano; S.periodo = riga.periodo; S.indirizzo = riga.indirizzo; S.frase = riga.frase || '';
       S.lavori = riga.lavori || []; S.colore = window.SITO_COLORI[riga.colore] ? riga.colore : 'blu'; S.foto = riga.foto || [];
       S.carattere = window.SITO_CARATTERI[(riga.aspetto || {}).carattere] ? riga.aspetto.carattere : 'moderno';
       S.testata = window.SITO_TESTATE[(riga.aspetto || {}).testata] ? riga.aspetto.testata : '';
@@ -1494,10 +1440,10 @@
     if (j.url) location.href = j.url; else messaggio(j.messaggio || 'Non riesco ad aprire la pagina del pagamento.', false);
   }
 
-  /* piano: 'base' o 'star' dalla vetrina (vale solo se il sito non e' ancora salvato) */
+  /* piano: 'star' dalla vetrina (6 dic 2026 sera: il Base non si vende piu') (vale solo se il sito non e' ancora salvato) */
   window.apriSitoWeb = function (piano) {
     costruisci();
-    S.pianoScelto = (piano === 'base' || piano === 'star') ? piano : '';
+    S.pianoScelto = (piano === 'star') ? piano : '';
     if (typeof showSection === 'function') showSection('sito-web');
     carica();
   };

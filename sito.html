@@ -12,7 +12,7 @@
      e lui non disegna niente. Deve stare PRIMA di ogni altro script. -->
 <script>window.__assistenteTI=true;</script>
 <!-- =====================================================================
-     4 dic 2026 — LO STAMPO DEL SITO WEB DELLE IMPRESE (Base e Star)
+     4 dic 2026 — LO STAMPO DEL SITO WEB DELLE IMPRESE (dal 6 dic sera solo Star)
 
      Un solo file per tutti i siti. Chi e' l'impresa lo dice l'indirizzo:
        trovaimpresa.com/sito/<nome>      (regola in netlify.toml)
@@ -23,7 +23,6 @@
      Un sito in bozza lo vede solo il padrone (anteprima dal pannello).
 
      Grafica approvata da Alex il 4 dic 2026 (anteprime «Rossi Ristrutturazioni»):
-       Base: testata a quadretti, tondo, lavori, foto, recensioni, modulo preventivo + contatti, bollino.
        Star: menu, testata con foto, numeri, servizi, 3 passi, chi siamo,
              galleria, recensioni, domande, modulo preventivo, piede.
      Il logo TrovaImpresa sta SOLO nel bollino in fondo.
@@ -48,32 +47,14 @@
   .btn.bianco{background:#fff;color:var(--c1)}
   .btn.linea{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.7)}
 
-  /* ---------- testata Base (a quadretti) ---------- */
-  .testa{background-color:var(--c1);color:#fff;text-align:center;padding:64px 24px 60px;
-    background-image:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px);background-size:28px 28px}
   .tondo{width:128px;height:128px;border-radius:50%;margin:0 auto 20px;background:var(--c2) center/cover no-repeat;border:4px solid rgba(255,255,255,.85);display:flex;align-items:center;justify-content:center;font-size:46px;font-weight:800;color:var(--t2);box-shadow:0 10px 26px rgba(0,0,0,.25)}
   .tondo.logo{background-color:#fff}
-  .nome{font-size:46px;font-weight:800;margin:0;line-height:1.15}
-  .citta{font-size:20px;opacity:.85;margin-top:6px;display:flex;align-items:center;justify-content:center;gap:6px}
-  .citta .ic{width:20px;height:20px}
   .frase{font-size:23px;max-width:720px;margin:18px auto 30px;line-height:1.45}
   .bottoni{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
   .social{display:flex;gap:14px;justify-content:center;margin-top:26px}
   .social a{width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;color:#fff}
   .social a:hover{background:rgba(255,255,255,.28)}
   .social .ic{width:24px;height:24px}
-  /* 6 dic 2026: Base — i punti veri dell'impresa (solo se accesi nel profilo) e le zone */
-  .punti-b{list-style:none;padding:0;margin:0 0 30px;display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
-  .punti-b li{display:flex;align-items:center;gap:8px;font-size:18px;font-weight:700;background:rgba(255,255,255,.14);border-radius:999px;padding:9px 18px}
-  .punti-b .ic{width:22px;height:22px;color:var(--c2)}
-  .frase+.punti-b{margin-top:-8px}
-  .zone-b{margin-top:30px}
-  .zone-b h3{font-size:22px;color:var(--c1);margin:0 0 14px;display:flex;align-items:center;justify-content:center;gap:8px}
-  .zone-b h3 .ic{width:24px;height:24px;color:var(--c2s)}
-  .zone-b ul{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
-  .zone-b li{background:#fff;border:1px solid #e3e8ef;border-radius:999px;padding:8px 18px;font-size:18px;font-weight:700;color:#2b2f36}
-  body.scuro .zone-b li{background:var(--card);border-color:var(--bordo);color:#eef1f5}
-  .stelle-testa{margin-top:16px;font-size:18px;font-weight:700;display:flex;gap:8px;justify-content:center;align-items:center}
 
   /* ---------- lavori / servizi ---------- */
   /* 6 dic 2026: le schede si centrano (con 2 lavori a 1440 px restava un buco a destra) */
@@ -152,9 +133,6 @@
   .eroe .bottoni{justify-content:flex-start}
 
   /* 6 dic 2026 (gradino 2): gli stili della parte in alto (aspetto.testata) */
-  .testa.su-foto{position:relative;background:var(--c1) center/cover no-repeat;padding:96px 24px 90px}
-  .testa.su-foto::before{content:"";position:absolute;inset:0;background:color-mix(in srgb,var(--c1) 72%,transparent)}
-  .testa.su-foto>*{position:relative}
   .eroe.a-colore{background-repeat:repeat;background-position:0 0;min-height:0;background-image:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px);background-size:28px 28px}
   .eroe.a-colore::before{display:none}
   .eroe.a-colore .box,.eroe.a-logo .box{text-align:center;padding-top:80px;padding-bottom:84px}
@@ -303,7 +281,6 @@
     .sez{padding:46px 0}
     .box{padding:0 18px}
     .tit{font-size:28px}
-    .nome{font-size:34px}
     .frase{font-size:19px}
     .btn{width:100%}
     .bottoni{flex-direction:column}
@@ -317,7 +294,6 @@
     .menu .cor{display:inline}
     .menu .marca span{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.15}
     .eroe h1{font-size:32px}
-    .testa.su-foto{padding:64px 18px 60px}
     .eroe.a-meta .lato{min-height:230px}
     .eroe .logo-gr svg{height:110px}
     .modulo{padding:20px}
@@ -359,7 +335,7 @@
   }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="/js/sito-web-comune.js?v=7"></script>
+<script src="/js/sito-web-comune.js?v=8"></script>
 <script src="/js/sito-logo.js?v=3"></script>
 </head>
 <body>
@@ -410,22 +386,13 @@
 
 
   /* ---------- SITI DI ESEMPIO (5 dic 2026) ----------
-     /sito/esempio-base e /sito/esempio-star: due siti da visitare per chi sta
+     /sito/esempio-star: il sito da visitare per chi sta (esempio-base, tolto il
+     6 dic 2026 sera, apre lo Star: vedi chiave())
      scegliendo. Nome e dati INVENTATI, nessuna recensione, foto segnaposto in
      img/sito-web/esempio/ (si sostituiscono con foto vere tenendo i nomi).
      Niente database: il modulo NON invia niente (vedi legaModulo). */
   var FOTO_ESEMPIO = [1,2,3,4,5,6,7,8].map(function (n) { return '/img/sito-web/esempio/foto-' + n + '.svg'; });
   var DEMO = {
-    'esempio-base': {
-      demo: true,
-      sito: { piano: 'base', indirizzo: 'esempio-base', frase: 'Ristrutturazioni e piccoli lavori in casa, fatti bene e senza sorprese.',
-        lavori: ['Bagni', 'Pavimenti', 'Imbiancature'], colore: 'blu', foto: FOTO_ESEMPIO.slice(0, 6),
-        contatti: { whatsapp: { on: true, numero: '3330000000' }, telefono: { on: true, numero: '0600000000' }, email: { on: false } },
-        chi_siamo: 'Siamo una piccola impresa di famiglia. Lavoriamo con pochi operai, sempre gli stessi, e ti diciamo il prezzo prima di iniziare.',
-        facebook: '', instagram: '', stato: 'attivo' },
-      impresa: { id: 0, nome: 'Rossi Ristrutturazioni', citta: 'Roma', provincia: 'RM', telefono: '0600000000', email: 'esempio@trovaimpresa.com', zone: '', orari: 'Lun–Ven 8:00–18:00' },
-      foto_lavori: [], recensioni: []
-    },
     'esempio-star': {
       demo: true,
       sito: { piano: 'star', indirizzo: 'esempio-star', frase: 'Dal progetto alla chiave in mano: ristrutturiamo casa tua nei tempi che ti diciamo.',
@@ -444,9 +411,9 @@
   function chiave() {
     var h = location.hostname.toLowerCase();
     var m = location.pathname.match(/^\/sito\/([a-z0-9-]+)\/?$/i);
-    if (m) return m[1].toLowerCase();
+    if (m) return m[1].toLowerCase() === 'esempio-base' ? 'esempio-star' : m[1].toLowerCase();
     var q = new URLSearchParams(location.search).get('s');
-    if (q) return q.toLowerCase();
+    if (q) return q.toLowerCase() === 'esempio-base' ? 'esempio-star' : q.toLowerCase();
     if (/\.trovaimpresa\.com$/.test(h) && h !== 'www.trovaimpresa.com') return h.replace(/\.trovaimpresa\.com$/, '');
     /* 6 dic 2026: prima si scartava ogni indirizzo con dentro «trovaimpresa» e il
        dominio di prova admintrovaimpresa.it dava «Sito non trovato». Si scartano
@@ -585,7 +552,7 @@
       '</div></section>';
   }
 
-  /* ================= SITO BASE ================= */
+  /* ================= PEZZI IN FILA (6 dic 2026 sera: il Sito Base e' tolto, resta lo Star) ================= */
   /* 6 dic 2026 (gradino 3): le parti in mezzo, nell'ordine scelto (aspetto.sezioni).
      Il fondo bianco/grigio si alterna da solo in base alla posizione: ogni pezzo
      con @@SF@@ prende il suo; il modulo in fondo prende quello dopo l'ultimo. */
@@ -597,42 +564,6 @@
   }
   function sezioniAccese(D) {
     return window.sitoSezioni(D.sito.piano, (D.sito.aspetto || {}).sezioni).filter(function (x) { return x.on; }).map(function (x) { return x.k; });
-  }
-
-  function sitoBase(D) {
-    var i = D.impresa, s = D.sito;
-    var dove = i.citta ? '<div class="citta">' + ic('pin') + esc(i.citta) + '</div>' : '';
-    var voto = (i.num_recensioni > 0 && i.valutazione) ? '<div class="stelle-testa"><span style="color:#f2b705">' + stelle(i.valutazione) + '</span>' + Number(i.valutazione).toFixed(1).replace('.', ',') + ' su ' + i.num_recensioni + ' recensioni</div>' : '';
-    var foto = fotoScelte(D, window.SITO_PIANI.base.foto);
-    var stile = window.sitoTestata('base', (s.aspetto || {}).testata);
-    var sfondo = stile === 'foto' ? (i.copertina || foto[0] || '') : '';
-    var pezzo = {
-      lavori: function () { return (s.lavori || []).length ? '<section class="sez@@SF@@" id="lavori"><div class="box"><h2 class="tit tit-c">I lavori che facciamo</h2>' + lavoriHtml(D, window.SITO_PIANI.base.lavori) + '</div></section>' : ''; },
-      foto: function () { return foto.length ? '<section class="sez@@SF@@" id="foto"><div class="box"><h2 class="tit tit-c">Foto dei cantieri</h2>' + fotoHtml(foto, false) + '</div></section>' : ''; },
-      chi: function () {
-        /* 6 dic 2026: se l'impresa non ha scritto «Chi siamo» nel modulo, si usa la descrizione del profilo (come lo Star) + le zone intere */
-        var chiTesto = String(s.chi_siamo || i.descrizione || '').trim();
-        var zone = String(i.zone || '').split(/\s*,\s*/).filter(Boolean);
-        if (!chiTesto && !zone.length) return '';
-        var zoneHtml = zone.length ? '<div class="zone-b"><h3>' + ic('pin') + 'Dove lavoriamo</h3><ul>' + [i.citta].concat(zone).filter(Boolean).map(function (z) { return '<li>' + esc(z) + '</li>'; }).join('') + '</ul></div>' : '';
-        return '<section class="sez@@SF@@" id="chi"><div class="box" style="max-width:860px;text-align:center"><h2 class="tit">' + (chiTesto ? 'Chi siamo' : 'Dove lavoriamo') + '</h2>' +
-          (chiTesto ? '<p style="font-size:20px;white-space:pre-line;margin:0">' + esc(chiTesto) + '</p>' + zoneHtml : zoneHtml.replace(/<h3>[\s\S]*?<\/h3>/, '')) + '</div></section>';
-      },
-      recensioni: function () { return recensioniHtml(D); }
-    };
-    var mezzo = inFila(sezioniAccese(D).map(function (k) { return pezzo[k](); }));
-    /* 6 dic 2026: i punti veri, solo quelli accesi nel profilo (niente frasi inventate) */
-    var a = anni(i), pb = [];
-    if (a > 0) pb.push(a + (a === 1 ? ' anno' : ' anni') + ' di esperienza');
-    if (i.sopralluogo_gratuito) pb.push('Sopralluogo gratuito');
-    if (i.risponde_24h) pb.push('Rispondiamo entro 24 ore');
-    var puntiB = pb.length ? '<ul class="punti-b">' + pb.map(function (p) { return '<li>' + ic('ok') + esc(p) + '</li>'; }).join('') + '</ul>' : '';
-    return '<header class="testa' + (sfondo ? ' su-foto' : '') + '"' + (sfondo ? ' style="background-image:url(\'' + esc(sfondo).replace(/'/g, '%27') + '\')"' : '') + '>' + tondoHtml(D, 'tondo') + '<h1 class="nome">' + esc(i.nome) + '</h1>' + dove +
-        (s.frase ? '<p class="frase">' + esc(s.frase) + '</p>' : '<div style="height:24px"></div>') + puntiB +
-        '<div class="bottoni">' + contattiBottoni(D, 'pieno', 'bianco') + '<a class="btn linea" href="#preventivo">' + ic('mail') + 'Chiedi un preventivo</a></div>' + voto + socialHtml(D) + '</header>' +
-      mezzo.html +
-      moduloSezione(D, mezzo.sfondoDopo) +
-      piedeHtml(D);
   }
 
   /* 6 dic 2026 (gradino 2): la parte in alto dello Star, 4 stili (aspetto.testata) */
@@ -921,7 +852,7 @@ function titoloDescr(D){
     document.body.classList.toggle('pul-tondi', R.pulsanti === 'tondi');
     document.body.classList.toggle('pul-squadrati', R.pulsanti === 'squadrati');
     if (R.tema === 'scuro') mc.content = getComputedStyle(document.body).getPropertyValue('--sf2').trim() || C.c1;
-    document.getElementById('sito').innerHTML = avviso + (D.sito.piano === 'star' ? sitoStar(D) : sitoBase(D));
+    document.getElementById('sito').innerHTML = avviso + sitoStar(D);
     legaFrecce();
     legaModulo(D);
     legaPrivacy(D);

@@ -1,5 +1,7 @@
 // =====================================================================
-// 4 dic 2026 — LA CASSA DEL SITO WEB DELLE IMPRESE (Base e Star)
+// 4 dic 2026 — LA CASSA DEL SITO WEB DELLE IMPRESE (Sito Star)
+// ⚠️ 6 dic 2026 sera, decisione di Alex: il Sito Base NON si vende piu'.
+//    Resta solo lo Star (la scala: scheda gratis -> Sito Star).
 //
 // La chiama il pulsante «Attiva il sito» del questionario nei pannelli
 // (js/sito-web-pannello.js). Il questionario e' GIA' salvato in
@@ -14,7 +16,7 @@
 // ⚠️ 4 dic 2026 sera, decisione di Alex: NIENTE MESE GRATIS. Chi apre il
 //    questionario vuole il sito: si paga da subito, carta sempre.
 //    (Il webhook e il pannello sanno ancora leggere `prova_fino`: resta vuoto.)
-// ⚠️ `metadata.prodotto` = 'sito-base' | 'sito-star' va sulla sessione E
+// ⚠️ `metadata.prodotto` = 'sito-star' va sulla sessione E
 //    sull'abbonamento: il webhook lo guarda PRIMA del ramo «premium»,
 //    se no un sito pagato diventerebbe un gestionale premium.
 // =====================================================================
@@ -22,7 +24,6 @@ const Stripe = require('stripe');
 const { createClient } = require('@supabase/supabase-js');
 
 const PIANI = {
-  base: { nome: 'Sito Base', mese: 900,  anno: 8900 },
   star: { nome: 'Sito Star', mese: 2900, anno: 29000 }
 };
 
@@ -56,7 +57,7 @@ exports.handler = async (event) => {
     if (!impresa) return rispondi(400, { error: 'Profilo non trovato.' });
 
     const piano = PIANI[sito.piano];
-    if (!piano) return rispondi(400, { error: 'Piano non riconosciuto.' });
+    if (!piano) return rispondi(400, { error: 'Scegli il Sito Star nel questionario e riprova.' });
     const annuale = sito.periodo === 'anno';
 
     let corpo = {};

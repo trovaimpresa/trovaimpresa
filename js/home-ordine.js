@@ -283,18 +283,17 @@
       hs.innerHTML = '<div class="ho-kick">Sito web</div><h3>Un sito tutto tuo, fatto da noi</h3><p>Rispondi a 8 domande e il sito &egrave; pronto, con i tuoi lavori e le tue foto.</p>';
       tileSito.appendChild(hs);
       var sc2 = document.createElement('div'); sc2.className = 'ho-sc';
-      var base = (P && P.base) || { nome: 'Sito Base', mese: 9 }, star = (P && P.star) || { nome: 'Sito Star', mese: 29 };
+      var star = (P && P.star) || { nome: 'Sito Star', mese: 29 };   /* 6 dic 2026 sera: il Sito Base non si vende piu' */
       sc2.innerHTML =
-        '<div class="ho-piano"><div><b>' + base.nome + '</b><span>La tua pagina per farti trovare</span></div><div class="ho-pr">' + base.mese + ' &euro;<small> al mese</small>' + (base.anno ? '<em>oppure ' + base.anno + ' &euro; all&rsquo;anno</em>' : '') + '</div></div>' +
         '<div class="ho-piano star"><div><b>' + star.nome + '</b><span>Il tuo sito vero, col tuo nome .it</span></div><div class="ho-pr">' + star.mese + ' &euro;<small> al mese</small>' + (star.anno ? '<em>oppure ' + star.anno + ' &euro; all&rsquo;anno</em>' : '') + '</div></div>' +
-        '<ul><li>Perfetto sul telefono</li><li>Pulsanti WhatsApp e Chiama</li><li>Modulo &laquo;Chiedi un preventivo&raquo; nella tua pagina</li></ul>';
+        '<ul><li>Il tuo dominio .it compreso, intestato a te</li><li>Perfetto sul telefono, con WhatsApp e Chiama</li><li>Modulo &laquo;Chiedi un preventivo&raquo; nel tuo sito</li><li>Logo, locandina e QR compresi</li></ul>';
       var giu = document.createElement('div'); giu.className = 'ho-sc-giu';
       var cta = document.createElement('button'); cta.type = 'button'; cta.className = 'ho-cta'; cta.textContent = 'Crea il tuo sito';
       cta.addEventListener('click', function () { var b = document.querySelector('#sw-vt .sw-vt-btn'); if (b) b.click(); });
-      var pb = document.createElement('button'); pb.type = 'button'; pb.className = 'ho-piani-btn'; pb.textContent = 'Vedi i due piani con le anteprime';
+      var pb = document.createElement('button'); pb.type = 'button'; pb.className = 'ho-piani-btn'; pb.textContent = 'Vedi il Sito Star con l\'anteprima';
       pb.addEventListener('click', function () {
         var chiuso = swAperto.classList.toggle('ho-chiuso');
-        pb.textContent = chiuso ? 'Vedi i due piani con le anteprime' : 'Chiudi le anteprime';
+        pb.textContent = chiuso ? 'Vedi il Sito Star con l\'anteprima' : 'Chiudi l\'anteprima';
       });
       giu.appendChild(cta); giu.appendChild(pb); sc2.appendChild(giu);
       tileSito.appendChild(sc2);

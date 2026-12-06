@@ -68,7 +68,7 @@
 })();
 
 /* 6 dic 2026 — «Visita il sito web» sotto le schede delle imprese che hanno il
-   Sito Base o Star ACCESO (pagine città e mestiere+città). Una sola chiamata
+   Sito Star ACCESO (pagine città e mestiere+città). Una sola chiamata
    (sql/2026-12-06-siti-di-imprese.sql). Serve anche a Google: arriva ai siti
    delle imprese da pagine che conosce già. Errore o nessun sito: niente cambia. */
 (function () {

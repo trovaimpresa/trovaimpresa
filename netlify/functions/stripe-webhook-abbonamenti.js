@@ -246,6 +246,7 @@ async function accreditaCrediti(supabase, s, ev) {
 
 // ---------------------------------------------------------------------
 // 4 dic 2026 — IL SITO WEB DELLE IMPRESE (prodotto 'sito-base' | 'sito-star')
+// 6 dic 2026 sera: il Base non si vende piu'; il ramo 'sito-base' resta per sicurezza (decisione di Alex).
 //
 // Pagato (o partita la prova gratis del Base) -> il sito si ACCENDE:
 // `siti_imprese.stato = 'attivo'`. Lo trova per `sito_id` dei metadata

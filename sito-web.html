@@ -1,7 +1,8 @@
 <!-- =====================================================================
      SITO WEB PER LE IMPRESE — pagina pubblica del servizio, 5 dicembre 2026
      Perche': il servizio si vedeva solo nei pannelli e nei Termini, e ChatGPT
-     o Google non sapevano niente di Sito Base e Sito Star.
+     o Google non sapevano niente del servizio. 6 dic 2026 sera: il Sito Base
+     e' tolto, resta solo il Sito Star (la scala: scheda gratis -> Sito Star).
      ⛔ FORMA COPIATA DA gestionale.html (/gestionale): stessi stili (incollati
      sotto), stessa barra, stesse card dei prezzi, stesso piede.
      ⛔ Prezzi: si cambiano in js/sito-web-comune.js (SITO_PIANI) E qui
@@ -12,12 +13,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Sito web per imprese edili e artigiani da 9 &euro; al mese | TrovaImpresa</title>
-<meta name="description" content="Il sito della tua impresa, fatto da noi. Sito Base 9 € al mese, Sito Star 29 € al mese col tuo dominio .it, logo e QR. Online in 48 ore, disdici quando vuoi.">
+<title>Sito web per imprese edili e artigiani col tuo dominio .it | TrovaImpresa</title>
+<meta name="description" content="Il sito della tua impresa, fatto da noi: Sito Star a 29 € al mese o 290 € all’anno, col tuo dominio .it, logo, locandina e QR. Online in 48 ore, disdici quando vuoi.">
 <link rel="canonical" href="https://trovaimpresa.com/sito-web">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Sito web per imprese edili e artigiani | TrovaImpresa">
-<meta property="og:description" content="Facciamo tutto noi: Sito Base da 9 € al mese, Sito Star da 29 € al mese col tuo dominio .it.">
+<meta property="og:description" content="Facciamo tutto noi: Sito Star a 29 € al mese col tuo dominio .it compreso.">
 <meta property="og:url" content="https://trovaimpresa.com/sito-web">
 <meta property="og:image" content="https://trovaimpresa.com/img/sito-web/esempio-star.webp">
 <link rel="stylesheet" href="/css/fiducia.css?v=1">
@@ -38,20 +39,6 @@
   "url": "https://trovaimpresa.com/"
  },
  "offers": [
-  {
-   "@type": "Offer",
-   "name": "Sito Base - mensile",
-   "price": "9",
-   "priceCurrency": "EUR",
-   "url": "https://trovaimpresa.com/sito-web#base"
-  },
-  {
-   "@type": "Offer",
-   "name": "Sito Base - annuale",
-   "price": "89",
-   "priceCurrency": "EUR",
-   "url": "https://trovaimpresa.com/sito-web#base"
-  },
   {
    "@type": "Offer",
    "name": "Sito Star - mensile",
@@ -79,15 +66,15 @@
    "name": "Quanto costa un sito web per la mia impresa su TrovaImpresa?",
    "acceptedAnswer": {
     "@type": "Answer",
-    "text": "Ci sono due siti. Il Sito Base costa 9 € al mese oppure 89 € all’anno. Il Sito Star costa 29 € al mese oppure 290 € all’anno, con il dominio .it compreso. La scheda della tua impresa dentro TrovaImpresa resta gratis."
+    "text": "Il Sito Star costa 29 € al mese oppure 290 € all’anno, con il dominio .it compreso. La scheda della tua impresa dentro TrovaImpresa resta gratis."
    }
   },
   {
    "@type": "Question",
-   "name": "Che differenza c’è tra Sito Base e Sito Star?",
+   "name": "Che differenza c’è tra la scheda gratis e il Sito Star?",
    "acceptedAnswer": {
     "@type": "Answer",
-    "text": "Il Sito Base è una pagina tua all’indirizzo tuonome.trovaimpresa.com, con 3 lavori, 6 foto, Chiama, WhatsApp e il modulo «Chiedi un preventivo». Il Sito Star è un sito completo col tuo dominio .it, 6 lavori, 8 foto, modulo preventivi, e in più logo con 3 proposte, locandina A4 in PDF e QR del sito da scaricare. Al Sito Star pensiamo noi a farlo trovare su Google e Bing."
+    "text": "La scheda gratis è la tua pagina dentro TrovaImpresa, insieme alle altre imprese della tua città. Il Sito Star è un sito tutto tuo col tuo dominio .it, 6 lavori, 8 foto, modulo «Chiedi un preventivo», Chiama e WhatsApp, e in più logo con 3 proposte, locandina A4 in PDF e QR del sito da scaricare. Lo mandiamo noi a Google e Bing."
    }
   },
   {
@@ -103,7 +90,7 @@
    "name": "Come si chiede il sito?",
    "acceptedAnswer": {
     "@type": "Answer",
-    "text": "Ti iscrivi gratis a TrovaImpresa come impresa, artigiano o professionista, entri nel tuo pannello e apri «Il tuo sito web». Rispondi alle domande, scegli Base o Star e paghi con carta."
+    "text": "Ti iscrivi gratis a TrovaImpresa come impresa, artigiano o professionista, entri nel tuo pannello e apri «Il tuo sito web». Rispondi alle domande, vedi l’anteprima e paghi con carta."
    }
   },
   {
@@ -135,7 +122,7 @@
    "name": "Di chi è il dominio .it del Sito Star?",
    "acceptedAnswer": {
     "@type": "Answer",
-    "text": "È della tua impresa: lo registriamo noi, a nome tuo e con i tuoi dati, e il rinnovo ogni anno è compreso finché il sito è attivo. Se smetti, puoi chiederci il codice per portarlo da un altro fornitore. L’indirizzo tuonome.trovaimpresa.com del Sito Base invece resta di TrovaImpresa e non si sposta."
+    "text": "È della tua impresa: lo registriamo noi, a nome tuo e con i tuoi dati, e il rinnovo ogni anno è compreso finché il sito è attivo. Se smetti, puoi chiederci il codice per portarlo da un altro fornitore."
    }
   },
   {
@@ -718,7 +705,7 @@
         <a class="btn btn-blu" href="#prezzi">Scegli il tuo sito</a>
         <a class="btn btn-vuoto" href="#come">Come si chiede</a>
       </div>
-      <p class="senza-carta">Da <span data-sp="base.mese">9</span> &euro; al mese. Disdici quando vuoi, senza penali.</p>
+      <p class="senza-carta"><span data-sp="star.mese">29</span> &euro; al mese, dominio .it compreso. Disdici quando vuoi, senza penali.</p>
       <div class="ti-fiducia ti-fiducia-sx">
         <span><b class="ti-bandiera" aria-hidden="true"></b>100% italiana</span>
         <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Tutti i comuni d&rsquo;Italia</span>
@@ -744,7 +731,13 @@
 #prezzi > .wrap{max-width:1300px}
 #prezzi .titolone{font-size:38px;line-height:1.12;margin:0 0 8px;text-align:left}
 #prezzi .introne{font-size:20px;max-width:none;text-align:left;margin:0 0 18px;padding-bottom:14px}
-#prezzi .pz-due{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:stretch}
+#prezzi .pz-due{display:grid;grid-template-columns:1fr;gap:24px;align-items:stretch}
+/* 6 dic 2026 sera: tolto il Sito Base. Sopra la striscia della scheda gratis, sotto la carta Star larga: a sinistra foto e prezzo, a destra le voci */
+#prezzi .pz-due .pz-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 40px;align-items:start}
+#prezzi .pz-sx,#prezzi .pz-dx{display:flex;flex-direction:column;min-width:0}
+#prezzi .pz-dx{height:100%}
+#prezzi .pz-dx ul{margin-top:0}
+#prezzi .pz-due .pz-card{align-items:stretch}
 #prezzi .pz-card{display:flex;flex-direction:column;border:2px solid var(--c-riga);border-radius:14px;background:rgba(10,42,77,.6);padding:20px 26px 22px;color:var(--c-chiaro)}
 #prezzi .pz-pieno{border-color:var(--c-ar);box-shadow:0 0 0 1px var(--c-ar)}
 #prezzi .pz-tag{align-self:flex-start;font-family:'IBM Plex Mono',Consolas,monospace;font-size:15px;font-weight:600;letter-spacing:.16em;color:var(--c-ar);border:1.5px solid var(--c-ar);border-radius:6px;padding:5px 12px;margin:0 0 14px}
@@ -796,6 +789,7 @@
   #prezzi .titolone{font-size:30px}
   #prezzi .introne{font-size:19px}
   #prezzi .pz-due{grid-template-columns:1fr}
+  #prezzi .pz-due .pz-card{grid-template-columns:minmax(0,1fr)}
   #prezzi .pz-card{padding:22px 18px 24px}
   #prezzi .pz-cifra{font-size:48px}
   #prezzi .pz-porte{grid-template-columns:1fr}
@@ -804,42 +798,38 @@
 </style>
 <section class="fascia" id="prezzi">
   <div class="wrap">
-    <h2 class="titolone">Due siti, due prezzi chiari</h2>
-    <p class="introne">Scegli quello che ti serve. Lo costruiamo noi con le tue risposte: testi, lavori, foto e contatti.</p>
+    <h2 class="titolone">Parti gratis, poi il sito tutto tuo</h2>
+    <p class="introne">La scheda su TrovaImpresa &egrave; gratis. Il Sito Star lo costruiamo noi con le tue risposte: testi, lavori, foto e contatti.</p>
 
     <div class="pz-due">
-      <div class="pz-card pz-base" id="base">
-        <span class="pz-tag">SITO BASE</span>
-        <h3 class="pz-nome" data-sp="base.nome">Sito Base</h3>
-        <p class="pz-frase">La tua pagina per farti trovare</p>
-        <img class="pz-foto" src="/img/sito-web/esempio-base.webp" width="800" height="500" loading="lazy" alt="Esempio di Sito Base sul telefono e sul computer">
-        <a class="pz-esempio" href="/sito?s=esempio-base" target="_blank" rel="noopener">Guarda un Sito Base vero, da visitare &rarr;</a>
-        <div class="pz-cifra"><b class="n" data-sp="base.mese">9</b> &euro;<span>al mese, oppure <b><i data-sp="base.anno">89</i> &euro; all&rsquo;anno</b></span></div>
+      <div class="pz-card pz-base" id="scheda">
+        <div class="pz-sx">
+        <span class="pz-tag">SI PARTE DA QUI</span>
+        <h3 class="pz-nome">La tua scheda su TrovaImpresa</h3>
+        <p class="pz-frase">La tua pagina dentro TrovaImpresa, insieme alle imprese della tua citt&agrave;</p>
+        <div class="pz-cifra"><b class="n">0</b> &euro;<span><b>gratis, per sempre</b></span></div>
+        </div>
+        <div class="pz-dx">
         <ul>
-          <li>Indirizzo <b>tuonome.<wbr>trovaimpresa.com</b></li>
-          <li><b><span data-sp="base.lavori">3</span> lavori e <span data-sp="base.foto">6</span> foto</b>, con le tue recensioni</li>
-          <li>Pulsanti <b>Chiama</b> e <b>WhatsApp</b>, i tuoi social</li>
-          <li>Modulo <b>&laquo;Chiedi un preventivo&raquo;</b> dentro la tua pagina</li>
-          <li>Perfetto sul telefono, con <b>WhatsApp</b> sempre a portata di dito</li>
-          <li><b>16 colori e 4 scritture</b>: scegli tu come appare</li>
-          <li>Ti aiutiamo a comparire su <b>Google Maps</b></li>
-          <li>Pagina <b>Privacy e cookie</b> gi&agrave; pronta</li>
+          <li>La tua <b>scheda pubblica</b> con foto, lavori e recensioni</li>
+          <li>Compari nelle pagine della <b>tua citt&agrave;</b> e del <b>tuo mestiere</b></li>
+          <li>Le <b>richieste di preventivo</b> dei clienti, nel tuo pannello</li>
+          <li>Il <b>gestionale</b> per preventivi, fatture e cantieri</li>
+          <li>Quando vuoi, <b>passi al Sito Star</b> dallo stesso pannello</li>
         </ul>
-        <div class="pz-sotto">
-          <div class="pz-porte">
-            <a href="/#registrati">Iscriviti gratis</a>
-            <a class="vuoto" href="/login-impresa.html">Sono gi&agrave; iscritto</a>
-          </div>
         </div>
       </div>
 
       <div class="pz-card pz-pieno" id="star">
-        <span class="pz-tag">SITO STAR &middot; CONSIGLIATO</span>
+        <div class="pz-sx">
+        <span class="pz-tag">IL SITO DELLA TUA IMPRESA</span>
         <h3 class="pz-nome" data-sp="star.nome">Sito Star</h3>
         <p class="pz-frase">Il tuo sito vero, col tuo nome .it, che sembra fatto da un&rsquo;agenzia</p>
         <img class="pz-foto" src="/img/sito-web/esempio-star.webp" width="800" height="500" loading="lazy" alt="Esempio di Sito Star sul computer">
         <a class="pz-esempio" href="/sito?s=esempio-star" target="_blank" rel="noopener">Guarda un Sito Star vero, da visitare &rarr;</a>
         <div class="pz-cifra"><b class="n" data-sp="star.mese">29</b> &euro;<span>al mese, oppure <b><i data-sp="star.anno">290</i> &euro; all&rsquo;anno</b></span></div>
+        </div>
+        <div class="pz-dx">
         <ul>
           <li>Il tuo dominio <b>.it compreso</b>, intestato alla tua impresa</li>
           <li><b><span data-sp="star.lavori">6</span> lavori e <span data-sp="star.foto">8</span> foto</b>, testata e menu con i tuoi lavori</li>
@@ -849,13 +839,15 @@
           <li>Indicizzazione su <b>Google e Bing</b> inclusa: ci pensiamo noi</li>
           <li>Pulsante <b>&laquo;Come arrivare&raquo;</b> con Google Maps</li>
           <li><b>Grafica tutta tua</b>: chiaro o scuro, 4 stili in alto, foto a scorrimento</li>
-          <li>E tutto quello del Sito Base</li>
+          <li><b>16 colori e 4 scritture</b>, perfetto sul telefono</li>
+          <li>Pagina <b>Privacy e cookie</b> gi&agrave; pronta</li>
         </ul>
         <div class="pz-sotto">
           <div class="pz-porte">
             <a href="/#registrati">Iscriviti gratis</a>
             <a class="vuoto" href="/login-impresa.html">Sono gi&agrave; iscritto</a>
           </div>
+        </div>
         </div>
       </div>
     </div>
@@ -910,16 +902,16 @@
     </div>
     <div class="sw-tre" style="margin-top:14px">
       <div>
-        <h3>Sito Star</h3>
-        <p>Il dominio <b>.it &egrave; intestato a te</b>.</p>
+        <h3>Il dominio &egrave; tuo</h3>
+        <p>Il dominio <b>.it &egrave; intestato alla tua impresa</b>.</p>
       </div>
       <div>
-        <h3>Sito Base</h3>
-        <p>L&rsquo;indirizzo <b>nome.trovaimpresa.com</b> resta di TrovaImpresa.</p>
+        <h3>Il tuo nome</h3>
+        <p>Il sito ha il <b>tuo nome .it</b>, non un indirizzo di TrovaImpresa.</p>
       </div>
       <div>
         <h3>Con l&rsquo;annuale spendi meno</h3>
-        <p>Base <b><span data-sp="base.anno">89</span> &euro; all&rsquo;anno</b>, Star <b><span data-sp="star.anno">290</span> &euro; all&rsquo;anno</b>.</p>
+        <p><b><span data-sp="star.anno">290</span> &euro; all&rsquo;anno</b> invece di 348: due mesi in regalo.</p>
       </div>
     </div>
     <p class="introne" style="margin:30px 0 14px">Aggiornamenti, sicurezza e copie: <b>ci pensiamo noi.</b></p>
@@ -956,8 +948,8 @@
         <p>Lo trovi in alto nel <b>tuo pannello</b>. Rispondi alle domande: cosa fai, dove lavori, i tuoi lavori e le foto.</p>
       </div>
       <div>
-        <h3>Scegli Base o Star</h3>
-        <p>Vedi l&rsquo;anteprima, scegli il piano e paghi con carta. <b>Il resto lo facciamo noi.</b></p>
+        <h3>Guarda l&rsquo;anteprima e paga</h3>
+        <p>Vedi come viene, scegli mensile o annuale e paghi con carta. <b>Il resto lo facciamo noi.</b></p>
       </div>
     </div>
     <div class="bottoni">
@@ -976,11 +968,11 @@
     <div class="apri-lista">
 <details class="apri" open>
   <summary><span class="apri-tit">Quanto costa un sito web per la mia impresa su TrovaImpresa?</span></summary>
-  <div class="apri-dentro"><p>Ci sono due siti. Il <b>Sito Base</b> costa 9 &euro; al mese oppure 89 &euro; all&rsquo;anno. Il <b>Sito Star</b> costa 29 &euro; al mese oppure 290 &euro; all&rsquo;anno, con il dominio .it compreso. La scheda della tua impresa dentro TrovaImpresa resta gratis.</p></div>
+  <div class="apri-dentro"><p>Il <b>Sito Star</b> costa 29 &euro; al mese oppure 290 &euro; all&rsquo;anno, con il dominio .it compreso. La scheda della tua impresa dentro TrovaImpresa resta gratis.</p></div>
 </details>
 <details class="apri">
-  <summary><span class="apri-tit">Che differenza c&rsquo;&egrave; tra Sito Base e Sito Star?</span></summary>
-  <div class="apri-dentro"><p>Il <b>Sito Base</b> &egrave; una pagina tua all&rsquo;indirizzo tuonome.trovaimpresa.com, con 3 lavori, 6 foto, Chiama, WhatsApp e il modulo &laquo;Chiedi un preventivo&raquo;. Il <b>Sito Star</b> &egrave; un sito completo col tuo dominio .it, 6 lavori, 8 foto, modulo preventivi, e in pi&ugrave; logo con 3 proposte, locandina A4 in PDF e QR del sito da scaricare. Al Sito Star pensiamo noi a farlo trovare su Google e Bing.</p></div>
+  <summary><span class="apri-tit">Che differenza c&rsquo;&egrave; tra la scheda gratis e il Sito Star?</span></summary>
+  <div class="apri-dentro"><p>La <b>scheda gratis</b> &egrave; la tua pagina dentro TrovaImpresa, insieme alle altre imprese della tua citt&agrave;. Il <b>Sito Star</b> &egrave; un sito tutto tuo col tuo dominio .it, 6 lavori, 8 foto, modulo &laquo;Chiedi un preventivo&raquo;, Chiama e WhatsApp, e in pi&ugrave; logo con 3 proposte, locandina A4 in PDF e QR del sito da scaricare. Lo mandiamo noi a Google e Bing.</p></div>
 </details>
 <details class="apri">
   <summary><span class="apri-tit">Devo fare qualcosa io per avere il sito?</span></summary>
@@ -988,7 +980,7 @@
 </details>
 <details class="apri">
   <summary><span class="apri-tit">Come si chiede il sito?</span></summary>
-  <div class="apri-dentro"><p>Ti iscrivi gratis a TrovaImpresa come impresa, artigiano o professionista, entri nel tuo pannello e apri <b>&laquo;Il tuo sito web&raquo;</b>. Rispondi alle domande, scegli Base o Star e paghi con carta.</p></div>
+  <div class="apri-dentro"><p>Ti iscrivi gratis a TrovaImpresa come impresa, artigiano o professionista, entri nel tuo pannello e apri <b>&laquo;Il tuo sito web&raquo;</b>. Rispondi alle domande, vedi l’anteprima e paghi con carta.</p></div>
 </details>
 <details class="apri">
   <summary><span class="apri-tit">C&rsquo;&egrave; un periodo di prova gratis?</span></summary>
@@ -1004,7 +996,7 @@
 </details>
 <details class="apri">
   <summary><span class="apri-tit">Di chi &egrave; il dominio .it del Sito Star?</span></summary>
-  <div class="apri-dentro"><p>&Egrave; <b>della tua impresa</b>: lo registriamo noi, a nome tuo e con i tuoi dati, e il rinnovo ogni anno &egrave; compreso finch&eacute; il sito &egrave; attivo. Se smetti, puoi chiederci il codice per portarlo da un altro fornitore. L&rsquo;indirizzo tuonome.trovaimpresa.com del Sito Base invece resta di TrovaImpresa e non si sposta.</p></div>
+  <div class="apri-dentro"><p>&Egrave; <b>della tua impresa</b>: lo registriamo noi, a nome tuo e con i tuoi dati, e il rinnovo ogni anno &egrave; compreso finch&eacute; il sito &egrave; attivo. Se smetti, puoi chiederci il codice per portarlo da un altro fornitore.</p></div>
 </details>
 <details class="apri">
   <summary><span class="apri-tit">A chi arrivano le richieste di preventivo dal mio sito?</span></summary>
@@ -1050,7 +1042,7 @@
 </footer>
 
 <script src="/cookie-banner.js"></script>
-<script src="/js/sito-web-comune.js"></script>
+<script src="/js/sito-web-comune.js?v=8"></script>
 <script>
 /* 5 dic 2026 — prezzi e numeri letti da SITO_PIANI (js/sito-web-comune.js), un posto solo */
 (function(){
