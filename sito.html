@@ -728,7 +728,10 @@
       var riga = {
         impresa_id: D.impresa.id, nome: nome, email: email, telefono: tel, citta: citta,
         categoria_lavoro: lavoro, tipo_lavoro: lavoro,
-        descrizione: (desc ? desc + '\n\n' : '') + '(Richiesta arrivata dal sito ' + location.hostname + location.pathname.replace(/\/$/, '') + ')',
+        descrizione: (desc ? desc + '\n\n' : '') + '(Richiesta arrivata dal ' + (/(^|\.)trovaimpresa\.(com|it)$/.test(location.hostname) ? 'sito ' + location.hostname + location.pathname.replace(/\/$/, '') : 'sito web dell\u2019impresa') + ')',
+        /* ⛔ 6 dic 2026: il nome di un dominio .it nel testo e' un «link» per il
+           database (blocca_link, TI001): la richiesta dal Sito Star veniva RESPINTA.
+           Sui nostri indirizzi il nome resta, sui domini dell'impresa no. */
         condivisibile: false, urgenza: v('m-fretta') || null, allegati: allegati,
         token_cliente: nuovoCodice(),   /* serve per «Annulla la richiesta» (richiesta-annulla.js) */
         /* ⛔ la richiesta arriva dal sito che l'impresa PAGA: «ti proponiamo
