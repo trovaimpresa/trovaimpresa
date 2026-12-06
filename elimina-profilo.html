@@ -125,6 +125,7 @@ body .prezzo-box,body .seo-box,body .card,body .nol-card,body .piano-card,body .
     var sessione = null;
     var schermo = document.getElementById('schermo');
     var impresa = null;      /* {id, tipo, vetrina_attiva} */
+    var sitoWeb = null;      /* 6 dic 2026: {piano, stato} se ha chiesto un Sito web */
 
     /* stessa lista di modifica-profilo.html: se un giorno cambia, cambiarla
        in tutti e due i posti — oppure tenerne uno solo. */
@@ -218,6 +219,21 @@ body .prezzo-box,body .seo-box,body .card,body .nol-card,body .piano-card,body .
     }
 
     /* ---- schermata 1: il gestionale e' ancora attivo, non si chiude ---- */
+    /* 6 dic 2026 — chi ha SOLO il Sito web attivo: va mandato a disdire
+       il Sito web nel pannello, non il Gestionale (che non ha). */
+    function mostraBloccatoSito(messaggio) {
+      var pannello = document.getElementById('torna').getAttribute('href') || '/pannello-impresa.html';
+      schermo.innerHTML = cardVetrina() +
+        '<div class="card fermo" style="border-left-color:#d92d20">' +
+          '<h1>Per cancellare tutto, prima disdici il Sito web</h1>' +
+          '<p class="sotto">' + esc(messaggio) + '</p>' +
+          '<p class="nota"><b>Come si fa:</b> nel pannello apri <b>Sito web</b> e clicca ' +
+            '<b>Pagamento e disdetta</b>. Poi torna qui.</p>' +
+          '<p style="margin-top:20px"><a class="btn-blu" href="' + esc(pannello) + '#sito-web">Vai al Sito web</a></p>' +
+        '</div>';
+      attaccaVetrina();
+    }
+
     function mostraBloccato(messaggio) {
       schermo.innerHTML = cardVetrina() +
         '<div class="card fermo" style="border-left-color:#d92d20">' +
@@ -267,7 +283,22 @@ body .prezzo-box,body .seo-box,body .card,body .nol-card,body .piano-card,body .
               '<li>Le recensioni che hai ricevuto</li>' +
               '<li>Le richieste dei clienti e i messaggi</li>' +
               '<li>Tutto quello che avevi nel Gestionale: lavori, preventivi, fatture, clienti</li>' +
+              (sitoWeb ? '<li>Il tuo sito web, con i suoi testi e le sue foto</li>' : '') +
             '</ul>' +
+            /* 6 dic 2026 — chi ha un Sito web: si cancella SUBITO (scritto nei
+               Termini, punto 7). Prima gli si da' il tasto per scaricare
+               testi e foto, che sta nel pannello, sezione Sito web. */
+            (sitoWeb
+              ? '<p class="nota"><b>Il sito si cancella subito.</b> Prima scarica i testi e le foto ' +
+                  'del tuo sito dal pannello, con «Scarica i miei testi e le mie foto».' +
+                  (sitoWeb.piano === 'star' && sitoWeb.stato !== 'bozza'
+                    ? ' Il dominio .it resta tuo: se vuoi spostarlo, chiedici il codice a info@trovaimpresa.com.'
+                    : '') +
+                '</p>' +
+                '<p style="margin-top:14px"><a class="btn-blu" href="' +
+                  esc(document.getElementById('torna').getAttribute('href') || '/pannello-impresa.html') +
+                  '#sito-web">Scarica testi e foto del sito</a></p>'
+              : '') +
             /* ⛔ 20 settembre 2026 — UN CONSIGLIO, NON UN OBBLIGO.
                Scelta di Alessio: chi ha gia' esportato si troverebbe un
                passaggio in piu' proprio mentre se ne va, e chi non esporta
@@ -339,6 +370,10 @@ body .prezzo-box,body .seo-box,body .card,body .nol-card,body .piano-card,body .
         /* ⚠️ Il server ricontrolla Stripe anche adesso, non solo all'inizio:
            uno puo' aver riattivato l'abbonamento in un'altra finestra mentre
            compilava. Se ci ferma qui, si torna alla schermata del fermo. */
+        if (j && j.error === 'sito_attivo') {
+          mostraBloccatoSito(j.messaggio || 'Hai il Sito web attivo.');
+          return;
+        }
         if (j && j.error === 'gestionale_attivo') {
           mostraBloccato(j.messaggio || 'Hai il Gestionale attivo.');
           return;
@@ -379,6 +414,15 @@ body .prezzo-box,body .seo-box,body .card,body .nol-card,body .piano-card,body .
                                       '/pannello-impresa.html';
       } catch (e) {}
 
+      /* 6 dic 2026 — ha un Sito web? (solo per l'avviso «si cancella subito») */
+      try {
+        if (impresa && impresa.id) {
+          var qs = await sb.from('siti_imprese').select('piano, stato')
+            .eq('impresa_id', impresa.id).maybeSingle();
+          sitoWeb = (qs && qs.data) || null;
+        }
+      } catch (e) {}
+
       /* si puo' chiudere? lo sa solo il server, che chiede a Stripe */
       try {
         var pre = await fetch('/.netlify/functions/elimina-account', {
@@ -388,6 +432,7 @@ body .prezzo-box,body .seo-box,body .card,body .nol-card,body .piano-card,body .
         });
         if (!pre.ok) {
           var j = null; try { j = await pre.json(); } catch (e) {}
+          if (j && j.error === 'sito_attivo') { mostraBloccatoSito(j.messaggio); return; }
           mostraBloccato((j && (j.messaggio || j.error))
             || 'Non riesco a controllare il tuo abbonamento adesso. Riprova fra qualche minuto.');
           return;

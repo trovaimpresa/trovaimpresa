@@ -126,6 +126,25 @@ exports.handler = async function(event) {
           const conta = (stato === 'active' || stato === 'trialing' || stato === 'past_due' || stato === 'unpaid');
           return conta && a.cancel_at_period_end !== true;
         });
+        // 6 dic 2026 — chi ha SOLO il Sito web attivo (metadata.prodotto
+        // 'sito-base'/'sito-star') prima si sentiva dire «disdici il
+        // Gestionale», che non ha. Adesso gli si dice la cosa giusta.
+        const eSito = function (a) {
+          const p = String((a.metadata && a.metadata.prodotto) || '');
+          return p === 'sito-base' || p === 'sito-star';
+        };
+        if (vivi.length > 0 && vivi.every(eSito)) {
+          console.log('[elimina-account] fermato: sito web ancora attivo,', user.id);
+          return {
+            statusCode: 409,
+            headers: corsHeaders,
+            body: JSON.stringify({
+              error: 'sito_attivo',
+              messaggio: 'Hai il Sito web attivo. Prima disdici il Sito web, poi puoi chiudere il profilo: '
+                       + 'non vogliamo lasciarti una carta che paga a vuoto.'
+            })
+          };
+        }
         if (vivi.length > 0) {
           console.log('[elimina-account] fermato: gestionale ancora attivo,', user.id);
           return {
