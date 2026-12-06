@@ -229,7 +229,7 @@ body .prezzo-box,body .seo-box,body .card,body .nol-card,body .piano-card,body .
           '<p class="sotto">' + esc(messaggio) + '</p>' +
           '<p class="nota"><b>Come si fa:</b> nel pannello apri <b>Sito web</b> e clicca ' +
             '<b>Pagamento e disdetta</b>. Poi torna qui.</p>' +
-          '<p style="margin-top:20px"><a class="btn-blu" href="' + esc(pannello) + '#sito-web">Vai al Sito web</a></p>' +
+          '<p style="margin-top:20px"><a class="btn-blu" href="' + esc(pannello) + '?sito=1">Vai al Sito web</a></p>' +
         '</div>';
       attaccaVetrina();
     }
@@ -297,7 +297,7 @@ body .prezzo-box,body .seo-box,body .card,body .nol-card,body .piano-card,body .
                 '</p>' +
                 '<p style="margin-top:14px"><a class="btn-blu" href="' +
                   esc(document.getElementById('torna').getAttribute('href') || '/pannello-impresa.html') +
-                  '#sito-web">Scarica testi e foto del sito</a></p>'
+                  '?sito=1">Scarica testi e foto del sito</a></p>'
               : '') +
             /* ⛔ 20 settembre 2026 — UN CONSIGLIO, NON UN OBBLIGO.
                Scelta di Alessio: chi ha gia' esportato si troverebbe un
