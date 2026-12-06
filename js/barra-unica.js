@@ -7,7 +7,7 @@
     if (window.__barraUnica) return;
     window.__barraUnica = 1;
     var LINKS = [
-      ['/forum', 'Forum'], ['/gestionale', 'Gestionale'], ['/bandi', 'Bandi e fondi'],
+      ['/forum', 'Forum'], ['/gestionale', 'Gestionale'], ['/sito-web', 'Sito web'], ['/bandi', 'Bandi e fondi'],
       ['/blog', 'Guide e costi'], ['/lavoro-edilizia', 'Lavoro Edilizia'],
       ['/prezzi', 'Prezzi'], ['/pubblicita', 'Pubblicità']
     ];
