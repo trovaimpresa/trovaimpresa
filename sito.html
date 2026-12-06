@@ -341,6 +341,25 @@
     return ((p[0] || '?')[0] + (p[1] ? p[1][0] : '')).toUpperCase();
   }
   function soloNumeri(t) { return String(t || '').replace(/[^0-9+]/g, ''); }
+  /* 6 dic 2026 — TELEFONO LEGGIBILE: «+393514747478» si scrive «+39 351 474 7478».
+     Solo a schermo: i collegamenti (tel:, wa.me) restano coi soli numeri.
+     Se l'impresa l'ha gia' scritto con spazi o trattini, si lascia com'e'.
+     Fisso: 02 e 06 con prefisso di 2 cifre, le grandi citta' con 3, il resto con 4
+     (se il prefisso e' sbagliato cambia solo dove cade lo spazio). */
+  var PREF3 = ',010,011,015,019,030,035,040,041,045,049,050,051,055,059,070,071,075,080,081,085,089,090,091,095,099,';
+  function telLeggibile(t) {
+    var orig = String(t || '').trim();
+    if (/[\s.\-\/]/.test(orig.replace(/^\+/, ''))) return orig;
+    var n = soloNumeri(orig), pref = '';
+    if (/^(\+|00)39/.test(n)) { pref = '+39 '; n = n.replace(/^(\+|00)39/, ''); }
+    else if (n.charAt(0) === '+') return orig;
+    if (/^3\d{8,9}$/.test(n)) return pref + n.slice(0, 3) + ' ' + n.slice(3, n.length - 4) + ' ' + n.slice(-4);
+    if (/^0\d{5,10}$/.test(n)) {
+      var a = /^0[26]/.test(n) ? 2 : (PREF3.indexOf(',' + n.slice(0, 3) + ',') >= 0 ? 3 : 4);
+      return pref + n.slice(0, a) + ' ' + n.slice(a);
+    }
+    return orig;
+  }
   function waNumero(t) { var n = soloNumeri(t).replace(/^\+/, ''); if (/^3\d{8,9}$/.test(n)) n = '39' + n; return n; }
   function urlSicuro(u, dominio) {
     u = String(u || '').trim(); if (!u) return '';
@@ -469,9 +488,9 @@
   function contattiHtml(D) {
     var k = D.sito.contatti || {}, i = D.impresa, c = [];
     if (k.telefono && k.telefono.on && k.telefono.numero)
-      c.push('<a class="cont" href="tel:' + soloNumeri(k.telefono.numero) + '"><span class="tondino">' + ic('tel') + '</span><span><small>Telefono</small>' + esc(k.telefono.numero) + '</span></a>');
+      c.push('<a class="cont" href="tel:' + soloNumeri(k.telefono.numero) + '"><span class="tondino">' + ic('tel') + '</span><span><small>Telefono</small>' + esc(telLeggibile(k.telefono.numero)) + '</span></a>');
     if (k.whatsapp && k.whatsapp.on && k.whatsapp.numero)
-      c.push('<a class="cont" href="https://wa.me/' + waNumero(k.whatsapp.numero) + '" target="_blank" rel="noopener"><span class="tondino">' + ic('wa') + '</span><span><small>WhatsApp</small>' + esc(k.whatsapp.numero) + '</span></a>');
+      c.push('<a class="cont" href="https://wa.me/' + waNumero(k.whatsapp.numero) + '" target="_blank" rel="noopener"><span class="tondino">' + ic('wa') + '</span><span><small>WhatsApp</small>' + esc(telLeggibile(k.whatsapp.numero)) + '</span></a>');
     if (k.email && k.email.on && i.email)
       c.push('<a class="cont" href="mailto:' + esc(i.email) + '"><span class="tondino">' + ic('mail') + '</span><span><small>Email</small>' + esc(i.email) + '</span></a>');
     var dove = [i.citta, i.provincia && i.provincia !== i.citta ? '(' + i.provincia + ')' : ''].filter(Boolean).join(' ');
@@ -857,7 +876,7 @@ function titoloDescr(D){
     var dove = [i.indirizzo, [i.citta, i.provincia && i.provincia !== i.citta ? '(' + i.provincia + ')' : ''].filter(Boolean).join(' ')].filter(Boolean).join(', ');
     var k = (D.sito.contatti || {});
     var mail = i.email ? '<a href="mailto:' + esc(i.email) + '">' + esc(i.email) + '</a>' : '';
-    var tel = i.telefono ? esc(i.telefono) : '';
+    var tel = i.telefono ? esc(telLeggibile(i.telefono)) : '';
     var riga = [dove ? esc(dove) : '', mail, tel].filter(Boolean).join(' · ');
     return '<div class="carta" role="dialog" aria-modal="true" aria-labelledby="priv-t">' +
       '<div class="testa-p"><h1 id="priv-t">Privacy e cookie</h1><button type="button" class="chiudi" data-priv-chiudi>Chiudi ✕</button></div>' +
