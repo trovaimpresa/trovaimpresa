@@ -67,6 +67,18 @@
   /* 6 dic 2026: la scrittura (dentro la domanda 5) */
   '#sec-sito-web .sw-indietro{margin-left:auto;font:inherit;font-size:16px;font-weight:800;color:#0066ff;background:#fff;border:2px solid #0066ff;border-radius:12px;padding:9px 16px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}' +
   '#sec-sito-web .sw-indietro svg{width:20px;height:20px}' +
+  '#sec-sito-web .sw-luc{display:flex;width:max-content;max-width:100%;box-sizing:border-box;align-items:center;gap:5px;background:#0a2a4d;color:#fff;font-size:14px;font-weight:800;line-height:1;padding:6px 11px;border-radius:999px;margin:8px auto 0}' +
+  '#sec-sito-web .sw-luc .corto{display:none}' +
+  '@media (max-width:480px){#sec-sito-web .sw-luc .lungo{display:none}#sec-sito-web .sw-luc .corto{display:inline}#sec-sito-web .sw-luc{padding:6px 9px;font-size:13px}}' +
+  '#sec-sito-web .sw-luc svg{width:15px;height:15px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}' +
+  '.sw-fin{position:fixed;inset:0;background:rgba(10,42,77,.55);z-index:99999;display:flex;align-items:center;justify-content:center;padding:18px}' +
+  '.sw-fin-box{background:#fff;border-radius:20px;max-width:520px;width:100%;padding:30px 28px;box-sizing:border-box;font-family:inherit;box-shadow:0 20px 60px rgba(0,0,0,.35)}' +
+  '.sw-fin-tit{font-size:26px;font-weight:800;color:#0a2a4d;margin:0 0 12px;line-height:1.25}' +
+  '.sw-fin-txt{font-size:18px;color:#1a1a1a;line-height:1.5;margin:0 0 22px}' +
+  '.sw-fin-btn{display:flex;flex-direction:column;gap:12px}' +
+  '.sw-fin-btn a,.sw-fin-btn button{font:inherit;font-size:19px;font-weight:800;border-radius:14px;padding:16px 22px;cursor:pointer;text-align:center;text-decoration:none;box-sizing:border-box}' +
+  '.sw-fin-si{background:#0066ff;color:#fff;border:none}' +
+  '.sw-fin-no{background:#fff;color:#0066ff;border:2px solid #0066ff}' +
   '#sec-sito-web .sw-sotto{font-size:17px;font-weight:800;color:#0a2a4d;margin:22px 0 10px}' +
   '#sec-sito-web .sw-car{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}' +
   '#sec-sito-web .sw-car button{border:2px solid #d6dde7;border-radius:14px;padding:14px 10px;cursor:pointer;background:#fff;font:inherit;font-size:15px;font-weight:700;color:#3f4652}' +
@@ -1138,9 +1150,43 @@
   /* 6 dic 2026 (gradino 4): i ritocchi, solo Star (SITO_RITOCCHI in sito-web-comune.js).
      S.rit tiene solo quello che l'impresa tocca; il resto si legge dalla riga salvata. */
   function ritocchiOra() { return window.sitoRitocchi(S.piano, Object.assign({}, (S.riga && S.riga.aspetto) || {}, S.rit)); }
+  /* conta i clic sul lucchetto (tabella sito_lucchetto_clic: se non c'è, non succede niente) */
+  function contaLucchetto(voce, passato) {
+    try {
+      var i = impresa(), c = client();
+      if (!i || !c) return;
+      var q = c.from('sito_lucchetto_clic').insert({ impresa_id: i.id, voce: voce, passato: !!passato });
+      if (q && q.then) q.then(function () {}, function () {});
+    } catch (e) {}
+  }
+  function apriLucchetto(voce) {
+    contaLucchetto(voce, false);
+    var acceso = !!(S.riga && S.riga.stato === 'attivo');
+    var f = document.createElement('div'); f.className = 'sw-fin';
+    f.innerHTML = '<div class="sw-fin-box" role="dialog" aria-modal="true">' +
+      '<div class="sw-fin-tit">Con lo Star scegli anche questo</div>' +
+      '<p class="sw-fin-txt">Chiaro o scuro, forma dei pulsanti e foto a scorrimento sono nel Sito Star.</p>' +
+      '<div class="sw-fin-btn">' +
+      (acceso
+        ? '<a class="sw-fin-si" id="sw-fin-si" href="mailto:info@trovaimpresa.com?subject=' + encodeURIComponent('Voglio passare al Sito Star') + '">Passa allo Star</a>'
+        : '<button type="button" class="sw-fin-si" id="sw-fin-si">Passa allo Star</button>') +
+      '<button type="button" class="sw-fin-no" id="sw-fin-no">No, resto col Base</button></div></div>';
+    document.body.appendChild(f);
+    var chiudi = function () { f.remove(); };
+    f.onclick = function (e) { if (e.target === f) chiudi(); };
+    $('sw-fin-no').onclick = chiudi;
+    $('sw-fin-si').onclick = function () {
+      contaLucchetto(voce, true);
+      if (acceso) { chiudi(); return; }
+      chiudi();
+      var st = document.querySelector('#sec-sito-web .sw-piano[data-p="star"]');
+      if (st) st.click();
+      messaggio('Hai scelto il Sito Star: ora scegli i ritocchi.', true);
+    };
+  }
   function disegnaRitocchi(star, CC) {
-    $('sw-ritocchi').style.display = star ? '' : 'none';
-    if (!star) return;
+    /* 6 dic 2026: nel Sito Base i 3 ritocchi si vedono col lucchetto «Solo Sito Star» */
+    var LUC = '<span class="sw-luc"><svg viewBox="0 0 24 24">' + IC_LUC + '</svg><span class="lungo">Solo Sito Star</span><span class="corto">Star</span></span>';
     var R = window.SITO_RITOCCHI, ora = ritocchiOra(), t2 = window.sitoTestoSu(CC.c2);
     var stile = '--tc1:' + CC.c1 + ';--tc2:' + CC.c2 + ';--tt2:' + t2;
     var schizzo = {
@@ -1151,9 +1197,11 @@
     ['tema', 'pulsanti', 'galleria'].forEach(function (g) {
       var box = $('sw-rit-' + g);
       box.innerHTML = Object.keys(R[g]).map(function (k) {
-        return '<button type="button" class="' + (ora[g] === k ? 'on' : '') + '" data-v="' + k + '" style="' + stile + '">' + schizzo[g](k) + R[g][k] + '</button>';
+        return '<button type="button" class="' + (ora[g] === k ? 'on' : '') + (star ? '' : ' lock') + '" data-v="' + k + '" style="' + stile + '">' + schizzo[g](k) + R[g][k] + (star ? '' : LUC) + '</button>';
       }).join('');
-      box.querySelectorAll('button').forEach(function (b) { b.onclick = function () { S.rit[g] = b.dataset.v; disegna(); }; });
+      box.querySelectorAll('button').forEach(function (b) {
+        b.onclick = function () { if (!star) { apriLucchetto(g); return; } S.rit[g] = b.dataset.v; disegna(); };
+      });
     });
   }
 
