@@ -162,6 +162,10 @@
   function inizioPagina() {
     var h = document.querySelector('.hero') || document.querySelector('header') || document.querySelector('nav');
     var y = h ? h.getBoundingClientRect().bottom + window.scrollY : 300;
+    // 6 dic 2026: sul Forum sotto la barra c'e' la riga delle categorie (.fs-sub):
+    // la prima carta toccava quella riga. Si parte sotto, nella parte blu.
+    var sub = document.querySelector('.fs-sub');
+    if (sub && !document.querySelector('.hero')) y = Math.max(y, sub.getBoundingClientRect().bottom + window.scrollY - STACCO + 30);
     return Math.max(200, y) + STACCO;
   }
 
@@ -218,7 +222,20 @@
   // Si prova la carta piu' grande; se cosi' ne entrano di meno, si scende.
   var MISURE = [MAX_L, 340, 300, 260, MIN_L];
 
+  // 6 dic 2026 (Alex: «la pubblicita' ha invaso la pagina» sul Forum): sugli schermi grandi
+  // alcune pagine ingrandiscono tutto con `zoom` su <html> (Forum: 1.25). Le misure
+  // (getBoundingClientRect, clientWidth) sono gia' ingrandite, ma top/left/width scritti
+  // nello stile vengono ingranditi DI NUOVO: le carte finivano piu' in basso, piu' larghe
+  // e sopra le domande del Forum. Si scrive nello stile la misura divisa per lo zoom.
+  function zoomPagina() {
+    var z = parseFloat(getComputedStyle(document.documentElement).zoom) || 1;
+    var zb = parseFloat(getComputedStyle(document.body).zoom) || 1;
+    return (z * zb) > 0 ? z * zb : 1;
+  }
+  var Z = 1;
+
   function piazza(W, tel, ost) {
+    Z = zoomPagina();
     var fondo = fondoPagina();
     var cw = document.documentElement.clientWidth;
     var presi = { sx: [], dx: [] };
@@ -252,8 +269,8 @@
         if (x0 < 0 || x1 > cw) continue;
 
         c.el.style.display = 'flex';
-        c.el.style.width = L + 'px';
-        var H = c.el.offsetHeight;
+        c.el.style.width = (L / Z) + 'px';
+        var H = c.el.getBoundingClientRect().height;
         var occ = presi[lato].concat(ost.filter(function (o) { return o.r > x0 && o.l < x1; }));
         var y = y0, ok = false;
         for (var giri = 0; giri < 400 && !ok; giri++) {
@@ -265,9 +282,9 @@
         }
         if (!ok || y + H > fondo - STACCO) { c.el.style.display = 'none'; continue; }
 
-        c.el.style.top = Math.round(y) + 'px';
-        if (lato === 'sx') { c.el.style.left = Math.round(x) + 'px'; c.el.style.right = 'auto'; }
-        else { c.el.style.right = Math.round(x) + 'px'; c.el.style.left = 'auto'; }
+        c.el.style.top = Math.round(y / Z) + 'px';
+        if (lato === 'sx') { c.el.style.left = Math.round(x / Z) + 'px'; c.el.style.right = 'auto'; }
+        else { c.el.style.right = Math.round(x / Z) + 'px'; c.el.style.left = 'auto'; }
         presi[lato].push({ top: y, bot: y + H });
         ultimo = y;
         c.messo = true;
@@ -317,6 +334,32 @@
       var tm;
       window.addEventListener('resize', function () { clearTimeout(tm); tm = setTimeout(sistema, 250); }, { passive: true });
       window.addEventListener('load', function () { setTimeout(sistema, 100); });
+      // 6 dic 2026: le domande del Forum e le foto arrivano anche dopo i 9,5 s:
+      // se la pagina cambia altezza si rimisura (al massimo 12 volte, mai all'infinito).
+      // Si guardano i blocchi della pagina (figli del body), non il body: con
+      // html,body{height:100%} il body non cambia misura anche se la pagina si allunga.
+      // La fascia dei marchi NON si guarda: la accendiamo e spegniamo noi, e la pagina
+      // andrebbe su e giu' all'infinito. Conta solo quando un blocco cambia la SUA altezza.
+      if (window.ResizeObserver) {
+        var alte = new WeakMap(), volte = 0, tr;
+        var ro = new ResizeObserver(function (voci) {
+          var cambiato = false;
+          voci.forEach(function (v) {
+            var h = v.target.getBoundingClientRect().height, prima = alte.get(v.target);
+            alte.set(v.target, h);
+            if (prima !== undefined && Math.abs(h - prima) >= 40) cambiato = true;
+          });
+          if (!cambiato || volte >= 30) return;
+          volte++;
+          clearTimeout(tr); tr = setTimeout(sistema, 400);
+        });
+        var fa = laFascia();
+        Array.prototype.forEach.call(document.body.children, function (b) {
+          if (/^(SCRIPT|STYLE|LINK|NOSCRIPT)$/.test(b.tagName) || b.classList.contains('tml-card')) return;
+          if (fa && (b === fa || b.contains(fa))) return;
+          ro.observe(b);
+        });
+      }
     } catch (e) {
       // qualcosa e' andato storto: si rimette la fascia di prima
       document.documentElement.classList.remove('ti-marchi-lati');

@@ -61,8 +61,8 @@
       /* 28 nov 2026: anche la pagina di accesso aperta dal gestionale (login-impresa?redirect=gestionale,
          la usa l'app iPhone «Gestionale Edilizia») mostra il logo del gestionale. */
       var accessoGest = /^\/login-impresa/.test(path) && /[?&]redirect=gestionale(&|$)/.test(location.search);
-      var logo = (/^\/gestionale/.test(path) || accessoGest) ? '/img/trovaimpresa-gestionale-logo.svg' : (/^\/forum/.test(path) ? '/img/trovaimpresa-forum-edilizia-logo.svg' : (/^\/lavoro-edilizia/.test(path) ? '/img/trovaimpresa-lavoro-edilizia-logo.svg' : '/img/trovaimpresa-logo.svg'));
-      var home = /^\/gestionale/.test(path) ? '/gestionale' : (/^\/forum/.test(path) ? '/forum' : (/^\/lavoro-edilizia/.test(path) ? '/lavoro-edilizia' : '/'));
+      var logo = (/^\/gestionale/.test(path) || accessoGest) ? '/img/trovaimpresa-gestionale-logo.svg' : (/^\/forum/.test(path) ? '/img/trovaimpresa-forum-edilizia-logo.svg' : (/^\/lavoro-edilizia/.test(path) ? '/img/trovaimpresa-lavoro-edilizia-logo.svg' : (/^\/sito-web/.test(path) ? '/img/sito-web/trovaimpresa-sito-web-logo.svg' : '/img/trovaimpresa-logo.svg')));
+      var home = /^\/gestionale/.test(path) ? '/gestionale' : (/^\/forum/.test(path) ? '/forum' : (/^\/lavoro-edilizia/.test(path) ? '/lavoro-edilizia' : (/^\/sito-web/.test(path) ? '/sito-web' : '/')));
       var h = '<div class="tbm-top"><a class="tbm-logo" href="' + home + '"><img src="' + logo + '" alt="TrovaImpresa"></a><button type="button" class="tbm-mn" aria-expanded="false">&#9776; Menu</button></div><div class="tbm-panel">' +
         '<a class="tbm-btn" href="' + (path === '/' || path === '/index' ? '/login-impresa' : '/') + '">Accedi al sito TrovaImpresa</a>' +
         '<a class="tbm-btn" href="' + (/^\/gestionale/.test(path) ? '/login-impresa?redirect=gestionale' : '/gestionale') + '">Accedi al gestionale</a>' +
