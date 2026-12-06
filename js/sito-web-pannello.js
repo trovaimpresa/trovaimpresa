@@ -24,7 +24,7 @@
   var S = {             /* lo stato del questionario */
     riga: null, piano: 'base', periodo: 'mese', indirizzo: '', frase: '', lavori: [], colore: 'blu',
     foto: [], fotoDisponibili: [], wa: { on: true, numero: '' }, tel: { on: true, numero: '' },
-    email: { on: false }, chi: '', fb: '', ig: '', liberoTimer: null, libero: true, caricato: false,
+    email: { on: false }, emailImpresa: '', chi: '', fb: '', ig: '', liberoTimer: null, libero: true, caricato: false,
     logo: { modello: 0, scritta: '', sotto: '', icona: 'martello' },   /* solo Sito Star (js/sito-logo.js) */
     qr: { url: '', png: '' }
   };
@@ -77,6 +77,11 @@
   '#sec-sito-web .sw-spunta{display:flex;align-items:center;gap:12px;font-size:17px;font-weight:700;color:#1a1a1a;border:1.5px solid #d6dde7;border-radius:12px;padding:12px 15px;cursor:pointer}' +
   '#sec-sito-web .sw-spunta input[type=checkbox]{width:22px;height:22px;accent-color:#0066ff;flex:0 0 22px}' +
   '#sec-sito-web .sw-spunta input[type=tel]{margin-left:auto;max-width:220px;padding:9px 12px}' +
+  '#sec-sito-web .sw-spunta input[type=radio]{width:22px;height:22px;accent-color:#0066ff;flex:0 0 22px;margin:0}' +
+  '#sec-sito-web .sw-spunta small{display:block;font-size:15px;font-weight:500;color:#5a6472;margin-top:3px}' +
+  '#sec-sito-web .sw-spunta>span{flex:1 1 0;min-width:0}' +
+  '#sec-sito-web .sw-spunta .sw-facolt{margin-left:8px;white-space:nowrap}' +
+  '#sec-sito-web .sw-spunta:has(input:checked){border-color:#0066ff;background:#f0f6ff}' +
   '#sec-sito-web .sw-social{display:grid;grid-template-columns:1fr 1fr;gap:12px}' +
   '#sec-sito-web .sw-social label{font-size:15px;font-weight:800;color:#3f4652;display:block;margin-bottom:6px}' +
   '#sec-sito-web .sw-azioni{display:flex;gap:14px;flex-wrap:wrap}' +
@@ -320,7 +325,14 @@
           '<button type="button" class="sw-btn bianco" id="sw-adesivo-pdf">' + ic('<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/>') + ' Adesivo per il furgone (PDF)</button>' +
           '<div class="sw-conta" id="sw-loca-nota"></div></div></div></div>' +
 
-        '<div class="sw-d" id="sw-d-maps" style="border-top-color:#0a7a3a"><div class="sw-d-tit"><span class="sw-n" style="background:#0a7a3a">11</span>Fatti trovare su Google Maps <span class="sw-facolt">Gratis</span></div>' +
+        '<div class="sw-d" id="sw-d-email"><div class="sw-d-tit"><span class="sw-n">11</span>Vuoi anche un\'email col nome della tua impresa?</div>' +
+          '<div class="sw-righe">' +
+            '<label class="sw-spunta"><input type="radio" name="sw-em" value="no"><span>No, mi basta la mia email di sempre</span></label>' +
+            '<label class="sw-spunta"><input type="radio" name="sw-em" value="inoltro"><span>Sì, che arrivi nella mia email di sempre<span class="sw-facolt">Gratis</span><small class="sw-em-es"></small></span></label>' +
+            '<label class="sw-spunta"><input type="radio" name="sw-em" value="casella"><span>Sì, una casella vera tutta mia<span class="sw-facolt">A pagamento</span><small>Con la sua password, anche sul telefono</small></span></label>' +
+          '</div></div>' +
+
+        '<div class="sw-d" id="sw-d-maps" style="border-top-color:#0a7a3a"><div class="sw-d-tit"><span class="sw-n" style="background:#0a7a3a">12</span>Fatti trovare su Google Maps <span class="sw-facolt">Gratis</span></div>' +
           '<p class="sw-mp-intro">Chi cerca un\'impresa vicino a casa guarda prima la mappa di Google. Con la tua scheda compari lì, con il link al tuo sito.</p>' +
           '<ol class="sw-mp-passi">' +
             '<li><span>Tocca <b>Apri Google</b> qui sotto ed entra con il tuo account Google (Gmail).</span></li>' +
@@ -414,6 +426,7 @@
     $('sw-wa').oninput = function () { S.wa.numero = this.value; };
     $('sw-tel').oninput = function () { S.tel.numero = this.value; };
     $('sw-chi').oninput = function () { S.chi = this.value; };
+    sec.querySelectorAll('input[name=sw-em]').forEach(function (r) { r.onchange = function () { S.emailImpresa = this.value; }; });
     $('sw-fb').oninput = function () { S.fb = this.value; };
     $('sw-ig').oninput = function () { S.ig = this.value; };
     $('sw-lg-scritta').oninput = function () { S.logo.scritta = this.value; disegnaLogo(); };
@@ -529,6 +542,10 @@
     /* logo e locandina: solo Sito Star */
     $('sw-d-logo').style.display = star ? '' : 'none';
     $('sw-d-loca').style.display = star ? '' : 'none';
+    $('sw-d-email').style.display = star ? '' : 'none';
+    document.querySelectorAll('#sec-sito-web input[name=sw-em]').forEach(function (r) { r.checked = r.value === S.emailImpresa; });
+    var es = document.querySelector('#sec-sito-web .sw-em-es');
+    if (es) es.textContent = 'Es. info@' + (S.indirizzo || 'nome') + '.it';
     if (star) disegnaLogo();
 
     /* foto */
@@ -930,6 +947,7 @@
       S.tel = { on: !!(k.telefono && k.telefono.on), numero: (k.telefono && k.telefono.numero) || '' };
       S.email = { on: !!(k.email && k.email.on) };
       S.chi = riga.chi_siamo || ''; S.fb = riga.facebook || ''; S.ig = riga.instagram || '';
+      S.emailImpresa = riga.email_impresa || '';
       S.logo = logoDiPartenza(i, riga.logo);
     } else {
       /* prima volta: tutto quello che si puo' lo prendiamo dal profilo */
@@ -970,6 +988,7 @@
       chi_siamo: S.chi.trim().slice(0, 600) || null,
       facebook: S.fb.trim() || null,
       instagram: S.ig.trim() || null,
+      email_impresa: (S.piano === 'star' && S.emailImpresa) ? S.emailImpresa : null,
       logo: (S.piano === 'star' && S.logo.modello) ? {
         modello: S.logo.modello, icona: S.logo.icona,
         scritta: (S.logo.scritta.trim() || nomeImpresa(i)).slice(0, 40),
