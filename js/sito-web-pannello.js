@@ -65,6 +65,8 @@
   '#sec-sito-web .sw-conta{margin-top:10px;font-size:15px;font-weight:700;color:#3f4652}' +
   '#sec-sito-web .sw-colori{display:grid;grid-template-columns:repeat(8,1fr);gap:12px}' +
   /* 6 dic 2026: la scrittura (dentro la domanda 5) */
+  '#sec-sito-web .sw-indietro{margin-left:auto;font:inherit;font-size:16px;font-weight:800;color:#0066ff;background:#fff;border:2px solid #0066ff;border-radius:12px;padding:9px 16px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}' +
+  '#sec-sito-web .sw-indietro svg{width:20px;height:20px}' +
   '#sec-sito-web .sw-sotto{font-size:17px;font-weight:800;color:#0a2a4d;margin:22px 0 10px}' +
   '#sec-sito-web .sw-car{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}' +
   '#sec-sito-web .sw-car button{border:2px solid #d6dde7;border-radius:14px;padding:14px 10px;cursor:pointer;background:#fff;font:inherit;font-size:15px;font-weight:700;color:#3f4652}' +
@@ -440,7 +442,7 @@
           '<div class="sw-altro"><input type="text" id="sw-lavoro-altro" maxlength="40" placeholder="Un altro lavoro…"><button type="button" id="sw-lavoro-add">Aggiungi</button></div>' +
           '<div class="sw-conta" id="sw-conta"></div></div>' +
 
-        '<div class="sw-d"><div class="sw-d-tit"><span class="sw-n">5</span>Il colore e la grafica</div>' +
+        '<div class="sw-d"><div class="sw-d-tit"><span class="sw-n">5</span>Il colore e la grafica<button type="button" class="sw-indietro" id="sw-indietro" style="display:none">' + ic('<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>') + ' Torna a com\'era prima</button></div>' +
           '<div class="sw-colori" id="sw-colori"></div>' +
           '<div class="sw-sotto">La scrittura dei titoli</div><div class="sw-car" id="sw-car"></div>' +
           '<div class="sw-sotto">La parte in alto</div><div class="sw-testate" id="sw-testate"></div>' +
@@ -592,6 +594,7 @@
       catch (e) { messaggio('Non riesco a copiare. Il link è: ' + u, false); }
     };
     $('sw-vedi').onclick = vediSito;
+    $('sw-indietro').onclick = tornaComeraPrima;
     $('sw-attiva').onclick = attiva;
   }
 
@@ -711,6 +714,7 @@
     $('sw-testate').querySelectorAll('button').forEach(function (b) { b.onclick = function () { S.testata = b.dataset.t; disegna(); }; });
     disegnaSezioni();
     disegnaRitocchi(star, CC);
+    disegnaIndietro();
 
     /* logo e locandina: solo Sito Star */
     $('sw-d-logo').style.display = star ? '' : 'none';
@@ -1240,6 +1244,7 @@
 
     var riga = r && r.data;
     S.riga = riga || null;
+    fotoSalvato();
     if (riga) {
       S.piano = riga.piano; S.periodo = riga.periodo; S.indirizzo = riga.indirizzo; S.frase = riga.frase || '';
       S.lavori = riga.lavori || []; S.colore = window.SITO_COLORI[riga.colore] ? riga.colore : 'blu'; S.foto = riga.foto || [];
@@ -1274,6 +1279,44 @@
     disegna();
   }
 
+  /* 6 dic 2026: «torna a com'era prima». Dentro aspetto.prima sta il colore + la grafica
+     com'erano PRIMA dell'ultimo salvataggio che li ha cambiati (niente colonna nuova). */
+  function aspettoOra() {
+    return Object.assign({}, (S.riga && S.riga.aspetto) || {}, { carattere: S.carattere }, S.testata ? { testata: window.sitoTestata(S.piano, S.testata) } : {}, S.sezioni ? { sezioni: S.sezioni } : {}, S.rit);
+  }
+  function senzaPrima(a) { var x = Object.assign({}, a || {}); delete x.prima; return x; }
+  function lookNorm(colore, a) {
+    a = a || {};
+    var R = window.sitoRitocchi('star', a);
+    return JSON.stringify([colore, a.carattere || 'moderno', a.testata || '', a.sezioni || null, R.tema, R.pulsanti, R.galleria]);
+  }
+  function fotoSalvato() { S.salvato = S.riga ? JSON.parse(JSON.stringify({ colore: S.riga.colore, aspetto: senzaPrima(S.riga.aspetto) })) : null; }
+  function lookSalvato() { return S.salvato || null; }
+  function prima() { var p = S.riga && S.riga.aspetto && S.riga.aspetto.prima; return (p && p.aspetto) ? p : null; }
+  function disegnaIndietro() {
+    var b = $('sw-indietro'); if (!b) return;
+    var p = prima();
+    b.style.display = (p && lookNorm(p.colore, p.aspetto) !== lookNorm(S.colore, aspettoOra())) ? '' : 'none';
+  }
+  function tornaComeraPrima() {
+    var p = prima(); if (!p) return;
+    S.riga.aspetto = Object.assign({}, senzaPrima(p.aspetto), { prima: p });
+    S.colore = window.SITO_COLORI[p.colore] ? p.colore : 'blu';
+    S.carattere = window.SITO_CARATTERI[p.aspetto.carattere] ? p.aspetto.carattere : 'moderno';
+    S.testata = window.SITO_TESTATE[p.aspetto.testata] ? p.aspetto.testata : '';
+    S.sezioni = null; S.rit = {};
+    disegna();
+    messaggio('Fatto: colori e grafica sono come prima. Premi «Vedi il sito» per salvarli.', true);
+  }
+
+  /* se colore/grafica sono cambiati rispetto all'ultimo salvato, il salvato di prima diventa «com'era prima» */
+  function aspettoPerSalvare() {
+    var a = senzaPrima(aspettoOra()), v = lookSalvato(), p = prima();
+    if (v && lookNorm(v.colore, v.aspetto) !== lookNorm(S.colore, a)) a.prima = v;
+    else if (p) a.prima = p;
+    return a;
+  }
+
   function datiDaSalvare() {
     var i = impresa();
     return {
@@ -1284,7 +1327,7 @@
       frase: S.frase.trim().slice(0, 110),
       lavori: S.lavori.slice(0, max().lavori),
       colore: S.colore,
-      aspetto: Object.assign({}, (S.riga && S.riga.aspetto) || {}, { carattere: S.carattere }, S.testata ? { testata: window.sitoTestata(S.piano, S.testata) } : {}, S.sezioni ? { sezioni: S.sezioni } : {}, S.rit),
+      aspetto: aspettoPerSalvare(),
       foto: S.foto.slice(0, max().foto),
       contatti: {
         whatsapp: { on: S.wa.on, numero: S.wa.numero.trim() },
@@ -1319,6 +1362,7 @@
       return false;
     }
     S.riga = r.data[0];
+    fotoSalvato();
     return true;
   }
 
