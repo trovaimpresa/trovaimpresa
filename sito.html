@@ -318,7 +318,11 @@
     var q = new URLSearchParams(location.search).get('s');
     if (q) return q.toLowerCase();
     if (/\.trovaimpresa\.com$/.test(h) && h !== 'www.trovaimpresa.com') return h.replace(/\.trovaimpresa\.com$/, '');
-    if (h.indexOf('trovaimpresa') < 0 && h !== 'localhost' && h !== '127.0.0.1') return h.replace(/^www\./, '');
+    /* 6 dic 2026: prima si scartava ogni indirizzo con dentro «trovaimpresa» e il
+       dominio di prova admintrovaimpresa.it dava «Sito non trovato». Si scartano
+       solo i NOSTRI indirizzi, come fa netlify/edge-functions/sito-host.js. */
+    var nostri = ['trovaimpresa.com', 'www.trovaimpresa.com', 'trovaimpresa.it', 'www.trovaimpresa.it', 'localhost', '127.0.0.1'];
+    if (nostri.indexOf(h) < 0 && !/\.netlify\.app$/.test(h)) return h.replace(/^www\./, '');
     return '';
   }
 

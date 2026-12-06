@@ -458,7 +458,7 @@ body .prezzo-box,body .seo-box,body .card,body .nol-card,body .piano-card,body .
     function cardHTML(a) {
       return `
         <a class="card" href="${a.url_esterno ? escapeHtml(a.url_esterno) : 'articolo.html?slug=' + encodeURIComponent(a.slug)}">
-          <img class="cover" src="${a.immagine ? escapeHtml(a.immagine) : 'img/blog-placeholder.jpg'}" alt="${escapeHtml(a.titolo)}" onerror="this.style.display='none'">
+          ${a.immagine ? `<img class="cover" src="${escapeHtml(a.immagine)}" alt="${escapeHtml(a.titolo)}" onerror="this.style.display='none'">` : ''}
           <div class="body">
             <span class="cat">${CATEGORIE[a.categoria] || 'Guida'}</span>
             <h3>${escapeHtml(a.titolo)}</h3>
