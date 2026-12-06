@@ -1884,6 +1884,21 @@ if(d.logo_url&&d.logo_url!=='/img/logo.png')document.getElementById('avatar-wrap
     /* 29 ott 2026: lo stesso sito, in grande nella fascia */
     const hs=document.getElementById('hero-sito');
     if(sito&&sl&&hs){hs.href=sl.href;document.getElementById('hero-sito-d').textContent=sl.textContent.replace(/\/$/,'');hs.style.display=''}
+    /* 6 dic 2026 — IL SITO TROVAIMPRESA DELL'IMPRESA NELLA SUA SCHEDA.
+       Se l'impresa ha il Sito Base/Star ACCESO e non ha scritto un sito suo,
+       il pulsante «Visita il sito web» porta li': Google trova cosi' i siti
+       delle imprese da una pagina che gia' conosce. Se ha scritto un sito suo,
+       resta quello. Errore o niente sito: la scheda resta com'e'.
+       Funzione SQL `sito_di_impresa` (sql/2026-12-06-sito-di-impresa.sql). */
+    if(!sito&&d.id){
+      fetch(`${SU}/rest/v1/rpc/sito_di_impresa`,{method:'POST',headers:{'apikey':SK,'Content-Type':'application/json'},body:JSON.stringify({_id:Number(d.id)})})
+        .then(function(r){return r.ok?r.json():null}).then(function(u){
+          if(typeof u!=='string'||!/^https:\/\//.test(u))return;
+          const _v=u.replace(/^https?:\/\//,'').replace(/\/$/,'');
+          if(sl){sl.href=u;sl.textContent=_v;if(cs)cs.style.display=''}
+          if(hs){hs.href=u;document.getElementById('hero-sito-d').textContent=_v;hs.style.display=''}
+        }).catch(function(){});
+    }
     /* ⛔ 1 SETTEMBRE 2026 — IL WHATSAPP, FINALMENTE MOSTRATO.
        Contati nel database: 26 imprese pubbliche ce l'hanno, e non compariva
        da nessuna parte.
