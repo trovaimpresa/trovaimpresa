@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Sito</title>
 <meta name="description" content="">
+<!-- 6 dic 2026 — NIENTE FUMETTO DI TROVAIMPRESA SUI SITI DELLE IMPRESE.
+     L'assistente lo infila Netlify da solo su tutte le pagine (snippet
+     injection del pannello) e sul sito dell'impresa l'indirizzo e' «/»,
+     che lui scambia per la nostra home. Questa riga gli dice «gia' fatto»
+     e lui non disegna niente. Deve stare PRIMA di ogni altro script. -->
+<script>window.__assistenteTI=true;</script>
 <!-- =====================================================================
      4 dic 2026 — LO STAMPO DEL SITO WEB DELLE IMPRESE (Base e Star)
 
