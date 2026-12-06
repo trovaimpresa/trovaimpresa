@@ -63,6 +63,36 @@
     var T = window.SITO_TESTATE[k], p = piano === 'star' ? 'star' : 'base';
     return (T && T.piani.indexOf(p) >= 0) ? k : (p === 'star' ? 'foto' : 'colore');
   };
+  /* 6 dic 2026 (gradino 3): le parti del sito fra la parte in alto (sempre prima)
+     e «Chiedi un preventivo + contatti» (sempre ultimi). Si sceglie in
+     siti_imprese.aspetto.sezioni = [{k:'foto',on:false}, ...].
+     Base: solo mostra/nascondi, ordine fisso. Star: anche l'ordine.
+     Senza scelta = tutte accese, nell'ordine di sempre. Chiavi uguali nei due piani. */
+  window.SITO_SEZIONI = {
+    base: [
+      { k: 'lavori', nome: 'I lavori che facciamo' }, { k: 'foto', nome: 'Foto dei cantieri' },
+      { k: 'chi', nome: 'Chi siamo' }, { k: 'recensioni', nome: 'Cosa dicono i clienti' }
+    ],
+    star: [
+      { k: 'numeri', nome: 'I numeri' }, { k: 'lavori', nome: 'I nostri servizi' },
+      { k: 'passi', nome: 'Come funziona' }, { k: 'chi', nome: 'Chi siamo' },
+      { k: 'foto', nome: 'I nostri lavori (foto)' }, { k: 'recensioni', nome: 'Cosa dicono i clienti' },
+      { k: 'domande', nome: 'Domande frequenti' }
+    ]
+  };
+  /* l'elenco giusto per il piano: [{k, nome, on}] nell'ordine in cui si vedono */
+  window.sitoSezioni = function (piano, salvate) {
+    var def = window.SITO_SEZIONI[piano === 'star' ? 'star' : 'base'];
+    var chiavi = def.map(function (d) { return d.k; });
+    var lista = Array.isArray(salvate) ? salvate.filter(function (x) { return x && chiavi.indexOf(x.k) >= 0; }) : [];
+    var ordine = [];
+    if (piano === 'star') lista.forEach(function (x) { if (ordine.indexOf(x.k) < 0) ordine.push(x.k); });
+    chiavi.forEach(function (k) { if (ordine.indexOf(k) < 0) ordine.push(k); });
+    return ordine.map(function (k) {
+      var d = def[chiavi.indexOf(k)], s = lista.filter(function (x) { return x.k === k; })[0];
+      return { k: k, nome: d.nome, on: !(s && s.on === false) };
+    });
+  };
   window.SITO_PIANI = {
     base: { nome: 'Sito Base', mese: 9,  anno: 89,  lavori: 3, foto: 6 },
     star: { nome: 'Sito Star', mese: 29, anno: 290, lavori: 6, foto: 8 }

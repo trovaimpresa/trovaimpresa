@@ -22,7 +22,7 @@
   };
 
   var S = {             /* lo stato del questionario */
-    riga: null, piano: 'base', periodo: 'mese', indirizzo: '', frase: '', lavori: [], colore: 'blu', carattere: 'moderno', testata: '',
+    riga: null, piano: 'base', periodo: 'mese', indirizzo: '', frase: '', lavori: [], colore: 'blu', carattere: 'moderno', testata: '', sezioni: null,
     foto: [], fotoDisponibili: [], wa: { on: true, numero: '' }, tel: { on: true, numero: '' },
     email: { on: false }, emailImpresa: '', chi: '', fb: '', ig: '', liberoTimer: null, libero: true, caricato: false,
     logo: { modello: 0, scritta: '', sotto: '', icona: 'martello' },   /* solo Sito Star (js/sito-logo.js) */
@@ -102,6 +102,42 @@
   '#sec-sito-web .sw-m-head.st-logo .sw-m-tondo.lg{background:transparent;padding:0;border:0}' +
   '#sec-sito-web .sw-m-head.st-logo .sw-m-tondo.lg~.sw-m-nome{display:none}' +
   '#sec-sito-web .sw-m-head.st-logo .sw-m-tondo.lg svg{height:96px}' +
+  /* 6 dic 2026 (gradino 3): le parti del sito, una riga intera per parte */
+  '#sec-sito-web .sw-sezioni{display:grid;gap:10px}' +
+  '#sec-sito-web .sw-sez{display:flex;align-items:center;gap:10px;border:1.5px solid #d6dde7;border-radius:12px;padding:8px 10px 8px 15px;background:#fff;min-height:62px;box-sizing:border-box}' +
+  '#sec-sito-web .sw-sez label{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:12px;cursor:pointer;font-size:17px;font-weight:700;color:#1a1a1a}' +
+  '#sec-sito-web .sw-sez input[type=checkbox]{width:24px;height:24px;accent-color:#0066ff;flex:0 0 24px;margin:0}' +
+  '#sec-sito-web .sw-sez label span{min-width:0}' +
+  '#sec-sito-web .sw-sez small{display:block;font-size:15px;font-weight:600;color:#5a6472;margin-top:2px}' +
+  '#sec-sito-web .sw-sez:has(input:checked){border-color:#0066ff;background:#f0f6ff}' +
+  '#sec-sito-web .sw-sez:not(:has(input:checked)) label>span{color:#6b7380;text-decoration:line-through}' +
+  '#sec-sito-web .sw-sez:not(:has(input:checked)) label small{text-decoration:none}' +
+  '#sec-sito-web .sw-sez button{flex:0 0 46px;width:46px;height:46px;border-radius:10px;border:1.5px solid #cfd8e3;background:#fff;color:#0a2a4d;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}' +
+  '#sec-sito-web .sw-sez button svg{width:24px;height:24px}' +
+  '#sec-sito-web .sw-sez button:hover:not([disabled]){border-color:#0066ff;color:#0066ff}' +
+  '#sec-sito-web .sw-sez button[disabled]{opacity:.3;cursor:default}' +
+  '#sec-sito-web .sw-sez.fissa{background:#f3f5f8;border-style:dashed;color:#3f4652;font-size:17px;font-weight:700}' +
+  '#sec-sito-web .sw-sez.fissa svg{width:22px;height:22px;flex:0 0 22px;color:#5f6b7a}' +
+  '#sec-sito-web .sw-sez.fissa span{flex:1 1 0;min-width:0}' +
+  '#sec-sito-web .sw-sez.fissa em{font-style:normal;font-size:15px;font-weight:700;color:#5f6b7a;white-space:nowrap}' +
+  '#sec-sito-web .sw-sez.sposta{animation:swSposta .45s ease}' +
+  '@keyframes swSposta{from{background:#fff4d6}}' +
+  '#sec-sito-web .sw-m-sez.gr{background:#f6f8fb}' +
+  '#sec-sito-web .sw-m-sez.ult{padding-bottom:18px}' +
+  '#sec-sito-web .sw-m-num{display:flex;justify-content:space-around;gap:8px;background:var(--c2);color:var(--t2,#fff);padding:14px 10px;text-align:center}' +
+  '#sec-sito-web .sw-m-num b{display:block;font-size:22px;line-height:1.1;font-family:var(--f-tit,inherit)}#sec-sito-web .sw-m-num span{font-size:13px;font-weight:700}' +
+  '#sec-sito-web .sw-m-passi{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}' +
+  '#sec-sito-web .sw-m-passi div{border:1px solid #e3e8ef;border-radius:10px;background:#fff;padding:10px 6px;text-align:center;font-size:14px;font-weight:700;color:#1a1a1a}' +
+  '#sec-sito-web .sw-m-passi i{display:flex;width:28px;height:28px;margin:0 auto 6px;border-radius:50%;background:var(--c1);color:#fff;font-style:normal;align-items:center;justify-content:center;font-size:14px}' +
+  '#sec-sito-web .sw-m-chi{margin:0;font-size:15px;line-height:1.5;color:#2b2f36;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}' +
+  '#sec-sito-web .sw-m-rec{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}' +
+  '#sec-sito-web .sw-m-rec div{border:1px solid #e3e8ef;border-radius:10px;background:#fff;padding:10px;font-size:14px;color:#3f4652}#sec-sito-web .sw-m-rec b{color:#f2b705;display:block}' +
+  '#sec-sito-web .sw-m-faq div{border-bottom:1px solid #e3e8ef;padding:8px 2px;font-size:15px;font-weight:700;color:#1a1a1a}' +
+  '#sec-sito-web .sw-m-prev{display:grid;grid-template-columns:1.3fr 1fr;gap:10px}' +
+  '#sec-sito-web .sw-m-prev>div{border:1px solid #e3e8ef;border-radius:10px;background:#fff;padding:10px;display:grid;gap:6px}' +
+  '#sec-sito-web .sw-m-prev i{display:block;height:12px;border-radius:4px;background:#eef1f5}' +
+  '#sec-sito-web .sw-m-prev i.bt{height:20px;background:var(--c2)}' +
+  '#sec-sito-web .sw-vede .sw-m-chi{font-size:17px}#sec-sito-web .sw-vede .sw-m-faq div,#sec-sito-web .sw-vede .sw-m-passi div,#sec-sito-web .sw-vede .sw-m-rec div{font-size:16px}' +
   '#sec-sito-web .sw-col{border:2px solid #d6dde7;border-radius:14px;padding:8px;cursor:pointer;background:#fff;font:inherit;font-size:14px;font-weight:700;color:#3f4652}' +
   '#sec-sito-web .sw-col.on{border-color:#0066ff;box-shadow:0 0 0 3px rgba(0,102,255,.2)}' +
   '#sec-sito-web .sw-col i{display:block;height:46px;border-radius:9px;margin-bottom:6px}' +
@@ -249,6 +285,8 @@
   ' #sec-sito-web .sw-colori{grid-template-columns:repeat(4,1fr)}' +
   ' #sec-sito-web .sw-car{grid-template-columns:repeat(2,1fr)}' +
   ' #sec-sito-web .sw-testate{grid-template-columns:repeat(2,1fr)}' +
+  ' #sec-sito-web .sw-sez{padding-left:12px;gap:8px}' +
+  ' #sec-sito-web .sw-sez.fissa em{white-space:normal;text-align:right;max-width:90px}' +
   ' #sec-sito-web .sw-foto{grid-template-columns:repeat(4,1fr)}' +
   ' #sec-sito-web .sw-social{grid-template-columns:1fr}' +
   ' #sec-sito-web .sw-loca{grid-template-columns:1fr}' +
@@ -363,7 +401,8 @@
         '<div class="sw-d"><div class="sw-d-tit"><span class="sw-n">5</span>Il colore e la grafica</div>' +
           '<div class="sw-colori" id="sw-colori"></div>' +
           '<div class="sw-sotto">La scrittura dei titoli</div><div class="sw-car" id="sw-car"></div>' +
-          '<div class="sw-sotto">La parte in alto</div><div class="sw-testate" id="sw-testate"></div></div>' +
+          '<div class="sw-sotto">La parte in alto</div><div class="sw-testate" id="sw-testate"></div>' +
+          '<div class="sw-sotto">Le parti del sito</div><div class="sw-sezioni" id="sw-sezioni"></div></div>' +
 
         '<div class="sw-d"><div class="sw-d-tit"><span class="sw-n">6</span>Le foto dei tuoi lavori</div>' +
           '<div class="sw-foto" id="sw-foto"></div><div class="sw-conta" id="sw-foto-conta"></div></div>' +
@@ -431,8 +470,7 @@
         '<div class="sw-m" id="sw-m">' +
           '<div class="sw-m-head" id="sw-m-head"><div class="sw-m-testo"><div class="sw-m-tondo" id="sw-m-tondo"></div><div class="sw-m-nome" id="sw-m-nome"></div><div class="sw-m-citta" id="sw-m-citta"></div>' +
           '<div class="sw-m-frase" id="sw-m-frase"></div><div class="sw-m-btn" id="sw-m-btn"></div></div><div class="sw-m-lato" id="sw-m-lato"></div></div>' +
-          '<div class="sw-m-sez"><h4>I lavori che facciamo</h4><div class="sw-m-card" id="sw-m-card"></div></div>' +
-          '<div class="sw-m-sez"><h4>Foto dei cantieri</h4><div class="sw-m-foto" id="sw-m-foto"></div></div>' +
+          '<div id="sw-m-sezioni"></div>' +
           '<div class="sw-m-bollino">Ci trovi su <b>Trova<i>Impresa</i></b></div>' +
         '</div>' +
         '<div class="sw-vede-piede">Nome, logo, città e recensioni li prendiamo dal tuo profilo.</div>' +
@@ -492,7 +530,7 @@
     $('sw-email-on').onchange = function () { S.email.on = this.checked; disegnaVede(); };
     $('sw-wa').oninput = function () { S.wa.numero = this.value; };
     $('sw-tel').oninput = function () { S.tel.numero = this.value; };
-    $('sw-chi').oninput = function () { S.chi = this.value; };
+    $('sw-chi').oninput = function () { S.chi = this.value; disegnaSezioni(); disegnaVede(); };
     sec.querySelectorAll('input[name=sw-em]').forEach(function (r) { r.onchange = function () { S.emailImpresa = this.value; }; });
     $('sw-fb').oninput = function () { S.fb = this.value; };
     $('sw-ig').oninput = function () { S.ig = this.value; };
@@ -626,6 +664,7 @@
       return '<button type="button" class="' + (k === tsc ? 'on' : '') + '" data-t="' + k + '" style="--tc1:' + CC.c1 + ';--tc2:' + CC.c2 + '">' + schizzo[k] + TT[k].nome + '</button>';
     }).join('');
     $('sw-testate').querySelectorAll('button').forEach(function (b) { b.onclick = function () { S.testata = b.dataset.t; disegna(); }; });
+    disegnaSezioni();
 
     /* logo e locandina: solo Sito Star */
     $('sw-d-logo').style.display = star ? '' : 'none';
@@ -885,6 +924,7 @@
     riga('Colore', (window.SITO_COLORI[r.colore] || {}).nome || r.colore);
     riga('Scrittura', ((window.SITO_CARATTERI[(r.aspetto || {}).carattere] || window.SITO_CARATTERI.moderno)).nome);
     riga('Parte in alto', window.SITO_TESTATE[window.sitoTestata(r.piano || S.piano, (r.aspetto || {}).testata)].nome);
+    riga('Parti del sito', window.sitoSezioni(r.piano || S.piano, (r.aspetto || {}).sezioni).filter(function (x) { return x.on; }).map(function (x) { return x.nome; }).join(', '));
     if ((r.lavori || []).length) { R.push('I lavori che fai:'); r.lavori.forEach(function (l) { R.push('  - ' + l); }); }
     if (r.chi_siamo) { R.push('Due righe su di te:'); R.push(r.chi_siamo); }
     R.push('');
@@ -998,6 +1038,78 @@
     var i = impresa() || {};
     return i.foto_copertina_url || S.foto[0] || (S.foto.length ? '' : S.fotoDisponibili[0]) || '';
   }
+  /* 6 dic 2026 (gradino 3): le parti del sito (SITO_SEZIONI in sito-web-comune.js).
+     Base: accendi/spegni. Star: anche su/giù. Si salva solo se l'impresa tocca qualcosa. */
+  var IC_LUC = '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>';
+  function sezioniOra() { return window.sitoSezioni(S.piano, S.sezioni || (S.riga && (S.riga.aspetto || {}).sezioni)); }
+  /* tutte le 7 parti, nell'ordine dello Star: cosi' cambiando piano non si perde niente */
+  function sezioniTutte(lista) {
+    var tutte = window.sitoSezioni('star', S.sezioni || (S.riga && (S.riga.aspetto || {}).sezioni));
+    if (S.piano === 'star') return lista.map(function (x) { return { k: x.k, on: x.on }; });
+    return tutte.map(function (x) { var b = lista.filter(function (y) { return y.k === x.k; })[0]; return { k: x.k, on: b ? b.on : x.on }; });
+  }
+  function notaSezione(k) {
+    var i = impresa() || {};
+    if (k === 'chi' && !S.chi.trim() && !(S.piano === 'star' && i.descrizione)) return 'Si vede se scrivi la domanda 8';
+    if (k === 'foto' && !S.foto.length) return 'Si vede se scegli le foto (domanda 6)';
+    if (k === 'recensioni' && !(i.num_recensioni > 0)) return 'Si vede quando hai le prime recensioni';
+    return '';
+  }
+  function disegnaSezioni(mosso) {
+    var star = S.piano === 'star', L = sezioniOra();
+    var su = '<path d="m6 15 6-6 6 6"/>', giu = '<path d="m6 9 6 6 6-6"/>';
+    var fissa = function (t, d) { return '<div class="sw-sez fissa">' + ic(IC_LUC, true) + '<span>' + t + '</span><em>' + d + '</em></div>'; };
+    $('sw-sezioni').innerHTML = fissa('La parte in alto', 'Sempre per prima') +
+      L.map(function (x, n) {
+        var nota = notaSezione(x.k);
+        return '<div class="sw-sez' + (x.k === mosso ? ' sposta' : '') + '" data-k="' + x.k + '"><label><input type="checkbox"' + (x.on ? ' checked' : '') + '><span>' + esc(x.nome) + (nota ? '<small>' + nota + '</small>' : '') + '</span></label>' +
+          (star ? '<button type="button" data-v="-1" aria-label="Sposta su"' + (n === 0 ? ' disabled' : '') + '>' + ic(su, true) + '</button>' +
+                  '<button type="button" data-v="1" aria-label="Sposta giù"' + (n === L.length - 1 ? ' disabled' : '') + '>' + ic(giu, true) + '</button>' : '') + '</div>';
+      }).join('') +
+      fissa('Chiedi un preventivo e contatti', 'Sempre per ultimi');
+    $('sw-sezioni').querySelectorAll('.sw-sez[data-k]').forEach(function (r) {
+      var k = r.dataset.k;
+      r.querySelector('input').onchange = function () {
+        var L2 = sezioniOra(); L2.forEach(function (x) { if (x.k === k) x.on = !x.on; });
+        S.sezioni = sezioniTutte(L2); disegnaSezioni(); disegnaVede();
+      };
+      r.querySelectorAll('button').forEach(function (b) {
+        b.onclick = function () {
+          var L2 = sezioniOra(), n = L2.findIndex(function (x) { return x.k === k; }), m = n + Number(b.dataset.v);
+          if (m < 0 || m >= L2.length) return;
+          var t = L2[n]; L2[n] = L2[m]; L2[m] = t;
+          S.sezioni = sezioniTutte(L2); disegnaSezioni(k); disegnaVede();
+          var nb = $('sw-sezioni').querySelector('.sw-sez[data-k="' + k + '"] button[data-v="' + b.dataset.v + '"]');
+          if (nb && !nb.disabled) nb.focus();
+        };
+      });
+    });
+  }
+  /* «Come viene»: le parti nello stesso ordine e con le stesse regole del sito vero */
+  function vedeSezioni() {
+    var i = impresa() || {}, star = S.piano === 'star', n = 0;
+    var ff = (S.foto.length ? S.foto : S.fotoDisponibili.slice(0, max().foto)).slice(0, 6);
+    var anniF = i.anno_fondazione ? (new Date().getFullYear() - Number(i.anno_fondazione)) : 0;
+    var blocco = function (tit, dentro) { return '<div class="sw-m-sez' + ((n++ % 2) ? ' gr' : '') + '"><h4>' + tit + '</h4>' + dentro + '</div>'; };
+    var pezzo = {
+      numeri: function () {
+        var nn = [];
+        if (anniF > 0) nn.push([anniF, 'anni']);
+        if (i.num_recensioni > 0) nn.push([i.num_recensioni, 'recensioni']);
+        if (S.lavori.length) nn.push([S.lavori.length, 'tipi di lavori']);
+        return nn.length >= 2 ? '<div class="sw-m-num">' + nn.map(function (x) { return '<div><b>' + esc(x[0]) + '</b><span>' + esc(x[1]) + '</span></div>'; }).join('') + '</div>' : '';
+      },
+      lavori: function () { return S.lavori.length ? blocco(star ? 'I nostri servizi' : 'I lavori che facciamo', '<div class="sw-m-card">' + S.lavori.map(function (l) { return '<div>' + esc(l) + '</div>'; }).join('') + '</div>') : ''; },
+      passi: function () { return blocco('Come funziona', '<div class="sw-m-passi"><div><i>1</i>Ci contatti</div><div><i>2</i>Vediamo il lavoro</div><div><i>3</i>Lavoro fatto</div></div>'); },
+      chi: function () { var t = S.chi.trim() || (star ? (i.descrizione || '') : ''); return t ? blocco('Chi siamo', '<p class="sw-m-chi">' + esc(t) + '</p>') : ''; },
+      foto: function () { return ff.length ? blocco(star ? 'I nostri lavori' : 'Foto dei cantieri', '<div class="sw-m-foto">' + ff.map(function (u) { return '<div style="background-image:url(\'' + esc(u).replace(/'/g, '%27') + '\')"></div>'; }).join('') + '</div>') : ''; },
+      recensioni: function () { return i.num_recensioni > 0 ? blocco('Cosa dicono i clienti', '<div class="sw-m-rec"><div><b>★★★★★</b>Dal tuo profilo</div><div><b>★★★★★</b>Dal tuo profilo</div></div>') : ''; },
+      domande: function () { return blocco('Domande frequenti', '<div class="sw-m-faq"><div>Quanto costa un lavoro?</div><div>In che zona lavorate?</div></div>'); }
+    };
+    var html = sezioniOra().filter(function (x) { return x.on; }).map(function (x) { return pezzo[x.k](); }).join('');
+    return html + '<div class="sw-m-sez ult' + ((n % 2) ? ' gr' : '') + '"><h4>Chiedi un preventivo</h4><div class="sw-m-prev"><div><i></i><i></i><i class="bt"></i></div><div><i></i><i></i></div></div></div>';
+  }
+
   function disegnaVede() {
     var i = impresa() || {};
     var st = window.sitoTestata(S.piano, S.testata), ft = fotoTestata();
@@ -1030,9 +1142,7 @@
     if (S.tel.on) btn.push('<span class="ch">Chiama</span>');
     if (S.email.on && !btn.length) btn.push('<span class="ch">Scrivici</span>');
     $('sw-m-btn').innerHTML = btn.join('');
-    $('sw-m-card').innerHTML = S.lavori.map(function (l) { return '<div>' + esc(l) + '</div>'; }).join('');
-    var ff = S.foto.length ? S.foto : S.fotoDisponibili.slice(0, max().foto);
-    $('sw-m-foto').innerHTML = ff.slice(0, 6).map(function (u) { return '<div style="background-image:url(\'' + esc(u).replace(/'/g, '%27') + '\')"></div>'; }).join('');
+    $('sw-m-sezioni').innerHTML = vedeSezioni();
   }
 
   function riempiCampi() {
@@ -1063,6 +1173,7 @@
       S.lavori = riga.lavori || []; S.colore = window.SITO_COLORI[riga.colore] ? riga.colore : 'blu'; S.foto = riga.foto || [];
       S.carattere = window.SITO_CARATTERI[(riga.aspetto || {}).carattere] ? riga.aspetto.carattere : 'moderno';
       S.testata = window.SITO_TESTATE[(riga.aspetto || {}).testata] ? riga.aspetto.testata : '';
+      S.sezioni = null;   /* si legge da S.riga.aspetto.sezioni finché non si tocca */
       var k = riga.contatti || {};
       S.wa = { on: !!(k.whatsapp && k.whatsapp.on), numero: (k.whatsapp && k.whatsapp.numero) || '' };
       S.tel = { on: !!(k.telefono && k.telefono.on), numero: (k.telefono && k.telefono.numero) || '' };
@@ -1100,7 +1211,7 @@
       frase: S.frase.trim().slice(0, 110),
       lavori: S.lavori.slice(0, max().lavori),
       colore: S.colore,
-      aspetto: Object.assign({}, (S.riga && S.riga.aspetto) || {}, { carattere: S.carattere }, S.testata ? { testata: window.sitoTestata(S.piano, S.testata) } : {}),
+      aspetto: Object.assign({}, (S.riga && S.riga.aspetto) || {}, { carattere: S.carattere }, S.testata ? { testata: window.sitoTestata(S.piano, S.testata) } : {}, S.sezioni ? { sezioni: S.sezioni } : {}),
       foto: S.foto.slice(0, max().foto),
       contatti: {
         whatsapp: { on: S.wa.on, numero: S.wa.numero.trim() },

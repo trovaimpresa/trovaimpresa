@@ -128,7 +128,8 @@
   .eroe.a-colore::before{display:none}
   .eroe.a-colore .box,.eroe.a-logo .box{text-align:center;padding-top:80px;padding-bottom:84px}
   .eroe.a-colore h1,.eroe.a-colore .frase{margin-left:auto;margin-right:auto;text-align:center}
-  .eroe.a-colore .punti,.eroe.a-logo .punti{justify-content:center;grid-auto-flow:column;gap:26px}
+  .eroe.a-colore .punti,.eroe.a-logo .punti{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 26px}
+  .eroe.a-colore .punti li,.eroe.a-logo .punti li{white-space:nowrap}
   .eroe.a-colore .bottoni,.eroe.a-logo .bottoni{justify-content:center}
   .eroe.a-meta{display:grid;grid-template-columns:11fr 9fr;align-items:stretch;padding:0}
   .eroe.a-meta::before{display:none}
@@ -143,7 +144,7 @@
   .eroe .logo-gr .tondo{width:190px;height:190px;font-size:66px;margin:0}
   .eroe.a-logo h1{margin:0 auto 14px}
   .eroe.a-logo .frase{margin:0 auto 22px;text-align:center;color:#2b2f36}
-  .eroe.a-logo .punti{justify-content:center;grid-auto-flow:column;gap:26px;color:#1a1a1a}
+  .eroe.a-logo .punti{color:#1a1a1a}
   .eroe.a-logo .punti .ic{color:var(--c2s)}
   .eroe.a-logo .bottoni{justify-content:center}
   .btn.scura{background:#fff;color:var(--c1);border:2px solid var(--c1)}
@@ -217,7 +218,8 @@
     .eroe.a-meta .lato{min-height:300px;order:-1}
     .eroe.a-meta .testo{padding:46px 24px;justify-content:flex-start}
     .eroe.a-colore .box{padding-top:56px;padding-bottom:60px}
-    .eroe.a-colore .punti,.eroe.a-logo .punti{grid-auto-flow:row;justify-content:start;text-align:left;max-width:420px;margin-left:auto;margin-right:auto}
+    .eroe.a-colore .punti,.eroe.a-logo .punti{display:grid;justify-content:start;text-align:left;max-width:420px;margin-left:auto;margin-right:auto}
+    .eroe.a-colore .punti li,.eroe.a-logo .punti li{white-space:normal}
     .eroe .logo-gr svg{height:150px}
     .eroe .logo-gr .tondo{width:140px;height:140px;font-size:48px}
   }
@@ -246,7 +248,7 @@
   .tit,.nome,.lavoro h3,.menu .marca,.eroe h1,.numeri b,.faq summary{font-family:var(--f-tit,inherit);font-weight:var(--f-peso,800);font-synthesis:none}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="/js/sito-web-comune.js?v=5"></script>
+<script src="/js/sito-web-comune.js?v=6"></script>
 <script src="/js/sito-logo.js?v=2"></script>
 </head>
 <body>
@@ -380,7 +382,7 @@
   function recensioniHtml(D) {
     var r = (D.recensioni || []).slice(0, 3);
     if (!r.length) return '';
-    return '<section class="sez grigia" id="recensioni"><div class="box"><h2 class="tit tit-c">Cosa dicono i clienti</h2><div class="recensioni">' +
+    return '<section class="sez@@SF@@" id="recensioni"><div class="box"><h2 class="tit tit-c">Cosa dicono i clienti</h2><div class="recensioni">' +
       r.map(function (x) {
         return '<div class="rec"><div class="st">' + stelle(x.stelle) + '</div><p>“' + esc(x.testo) + '”</p><b>' + esc(x.nome || 'Cliente') + '</b></div>';
       }).join('') + '</div></div></section>';
@@ -437,6 +439,19 @@
   }
 
   /* ================= SITO BASE ================= */
+  /* 6 dic 2026 (gradino 3): le parti in mezzo, nell'ordine scelto (aspetto.sezioni).
+     Il fondo bianco/grigio si alterna da solo in base alla posizione: ogni pezzo
+     con @@SF@@ prende il suo; il modulo in fondo prende quello dopo l'ultimo. */
+  function inFila(pezzi) {
+    var n = 0, html = pezzi.filter(Boolean).map(function (h) {
+      return h.indexOf('@@SF@@') < 0 ? h : h.replace('@@SF@@', (n++ % 2) ? ' grigia' : '');
+    }).join('');
+    return { html: html, sfondoDopo: (n % 2) ? 'grigia' : '' };
+  }
+  function sezioniAccese(D) {
+    return window.sitoSezioni(D.sito.piano, (D.sito.aspetto || {}).sezioni).filter(function (x) { return x.on; }).map(function (x) { return x.k; });
+  }
+
   function sitoBase(D) {
     var i = D.impresa, s = D.sito;
     var dove = i.citta ? '<div class="citta">' + ic('pin') + esc(i.citta) + '</div>' : '';
@@ -444,15 +459,18 @@
     var foto = fotoScelte(D, window.SITO_PIANI.base.foto);
     var stile = window.sitoTestata('base', (s.aspetto || {}).testata);
     var sfondo = stile === 'foto' ? (i.copertina || foto[0] || '') : '';
+    var pezzo = {
+      lavori: function () { return (s.lavori || []).length ? '<section class="sez@@SF@@" id="lavori"><div class="box"><h2 class="tit tit-c">I lavori che facciamo</h2>' + lavoriHtml(D, window.SITO_PIANI.base.lavori) + '</div></section>' : ''; },
+      foto: function () { return foto.length ? '<section class="sez@@SF@@" id="foto"><div class="box"><h2 class="tit tit-c">Foto dei cantieri</h2>' + fotoHtml(foto, false) + '</div></section>' : ''; },
+      chi: function () { return s.chi_siamo ? '<section class="sez@@SF@@"><div class="box" style="max-width:860px;text-align:center"><h2 class="tit">Chi siamo</h2><p style="font-size:20px;white-space:pre-line;margin:0">' + esc(s.chi_siamo) + '</p></div></section>' : ''; },
+      recensioni: function () { return recensioniHtml(D); }
+    };
+    var mezzo = inFila(sezioniAccese(D).map(function (k) { return pezzo[k](); }));
     return '<header class="testa' + (sfondo ? ' su-foto' : '') + '"' + (sfondo ? ' style="background-image:url(\'' + esc(sfondo).replace(/'/g, '%27') + '\')"' : '') + '>' + tondoHtml(D, 'tondo') + '<h1 class="nome">' + esc(i.nome) + '</h1>' + dove +
         (s.frase ? '<p class="frase">' + esc(s.frase) + '</p>' : '<div style="height:24px"></div>') +
         '<div class="bottoni">' + contattiBottoni(D, 'pieno', 'bianco') + '<a class="btn linea" href="#preventivo">' + ic('mail') + 'Chiedi un preventivo</a></div>' + voto + socialHtml(D) + '</header>' +
-      ((s.lavori || []).length ? '<section class="sez" id="lavori"><div class="box"><h2 class="tit tit-c">I lavori che facciamo</h2>' + lavoriHtml(D, window.SITO_PIANI.base.lavori) + '</div></section>' : '') +
-      (foto.length ? '<section class="sez grigia" id="foto"><div class="box"><h2 class="tit tit-c">Foto dei cantieri</h2>' + fotoHtml(foto, false) + '</div></section>' : '') +
-      (s.chi_siamo ? '<section class="sez"><div class="box" style="max-width:860px;text-align:center"><h2 class="tit">Chi siamo</h2><p style="font-size:20px;white-space:pre-line;margin:0">' + esc(s.chi_siamo) + '</p></div></section>' : '') +
-      recensioniHtml(D) +
-      /* il fondo si alterna con la sezione di sopra (recensioni e foto sono grigie) */
-      moduloSezione(D, ((D.recensioni || []).length || (!s.chi_siamo && foto.length)) ? '' : 'grigia') +
+      mezzo.html +
+      moduloSezione(D, mezzo.sfondoDopo) +
       piedeHtml(D);
   }
 
@@ -497,8 +515,9 @@
     if (i.num_recensioni > 0 && i.valutazione) numeri.push([Number(i.valutazione).toFixed(1).replace('.', ','), 'voto medio']);
     if ((s.lavori || []).length) numeri.push([(s.lavori || []).length, 'tipi di lavori']);
 
-    var nav = '<a href="#servizi">Servizi</a>' + (foto.length ? '<a href="#lavori">Lavori</a>' : '') +
-      '<a href="#chi">Chi siamo</a><a href="#contatti">Contatti</a>';
+    var accese = sezioniAccese(D), si = function (k) { return accese.indexOf(k) >= 0; };
+    var nav = (si('lavori') ? '<a href="#servizi">Servizi</a>' : '') + (si('foto') && foto.length ? '<a href="#lavori">Lavori</a>' : '') +
+      (si('chi') ? '<a href="#chi">Chi siamo</a>' : '') + '<a href="#contatti">Contatti</a>';
 
     var chiTesto = s.chi_siamo || i.descrizione || '';
     var faq = [
@@ -507,25 +526,35 @@
       ['Quanto tempo ci vuole?', 'Lo scriviamo nel preventivo, con la data di inizio e quella di fine.'],
       ['Come vi contatto?', 'Con il modulo qui sotto, oppure con i pulsanti in alto. Ti rispondiamo noi.']
     ];
+    var pezzo = {
+      numeri: function () { return numeri.length >= 2 ? '<div class="numeri"><div class="box">' + numeri.map(function (n) { return '<div><b>' + esc(n[0]) + '</b><span>' + esc(n[1]) + '</span></div>'; }).join('') + '</div></div>' : ''; },
+      lavori: function () { return (s.lavori || []).length ? '<section class="sez@@SF@@" id="servizi"><div class="box"><h2 class="tit tit-c">I nostri servizi</h2>' + lavoriHtml(D, window.SITO_PIANI.star.lavori) + '</div></section>' : ''; },
+      passi: function () {
+        return '<section class="sez@@SF@@"><div class="box"><h2 class="tit tit-c">Come funziona</h2><div class="passi">' +
+          '<div class="passo"><div class="n">1</div><h3>Ci contatti</h3><p>Con il modulo, WhatsApp o una telefonata. Ci racconti cosa ti serve.</p></div>' +
+          '<div class="passo"><div class="n">2</div><h3>Vediamo il lavoro</h3><p>Veniamo a vedere e ti diamo un preventivo chiaro, voce per voce.</p></div>' +
+          '<div class="passo"><div class="n">3</div><h3>Lavoro fatto</h3><p>Lavoriamo nei tempi detti e ti lasciamo la casa pulita.</p></div>' +
+        '</div></div></section>';
+      },
+      chi: function () {
+        return chiTesto ? '<section class="sez@@SF@@" id="chi"><div class="box chi"><div><h2 class="tit">Chi siamo</h2><p>' + esc(chiTesto) + '</p></div>' +
+          (foto[1] || foto[0] ? '<div class="foto-chi" style="background-image:url(\'' + esc(foto[1] || foto[0]).replace(/'/g, '%27') + '\')"></div>' : '') + '</div></section>' : '<span id="chi"></span>';
+      },
+      foto: function () { return foto.length ? '<section class="sez@@SF@@" id="lavori"><div class="box"><h2 class="tit tit-c">I nostri lavori</h2>' + fotoHtml(foto, true) + '</div></section>' : ''; },
+      recensioni: function () { return recensioniHtml(D); },
+      domande: function () {
+        return '<section class="sez@@SF@@"><div class="box"><h2 class="tit tit-c">Domande frequenti</h2><div class="faq">' +
+          faq.map(function (f) { return '<details><summary>' + esc(f[0]) + '</summary><p>' + esc(f[1]) + '</p></details>'; }).join('') +
+        '</div></div></section>';
+      }
+    };
+    var mezzo = inFila(accese.map(function (k) { return pezzo[k](); }));
 
     return '<div class="menu"><div class="box">' + marcaHtml(D) +
         '<nav>' + nav + '</nav><a class="btn pieno" href="#preventivo">Chiedi un preventivo</a></div></div>' +
       testaStar(D, copertina, punti) +
-      (numeri.length >= 2 ? '<div class="numeri"><div class="box">' + numeri.map(function (n) { return '<div><b>' + esc(n[0]) + '</b><span>' + esc(n[1]) + '</span></div>'; }).join('') + '</div></div>' : '') +
-      ((s.lavori || []).length ? '<section class="sez" id="servizi"><div class="box"><h2 class="tit tit-c">I nostri servizi</h2>' + lavoriHtml(D, window.SITO_PIANI.star.lavori) + '</div></section>' : '') +
-      '<section class="sez grigia"><div class="box"><h2 class="tit tit-c">Come funziona</h2><div class="passi">' +
-        '<div class="passo"><div class="n">1</div><h3>Ci contatti</h3><p>Con il modulo, WhatsApp o una telefonata. Ci racconti cosa ti serve.</p></div>' +
-        '<div class="passo"><div class="n">2</div><h3>Vediamo il lavoro</h3><p>Veniamo a vedere e ti diamo un preventivo chiaro, voce per voce.</p></div>' +
-        '<div class="passo"><div class="n">3</div><h3>Lavoro fatto</h3><p>Lavoriamo nei tempi detti e ti lasciamo la casa pulita.</p></div>' +
-      '</div></div></section>' +
-      (chiTesto ? '<section class="sez" id="chi"><div class="box chi"><div><h2 class="tit">Chi siamo</h2><p>' + esc(chiTesto) + '</p></div>' +
-        (foto[1] || foto[0] ? '<div class="foto-chi" style="background-image:url(\'' + esc(foto[1] || foto[0]).replace(/'/g, '%27') + '\')"></div>' : '') + '</div></section>' : '<span id="chi"></span>') +
-      (foto.length ? '<section class="sez grigia" id="lavori"><div class="box"><h2 class="tit tit-c">I nostri lavori</h2>' + fotoHtml(foto, true) + '</div></section>' : '') +
-      recensioniHtml(D) +
-      '<section class="sez"><div class="box"><h2 class="tit tit-c">Domande frequenti</h2><div class="faq">' +
-        faq.map(function (f) { return '<details><summary>' + esc(f[0]) + '</summary><p>' + esc(f[1]) + '</p></details>'; }).join('') +
-      '</div></div></section>' +
-      moduloSezione(D, 'grigia') +
+      mezzo.html +
+      moduloSezione(D, mezzo.sfondoDopo) +
       piedeHtml(D);
   }
 
