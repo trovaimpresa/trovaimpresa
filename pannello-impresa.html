@@ -3434,7 +3434,7 @@ body .profilo-card,body .dash-quick-card,body .prev-card,body .candidatura-card{
 <script src="/js/pannelli-pubblicita.js?v=3"></script>
 <script src="/js/pannelli-contatti.js?v=1"></script>
 <script src="/js/pannelli-lavori.js?v=1"></script>
-<script src="/js/pannelli-preventivi.js?v=3"></script>
+<script src="/js/pannelli-preventivi.js?v=4"></script>
 <script src="/js/pannelli-ai.js?v=1"></script>
 <script src="/js/pannelli-qr.js?v=1"></script>
 <script src="/js/pannelli-vari.js?v=3"></script>
@@ -4132,6 +4132,7 @@ async function caricaPreventivi() {
         <span>📍 ${escHtml(p.indirizzo || '—')}</span>
         <span>⏰ ${escHtml(p.urgenza || '—')}</span>
         ${p.budget ? `<span>💶 ${escHtml(p.budget)}</span>` : ''}
+        ${chipAllegati(p)}
       </div>
       <div class="prev-desc">${escHtml((p.descrizione || '').substring(0, 150))}${p.descrizione?.length > 150 ? '...' : ''}</div>
       <div class="prev-footer">

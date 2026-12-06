@@ -12,6 +12,24 @@ function chiudiModal() {
   document.getElementById('modal-overlay').classList.remove('show');
 }
 
+// ============ ICONA «FOTO ALLEGATE» NELLA LISTA (6 dicembre 2026) ============
+// Dice a colpo d'occhio quante foto (o file) ha allegato il cliente, senza
+// aprire la scheda. Legge `foto` (un indirizzo) e `allegati` (elenco di
+// {nome, path}). Niente allegati = niente scritta. Si usa dentro .prev-info.
+function chipAllegati(p) {
+  if (!p) return '';
+  let lista = [];
+  try { lista = (typeof p.allegati === 'string') ? JSON.parse(p.allegati) : (p.allegati || []); } catch (e) { lista = []; }
+  if (!Array.isArray(lista)) lista = [];
+  const eFoto = (a) => /\.(jpe?g|png|webp|gif|heic|heif)$/i.test(String((a && (a.nome || a.path)) || ''));
+  const foto = (p.foto ? 1 : 0) + lista.filter(a => a && a.path && eFoto(a)).length;
+  const altri = lista.filter(a => a && a.path && !eFoto(a)).length;
+  let t = '';
+  if (foto) t += `<span style="font-weight:700;color:#0066ff">\u{1F4F7} ${foto} foto</span>`;
+  if (altri) t += `<span style="font-weight:700;color:#0066ff">\u{1F4CE} ${altri} file</span>`;
+  return t;
+}
+
 // ============ CONTATTO CLIENTE ============
 // ============ ALLEGATI DELLA RICHIESTA (4 settembre 2026) ============
 // Foto, PDF, computi e disegni che il cliente allega alla richiesta. Stanno
