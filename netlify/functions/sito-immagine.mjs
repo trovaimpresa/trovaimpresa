@@ -48,9 +48,32 @@ function aCapo(t, px, max, righe, nero) {
   return out;
 }
 
+// 7 dic 2026 (funzione 5): «Il tuo colore» (colore = 'mio', aspetto.mio = {c1, c2}).
+// COPIA di sitoScurisci (js/sito-web-comune.js): il primo colore si scurisce finche' il bianco si legge.
+const esa = h => /^#[0-9a-f]{6}$/i.test(String(h || '')) ? String(h).toLowerCase() : '';
+const controBianco = hex => {
+  const h = hex.replace('#', ''), v = [0, 2, 4].map(i => { const c = parseInt(h.substr(i, 2), 16) / 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); });
+  return 1.05 / (0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2] + 0.05);
+};
+export function scurisci(hex) {
+  let h = esa(hex); if (!h) return '';
+  for (let g = 0; g < 40 && controBianco(h) < 4.5; g++) {
+    h = '#' + [1, 3, 5].map(i => { const c = Math.floor(parseInt(h.substr(i, 2), 16) * 0.92); return (c < 16 ? '0' : '') + c.toString(16); }).join('');
+  }
+  return h;
+}
+export function coloriDi(S) {
+  S = S || {};
+  if (S.colore === 'mio') {
+    const m = (S.aspetto && S.aspetto.mio) || {}, c1 = scurisci(m.c1), c2 = esa(m.c2);
+    if (c1 && c2) return [c1, c2];
+  }
+  return COLORI[S.colore] || COLORI.blu;
+}
+
 export function anteprimaSvg(D) {
   const S = D.sito || {}, I = D.impresa || {};
-  const [c1, c2] = COLORI[S.colore] || COLORI.blu;
+  const [c1, c2] = coloriDi(S);
   const nome = String(I.nome || 'Impresa').trim();
   // il nome: la misura piu' grande che sta in 2 righe
   let px = 84, righe = [];
@@ -76,7 +99,7 @@ export function anteprimaSvg(D) {
 }
 
 export function iconaSvg(D) {
-  const [c1] = COLORI[(D.sito || {}).colore] || COLORI.blu;
+  const [c1] = coloriDi(D.sito);
   const ini = iniziali((D.impresa || {}).nome);
   const due = ini.length > 1;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="${c1}"/>` +

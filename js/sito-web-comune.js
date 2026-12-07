@@ -29,7 +29,12 @@
     moderno:    { nome: 'Moderna',    tit: "'Inter'",  testo: "'Inter'",  peso: 800, file: ['inter-latin-400-normal', 'inter-latin-700-normal', 'inter-latin-800-normal'] },
     robusto:    { nome: 'Robusta',    tit: "'Oswald'", testo: "'Inter'",  peso: 600, file: ['inter-latin-400-normal', 'inter-latin-700-normal', 'inter-latin-800-normal', 'oswald-latin-600-normal'] },
     classico:   { nome: 'Classica',   tit: "'Lora'",   testo: "'Inter'",  peso: 700, file: ['inter-latin-400-normal', 'inter-latin-700-normal', 'inter-latin-800-normal', 'lora-latin-700-normal'] },
-    amichevole: { nome: 'Amichevole', tit: "'Nunito'", testo: "'Nunito'", peso: 800, file: ['nunito-latin-400-normal', 'nunito-latin-700-normal', 'nunito-latin-800-normal'] }
+    amichevole: { nome: 'Amichevole', tit: "'Nunito'", testo: "'Nunito'", peso: 800, file: ['nunito-latin-400-normal', 'nunito-latin-700-normal', 'nunito-latin-800-normal'] },
+    /* 7 dic 2026 (funzione 5): altre 4 scritture, solo per i titoli (il testo resta Inter) */
+    geometrico: { nome: 'Geometrica', tit: "'Montserrat'", testo: "'Inter'", peso: 800, file: ['inter-latin-400-normal', 'inter-latin-700-normal', 'inter-latin-800-normal', 'montserrat-latin-800-normal'] },
+    tecnico:    { nome: 'Tecnica',    tit: "'Robotoslab'", testo: "'Inter'", peso: 700, file: ['inter-latin-400-normal', 'inter-latin-700-normal', 'inter-latin-800-normal', 'robotoslab-latin-700-normal'] },
+    elegante:   { nome: 'Elegante',   tit: "'Playfair'", testo: "'Inter'", peso: 700, file: ['inter-latin-400-normal', 'inter-latin-700-normal', 'inter-latin-800-normal', 'playfair-latin-700-normal'] },
+    cantiere:   { nome: 'Da cantiere', tit: "'Bebas'", testo: "'Inter'", peso: 400, file: ['inter-latin-400-normal', 'inter-latin-700-normal', 'inter-latin-800-normal', 'bebas-latin-400-normal'] }
   };
   /* le regole @font-face della scrittura scelta (si scaricano solo quelle) */
   window.sitoCaratteriCss = function (k) {
@@ -46,9 +51,33 @@
     var L = 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2];
     return (1.05 / (L + 0.05)) >= 3 ? '#ffffff' : '#1a1a1a';
   };
+  /* 7 dic 2026 (funzione 5): «Il tuo colore». colore = 'mio' e i due colori in aspetto.mio = {c1, c2}.
+     Il primo fa da sfondo (scritte bianche) e da scritta (su bianco): se e' troppo chiaro
+     lo scuriamo noi finche' si legge (contrasto 4,5 col bianco). Il secondo va bene com'e'. */
+  var esa = function (h) { return /^#[0-9a-f]{6}$/i.test(String(h || '')) ? String(h).toLowerCase() : ''; };
+  var contrastoBianco = function (hex) {
+    var h = hex.replace('#', ''), v = [0, 2, 4].map(function (i) { var c = parseInt(h.substr(i, 2), 16) / 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); });
+    return 1.05 / (0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2] + 0.05);
+  };
+  window.sitoScurisci = function (hex) {
+    var h = esa(hex); if (!h) return '';
+    for (var giri = 0; giri < 40 && contrastoBianco(h) < 4.5; giri++) {
+      h = '#' + [1, 3, 5].map(function (i) { var c = Math.floor(parseInt(h.substr(i, 2), 16) * 0.92); return (c < 16 ? '0' : '') + c.toString(16); }).join('');
+    }
+    return h;
+  };
+  window.SITO_MIO_DEF = { c1: '#0a2a4d', c2: '#e8733a' };
+  /* il colore vero del sito: uno dei 16, oppure quello scelto a mano */
+  window.sitoColore = function (colore, aspetto) {
+    if (colore === 'mio') {
+      var m = (aspetto && aspetto.mio) || {}, c1 = window.sitoScurisci(m.c1), c2 = esa(m.c2);
+      if (c1 && c2) return { nome: 'Il tuo colore', c1: c1, c2: c2, scurito: c1 !== esa(m.c1) };
+    }
+    return window.SITO_COLORI[colore] || window.SITO_COLORI.blu;
+  };
   /* le variabili del sito per un colore: --c1 --c2, --t2 (testo sui pulsanti), --c2s (icone su bianco) */
-  window.sitoVariabili = function (colore) {
-    var C = window.SITO_COLORI[colore] || window.SITO_COLORI.blu, t2 = window.sitoTestoSu(C.c2);
+  window.sitoVariabili = function (colore, aspetto) {
+    var C = window.sitoColore(colore, aspetto), t2 = window.sitoTestoSu(C.c2);
     return { '--c1': C.c1, '--c2': C.c2, '--t2': t2, '--c2s': t2 === '#ffffff' ? C.c2 : C.c1 };
   };
   /* 6 dic 2026 (gradino 2): la parte in alto del sito. Si sceglie in siti_imprese.aspetto.testata.
@@ -72,9 +101,10 @@
   window.SITO_SEZIONI = {
     star: [
       { k: 'numeri', nome: 'I numeri' }, { k: 'lavori', nome: 'I nostri servizi' },
+      { k: 'offerte', nome: 'Le nostre offerte' },
       { k: 'passi', nome: 'Come funziona' }, { k: 'chi', nome: 'Chi siamo' },
       { k: 'foto', nome: 'I nostri lavori (foto)' }, { k: 'recensioni', nome: 'Cosa dicono i clienti' },
-      { k: 'domande', nome: 'Domande frequenti' }
+      { k: 'domande', nome: 'Domande frequenti' }, { k: 'documenti', nome: 'Documenti da scaricare' }
     ]
   };
   /* l'elenco giusto per il piano: [{k, nome, on}] nell'ordine in cui si vedono */
@@ -84,7 +114,13 @@
     var lista = Array.isArray(salvate) ? salvate.filter(function (x) { return x && chiavi.indexOf(x.k) >= 0; }) : [];
     var ordine = [];
     lista.forEach(function (x) { if (ordine.indexOf(x.k) < 0) ordine.push(x.k); });
-    chiavi.forEach(function (k) { if (ordine.indexOf(k) < 0) ordine.push(k); });
+    /* 7 dic 2026: una parte nuova (offerte, documenti) entra dopo quella che la precede nell'elenco, non in fondo */
+    chiavi.forEach(function (k, n) {
+      if (ordine.indexOf(k) >= 0) return;
+      var j = -1;
+      for (var m = n - 1; m >= 0 && j < 0; m--) j = ordine.indexOf(chiavi[m]);
+      ordine.splice(j + 1, 0, k);
+    });
     return ordine.map(function (k) {
       var d = def[chiavi.indexOf(k)], s = lista.filter(function (x) { return x.k === k; })[0];
       return { k: k, nome: d.nome, on: !(s && s.on === false) };
@@ -96,13 +132,18 @@
   window.SITO_RITOCCHI = {
     tema:     { chiaro: 'Chiaro', scuro: 'Scuro' },
     pulsanti: { arrotondati: 'Arrotondati', tondi: 'Tondi', squadrati: 'Squadrati' },
-    galleria: { griglia: 'A griglia', scorrimento: 'A scorrimento' }
+    galleria: { griglia: 'A griglia', scorrimento: 'A scorrimento' },
+    /* 7 dic 2026 (funzione 5): la forma dei riquadri (servizi, foto, recensioni, domande, contatti) */
+    angoli:   { morbidi: 'Morbidi', squadrati: 'Squadrati', tondi: 'Molto tondi' }
   };
   window.sitoRitocchi = function (piano, a) {
     var R = window.SITO_RITOCCHI, star = true, x = a || {};   /* 6 dic 2026 sera: solo Star */
     var scegli = function (k, def) { return (star && R[k][x[k]]) ? x[k] : def; };
-    return { tema: scegli('tema', 'chiaro'), pulsanti: scegli('pulsanti', 'arrotondati'), galleria: scegli('galleria', 'griglia') };
+    return { tema: scegli('tema', 'chiaro'), pulsanti: scegli('pulsanti', 'arrotondati'), galleria: scegli('galleria', 'griglia'), angoli: scegli('angoli', 'morbidi') };
   };
+  /* 7 dic 2026 (funzione 5): locandine delle offerte e PDF da scaricare */
+  window.SITO_OFFERTE_MAX = { n: 4, t: 60 };
+  window.SITO_DOC_MAX = { n: 5, mb: 10, nome: 60 };
   window.SITO_PIANI = {
     star: { nome: 'Sito Star', mese: 29, anno: 290, lavori: 6, foto: 8 }
   };

@@ -1,0 +1,31 @@
+<!DOCTYPE html><html lang="it"><head><meta charset="utf-8">
+<!-- banco: finto database che SEGNA caricamenti, righe in Galleria, salvataggi e file buttati -->
+<script>
+window.LOG = { up: [], ins: [], upd: null, via: [] };
+var FOTO = [1,2,3].map(function(n){return {foto:'/img/sito-web/esempio/foto-'+n+'.svg'};});
+var BASE = 'https://x.supabase.co/storage/v1/object/public/';
+function Q(t){var o={t:t,_op:null,_d:null};
+ ['eq','order','limit','in','neq','gte'].forEach(function(k){o[k]=function(){return o;};});
+ o.select=function(){return o;};
+ o.insert=function(d){o._op='ins';o._d=d;LOG.ins.push({t:t,d:d});return o;};
+ o.update=function(d){o._op='upd';o._d=d;LOG.upd=JSON.parse(JSON.stringify(d));return o;};
+ o.maybeSingle=function(){return Promise.resolve({data:t==='siti_imprese'?window.__RIGA:null});};
+ o.then=function(r,j){var res;
+   if(o._op==='upd') res={data:[Object.assign({},window.__RIGA,o._d)]};
+   else if(o._op==='ins') res={data:[{id:'n'+LOG.ins.length}]};
+   else res={data:t==='lavori_foto'?FOTO:[]};
+   return Promise.resolve(res).then(r,j);};
+ return o;}
+var sb={from:Q,rpc:function(n){return Promise.resolve({data:n==='sito_indirizzo_libero'?true:null});},
+ auth:{getSession:function(){return Promise.resolve({data:{session:{user:{id:'u1'},access_token:'x'}}});}},
+ storage:{from:function(b){return {
+   upload:function(p,f,o){LOG.up.push({b:b,p:p,tipo:o.contentType});return new Promise(function(r){setTimeout(function(){r({data:{path:p}});},150);});},
+   getPublicUrl:function(p){return {data:{publicUrl:BASE+b+'/'+p}};},
+   remove:function(l){LOG.via.push({b:b,l:l});return Promise.resolve({data:l});}};}}};
+var impresaCorrente={id:'i1',nome:'Rossi Ristrutturazioni',citta:'Roma',telefono:'3331234567',descrizione:'Ristrutturiamo case a Roma dal 2005, bagni e cucine chiavi in mano.',anno_fondazione:2005,num_recensioni:0};
+function showSection(k){}
+</script></head><body>
+<div id="pannello"><div class="main"><div id="sec-dashboard" class="section"><div class="dash-quick-title"></div><div class="dash-quick-grid"></div></div></div></div>
+<script src="/js/sito-web-comune.js"></script><script src="/js/sito-logo.js"></script><script src="/js/sito-web-pannello.js"></script>
+<script>setTimeout(function(){window.apriSitoWeb();},300);</script>
+</body></html>
