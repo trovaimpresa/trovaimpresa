@@ -31,7 +31,8 @@ begin
   if (select count(*) from sito_visite v where v.impresa_id = _impresa and v.creato_il > now() - interval '1 day') >= 3000 then return; end if;
   insert into sito_visite (impresa_id, tipo, pagina, fonte, telefono)
   values (_impresa, _tipo, left(nullif(_pagina, ''), 120),
-          case when _fonte in ('google','bing','social','whatsapp','trovaimpresa','qr','diretto','altro','interno') then _fonte else 'altro' end,
+          case when _fonte is null then null   -- i tocchi Chiama/WhatsApp non hanno fonte (corretto dopo il collaudo dal vivo)
+               when _fonte in ('google','bing','social','whatsapp','trovaimpresa','qr','diretto','altro','interno') then _fonte else 'altro' end,
           _telefono);
 end $$;
 revoke all on function public.sito_conta(bigint, text, text, text, boolean) from public;

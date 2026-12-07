@@ -244,8 +244,7 @@
   '#sec-sito-web .sw-msg.ko{display:block;background:#fdecec;border:1px solid #f5c6c6;color:#9b2c22}' +
   '#sec-sito-web .sw-stato{display:none;background:#fff;border-radius:16px;padding:20px 24px;box-shadow:0 12px 32px rgba(10,42,77,.08);border-left:6px solid #0a7a3a;font-size:17px;color:#1a1a1a;line-height:1.5}' +
   '#sec-sito-web .sw-stato.vedi{display:block}' +
-  '#sec-sito-web .sw-stat{margin-top:12px;padding-top:12px;border-top:1px solid #e3e8ef;font-size:17px;color:#3f4652}' +
-  '#sec-sito-web .sw-stat b{font-size:19px;color:#0a2a4d}' +
+
   '#sec-sito-web .sw-stato.sospeso{border-left-color:#c0392b}' +
   '#sec-sito-web .sw-stato b{font-size:19px;color:#0a2a4d}' +
   '#sec-sito-web .sw-stato a{color:#0066ff;font-weight:800;word-break:break-all}' +
@@ -341,6 +340,9 @@
   '.sw-vt-on-top a{display:inline-block;margin-top:12px;background:#fff;color:#0a2a4d;font-size:30px;font-weight:800;padding:10px 22px;border-radius:10px;text-decoration:none;word-break:break-all}' +
   '.sw-vt-on-top a::after{content:" ↗"}' +
   '.sw-vt.attivo .sw-vt-piani,.sw-vt.attivo .sw-vt-giu{display:none}.sw-vt.attivo .sw-vt-on{display:flex}' +
+  '.sw-vt-on .sw-vt-stat{margin-right:auto;font-size:22px;color:#d6e2f4;line-height:1.5;text-align:left}' +
+  '.sw-vt-on .sw-vt-stat b{font-size:28px;color:#fff}' +
+  '.sw-vt-on .sw-vt-stat a{color:#ffb347;font-weight:800;font-size:20px}' +
   '@media(max-width:900px){.sw-vt-piani{grid-template-columns:minmax(0,1fr)}.sw-vt-piani.uno .sw-vt-p{grid-template-columns:minmax(0,1fr)}.sw-vt-piani.uno .sw-vt-p ul{margin:16px 0 0;padding:16px 0 0;border-left:0;border-top:2px solid rgba(255,255,255,.3)}.sw-vt-piani.uno .sw-vt-foto{height:240px}.sw-vt.attivo .sw-vt-on-top{position:static;text-align:left;margin-bottom:20px}.sw-vt-on-s{font-size:32px}}' +
   '@media(max-width:600px){.sw-vt{padding:22px 18px}.sw-vt-logo img{height:84px}.sw-vt-tit{font-size:32px}.sw-vt-sub{font-size:18px}.sw-vt-nome{font-size:26px}.sw-vt-p{padding:20px 18px}.sw-vt-foto{height:200px}.sw-vt-btn{width:100%}.sw-vt-on-s{font-size:26px}.sw-vt-pallino{flex-basis:16px;width:16px;height:16px}.sw-vt-on-top a{font-size:17px;padding:10px 16px}}' +
   '#sec-sito-web .sw-mp-intro{font-size:18px;color:#1a1a1a;line-height:1.5;margin:0 0 18px;font-weight:600}' +
@@ -432,7 +434,7 @@
         '<p><b>Con l’annuale spendi meno:</b> ' + P0.star.anno + ' € all’anno invece di ' + (P0.star.mese * 12) + '.</p></div>' +
       '<div class="sw-vt-giu"><button type="button" class="sw-vt-btn" id="sw-vt-crea">Crea il tuo sito</button>' +
         '<ul class="sw-vt-fidati">' + voce('Le richieste arrivano solo a te') + voce('Paghi con carta, protetto da Stripe') + voce('Disdici quando vuoi') + '</ul></div>' +
-      '<div class="sw-vt-on"><button type="button" class="sw-vt-btn" id="sw-vt-modifica">Se vuoi fare delle modifiche entra</button></div>';
+      '<div class="sw-vt-on"><div class="sw-vt-stat" id="sw-stat" hidden></div><button type="button" class="sw-vt-btn" id="sw-vt-modifica">Se vuoi fare delle modifiche entra</button></div>';
     var titolo = griglia.previousElementSibling;
     var prima = (titolo && titolo.classList.contains('dash-quick-title')) ? titolo : griglia;
     prima.parentNode.insertBefore(vt, prima);
@@ -867,7 +869,7 @@
     var vt = $('sw-vt'), acceso = !!(S.riga && S.riga.stato === 'attivo');
     if (vt) {
       vt.classList.toggle('attivo', acceso);
-      if (acceso) { $('sw-vt-link').href = urlSito(); $('sw-vt-link').textContent = urlSito().replace('https://', ''); }
+      if (acceso) { $('sw-vt-link').href = urlSito(); $('sw-vt-link').textContent = urlSito().replace('https://', ''); statistiche(); }
     }
 
     /* lavori */
@@ -1084,8 +1086,10 @@
     return 'https://' + (S.indirizzo || 'nome') + '.trovaimpresa.com';
   }
 
-  /* 6 dic 2026 — STATISTICHE del sito (foto approvate da Alex): una riga sotto
-     «Il tuo sito è online»; il dettaglio sta nell'Area impresa del sito (#agenda).
+  /* 6 dic 2026 — STATISTICHE del sito (foto approvate da Alex): una riga nella
+     VETRINA grande della home del pannello, a sinistra di «Se vuoi fare delle modifiche
+     entra» (7 dic: spostata da sw-stato, dove la vedeva solo chi entrava a modificare);
+     il dettaglio sta nell'Area impresa del sito (#agenda).
      Legge mio_sito_statistiche() (sql/2026-12-06-sito-statistiche.sql). Se la
      funzione non risponde la riga resta nascosta. */
   async function statistiche() {
@@ -1112,11 +1116,9 @@
       el.className = 'sw-stato vedi';
       el.innerHTML = '<b>Il tuo sito è online</b><br><a href="' + esc(urlSito()) + '" target="_blank" rel="noopener">' + esc(urlSito().replace('https://', '')) + '</a>' +
         (prova ? '<br>Prova gratis fino al ' + esc(data(r.prova_fino)) + '.' : '') +
-        '<div class="sw-stat" id="sw-stat" hidden></div>' +
         '<div class="sw-stato-btn"><button type="button" class="sw-btn bianco" id="sw-portale">' + (prova ? 'Aggiungi la carta' : 'Pagamento e disdetta') + '</button>' +
         BTN_SCARICA + '</div><div class="sw-scarica-nota" id="sw-scarica-nota"></div>';
       $('sw-portale').onclick = apriPortale;
-      statistiche();
     } else {
       el.className = 'sw-stato vedi sospeso';
       el.innerHTML = '<b>Il tuo sito è in pausa</b><br>Riattivalo con il pulsante in fondo.' +
