@@ -3746,6 +3746,22 @@ async function caricaPreventivi() {
 
   const lista = data || [];
 
+  /* 7 dic 2026 — le richieste del SITO STAR del professionista vanno in
+     `preventivi` (sito.html scrive sempre li'), non in `incarichi_richieste`:
+     prima nella lista non comparivano. Si leggono da preventivi_safe (come
+     note-agenda.js) e si aprono con apriModal, che sa gia' rispondere. */
+  let _dalSito = [];
+  try {
+    const rs = await sb.from('preventivi_safe').select('*')
+      .eq('impresa_id', impresaCorrente.id)
+      .order('created_at', { ascending: false });
+    _dalSito = (rs.data || []).map(p => Object.assign({}, p, { _dalSito: true }));
+  } catch (e) { _dalSito = []; }
+  if (_dalSito.length) {
+    lista.push(..._dalSito);
+    lista.sort((x, y) => new Date(y.created_at) - new Date(x.created_at));
+  }
+
   // Badge "da rispondere" sulla card
   /* 24 nov 2026 — risposto anche dal gestionale (WhatsApp/email): stato 'risposto' */
   const _nuovi = lista.filter(x => !x.risposta && !x.risposta_at).length;
@@ -3771,6 +3787,31 @@ async function caricaPreventivi() {
     return;
   }
   container.innerHTML = lista.map(x => {
+    if (x._dalSito) {
+      const nomeC = [x.nome, x.cognome].filter(Boolean).join(' ');
+      const chip = (typeof chipAllegati === 'function') ? chipAllegati(x) : '';
+      return `
+    <div class="prev-card">
+      <div class="prev-header">
+        <div class="prev-nome">👤 ${escHtml(nomeC || '—')}</div>
+        <span class="prev-badge ${x.risposta ? 'badge-inviato' : 'badge-nuovo'}">${x.risposta ? '✅ Risposto' : '🆕 Nuova'}</span>
+      </div>
+      <div class="prev-info">
+        <span style="font-weight:700;color:#7b1fa2">🌐 Dal tuo sito</span>
+        <span>🛠️ ${escHtml(x.categoria_lavoro || x.tipo_lavoro || '—')}</span>
+        <span>📍 ${escHtml(x.citta || '—')}</span>
+        <span>⏰ ${escHtml(x.urgenza || '—')}</span>
+      </div>
+      ${chip ? `<div class="prev-info">${chip}</div>` : ''}
+      ${x.descrizione ? `<div class="prev-desc">${escHtml(x.descrizione)}</div>` : ''}
+      <div style="margin:10px 0 4px">
+        <button class="btn-genera" style="background:#0066ff" data-dal-sito="${escHtml(String(x.id))}" onclick="apriModal(this.getAttribute('data-dal-sito'))">✍️ ${x.risposta ? 'Apri la risposta' : 'Apri e rispondi'}</button>
+      </div>
+      <div class="prev-footer">
+        <span class="prev-data">${new Date(x.created_at).toLocaleDateString('it-IT', {day:'numeric',month:'long',year:'numeric'})}</span>
+      </div>
+    </div>`;
+    }
     const docs = Array.isArray(x.documenti) ? x.documenti : [];
     const docBtns = docs.map((p, i) => `<button class="btn-genera" style="margin:2px" onclick="scaricaDocIncarico('${String(p).replace(/'/g, "\\'")}')">📎 Documento ${i + 1}</button>`).join('');
     const risposto = !!x.risposta;
