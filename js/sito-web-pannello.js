@@ -1,7 +1,7 @@
 /* =====================================================================
    4 dic 2026 — «IL TUO SITO WEB» NEI PANNELLI (impresa, artigiano, professionisti)
 
-   Il servizio a pagamento: l'impresa risponde a 8 domande e il sito si
+   Il servizio a pagamento: l'impresa risponde a 13 domande e il sito si
    disegna da solo (sito.html). Questo file aggiunge ai pannelli:
      - la VETRINA GRANDE «Il tuo sito web» (sopra «Gestisci il tuo profilo pubblico»)
      - la sezione #sec-sito-web con il questionario a sinistra e «Come viene» a destra
@@ -470,15 +470,18 @@
       '<div class="sw-vt-on-top"><span class="sw-vt-on-s"><i class="sw-vt-pallino"></i>Il tuo sito è online</span><br><a id="sw-vt-link" href="#" target="_blank" rel="noopener"></a></div>' +
       '<div class="sw-vt-logo"><img src="/img/sito-web/trovaimpresa-sito-web-logo-bianco.svg" alt="TrovaImpresa Sito Web" width="170" height="104"></div>' +
       '<div class="sw-vt-testa"><div class="sw-vt-tit">Il tuo sito web</div>' +
-        '<div class="sw-vt-sub"><b style="color:#fff">Facciamo tutto noi.</b> Tu rispondi a 8 domande e il sito è pronto, con i tuoi lavori e le tue foto.</div></div>' +
+        '<div class="sw-vt-sub"><b style="color:#fff">Facciamo tutto noi.</b> Tu rispondi a 13 domande e il sito è pronto, con i tuoi lavori e le tue foto.</div></div>' +
       '<div class="sw-vt-piani uno">' +
         '<div class="sw-vt-p star" data-vp="star" title="Crea il tuo Sito Star"><div class="sw-vt-sx"><div class="sw-vt-tag">Il sito della tua impresa</div><div class="sw-vt-nome">' + P0.star.nome + '</div>' +
           '<div class="sw-vt-frase">Il tuo sito vero, col tuo nome .it, che sembra fatto da un\'agenzia</div>' +
           '<div class="sw-vt-foto" style="background-image:url(\'/img/sito-web/esempio-star.webp\')" role="img" aria-label="Esempio di Sito Star sul computer"></div>' +
           '<div class="sw-vt-prezzo">' + P0.star.mese + ' € <small>al mese</small></div><div class="sw-vt-anno">oppure ' + P0.star.anno + ' € all\'anno</div></div>' +
-          '<ul>' + voce('Il tuo dominio <b>.it</b> compreso, intestato a te') + voce('Menu e testata con le foto dei tuoi lavori') +
-            voce('Come lavoriamo, chi siamo, domande frequenti') + voce(P0.star.lavori + ' lavori e ' + P0.star.foto + ' foto') +
-            voce('Modulo preventivi, WhatsApp e Chiama') + voce('Indicizzazione su <b>Google e Bing</b> inclusa: ci pensiamo noi') + voce('<b>Logo, locandina A4 e QR</b> compresi') + voce('Pulsante «Come arrivare» con Google Maps') + voce('<b>Grafica tutta tua</b>: 16 colori, 4 scritture, chiaro o scuro, foto a scorrimento') + voce('Perfetto sul telefono, con <b>WhatsApp</b> sempre a portata di dito') + voce('Pagina <b>Privacy e cookie</b> già pronta') + '</ul></div>' +
+          '<ul>' + voce('Il tuo dominio <b>.it</b> e la tua <b>email</b> compresi') + voce('<b>Una pagina per ogni lavoro</b> che fai') +
+            voce('<b>Foto prima e dopo</b> dei tuoi lavori') + voce('<b>Pagine per le zone</b> dove lavori') +
+            voce('I clienti <b>prenotano il sopralluogo</b> dal sito') + voce('Vedi <b>quante visite e chiamate</b> ti porta il sito') +
+            voce('Le tue <b>offerte</b> e i tuoi <b>PDF da scaricare</b>') + voce('<b>Colori e scritture</b> come vuoi tu') +
+            voce('Modulo preventivi, WhatsApp e Chiama') + voce('<b>Logo, locandina A4 e QR</b> compresi') +
+            voce('Lo mandiamo noi a <b>Google e Bing</b>') + voce('Pagina <b>Privacy e cookie</b> già pronta') + '</ul></div>' +
       '</div>' +
       '<div class="sw-vt-perche"><h3>Perché si paga ogni mese?</h3>' +
         '<p><b>Il sito è tuo.</b> Testi e foto restano salvati nel tuo pannello anche se smetti, e li scarichi quando vuoi.</p>' +
@@ -515,7 +518,7 @@
           '<div class="sw-piano" data-p="star">' +
             '<div class="sw-piano-nome">' + P.star.nome + '</div>' +
             '<div class="sw-prezzo">' + P.star.mese + ' € <small>al mese</small></div><div class="sw-anno">oppure ' + P.star.anno + ' € all\'anno</div>' +
-            '<ul><li>Sito completo con menu e testata con foto</li><li>Come lavoriamo, chi siamo, domande frequenti</li><li>' + P.star.lavori + ' lavori, ' + P.star.foto + ' foto</li><li>Il tuo dominio .it compreso</li><li>Indicizzazione su Google e Bing inclusa: ci pensiamo noi</li></ul></div>' +
+            '<ul><li>Il tuo dominio .it e la tua email compresi</li><li>Una pagina per ogni lavoro, foto prima e dopo, pagine per le zone</li><li>I clienti prenotano il sopralluogo</li><li>Vedi quante visite e chiamate ti porta il sito</li><li>Lo mandiamo noi a Google e Bing</li></ul></div>' +
         '</div>' +
         '<div class="sw-periodo"><button type="button" data-per="mese">Pago ogni mese</button><button type="button" data-per="anno">Pago l\'anno intero</button></div>' +
         '</div>' +
@@ -589,11 +592,11 @@
           '<button type="button" class="sw-btn bianco" id="sw-adesivo-pdf">' + ic('<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/>') + ' Adesivo per il furgone (PDF)</button>' +
           '<div class="sw-conta" id="sw-loca-nota"></div></div></div></div>' +
 
-        '<div class="sw-d" id="sw-d-email"><div class="sw-d-tit"><span class="sw-n">13</span>Vuoi anche un\'email col nome della tua impresa?</div>' +
+        '<div class="sw-d" id="sw-d-email"><div class="sw-d-tit"><span class="sw-n">13</span>L\'email col nome della tua impresa <span class="sw-facolt">Compresa</span></div>' +
           '<div class="sw-righe">' +
-            '<label class="sw-spunta"><input type="radio" name="sw-em" value="no"><span>No, mi basta la mia email di sempre</span></label>' +
-            '<label class="sw-spunta"><input type="radio" name="sw-em" value="inoltro"><span>Sì, che arrivi nella mia email di sempre<span class="sw-facolt">Gratis</span><small class="sw-em-es"></small></span></label>' +
-            '<label class="sw-spunta"><input type="radio" name="sw-em" value="casella"><span>Sì, una casella vera tutta mia<span class="sw-facolt">A pagamento</span><small>Con la sua password, anche sul telefono</small></span></label>' +
+            '<label class="sw-spunta"><input type="radio" name="sw-em" value="casella"><span>Una casella vera tutta mia<small class="sw-em-es"></small></span></label>' +
+            '<label class="sw-spunta"><input type="radio" name="sw-em" value="inoltro"><span>Che arrivi nella mia email di sempre</span></label>' +
+            '<label class="sw-spunta"><input type="radio" name="sw-em" value="no"><span>Non mi serve</span></label>' +
           '</div></div>' +
 
         '<div class="sw-d" id="sw-d-maps" style="border-top-color:#0a7a3a"><div class="sw-d-tit"><span class="sw-n" style="background:#0a7a3a">12</span>Fatti trovare su Google Maps <span class="sw-facolt">Gratis</span></div>' +
@@ -1202,7 +1205,7 @@
     $('sw-d-email').style.display = star ? '' : 'none';
     document.querySelectorAll('#sec-sito-web input[name=sw-em]').forEach(function (r) { r.checked = r.value === S.emailImpresa; });
     var es = document.querySelector('#sec-sito-web .sw-em-es');
-    if (es) es.textContent = 'Es. info@' + (S.indirizzo || 'nome') + '.it';
+    if (es) es.textContent = 'Es. info@' + (S.indirizzo || 'nome') + '.it, con la sua password, anche sul telefono';
     if (star) disegnaLogo();
 
     /* foto (7 dic 2026, funzione 5): in alto quelle del sito in fila, sotto la Galleria */

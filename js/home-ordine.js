@@ -280,13 +280,13 @@
     if (!tileSito.firstChild) {
       var P = window.SITO_PIANI;
       var hs = document.createElement('div'); hs.className = 'ho-th';
-      hs.innerHTML = '<div class="ho-kick">Sito web</div><h3>Un sito tutto tuo, fatto da noi</h3><p>Rispondi a 8 domande e il sito &egrave; pronto, con i tuoi lavori e le tue foto.</p>';
+      hs.innerHTML = '<div class="ho-kick">Sito web</div><h3>Un sito tutto tuo, fatto da noi</h3><p>Rispondi a 13 domande e il sito &egrave; pronto, con i tuoi lavori e le tue foto.</p>';
       tileSito.appendChild(hs);
       var sc2 = document.createElement('div'); sc2.className = 'ho-sc';
       var star = (P && P.star) || { nome: 'Sito Star', mese: 29 };   /* 6 dic 2026 sera: il Sito Base non si vende piu' */
       sc2.innerHTML =
         '<div class="ho-piano star"><div><b>' + star.nome + '</b><span>Il tuo sito vero, col tuo nome .it</span></div><div class="ho-pr">' + star.mese + ' &euro;<small> al mese</small>' + (star.anno ? '<em>oppure ' + star.anno + ' &euro; all&rsquo;anno</em>' : '') + '</div></div>' +
-        '<ul><li>Il tuo dominio .it compreso, intestato a te</li><li>Perfetto sul telefono, con WhatsApp e Chiama</li><li>Modulo &laquo;Chiedi un preventivo&raquo; nel tuo sito</li><li>Logo, locandina e QR compresi</li></ul>';
+        '<ul><li>Il tuo dominio .it e la tua email compresi</li><li>Una pagina per ogni lavoro, foto prima e dopo</li><li>I clienti prenotano il sopralluogo</li><li>Vedi quante visite e chiamate ti porta il sito</li></ul>';
       var giu = document.createElement('div'); giu.className = 'ho-sc-giu';
       var cta = document.createElement('button'); cta.type = 'button'; cta.className = 'ho-cta'; cta.textContent = 'Crea il tuo sito';
       cta.addEventListener('click', function () { var b = document.querySelector('#sw-vt .sw-vt-btn'); if (b) b.click(); });

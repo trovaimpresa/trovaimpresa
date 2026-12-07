@@ -74,7 +74,7 @@
    "name": "Che differenza c’è tra la scheda gratis e il Sito Star?",
    "acceptedAnswer": {
     "@type": "Answer",
-    "text": "La scheda gratis è la tua pagina dentro TrovaImpresa, insieme alle altre imprese della tua città. Il Sito Star è un sito tutto tuo col tuo dominio .it, 6 lavori, 8 foto, modulo «Chiedi un preventivo», Chiama e WhatsApp, e in più logo con 3 proposte, locandina A4 in PDF e QR del sito da scaricare. Lo mandiamo noi a Google e Bing."
+    "text": "La scheda gratis è la tua pagina dentro TrovaImpresa, insieme alle altre imprese della tua città. Il Sito Star è un sito tutto tuo col tuo dominio .it e la tua email, una pagina per ogni lavoro, foto prima e dopo, pagine per le zone dove lavori, prenotazione del sopralluogo, statistiche di visite e chiamate, offerte e PDF da scaricare, modulo «Chiedi un preventivo», Chiama e WhatsApp, e in più logo, locandina A4 e QR del sito. Lo mandiamo noi a Google e Bing."
    }
   },
   {
@@ -605,6 +605,19 @@
   .video-pc video{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:10px;background:#eef3fb}
   #f-computo .introne p{margin:0 0 10px}
 
+  /* 7 dic 2026: hosting o Sito Star */
+  .vs-due{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:26px}
+  .vs-col{border-radius:18px;padding:28px 30px;border:1px solid var(--bd);background:#fff;color:#0a2a4d}
+  .vs-col h3,.vs-col li,.vs-col b{color:#0a2a4d}
+  .vs-col h3{font-size:24px;margin:0 0 14px}
+  .vs-col ul{list-style:none;margin:0;padding:0}
+  .vs-col li{font-size:18px;line-height:1.45;padding:10px 0 10px 34px;position:relative;border-top:1px solid var(--bd)}
+  .vs-col li:first-child{border-top:0}
+  .vs-hosting li::before{content:"\2716";position:absolute;left:4px;top:10px;color:#b42318;font-weight:700}
+  .vs-star{border:2px solid #0066ff;box-shadow:0 10px 30px rgba(0,102,255,.12)}
+  .vs-col.vs-star h3{color:#0066ff}
+  .vs-star li::before{content:"\2714";position:absolute;left:4px;top:10px;color:#0a7d3b;font-weight:700}
+  @media (max-width:760px){.vs-due{grid-template-columns:1fr}.vs-col{padding:22px 20px}.vs-col li{font-size:16px}}
 </style>
 <!-- 3 ott 2026 — STILE C anche fuori: stesso blu a quadretti del riquadro «Il tuo gestionale».
      Questo file viene DOPO il CSS della pagina, quindi vince lui. -->
@@ -705,7 +718,7 @@
         <a class="btn btn-blu" href="#prezzi">Scegli il tuo sito</a>
         <a class="btn btn-vuoto" href="#come">Come si chiede</a>
       </div>
-      <p class="senza-carta"><span data-sp="star.mese">29</span> &euro; al mese, dominio .it compreso. Disdici quando vuoi, senza penali.</p>
+      <p class="senza-carta"><span data-sp="star.mese">29</span> &euro; al mese, dominio .it ed email compresi. Disdici quando vuoi, senza penali.</p>
       <div class="ti-fiducia ti-fiducia-sx">
         <span><b class="ti-bandiera" aria-hidden="true"></b>100% italiana</span>
         <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Tutti i comuni d&rsquo;Italia</span>
@@ -831,15 +844,17 @@
         </div>
         <div class="pz-dx">
         <ul>
-          <li>Il tuo dominio <b>.it compreso</b>, intestato alla tua impresa</li>
-          <li><b><span data-sp="star.lavori">6</span> lavori e <span data-sp="star.foto">8</span> foto</b>, testata e menu con i tuoi lavori</li>
-          <li>Come lavoriamo, chi siamo, domande frequenti</li>
+          <li>Il tuo dominio <b>.it</b> e la tua <b>email</b> (info@tuonome.it) <b>compresi</b></li>
+          <li><b>Una pagina per ogni lavoro</b> che fai</li>
+          <li><b>Foto prima e dopo</b> dei tuoi lavori</li>
+          <li><b>Pagine per le zone</b> dove lavori</li>
+          <li>I clienti <b>prenotano il sopralluogo</b> dal sito</li>
+          <li>Vedi <b>quante visite e chiamate</b> ti porta il sito</li>
+          <li>Le tue <b>offerte</b> e i tuoi <b>PDF da scaricare</b></li>
+          <li><b>Colori e scritture</b> come vuoi tu</li>
           <li>Modulo preventivi, <b>Chiama</b> e <b>WhatsApp</b></li>
           <li><b>Logo, locandina A4 e QR</b> del sito, compresi</li>
-          <li>Indicizzazione su <b>Google e Bing</b> inclusa: ci pensiamo noi</li>
-          <li>Pulsante <b>&laquo;Come arrivare&raquo;</b> con Google Maps</li>
-          <li><b>Grafica tutta tua</b>: chiaro o scuro, 4 stili in alto, foto a scorrimento</li>
-          <li><b>16 colori e 4 scritture</b>, perfetto sul telefono</li>
+          <li>Lo mandiamo noi a <b>Google e Bing</b></li>
           <li>Pagina <b>Privacy e cookie</b> gi&agrave; pronta</li>
         </ul>
         <div class="pz-sotto">
@@ -856,6 +871,37 @@
   </div>
 </section>
 
+<!-- ================= HOSTING O SITO STAR (7 dic 2026) =================
+     Differenza con un hosting tipo WordPress, senza nomi di altri. Frasi vere: tutto
+     quello che sta a destra e' fatto (funzioni 1-5, sito-host.js, guida Google/Bing). -->
+<section class="fascia" id="hosting-o-star">
+  <div class="wrap">
+    <h2 class="titolone">Un hosting o il Sito Star?</h2>
+    <p class="introne">Un hosting costa poco perch&eacute; ti d&agrave; <b>uno spazio vuoto</b>. Il Sito Star &egrave; il sito <b>gi&agrave; fatto</b>.</p>
+    <div class="vs-due">
+      <div class="vs-col vs-hosting">
+        <h3>Un hosting (es. WordPress)</h3>
+        <ul>
+          <li>Ti danno lo spazio: <b>il sito lo costruisci tu</b>, o paghi qualcuno</li>
+          <li>Pagine dei lavori, zone, prima e dopo: <b>le devi fare tu</b></li>
+          <li>Sopralluogo, statistiche, PDF: <b>da cercare e montare</b></li>
+          <li>Email col tuo nome: <b>la prepari tu</b></li>
+          <li>Google e Bing: <b>ce lo mandi tu</b></li>
+        </ul>
+      </div>
+      <div class="vs-col vs-star">
+        <h3 data-sp="star.nome">Sito Star</h3>
+        <ul>
+          <li>Rispondi alle domande: <b>il sito lo facciamo noi</b></li>
+          <li>Pagine dei lavori, zone, prima e dopo: <b>gi&agrave; dentro</b></li>
+          <li>Sopralluogo, statistiche, offerte e PDF: <b>gi&agrave; dentro</b></li>
+          <li>Email col tuo nome: <b>compresa, la prepariamo noi</b></li>
+          <li>Google e Bing: <b>ce lo mandiamo noi</b></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
 <!-- ================= COSA C'E' IN PIU' NELLO STAR ================= -->
 <section class="fascia" id="star-in-piu">
   <div class="wrap">
@@ -972,7 +1018,7 @@
 </details>
 <details class="apri">
   <summary><span class="apri-tit">Che differenza c&rsquo;&egrave; tra la scheda gratis e il Sito Star?</span></summary>
-  <div class="apri-dentro"><p>La <b>scheda gratis</b> &egrave; la tua pagina dentro TrovaImpresa, insieme alle altre imprese della tua citt&agrave;. Il <b>Sito Star</b> &egrave; un sito tutto tuo col tuo dominio .it, 6 lavori, 8 foto, modulo &laquo;Chiedi un preventivo&raquo;, Chiama e WhatsApp, e in pi&ugrave; logo con 3 proposte, locandina A4 in PDF e QR del sito da scaricare. Lo mandiamo noi a Google e Bing.</p></div>
+  <div class="apri-dentro"><p>La <b>scheda gratis</b> &egrave; la tua pagina dentro TrovaImpresa, insieme alle altre imprese della tua citt&agrave;. Il <b>Sito Star</b> &egrave; un sito tutto tuo col tuo dominio .it e la tua email, una pagina per ogni lavoro, foto prima e dopo, pagine per le zone dove lavori, prenotazione del sopralluogo, statistiche di visite e chiamate, offerte e PDF da scaricare, modulo &laquo;Chiedi un preventivo&raquo;, Chiama e WhatsApp, e in pi&ugrave; logo, locandina A4 e QR del sito. Lo mandiamo noi a Google e Bing.</p></div>
 </details>
 <details class="apri">
   <summary><span class="apri-tit">Devo fare qualcosa io per avere il sito?</span></summary>
