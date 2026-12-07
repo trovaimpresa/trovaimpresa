@@ -16,7 +16,14 @@ const { segnaPagina, aggiornaSitemap } = require('./nascondi-citta-vuote');
 const SUPABASE_URL = 'https://nacvrsgkyfavykxjxszu.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_TnPNRwYVQu3IlwY4GpZsUg_okv0sI0R';
 
-const MAX_IMPRESE = 12;          // quante imprese mostrare per città
+/* 7 dic 2026 — NESSUNA IMPRESA RESTA FUORI DALLA PAGINA.
+   Prima la pagina tagliava a 12 e le altre si vedevano solo con «Vedi tutte».
+   Adesso stessa regola delle pagine mestiere (genera-mestiere-citta.js):
+   fino a MAX_IMPRESE tutte a cartellino, come prima; sopra, IN_EVIDENZA
+   cartellini e sotto «Tutti gli altri a <citta>» in elenco compatto. */
+const MAX_IMPRESE = 12;          // fino a qui: tutte a cartellino
+const IN_EVIDENZA = 6;           // quanti cartellini quando la citta' e' piena
+const MAX_ELENCO = 60;           // quanti nomi nell'elenco compatto
 const START = '<!-- IMPRESE-LOCALI-START -->';
 const END = '<!-- IMPRESE-LOCALI-END -->';
 
@@ -38,7 +45,7 @@ async function fetchImprese(citta) {
   // Adesso: citta' identica, provincia che INIZIA per quel nome (cosi' "Monza"
   // prende ancora "Monza e della Brianza", ma "Enna" non prende "Ravenna").
   const filtro = `or=(citta.ilike."${citta}",provincia.ilike."${citta}*")`;
-  const url = `${SUPABASE_URL}/rest/v1/imprese_pubbliche?select=id,nome,mestiere,tipo,citta,valutazione_media,piano,verificata,descrizione&${encodeURI(filtro)}&limit=40`;
+  const url = `${SUPABASE_URL}/rest/v1/imprese_pubbliche?select=id,nome,mestiere,tipo,citta,valutazione_media,piano,verificata,descrizione&${encodeURI(filtro)}&limit=1000`;
   /* 4 nov 2026: con scadenza, e se la rete non c'e' (giro automatico del
      lunedi', o PC senza rete) si usa dati-imprese.json, la stessa scorta
      di genera-mestiere-citta.js. */
@@ -59,7 +66,7 @@ async function fetchImprese(citta) {
   }
   // 24 ott 2026: tutti uguali, in ordine di valutazione
   data.sort((a, b) => (b.valutazione_media || 0) - (a.valutazione_media || 0));
-  return data.slice(0, MAX_IMPRESE);
+  return data;   // 7 dic 2026: niente taglio qui, lo decide sezioneHTML
 }
 
 function cardHTML(i) {
@@ -77,13 +84,29 @@ function cardHTML(i) {
 }
 
 function sezioneHTML(citta, imprese) {
-  const items = imprese.map(cardHTML).join('\n');
+  /* Sotto il tetto: tutte a cartellino, come prima.
+     Sopra: i primi IN_EVIDENZA a cartellino, il resto in elenco. */
+  const pieno = imprese.length > MAX_IMPRESE;
+  const grandi = pieno ? imprese.slice(0, IN_EVIDENZA) : imprese;
+  const altri  = pieno ? imprese.slice(IN_EVIDENZA, MAX_ELENCO) : [];
+  const avanzano = pieno ? Math.max(0, imprese.length - MAX_ELENCO) : 0;
+  const items = grandi.map(cardHTML).join('\n');
+  /* Le righe dell'elenco hanno lo stile con !important nel tag: la pagina
+     (e css/pagine-citta.css) danno bordo, ombra e spazio da cartellino a
+     OGNI link verso un profilo; senza, le righe sembrano scatole. */
+  const elenco = altri.length ? `
+    <h3 style="font-family:'Playfair Display',serif;font-size:1.15rem;color:#0a2a4d;margin:30px 0 12px;">Tutti gli altri a ${esc(citta)}</h3>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px 18px;margin-bottom:18px;">
+${altri.map(i => `      <a href="/profilo-impresa?id=${esc(i.id)}" style="color:#12233a;text-decoration:none;padding:7px 0 !important;background:none !important;box-shadow:none !important;border:0 !important;border-bottom:1px solid #e7ecf3 !important;border-radius:0 !important;font-size:0.95rem;">${esc(i.nome || 'Impresa')}${i.verificata ? ' <span style="color:#0066ff;">✓</span>' : ''}</a>`).join('\n')}
+    </div>${avanzano ? `
+    <p style="font-size:0.9rem;color:#5b6b80;">…e altre ${avanzano} su TrovaImpresa a ${esc(citta)}.</p>` : ''}` : '';
+  const mostrate = grandi.concat(altri);
   const itemList = {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
     name: `Imprese edili e artigiani a ${citta}`,
-    numberOfItems: imprese.length,
-    itemListElement: imprese.map((i, idx) => ({
+    numberOfItems: mostrate.length,
+    itemListElement: mostrate.map((i, idx) => ({
       '@type': 'ListItem',
       position: idx + 1,
       name: i.nome || 'Impresa',
@@ -93,10 +116,11 @@ function sezioneHTML(citta, imprese) {
   return `${START}
   <div class="section" id="imprese-locali">
     <h2>Imprese e artigiani attivi a ${esc(citta)}</h2>
-    <p>Queste attività della zona di ${esc(citta)} sono registrate su TrovaImpresa. Visita i profili per vedere foto dei lavori, recensioni e richiedere un preventivo gratuito.</p>
+    <p>Queste attività della zona di ${esc(citta)} sono registrate su TrovaImpresa. Visita i profili per vedere foto dei lavori, recensioni e richiedere un preventivo gratuito.</p>${pieno ? `
+    <p style="font-size:0.9rem;color:#5b6b80;">Le prime in evidenza; sotto trovi tutte le altre.</p>` : ''}
     <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin:24px 0;">
 ${items}
-    </div>
+    </div>${elenco}
     <p style="text-align:center;"><a href="/cerca-imprese?citta=${encodeURIComponent(citta)}" style="color:#0066ff;font-weight:700;">Vedi tutte le imprese a ${esc(citta)} →</a></p>
   </div>
   <script type="application/ld+json">
