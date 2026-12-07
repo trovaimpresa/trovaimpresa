@@ -1,6 +1,6 @@
 {
   "_cosa_e": "Fotografia delle imprese per citta (e per regione), usata da genera-mestiere-citta.js quando la shell non arriva su internet. Presa da imprese_pubbliche con l MCP Supabase.",
-  "fotografia_del": "2026-11-30",
+  "fotografia_del": "2026-12-07",
   "citta": {
     "Roma": [
       {
@@ -308,6 +308,21 @@
         "piano": "free",
         "verificata": false,
         "descrizione": null
+      },
+      {
+        "id": 442,
+        "nome": "Italterm di Pignotti Marco",
+        "mestiere": "Ristrutturazione",
+        "mestieri": [
+          "Ristrutturazione"
+        ],
+        "tipo": "impresa",
+        "citta": "Cerveteri",
+        "regione": "Lazio",
+        "valutazione_media": 0,
+        "piano": "free",
+        "verificata": false,
+        "descrizione": "Impresa edile con oltre 25 anni di esperienza, lavoriamo su cerveteri e zone limitrofe, ci occupiamo di ristrutturazioni complete o parziali  di appartamenti e bagni, impianti termici, idraulici e gas, sostituzione caldaie, pannelli solari. abilitato legge D.M. 37/08"
       }
     ],
     "Milano": [
@@ -354,6 +369,19 @@
         "piano": "free",
         "verificata": false,
         "descrizione": "Ma il giorno la nostra azienda elettrico da 35 anni, il nostro tecnico è presente in Camera di Commercio dal 1998, i nostri punti di forza sono la professionalità e la preparazione nel risolvere guasti elettrici anche gravi. \nI nostri tecnici sono preparati a risolvere i guasti elettrici anche gravi,"
+      },
+      {
+        "id": 200,
+        "nome": "Elhediny costruzione srls",
+        "mestiere": "Costruzione nuova",
+        "mestieri": null,
+        "tipo": "impresa",
+        "citta": "Corsico",
+        "regione": "Lombardia",
+        "valutazione_media": 0,
+        "piano": "premium",
+        "verificata": false,
+        "descrizione": null
       },
       {
         "id": 203,
@@ -705,6 +733,63 @@
         "piano": "free",
         "verificata": false,
         "descrizione": null
+      },
+      {
+        "id": 431,
+        "nome": "EDIL DESIGN DI SALEH",
+        "mestiere": "Cartongesso",
+        "mestieri": [
+          "Cartongesso",
+          "Pittura e tinteggiatura"
+        ],
+        "tipo": "artigiano",
+        "citta": "Milano",
+        "regione": "Lombardia",
+        "valutazione_media": 0,
+        "piano": "free",
+        "verificata": false,
+        "descrizione": "Siamo EDIL DESIGN DI SALEH, impresa specializzata in lavori di edilizia, controsoffitti, cartongesso, pareti divisorie, stuccatura e tinteggiatura. Operiamo a Milano e in tutta la Lombardia, offrendo professionalità, qualità e serietà. Sopralluoghi e preventivi gratuiti, senza impegno."
+      },
+      {
+        "id": 433,
+        "nome": "A.M di ali Ahmed SAYED ghit",
+        "mestiere": "Coperture e tetti",
+        "mestieri": null,
+        "tipo": "impresa",
+        "citta": "Milano",
+        "regione": "Lombardia",
+        "valutazione_media": 0,
+        "piano": "free",
+        "verificata": false,
+        "descrizione": null
+      },
+      {
+        "id": 438,
+        "nome": "Kwazulu Natal",
+        "mestiere": "Muratura e strutture",
+        "mestieri": null,
+        "tipo": "impresa",
+        "citta": "Rho",
+        "regione": "Lombardia",
+        "valutazione_media": 0,
+        "piano": "free",
+        "verificata": false,
+        "descrizione": null
+      },
+      {
+        "id": 440,
+        "nome": "MILANO GRUPPO SOCIETA' A RESPONSABILITA' LIMITATA SEMPLIFICATA",
+        "mestiere": "Ristrutturazione",
+        "mestieri": [
+          "Ristrutturazione"
+        ],
+        "tipo": "impresa",
+        "citta": "Milano",
+        "regione": "Lombardia",
+        "valutazione_media": 0,
+        "piano": "free",
+        "verificata": false,
+        "descrizione": "La nostra azienda opera nel settore dell’edilizia e delle ristrutturazioni, vantando una consolidata esperienza nella realizzazione di interventi di piccola, media e grande entità su tutto il territorio nazionale.\n\nNel corso degli anni abbiamo avuto l’opportunità di partecipare alla realizzazione di "
       }
     ],
     "Torino": [
@@ -1013,7 +1098,7 @@
         "citta": "Portici",
         "regione": "Campania",
         "valutazione_media": 0,
-        "piano": "premium",
+        "piano": "free",
         "verificata": false,
         "descrizione": "Siamo una società nata nel 2025, ma  con  anni di esperienza lavorativa alle spalle \nCi occupiamo di tutto quello che riguarda l’elettricità"
       },
@@ -1118,6 +1203,32 @@
         "piano": "free",
         "verificata": false,
         "descrizione": "Multiservizi"
+      },
+      {
+        "id": 430,
+        "nome": "GLOBAL SERVICE SRL",
+        "mestiere": "Cottimisti",
+        "mestieri": null,
+        "tipo": "impresa",
+        "citta": "Amatrice",
+        "regione": "Lazio",
+        "valutazione_media": 0,
+        "piano": "free",
+        "verificata": false,
+        "descrizione": null
+      },
+      {
+        "id": 434,
+        "nome": "SB Progetti e Consulenza",
+        "mestiere": "interior_designer",
+        "mestieri": null,
+        "tipo": "professionista",
+        "citta": "Magliano Sabina",
+        "regione": "Lazio",
+        "valutazione_media": 0,
+        "piano": "free",
+        "verificata": false,
+        "descrizione": "- Consulenza e progettazione: Do forma ai tuoi desideri creando progetti su misura per te.\n\n- Gestione completa: Zero pensieri in cantiere, coordinando ogni singolo artigiano.\n\n- Preventivi chiari e direzione lavori: Massima trasparenza su costi e tempi, con un unico referente al tuo fianco.\n\n- Suppo"
       }
     ],
     "Palermo": [
@@ -1165,7 +1276,7 @@
         "citta": "Palermo",
         "regione": "Sicilia",
         "valutazione_media": 0,
-        "piano": "premium",
+        "piano": "free",
         "verificata": false,
         "descrizione": "💥 LA TUA CASA NON È UN POSTO QUALUNQUE. È IL TUO MANIFESTO. 💥\nBasta accontentarsi di spazi standard. È il momento di pretendere l'eccellenza.\nIn Ad Maiora System non arrediamo. Rivoluzioniamo. Prendiamo la tua visione e la trasformiamo in una realtà tangibile, fondendo la potenza dell'alto artigianat"
       },
@@ -1306,7 +1417,7 @@
         "citta": "Bologna",
         "regione": "Emilia-Romagna",
         "valutazione_media": 0,
-        "piano": "premium",
+        "piano": "free",
         "verificata": false,
         "descrizione": "Architetto opera nelle ristrutturazioni ed interior designer"
       },
@@ -1369,6 +1480,21 @@
         "descrizione": "Specialista nella Posa in Opera e Montaggio di Serramenti, Infissi, Porte e Zanzariere.\nOpero con professionalità, precisione e massima cura dei dettagli offrendo servizi specializzati di posa in opera e montaggio per show-room, rivenditori, imprese edili e clienti privati.\nInstallazioni eseguite a r"
       },
       {
+        "id": 351,
+        "nome": "La Pulinova S.r.l.",
+        "mestiere": "Pulizie / Disinfestazioni",
+        "mestieri": [
+          "Pulizie / Disinfestazioni"
+        ],
+        "tipo": "artigiano",
+        "citta": "Bologna",
+        "regione": "Emilia-Romagna",
+        "valutazione_media": 0,
+        "piano": "free",
+        "verificata": false,
+        "descrizione": "Impresa di pulizie a Bologna attiva dal 1984: pulizie civili e industriali, uffici, condomini, sanificazioni e disinfestazioni. Personale assicurato, interventi in 24-48h e preventivo entro 24h."
+      },
+      {
         "id": 359,
         "nome": "Maksim Osiyan",
         "mestiere": "Ristrutturazione completa",
@@ -1423,6 +1549,22 @@
         "piano": "free",
         "verificata": false,
         "descrizione": "impresa edile specializzata in opere strutturali, murarie e finiture, attiva su cantieri civili, commerciali e industriali in tutta l'Emilia-Romagna."
+      },
+      {
+        "id": 441,
+        "nome": "Eagle impianti",
+        "mestiere": "Impianti elettrici",
+        "mestieri": [
+          "Impianti elettrici",
+          "Fotovoltaico / Pannelli solari"
+        ],
+        "tipo": "artigiano",
+        "citta": "Imola",
+        "regione": "Emilia-Romagna",
+        "valutazione_media": 0,
+        "piano": "free",
+        "verificata": false,
+        "descrizione": "Disponibilità collaborazioni in subappalto – Impianti Elettrici ed Elettronici (Emilia-Romagna)\nDitta artigiana con sede a Imola (BO), regolarmente iscritta e abilitata ai sensi del D.M. 37/08 (Lettere A e B), valuta collaborazioni continuative o a cantiere in subappalto per aziende impiantistiche, i"
       }
     ],
     "Firenze": [
@@ -1499,7 +1641,7 @@
         "citta": "Bari",
         "regione": "Puglia",
         "valutazione_media": 0,
-        "piano": "premium",
+        "piano": "free",
         "verificata": false,
         "descrizione": "La Home Star offre ristrutturazione case con chiavi in mano.Da8 piccoli ai grandi lavori."
       },
@@ -1558,6 +1700,21 @@
         "piano": "free",
         "verificata": false,
         "descrizione": null
+      },
+      {
+        "id": 435,
+        "nome": "Alfatel di Stanislao De Lella",
+        "mestiere": "Impianti elettrici",
+        "mestieri": [
+          "Impianti elettrici"
+        ],
+        "tipo": "artigiano",
+        "citta": "Bari",
+        "regione": "Puglia",
+        "valutazione_media": 0,
+        "piano": "free",
+        "verificata": false,
+        "descrizione": ""
       }
     ],
     "Catania": [
@@ -1887,6 +2044,19 @@
         "descrizione": null
       },
       {
+        "id": 412,
+        "nome": "Edil iron",
+        "mestiere": "Costruzione nuova",
+        "mestieri": null,
+        "tipo": "impresa",
+        "citta": "Brescia",
+        "regione": "Lombardia",
+        "valutazione_media": 0,
+        "piano": "free",
+        "verificata": false,
+        "descrizione": null
+      },
+      {
         "id": 426,
         "nome": "B.m costruzioni di Barbagallo Mario",
         "mestiere": "Ristrutturazione completa",
@@ -1901,6 +2071,35 @@
         "piano": "free",
         "verificata": false,
         "descrizione": "Ditta con pluriennale esperienza offre servizi chiavi in mano ,collabora con personale qualificato in modo da dare un lavoro a regola d'arte, professionisti al tuo servizio, lavori anche di piccole entità, che tanti nn vogliono fare,preventivo e sopralluogo gratuito"
+      },
+      {
+        "id": 432,
+        "nome": "LG di Leo Giuseppe",
+        "mestiere": "Ristrutturazione completa",
+        "mestieri": [
+          "Ristrutturazione completa",
+          "Pittura e tinteggiatura"
+        ],
+        "tipo": "artigiano",
+        "citta": "Concesio",
+        "regione": "Lombardia",
+        "valutazione_media": 0,
+        "piano": "free",
+        "verificata": false,
+        "descrizione": "Siamo LG di Leo Giuseppe, attivi da 5 anni. L' impresa che affianca privati e attività in tutta la Lombardia e anche fuori Lombardia con competenza, puntualità e attenzione in ogni fase del lavoro. Dalla ristrutturazione chiavi in mano alle finiture in resina, piastrelle, cartongesso e tinteggiatura,"
+      },
+      {
+        "id": 445,
+        "nome": "Powe costruzioni srl",
+        "mestiere": "Altro",
+        "mestieri": null,
+        "tipo": "impresa",
+        "citta": "Brescia",
+        "regione": "Lombardia",
+        "valutazione_media": 0,
+        "piano": "free",
+        "verificata": false,
+        "descrizione": null
       }
     ],
     "Parma": [],
@@ -2007,7 +2206,23 @@
       }
     ],
     "Ascoli Piceno": [],
-    "Asti": [],
+    "Asti": [
+      {
+        "id": 443,
+        "nome": "Juka costruzioni",
+        "mestiere": "Ristrutturazione",
+        "mestieri": [
+          "Ristrutturazione"
+        ],
+        "tipo": "impresa",
+        "citta": "Asti",
+        "regione": "Piemonte",
+        "valutazione_media": 0,
+        "piano": "free",
+        "verificata": false,
+        "descrizione": ""
+      }
+    ],
     "Avellino": [],
     "Barletta": [],
     "Belluno": [],
@@ -2029,6 +2244,19 @@
         "piano": "free",
         "verificata": false,
         "descrizione": "Impresa edile HENRICH G a vostra disposizione per lavori di pavimentazione, rivestimento, tinteggiatura interni ed esterni nelle provincie di Bergamo e Milano"
+      },
+      {
+        "id": 112,
+        "nome": "G.S edilizia",
+        "mestiere": "Ristrutturazione",
+        "mestieri": null,
+        "tipo": "impresa",
+        "citta": "Bergamo",
+        "regione": "Lombardia",
+        "valutazione_media": 0,
+        "piano": "free",
+        "verificata": false,
+        "descrizione": null
       },
       {
         "id": 251,
@@ -2071,6 +2299,21 @@
         "piano": "free",
         "verificata": false,
         "descrizione": null
+      },
+      {
+        "id": 436,
+        "nome": "a.saggea service",
+        "mestiere": "Ristrutturazione",
+        "mestieri": [
+          "Ristrutturazione"
+        ],
+        "tipo": "impresa",
+        "citta": "Treviglio",
+        "regione": "Lombardia",
+        "valutazione_media": 0,
+        "piano": "free",
+        "verificata": false,
+        "descrizione": ".SAGGEA-SERVICE – Servizi Integrati, Manutenzioni e Ristrutturazioni\nA.SAGGEA-SERVICE è un'impresa multiservizi che offre soluzioni professionali e personalizzate per privati, aziende, condomini, enti pubblici, strutture ricettive e attività commerciali.\nL'obiettivo dell'azienda è fornire un unico in"
       }
     ],
     "Biella": [],
@@ -2143,10 +2386,11 @@
       },
       {
         "id": 419,
-        "nome": "Munerotto Silvio impianti",
+        "nome": "Silvio Munerotto",
         "mestiere": "Impianti elettrici",
         "mestieri": [
-          "Impianti elettrici"
+          "Impianti elettrici",
+          "Idraulica"
         ],
         "tipo": "artigiano",
         "citta": "Santa Maria Capua Vetere",
@@ -2216,12 +2460,12 @@
           "Giardinaggio / Esterni"
         ],
         "tipo": "artigiano",
-        "citta": "Como",
+        "citta": "Olgiate Comasco",
         "regione": "Lombardia",
         "valutazione_media": 0,
         "piano": "free",
         "verificata": false,
-        "descrizione": "Azienda individuale che si occupa della manutenzione dagli spazi verdi"
+        "descrizione": "Azienda individuale che si occupa della manutenzione dagli spazi verdi\nopero tra como,varese,monza.il mio lavoro e quello di giardiniere di una volta a livello artigianale con attenzione per il dettaglio e i materiali impiegati.sono per clienti che amano un lavoro ben fatto."
       },
       {
         "id": 172,
@@ -2236,7 +2480,7 @@
         "citta": "Solbiate con Cagno",
         "regione": "Lombardia",
         "valutazione_media": 0,
-        "piano": "premium",
+        "piano": "free",
         "verificata": false,
         "descrizione": "Siamo una piccola realtà di imbiancatura che si evolve in continuazione per soddisfare il maggior numero di richieste che ci provengono ogni giorno.\nImbiancatura e cappotti interni/esterni sono le nostre priorità ma l'esigenza del cliente si allarga a cartongesso, verniciature, ripristino serramento "
       },
@@ -2477,7 +2721,7 @@
         "citta": "L'Aquila",
         "regione": "Abruzzo",
         "valutazione_media": 0,
-        "piano": "premium",
+        "piano": "free",
         "verificata": false,
         "descrizione": "impresa edile multi servizi"
       },
@@ -2553,7 +2797,7 @@
         "citta": "Lecce",
         "regione": "Puglia",
         "valutazione_media": 0,
-        "piano": "premium",
+        "piano": "free",
         "verificata": false,
         "descrizione": "Installazione e manutenzione impianti elettrici civili e industriali,fotovoltaico, videosorveglianza e sicurezza,Domotica"
       }
@@ -2722,7 +2966,7 @@
         "valutazione_media": 0,
         "piano": "free",
         "verificata": false,
-        "descrizione": "LA NOSTRA AZIENDA DA OLTRE 30 ANNI NEL SETTORE SI AVVALE DI COLLABORAZIONI CON ALTRE AZIENDE PER POTER REALIZZARE LAVORA CHIAVI IN MANO"
+        "descrizione": "LA NOSTRA AZIENDA DA OLTRE 30 ANNI NEL SETTORE IMPIANTI ELETTRICI E SI AVVALE DI COLLABORAZIONI CON ALTRE AZIENDE PER POTER REALIZZARE LAVORA CHIAVI IN MANO, OPERIAMO DAL CENTRO  SUD ITALIA, ED IN BASE ALLE LAVORAZIONI ANCHE CENTRO NORD ITALIA, RISPONDIAMO IN TEMPI BREVISSIMI AD OGNI VOSTRA ESIGENZA"
       }
     ],
     "Monza": [
@@ -2785,7 +3029,7 @@
         "citta": "Besana in Brianza",
         "regione": "Lombardia",
         "valutazione_media": 0,
-        "piano": "premium",
+        "piano": "free",
         "verificata": false,
         "descrizione": null
       },
@@ -2879,7 +3123,21 @@
         "descrizione": null
       }
     ],
-    "Nuoro": [],
+    "Nuoro": [
+      {
+        "id": 439,
+        "nome": "Edilizia Artigiana Littera Costantino",
+        "mestiere": "Manutenzione edifici",
+        "mestieri": null,
+        "tipo": "impresa",
+        "citta": "Desulo",
+        "regione": "Sardegna",
+        "valutazione_media": 0,
+        "piano": "free",
+        "verificata": false,
+        "descrizione": null
+      }
+    ],
     "Oristano": [],
     "Pavia": [
       {
@@ -2921,9 +3179,24 @@
         "citta": "Broni",
         "regione": "Lombardia",
         "valutazione_media": 0,
-        "piano": "premium",
+        "piano": "free",
         "verificata": false,
         "descrizione": "Retaurazzioni  case apartamenti coperture impianti  lavori grossi e picoli   Bagni e"
+      },
+      {
+        "id": 437,
+        "nome": "TABARAK SRLS",
+        "mestiere": "Ristrutturazione",
+        "mestieri": [
+          "Ristrutturazione"
+        ],
+        "tipo": "impresa",
+        "citta": "Miradolo Terme",
+        "regione": "Lombardia",
+        "valutazione_media": 0,
+        "piano": "free",
+        "verificata": false,
+        "descrizione": "TABARAK SRLS si occupa di costruzioni e ristrutturazioni, lavori interni ed esterni, tinteggiatura e decorazioni, cartongesso, posa di piastrelle, lavori idraulici ed elettrici e manutenzione. Base operativa a Miradolo Terme (PV); opera nelle zone di Pavia, Lodi, Piacenza e Milano."
       }
     ],
     "Perugia": [
@@ -3237,7 +3510,7 @@
         "citta": "Rimini",
         "regione": "Emilia-Romagna",
         "valutazione_media": 0,
-        "piano": "premium",
+        "piano": "free",
         "verificata": false,
         "descrizione": null
       },
@@ -3270,6 +3543,21 @@
         "piano": "free",
         "verificata": false,
         "descrizione": "Salve, \ngarantiamo autonomia operativa e ottima lettura degli schemi elettrici ed eseguiamo le seguenti lavorazioni:\n\n1. Impianti Civili\n\nPredisposizione impiantistica completa\n\nPosa di tubazioni e cavi\n\nInstallazione di punti luce, interruttori, prese, frutti e cablaggio derivazioni\n\nCablaggio e con"
+      },
+      {
+        "id": 428,
+        "nome": "Papa Marian",
+        "mestiere": "Fabbro / Cancelli / Recinzioni",
+        "mestieri": [
+          "Fabbro / Cancelli / Recinzioni"
+        ],
+        "tipo": "artigiano",
+        "citta": "Costa di Rovigo",
+        "regione": "Veneto",
+        "valutazione_media": 0,
+        "piano": "free",
+        "verificata": false,
+        "descrizione": null
       }
     ],
     "Salerno": [
@@ -3316,7 +3604,7 @@
         "citta": "Pontecagnano Faiano",
         "regione": "Campania",
         "valutazione_media": 0,
-        "piano": "premium",
+        "piano": "free",
         "verificata": false,
         "descrizione": ""
       },
@@ -3657,7 +3945,7 @@
         "citta": "Varese",
         "regione": "Lombardia",
         "valutazione_media": 0,
-        "piano": "premium",
+        "piano": "free",
         "verificata": false,
         "descrizione": null
       },
@@ -3691,6 +3979,19 @@
         "piano": "free",
         "verificata": false,
         "descrizione": null
+      },
+      {
+        "id": 429,
+        "nome": "Edil s.o.a",
+        "mestiere": "Ristrutturazione",
+        "mestieri": null,
+        "tipo": "impresa",
+        "citta": "Castellanza",
+        "regione": "Lombardia",
+        "valutazione_media": 0,
+        "piano": "free",
+        "verificata": false,
+        "descrizione": "Buongiorno sono il titolare di edil s.o.a mi occupo di ristrutturazione rifacimento bagni ecc...mattoni a vista e tanto altro"
       }
     ],
     "Verbania": [
@@ -3741,7 +4042,23 @@
         "descrizione": null
       }
     ],
-    "Vibo Valentia": [],
+    "Vibo Valentia": [
+      {
+        "id": 444,
+        "nome": "Lulùshopper di De Benedetto Carmelino",
+        "mestiere": "Ristrutturazione completa",
+        "mestieri": [
+          "Ristrutturazione completa"
+        ],
+        "tipo": "artigiano",
+        "citta": "Tropea",
+        "regione": "Calabria",
+        "valutazione_media": 0,
+        "piano": "free",
+        "verificata": false,
+        "descrizione": null
+      }
+    ],
     "Vicenza": [
       {
         "id": 257,
@@ -3771,7 +4088,7 @@
         "citta": "Viterbo",
         "regione": "Lazio",
         "valutazione_media": 0,
-        "piano": "premium",
+        "piano": "free",
         "verificata": false,
         "descrizione": "lavori di edilizia in genere"
       },
@@ -3961,7 +4278,7 @@
         "tipo": "impresa",
         "citta": "Viterbo",
         "regione": "Lazio",
-        "piano": "premium"
+        "piano": "free"
       },
       {
         "id": 225,
@@ -3970,16 +4287,6 @@
         "mestieri": null,
         "tipo": "impresa",
         "citta": "Strangolagalli",
-        "regione": "Lazio",
-        "piano": "free"
-      },
-      {
-        "id": 247,
-        "nome": "pinto ristrutturazione",
-        "mestiere": "",
-        "mestieri": [],
-        "tipo": "impresa",
-        "citta": "",
         "regione": "Lazio",
         "piano": "free"
       },
@@ -4124,6 +4431,38 @@
         "citta": "Roma",
         "regione": "Lazio",
         "piano": "free"
+      },
+      {
+        "id": 430,
+        "nome": "GLOBAL SERVICE SRL",
+        "mestiere": "Cottimisti",
+        "mestieri": null,
+        "tipo": "impresa",
+        "citta": "Amatrice",
+        "regione": "Lazio",
+        "piano": "free"
+      },
+      {
+        "id": 434,
+        "nome": "SB Progetti e Consulenza",
+        "mestiere": "interior_designer",
+        "mestieri": null,
+        "tipo": "professionista",
+        "citta": "Magliano Sabina",
+        "regione": "Lazio",
+        "piano": "free"
+      },
+      {
+        "id": 442,
+        "nome": "Italterm di Pignotti Marco",
+        "mestiere": "Ristrutturazione",
+        "mestieri": [
+          "Ristrutturazione"
+        ],
+        "tipo": "impresa",
+        "citta": "Cerveteri",
+        "regione": "Lazio",
+        "piano": "free"
       }
     ],
     "Lombardia": [
@@ -4235,6 +4574,16 @@
         "piano": "free"
       },
       {
+        "id": 112,
+        "nome": "G.S edilizia",
+        "mestiere": "Ristrutturazione",
+        "mestieri": null,
+        "tipo": "impresa",
+        "citta": "Bergamo",
+        "regione": "Lombardia",
+        "piano": "free"
+      },
+      {
         "id": 113,
         "nome": "ALB Impianti Srl",
         "mestiere": "Idraulica",
@@ -4256,7 +4605,7 @@
           "Giardinaggio / Esterni"
         ],
         "tipo": "artigiano",
-        "citta": "Como",
+        "citta": "Olgiate Comasco",
         "regione": "Lombardia",
         "piano": "free"
       },
@@ -4317,7 +4666,7 @@
         "tipo": "impresa",
         "citta": "Varese",
         "regione": "Lombardia",
-        "piano": "premium"
+        "piano": "free"
       },
       {
         "id": 168,
@@ -4329,7 +4678,7 @@
         "tipo": "impresa",
         "citta": "Broni",
         "regione": "Lombardia",
-        "piano": "premium"
+        "piano": "free"
       },
       {
         "id": 172,
@@ -4343,7 +4692,7 @@
         "tipo": "artigiano",
         "citta": "Solbiate con Cagno",
         "regione": "Lombardia",
-        "piano": "premium"
+        "piano": "free"
       },
       {
         "id": 197,
@@ -4354,6 +4703,16 @@
         ],
         "tipo": "artigiano",
         "citta": "Besana in Brianza",
+        "regione": "Lombardia",
+        "piano": "free"
+      },
+      {
+        "id": 200,
+        "nome": "Elhediny costruzione srls",
+        "mestiere": "Costruzione nuova",
+        "mestieri": null,
+        "tipo": "impresa",
+        "citta": "Corsico",
         "regione": "Lombardia",
         "piano": "premium"
       },
@@ -4809,6 +5168,16 @@
         "piano": "free"
       },
       {
+        "id": 412,
+        "nome": "Edil iron",
+        "mestiere": "Costruzione nuova",
+        "mestieri": null,
+        "tipo": "impresa",
+        "citta": "Brescia",
+        "regione": "Lombardia",
+        "piano": "free"
+      },
+      {
         "id": 414,
         "nome": "VOLTARIX DI ABDELRAHMAN IMPIANTI ELETTRICI",
         "mestiere": "Fotovoltaico / Pannelli solari",
@@ -4864,6 +5233,108 @@
         ],
         "tipo": "artigiano",
         "citta": "Rovato",
+        "regione": "Lombardia",
+        "piano": "free"
+      },
+      {
+        "id": 429,
+        "nome": "Edil s.o.a",
+        "mestiere": "Ristrutturazione",
+        "mestieri": null,
+        "tipo": "impresa",
+        "citta": "Castellanza",
+        "regione": "Lombardia",
+        "piano": "free"
+      },
+      {
+        "id": 431,
+        "nome": "EDIL DESIGN DI SALEH",
+        "mestiere": "Cartongesso",
+        "mestieri": [
+          "Cartongesso",
+          "Pittura e tinteggiatura"
+        ],
+        "tipo": "artigiano",
+        "citta": "Milano",
+        "regione": "Lombardia",
+        "piano": "free"
+      },
+      {
+        "id": 432,
+        "nome": "LG di Leo Giuseppe",
+        "mestiere": "Ristrutturazione completa",
+        "mestieri": [
+          "Ristrutturazione completa",
+          "Pittura e tinteggiatura"
+        ],
+        "tipo": "artigiano",
+        "citta": "Concesio",
+        "regione": "Lombardia",
+        "piano": "free"
+      },
+      {
+        "id": 433,
+        "nome": "A.M di ali Ahmed SAYED ghit",
+        "mestiere": "Coperture e tetti",
+        "mestieri": null,
+        "tipo": "impresa",
+        "citta": "Milano",
+        "regione": "Lombardia",
+        "piano": "free"
+      },
+      {
+        "id": 436,
+        "nome": "a.saggea service",
+        "mestiere": "Ristrutturazione",
+        "mestieri": [
+          "Ristrutturazione"
+        ],
+        "tipo": "impresa",
+        "citta": "Treviglio",
+        "regione": "Lombardia",
+        "piano": "free"
+      },
+      {
+        "id": 437,
+        "nome": "TABARAK SRLS",
+        "mestiere": "Ristrutturazione",
+        "mestieri": [
+          "Ristrutturazione"
+        ],
+        "tipo": "impresa",
+        "citta": "Miradolo Terme",
+        "regione": "Lombardia",
+        "piano": "free"
+      },
+      {
+        "id": 438,
+        "nome": "Kwazulu Natal",
+        "mestiere": "Muratura e strutture",
+        "mestieri": null,
+        "tipo": "impresa",
+        "citta": "Rho",
+        "regione": "Lombardia",
+        "piano": "free"
+      },
+      {
+        "id": 440,
+        "nome": "MILANO GRUPPO SOCIETA' A RESPONSABILITA' LIMITATA SEMPLIFICATA",
+        "mestiere": "Ristrutturazione",
+        "mestieri": [
+          "Ristrutturazione"
+        ],
+        "tipo": "impresa",
+        "citta": "Milano",
+        "regione": "Lombardia",
+        "piano": "free"
+      },
+      {
+        "id": 445,
+        "nome": "Powe costruzioni srl",
+        "mestiere": "Altro",
+        "mestieri": null,
+        "tipo": "impresa",
+        "citta": "Brescia",
         "regione": "Lombardia",
         "piano": "free"
       }
@@ -5223,6 +5694,18 @@
         "citta": "Torino",
         "regione": "Piemonte",
         "piano": "free"
+      },
+      {
+        "id": 443,
+        "nome": "Juka costruzioni",
+        "mestiere": "Ristrutturazione",
+        "mestieri": [
+          "Ristrutturazione"
+        ],
+        "tipo": "impresa",
+        "citta": "Asti",
+        "regione": "Piemonte",
+        "piano": "free"
       }
     ],
     "Sardegna": [
@@ -5282,7 +5765,7 @@
         "tipo": "artigiano",
         "citta": "San Sperate",
         "regione": "Sardegna",
-        "piano": "premium"
+        "piano": "free"
       },
       {
         "id": 204,
@@ -5305,6 +5788,16 @@
         ],
         "tipo": "impresa",
         "citta": "Sorso",
+        "regione": "Sardegna",
+        "piano": "free"
+      },
+      {
+        "id": 439,
+        "nome": "Edilizia Artigiana Littera Costantino",
+        "mestiere": "Manutenzione edifici",
+        "mestieri": null,
+        "tipo": "impresa",
+        "citta": "Desulo",
         "regione": "Sardegna",
         "piano": "free"
       }
@@ -5354,7 +5847,7 @@
         "tipo": "artigiano",
         "citta": "Lecce",
         "regione": "Puglia",
-        "piano": "premium"
+        "piano": "free"
       },
       {
         "id": 170,
@@ -5364,7 +5857,7 @@
         "tipo": "impresa",
         "citta": "Bari",
         "regione": "Puglia",
-        "piano": "premium"
+        "piano": "free"
       },
       {
         "id": 222,
@@ -5444,6 +5937,18 @@
         ],
         "tipo": "artigiano",
         "citta": "Roccaforzata",
+        "regione": "Puglia",
+        "piano": "free"
+      },
+      {
+        "id": 435,
+        "nome": "Alfatel di Stanislao De Lella",
+        "mestiere": "Impianti elettrici",
+        "mestieri": [
+          "Impianti elettrici"
+        ],
+        "tipo": "artigiano",
+        "citta": "Bari",
         "regione": "Puglia",
         "piano": "free"
       }
@@ -5774,7 +6279,7 @@
         "tipo": "artigiano",
         "citta": "Palermo",
         "regione": "Sicilia",
-        "piano": "premium"
+        "piano": "free"
       },
       {
         "id": 292,
@@ -5934,7 +6439,7 @@
         "tipo": "artigiano",
         "citta": "Portici",
         "regione": "Campania",
-        "piano": "premium"
+        "piano": "free"
       },
       {
         "id": 176,
@@ -5944,7 +6449,7 @@
         "tipo": "impresa",
         "citta": "Pontecagnano Faiano",
         "regione": "Campania",
-        "piano": "premium"
+        "piano": "free"
       },
       {
         "id": 205,
@@ -6055,10 +6560,11 @@
       },
       {
         "id": 419,
-        "nome": "Munerotto Silvio impianti",
+        "nome": "Silvio Munerotto",
         "mestiere": "Impianti elettrici",
         "mestieri": [
-          "Impianti elettrici"
+          "Impianti elettrici",
+          "Idraulica"
         ],
         "tipo": "artigiano",
         "citta": "Santa Maria Capua Vetere",
@@ -6268,6 +6774,18 @@
         "citta": "Venezia",
         "regione": "Veneto",
         "piano": "free"
+      },
+      {
+        "id": 428,
+        "nome": "Papa Marian",
+        "mestiere": "Fabbro / Cancelli / Recinzioni",
+        "mestieri": [
+          "Fabbro / Cancelli / Recinzioni"
+        ],
+        "tipo": "artigiano",
+        "citta": "Costa di Rovigo",
+        "regione": "Veneto",
+        "piano": "free"
       }
     ],
     "Friuli-Venezia Giulia": [
@@ -6425,7 +6943,7 @@
         "tipo": "professionista",
         "citta": "Bologna",
         "regione": "Emilia-Romagna",
-        "piano": "premium"
+        "piano": "free"
       },
       {
         "id": 198,
@@ -6437,7 +6955,7 @@
         "tipo": "artigiano",
         "citta": "Rimini",
         "regione": "Emilia-Romagna",
-        "piano": "premium"
+        "piano": "free"
       },
       {
         "id": 254,
@@ -6546,6 +7064,18 @@
         "piano": "free"
       },
       {
+        "id": 351,
+        "nome": "La Pulinova S.r.l.",
+        "mestiere": "Pulizie / Disinfestazioni",
+        "mestieri": [
+          "Pulizie / Disinfestazioni"
+        ],
+        "tipo": "artigiano",
+        "citta": "Bologna",
+        "regione": "Emilia-Romagna",
+        "piano": "free"
+      },
+      {
         "id": 359,
         "nome": "Maksim Osiyan",
         "mestiere": "Ristrutturazione completa",
@@ -6636,6 +7166,19 @@
         "citta": "Modena",
         "regione": "Emilia-Romagna",
         "piano": "free"
+      },
+      {
+        "id": 441,
+        "nome": "Eagle impianti",
+        "mestiere": "Impianti elettrici",
+        "mestieri": [
+          "Impianti elettrici",
+          "Fotovoltaico / Pannelli solari"
+        ],
+        "tipo": "artigiano",
+        "citta": "Imola",
+        "regione": "Emilia-Romagna",
+        "piano": "free"
       }
     ],
     "Abruzzo": [
@@ -6662,7 +7205,7 @@
         "tipo": "impresa",
         "citta": "L'Aquila",
         "regione": "Abruzzo",
-        "piano": "premium"
+        "piano": "free"
       },
       {
         "id": 319,
@@ -6782,6 +7325,54 @@
         "tipo": "artigiano",
         "citta": "Crotone",
         "regione": "Calabria",
+        "piano": "free"
+      },
+      {
+        "id": 444,
+        "nome": "Lulùshopper di De Benedetto Carmelino",
+        "mestiere": "Ristrutturazione completa",
+        "mestieri": [
+          "Ristrutturazione completa"
+        ],
+        "tipo": "artigiano",
+        "citta": "Tropea",
+        "regione": "Calabria",
+        "piano": "free"
+      }
+    ],
+    "": [
+      {
+        "id": 312,
+        "nome": "Alessio Alecu",
+        "mestiere": "Ristrutturazione",
+        "mestieri": [
+          "Ristrutturazione"
+        ],
+        "tipo": "impresa",
+        "citta": "",
+        "regione": "",
+        "piano": "free"
+      },
+      {
+        "id": 324,
+        "nome": "Renovation gold di rausi giuseppe",
+        "mestiere": "Ristrutturazione completa",
+        "mestieri": [
+          "Ristrutturazione completa"
+        ],
+        "tipo": "artigiano",
+        "citta": "",
+        "regione": "",
+        "piano": "free"
+      },
+      {
+        "id": 325,
+        "nome": "Jomaa naoufel",
+        "mestiere": "Altro",
+        "mestieri": [],
+        "tipo": "impresa",
+        "citta": "",
+        "regione": "",
         "piano": "free"
       }
     ],
