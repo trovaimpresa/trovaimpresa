@@ -3790,6 +3790,8 @@ async function caricaPreventivi() {
     if (x._dalSito) {
       const nomeC = [x.nome, x.cognome].filter(Boolean).join(' ');
       const chip = (typeof chipAllegati === 'function') ? chipAllegati(x) : '';
+      /* la riga «(Richiesta arrivata dal sito …)» la scrive sito.html: qui c'e' gia' «Dal tuo sito» */
+      const descr = String(x.descrizione || '').replace(/\s*\(Richiesta arrivata dal [^)]*\)\s*$/, '').trim();
       return `
     <div class="prev-card">
       <div class="prev-header">
@@ -3803,7 +3805,7 @@ async function caricaPreventivi() {
         <span>⏰ ${escHtml(x.urgenza || '—')}</span>
       </div>
       ${chip ? `<div class="prev-info">${chip}</div>` : ''}
-      ${x.descrizione ? `<div class="prev-desc">${escHtml(x.descrizione)}</div>` : ''}
+      ${descr ? `<div class="prev-desc">${escHtml(descr)}</div>` : ''}
       <div style="margin:10px 0 4px">
         <button class="btn-genera" style="background:#0066ff" data-dal-sito="${escHtml(String(x.id))}" onclick="apriModal(this.getAttribute('data-dal-sito'))">✍️ ${x.risposta ? 'Apri la risposta' : 'Apri e rispondi'}</button>
       </div>
