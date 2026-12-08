@@ -129,6 +129,53 @@ ${JSON.stringify(itemList, null, 2)}
   ${END}`;
 }
 
+
+/* 8 dic 2026 — PAGINE CITTA' PIU' DIVERSE FRA LORO: dentro i marcatori,
+   sopra le imprese, il clima della citta' (clima-citta.js) e l'elenco
+   completo dei comuni della provincia (prima stava solo nelle pagine
+   mestiere, uguale in tutte e 17: ora li' c'e' un link a questo). */
+const { paragrafoClimaCitta } = require('./clima-citta');
+function elencoCitta() {
+  const src = fs.readFileSync(path.join(__dirname, 'genera-mestiere-citta.js'), 'utf8');
+  const b = src.match(/const CITTA = \[([\s\S]*?)\n\];/);
+  if (!b) return [];
+  return [...b[1].matchAll(/nome: '((?:[^'\\]|\\.)+)', regione: '((?:[^'\\]|\\.)+)'/g)]
+    .map(x => ({ nome: x[1].replace(/\\'/g, "'"), regione: x[2].replace(/\\'/g, "'") }));
+}
+let _geo = null;
+function comuniDi(nome, regione) {
+  if (!_geo) {
+    try {
+      const vm = require('vm'); const ctx = { window: {} };
+      vm.runInNewContext(fs.readFileSync(path.join(__dirname, 'js', 'geo-italia.js'), 'utf8'), ctx);
+      _geo = ctx.window.GEO_ITALIA || {};
+    } catch (e) { _geo = {}; }
+  }
+  const reg = _geo[regione] || {};
+  const ALIAS = { 'Reggio Emilia': "Reggio nell'Emilia", 'Verbania': 'Verbano-Cusio-Ossola' };
+  if (ALIAS[nome] && reg[ALIAS[nome]]) return { provincia: ALIAS[nome], comuni: reg[ALIAS[nome]] };
+  if (reg[nome]) return { provincia: nome, comuni: reg[nome] };
+  const k = Object.keys(reg).find(p => p.toLowerCase().startsWith(nome.toLowerCase()));
+  return k ? { provincia: k, comuni: reg[k] } : null;
+}
+function bloccoClimaComuni(nome, CITTA) {
+  const c = CITTA.find(x => x.nome.toLowerCase() === nome.toLowerCase());
+  if (!c) return '';
+  const clima = paragrafoClimaCitta(c.nome, c.regione, CITTA);
+  const pv = comuniDi(c.nome, c.regione);
+  const comuni = pv && pv.comuni && pv.comuni.length ? `
+  <div class="section" id="comuni-provincia">
+    <h2>I ${pv.comuni.length} comuni della provincia di ${esc(pv.provincia)}</h2>
+    <p>Le imprese di questa pagina lavorano a ${esc(c.nome)} e nei comuni intorno. Se abiti in uno di questi, sei nel posto giusto:</p>
+    <p style="line-height:1.9;color:#33465c;">${pv.comuni.map(esc).join(' · ')}</p>
+  </div>` : '';
+  return `${clima ? `
+  <div class="section" id="clima-citta">
+    <h2>Il clima a ${esc(c.nome)} e i lavori in casa</h2>
+    ${clima}
+  </div>` : ''}${comuni}`;
+}
+
 // ---------- main ----------
 
 module.exports = { cardHTML, sezioneHTML };
@@ -139,6 +186,7 @@ if (require.main === module) (async () => {
   console.log(`Trovate ${files.length} pagine città.\n`);
 
   let aggiornate = 0, vuote = 0, errori = 0;
+  const CITTA = elencoCitta();
 
   for (const file of files) {
     const fp = path.join(dir, file);
@@ -185,7 +233,7 @@ if (require.main === module) (async () => {
       errori++;
       continue;
     }
-    html = html.replace(anchor, `${sezioneHTML(citta, imprese)}\n\n  ${anchor}`);
+    html = html.replace(anchor, `${sezioneHTML(citta, imprese).replace(START, START + bloccoClimaComuni(citta, CITTA))}\n\n  ${anchor}`);
 
     // Bonus: correggi l'URL .html nel JSON-LD LocalBusiness se presente
     html = html.replace(

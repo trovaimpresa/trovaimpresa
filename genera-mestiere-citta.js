@@ -878,7 +878,7 @@ function caricaScorta() {
 
 async function impreseCitta(citta) {
   const filtro = `or=(citta.ilike."${citta}",provincia.ilike."${citta}*")`;
-  const url = `${SUPABASE_URL}/rest/v1/imprese_pubbliche?select=id,nome,mestiere,mestieri,tipo,citta,regione,valutazione_media,piano,verificata,descrizione&${encodeURI(filtro)}&limit=200`;
+  const url = `${SUPABASE_URL}/rest/v1/imprese_pubbliche?select=id,nome,mestiere,mestieri,tipo,citta,regione,valutazione_media,piano,verificata,descrizione,anni_esperienza,sopralluogo_gratuito,aperto_sabato,risponde_24h&${encodeURI(filtro)}&limit=200`;
   /* ⚠️ 12 set 2026 — LO SCRIPT NON DEVE PIU' POTERSI PIANTARE.
      Senza scadenza, se la rete non risponde (non rifiuta: proprio non
      risponde) `fetch` aspetta per sempre e lo script resta fermo su una
@@ -1251,15 +1251,130 @@ function sezioneComuni(m, c, imprese) {
   <div class="section" id="comuni-provincia" style="padding:32px 0 0;">
     <h2>${esc(m.nome)} in provincia di ${esc(pv.provincia)}</h2>
     ${rigaDove}
-    <p>La provincia di ${esc(pv.provincia)} ha ${tutti.length} comuni. Se abiti in uno di questi, questa è la pagina giusta: ${chi} della zona si spostano in tutta la provincia.</p>
-    <details style="margin:8px 0 0;">
-      <summary style="cursor:pointer;color:#0066ff;font-weight:700;">Vedi tutti i ${tutti.length} comuni della provincia di ${esc(pv.provincia)}</summary>
-      <p style="line-height:1.9;margin-top:12px;color:#33465c;">${tutti.map(esc).join(' · ')}</p>
-    </details>
+    
+    <p><a href="/imprese-${c.slug}#comuni-provincia" style="color:#0066ff;font-weight:700;">Vedi tutti i ${tutti.length} comuni della provincia di ${esc(pv.provincia)} →</a></p>
   </div>`;
 }
 
-function costruisciPagina(m, c, imprese, vicini) {
+/* 8 dic 2026: i gradi giorno e le zone stanno in clima-citta.js (li usa anche genera-imprese-citta.js) */
+const { GRADI_GIORNO, ZONE_CLIMA, zonaDa, migliaia, elencoE } = require('./clima-citta');
+
+function sezioneClima(m, c) {
+  const gg = GRADI_GIORNO[c.nome];
+  if (!gg) return '';
+  const z = zonaDa(gg), Z = ZONE_CLIMA[z];
+  const nome = esc(c.nome);
+  const stagione = Z.da
+    ? `Il riscaldamento si può accendere dal ${Z.da} al ${Z.a}, per ${Z.ore} ore al giorno (DPR 74/2013).`
+    : 'In zona F non ci sono limiti di periodo né di ore per il riscaldamento (DPR 74/2013).';
+  /* confronto con gli altri capoluoghi della stessa regione: vero e diverso per ogni citta' */
+  const altri = CITTA.filter(x => x.regione === c.regione && x.nome !== c.nome && GRADI_GIORNO[x.nome]);
+  const piuFredde = altri.filter(x => GRADI_GIORNO[x.nome] > gg).sort((a, b) => GRADI_GIORNO[b.nome] - GRADI_GIORNO[a.nome]).map(x => x.nome);
+  const piuMiti = altri.filter(x => GRADI_GIORNO[x.nome] < gg).sort((a, b) => GRADI_GIORNO[a.nome] - GRADI_GIORNO[b.nome]).map(x => x.nome);
+  let confronto = '';
+  if (altri.length) {
+    if (!piuFredde.length) confronto = `È il capoluogo più freddo della regione: più di ${esc(elencoE(piuMiti.slice(0, 3)))}.`;
+    else if (!piuMiti.length) confronto = `È il capoluogo più mite della regione: meno freddo di ${esc(elencoE(piuFredde.slice(0, 3)))}.`;
+    else confronto = `Nella regione è più fredda di ${esc(elencoE(piuMiti.slice(0, 2)))} e più mite di ${esc(elencoE(piuFredde.slice(0, 2)))}.`;
+  }
+  const lungo = gg > 2100, corto = gg <= 1400;
+  const fuori = Z.fuoriDa ? `fra il ${Z.fuoriDa} e il ${Z.fuoriA}` : 'nei mesi più caldi';
+  const CONSIGLIO = {
+    termoidraulico: `Per la caldaia vuol dire una cosa pratica: il controllo e la pulizia falli prima del ${Z.da || 'freddo'}. Dopo quella data i tecnici della zona sono pieni e una caldaia ferma resta ferma per giorni.`,
+    idraulico: `Se il lavoro tocca l'impianto di riscaldamento o la caldaia, a ${nome} conviene farlo ${fuori}, quando la casa può restare qualche giorno senza.`,
+    serramentista: lungo
+      ? `Con ${migliaia(gg)} gradi giorno la stagione fredda è lunga: un infisso che disperde qui si paga in bolletta ogni inverno. Chiedi sempre la trasmittanza (Uw) del serramento montato, non solo del vetro.`
+      : corto
+        ? `Qui l'inverno è corto: oltre al freddo conta che il vetro tenga fuori il caldo d'estate. Chiedi un vetro con controllo solare sulle finestre esposte a sud e a ovest.`
+        : `Con ${migliaia(gg)} gradi giorno l'isolamento degli infissi pesa sulla bolletta: chiedi sempre la trasmittanza (Uw) del serramento montato, non solo del vetro.`,
+    'impresa-edile': lungo
+      ? `In una ristrutturazione a ${nome} l'isolamento (cappotto, infissi, sottotetto) rende più che al sud: la stagione del riscaldamento dura ${Z.da ? 'circa sei mesi' : 'tutto l’anno'}.`
+      : `Se la ristrutturazione lascia la casa senza riscaldamento per qualche settimana, a ${nome} conviene programmarla ${fuori}.`,
+    'rifacimento-tetti': lungo
+      ? `Con ${migliaia(gg)} gradi giorno il calore che scappa dal tetto si sente: quando lo rifai, è il momento giusto per aggiungere l'isolante sotto il manto.`
+      : `Qui l'inverno è mite, ma un tetto non isolato d'estate scalda le stanze sotto: quando lo rifai, l'isolante serve anche contro il caldo.`,
+    'certificato-energetico': `Nel calcolo dell'APE entrano i gradi giorno del comune: per questo la stessa casa, a ${nome} o in un comune più freddo della provincia, consuma in modo diverso sulla carta.`
+  };
+  const consiglio = CONSIGLIO[m.slug] !== undefined ? CONSIGLIO[m.slug]
+    : (m.slug === 'installatore-fotovoltaico' ? '' : `Lavori che lasciano la casa senza riscaldamento (bagno, impianti, pavimenti) a ${nome} conviene farli ${fuori}.`);
+  return `
+  <div class="section" id="clima-citta" style="padding:8px 0 0;">
+    <h2>Il clima a ${nome} e i lavori in casa</h2>
+    <p>${nome} è in <strong>zona climatica ${z}</strong>, con <strong>${migliaia(gg)} gradi giorno</strong> (DPR 412/1993). ${stagione} ${confronto}</p>
+    ${consiglio ? `<p>${consiglio}</p>` : ''}
+  </div>`;
+}
+
+function sezioneNumeri(m, c, imprese) {
+  if (!imprese || imprese.length < 2) return '';
+  const P = m.ruolo === 'professionista' ? 'profili' : 'imprese e artigiani';
+  const n = imprese.length;
+  const comuni = new Set(imprese.map(i => String(i.citta || '').trim().toLowerCase()).filter(Boolean)).size;
+  const sop = imprese.filter(i => i.sopralluogo_gratuito === true).length;
+  const h24 = imprese.filter(i => i.risponde_24h === true).length;
+  const sab = imprese.filter(i => i.aperto_sabato === true).length;
+  const anni = imprese.map(i => Number(i.anni_esperienza)).filter(x => x > 0);
+  const pezzi = [];
+  if (sop) pezzi.push(`${sop} offrono il sopralluogo gratuito`);
+  if (h24) pezzi.push(`${h24} rispondono entro 24 ore`);
+  if (sab) pezzi.push(`${sab} lavorano anche il sabato`);
+  const media = anni.length >= 2 ? Math.round(anni.reduce((a, b) => a + b, 0) / anni.length) : 0;
+  return `
+  <div class="section" id="in-numeri" style="padding:32px 0 0;">
+    <h2>${esc(m.nome)} a ${esc(c.nome)} in numeri</h2>
+    <p>Su TrovaImpresa, in questa pagina, ci sono <strong>${n} ${P}</strong>${comuni > 1 ? ` con sede in <strong>${comuni} comuni</strong> della provincia` : ''}.${pezzi.length ? ` Di questi, ${elencoE(pezzi)}.` : ''}${media ? ` Chi ha indicato gli anni di mestiere ne ha in media <strong>${media}</strong> (da ${Math.min(...anni)} a ${Math.max(...anni)}).` : ''} Dati presi dai profili degli iscritti.</p>
+  </div>`;
+}
+
+let _forum = null;
+async function forumDomande() {
+  if (_forum) return _forum;
+  const q = 'select=slug,titolo,mestiere,citta,n_risposte&indicizzabile=eq.true&stato=in.(pubblicata,chiusa)&n_risposte=gt.0&order=confermato_il.desc&limit=500';
+  try {
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/bacheca_richieste?${q}`, {
+      headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` },
+      signal: AbortSignal.timeout(SCADENZA_MS)
+    });
+    if (!r.ok) throw new Error('forum ' + r.status);
+    _forum = await r.json();
+  } catch (e) {
+    const s = caricaScorta();
+    _forum = (s && Array.isArray(s.forum)) ? s.forum.filter(x => x.n_risposte > 0) : [];
+  }
+  return _forum;
+}
+function domandeForum(m, c, tutte) {
+  const norm = s => String(s || '').trim().toLowerCase();
+  const nomi = new Set([norm(m.nome), ...(m.db || []).map(norm)]);
+  const delMestiere = x => nomi.has(norm(x.mestiere));
+  const qui = tutte.filter(x => norm(x.citta) === norm(c.nome));
+  const scelte = [...qui.filter(delMestiere), ...qui.filter(x => !delMestiere(x)), ...tutte.filter(x => norm(x.citta) !== norm(c.nome) && delMestiere(x))];
+  const viste = new Set();
+  const lista = scelte.filter(x => !viste.has(x.slug) && viste.add(x.slug)).slice(0, 4);
+  if (!lista.length) return '';
+  return `
+    <p style="margin:0 0 8px;font-weight:700;color:#12233a;">Domande già fatte nel Forum${qui.length ? ` (anche da ${esc(c.nome)})` : ''}:</p>
+    <ul style="margin:0 0 16px;padding-left:20px;line-height:1.7;">
+${lista.map(x => `      <li><a href="/forum-richiesta?s=${encodeURIComponent(x.slug)}" style="color:#b8470f;">${esc(x.titolo)}</a>${norm(x.citta) === norm(c.nome) ? ` <span style="color:#5b6b80;font-size:.9rem;">· ${esc(c.nome)}</span>` : ''}</li>`).join('\n')}
+    </ul>`;
+}
+
+
+/* 8 dic 2026: ogni citta' mostra una SCELTA diversa delle voci fisse del
+   mestiere (quando serve, cosa chiedere, domande frequenti), sempre la
+   stessa per quella pagina. Il testo e' quello di sempre: cambia solo
+   quali voci escono, cosi' due citta' non hanno lo stesso blocco intero. */
+function semeDi(t) { let h = 2166136261; for (const ch of String(t)) { h ^= ch.codePointAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
+function scegli(arr, k, chiave) {
+  if (!Array.isArray(arr) || arr.length <= k) return arr || [];
+  const n = arr.length, start = semeDi(chiave) % n;
+  const idx = new Set(); for (let i = 0; i < k; i++) idx.add((start + i * (semeDi(chiave + i) % 2 + 1)) % n);
+  let j = start; while (idx.size < k) { idx.add(j % n); j++; }
+  return arr.filter((_, i) => idx.has(i));
+}
+function costruisciPagina(m, c, imprese, vicini, forum) {
+  const chiave = m.slug + '|' + c.slug;
+  const faqScelte = scegli(m.faq, 2, chiave + 'f');
   const P = parole(m);
   const url = urlPagina(m, c);
   const titolo = `${m.nome} a ${c.nome}: prezzi ${TODAY.slice(0, 4)} ${m.ruolo === 'professionista' ? 'e studi' : 'e imprese'} | TrovaImpresa`;
@@ -1277,7 +1392,7 @@ function costruisciPagina(m, c, imprese, vicini) {
   const schemaFaq = {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
-    mainEntity: m.faq.map(f => ({
+    mainEntity: faqScelte.map(f => ({
       '@type': 'Question',
       name: f.d,
       acceptedAnswer: { '@type': 'Answer', text: f.r }
@@ -1293,9 +1408,9 @@ function costruisciPagina(m, c, imprese, vicini) {
     ]
   };
 
-  const quando = m.quando.map(v => `      <li>${v}</li>`).join('\n');
-  const chiedere = m.chiedere.map(v => `      <li>${v}</li>`).join('\n');
-  const faqHtml = m.faq.map(f => `    <h3>${f.d}</h3>\n    <p>${f.r}</p>`).join('\n');
+  const quando = scegli(m.quando, 2, chiave + 'q').map(v => `      <li>${v}</li>`).join('\n');
+  const chiedere = scegli(m.chiedere, 3, chiave + 'c').map(v => `      <li>${v}</li>`).join('\n');
+  const faqHtml = faqScelte.map(f => `    <h3>${f.d}</h3>\n    <p>${f.r}</p>`).join('\n');
   /* ⚠️ 30 ago 2026 — questi link puntano SOLO alle città che questo
      script genera davvero. La prima versione usava l'elenco `vicine`
      delle pagine città, e mandava su pagine come /idraulico-frosinone
@@ -1386,11 +1501,10 @@ ${JSON.stringify(schemaBc, null, 2)}
     <p style="margin-bottom:0;"><a href="${m.guida}" style="color:#0066ff;font-weight:700;">${esc(m.guidaNome)}: la guida completa →</a></p>
     ${m.fonte ? `<p style="margin:10px 0 0;font-size:0.82rem;color:#888;">${esc(m.fonte)}</p>` : ''}
   </div>
-  <p>${m.ruolo === 'professionista'
-      ? `Queste cifre sono medie di mercato. A ${esc(c.nome)} l'onorario può stare un po' sopra o un po' sotto secondo la complessità della pratica, i tempi del Comune e il periodo dell'anno. Ti servono per capire se quello che ti propongono è in linea: un onorario molto sotto il minimo di solito vuol dire che qualcosa non è compreso.`
-      : `Queste cifre sono medie nazionali, prese dalle nostre guide, fatte con i prezzi veri di cantiere. A ${esc(c.nome)} il prezzo può stare un po' sopra o un po' sotto secondo la zona, la difficoltà di accesso al cantiere e il periodo dell'anno. Ti servono per capire se quello che ti propongono è in linea o fuori mercato: se un preventivo sta molto sotto il minimo, di solito manca qualcosa dentro.`}</p>
+  <p>${m.ruolo === 'professionista' ? 'Sono medie di mercato' : 'Sono medie nazionali, dalle nostre guide'}: a ${esc(c.nome)} possono stare un po' sopra o un po' sotto. ${m.ruolo === 'professionista' ? 'Un onorario' : 'Un preventivo'} molto sotto il minimo di solito ha qualcosa in meno dentro.</p>
 ${rigaPrezzario(m, c)}
 ${sezioneLocale(m, c)}
+${sezioneClima(m, c)}
 ${m.tabella || ''}
 
   <h2>Quando serve ${esc(m.articolo)}${esc(m.nome.toLowerCase())}</h2>
@@ -1410,6 +1524,7 @@ ${faqHtml}
 
 <div class="section" style="padding-top:0;">
 ${bloccoImprese(m, c, imprese, vicini)}
+${sezioneNumeri(m, c, imprese)}
 ${sezioneComuni(m, c, imprese)}
 </div>
 
@@ -1421,7 +1536,8 @@ ${sezioneComuni(m, c, imprese)}
   <div id="forum-riquadro" style="margin:0 0 32px;padding:22px 22px 24px;border-radius:16px;background:#fff4ec;border:2px solid #e8733a;">
     <div style="font-size:.8rem;font-weight:800;letter-spacing:.06em;color:#b8470f;text-transform:uppercase;margin-bottom:6px;">Forum Edilizia</div>
     <h2 style="margin:0 0 8px;font-size:1.5rem;color:#12233a;font-family:inherit;">Hai un lavoro da fare a ${esc(c.nome)}? Chiedi alle imprese</h2>
-    <p style="margin:0 0 16px;line-height:1.55;color:#33465c;">Scrivi cosa ti serve e, se vuoi, aggiungi una foto. Le imprese iscritte ti rispondono nei commenti. È gratis e non devi registrarti: ti basta confermare l'email.</p>
+    <p style="margin:0 0 16px;line-height:1.55;color:#33465c;">Scrivi cosa ti serve: le imprese ti rispondono. Gratis, senza registrarti.</p>
+${domandeForum(m, c, forum || [])}
     <a href="/forum#scrivi" style="display:inline-block;background:#e8733a;color:#fff;font-weight:700;text-decoration:none;padding:13px 26px;border-radius:30px;">Scrivi nel Forum Edilizia →</a>
   </div>
 
@@ -1511,8 +1627,9 @@ const PIENE = new Set();
     }
   }
 
+  const forum = await forumDomande();
   for (const [m, c, imprese, vicini, file] of lavoro) {
-    fs.writeFileSync(path.join(OUT, file), costruisciPagina(m, c, imprese, vicini), 'utf8');
+    fs.writeFileSync(path.join(OUT, file), costruisciPagina(m, c, imprese, vicini, forum), 'utf8');
     generate.push(file);
     inIndice.push(file);
     conImprese++;

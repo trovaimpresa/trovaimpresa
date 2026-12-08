@@ -20,6 +20,15 @@ on:
   schedule:
     - cron: '30 2 * * *'
   workflow_dispatch:
+  # 8 dic 2026: gira anche quando cambiano i generatori, cosi' le pagine
+  # si rifanno subito con i dati veri (il push dei soli script porta
+  # «[skip netlify]» nel messaggio: la pubblicazione la fa il commit del bot).
+  push:
+    branches: [main]
+    paths:
+      - 'genera-mestiere-citta.js'
+      - 'genera-imprese-citta.js'
+      - 'clima-citta.js'
 
 permissions:
   contents: write
