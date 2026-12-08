@@ -160,7 +160,7 @@ async function email(a, oggetto, html, allegati, copia) {
 
 async function avvisaAlex(s, q, oggetto, html) {
   await email(EMAIL_ALEX, oggetto, LOGO + html + '<p style="color:#888;font-size:13px">Incasso Stripe: ' + esc(q.riferimento) + '</p>');
-  await s.from('fatture_pubblicita').update({ avviso_alex_il: new Date().toISOString() }).eq('id', q.id);
+  if (q.id) await s.from('fatture_pubblicita').update({ avviso_alex_il: new Date().toISOString() }).eq('id', q.id);
 }
 
 /* l'email all'impresa senza dati per la fattura (testo approvato da Alex) */
@@ -360,7 +360,8 @@ async function lavora(id) {
     }
     const ora = new Date().toISOString();
     await s.from('gest_fatture').update({
-      sdi_uuid: uuid, sdi_stato: 'inviata', sdi_esito: 'Partita da sola (' + (q.annuncio_id ? 'pubblicità' : 'incasso dal sito') + '). Aspettiamo la risposta dello SDI.',
+      sdi_uuid: uuid, sdi_stato: 'inviata',
+      sdi_esito: (q.corretta_il ? 'Rimandata coi dati del cliente corretti, stesso numero e stessa data. ' : 'Partita da sola (' + (q.annuncio_id ? 'pubblicità' : 'incasso dal sito') + '). ') + 'Aspettiamo la risposta dello SDI.',
       sdi_inviata_il: ora, sdi_aggiornata_il: ora, sdi_ambiente: AMBIENTE
     }).eq('id', f.id);
     f.sdi_uuid = uuid;
@@ -384,8 +385,11 @@ async function lavora(id) {
       return { ok: true, numero: f.numero, email: 'dopo' };
     }
     const nomeFile = 'Fattura-' + f.numero + '-' + f.anno + '-TrovaImpresa.pdf';
-    const esito = await email(a, 'La tua fattura n. ' + f.numero + ' del ' + giornoIt(f.data) + ' - TrovaImpresa',
-      LOGO + '<p>Ciao,</p><p>' + (q.descrizione ? 'grazie per aver scelto TrovaImpresa.' : 'grazie per la tua pubblicità su TrovaImpresa.') + ' In allegato trovi la fattura n. <b>' + f.numero + '</b> del ' + giornoIt(f.data)
+    /* 8 dic 2026: dopo uno scarto dello SDI e la correzione dei dati, il
+       cliente riceve la fattura giusta e lo sa (stesso numero, dati nuovi) */
+    const corretta = !!q.corretta_il;
+    const esito = await email(a, 'La tua fattura n. ' + f.numero + ' del ' + giornoIt(f.data) + (corretta ? ' (corretta)' : '') + ' - TrovaImpresa',
+      LOGO + '<p>Ciao,</p><p>' + (corretta ? 'abbiamo corretto i tuoi dati nella fattura: questa sostituisce quella che ti abbiamo mandato prima.' : (q.descrizione ? 'grazie per aver scelto TrovaImpresa.' : 'grazie per la tua pubblicità su TrovaImpresa.')) + ' In allegato trovi la fattura n. <b>' + f.numero + '</b> del ' + giornoIt(f.data)
       + ' per <b>' + euro(c.totale) + '</b>.</p>'
       + '<p style="color:#555">' + esc(descrizione) + '</p>'
       + (dF.tipo === 'privato'
@@ -404,10 +408,79 @@ async function lavora(id) {
 }
 
 /* ============================================================
+   2b) LA FATTURA SCARTATA DALLO SDI: dati del cliente corretti → si rimanda
+   8 dicembre 2026. Regola dell'Agenzia: dopo uno scarto la fattura si
+   rimanda entro 5 giorni con lo STESSO numero e la STESSA data. Qui si
+   riscrivono i dati del cliente nella fattura (cli_*) e la riga torna in
+   coda: lavora() vede sdi_stato = 'scartata' e la rimanda; il cliente
+   riceve il PDF nuovo con «(corretta)».
+   Chi la chiama:
+     - fattura-a-mano.js azione 'correggi' (Alex, dalla Contabilita' del sito)
+     - giro() qui sotto, quando l'IMPRESA ha cambiato i suoi dati_fatturazione
+       dopo lo scarto.
+   ============================================================ */
+const GIORNI_RINVIO = 5;
+function momentoScarto(f) { return new Date(f.sdi_aggiornata_il || f.sdi_inviata_il || 0).getTime(); }
+function entroCinque(f) { const t = momentoScarto(f); return !!t && Date.now() - t <= GIORNI_RINVIO * 86400000; }
+function scadenzaRinvio(f) { return giornoIt(giornoRoma(momentoScarto(f) + GIORNI_RINVIO * 86400000)); }
+function campiCliente(d) {
+  const dest = destinatario(d);
+  return {
+    cli_nome: taglia(d.denominazione, 200), cli_piva: d.tipo === 'piva' ? pul(d.partita_iva) : null,
+    cli_cod_fiscale: pul(d.codice_fiscale), cli_indirizzo: taglia(d.indirizzo, 200), cli_cap: taglia(d.cap, 5),
+    cli_citta: taglia(d.comune, 100), cli_prov: taglia(d.provincia, 2).toUpperCase(), cli_sdi: dest.codice, cli_pec: dest.pec
+  };
+}
+/* i dati nuovi sono diversi da quelli della fattura? (se no rimandarla non serve: verrebbe scartata uguale) */
+function cambiati(f, d) {
+  const c = campiCliente(d);
+  return Object.keys(c).some(k => String(c[k] == null ? '' : c[k]).trim().toUpperCase() !== String(f[k] == null ? '' : f[k]).trim().toUpperCase());
+}
+async function correggi(s, q, f, d, chi, datiCliente) {
+  if (!q || !f) return { ok: false, motivo: 'Fattura non trovata.' };
+  if (f.sdi_stato !== 'scartata') return { ok: false, motivo: 'Questa fattura non è scartata: non serve rimandarla.' };
+  if (!entroCinque(f)) return { ok: false, motivo: 'Sono passati più di ' + GIORNI_RINVIO + ' giorni dallo scarto: con lo stesso numero non si rimanda più. Chiedi a Lucia come rifarla.' };
+  if (!cambiati(f, d)) return { ok: false, motivo: 'I dati sono uguali a quelli della fattura scartata: cambia il dato sbagliato, se no lo SDI la scarta di nuovo.' };
+  const campi = Object.assign(campiCliente(d), { sdi_esito: 'Dati del cliente corretti (' + chi + '): la rimando allo SDI.' });
+  const { data: ok1, error: e1 } = await s.from('gest_fatture').update(campi).eq('id', f.id).eq('sdi_stato', 'scartata').select('id');
+  if (e1 || !ok1 || !ok1.length) return { ok: false, motivo: 'Non riesco a correggere la fattura' + (e1 ? ': ' + e1.message : '') + '.' };
+  const coda = { stato: 'da_fare', email_cliente_il: null, errore: null, tentativi: 0, corretta_il: new Date().toISOString() };
+  if (datiCliente) coda.dati_cliente = datiCliente;
+  const { data: ok2, error: e2 } = await s.from('fatture_pubblicita').update(coda).eq('id', q.id).select('id');
+  if (e2 || !ok2 || !ok2.length) return { ok: false, motivo: 'Fattura corretta ma non rimessa in coda' + (e2 ? ': ' + e2.message : '') + '. La riprende il giro di ogni ora.' };
+  await sveglia(q.id);
+  return { ok: true, numero: f.numero };
+}
+
+/* le fatture scartate di imprese che DOPO lo scarto hanno cambiato i loro dati */
+async function correggiDaImprese(s) {
+  const fatti = [];
+  const { data: scartate } = await s.from('gest_fatture').select('*').eq('sdi_stato', 'scartata')
+    .gte('sdi_aggiornata_il', new Date(Date.now() - GIORNI_RINVIO * 86400000).toISOString()).limit(50);
+  for (const f of scartate || []) {
+    const { data: q } = await s.from('fatture_pubblicita').select('*').eq('fattura_id', f.id).maybeSingle();
+    if (!q || !q.impresa_id) continue;
+    if (q.dati_cliente && q.dati_cliente.denominazione) continue;   /* dati scritti da Alex: li corregge lui */
+    const { data: d } = await s.from('dati_fatturazione').select('*').eq('impresa_id', q.impresa_id).maybeSingle();
+    if (!d || new Date(d.aggiornato_il).getTime() <= momentoScarto(f) || !cambiati(f, d)) continue;
+    const r = await correggi(s, q, f, d, 'dall\'impresa', null);
+    fatti.push({ id: q.id, corretta: r.ok, motivo: r.motivo || null });
+    if (r.ok) {
+      await avvisaAlex(s, q, '🔁 Fattura n. ' + f.numero + ' rimandata allo SDI',
+        '<p>L\'impresa <b>' + esc(d.denominazione) + '</b> ha corretto i suoi dati dopo lo scarto.</p>'
+        + '<p>Ho rimandato la fattura n. <b>' + f.numero + '/' + f.anno + '</b> con lo stesso numero e la stessa data. Non devi fare niente.</p>');
+    }
+  }
+  return fatti;
+}
+
+/* ============================================================
    3) IL GIRO DI OGNI ORA: riprende quello che e' rimasto indietro
    ============================================================ */
 async function giro() {
   const s = db();
+  let corrette = [];
+  try { corrette = await correggiDaImprese(s); } catch (e) { console.error('[fattura-pubb] correzioni dalle imprese:', e.message); }
   const { data: righe, error } = await s.from('fatture_pubblicita')
     .select('id,stato,tentativi,email_cliente_il,creata_il')
     .or('stato.in.(da_fare,attesa_dati,errore),and(stato.eq.inviata,email_cliente_il.is.null)')
@@ -421,7 +494,8 @@ async function giro() {
     try { fatti.push(Object.assign({ id: r.id }, await lavora(r.id))); }
     catch (e) { console.error('[fattura-pubb] riga', r.id, e.message); }
   }
-  return fatti;
+  return fatti.concat(corrette);
 }
 
-module.exports = { segnaIncasso, sveglia, lavora, giro, emailDati, linkDati, avvisaAlex, euro, giornoIt, giornoRoma, esc, chiaveInterna, costruisciXml, conti, destinatario, nomeSpazio };
+module.exports = { segnaIncasso, sveglia, lavora, giro, emailDati, linkDati, avvisaAlex, euro, giornoIt, giornoRoma, esc, chiaveInterna, costruisciXml, conti, destinatario, nomeSpazio,
+  email, LOGO, EMAIL_ALEX, correggi, correggiDaImprese, entroCinque, scadenzaRinvio, cambiati, campiCliente, db };

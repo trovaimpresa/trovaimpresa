@@ -96,7 +96,7 @@
   async function carica() {
     var anno = new Date().getFullYear();
     var q = await Promise.all([
-      sb.from('gest_fatture').select('id,anno,numero,tipo,data,stato,data_pagata,cli_nome,bollo,sdi_uuid,sdi_stato,sdi_esito,sdi_ambiente,created_at').eq('user_id', uid).eq('mestiere_id', REP).is('eliminato_il', null).order('created_at', { ascending: false }).limit(300),
+      sb.from('gest_fatture').select('id,anno,numero,tipo,data,stato,data_pagata,cli_nome,cli_piva,cli_cod_fiscale,cli_indirizzo,cli_cap,cli_citta,cli_prov,cli_sdi,cli_pec,bollo,sdi_uuid,sdi_stato,sdi_esito,sdi_ambiente,sdi_aggiornata_il,sdi_inviata_il,created_at').eq('user_id', uid).eq('mestiere_id', REP).is('eliminato_il', null).order('created_at', { ascending: false }).limit(300),
       sb.from('gest_fatture_totali').select('fattura_id,totale_documento').eq('user_id', uid).eq('mestiere_id', REP),
       sb.from('fatture_pubblicita').select('id,impresa_id,centesimi,pagato_il,stato,fattura_id,errore,creata_il,dati_cliente,descrizione').order('creata_il', { ascending: false }).limit(200),
       sb.from('annunci_pubblicitari').select('id,spazio_id,citta,impresa_id,prezzo,data_inizio,data_fine,stato,rinnovo_auto,disdetto_il,created_at').eq('stato', 'pagato').order('created_at', { ascending: false }),
@@ -165,6 +165,7 @@
   }
 
   /* ---------- i numeri rossi del menu ---------- */
+  function scartate() { return D.fatture.filter(function (f) { return f.sdi_stato === 'scartata'; }); }
   function codaAperta() { return D.coda.filter(function (c) { return c.stato !== 'inviata'; }); }
   function spazioScade(s) { var g = giorniA(s.data_fine); return !s.rinnovo_auto && g != null && g <= 14; }
   function speseSenzaRic() { return D.spese.filter(function (s) { return !D.ric[s.id]; }); }
@@ -187,7 +188,7 @@
     return h;
   }
   function conta() {
-    var nf = codaAperta().length + (D.ambiente === 'test' ? 1 : 0);
+    var nf = codaAperta().length + scartate().length + (D.ambiente === 'test' ? 1 : 0);
     var ns = D.spazi.filter(spazioScade).length;
     var na = speseSenzaRic().length + speseDaControllare().length + (luciaKo() ? 1 : 0);
     var nd = D.doc.filter(function (d) { var g = giorniA(d.scadenza); return g != null && g <= 30; }).length;
@@ -222,7 +223,9 @@
     h += htmlScadenze();
     h += '<div class="griglia">';
     h += box('fatt', 'Fatture ai clienti', perchi('p-cli', 'Per i clienti'),
-      (ca.length ? '<p class="rosso">' + ca.length + (ca.length === 1 ? ' fattura da sistemare' : ' fatture da sistemare') + '</p>' + ca.slice(0, 2).map(function (c) { return '<p>' + esc(nomeImp(c.impresa_id)) + ' · ' + eur(c.centesimi / 100) + ' · ' + statoCoda(c.stato) + '</p>'; }).join('')
+      (scartate().length ? '<p class="rosso">' + scartate().length + (scartate().length === 1 ? ' fattura scartata dallo SDI: correggi e rimanda' : ' fatture scartate dallo SDI: correggi e rimanda') + '</p>' : '')
+      + (ca.length ? '<p class="rosso">' + ca.length + (ca.length === 1 ? ' fattura da sistemare' : ' fatture da sistemare') + '</p>' + ca.slice(0, 2).map(function (c) { return '<p>' + esc(nomeImp(c.impresa_id)) + ' · ' + eur(c.centesimi / 100) + ' · ' + statoCoda(c.stato) + '</p>'; }).join('')
+        : scartate().length ? ''
         : '<p class="verde">Tutto a posto</p>') + (function () { var n = D.fatture.filter(function (f) { return f.numero && String(f.data || '').slice(0, 4) === String(D.anno); }).length; return '<p>' + n + (n === 1 ? ' fattura' : ' fatture') + ' nel ' + D.anno + '</p>'; })());
     h += box('spazi', 'Spazi venduti', perchi('p-te', 'Per te'),
       '<p>' + att + (att === 1 ? ' spazio attivo' : ' spazi attivi') + '</p>' + (sca.length ? '<p class="rosso">' + sca.length + ' scade presto senza rinnovo</p>' : (att ? '<p class="verde">Nessuno in scadenza</p>' : '')));
@@ -317,9 +320,13 @@
     h += D.fatture.map(function (f) {
       var sdi = f.sdi_stato ? (/consegn|accett|inviat/i.test(f.sdi_stato) ? 't-ok' : /scart|error/i.test(f.sdi_stato) ? 't-no' : 't-att') : 't-grigio';
       var pag = !f.numero ? '' : (f.stato === 'pagata' ? '<span class="tag t-ok">Pagata</span>' : '<span class="tag t-att">Da incassare</span>');
-      var bott = (f.sdi_uuid ? '<button type="button" class="btn b2" ' + BTN_P + ' data-fpdf="' + esc(f.id) + '">PDF</button>' : '')
+      /* 8 dic 2026: scartata dallo SDI → il motivo e «Correggi e rimanda» (entro 5 giorni, stesso numero) */
+      var scartata = f.sdi_stato === 'scartata';
+      var bott = (scartata ? '<button type="button" class="btn" ' + BTN_P + ' data-fcorr="' + esc(f.id) + '">Correggi e rimanda</button>' : '')
+        + (f.sdi_uuid ? '<button type="button" class="btn b2" ' + BTN_P + ' data-fpdf="' + esc(f.id) + '">PDF</button>' : '')
         + (f.numero && f.stato !== 'pagata' && f.tipo !== 'nota_credito' ? '<button type="button" class="btn b2" ' + BTN_P + ' data-fpag="' + esc(f.id) + '">Segna pagata</button>' : '');
-      return '<div class="riga"><div class="chi"><b>' + (f.numero ? 'N. ' + f.numero + '/' + f.anno + ' · ' : 'Bozza · ') + esc(f.cli_nome || '—') + '</b><small>' + dIt(f.data) + (f.bollo > 0 ? ' · con bollo 2 €' : '') + '</small></div>'
+      return '<div class="riga"><div class="chi"><b>' + (f.numero ? 'N. ' + f.numero + '/' + f.anno + ' · ' : 'Bozza · ') + esc(f.cli_nome || '—') + '</b><small>' + dIt(f.data) + (f.bollo > 0 ? ' · con bollo 2 €' : '') + '</small>'
+        + (scartata && f.sdi_esito ? '<small style="display:block;color:var(--err);font-weight:700">Perché: ' + esc(f.sdi_esito) + '</small>' : '') + '</div>'
         + pag + '<span class="tag ' + sdi + '">' + (f.sdi_stato ? 'SDI: ' + esc(f.sdi_stato) : 'Non inviata allo SDI') + (f.sdi_ambiente === 'test' ? ' (prova)' : '') + '</span>'
         + '<div class="soldi">' + (D.tot[f.id] != null ? eur(D.tot[f.id]) : '') + '</div>' + bott + '</div>';
     }).join('');
@@ -327,6 +334,7 @@
     document.getElementById('fa-nuova').addEventListener('click', function () { moduloFattura(null); });
     main.querySelectorAll('[data-coda]').forEach(function (b) { b.addEventListener('click', function () { moduloFattura(D.coda.find(function (c) { return String(c.id) === b.dataset.coda; })); }); });
     main.querySelectorAll('[data-fpdf]').forEach(function (b) { b.addEventListener('click', function () { pdfFattura(b.dataset.fpdf, b); }); });
+    main.querySelectorAll('[data-fcorr]').forEach(function (b) { b.addEventListener('click', function () { moduloFattura(null, D.fatture.find(function (f) { return String(f.id) === b.dataset.fcorr; })); }); });
     main.querySelectorAll('[data-fpag]').forEach(function (b) { b.addEventListener('click', function () { segnaPagata(b.dataset.fpag); }); });
   }
   /* il file arriva in base64 dalle funzioni: si scarica col nome giusto */
@@ -361,13 +369,25 @@
     await carica(); vFatt();
   }
 
-  /* il modulo: fattura nuova (c = null) oppure i dati di un incasso fermo (c = riga della coda) */
-  function moduloFattura(c) {
+  /* il modulo: fattura nuova (c = null) oppure i dati di un incasso fermo (c = riga della coda)
+     oppure (8 dic 2026) fx = fattura SCARTATA dallo SDI da correggere e rimandare */
+  function moduloFattura(c, fx) {
     var box = document.getElementById('fa-modulo'); if (!box) return;
     var d = (c && c.dati_cliente) || {};
+    if (fx) {
+      var cq = D.coda.find(function (x) { return String(x.fattura_id) === String(fx.id); });
+      var em = cq && cq.dati_cliente && cq.dati_cliente.email;
+      d = { tipo: fx.cli_piva ? 'piva' : 'privato', denominazione: fx.cli_nome, partita_iva: fx.cli_piva, codice_fiscale: fx.cli_cod_fiscale,
+        indirizzo: fx.cli_indirizzo, cap: fx.cli_cap, comune: fx.cli_citta, provincia: fx.cli_prov,
+        codice_sdi: fx.cli_sdi && fx.cli_sdi !== '0000000' ? fx.cli_sdi : '', pec: fx.cli_pec, email: em || '' };
+      c = { correggi: fx };
+    }
+    var corr = c && c.correggi;
     var st = { tipo: d.tipo === 'privato' ? 'privato' : 'piva', modo: 'bonifico' };
     var C = function (id, lab, val, ph, extra) { return '<div class="campo" id="' + id + '-box"><label for="' + id + '">' + lab + '</label><input id="' + id + '" value="' + esc(val || '') + '" placeholder="' + esc(ph || '') + '"' + (extra || '') + '><div class="err-campo" id="' + id + '-e"></div></div>'; };
-    box.innerHTML = '<div class="modulo"><h2>' + (c ? 'I dati per la fattura di ' + esc(nomeImp(c.impresa_id)) + ' · ' + eur(c.centesimi / 100) : 'Nuova fattura') + '</h2><div class="cols">'
+    box.innerHTML = '<div class="modulo"><h2>' + (corr ? 'Correggi i dati del cliente · Fattura N. ' + corr.numero + '/' + corr.anno : c ? 'I dati per la fattura di ' + esc(nomeImp(c.impresa_id)) + ' · ' + eur(c.centesimi / 100) : 'Nuova fattura') + '</h2>'
+      + (corr ? '<div class="avviso err" style="margin-bottom:14px">Lo SDI l\'ha scartata. ' + (corr.sdi_esito ? 'Perché: ' + esc(corr.sdi_esito) + '. ' : '') + 'Cambia il dato sbagliato: riparte con lo stesso numero e la stessa data.</div>' : '')
+      + '<div class="cols">'
       + '<div class="campo"><label>Il cliente è</label><div class="scelte" id="fa-tipo"><button type="button" data-t="piva">Ditta con partita IVA</button><button type="button" data-t="privato">Privato</button></div></div>'
       + C('fa-nome', 'Nome o ragione sociale', d.denominazione, 'Es. Edilizia Bianchi Srl')
       + C('fa-piva', 'Partita IVA', d.partita_iva, '11 cifre', ' inputmode="numeric" maxlength="13"')
@@ -384,7 +404,7 @@
       + '</div>'
       + (c ? '' : '<div class="avviso info" style="margin-top:16px">Come per la pubblicità: sopra 77,47 € il bollo da 2 € sta dentro quello che ha pagato. Il numero lo dà il gestionale, poi parte da sola allo SDI.</div>')
       + '<div class="err-campo" id="fa-e" style="margin-top:10px"></div>'
-      + '<div class="az"><button type="button" class="btn b2" id="fa-annulla">Annulla</button><button type="button" class="btn" id="fa-salva">' + (c ? 'Salva e fai la fattura' : 'Fai la fattura') + '</button></div></div>';
+      + '<div class="az"><button type="button" class="btn b2" id="fa-annulla">Annulla</button><button type="button" class="btn" id="fa-salva">' + (corr ? 'Salva e rimanda allo SDI' : c ? 'Salva e fai la fattura' : 'Fai la fattura') + '</button></div></div>';
     function segna() {
       box.querySelectorAll('#fa-tipo button').forEach(function (b) { b.classList.toggle('on', b.dataset.t === st.tipo); });
       box.querySelectorAll('#fa-modo button').forEach(function (b) { b.classList.toggle('on', b.dataset.m === st.modo); });
@@ -423,7 +443,8 @@
     if (cli.pec && !mail.test(cli.pec)) e('fa-pec-e', 'La PEC non è giusta.');
     if (cli.email && !mail.test(cli.email)) e('fa-email-e', 'L\'email non è giusta.');
     var corpo = { cliente: cli };
-    if (c) { corpo.azione = 'dati'; corpo.coda_id = c.id; }
+    if (c && c.correggi) { corpo.azione = 'correggi'; corpo.fattura_id = c.correggi.id; }
+    else if (c) { corpo.azione = 'dati'; corpo.coda_id = c.id; }
     else {
       var euro = leggiEuro(v('fa-euro')), data = v('fa-data');
       if (!v('fa-desc')) e('fa-desc-e', 'Scrivi cosa fatturi.');
@@ -432,6 +453,7 @@
       corpo.azione = 'nuova'; corpo.descrizione = v('fa-desc'); corpo.centesimi = cent(euro); corpo.pagato_il = data; corpo.modo = st.modo;
     }
     if (!ok) { ctrBlocco('fattura'); return; }
+    if (c && c.correggi && !(await chiedi('Rimando la fattura N. ' + c.correggi.numero + '/' + c.correggi.anno + ' allo SDI coi dati nuovi di ' + cli.denominazione + '?\nStesso numero e stessa data. Al cliente arriva il PDF corretto.', { si: 'Sì, rimandala', no: 'No, controllo' }))) return;
     if (!c && !(await chiedi('Faccio la fattura a ' + cli.denominazione + ' per ' + eur(corpo.centesimi / 100) + '?\nParte allo SDI e non si può cancellare: si corregge solo con una nota di credito.', { si: 'Sì, falla', no: 'No, controllo' }))) return;
     var r = await conBottone(btn, 'Preparo…', async function () {
       try {
@@ -441,7 +463,7 @@
       } catch (er) { return { error: 'Non è partita: controlla la connessione.' }; }
     });
     if (r.error) { e('fa-e', r.error); return; }
-    await avvisa('Fatto. La fattura si prepara da sola e va allo SDI: fra un minuto la vedi in «Fatte».');
+    await avvisa(c && c.correggi ? 'Fatto. La fattura riparte allo SDI coi dati nuovi: fra qualche minuto vedi la risposta nella lista.' : 'Fatto. La fattura si prepara da sola e va allo SDI: fra un minuto la vedi in «Fatte».');
     await carica(); vFatt();
     setTimeout(async function () { if (voceOra === 'fatt') { await carica(); if (voceOra === 'fatt') vFatt(); } }, 20000);
   }

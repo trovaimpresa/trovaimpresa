@@ -84,13 +84,13 @@
     <div id="v-grazie" class="centro" hidden>
       <div class="cerchio">✓</div>
       <h1>Grazie, dati ricevuti!</h1>
-      <p>La fattura ti arriva per email nelle prossime ore. Da ora in poi le fatture partono da sole.</p>
+      <p id="grazie-txt">La fattura ti arriva per email nelle prossime ore. Da ora in poi le fatture partono da sole.</p>
       <p class="piccolo"><a href="/">Torna su TrovaImpresa</a></p>
     </div>
 
     <form id="v-modulo" hidden novalidate>
       <h1>Dati per la fattura</h1>
-      <p>Quando hai pagato, il sistema non ti ha chiesto i dati per la fattura. Ci scusiamo: scrivili qui una volta sola.</p>
+      <p id="intro-txt">Quando hai pagato, il sistema non ti ha chiesto i dati per la fattura. Ci scusiamo: scrivili qui una volta sola.</p>
       <div class="riepilogo" id="riepilogo"></div>
 
       <div class="scelte">
@@ -208,7 +208,13 @@
       var r = await fetch(API + '?t=' + encodeURIComponent(T));
       var j = await r.json().catch(function () { return {}; });
       if (!r.ok || !j.ok) { errore(); return; }
-      if (j.gia) { vedi('v-grazie'); return; }
+      if (j.gia) { if (j.rinnovo) $('grazie-txt').textContent = 'I tuoi dati per la fattura ci sono già: il rinnovo è attivo.'; vedi('v-grazie'); return; }
+      /* 8 dic 2026: link per un abbonamento che sta per rinnovarsi senza dati */
+      if (j.rinnovo) {
+        $('intro-txt').textContent = 'Per rinnovare ci servono i dati per la fattura. Scrivili qui una volta sola: il rinnovo riparte da solo.';
+        $('grazie-txt').textContent = 'Il rinnovo è di nuovo attivo. Da ora in poi le fatture partono da sole.';
+        $('riepilogo').innerHTML = '<b>' + esc(j.nome) + '</b> · ' + esc(j.rinnovo.servizio) + ' · rinnovo del <b>' + esc(j.rinnovo.data) + '</b>' + (j.rinnovo.importo ? ' (' + esc(j.rinnovo.importo) + ')' : '');
+      } else
       $('riepilogo').innerHTML = '<b>' + esc(j.nome) + '</b> · pagamento di <b>' + esc(j.importo) + '</b> del ' + esc(j.data);
       var p = j.profilo || {};
       metti('ft-den', p.nome);

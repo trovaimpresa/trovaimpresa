@@ -7,9 +7,13 @@
 //   POST {t, dati} → controlla, salva in dati_fatturazione (impresa_id della
 //        riga, MAI uno scritto da fuori) e sveglia le fatture rimaste in attesa.
 // ⛔ Il link vale solo finche' l'impresa non ha dati: dopo dice «gia' ricevuti».
+// 8 dic 2026: il token puo' venire anche da dati_fattura_inviti (abbonamento
+// che sta per rinnovarsi senza dati: lib/rinnovi-dati.js). Allora la pagina
+// parla del RINNOVO, e appena i dati sono salvati il rinnovo riparte.
 // =====================================================================
 const { createClient } = require('@supabase/supabase-js');
 const FP = require('./lib/fattura-pubblicita');
+const { pivaGiusta, cfGiusto } = require('./lib/controlli-fiscali');
 
 function db() {
   const URL = (process.env.SUPABASE_URL || '').trim();
@@ -19,23 +23,7 @@ function db() {
 const H = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };
 const out = (code, o) => ({ statusCode: code, headers: H, body: JSON.stringify(o) });
 
-/* stessi controlli della pagina (non ci si fida del browser) */
-function pivaGiusta(p) {
-  if (!/^[0-9]{11}$/.test(p)) return false;
-  let s = 0;
-  for (let i = 0; i < 11; i++) { let c = +p[i]; if (i % 2 === 1) { c *= 2; if (c > 9) c -= 9; } s += c; }
-  return s % 10 === 0;
-}
-function cfGiusto(cf) {
-  cf = String(cf || '').toUpperCase();
-  if (/^[0-9]{11}$/.test(cf)) return pivaGiusta(cf);
-  if (!/^[A-Z0-9]{16}$/.test(cf)) return false;
-  const d = { '0':1,'1':0,'2':5,'3':7,'4':9,'5':13,'6':15,'7':17,'8':19,'9':21,
-    A:1,B:0,C:5,D:7,E:9,F:13,G:15,H:17,I:19,J:21,K:2,L:4,M:18,N:20,O:11,P:3,Q:6,R:8,S:12,T:14,U:16,V:10,W:22,X:25,Y:24,Z:23 };
-  let s = 0;
-  for (let i = 0; i < 15; i++) { const ch = cf[i]; s += i % 2 === 0 ? d[ch] : (/[0-9]/.test(ch) ? +ch : ch.charCodeAt(0) - 65); }
-  return String.fromCharCode(65 + (s % 26)) === cf[15];
-}
+/* stessi controlli della pagina (non ci si fida del browser): lib/controlli-fiscali.js */
 const t = (v, n) => String(v == null ? '' : v).trim().slice(0, n);
 function pulisci(x) {
   x = x || {};
@@ -73,10 +61,16 @@ exports.handler = async (event) => {
   if (!/^[0-9a-f-]{36}$/i.test(tok)) return out(404, { ok: false });
 
   const s = db();
-  const { data: q } = await s.from('fatture_pubblicita')
+  let { data: q } = await s.from('fatture_pubblicita')
     .select('id,impresa_id,annuncio_id,centesimi,pagato_il,riferimento,stato,fattura_id')
     .eq('token_dati', tok).maybeSingle();
-  if (!q) return out(404, { ok: false });
+  let inv = null;
+  if (!q) {
+    ({ data: inv } = await s.from('dati_fattura_inviti').select('token,impresa_id,subscription_id,rinnovo,centesimi,servizio').eq('token', tok).maybeSingle());
+    if (!inv) return out(404, { ok: false });
+    /* una «riga» finta con le cose che servono sotto: nessun incasso, nessuna fattura */
+    q = { id: null, impresa_id: inv.impresa_id, annuncio_id: null, centesimi: inv.centesimi, pagato_il: null, riferimento: 'rinnovo ' + inv.subscription_id, fattura_id: null };
+  }
   let impresaId = q.impresa_id;
   if (!impresaId && q.annuncio_id) {
     const { data: a } = await s.from('annunci_pubblicitari').select('impresa_id').eq('id', q.annuncio_id).maybeSingle();
@@ -84,13 +78,14 @@ exports.handler = async (event) => {
   }
   if (!impresaId) return out(404, { ok: false });
   const { data: gia } = await s.from('dati_fatturazione').select('impresa_id').eq('impresa_id', impresaId).maybeSingle();
-  if (gia || q.fattura_id) return out(200, { ok: true, gia: true });
+  if (gia || q.fattura_id) return out(200, { ok: true, gia: true, rinnovo: inv ? true : null });
   const { data: imp } = await s.from('imprese').select('id,nome,nome_attivita,partita_iva,indirizzo,cap,citta,provincia').eq('id', impresaId).maybeSingle();
 
   if (metodo === 'GET') {
     return out(200, {
       ok: true, nome: (imp && (imp.nome_attivita || imp.nome)) || '',
-      importo: FP.euro(q.centesimi / 100), data: FP.giornoIt(FP.giornoRoma(q.pagato_il)),
+      rinnovo: inv ? { servizio: inv.servizio || 'abbonamento', data: FP.giornoIt(inv.rinnovo), importo: inv.centesimi ? FP.euro(inv.centesimi / 100) : '' } : null,
+      importo: inv ? '' : FP.euro(q.centesimi / 100), data: inv ? '' : FP.giornoIt(FP.giornoRoma(q.pagato_il)),
       profilo: imp ? { nome: imp.nome_attivita || imp.nome, partita_iva: imp.partita_iva, indirizzo: imp.indirizzo, cap: imp.cap, citta: imp.citta, provincia: imp.provincia } : {}
     });
   }
@@ -103,12 +98,21 @@ exports.handler = async (event) => {
 
   /* tutte le fatture di questa impresa rimaste ferme per i dati: partono ora */
   const { data: ferme } = await s.from('fatture_pubblicita').select('id').eq('impresa_id', impresaId).eq('stato', 'attesa_dati');
-  const ids = Array.from(new Set([q.id].concat((ferme || []).map(r => r.id))));
+  const ids = Array.from(new Set([q.id].concat((ferme || []).map(r => r.id)).filter(Boolean)));
   for (const id of ids) await FP.sveglia(id);
+  /* 8 dic 2026: gli abbonamenti fermati per i dati mancanti ripartono subito */
+  let riattivati = [];
+  if (process.env.STRIPE_SECRET_KEY) {
+    try {
+      const stripe = new (require('stripe'))(process.env.STRIPE_SECRET_KEY);
+      riattivati = await require('./lib/rinnovi-dati').riattivaImpresa(stripe, s, impresaId);
+    } catch (err) { console.error('[dati-fattura] rinnovo non riattivato (ci pensa il giro di ogni ora):', err.message); }
+  }
   try {
     await FP.avvisaAlex(s, q, '✅ Dati per la fattura arrivati: ' + ((imp && (imp.nome_attivita || imp.nome)) || ('impresa ' + impresaId)),
       '<p><b>' + FP.esc(d.denominazione) + '</b> ha scritto i dati per la fattura dal link (' + (d.tipo === 'piva' ? 'P.IVA ' + FP.esc(d.partita_iva) : 'privato') + ').</p>'
-      + '<p>La fattura parte da sola entro un\'ora.</p>');
+      + (inv ? '' : '<p>La fattura parte da sola entro un\'ora.</p>')
+      + (riattivati.length ? '<p>Il rinnovo è di nuovo attivo: ' + riattivati.map(x => FP.esc(x.servizio) + ' (' + FP.esc(x.quando) + ')').join(', ') + '.</p>' : ''));
   } catch (err) { console.error('[dati-fattura] avviso Alex:', err.message); }
-  return out(200, { ok: true });
+  return out(200, { ok: true, rinnovo: !!inv });
 };

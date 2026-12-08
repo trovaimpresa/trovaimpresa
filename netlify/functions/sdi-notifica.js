@@ -12,6 +12,8 @@
 // ============================================================
 const crypto = require('crypto');
 const { createClient } = require('@supabase/supabase-js');
+const FP = require('./lib/fattura-pubblicita');
+const SCARTI = require('./lib/sdi-scarti');
 
 function segretoNotifica(token) {
   return crypto.createHash('sha256').update(String(token) + '|trovaimpresa-sdi-notifica').digest('hex');
@@ -47,6 +49,24 @@ function statoDaNotifiche(lista) {
   return { stato, esito };
 }
 
+async function avvisaScarto(db, f, esito) {
+  const { data: az } = await db.from('gest_azienda').select('user_id').eq('email', FP.EMAIL_ALEX).maybeSingle();
+  if (!az || String(az.user_id) !== String(f.user_id)) return;   /* solo le fatture di Alex */
+  const sp = SCARTI.spiega(esito);
+  const entro = FP.giornoIt(FP.giornoRoma(Date.now() + 5 * 86400000));
+  const html = FP.LOGO
+    + '<div style="font-family:Arial,sans-serif;font-size:16px;line-height:1.6;color:#0a2a4d;max-width:560px;margin:0 auto">'
+    + '<p>Lo SDI ha <b style="color:#c62828">scartato</b> la fattura n. <b>' + FP.esc(f.numero) + '/' + FP.esc(f.anno) + '</b> del ' + FP.giornoIt(f.data)
+    + ' a <b>' + FP.esc(f.cli_nome || '') + '</b>.</p>'
+    + '<p><b>Perché:</b> ' + FP.esc(sp.cosa) + '.</p>'
+    + '<p><b>Cosa fare:</b> ' + FP.esc(sp.fare) + '</p>'
+    + (sp.cliente ? '<p>Hai tempo fino al <b>' + entro + '</b>. Se è l\'impresa a correggere i suoi dati dal pannello, la fattura riparte da sola entro un\'ora e ti avviso.</p>'
+      + '<p style="text-align:center;margin:24px 0"><a href="https://trovaimpresa.com/gestionale-sito.html" style="background:#0066ff;color:#fff;text-decoration:none;font-weight:bold;font-size:17px;padding:14px 26px;border-radius:12px;display:inline-block">Apri le fatture ai clienti</a></p>' : '')
+    + '<p style="color:#888;font-size:14px">Risposta dello SDI: ' + FP.esc(String(esito || '').slice(0, 400)) + '</p></div>';
+  const r = await FP.email(FP.EMAIL_ALEX, '❌ Fattura n. ' + f.numero + '/' + f.anno + ' scartata dallo SDI', html);
+  if (!r.ok) console.error('[sdi-notifica] email scarto non partita:', r.motivo);
+}
+
 exports.handler = async function (event) {
   if (event.httpMethod !== 'POST') return { statusCode: 405, body: 'Method Not Allowed' };
   const SUPABASE_URL = (process.env.SUPABASE_URL || '').trim();
@@ -66,8 +86,8 @@ exports.handler = async function (event) {
 
   const db = createClient(SUPABASE_URL, SERVICE_KEY, { auth: { persistSession: false } });
   let TAB = 'gest_fatture';
-  let { data: f } = await db.from(TAB).select('id').eq('sdi_uuid', uuid).maybeSingle();
-  if (!f) { TAB = 'nol_fatture'; ({ data: f } = await db.from(TAB).select('id').eq('sdi_uuid', uuid).maybeSingle()); }
+  let { data: f } = await db.from(TAB).select('id,user_id,numero,anno,data,cli_nome,sdi_stato').eq('sdi_uuid', uuid).maybeSingle();
+  if (!f) { TAB = 'nol_fatture'; ({ data: f } = await db.from(TAB).select('id,sdi_stato').eq('sdi_uuid', uuid).maybeSingle()); }
   if (!f) return { statusCode: 200, body: 'ok' };
 
   const r = await fetch(BASE + '/invoices_notifications/' + encodeURIComponent(uuid), {
@@ -77,9 +97,22 @@ exports.handler = async function (event) {
   const lista = j && Array.isArray(j.data) ? j.data : (Array.isArray(j) ? j : []);
   const s = statoDaNotifiche(lista);
   if (s.stato) {
+    /* 8 dic 2026: lo scarto si scrive in parole semplici, con la frase dello SDI dietro */
+    let esitoScritto = s.esito;
+    if (s.stato === 'scartata') {
+      const sp = SCARTI.spiega(s.esito);
+      esitoScritto = (sp.codice || sp.cliente ? sp.cosa.charAt(0).toUpperCase() + sp.cosa.slice(1) + '. Lo SDI dice: ' : '') + String(s.esito || '').slice(0, 400);
+    }
     await db.from(TAB).update({
-      sdi_stato: s.stato, sdi_esito: s.esito, sdi_aggiornata_il: new Date().toISOString()
+      sdi_stato: s.stato, sdi_esito: esitoScritto, sdi_aggiornata_il: new Date().toISOString()
     }).eq('id', f.id);
+    /* 8 dic 2026 — LO SDI HA SCARTATO UNA FATTURA DI ALEX: email subito,
+       col motivo in parole semplici e cosa fare (c'e' tempo 5 giorni).
+       Solo la prima volta che diventa «scartata» (Openapi chiama piu' volte). */
+    if (s.stato === 'scartata' && f.sdi_stato !== 'scartata' && TAB === 'gest_fatture') {
+      try { await avvisaScarto(db, f, s.esito); }
+      catch (e) { console.error('[sdi-notifica] avviso scarto:', e.message); }
+    }
   }
   return { statusCode: 200, body: 'ok' };
 };

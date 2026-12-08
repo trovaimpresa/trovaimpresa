@@ -10,6 +10,10 @@
 //                    stesso invio allo SDI, stessa email col PDF.
 //   azione 'dati'  → una riga della coda ferma su «aspetta i dati»: Alex scrive
 //                    lui i dati del cliente e la fattura riparte.
+//   azione 'correggi' (8 dic 2026) → fattura SCARTATA dallo SDI: Alex corregge
+//                    i dati del cliente e la fattura si rimanda con lo stesso
+//                    numero e la stessa data (entro 5 giorni dallo scarto).
+//                    Il lavoro vero: lib/fattura-pubblicita.js correggi().
 // ⛔ Non si calcola niente qui: i conti li fa lib/fattura-pubblicita.js (conti()).
 // ⛔ Il numero lo da' il database (crea_fattura_pubblicita).
 // Chiamata: Authorization: Bearer <gettone> · JSON
@@ -17,6 +21,7 @@
 const crypto = require('crypto');
 const { createClient } = require('@supabase/supabase-js');
 const FP = require('./lib/fattura-pubblicita');
+const { pivaGiusta, cfGiusto } = require('./lib/controlli-fiscali');
 
 const FONDATORI = ['pintoalessio@icloud.com', 'info@trovaimpresa.com'];
 const H = { 'Content-Type': 'application/json' };
@@ -36,7 +41,10 @@ function datiCliente(c) {
   };
   if (!d.denominazione) return { errore: 'Manca il nome del cliente.' };
   if (tipo === 'piva' && !/^\d{11}$/.test(d.partita_iva)) return { errore: 'La partita IVA deve avere 11 cifre.' };
+  if (tipo === 'piva' && !pivaGiusta(d.partita_iva)) return { errore: 'La partita IVA non è giusta: c\'è una cifra sbagliata (controllala sulla visura o sulla fattura del cliente).' };
   if (tipo === 'privato' && !/^[A-Z0-9]{16}$/.test(d.codice_fiscale)) return { errore: 'Il codice fiscale deve avere 16 caratteri.' };
+  /* 8 dic 2026: anche l'ultima lettera del codice fiscale (o la cifra di controllo, se e' di 11 cifre) */
+  if (d.codice_fiscale && !cfGiusto(d.codice_fiscale)) return { errore: 'Il codice fiscale non è giusto: c\'è una lettera o una cifra sbagliata.' };
   if (!d.indirizzo || !/^\d{5}$/.test(d.cap) || !d.comune) return { errore: 'Manca l\'indirizzo completo (via, CAP, città).' };
   if (d.codice_sdi && d.codice_sdi.length !== 7) return { errore: 'Il codice destinatario ha 7 caratteri.' };
   if (d.email && !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(d.email)) return { errore: 'L\'email del cliente non è giusta.' };
@@ -70,6 +78,16 @@ exports.handler = async (event) => {
     if (error || !ok || !ok.length) return r(500, { error: 'Non si è salvato. Riprova.' });
     await FP.sveglia(riga.id);
     return r(200, { ok: true, id: riga.id });
+  }
+
+  if (q.azione === 'correggi') {
+    const { data: f } = await db.from('gest_fatture').select('*').eq('id', T(q.fattura_id, 60)).maybeSingle();
+    if (!f) return r(404, { error: 'Fattura non trovata.' });
+    const { data: riga } = await db.from('fatture_pubblicita').select('*').eq('fattura_id', f.id).maybeSingle();
+    if (!riga) return r(400, { error: 'Questa fattura non è partita dalla Contabilità del sito: rimandala dal gestionale.' });
+    const esito = await FP.correggi(db, riga, f, dc.d, 'da Alex', dc.d);
+    if (!esito.ok) return r(400, { error: esito.motivo });
+    return r(200, { ok: true, id: riga.id, numero: esito.numero });
   }
 
   if (q.azione === 'nuova') {

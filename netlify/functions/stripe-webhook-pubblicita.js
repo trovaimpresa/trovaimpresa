@@ -563,7 +563,14 @@ exports.handler = async (event) => {
         LOGO + '<p>Un cliente ha disdetto il suo spazio.</p>'
         + '<p>Spazio: <strong>' + (ann ? (NOMI_SPAZIO[ann.spazio_id] || ann.spazio_id) + ' - ' + ann.citta : '-') + '</strong><br>'
         + 'Resta online fino al: <strong>' + (fine || '-') + '</strong></p>');
-      if (email) {
+      /* 8 dic 2026: fermato da noi perche' mancavano i dati per la fattura
+         (lib/rinnovi-dati.js): non e' una disdetta del cliente */
+      if (email && sub.metadata && sub.metadata.stop_dati_fattura === '1') {
+        await mandaEmail(email, 'Il tuo spazio pubblicitario non si è rinnovato',
+          LOGO + '<p>Ciao,</p><p>il tuo spazio pubblicitario non si è rinnovato perché mancavano i dati per la fattura: non ti abbiamo addebitato niente.</p>'
+          + '<p>Resta online fino alla fine del periodo che hai già pagato, poi si spegne da solo. Se vuoi tornare, puoi ricomprare lo spazio quando vuoi'
+          + ' da <a href="https://trovaimpresa.com/pubblicita" style="color:#0066ff;font-weight:700">questa pagina</a>.</p>');
+      } else if (email) {
         await mandaEmail(email, 'Disdetta ricevuta',
           LOGO + '<p>Ciao,</p><p>abbiamo ricevuto la tua disdetta: non ti addebiteremo piu\' niente.</p>'
           + '<p>Il tuo annuncio resta online fino alla fine del periodo che hai gia\' pagato,'
