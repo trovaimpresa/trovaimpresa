@@ -141,11 +141,12 @@ function costruisciXml(az, d, f, c, descrizione, modo) {
 /* ---------- email ---------- */
 const LOGO = '<div style="text-align:center;padding:16px 0 20px"><a href="https://trovaimpresa.com" style="text-decoration:none">'
   + '<img src="https://trovaimpresa.com/img/logo-email.png" width="220" alt="TrovaImpresa" style="width:220px;max-width:70%;height:auto;border:0;display:block;margin:0 auto"></a></div>';
-async function email(a, oggetto, html, allegati) {
+async function email(a, oggetto, html, allegati, copia) {
   if (!process.env.RESEND_API_KEY) return { ok: false, motivo: 'RESEND_API_KEY mancante' };
   try {
     const corpo = { from: 'TrovaImpresa <info@trovaimpresa.com>', to: Array.isArray(a) ? a : [a], subject: oggetto, html };
     if (allegati && allegati.length) corpo.attachments = allegati;
+    if (copia) corpo.bcc = Array.isArray(copia) ? copia : [copia];   /* 8 dic 2026: copia nascosta ad Alex */
     const r = await resendRiserva('https://api.resend.com/emails', {
       method: 'POST',
       headers: { 'Authorization': 'Bearer ' + process.env.RESEND_API_KEY, 'Content-Type': 'application/json' },
@@ -391,7 +392,11 @@ async function lavora(id) {
         ? '<p>Questo PDF è una copia di cortesia. La fattura vera è quella elettronica: la trovi nella tua area riservata del sito dell\'Agenzia delle Entrate («Fatture e Corrispettivi»).</p>'
         : '<p>Questo PDF è una copia di cortesia. La fattura vera è quella elettronica che ti arriva tramite il Sistema di Interscambio (al tuo codice SDI o alla tua PEC).</p>')
       + '<p>Per qualunque domanda rispondi a questa email.</p><p>Alessio — TrovaImpresa</p>',
-      [{ filename: nomeFile, content: buf.toString('base64') }]);
+      [{ filename: nomeFile, content: buf.toString('base64') }],
+      /* 8 dic 2026 (Alex): copia di ogni fattura fatta a info@, NON a
+         contabilita@ — quella casella trasforma in SPESA quello che arriva
+         da info@ (spese-email-background.js) e nascerebbero spese finte. */
+      EMAIL_ALEX);
     if (!esito.ok) { console.error('[fattura-pubb] email non partita:', esito.motivo); return { ok: true, numero: f.numero, email: 'dopo' }; }
     await segna({ email_cliente_il: new Date().toISOString() });
   }
