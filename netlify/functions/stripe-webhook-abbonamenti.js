@@ -42,6 +42,7 @@
 // =====================================================================
 const Stripe = require('stripe');
 const { createClient } = require('@supabase/supabase-js');
+const FATTURA = require('./lib/fattura-pubblicita');   /* 8 dic 2026: fattura elettronica a ogni incasso */
 
 // ---------------------------------------------------------------------
 // prende nota dell'incasso. NON LANCIA MAI: qualunque cosa vada storta
@@ -119,7 +120,73 @@ async function avvisaAlessio(oggetto, righe, cosaFare, sottotitolo) {
   }
 }
 
+// ---------------------------------------------------------------------
+// 8 dic 2026 — LA FATTURA ELETTRONICA DI OGNI INCASSO (come la pubblicita').
+// Lucia: fattura a ogni pagamento, anche al privato. Si mette in coda in
+// `fatture_pubblicita` (stessa coda, stessi conti, stesso gestionale di
+// Alex, reparto «TrovaImpresa»: la vede nella Contabilita' del sito) e si
+// sveglia chi la fa (lib/fattura-pubblicita.js). Senza dati per la
+// fattura resta «attesa_dati» e all'impresa parte il link per scriverli.
+// ⛔ Mai due fatture per lo stesso incasso: il riferimento e' unico.
+// ⛔ Se qualcosa va storto qui NON si risponde errore a Stripe: ci pensa
+//    il giro di ogni ora, e Alex riceve l'avviso.
+// ---------------------------------------------------------------------
+const VOCI_FATTURA = {
+  'crediti-ai':    'Pacchetto crediti AI del gestionale TrovaImpresa',
+  'messaggi-chat': 'Pacchetto messaggi della Chat con AI del gestionale TrovaImpresa',
+  'invii-sdi':     'Pacchetto invii di fatture elettroniche (SDI) del gestionale TrovaImpresa',
+  'gestionale':    'Abbonamento al gestionale TrovaImpresa',
+  'premium':       'Abbonamento Premium a TrovaImpresa',
+  'premium-ai':    'Abbonamento Premium AI al gestionale TrovaImpresa'
+};
+async function fatturaIncasso(supabase, dati) {
+  try {
+    if (!dati || !(dati.centesimi > 0) || !dati.riferimento) return;
+    /* i rinnovi della PUBBLICITA' arrivano anche qui (invoice.paid): la loro
+       fattura la fa stripe-webhook-pubblicita.js, con lo spazio giusto */
+    if (dati.annuncio_id) return;
+    let impresa = null;
+    const campi = 'id, email, user_id';
+    if (dati.impresa_id) ({ data: impresa } = await supabase.from('imprese').select(campi).eq('id', dati.impresa_id).maybeSingle());
+    if (!impresa && dati.user_id) ({ data: impresa } = await supabase.from('imprese').select(campi).eq('user_id', dati.user_id).limit(1).maybeSingle());
+    if (!impresa && dati.email) ({ data: impresa } = await supabase.from('imprese').select(campi).ilike('email', dati.email).limit(1).maybeSingle());
+    let voce = VOCI_FATTURA[dati.prodotto] || 'Servizio TrovaImpresa';
+    if (dati.prodotto === 'sito-star' || dati.prodotto === 'sito-base') {
+      let sito = null;
+      if (impresa) ({ data: sito } = await supabase.from('siti_imprese').select('dominio, indirizzo, periodo').eq('impresa_id', impresa.id).maybeSingle());
+      const dove = sito ? (sito.dominio ? 'www.' + sito.dominio : 'trovaimpresa.com/sito/' + sito.indirizzo) : '';
+      voce = 'Sito web «' + (dati.prodotto === 'sito-base' ? 'Sito Base' : 'Sito Star') + '» realizzato e gestito da TrovaImpresa'
+        + (dove ? ' (' + dove + ')' : '')
+        + (sito && sito.periodo === 'anno' ? ' - abbonamento annuale' : ' - abbonamento mensile');
+    }
+    if (dati.crediti > 0 && VOCI_FATTURA[dati.prodotto] && dati.prodotto !== 'gestionale' && !/^premium/.test(dati.prodotto)) {
+      voce += ' (' + dati.crediti + ')';
+    }
+    const id = await FATTURA.segnaIncasso({
+      riferimento: dati.riferimento, centesimi: dati.centesimi, quando: dati.quando || null,
+      impresaId: impresa ? impresa.id : null, descrizione: voce
+    });
+    if (!id) {
+      await avvisaAlessio('Incasso SENZA fattura in coda', {
+        'Cosa': dati.prodotto, 'Quanto': (dati.centesimi / 100).toFixed(2) + ' EUR',
+        'Chi': dati.email || '-', 'Riferimento Stripe': dati.riferimento
+      }, 'La fattura di questo incasso non si è messa in coda. Falla a mano dalla Contabilità del sito (Fatture ai clienti → Fattura a mano).');
+      return;
+    }
+    if (!impresa) {
+      await avvisaAlessio('Incasso: non so di quale impresa è', {
+        'Cosa': dati.prodotto, 'Quanto': (dati.centesimi / 100).toFixed(2) + ' EUR',
+        'Chi': dati.email || '-', 'Riferimento Stripe': dati.riferimento
+      }, 'La fattura è in coda ma ferma: scrivi tu i dati del cliente dalla Contabilità del sito (Fatture ai clienti).');
+    }
+    await FATTURA.sveglia(id);
+  } catch (e) {
+    console.error('[fattura] incasso ' + (dati && dati.riferimento) + ':', e && e.message);
+  }
+}
+
 async function segnaIncasso(supabase, dati) {
+  if (dati && dati.centesimi > 0) await fatturaIncasso(supabase, dati);
   try {
     if (!dati || dati.centesimi == null || !dati.riferimento) {
       console.warn('[pagamenti] niente da segnare:', JSON.stringify(dati || {}));
@@ -190,7 +257,7 @@ async function accreditaCrediti(supabase, s, ev) {
   // l'incasso si segna comunque, anche se poi l'accredito va storto
   await segnaIncasso(supabase, {
     prodotto: perSdi ? 'invii-sdi' : perChat ? 'messaggi-chat' : 'crediti-ai', centesimi: s.amount_total, riferimento: s.id,
-    email, valuta: s.currency, tipo_evento: ev.type,
+    email, valuta: s.currency, tipo_evento: ev.type, user_id: userId, crediti,
     quando: ev.created ? new Date(ev.created * 1000).toISOString() : null
   });
 
@@ -477,6 +544,8 @@ exports.handler = async (event) => {
         prodotto: (prodotto === 'gestionale' || prodotto === 'premium-ai' || prodotto === 'sito-base' || prodotto === 'sito-star') ? prodotto : 'premium',
         centesimi: inv.amount_paid, riferimento: inv.id,
         email, valuta: inv.currency, tipo_evento: ev.type,
+        annuncio_id: meta.annuncio_id || (inv.metadata && inv.metadata.annuncio_id) || null,
+        impresa_id: meta.impresa_id ? Number(meta.impresa_id) : null, user_id: meta.user_id || null,
         quando: ev.created ? new Date(ev.created * 1000).toISOString() : null
       });
     }

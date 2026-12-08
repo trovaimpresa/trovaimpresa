@@ -169,7 +169,7 @@ async function emailDati(q, imp) {
   const html = LOGO
     + '<div style="font-family:Arial,sans-serif;font-size:16px;line-height:1.6;color:#0a2a4d;max-width:560px;margin:0 auto">'
     + '<p>Gentile ' + esc(nome || 'cliente') + ',</p>'
-    + '<p>grazie per aver scelto la pubblicità su TrovaImpresa.</p>'
+    + '<p>' + (q.annuncio_id ? 'grazie per aver scelto la pubblicità su TrovaImpresa.' : 'grazie per aver scelto TrovaImpresa.') + '</p>'
     + '<p>Quando hai pagato (<b>' + euro(q.centesimi / 100) + '</b> il ' + giornoIt(giornoRoma(q.pagato_il)) + '), il nostro sistema non ti ha chiesto i dati per la fattura. Ci scusiamo per il disguido.</p>'
     + '<p>Ti basta un minuto: clicca qui sotto, scegli se hai la Partita IVA o sei un privato, scrivi i dati e premi «Invia».</p>'
     + '<p style="text-align:center;margin:26px 0"><a href="' + linkDati(q) + '" style="background:#ff8800;color:#fff;text-decoration:none;font-weight:bold;font-size:18px;padding:15px 30px;border-radius:12px;display:inline-block">Scrivi i dati per la fattura</a></p>'
@@ -183,7 +183,7 @@ async function messaggioDati(s, q, imp) {
   if (!imp || !imp.user_id) return false;
   const nome = String(imp.nome || '').trim();
   const testo = 'Gentile ' + (nome || 'cliente') + ',\n'
-    + 'grazie per aver scelto la pubblicità su TrovaImpresa.\n\n'
+    + (q.annuncio_id ? 'grazie per aver scelto la pubblicità su TrovaImpresa.' : 'grazie per aver scelto TrovaImpresa.') + '\n\n'
     + 'Quando hai pagato (' + euro(q.centesimi / 100) + ' il ' + giornoIt(giornoRoma(q.pagato_il)) + '), il nostro sistema non ti ha chiesto i dati per la fattura. Ci scusiamo per il disguido.\n\n'
     + 'Scrivili qui, ti basta un minuto:\n' + linkDati(q) + '\n\n'
     + 'Li scrivi una volta sola: le prossime fatture partono da sole.\n\n'
@@ -197,7 +197,10 @@ async function messaggioDati(s, q, imp) {
 /* ============================================================
    1) IL CAMPANELLO SEGNA L'INCASSO (una riga, una volta sola)
    ============================================================ */
-async function segnaIncasso({ riferimento, annuncioId, subscriptionId, centesimi, quando }) {
+/* 8 dic 2026: vale per TUTTO quello che si vende (sito, crediti, Premium, SDI),
+   non solo la pubblicita'. Chi non e' pubblicita' passa impresaId e descrizione
+   (la voce che va in fattura); annuncioId resta vuoto. */
+async function segnaIncasso({ riferimento, annuncioId, subscriptionId, centesimi, quando, impresaId, descrizione, periodoA }) {
   const s = db();
   if (!riferimento || !(centesimi > 0)) return null;
   let ann = null;
@@ -206,9 +209,10 @@ async function segnaIncasso({ riferimento, annuncioId, subscriptionId, centesimi
   const pagato = quando ? new Date(quando) : new Date();
   const riga = {
     riferimento, centesimi: Math.round(centesimi), pagato_il: pagato.toISOString(),
-    annuncio_id: ann ? ann.id : null, impresa_id: ann ? ann.impresa_id : null,
-    periodo_da: giornoRoma(pagato), periodo_a: ann ? ann.data_fine : null
+    annuncio_id: ann ? ann.id : null, impresa_id: ann ? ann.impresa_id : (impresaId ? Number(impresaId) : null),
+    periodo_da: giornoRoma(pagato), periodo_a: ann ? ann.data_fine : (periodoA || null)
   };
+  if (!ann && descrizione) riga.descrizione = String(descrizione).slice(0, 1000);
   const { error } = await s.from('fatture_pubblicita').upsert(riga, { onConflict: 'riferimento', ignoreDuplicates: true });
   if (error) { console.error('[fattura-pubb] incasso non segnato:', error.message); return null; }
   const { data: r } = await s.from('fatture_pubblicita').select('id').eq('riferimento', riferimento).maybeSingle();
@@ -245,7 +249,7 @@ async function lavora(id) {
     const t = (q.tentativi || 0) + 1;
     await segna({ stato: 'errore', errore: String(motivo).slice(0, 500), tentativi: t });
     if (t === 1 || t === MAX_TENTATIVI) {
-      await avvisaAlex(s, q, '⚠️ Fattura pubblicità NON partita',
+      await avvisaAlex(s, q, '⚠️ Fattura NON partita',
         '<p>La fattura per l\'incasso di <b>' + euro(q.centesimi / 100) + '</b> del ' + giornoIt(giornoRoma(q.pagato_il)) + ' non è partita.</p>'
         + '<p>Motivo: <b>' + esc(motivo) + '</b></p>'
         + '<p>' + (t < MAX_TENTATIVI ? 'Riprovo da solo ogni ora.' : 'Ho riprovato ' + t + ' volte: ora mi fermo, serve una mano.') + '</p>');
@@ -355,7 +359,7 @@ async function lavora(id) {
     }
     const ora = new Date().toISOString();
     await s.from('gest_fatture').update({
-      sdi_uuid: uuid, sdi_stato: 'inviata', sdi_esito: 'Partita da sola (pubblicità). Aspettiamo la risposta dello SDI.',
+      sdi_uuid: uuid, sdi_stato: 'inviata', sdi_esito: 'Partita da sola (' + (q.annuncio_id ? 'pubblicità' : 'incasso dal sito') + '). Aspettiamo la risposta dello SDI.',
       sdi_inviata_il: ora, sdi_aggiornata_il: ora, sdi_ambiente: AMBIENTE
     }).eq('id', f.id);
     f.sdi_uuid = uuid;
