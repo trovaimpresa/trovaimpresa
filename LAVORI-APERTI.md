@@ -79,6 +79,11 @@ Ultimo aggiornamento: 6 dic 2026 sera (Sito Star funzione 4, statistiche) · pri
 - Riquadro «Fatture elettroniche arrivate dallo SDI» in «Acquisti» provato dal vivo con una riga finta (1920 e 375), riga cancellata.
 - Resta: alla prima fattura vera (Aruba/Openapi) controllare che arrivi da sola; se Openapi continua a dare 0 con fatture già emesse, provare il filtro `recipient` con «IT» davanti.
 
+## 🟡 Fattura a ogni incasso, non solo pubblicità (8 dic, ONLINE →2869115← →dce8156←)
+- Sito Star: niente pagamento senza `dati_fatturazione` (modulo comune `js/dati-fattura-modulo.js` nel questionario + controllo in `crea-checkout-sito.js`). Collaudato dal vivo.
+- `stripe-webhook-abbonamenti.js` → `fatturaIncasso()` dentro `segnaIncasso()`: sito, crediti, messaggi, SDI, Premium, gestionale finiscono nella coda `fatture_pubblicita` (con `descrizione`) → gestionale di Alex reparto «TrovaImpresa» → Contabilità sito. Rinnovi pubblicità saltati (li fa l'altro webhook). Banco `/home/claude/prove/banco-webhook.js` 9/9.
+- RESTA: crediti/Premium/SDI senza modulo dati prima del pagamento (`crea-checkout-crediti|gestionale|sdi.js` + dove si comprano, foto prima). Alla prima vendita vera controllare la fattura.
+
 ## 🔴 Dati per la fattura dal link (1 dic, sera)
 - Fattura pubblicità ferma per i dati (`attesa_dati`) → UNA volta email all'impresa + stesso testo nei «Messaggi da TrovaImpresa» del pannello (link cliccabile, `js/pannelli-supporto.js` v=4) → `dati-fattura.html?t=<token_dati>` → `dati-fattura.js` salva in `dati_fatturazione` e sveglia tutte le sue fatture ferme (anche i rinnovi). `sql/2026-12-01-dati-fattura-link.sql` ESEGUITO (`token_dati`, `email_dati_il`). Banco `/home/claude/banco-dati/banco.js` 16/16, 4 sabotaggi accusati.
 - Primo caso: Silvio Munerotto (→10← € del 27 nov, fattura entro il 9 dic). Resta: controllare che email e messaggio partano, e che la fattura parta quando scrive i dati.
