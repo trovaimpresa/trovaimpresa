@@ -84,11 +84,11 @@ Ultimo aggiornamento: 6 dic 2026 sera (Sito Star funzione 4, statistiche) · pri
 - `stripe-webhook-abbonamenti.js` → `fatturaIncasso()` dentro `segnaIncasso()`: sito, crediti, messaggi, SDI, Premium, gestionale finiscono nella coda `fatture_pubblicita` (con `descrizione`) → gestionale di Alex reparto «TrovaImpresa» → Contabilità sito. Rinnovi pubblicità saltati (li fa l'altro webhook). Banco `/home/claude/prove/banco-webhook.js` 9/9.
 - 8 dic: crediti/messaggi (`ricarica-crediti.html`), SDI (gestionale e noleggio), Premium (finestra piano nei pannelli): modulo dati prima del pagamento + controllo nei server (`crea-checkout-crediti|sdi|abbonamento.js`; `crea-checkout-gestionale.js` chiuso da prima, 410). RESTA: alla prima vendita vera controllare che la fattura nasca nella Contabilità sito.
 
-## 🟡 Fatture pronte per il 2027 (8 dic, in attesa di «pubblica»)
+## 🟡 Fatture pronte per il 2027 (8 dic, ONLINE →1dd6955←, collaudato dal vivo)
 - Niente dati = niente rinnovo: `rinnovi-senza-dati.js` (ogni ora, :41) + `lib/rinnovi-dati.js`. 8 giorni prima del rinnovo, impresa senza `dati_fatturazione` → Stripe «annulla a fine periodo» col segno `stop_dati_fattura`, email + messaggio nel pannello col link `dati-fattura.html?t=` (tabella `dati_fattura_inviti`), email ad Alex. Dati scritti prima della scadenza → rinnovo riattivato (subito dal link, entro un'ora dal pannello). Saltati: rinnovo a 0 €, impresa di Alex, disdette del cliente.
 - Scarto SDI: `sdi-notifica.js` scrive il motivo in parole semplici (`lib/sdi-scarti.js`) e manda l'email ad Alex (solo fatture sue, una volta). «Correggi e rimanda» in Contabilità sito → `fattura-a-mano.js` azione `correggi` → stesso numero e data, entro 5 giorni; se è l'impresa a correggere i suoi dati, il giro di ogni ora la rimanda da solo. Al cliente il PDF «(corretta)».
 - P.IVA/CF: cifra di controllo anche in `fattura-a-mano.js` e nel database (`piva_giusta`, `cf_giusto`). Regola comune dei server: `lib/controlli-fiscali.js`.
-- `sql/2026-12-08-fatture-2027.sql` DA ESEGUIRE prima del push. Banco `node tools/banco-fatture-2027/banco.js` 36/36, 7 sabotaggi accusati; SQL provato su Postgres 16 (9.006 casi uguali al JS).
+- `sql/2026-12-08-fatture-2027.sql` ESEGUITO. Dal vivo: link del rinnovo (testo giusto), P.IVA sbagliata rifiutata dal server e dal database, dati giusti salvati, «già ricevuti» riaprendo; dati di prova cancellati. Banco `node tools/banco-fatture-2027/banco.js` 36/36, 7 sabotaggi accusati; SQL provato su Postgres 16 (9.006 casi uguali al JS).
 - Resta: prova dal vivo con UNA fattura vera alla prima vendita (sdi_stato, PDF al cliente, copia su info@).
 
 ## 🔴 Dati per la fattura dal link (1 dic, sera)
