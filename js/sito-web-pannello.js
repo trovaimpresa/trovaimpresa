@@ -1966,7 +1966,15 @@
     S.pianoScelto = (piano === 'star') ? piano : '';
     if (typeof showSection === 'function') showSection('sito-web');
     carica();
+    segnaApertura();
   };
+
+  /* 8 dic 2026: Alessio vuole sapere chi apre «Il tuo sito web» (avvisi nel
+     pannello admin + email). Una riga al giorno per impresa, la scrive il
+     database (sito_segna_apertura). Se non va, il questionario va lo stesso. */
+  async function segnaApertura() {
+    try { var c = client(); if (c) await c.rpc('sito_segna_apertura'); } catch (e) { /* niente */ }
+  }
 
   function avvio() {
     costruisci();

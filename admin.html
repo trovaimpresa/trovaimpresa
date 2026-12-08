@@ -826,6 +826,15 @@ body .stat-card,body .chart-card,body .table-wrap,body .cre-card,body .loc-card,
       <div class="nav-item active" onclick="showSection('dashboard',this)">
         <span class="nav-icon"><svg class="ti-ic ti-ic-solo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 15 4-5 3 3 5-7"/></svg></span> Dashboard
       </div>
+      <!-- 8 dicembre 2026 — Avvisi (tutto quello che succede, anche per email) e Siti web -->
+      <div class="nav-item" onclick="showSection('avvisi',this)">
+        <span class="nav-icon"><svg class="ti-ic ti-ic-solo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span> Avvisi
+        <span class="nav-badge" id="badge-avvisi" style="background:var(--rosso);display:none">0</span>
+      </div>
+      <div class="nav-item" onclick="showSection('siti-web',this)">
+        <span class="nav-icon"><svg class="ti-ic ti-ic-solo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span> Siti web
+        <span class="nav-badge" id="badge-siti-web" style="background:#1b8a3f;display:none" title="Hanno pagato">0</span>
+      </div>
       <!-- 15 ottobre 2026 - quanti clienti entrano, cercano e chiedono contatto o preventivo. -->
       <div class="nav-item" onclick="showSection('clienti-cercano',this)">
         <span class="nav-icon">📈</span> Clienti che cercano
@@ -2105,6 +2114,46 @@ body .stat-card,body .chart-card,body .table-wrap,body .cre-card,body .loc-card,
          `accessi_pannello`, e lo rilegge netlify/functions/admin-chi-entra.js.
          L'ultimo ingresso invece lo sapeva gia' Supabase (last_sign_in_at):
          per questo lo STATO si decide da quello, non dal contatore nuovo. -->
+    <!-- AVVISI — 8 dicembre 2026 (Alex: «ricevo notifiche sia sul mio pannello che
+         tramite email di avvisi di ogni genere»). Le righe le scrive il database
+         (sql/2026-12-08-avvisi-admin.sql), le legge netlify/functions/admin-avvisi.js,
+         la stessa cosa arriva per email da netlify/functions/avvisi-admin-email.js. -->
+    <div class="section" id="sec-avvisi">
+      <div class="topbar">
+        <div class="topbar-title"><svg class="ti-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg> Avvisi</div>
+        <div class="topbar-right"><span class="admin-badge">Admin</span></div>
+      </div>
+      <div style="padding:18px">
+        <div class="u-filtri">
+          <button class="u-btn attivo" onclick="filtraAvvisi('tutti',this)">Tutti</button>
+          <button class="u-btn" onclick="filtraAvvisi('sito',this)">Siti web</button>
+          <button class="u-btn" onclick="filtraAvvisi('impresa_nuova',this)">Nuove imprese</button>
+          <button class="u-btn" onclick="caricaAvvisi()">Aggiorna</button>
+        </div>
+        <div id="av-lista"><div class="loading">Caricamento...</div></div>
+      </div>
+    </div>
+
+    <!-- SITI WEB — 8 dicembre 2026: chi ha aperto «Il tuo sito web», chi ha
+         iniziato il questionario, chi ha pagato e ha il sito acceso. -->
+    <div class="section" id="sec-siti-web">
+      <div class="topbar">
+        <div class="topbar-title"><svg class="ti-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg> Siti web</div>
+        <div class="topbar-right"><span class="admin-badge">Admin</span></div>
+      </div>
+      <div style="padding:18px">
+        <div class="u-numeri" id="sw-numeri"></div>
+        <div class="u-filtri">
+          <button class="u-btn attivo" onclick="filtraSitiWeb('tutti',this)">Tutti</button>
+          <button class="u-btn" onclick="filtraSitiWeb('pagato',this)">Hanno pagato</button>
+          <button class="u-btn" onclick="filtraSitiWeb('iniziato',this)">Hanno iniziato</button>
+          <button class="u-btn" onclick="filtraSitiWeb('entrato',this)">Entrati e basta</button>
+          <button class="u-btn" onclick="caricaSitiWeb()">Aggiorna</button>
+        </div>
+        <div id="sw-lista"><div class="loading">Caricamento...</div></div>
+      </div>
+    </div>
+
     <div class="section" id="sec-chientra">
       <div class="topbar">
         <div class="topbar-title"><svg class="ti-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> Chi entra nel sito</div>
@@ -2432,6 +2481,8 @@ function showSection(id, el, fromPopstate) {
   if (id === 'arrivi') caricaArrivi();
   if (id === 'utilizzo') caricaUtilizzo();
   if (id === 'chientra') caricaChiEntra();
+  if (id === 'avvisi') caricaAvvisi(true);
+  if (id === 'siti-web') caricaSitiWeb();
   if (id === 'ricerche') caricaRicerche();
   if (id === 'clienti-cercano') caricaClientiCercano();
   if (id === 'clienti-categoria') caricaCategorie();
@@ -4392,6 +4443,123 @@ function disegnaFacebook(d){
     '<div class="u-riga ferma"><div class="n">Mi piace e copertura della pagina</div><div class="s">Questi numeri li sa solo Facebook: per ora guardali su Meta Business Suite. Si possono portare qui più avanti, facendoli leggere a Make.</div></div>';
 }
 
+/* =====================================================================
+   AVVISI e SITI WEB — 8 dicembre 2026
+   ===================================================================== */
+let _avvisi = [], _avFiltro = 'tutti', _sitiWeb = [], _swFiltro = 'tutti';
+const _AV_COL = { sito_pagato:'viva', sito_iniziato:'ferma', sito_entrato:'bussato', sito_sospeso:'mai', impresa_nuova:'' };
+
+async function _avChiedi(azione){
+  const res = await fetch('/.netlify/functions/admin-avvisi', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ u: adminU, p: adminP, azione })
+  });
+  const j = await res.json().catch(() => ({}));
+  if(!j.success) throw new Error(j.error || 'errore sconosciuto');
+  return j;
+}
+
+async function caricaBadgeAvvisi(){
+  try{
+    const j = await _avChiedi('avvisi');
+    _avvisi = j.data || [];
+    const b = document.getElementById('badge-avvisi');
+    if(b){ b.textContent = j.non_letti; b.style.display = j.non_letti ? '' : 'none'; }
+    const s = await _avChiedi('siti');
+    _sitiWeb = s.data || [];
+    const pag = _sitiWeb.filter(r => r.fase === 'pagato').length;
+    const bs = document.getElementById('badge-siti-web');
+    if(bs){ bs.textContent = pag; bs.style.display = pag ? '' : 'none'; }
+  }catch(e){ /* la campanella resta spenta, il resto del pannello va */ }
+}
+
+async function caricaAvvisi(segnaLetti){
+  const box = document.getElementById('av-lista');
+  if(box) box.innerHTML = '<div class="loading">Caricamento...</div>';
+  try{
+    const j = await _avChiedi('avvisi');
+    _avvisi = j.data || [];
+    disegnaAvvisi();
+    if(segnaLetti && j.non_letti){
+      await _avChiedi('letti');
+      const b = document.getElementById('badge-avvisi');
+      if(b){ b.textContent = '0'; b.style.display = 'none'; }
+    }
+  }catch(e){
+    if(box) box.innerHTML = '<div style="background:#fdecea;border:2px solid #f5c2bd;color:#b3261e;padding:16px;border-radius:12px;font-weight:600">Non sono riuscito a leggere gli avvisi: ' + _uEsc(e.message) + '</div>';
+  }
+}
+
+function filtraAvvisi(f, el){
+  _avFiltro = f;
+  document.querySelectorAll('#sec-avvisi .u-btn').forEach(b => b.classList.remove('attivo'));
+  if(el) el.classList.add('attivo');
+  disegnaAvvisi();
+}
+
+function disegnaAvvisi(){
+  const box = document.getElementById('av-lista');
+  if(!box) return;
+  const righe = _avvisi.filter(a => _avFiltro === 'tutti' || (_avFiltro === 'sito' ? a.tipo.indexOf('sito_') === 0 : a.tipo === _avFiltro));
+  if(!righe.length){ box.innerHTML = '<div style="text-align:center;color:#5b6b80;padding:40px;font-size:16px">Ancora nessun avviso.</div>'; return; }
+  box.innerHTML = righe.map(a =>
+    '<div class="u-riga ' + (_AV_COL[a.tipo] || '') + '">'
+    + '<div class="n">' + (a.letto ? '' : '<span class="u-stato mai" style="margin-right:8px">Nuovo</span>') + _uEsc(a.titolo) + '</div>'
+    + '<div class="s">' + _uEsc(a.testo || '') + '</div>'
+    + '<div class="s" style="margin:0;color:#5b6b80;font-size:15px">' + _uQuando(a.created_at) + '</div>'
+    + '</div>').join('');
+}
+
+async function caricaSitiWeb(){
+  const box = document.getElementById('sw-lista');
+  if(box) box.innerHTML = '<div class="loading">Caricamento...</div>';
+  try{
+    const j = await _avChiedi('siti');
+    _sitiWeb = j.data || [];
+    disegnaSitiWeb();
+  }catch(e){
+    if(box) box.innerHTML = '<div style="background:#fdecea;border:2px solid #f5c2bd;color:#b3261e;padding:16px;border-radius:12px;font-weight:600">Non sono riuscito a leggere i dati: ' + _uEsc(e.message) + '</div>';
+  }
+}
+
+function filtraSitiWeb(f, el){
+  _swFiltro = f;
+  document.querySelectorAll('#sec-siti-web .u-btn').forEach(b => b.classList.remove('attivo'));
+  if(el) el.classList.add('attivo');
+  disegnaSitiWeb();
+}
+
+function disegnaSitiWeb(){
+  const conta = f => _sitiWeb.filter(r => r.fase === f).length;
+  const num = document.getElementById('sw-numeri');
+  if(num) num.innerHTML =
+      '<div class="u-num verde"><div class="v">' + conta('pagato') + '</div><div class="e">Hanno pagato: sito acceso</div></div>'
+    + '<div class="u-num giallo"><div class="v">' + conta('iniziato') + '</div><div class="e">Hanno iniziato ma non pagato</div></div>'
+    + '<div class="u-num viola"><div class="v">' + conta('entrato') + '</div><div class="e">Entrati e basta</div></div>'
+    + '<div class="u-num rosso"><div class="v">' + conta('sospeso') + '</div><div class="e">Sospesi</div></div>';
+  const ST = { pagato:['viva','Ha pagato: sito acceso'], iniziato:['ferma','Ha iniziato, non ha pagato'],
+               entrato:['bussato','È entrato e basta'], sospeso:['mai','Sito sospeso'] };
+  const box = document.getElementById('sw-lista');
+  if(!box) return;
+  const righe = _sitiWeb.filter(r => _swFiltro === 'tutti' || r.fase === _swFiltro);
+  if(!righe.length){ box.innerHTML = '<div style="text-align:center;color:#5b6b80;padding:40px;font-size:16px">Nessuna impresa in questo gruppo.</div>'; return; }
+  box.innerHTML = righe.map(r => {
+    const st = ST[r.fase] || ['',''];
+    return '<div class="u-riga ' + st[0] + '">'
+      + '<div class="n">' + _uEsc(r.nome || 'Senza nome') + '</div>'
+      + '<div class="s">' + _uEsc(r.citta || 'città non indicata') + ' &middot; ' + _uEsc(r.email || '') + (r.telefono ? ' &middot; ' + _uEsc(r.telefono) : '') + '</div>'
+      + '<div class="u-stato ' + st[0] + '">' + st[1] + '</div>'
+      + '<div class="u-det">'
+        + '<div><div class="k">Dominio scelto</div><div class="v">' + _uEsc(r.dominio || '—') + '</div></div>'
+        + '<div><div class="k">Pagamento</div><div class="v">' + (r.periodo === 'anno' ? 'Annuale' : (r.periodo === 'mese' ? 'Mensile' : '—')) + '</div></div>'
+        + '<div><div class="k">Volte entrato in «Il tuo sito web»</div><div class="v">' + (r.aperto_volte || 0) + '</div></div>'
+        + '<div><div class="k">Ultima volta dentro</div><div class="v">' + (r.ultimo_ingresso ? _uQuando(r.ultimo_ingresso) : '—') + '</div></div>'
+        + '<div><div class="k">Questionario iniziato</div><div class="v">' + (r.iniziato_il ? _uQuando(r.iniziato_il) : '—') + '</div></div>'
+        + '<div><div class="k">Pagato il</div><div class="v">' + (r.attivato_il ? _uQuando(r.attivato_il) : '—') + '</div></div>'
+      + '</div></div>';
+  }).join('');
+}
+
 async function caricaChiEntra(){
   const box = document.getElementById('ce-lista');
   if(box) box.innerHTML = '<div class="loading">Caricamento...</div>';
@@ -5270,6 +5438,8 @@ async function uploadLocandina(slot, input) {
 async function caricaTutto() {
   await Promise.all([caricaImprese(), caricaPreventivi(), caricaRecensioni(), caricaValutazioniSito(), caricaSegnalazioni(), caricaSupportoAdmin(), caricaBadgePubblicita(), caricaVisite(), caricaRichiesteClienti(), caricaBadgeRichieste(), caricaClientiIscritti().catch(() => {}), caricaNumeriLavoro().catch(() => {})]);
   caricaVotiGestionale();   /* dopo le imprese: serve il nome di chi ha votato */
+  caricaBadgeAvvisi();      /* 8 dic 2026: campanella e siti pagati */
+  if (location.hash === '#avvisi') showSection('avvisi');
 }
 
 // QUANTE PERSONE HANNO APERTO IL SITO (caselle in cima alla dashboard)
