@@ -254,7 +254,9 @@ exports.handler = async (event) => {
       /* «Arrivata per email» lo dice già l'etichetta grigia: nella nota solo numero e cosa controllare */
       const nota = [L && L.numero ? 'n. ' + L.numero : '', motivi.length ? 'da controllare: ' + motivi.join(', ') : ''].filter(Boolean).join(' · ');
       const { data: sp, error: es } = await db.from('gest_fatture_fornitori').insert({
-        user_id: uid, mestiere_id: rep.id, fornitore_id: forn.id, numero: (L && L.numero) || null, data, importo,
+        user_id: uid, mestiere_id: rep.id, fornitore_id: forn.id, numero: (L && L.numero) || null, data,
+        /* 8 dic 2026: email senza importo (es. Stripe «È disponibile una nuova fattura») → 0, riga rossa da completare */
+        importo: importo || 0,
         stato: 'pagata', data_pagata: data, note: nota.slice(0, 500) || null, abbonamento: !!noto || eAbbonamento(forn.nome) || eAbbonamento(nomeProposto),
         da_controllare: motivi.length > 0, arrivata_email: true
       }).select('id').single();
