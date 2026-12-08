@@ -619,6 +619,11 @@
           '<div class="sw-social"><div><label for="sw-fb">Facebook</label><input type="text" id="sw-fb" placeholder="facebook.com/..."></div>' +
           '<div><label for="sw-ig">Instagram</label><input type="text" id="sw-ig" placeholder="instagram.com/..."></div></div></div>' +
 
+        /* 8 dic 2026: senza dati per la fattura non si paga (Lucia: fattura a ogni incasso).
+           Modulo comune in js/dati-fattura-modulo.js; se li ha gia' si vede il riepilogo. */
+        '<div class="sw-d" id="sw-d-fatt" style="border-top-color:#0a7a3a"><div class="sw-d-tit">Dati per la fattura <span class="sw-facolt">Li scrivi una volta sola</span></div>' +
+          '<div id="sw-fatt"></div></div>' +
+
         '<div class="sw-msg" id="sw-msg"></div>' +
         '<div class="sw-azioni">' +
           '<button type="button" class="sw-btn bianco" id="sw-vedi">' + ic('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>') + ' Vedi il sito</button>' +
@@ -637,6 +642,7 @@
         '<div class="sw-vede-piede">Nome, logo, città e recensioni li prendiamo dal tuo profilo.</div>' +
       '</div></div>';
     main.appendChild(sec);
+    if (window.DatiFattura) S.fatt = window.DatiFattura.crea($('sw-fatt'));
     lega(sec);
   }
 
@@ -1215,6 +1221,7 @@
 
     /* pulsante */
     var b = $('sw-attiva');
+    var df = $('sw-d-fatt'); if (df) df.style.display = (S.riga && S.riga.stato === 'attivo') ? 'none' : '';
     if (S.riga && S.riga.stato === 'attivo') b.textContent = 'Salva le modifiche';
     else b.textContent = 'Attiva il ' + window.SITO_PIANI[S.piano].nome;
 
@@ -1775,6 +1782,7 @@
 
     var riga = r && r.data;
     S.riga = riga || null;
+    if (S.fatt) S.fatt.carica(c, i);
     fotoSalvato();
     if (riga) {
       S.piano = (riga.piano === 'base' && riga.stato !== 'attivo') ? 'star' : riga.piano; S.periodo = riga.periodo; S.indirizzo = riga.indirizzo; S.frase = riga.frase || '';
@@ -1937,6 +1945,9 @@
     try {
       if (!(await salva())) return;
       if (S.riga.stato === 'attivo') { messaggio('Fatto: il sito è aggiornato.', true); disegna(); return; }
+      /* 8 dic 2026: dati per la fattura prima del pagamento (il server ricontrolla) */
+      if (!S.fatt) { messaggio('Ricarica la pagina e riprova.', false); return; }
+      if (!(await S.fatt.salva())) return;
       var t = await token();
       var r = await fetch('/.netlify/functions/crea-checkout-sito', {
         method: 'POST',

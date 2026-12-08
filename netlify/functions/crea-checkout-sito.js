@@ -56,6 +56,13 @@ exports.handler = async (event) => {
       .eq('id', sito.impresa_id).maybeSingle();
     if (!impresa) return rispondi(400, { error: 'Profilo non trovato.' });
 
+    // 8 dic 2026 — SENZA DATI PER LA FATTURA NON SI PAGA (come la pubblicita').
+    // Lucia: fattura elettronica a ogni incasso. Il questionario li chiede
+    // (js/dati-fattura-modulo.js), ma si guarda nel database, non nel browser.
+    const { data: fatt } = await supabase.from('dati_fatturazione')
+      .select('impresa_id').eq('impresa_id', impresa.id).maybeSingle();
+    if (!fatt) return rispondi(400, { error: 'Mancano i dati per la fattura: scrivili qui sopra e riprova.' });
+
     const piano = PIANI[sito.piano];
     if (!piano) return rispondi(400, { error: 'Scegli il Sito Star nel questionario e riprova.' });
     const annuale = sito.periodo === 'anno';
