@@ -271,11 +271,33 @@
   function vendi(prova, id) {
     finestra("Invii allo SDI",
       '<div class="nsdi-conf"><b>Per mandare la fattura servono gli invii allo SDI</b><span>Compra un pacchetto: non scade e lo usi quando vuoi.</span></div>'
-      + '<div class="nsdi-nota">Con il gestionale con assistenza AI e chat gli invii sono già compresi.</div>',
+      + '<div class="nsdi-nota">Con il gestionale con assistenza AI e chat gli invii sono già compresi.</div>'
+      + '<div class="nsdi-tit" style="margin-top:18px">I dati per la fattura</div><div id="nsdi-df"></div>',
       '<button type="button" class="nsdi-b" data-nsdi-chiudi="1">Chiudi</button>'
       + (prova ? '<button type="button" class="nsdi-b" data-nsdi-vai="' + esc(id) + '">Prova lo stesso (PROVA)</button>' : '')
       + '<button type="button" class="nsdi-b nsdi-b-p" data-nsdi-compra="50">50 invii · 9,90 €</button>'
       + '<button type="button" class="nsdi-b nsdi-b-p" data-nsdi-compra="200">200 invii · 29 €</button>');
+    datiFattura();
+  }
+
+  /* 8 dic 2026 — I DATI PER LA FATTURA prima del pagamento (come gest-sdi.js).
+     Il server (crea-checkout-sdi.js) li controlla di nuovo. */
+  var df = null;
+  async function datiFattura() {
+    df = null;
+    var box = document.getElementById("nsdi-df");
+    if (!box || !window.DatiFattura || !sb) return;
+    try {
+      var g = await sb.auth.getSession();
+      var uid = g && g.data && g.data.session ? g.data.session.user.id : null;
+      if (!uid) return;
+      var r = await sb.from("imprese").select("id").eq("user_id", uid).order("id", { ascending: true }).limit(1);
+      var imp = r && r.data && r.data[0];
+      if (!imp) return;
+      var m = DatiFattura.crea(box);
+      await m.carica(sb, imp);
+      if (document.getElementById("nsdi-df") === box) df = m;
+    } catch (_) {}
   }
 
   async function compra(pacchetto, btn) {
@@ -284,6 +306,7 @@
     var tok = null;
     try { var g = await sb.auth.getSession(); tok = g && g.data && g.data.session ? g.data.session.access_token : null; } catch (_) {}
     if (!tok) { btn.disabled = false; btn.textContent = testo; toast("Accesso scaduto: ricarica la pagina."); return; }
+    if (df && !(await df.salva())) { btn.disabled = false; btn.textContent = testo; return; }
     try {
       var r = await fetch("/.netlify/functions/crea-checkout-sdi", {
         method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok },

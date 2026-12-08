@@ -53,6 +53,7 @@
   .rep-dice{font-size:15px;color:var(--testo-2);margin-bottom:18px;max-width:640px}
   .reparto--crediti .rep-pallino{background:var(--blu)}
   .reparto--chat    .rep-pallino{background:var(--viola)}
+  .reparto--fattura .rep-pallino{background:#1f9d55}
 
   /* ---- il conto: 100 del mese + 150 comprati = 250 da usare ----
      ⚠️ Il piu' e l'uguale non sono decorazione: sono l'unica cosa che dice
@@ -182,6 +183,18 @@ body .prezzo-box,body .seo-box,body .card,body .nol-card,body .piano-card,body .
   </p>
 
   <div id="avvisi"></div>
+
+  <!-- 8 dic 2026 — I DATI PER LA FATTURA (Lucia: fattura a ogni incasso).
+       Modulo comune js/dati-fattura-modulo.js: se ci sono gia' si vede il
+       riepilogo con «Cambia». Il server (crea-checkout-crediti.js) li
+       controlla di nuovo: senza, non si paga. -->
+  <div class="reparto reparto--fattura nascosto" id="rep-fattura">
+    <div class="rep-cap">
+      <span class="rep-pallino" aria-hidden="true"></span>
+      <h2>I dati per la fattura</h2>
+    </div>
+    <div id="dati-fattura"></div>
+  </div>
 
   <!-- =================================================================
        REPARTO 1 — I CREDITI DELL'ASSISTENZA
@@ -369,6 +382,7 @@ body .prezzo-box,body .seo-box,body .card,body .nol-card,body .piano-card,body .
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/js/dati-fattura-modulo.js?v=1"></script>
 <script>
 (function(){
   'use strict';
@@ -416,6 +430,7 @@ body .prezzo-box,body .seo-box,body .card,body .nol-card,body .piano-card,body .
   // 1. chi sei, quanti crediti hai, quanti messaggi hai
   // ------------------------------------------------------------------
   var sessione = null;
+  var datiFatt = null;      /* il modulo dei dati per la fattura */
   var compratiUltimo = 0;   /* crediti comprati all'ultima lettura */
   var msgCompratiUltimo = 0; /* messaggi comprati all'ultima lettura */
 
@@ -470,6 +485,18 @@ body .prezzo-box,body .seo-box,body .card,body .nol-card,body .piano-card,body .
         '<a class="torna" href="/login-impresa.html">Vai al login</a>';
       return;
     }
+
+    // i dati per la fattura: la stessa impresa che guarda il server
+    try{
+      var ri = await sb.from('imprese').select('id').eq('user_id', sessione.user.id)
+        .order('id', { ascending: true }).limit(1);
+      var imp = ri && ri.data && ri.data[0];
+      if (imp && window.DatiFattura){
+        datiFatt = DatiFattura.crea(q('dati-fattura'));
+        await datiFatt.carica(sb, imp);
+        q('rep-fattura').classList.remove('nascosto');
+      }
+    }catch(e){}
 
     var st = await leggiStato();
     var ch = await leggiChat();
@@ -599,6 +626,13 @@ body .prezzo-box,body .seo-box,body .card,body .nol-card,body .piano-card,body .
       pulisciAvvisi();
       bloccaBottoni(true);
       b.textContent = 'Apro il pagamento...';
+      // prima i dati per la fattura: senza, il server non apre il pagamento
+      if (datiFatt && !(await datiFatt.salva())){
+        q('rep-fattura').scrollIntoView({ behavior:'smooth', block:'start' });
+        b.textContent = testoPrima;
+        bloccaBottoni(false);
+        return;
+      }
       try{
         var s = await sb.auth.getSession();
         var tok = s && s.data && s.data.session ? s.data.session.access_token : null;
@@ -626,7 +660,12 @@ body .prezzo-box,body .seo-box,body .card,body .nol-card,body .piano-card,body .
           return;
         }
 
-        if (res.status === 401){
+        if (dati && dati.error === 'dati_fattura'){
+          avviso('attesa', 'Mancano i dati per la fattura',
+                 'Scrivili qui sotto e riprova. Non è stato addebitato niente.');
+          q('rep-fattura').classList.remove('nascosto');
+          q('rep-fattura').scrollIntoView({ behavior:'smooth', block:'start' });
+        } else if (res.status === 401){
           avviso('attesa', 'La sessione è scaduta',
                  'Rientra nel gestionale e riprova: non è stato addebitato niente.');
         } else if (res.status === 403){

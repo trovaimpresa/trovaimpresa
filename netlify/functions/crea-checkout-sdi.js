@@ -56,7 +56,7 @@ exports.handler = async (event) => {
     // chi ha il gestionale a pagamento ha gli invii compresi
     const { data: impresa } = await supabase
       .from('imprese')
-      .select('email, chat_pro, chat_pro_scadenza')
+      .select('id, email, chat_pro, chat_pro_scadenza')
       .eq('user_id', utente.id)
       .order('id', { ascending: true })
       .limit(1)
@@ -69,6 +69,16 @@ exports.handler = async (event) => {
         error: 'gia_incluso',
         messaggio: 'Con il tuo gestionale gli invii allo SDI sono già compresi: non serve comprare un pacchetto.'
       });
+    }
+
+    // 8 dic 2026 — SENZA DATI PER LA FATTURA NON SI PAGA (come il sito).
+    if (!impresa) {
+      return rispondi(403, { error: 'senza_profilo', messaggio: 'I pacchetti sono per le imprese iscritte. Completa la tua iscrizione e poi torna qui.' });
+    }
+    const { data: fatt } = await supabase.from('dati_fatturazione')
+      .select('impresa_id').eq('impresa_id', impresa.id).maybeSingle();
+    if (!fatt) {
+      return rispondi(400, { error: 'dati_fattura', messaggio: 'Mancano i dati per la fattura: scrivili e riprova.' });
     }
 
     const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);

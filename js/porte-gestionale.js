@@ -363,7 +363,19 @@ function apriModalPiano(porta) {
   // l'emoji dentro il riquadro delle carte: li' dentro era enorme.
   body.innerHTML = '<p class="pi-sub">Cosa c\'è dentro</p><div class="pi-lista">' +
     info.voci.map(v => '<div class="pi-voce"><span class="pi-spunta">\u2713</span><span>' + esc(v) + '</span></div>').join('') +
-    '</div>';
+    '</div>' +
+    /* 8 dic 2026 — i dati per la fattura PRIMA di pagare (Lucia: fattura a
+       ogni incasso). Modulo comune js/dati-fattura-modulo.js; il server
+       (crea-checkout-abbonamento.js) li controlla di nuovo. */
+    '<p class="pi-sub" style="margin-top:18px">I dati per la fattura</p><div id="pi-df"></div>';
+  _piDf = null;
+  if (window.DatiFattura && impresaCorrente && impresaCorrente.id) {
+    const box = document.getElementById('pi-df');
+    const m = DatiFattura.crea(box);
+    m.carica(sb, impresaCorrente).then(function () {
+      if (document.getElementById('pi-df') === box) _piDf = m;
+    });
+  }
   // I due prezzi, scritti in due righe: la cifra grande, sotto il quando.
   // Il risparmio dell'anno NON e' scritto a mano: si conta da mese e anno,
   // cosi' il giorno che Alex cambia il listino in PORTE_GESTIONALE non
@@ -386,8 +398,10 @@ function chiudiModalPiano() {
 }
 
 // il pagamento: chi non e' ancora abbonato
+let _piDf = null;   /* il modulo dei dati per la fattura nella finestra del piano */
 async function apriCassaGestionale(prodotto, piano, bottone) {
   if (!impresaCorrente || !impresaCorrente.email) { alert('Manca la tua email: rientra e riprova.'); return; }
+  if (_piDf && !(await _piDf.salva())) return;
   bottone.disabled = true;
   /* 13 set 2026: era textContent. I bottoni del prezzo adesso hanno due
      <span> dentro (cifra + quando): salvare il testo li avrebbe buttati
@@ -403,7 +417,7 @@ async function apriCassaGestionale(prodotto, piano, bottone) {
     });
     const dati = await res.json();
     if (dati && dati.url) { window.location.href = dati.url; return; }
-    alert('Errore: ' + ((dati && dati.error) || 'sconosciuto'));
+    alert((dati && dati.messaggio) || ('Errore: ' + ((dati && dati.error) || 'sconosciuto')));
   } catch (e) {
     alert('Errore: ' + e.message);
   }

@@ -112,7 +112,7 @@ exports.handler = async (event) => {
     // nel database: piano 'premium' e, se c'e' una scadenza, non passata.
     const { data: impresa } = await supabase
       .from('imprese')
-      .select('piano, premium_scadenza, email, chat_pro, chat_pro_scadenza')
+      .select('id, piano, premium_scadenza, email, chat_pro, chat_pro_scadenza')
       .eq('user_id', utente.id)
       .order('id', { ascending: true })
       .limit(1)
@@ -126,6 +126,18 @@ exports.handler = async (event) => {
       return rispondi(403, {
         error: 'senza_profilo',
         messaggio: 'I pacchetti sono per le imprese iscritte. Completa la tua iscrizione e poi torna qui.'
+      });
+    }
+
+    // 8 dic 2026 — SENZA DATI PER LA FATTURA NON SI PAGA (come il sito).
+    // Lucia: fattura elettronica a ogni incasso. La pagina li chiede
+    // (js/dati-fattura-modulo.js), ma si guarda nel database, non nel browser.
+    const { data: fatt } = await supabase.from('dati_fatturazione')
+      .select('impresa_id').eq('impresa_id', impresa.id).maybeSingle();
+    if (!fatt) {
+      return rispondi(400, {
+        error: 'dati_fattura',
+        messaggio: 'Mancano i dati per la fattura: scrivili qui sopra e riprova.'
       });
     }
 

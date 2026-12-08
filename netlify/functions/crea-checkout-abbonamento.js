@@ -22,6 +22,7 @@
 // abbonato a vita: era esattamente il buco di prima.
 // =====================================================================
 const Stripe = require('stripe');
+const { createClient } = require('@supabase/supabase-js');
 
 // i 4 prezzi veri su Stripe (live), creati il 29 agosto 2026
 const PREZZI = {
@@ -54,6 +55,23 @@ exports.handler = async (event) => {
     }
     if (!email) {
       return { statusCode: 400, body: JSON.stringify({ error: 'Manca l\'email' }) };
+    }
+
+    // 8 dic 2026 — SENZA DATI PER LA FATTURA NON SI PAGA (come il sito).
+    // Lucia: fattura elettronica a ogni incasso. Si cerca l'impresa dalla
+    // mail (questa cassa non riceve il gettone) e i suoi dati_fatturazione.
+    const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_KEY);
+    const { data: imprese } = await supabase.from('imprese')
+      .select('id').ilike('email', String(email).trim().replace(/[%_\\]/g, '\\$&'))
+      .order('id', { ascending: true }).limit(1);
+    const impresa = imprese && imprese[0];
+    if (!impresa) {
+      return { statusCode: 403, body: JSON.stringify({ error: 'senza_profilo', messaggio: 'Il gestionale è per le imprese iscritte. Completa la tua iscrizione e poi torna qui.' }) };
+    }
+    const { data: fatt } = await supabase.from('dati_fatturazione')
+      .select('impresa_id').eq('impresa_id', impresa.id).maybeSingle();
+    if (!fatt) {
+      return { statusCode: 400, body: JSON.stringify({ error: 'dati_fattura', messaggio: 'Mancano i dati per la fattura: scrivili e riprova.' }) };
     }
 
     const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);

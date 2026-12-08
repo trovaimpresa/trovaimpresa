@@ -121,11 +121,35 @@ function sdiVendi(prova, id) {
   openSheetGrande("Invii allo SDI",
     '<div class="sh-b"><div class="sdi-conferma"><b>Per mandare la fattura servono gli invii allo SDI</b>'
     + '<span>Compra un pacchetto: non scade e lo usi quando vuoi.</span></div>'
-    + '<div class="sh-nota">Con il gestionale con assistenza AI e chat gli invii sono già compresi.</div></div>',
+    + '<div class="sh-nota">Con il gestionale con assistenza AI e chat gli invii sono già compresi.</div></div>'
+    + '<div class="sh-b"><div class="sh-tit">I dati per la fattura</div><div id="sdi-df"></div></div>',
     '<button class="btn b-cancel" data-action="close">Chiudi</button>'
     + (prova ? '<button class="btn b-cancel" type="button" data-sdi-vai="' + esc(id) + '">Prova lo stesso (PROVA)</button>' : '')
     + '<button class="btn btn-primary" type="button" data-sdi-compra="50">50 invii · 9,90 €</button>'
     + '<button class="btn btn-primary" type="button" data-sdi-compra="200">200 invii · 29 €</button>');
+  sdiDatiFattura();
+}
+
+/* 8 dic 2026 — I DATI PER LA FATTURA prima del pagamento (Lucia: fattura a
+   ogni incasso). Modulo comune js/dati-fattura-modulo.js; se ci sono gia'
+   si vede il riepilogo con «Cambia». Il server (crea-checkout-sdi.js) li
+   controlla di nuovo: senza, non si paga. */
+let _sdiDf = null;
+async function sdiDatiFattura() {
+  _sdiDf = null;
+  const box = document.getElementById("sdi-df");
+  if (!box || !window.DatiFattura) return;
+  try {
+    const { data } = await sb.auth.getSession();
+    const uid = data && data.session ? data.session.user.id : null;
+    if (!uid) return;
+    const r = await sb.from("imprese").select("id").eq("user_id", uid).order("id", { ascending: true }).limit(1);
+    const imp = r && r.data && r.data[0];
+    if (!imp) return;
+    const df = DatiFattura.crea(box);
+    await df.carica(sb, imp);
+    if (document.getElementById("sdi-df") === box) _sdiDf = df;
+  } catch (_) {}
 }
 
 async function sdiCompra(pacchetto, btn) {
@@ -134,6 +158,7 @@ async function sdiCompra(pacchetto, btn) {
   const { data } = await sb.auth.getSession();
   const tok = data && data.session ? data.session.access_token : null;
   if (!tok) { btn.disabled = false; btn.textContent = testo; toast("Accesso scaduto: ricarica la pagina."); return; }
+  if (_sdiDf && !(await _sdiDf.salva())) { btn.disabled = false; btn.textContent = testo; return; }
   try {
     const r = await fetch("/.netlify/functions/crea-checkout-sdi", {
       method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok },
