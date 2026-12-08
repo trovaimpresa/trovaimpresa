@@ -29,6 +29,8 @@ const { createClient } = require('@supabase/supabase-js');
 
 const FONDATORI = ['pintoalessio@icloud.com', 'info@trovaimpresa.com'];
 const INOLTRO = 'contabilita@trovaimpresa.com';
+// 8 dic 2026: le ricevute di Meta arrivano a pintoalessio@hotmail.it e Outlook le inoltra da solo
+const ALTRE_EMAIL_ALESSIO = ['pintoalessio@hotmail.it'];
 const DOMINIO_RICEZIONE = 'spese.trovaimpresa.com';
 const BUCKET = 'gestionale-foto';
 const REPARTO = 'trovaimpresa';
@@ -174,7 +176,7 @@ exports.handler = async (event) => {
     const FORN = fornitori || [];
 
     /* chi l'ha mandata */
-    const daAlessio = FONDATORI.includes(mittente) || mittente === INOLTRO;
+    const daAlessio = FONDATORI.includes(mittente) || ALTRE_EMAIL_ALESSIO.includes(mittente) || mittente === INOLTRO;
     const noto = notoDaDominio(dominio(mittente));
     const fornPerEmail = FORN.find(f => f.email && T(f.email).toLowerCase() === mittente);
     if (!daAlessio && !noto && !fornPerEmail) { await registra('scartata', 'mittente sconosciuto'); return ok(); }
