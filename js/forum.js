@@ -239,7 +239,10 @@
           author: { '@type': (c.autore || c.ospite) ? 'Person' : 'Organization', name: c.impresa_nome || 'Impresa' } };
       })
     };
-    var s = document.createElement('script'); s.type = 'application/ld+json'; s.textContent = JSON.stringify(ld);
+    /* 8 dic 2026: lo stesso blocco lo scrive gia' netlify/edge-functions/forum-meta.js
+       prima di spedire la pagina: si sostituisce, per non averne due */
+    var vecchio = document.getElementById('ld-forum'); if (vecchio) vecchio.remove();
+    var s = document.createElement('script'); s.type = 'application/ld+json'; s.id = 'ld-forum'; s.textContent = JSON.stringify(ld);
     document.head.appendChild(s);
   }
 
