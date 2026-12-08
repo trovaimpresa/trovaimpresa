@@ -47,7 +47,9 @@ const FORNITORI_NOTI = [
   ['facebookmail.com', 'Facebook (Meta)', 'europa'], ['meta.com', 'Facebook (Meta)', 'europa'], ['fb.com', 'Facebook (Meta)', 'europa'],
   ['resend.com', 'Resend', 'fuori'], ['resend.dev', 'Resend', 'fuori'],
   ['aruba.it', 'Aruba', 'italia'],
-  ['cloudflare.com', 'Cloudflare', 'fuori']
+  ['cloudflare.com', 'Cloudflare', 'fuori'],
+  // 8 dic 2026: le ricevute di Google (payments-noreply@google.com) arrivano già a contabilita@ ma venivano scartate
+  ['google.com', 'Google', 'europa']
 ];
 
 /* 2 dic 2026 — quali fornitori sono abbonamenti (Netlify, Supabase, Anthropic,
