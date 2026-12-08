@@ -35,6 +35,14 @@ jobs:
         with:
           node-version: '22'
 
+      # 8 dic 2026: prima girava solo il generatore delle pagine mestiere,
+      # cosi' una pagina citta' nascosta (noindex) non tornava mai su Google
+      # anche quando arrivava un'impresa (es. Potenza). Adesso gira anche
+      # genera-imprese-citta.js, che toglie il noindex e rimette la citta'
+      # in sitemap.xml da solo.
+      - name: Aggiorna le pagine citta'
+        run: node genera-imprese-citta.js
+
       - name: Genera le pagine
         run: node genera-mestiere-citta.js
 
@@ -47,6 +55,6 @@ jobs:
           fi
           git config user.name  "TrovaImpresa bot"
           git config user.email "info@trovaimpresa.com"
-          git add -A -- '*.html' sitemap-mestieri.xml
+          git add -A -- '*.html' sitemap-mestieri.xml sitemap.xml
           git commit -m "Pagine mestiere aggiornate da sole ($(date -u +%F))"
           git push
