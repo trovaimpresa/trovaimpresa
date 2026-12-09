@@ -2133,6 +2133,7 @@ body .stat-card,body .chart-card,body .table-wrap,body .cre-card,body .loc-card,
           <button class="u-btn attivo" onclick="filtraAvvisi('tutti',this)">Tutti</button>
           <button class="u-btn" onclick="filtraAvvisi('sito',this)">Siti web</button>
           <button class="u-btn" onclick="filtraAvvisi('impresa_nuova',this)">Nuove imprese</button>
+          <button class="u-btn" onclick="filtraAvvisi('crediti_comprati',this)">Crediti comprati</button>
           <button class="u-btn" onclick="caricaAvvisi()">Aggiorna</button>
         </div>
         <div id="av-lista"><div class="loading">Caricamento...</div></div>
@@ -4467,7 +4468,7 @@ function disegnaFacebook(d){
    AVVISI e SITI WEB — 8 dicembre 2026
    ===================================================================== */
 let _avvisi = [], _avFiltro = 'tutti', _sitiWeb = [], _swFiltro = 'tutti';
-const _AV_COL = { sito_pagato:'viva', sito_iniziato:'ferma', sito_entrato:'bussato', sito_sospeso:'mai', impresa_nuova:'' };
+const _AV_COL = { sito_pagato:'viva', sito_iniziato:'ferma', sito_entrato:'bussato', sito_sospeso:'mai', impresa_nuova:'', crediti_comprati:'viva' };
 
 async function _avChiedi(azione){
   const res = await fetch('/.netlify/functions/admin-avvisi', {

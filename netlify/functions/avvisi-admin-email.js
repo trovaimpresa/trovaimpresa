@@ -24,7 +24,8 @@ const COLORI = {
   sito_iniziato: ['#fff6e0', '#9a6b00'],
   sito_entrato:  ['#eef4ff', '#0a2a4d'],
   sito_sospeso:  ['#fdecec', '#c0392b'],
-  impresa_nuova: ['#eef4ff', '#0066ff']
+  impresa_nuova: ['#eef4ff', '#0066ff'],
+  crediti_comprati: ['#e7f6ec', '#1e7a3c']   /* 9 dic 2026: pacchetti comprati */
 };
 
 const esc = t => String(t == null ? '' : t)
@@ -54,7 +55,9 @@ exports.handler = async function () {
   if (error) { console.error('[avvisi-admin] lettura:', error.message); return { statusCode: 500, body: error.message }; }
   if (!righe || !righe.length) return { statusCode: 200, body: 'niente da spedire' };
 
-  const urgente = righe.some(r => r.tipo === 'sito_pagato');
+  // 9 dic 2026: anche chi compra un pacchetto (crediti AI, messaggi, invii SDI) ha pagato: parte subito
+  const PAGATO = ['sito_pagato', 'crediti_comprati'];
+  const urgente = righe.some(r => PAGATO.indexOf(r.tipo) >= 0);
   if (!urgente) {
     const { data: ultima } = await sb.from('avvisi_admin')
       .select('email_il').not('email_il', 'is', null)
@@ -77,8 +80,11 @@ exports.handler = async function () {
   }).join('');
 
   const pagati = righe.filter(r => r.tipo === 'sito_pagato').length;
+  const pacchetti = righe.filter(r => r.tipo === 'crediti_comprati');
   const oggetto = pagati
     ? 'Qualcuno ha pagato il sito web! (' + righe.length + ' avvisi)'
+    : pacchetti.length
+    ? (righe.length === 1 ? pacchetti[0].titolo : 'Qualcuno ha comprato un pacchetto! (' + righe.length + ' avvisi)')
     : (righe.length === 1 ? righe[0].titolo : righe.length + ' nuovi avvisi da TrovaImpresa');
 
   const html = '<div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;color:#0a2a4d">'
