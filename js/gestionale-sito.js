@@ -119,7 +119,9 @@
       /* 2 dic 2026 — i bolli da 2 € di TUTTE le fatture emesse (il bollo e'
          della partita IVA, non del reparto), dall'anno scorso: cosi' a gennaio
          si vede ancora il 4° trimestre da pagare */
-      sb.from('gest_fatture').select('id,numero,data,bollo').eq('user_id', uid).gt('bollo', 0).not('numero', 'is', null).is('eliminato_il', null).gte('data', (anno - 1) + '-01-01')
+      sb.from('gest_fatture').select('id,numero,data,bollo').eq('user_id', uid).gt('bollo', 0).not('numero', 'is', null).is('eliminato_il', null).gte('data', (anno - 1) + '-01-01'),
+      /* 9 dic 2026 — i trimestri del bollo gia' pagati con l'F24 («L'ho pagato») */
+      sb.from('bolli_pagati').select('anno,trimestre,pagato_il')
     ]);
     D.fatture = q[0].data || [];
     D.tot = {}; (q[1].data || []).forEach(function (t) { D.tot[t.fattura_id] = t.totale_documento; });
@@ -139,7 +141,15 @@
     D.incF = q[13].data || [];
     D.luciaReg = q[14].error ? [] : (q[14].data || []);
     D.note = q[15].error ? [] : (q[15].data || []);   /* 2 dic: note e promemoria */
-    D.bolli = typeof ftBolli === 'function' ? ftBolli(q[16].data || []) : {};
+    D.bolliTutti = typeof ftBolli === 'function' ? ftBolli(q[16].data || []) : {};
+    /* 9 dic 2026: un trimestre segnato «pagato» non e' piu' una scadenza:
+       D.bolli (quello che va alle scadenze) lo ha a zero, D.bolliTutti no. */
+    D.bPag = {}; (q[17].error ? [] : (q[17].data || [])).forEach(function (r) { D.bPag[r.anno + '-' + r.trimestre] = r.pagato_il; });
+    D.bolli = {};
+    Object.keys(D.bolliTutti).forEach(function (k) {
+      var x = D.bolliTutti[k] || {};
+      D.bolli[k] = D.bPag[k] ? Object.assign({}, x, { eur: 0, n: 0 }) : x;
+    });
     D.incT = {};
     if (D.incF.length) {
       var rt = await sb.from('gest_fatture_totali').select('fattura_id,imponibile,cassa').in('fattura_id', D.incF.map(function (f) { return f.id; }));
@@ -899,17 +909,17 @@
      Righe: i 4 trimestri di quest'anno + il 4° dell'anno scorso finche' non
      e' scaduto (a gennaio e febbraio si paga ancora). */
   function bolloRighe() {
-    var B = D.bolli || {}, Y = D.anno, l = [];
+    var B = D.bolliTutti || D.bolli || {}, Y = D.anno, l = [], P = D.bPag || {};
     var entro = function (y, n) { return typeof ftBolloEntro === 'function' ? ftBolloEntro(B, y, n) : ''; };
     var e4 = entro(Y - 1, 4), x4 = B[(Y - 1) + '-4'] || {};
-    if (e4 && e4 >= oggi()) l.push({ y: Y - 1, t: 4, n: x4.n || 0, euro: cent(x4.eur) / 100, entro: e4 });
-    [1, 2, 3, 4].forEach(function (t) { var x = B[Y + '-' + t] || {}; l.push({ y: Y, t: t, n: x.n || 0, euro: cent(x.eur) / 100, entro: entro(Y, t) }); });
+    if (e4 && (e4 >= oggi() || (!P[(Y - 1) + '-4'] && x4.eur > 0))) l.push({ y: Y - 1, t: 4, n: x4.n || 0, euro: cent(x4.eur) / 100, entro: e4, pagato: P[(Y - 1) + '-4'] || null });
+    [1, 2, 3, 4].forEach(function (t) { var x = B[Y + '-' + t] || {}; l.push({ y: Y, t: t, n: x.n || 0, euro: cent(x.eur) / 100, entro: entro(Y, t), pagato: P[Y + '-' + t] || null }); });
     return l;
   }
   /* quelli con dei soldi e non ancora scaduti, per data: il primo e' il prossimo */
   function bolliDaPagare() {
     var g = {};
-    bolloRighe().forEach(function (r) { if (!(r.euro > 0) || !r.entro || r.entro < oggi()) return; g[r.entro] = (cent(g[r.entro] || 0) + cent(r.euro)) / 100; });
+    bolloRighe().forEach(function (r) { if (!(r.euro > 0) || !r.entro || r.pagato) return;   /* 9 dic: anche se scaduto, finche' non e' pagato */ g[r.entro] = (cent(g[r.entro] || 0) + cent(r.euro)) / 100; });
     return Object.keys(g).sort().map(function (d) { return { entro: d, euro: g[d] }; });
   }
   /* ---------- QUANTO METTERE DA PARTE PER LE TASSE (1 dic 2026) ----------
@@ -1056,16 +1066,36 @@
     h += htmlSalvadanaio();
     h += '<h2 style="font-size:22px;margin:0 0 10px">Il bollo da 2 €</h2>';
     h += '<p style="margin:0 0 16px">Il bollo da 2 € delle fatture sopra 77,47 € si paga con l\'F24. Qui si contano da sole le fatture. Se lo fai pagare al cliente, quei 2 € diventano un tuo incasso.</p>';
-    h += '<table class="trim"><tr><th>Trimestre</th><th>Fatture col bollo</th><th>Da pagare</th><th>Entro il</th></tr>'
+    h += '<table class="trim bollo"><tr><th>Trimestre</th><th>Fatture col bollo</th><th>Da pagare</th><th>Entro il</th></tr>'
       + b.map(function (q) {
-        var adesso = q.y === D.anno && q.t === ora, passato = q.entro && q.entro < oggi(), vicino = q.euro > 0 && !passato && giorniA(q.entro) <= 15;
-        return '<tr' + (adesso ? ' style="background:#F8FAFF"' : '') + '><td><b>' + q.t + '° trimestre' + (q.y !== D.anno ? ' ' + q.y : '') + '</b>' + (adesso ? ' (adesso)' : '') + (typeof ftCodBollo === 'function' ? '<br><span style="color:var(--testo-2)">codice F24 ' + ftCodBollo(q.t) + '</span>' : '') + '</td><td>' + q.n + '</td><td><b>' + eur(q.euro) + '</b></td>'
-          + '<td' + (vicino ? ' class="rosso"' : passato ? ' style="color:var(--testo-2)"' : '') + '>' + (q.entro ? dIt(q.entro) + (passato ? ' (passato)' : '') : '') + '</td></tr>';
+        var adesso = q.y === D.anno && q.t === ora, passato = q.entro && q.entro < oggi(), vicino = q.euro > 0 && !q.pagato && giorniA(q.entro) <= 15;
+        /* 9 dic 2026 (Alex): «L'ho pagato» qui nella contabilita', non nel pannello admin */
+        var pag = !(q.euro > 0) ? '' : q.pagato
+          ? '<span class="verde">Pagato il ' + dIt(String(q.pagato).slice(0, 10)) + '</span><br><button type="button" class="btn b2" style="min-height:36px;padding:4px 12px;font-size:15px;margin-top:6px" data-bollo="' + q.y + '-' + q.t + '" data-pagato="0">Annulla</button>'
+          : '<button type="button" class="btn" style="min-height:44px;padding:6px 16px;font-size:16px;margin-top:8px" data-bollo="' + q.y + '-' + q.t + '" data-pagato="1">L\'ho pagato</button>';
+        return '<tr' + (adesso ? ' style="background:#F8FAFF"' : '') + '><td><b>' + q.t + '° trimestre' + (q.y !== D.anno ? ' ' + q.y : '') + '</b>' + (adesso ? ' (adesso)' : '') + (typeof ftCodBollo === 'function' ? '<br><span style="color:var(--testo-2)">codice F24 ' + ftCodBollo(q.t) + '</span>' : '') + '</td><td>' + q.n + '</td><td><b>' + eur(q.euro) + '</b>' + (pag ? '<br>' + pag : '') + '</td>'
+          + '<td' + (vicino || (passato && q.euro > 0 && !q.pagato) ? ' class="rosso"' : passato ? ' style="color:var(--testo-2)"' : '') + '>' + (q.entro ? dIt(q.entro) + (passato ? ' (passato)' : '') : '') + '</td>'
+          + '</tr>';
       }).join('') + '</table>';
     h += '<div class="avviso info" style="margin-top:18px">Il modello F24 da pagare te lo manda Lucia ogni 3 mesi.</div>';
     main.innerHTML = h;
     main.querySelectorAll('[data-profilo]').forEach(function (bt) { bt.addEventListener('click', moduloProfilo); });
     main.querySelectorAll('#sv-aliq button').forEach(function (bt) { bt.addEventListener('click', function () { if (!bt.classList.contains('on')) salvaAliquota(+bt.dataset.a, bt); }); });
+    main.querySelectorAll('[data-bollo]').forEach(function (bt) { bt.addEventListener('click', function () { segnaBollo(bt); }); });
+  }
+  /* 9 dic 2026 — «L'ho pagato» / «Annulla» sul bollo di un trimestre.
+     Tabella bolli_pagati: la scrive solo il fondatore (RLS sono_il_fondatore). */
+  async function segnaBollo(bt) {
+    var k = bt.dataset.bollo.split('-'), anno = +k[0], trim = +k[1], si = bt.dataset.pagato === '1';
+    bt.disabled = true;
+    var r = si
+      ? await sb.from('bolli_pagati').upsert({ anno: anno, trimestre: trim, pagato_il: new Date().toISOString() }).select('anno')
+      : await sb.from('bolli_pagati').delete().eq('anno', anno).eq('trimestre', trim).select('anno');
+    if (r.error || !(r.data && r.data.length)) {
+      bt.disabled = false;
+      if (typeof tiAvviso === 'function') tiAvviso('Non salvato. Riprova tra poco.'); return;
+    }
+    await carica(); vF24();
   }
 
   /* ---------- IL PROFILO FISCALE (2 dic 2026) ----------

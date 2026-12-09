@@ -840,11 +840,6 @@ body .stat-card,body .chart-card,body .table-wrap,body .cre-card,body .loc-card,
         <span class="nav-icon"><svg class="ti-ic ti-ic-solo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.8L20 10l-5 3.6L16.5 20 12 16.6 7.5 20 9 13.6 4 10l6.1-1.2z"/></svg></span> Crediti AI
         <span class="nav-badge" id="badge-crediti-ai" style="background:#1b8a3f;display:none" title="Hanno comprato">0</span>
       </div>
-      <!-- 9 dicembre 2026 — Marche da bollo da pagare con l'F24 -->
-      <div class="nav-item" onclick="showSection('bolli',this)">
-        <span class="nav-icon"><svg class="ti-ic ti-ic-solo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9h6M9 13h6M9 17h3"/></svg></span> Marche da bollo
-        <span class="nav-badge" id="badge-bolli" style="background:var(--rosso);display:none" title="Da pagare">0</span>
-      </div>
       <!-- 15 ottobre 2026 - quanti clienti entrano, cercano e chiedono contatto o preventivo. -->
       <div class="nav-item" onclick="showSection('clienti-cercano',this)">
         <span class="nav-icon">📈</span> Clienti che cercano
@@ -2176,18 +2171,6 @@ body .stat-card,body .chart-card,body .table-wrap,body .cre-card,body .loc-card,
           <button class="u-btn" onclick="caricaCreditiAi()">Aggiorna</button>
         </div>
         <div id="ca-lista"><div class="loading">Caricamento...</div></div>
-      </div>
-    </div>
-
-    <div class="section" id="sec-bolli">
-      <div class="topbar">
-        <div class="topbar-title"><svg class="ti-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9h6M9 13h6M9 17h3"/></svg> Marche da bollo</div>
-        <div class="topbar-right"><span class="admin-badge">Admin</span></div>
-      </div>
-      <div style="padding:18px">
-        <div id="bo-trim"></div>
-        <div class="u-filtri"><button class="u-btn" onclick="caricaBolli()">Aggiorna</button></div>
-        <div id="bo-lista"><div class="loading">Caricamento...</div></div>
       </div>
     </div>
 
@@ -4513,9 +4496,7 @@ async function caricaBadgeAvvisi(){
     _creditiAi = c.data || [];
     const bc = document.getElementById('badge-crediti-ai');
     if(bc){ bc.textContent = _creditiAi.length; bc.style.display = _creditiAi.length ? '' : 'none'; }
-    const bo = await _avChiedi('bolli');
-    _bolli = bo.data || { fatture: [], pagati: [] };
-    _bolliBadge();
+    /* 9 dic 2026: le marche da bollo stanno nella contabilita' sito (gestionale-sito.html, «F24 e bollo») */
   }catch(e){ /* la campanella resta spenta, il resto del pannello va */ }
 }
 
