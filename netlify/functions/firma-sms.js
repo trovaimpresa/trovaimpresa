@@ -21,7 +21,8 @@ const { createClient } = require('@supabase/supabase-js');
 const C = require('./lib/firma-sms-comune');
 const { costruisci } = require('./lib/firma-pdf');
 
-const COSTO = 5;
+const COSTO = 10;   /* 9 dic 2026 (Alex): da 5 a 10 crediti. A 5 crediti (circa 0,50 €) la firma
+                       costava quasi quanto Openapi (0,49 €): margine zero */
 const PREZZO_EUR = 0.49;
 
 const rispondi = (codice, corpo) => ({

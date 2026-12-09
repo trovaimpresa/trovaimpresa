@@ -28,7 +28,7 @@
 
    8 NOVEMBRE 2026 — LA FIRMA CON CODICE SMS (Openapi)
    Nella colonna di destra, «Firma con codice SMS»: il cliente riceve un
-   codice sul telefono e firma un PDF vero. 5 crediti AI (deciso da Alex).
+   codice sul telefono e firma un PDF vero. 10 crediti AI (Alex: 5 il 14 ott, 10 dal 9 dic 2026).
    Il PDF lo fa il SERVER dalla fotografia (netlify/functions/firma-sms.js):
    da qui partono solo il numero del preventivo e i dati di chi firma.
    Tabella: gest_firme_sms (sql/firma-sms.sql), si legge e basta.
@@ -439,7 +439,7 @@
   }
 
   /* =================== LA FIRMA CON CODICE SMS =================== */
-  var SMS_COSTO=5;
+  var SMS_COSTO=10;   /* 9 dic 2026: da 5 a 10 crediti (deve restare uguale a COSTO in netlify/functions/firma-sms.js) */
   var SMS_FINITE={DONE:1,ANNULLATA:1,ERROR:1,CANCELLED:1};
   async function smsLeggi(){
     var r=await sb.from("gest_firme_sms").select("*").eq("preventivo_id",_inv.p.id).eq("user_id",sbUid)
