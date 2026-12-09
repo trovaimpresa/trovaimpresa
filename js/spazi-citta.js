@@ -293,6 +293,10 @@
   // 30 nov 2026 (Alex): sotto lo spazio comprato si scrive quando e' stato preso.
   function bandaAcquistato(a, ann) {
     stileCartelli();
+    // 9 dic 2026 (Alex): «Acquistato il…» TOLTA. A chi cerca non dice niente e
+    // la locandina del cliente sta meglio da sola. Resta la funzione (spenta)
+    // nel caso si voglia rimettere: basta togliere la riga qui sotto.
+    if (a && ann) return;
     if (!ann || !ann.data_inizio || a.querySelector('.ti-vendi')) return;
     var p = String(ann.data_inizio).slice(0, 10).split('-');
     if (p.length !== 3) return;
