@@ -117,6 +117,7 @@ function testoPerResend(t) {
 }
 
 exports.handler = async function (event) {
+  event = await require('./lib/admin-fondatore')(event); // 9 dic 2026: il fondatore entra col gettone del sito
   let corpo = {};
   try { corpo = JSON.parse(event.body || '{}'); } catch (e) { return { statusCode: 400 }; }
   const { u, p, gruppo, prova } = corpo;

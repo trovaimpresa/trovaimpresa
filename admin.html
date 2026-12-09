@@ -782,7 +782,7 @@ body .stat-card,body .chart-card,body .table-wrap,body .cre-card,body .loc-card,
 
 <!-- LOGIN -->
 <div class="login-screen" id="login-screen">
-  <div class="login-box">
+  <div class="login-box" id="login-box" style="visibility:hidden">
     <div class="login-logo"><span class="trova">Trova</span><span class="impresa">Impresa</span></div>
     <div class="login-sub">Pannello Amministratore</div>
     <input type="text" id="login-user" name="ti-admin-user" autocomplete="username"
@@ -798,6 +798,7 @@ body .stat-card,body .chart-card,body .table-wrap,body .cre-card,body .loc-card,
 </div>
 
 <!-- ADMIN PANEL -->
+<script>/* 9 dic 2026: la casella della password resta nascosta mentre si guarda se sei gia' dentro come fondatore; per sicurezza ricompare comunque dopo 4 secondi */setTimeout(function(){var x=document.getElementById('login-box');if(x)x.style.visibility='visible';},4000);</script>
 <div class="admin" id="admin-panel">
 
   <!-- 23 ott 2026: bottone e velo del menu sul telefono (sotto i 900 px). -->
@@ -2432,12 +2433,65 @@ function doLogout() {
   // Non basta nascondere il pannello: senza svuotare credenziali e dati,
   // chi prende il computer rientra premendo Accedi.
   adminU = null; adminP = null;
+  adminTok = false;
   tutteImprese = [];
   const pw = document.getElementById('login-pass'); if (pw) pw.value = '';
   const us = document.getElementById('login-user'); if (us) us.value = '';
   document.getElementById('login-screen').style.display = 'flex';
   document.getElementById('admin-panel').style.display = 'none';
 }
+
+/* 9 dicembre 2026 — IL FONDATORE ENTRA SENZA PASSWORD.
+   Se nel browser sei gia' dentro al sito come info@trovaimpresa.com (come in
+   gestionale-sito.html), il pannello non chiede la password: a ogni chiamata
+   alle funzioni admin aggiunge il gettone della sessione e il server
+   (netlify/functions/lib/admin-fondatore.js) lo verifica con Supabase.
+   Ogni altro account, o nessuna sessione: casella della password come prima. */
+const FONDATORE_ADMIN = 'info@trovaimpresa.com';
+let adminTok = false;
+const ADMIN_FN = /\/\.netlify\/functions\/(admin-[a-z-]+|invia-annuncio|invia-email-lead|stato-sistema|messaggio-tutte-background)(\?|$)/;
+(function gettoneSulleFunzioniAdmin(){
+  const fetch0 = window.fetch.bind(window);
+  window.fetch = async function(url, opt){
+    try {
+      if (adminTok && typeof url === 'string' && ADMIN_FN.test(url)) {
+        const s = (await sb.auth.getSession()).data.session;
+        if (s && s.access_token) {
+          opt = Object.assign({}, opt || {});
+          const h = new Headers(opt.headers || {});
+          h.set('Authorization', 'Bearer ' + s.access_token);
+          opt.headers = h;
+        }
+      }
+    } catch (e) {}
+    return fetch0(url, opt);
+  };
+})();
+function mostraCasellaPassword(){
+  const x = document.getElementById('login-box'); if (x) x.style.visibility = 'visible';
+}
+async function entraDaFondatore(){
+  try {
+    const s = (await sb.auth.getSession()).data.session;
+    const mail = String((s && s.user && s.user.email) || '').toLowerCase();
+    if (mail !== FONDATORE_ADMIN) { mostraCasellaPassword(); return false; }
+    adminTok = true;
+    const res = await fetch('/.netlify/functions/admin-auth', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}'
+    });
+    const j = await res.json();
+    if (!j || !j.ok) { adminTok = false; mostraCasellaPassword(); return false; }
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('admin-panel').style.display = 'block';
+    caricaTutto();
+    controllaStatoSistema();
+    return true;
+  } catch (e) {
+    adminTok = false; mostraCasellaPassword(); return false;
+  }
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', entraDaFondatore);
+else setTimeout(entraDaFondatore, 0);
 
 /* ⛔ 19 settembre 2026 — LEGGERE COL PERMESSO DELL'ADMIN, NON CON QUELLO
    DEL BROWSER.

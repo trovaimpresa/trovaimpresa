@@ -222,6 +222,7 @@ async function confronta({ chiaveStripe, url, key }) {
 }
 
 exports.handler = async function (event) {
+  event = await require('./lib/admin-fondatore')(event); // 9 dic 2026: il fondatore entra col gettone del sito
   if (event.httpMethod === 'OPTIONS') {
     return { statusCode: 204, headers: corsHeaders, body: '' };
   }

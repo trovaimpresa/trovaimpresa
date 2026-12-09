@@ -51,6 +51,7 @@ const fetchConScadenza = (input, init = {}) =>
   fetch(input, Object.assign({}, init, { signal: AbortSignal.timeout(6000) }));
 
 exports.handler = async function (event) {
+  event = await require('./lib/admin-fondatore')(event); // 9 dic 2026: il fondatore entra col gettone del sito
   if (event.httpMethod === 'OPTIONS') return { statusCode: 204, headers: corsHeaders, body: '' };
   if (event.httpMethod !== 'POST') return { statusCode: 405, headers: corsHeaders, body: JSON.stringify({ error: 'Method Not Allowed' }) };
 

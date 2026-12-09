@@ -6,6 +6,7 @@ const H = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 
 const out = (code, o) => ({ statusCode: code, headers: H, body: JSON.stringify(o) });
 
 exports.handler = async function (event) {
+  event = await require('./lib/admin-fondatore')(event); // 9 dic 2026: il fondatore entra col gettone del sito
   if (event.httpMethod === 'OPTIONS') return { statusCode: 204, headers: H, body: '' };
   if (event.httpMethod !== 'POST') return out(405, { error: 'Method Not Allowed' });
 

@@ -20,6 +20,7 @@ const trova = nomi => { for (const n of nomi) { const v = (process.env[n] || '')
 const esci = (code, body) => ({ statusCode: code, headers: corsHeaders, body: JSON.stringify(body) });
 
 exports.handler = async function (event) {
+  event = await require('./lib/admin-fondatore')(event); // 9 dic 2026: il fondatore entra col gettone del sito
   if (event.httpMethod === 'OPTIONS') return { statusCode: 204, headers: corsHeaders, body: '' };
   if (event.httpMethod !== 'POST') return esci(405, { error: 'Method Not Allowed' });
 

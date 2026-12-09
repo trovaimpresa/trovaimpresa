@@ -50,6 +50,7 @@ async function mandaEmail(to, subject, corpo, pieno) {
 // Azioni: list | reply | delete_conv | delete_msg | mark_read
 // + 30 nov 2026: imprese_messaggi | scrivi_a | scrivi_a_tutte | modifica_msg | cancella_msg | modifica_gruppo | cancella_gruppo
 exports.handler = async function (event) {
+  event = await require('./lib/admin-fondatore')(event); // 9 dic 2026: il fondatore entra col gettone del sito
   if (event.httpMethod === 'OPTIONS') return { statusCode: 204, headers: corsHeaders, body: '' };
   if (event.httpMethod !== 'POST') return { statusCode: 405, headers: corsHeaders, body: JSON.stringify({ error: 'Method Not Allowed' }) };
 
