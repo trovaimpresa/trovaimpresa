@@ -1597,8 +1597,12 @@ function puliscilinkBanner(v) {
   if (!v) return null;
   var m = v.match(/^(?:https?:\/\/)?wa\.me[\s\/]*\+?([\d\s]+)$/i);
   if (m) return 'https://wa.me/' + m[1].replace(/\s/g, '');
+  // 9 dic 2026: un'impresa ha scritto la sua EMAIL al posto del sito e il
+  // banner portava a una pagina rotta. Email, spazi o indirizzi senza punto = no.
+  if (v.indexOf('@') >= 0) return false;
   if (!/^https?:\/\//i.test(v)) v = 'https://' + v;
   if (/\s/.test(v)) return false;
+  try { var u = new URL(v); if (u.hostname.indexOf('.') < 0) return false; } catch (e) { return false; }
   return v;
 }
 
@@ -1956,7 +1960,7 @@ async function inviaOrdine() {
 
   var linkUrl = puliscilinkBanner(document.getElementById('p-link').value);
   if (linkUrl === false) {
-    alert('Il link non è scritto bene. Esempio: https://iltuosito.it oppure https://wa.me/393331234567');
+    alert("Il link non è scritto bene. Qui va il tuo sito (es. https://iltuosito.it) o WhatsApp (https://wa.me/393331234567), non l'email. Se non hai un sito lascia vuoto: il banner porterà alla tua scheda su TrovaImpresa.");
     btn.textContent = '💳 Conferma e vai al pagamento';
     btn.disabled = false;
     return;

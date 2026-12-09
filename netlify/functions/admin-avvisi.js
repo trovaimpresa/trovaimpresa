@@ -4,6 +4,7 @@
 //   { u, p, azione:'avvisi' }  -> ultimi 150 avvisi + quanti non letti
 //   { u, p, azione:'letti' }   -> segna tutti gli avvisi come letti
 //   { u, p, azione:'siti' }    -> chi è entrato / ha iniziato / ha pagato il sito
+//   { u, p, azione:'crediti' } -> chi ha comprato i pacchetti di crediti AI (9 dic)
 //
 // Stessa protezione di admin-chi-entra.js: utente e password verificati qui,
 // lettura col service role (le tabelle non sono leggibili da nessun altro).
@@ -47,6 +48,12 @@ exports.handler = async function (event) {
       const { error } = await sb.from('avvisi_admin').update({ letto: true }).eq('letto', false);
       if (error) throw error;
       return out(200, { success: true });
+    }
+    // 9 dic 2026: voce «Crediti AI» — chi ha comprato i pacchetti di crediti
+    if (b.azione === 'crediti') {
+      const { data, error } = await sb.rpc('admin_crediti_ai');
+      if (error) throw error;
+      return out(200, { success: true, data: data || [] });
     }
     if (b.azione === 'siti') {
       const { data, error } = await sb.rpc('admin_siti_web');

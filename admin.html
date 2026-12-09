@@ -835,6 +835,11 @@ body .stat-card,body .chart-card,body .table-wrap,body .cre-card,body .loc-card,
         <span class="nav-icon"><svg class="ti-ic ti-ic-solo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span> Siti web
         <span class="nav-badge" id="badge-siti-web" style="background:#1b8a3f;display:none" title="Hanno pagato">0</span>
       </div>
+      <!-- 9 dicembre 2026 — Crediti AI: chi ha comprato i pacchetti -->
+      <div class="nav-item" onclick="showSection('crediti-ai',this)">
+        <span class="nav-icon"><svg class="ti-ic ti-ic-solo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.8L20 10l-5 3.6L16.5 20 12 16.6 7.5 20 9 13.6 4 10l6.1-1.2z"/></svg></span> Crediti AI
+        <span class="nav-badge" id="badge-crediti-ai" style="background:#1b8a3f;display:none" title="Hanno comprato">0</span>
+      </div>
       <!-- 15 ottobre 2026 - quanti clienti entrano, cercano e chiedono contatto o preventivo. -->
       <div class="nav-item" onclick="showSection('clienti-cercano',this)">
         <span class="nav-icon">📈</span> Clienti che cercano
@@ -2154,6 +2159,20 @@ body .stat-card,body .chart-card,body .table-wrap,body .cre-card,body .loc-card,
       </div>
     </div>
 
+    <div class="section" id="sec-crediti-ai">
+      <div class="topbar">
+        <div class="topbar-title"><svg class="ti-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.8L20 10l-5 3.6L16.5 20 12 16.6 7.5 20 9 13.6 4 10l6.1-1.2z"/></svg> Crediti AI</div>
+        <div class="topbar-right"><span class="admin-badge">Admin</span></div>
+      </div>
+      <div style="padding:18px">
+        <div class="u-numeri" id="ca-numeri"></div>
+        <div class="u-filtri">
+          <button class="u-btn" onclick="caricaCreditiAi()">Aggiorna</button>
+        </div>
+        <div id="ca-lista"><div class="loading">Caricamento...</div></div>
+      </div>
+    </div>
+
     <div class="section" id="sec-chientra">
       <div class="topbar">
         <div class="topbar-title"><svg class="ti-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> Chi entra nel sito</div>
@@ -2483,6 +2502,7 @@ function showSection(id, el, fromPopstate) {
   if (id === 'chientra') caricaChiEntra();
   if (id === 'avvisi') caricaAvvisi(true);
   if (id === 'siti-web') caricaSitiWeb();
+  if (id === 'crediti-ai') caricaCreditiAi();
   if (id === 'ricerche') caricaRicerche();
   if (id === 'clienti-cercano') caricaClientiCercano();
   if (id === 'clienti-categoria') caricaCategorie();
@@ -4470,6 +4490,10 @@ async function caricaBadgeAvvisi(){
     const pag = _sitiWeb.filter(r => r.fase === 'pagato').length;
     const bs = document.getElementById('badge-siti-web');
     if(bs){ bs.textContent = pag; bs.style.display = pag ? '' : 'none'; }
+    const c = await _avChiedi('crediti');
+    _creditiAi = c.data || [];
+    const bc = document.getElementById('badge-crediti-ai');
+    if(bc){ bc.textContent = _creditiAi.length; bc.style.display = _creditiAi.length ? '' : 'none'; }
   }catch(e){ /* la campanella resta spenta, il resto del pannello va */ }
 }
 
@@ -4556,6 +4580,57 @@ function disegnaSitiWeb(){
         + '<div><div class="k">Ultima volta dentro</div><div class="v">' + (r.ultimo_ingresso ? _uQuando(r.ultimo_ingresso) : '—') + '</div></div>'
         + '<div><div class="k">Questionario iniziato</div><div class="v">' + (r.iniziato_il ? _uQuando(r.iniziato_il) : '—') + '</div></div>'
         + '<div><div class="k">Pagato il</div><div class="v">' + (r.attivato_il ? _uQuando(r.attivato_il) : '—') + '</div></div>'
+      + '</div></div>';
+  }).join('');
+}
+
+/* 9 dicembre 2026 — CREDITI AI: chi ha comprato i pacchetti di crediti.
+   In cima l'ultimo che ha comprato. Dati da admin-avvisi.js (azione 'crediti'). */
+let _creditiAi = [];
+async function caricaCreditiAi(){
+  const box = document.getElementById('ca-lista');
+  if(box) box.innerHTML = '<div class="loading">Caricamento...</div>';
+  try{
+    const j = await _avChiedi('crediti');
+    _creditiAi = j.data || [];
+    disegnaCreditiAi();
+  }catch(e){
+    if(box) box.innerHTML = '<div style="background:#fdecea;border:2px solid #f5c2bd;color:#b3261e;padding:16px;border-radius:12px;font-weight:600">Non sono riuscito a leggere i dati: ' + _uEsc(e.message) + '</div>';
+  }
+}
+
+function _caEuro(v){ return (Number(v) || 0).toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €'; }
+
+function disegnaCreditiAi(){
+  const r = _creditiAi;
+  const euro = r.reduce((t, x) => t + (Number(x.euro) || 0), 0);
+  const pacchetti = r.reduce((t, x) => t + (x.pacchetti || 0), 0);
+  const mai = r.filter(x => !x.crediti_usati_dal_primo).length;
+  const num = document.getElementById('ca-numeri');
+  if(num) num.innerHTML =
+      '<div class="u-num verde"><div class="v">' + r.length + '</div><div class="e">Imprese che hanno comprato</div></div>'
+    + '<div class="u-num"><div class="v">' + pacchetti + '</div><div class="e">Pacchetti venduti</div></div>'
+    + '<div class="u-num verde"><div class="v">' + _caEuro(euro) + '</div><div class="e">Incassato dai crediti</div></div>'
+    + '<div class="u-num giallo"><div class="v">' + mai + '</div><div class="e">Non li hanno ancora usati</div></div>';
+  const box = document.getElementById('ca-lista');
+  if(!box) return;
+  if(!r.length){ box.innerHTML = '<div style="text-align:center;color:#5b6b80;padding:40px;font-size:16px">Ancora nessuno ha comprato i crediti.</div>'; return; }
+  box.innerHTML = r.map(x => {
+    const usati = x.crediti_usati_dal_primo || 0;
+    const st = usati ? ['viva', 'Li sta usando'] : ['ferma', 'Non li ha ancora usati'];
+    const elenco = (x.acquisti || []).map(a => _uQuando(a.quando) + ' — ' + (a.crediti > 0 ? a.crediti + ' crediti, ' + _caEuro(a.euro) : 'rimborso ' + _caEuro(a.euro))).join('<br>');
+    return '<div class="u-riga ' + st[0] + '">'
+      + '<div class="n">' + (x.impresa_id ? '<a href="/profilo-impresa.html?id=' + encodeURIComponent(x.impresa_id) + '" target="_blank" style="color:inherit">' + _uEsc(x.nome || 'Senza nome') + '</a>' : _uEsc(x.nome || 'Senza nome')) + '</div>'
+      + '<div class="s">' + _uEsc(x.citta || 'città non indicata') + ' &middot; ' + _uEsc(x.email || '') + (x.telefono ? ' &middot; ' + _uEsc(x.telefono) : '') + '</div>'
+      + '<div class="u-stato ' + st[0] + '">' + st[1] + '</div>'
+      + '<div class="u-det">'
+        + '<div><div class="k">Ha speso</div><div class="v">' + _caEuro(x.euro) + '</div></div>'
+        + '<div><div class="k">Crediti comprati</div><div class="v">' + (x.crediti_comprati || 0) + '</div></div>'
+        + '<div><div class="k">Crediti usati</div><div class="v">' + usati + '</div></div>'
+        + '<div><div class="k">Crediti rimasti</div><div class="v">' + (x.crediti_rimasti || 0) + '</div></div>'
+        + '<div><div class="k">Ultimo acquisto</div><div class="v">' + (x.ultimo_acquisto ? _uQuando(x.ultimo_acquisto) : '—') + '</div></div>'
+        + '<div><div class="k">Ultima volta che ha usato l\'AI</div><div class="v">' + (x.ultimo_uso ? _uQuando(x.ultimo_uso) : 'mai') + '</div></div>'
+        + '<div style="grid-column:1/-1"><div class="k">Acquisti</div><div class="v">' + elenco + '</div></div>'
       + '</div></div>';
   }).join('');
 }
