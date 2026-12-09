@@ -70,7 +70,36 @@
       '.tp-n b{font-size:34px}',
       '.tp-btn a,.tp-btn button{width:100%;font-size:17px;padding:14px 10px}',
       '}',
+      /* 9 dic 2026 — la pubblicita' COMPRATA, una scheda per spazio */
+      '.tp-pag{display:block}',
+      '.tp-pag .tp-tit{margin:0 0 16px}',
+      '.tp-ann{display:flex;gap:28px;align-items:flex-start;padding:20px 0;border-top:1px solid #e6ebf2}',
+      '.tp-ann:first-of-type{border-top:0;padding-top:4px}',
+      '.tp-foto{flex:0 0 400px;max-width:100%}',
+      '.tp-foto a{display:block;aspect-ratio:400/260;border-radius:12px;overflow:hidden;background:#f2f5f9;box-shadow:0 6px 20px rgba(10,42,77,.18)}',
+      '.tp-foto img{width:100%;height:100%;object-fit:cover;display:block}',
+      '.tp-foto .o-vuoto{height:100%;display:flex;align-items:center;justify-content:center;color:#5f6b7a;font-weight:700;font-size:17px;border:2px dashed #b8c4d4;border-radius:12px;box-sizing:border-box}',
+      '.tp-foto small{display:block;text-align:center;font-size:14px;color:#5f6b7a;margin-top:8px}',
+      '.tp-info{flex:1;min-width:0}',
+      '.tp-pos{font-size:21px;font-weight:800;color:#0a2a4d;margin:0 0 6px}',
+      '.tp-riga{font-size:17px;color:#3c4a5c;line-height:1.5;margin:0 0 6px}',
+      '.tp-riga b{color:#0a2a4d}',
+      '.tp-info .tp-num{margin:14px 0}',
+      '.tp-attesa{background:#fff6ea;border:2px solid #ff8800;border-radius:12px;padding:12px 14px;font-size:16px;font-weight:700;color:#8a4b00;margin:0 0 14px}',
+      '.tp-chiedi{margin:12px 0 0;display:none}',
+      '.tp-chiedi.aperto{display:block}',
+      '.tp-chiedi textarea{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:10px;border:2px solid #e3c9a0;border-radius:10px;margin:0 0 10px}',
+      '.tp-piu{margin:18px 0 0;padding-top:16px;border-top:1px solid #e6ebf2;font-size:17px}',
+      '.tp-piu a{color:#0066ff;font-weight:700}',
+      '@media (max-width:760px){',
+      '.tp-pag{display:block}',
+      '.tp-ann{flex-direction:column;gap:14px}',
+      '.tp-foto{flex:none;width:100%}',
+      '.tp-pos{font-size:19px}',
+      '}',
       'body.theme-dark .tp-box{background:#1e2530}',
+      'body.theme-dark .tp-pos,body.theme-dark .tp-riga b{color:#f1f4f8}',
+      'body.theme-dark .tp-riga{color:#c3ccd8}',
       'body.theme-dark .tp-tit,body.theme-dark .tp-nota{color:#f1f4f8}',
       'body.theme-dark .tp-dove{color:#c3ccd8}'
     ].join('\n');
@@ -142,6 +171,125 @@
     };
   }
 
+
+  // ---- 9 dic 2026: la pubblicita' COMPRATA, in anteprima --------------------
+  // Per ogni spazio pagato e attivo: l'immagine com'e' sul sito (400x260),
+  // dove si vede, da quando, il prossimo rinnovo, viste e clic, e due tasti:
+  // «Cambia l'immagine» (le-mie-inserzioni.html) e «Chiedi di sistemarla».
+  function posizione(id) {
+    var S = window.SPAZI_TI;
+    var nome = id, lato = '';
+    if (S) {
+      var p = S.pacchettoDi ? S.pacchettoDi(id) : null;
+      nome = (S.nomeFascia ? S.nomeFascia(id) : id) + (p ? ' (pacchetto ' + p + ')' : '');
+      lato = S.latoDi ? S.latoDi(id) : '';
+    }
+    var dove = (S && S.doveSiVede) ? S.doveSiVede(id) : '';
+    dove = dove.replace(/, a (sinistra|destra)$/, '');   // il lato e' gia' nel titolo
+    return { nome: nome, lato: lato, dove: dove };
+  }
+
+  function schedaPagata(a, st) {
+    var pos = posizione(a.spazio_id);
+    var citta = String(a.citta || '').trim();
+    var link = 'index.html' + (citta ? '?citta=' + encodeURIComponent(citta) : '');
+    var foto = /^https:\/\//.test(String(a.logo_url || ''))
+      ? '<img src="' + esc(a.logo_url) + '" alt="La tua pubblicità">'
+      : '<div class="o-vuoto">Nessuna immagine</div>';
+    var quando;
+    if (a.rinnovo_auto && !a.disdetto_il)
+      quando = 'Attiva dal <b>' + esc(dataIt(a.data_inizio)) + '</b> · prossimo rinnovo il <b>' + esc(dataIt(a.data_fine)) + '</b>';
+    else if (a.disdetto_il)
+      quando = 'Disdetta: resta online fino al <b>' + esc(dataIt(a.data_fine)) + '</b>';
+    else
+      quando = 'Attiva dal <b>' + esc(dataIt(a.data_inizio)) + '</b> al <b>' + esc(dataIt(a.data_fine)) + '</b>';
+
+    var numeri = !(st.viste > 0) && !(st.clic > 0)
+      ? '<p class="tp-vuoto">I numeri arrivano appena i clienti visitano ' + esc(citta || 'la tua città') + '.</p>'
+      : '<div class="tp-num">'
+        + '<div class="tp-n v"><b>' + num(st.viste) + '</b><span>volte vista</span></div>'
+        + (st.clic > 0 ? '<div class="tp-n c"><b>' + num(st.clic) + '</b><span>volte cliccata</span></div>' : '')
+        + '</div>';
+
+    var inAttesa = a.sistemazione_richiesta_il && !a.sistemazione_fatta_il;
+    var attesa = inAttesa
+      ? '<p class="tp-attesa">⏳ Ci stiamo lavorando: ti avvisiamo per email quando la nuova immagine è online.</p>'
+      : '';
+
+    return '<div class="tp-ann" data-id="' + esc(a.id) + '">'
+      + '<div class="tp-foto"><a href="' + link + '" target="_blank" rel="noopener">' + foto + '</a>'
+      + '<small>Così la vedono i clienti</small></div>'
+      + '<div class="tp-info">'
+      + '<p class="tp-pos">' + esc(pos.nome) + (pos.lato ? ' · ' + esc(pos.lato) : '') + '</p>'
+      + '<p class="tp-riga">📍 <b>' + esc(citta) + '</b>' + (pos.dove ? ' — ' + esc(pos.dove) : '') + '</p>'
+      + '<p class="tp-riga">' + quando + '</p>'
+      + numeri + attesa
+      + '<div class="tp-btn">'
+      + '<a class="tp-si" href="le-mie-inserzioni.html">Cambia l\'immagine</a>'
+      + (inAttesa ? '' : '<button type="button" class="tp-altro" data-tp="chiedi">Chiedi di sistemarla</button>')
+      + '</div>'
+      + '<div class="tp-chiedi">'
+      + '<textarea rows="2" maxlength="500" placeholder="Cosa vuoi cambiare? (colori, scritte, foto)" data-no-dettato></textarea>'
+      + '<div class="tp-btn"><button type="button" class="tp-si" data-tp="manda">Manda la richiesta</button></div>'
+      + '</div>'
+      + '</div></div>';
+  }
+
+  function disegnaPagati(box, imp, annunci, stat) {
+    box.classList.add('tp-pag');
+    box.innerHTML = '<h2 class="tp-tit">La tua pubblicità</h2>'
+      + annunci.map(function (a) { return schedaPagata(a, stat[a.id] || { viste: 0, clic: 0 }); }).join('')
+      + '<p class="tp-piu"><a href="' + linkPubblicita(String(imp.citta || '').trim()) + '">Prendi un altro posto →</a></p>';
+
+    box.querySelectorAll('.tp-foto img').forEach(function (img) {
+      img.onerror = function () {
+        var d = document.createElement('div'); d.className = 'o-vuoto'; d.textContent = 'Nessuna immagine';
+        img.replaceWith(d);
+      };
+    });
+    box.querySelectorAll('[data-tp="chiedi"]').forEach(function (b) {
+      b.onclick = function () {
+        var f = b.closest('.tp-ann').querySelector('.tp-chiedi');
+        f.classList.toggle('aperto');
+        if (f.classList.contains('aperto')) f.querySelector('textarea').focus();
+      };
+    });
+    box.querySelectorAll('[data-tp="manda"]').forEach(function (b) {
+      b.onclick = async function () {
+        var card = b.closest('.tp-ann');
+        var id = card.getAttribute('data-id');
+        var nota = card.querySelector('textarea').value.trim();
+        b.disabled = true; b.textContent = 'Invio…';
+        try {
+          var r = await sb.rpc('chiedi_sistemazione_locandina', { p_annuncio: id, p_nota: nota });
+          if (r.error || !r.data || !r.data.ok) throw new Error((r.error && r.error.message) || 'non consentita');
+          fetch('/.netlify/functions/richiesta-sistemazione-locandina', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true,
+            body: JSON.stringify({ annuncio_id: id })
+          });
+          window.tpRidisegna();
+        } catch (e) {
+          b.disabled = false; b.textContent = 'Manda la richiesta';
+          var m = card.querySelector('.tp-errore');
+          if (!m) { m = document.createElement('p'); m.className = 'tp-nota rossa tp-errore'; card.querySelector('.tp-chiedi').appendChild(m); }
+          m.textContent = 'Richiesta non partita. Riprova tra poco.';
+        }
+      };
+    });
+  }
+
+  // spazi-elenco.js dice nome e posto di ogni spazio: i pannelli non lo
+  // caricano, quindi lo si chiede qui (una volta sola)
+  function caricaElenco() {
+    return new Promise(function (ok) {
+      if (window.SPAZI_TI) return ok();
+      var sc = document.createElement('script');
+      sc.src = '/js/spazi-elenco.js?v=9dic';
+      sc.onload = sc.onerror = function () { ok(); };
+      document.head.appendChild(sc);
+    });
+  }
+
   async function leggi(imp) {
     var stat = { viste: 0, clic: 0 };
     // una riga per giorno: si legge a pezzi da 1000 (limite di Supabase)
@@ -152,15 +300,23 @@
       (r.data || []).forEach(function (x) { stat.viste += x.viste || 0; stat.clic += x.clic || 0; });
       if (!r.data || r.data.length < 1000) break;
     }
-    var annuncio = null;
+    var annunci = [], statAnn = {};
     try {
       var a = await sb.from('annunci_pubblicitari')
-        .select('id,citta,spazio_id,data_fine,rinnovo_auto,disdetto_il,stato')
+        .select('id,citta,spazio_id,logo_url,data_inizio,data_fine,rinnovo_auto,disdetto_il,stato,sistemazione_richiesta_il,sistemazione_fatta_il')
         .eq('impresa_id', imp.id).eq('stato', 'pagato').gte('data_fine', oggiTxt())
-        .order('data_fine', { ascending: false }).limit(1);
-      annuncio = (a.data && a.data[0]) || null;
+        .order('data_inizio', { ascending: false });   // in cima l'ultimo comprato
+      annunci = a.data || [];
+      if (annunci.length) {
+        var s2 = await sb.from('annunci_statistiche').select('annuncio_id,viste,clic')
+          .in('annuncio_id', annunci.map(function (x) { return x.id; }));
+        (s2.data || []).forEach(function (r) {
+          var t = statAnn[r.annuncio_id] || (statAnn[r.annuncio_id] = { viste: 0, clic: 0 });
+          t.viste += r.viste || 0; t.clic += r.clic || 0;
+        });
+      }
     } catch (e) {}
-    return { stat: stat, annuncio: annuncio };
+    return { stat: stat, annuncio: annunci[0] || null, annunci: annunci, statAnn: statAnn };
   }
 
   var fatto = false;
@@ -181,7 +337,8 @@
       stats.parentNode.insertBefore(box, stats.nextSibling);
     }
     var dati = await leggi(imp);
-    disegna(box, imp, dati.stat, dati.annuncio);
+    if (dati.annunci.length) { await caricaElenco(); disegnaPagati(box, imp, dati.annunci, dati.statAnn); }
+    else { box.classList.remove('tp-pag'); disegna(box, imp, dati.stat, null); }
   }
   window.tpRidisegna = function () { fatto = false; parti(); };   // dopo il cambio del logo
 

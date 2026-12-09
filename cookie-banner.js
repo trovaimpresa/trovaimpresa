@@ -30,7 +30,7 @@
   try {
     if (!window.__tiPromoPagine && !document.querySelector('script[src*="promo-pagine"]')) {
       var promo = document.createElement('script');
-      promo.src = '/js/promo-pagine.js?v=9';
+      promo.src = '/js/promo-pagine.js?v=10';
       promo.defer = true;
       (document.head || document.documentElement).appendChild(promo);
     }
@@ -126,6 +126,14 @@
     try {
       if (/^\/(termini-condizioni|privacy-policy|cookie-policy)(\.html)?\/?$/i.test(location.pathname || '/')) {
         window.__tiPaginaLegale = true;
+        (window.adsbygoogle = window.adsbygoogle || []).pauseAdRequests = 1;
+      }
+    } catch (e) {}
+    /* 9 dic 2026 (Alex): niente annunci Google nemmeno sulla scheda di
+       un'impresa — potrebbero mostrare un concorrente. Stesso modo delle
+       pagine legali: lo script resta (messaggio cookie), gli annunci no. */
+    try {
+      if (/^\/profilo-impresa/i.test(location.pathname || '/')) {
         (window.adsbygoogle = window.adsbygoogle || []).pauseAdRequests = 1;
       }
     } catch (e) {}

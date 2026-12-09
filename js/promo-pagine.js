@@ -114,8 +114,11 @@
          indicizzata»): un riquadro Google AdSense pulito prima del video, su ogni pagina
          pubblica che non ne ha gia' uno. Se Google non riempie lo spazio, sparisce. */
       /* 4 dic 2026: niente riquadro AdSense sulle pagine legali (stesso elenco in cookie-banner.js) */
+      /* 9 dic 2026 (Alex): niente AdSense sulla scheda di un'impresa: Google
+         ci puo' mettere la pubblicita' di un concorrente. */
+      var schedaImpresa = /^\/profilo-impresa/i.test(location.pathname || '');
       var legale = window.__tiPaginaLegale || /^\/(termini-condizioni|privacy-policy|cookie-policy)(\.html)?\/?$/i.test(location.pathname || '/');
-      if (!legale && !/TrovaImpresaApp-Android/.test(navigator.userAgent) && !document.querySelector('.ti-ads, ins.adsbygoogle')) {
+      if (!legale && !schedaImpresa && !/TrovaImpresaApp-Android/.test(navigator.userAgent) && !document.querySelector('.ti-ads, ins.adsbygoogle')) {
         var cs = document.createElement('style');
         cs.textContent = '.ti-ads{margin:26px auto;text-align:center;clear:both;max-width:970px;padding:0 20px}' +
           '.ti-ads small{display:block;font:600 12px/1.4 system-ui,sans-serif;letter-spacing:.06em;color:#8a94a3;margin-bottom:6px;text-transform:uppercase}' +
@@ -138,8 +141,7 @@
       /* 9 dic 2026 (Alex): «la scheda dell'impresa e' piena di locandine di Awin,
          togliamole, lasciamo pulita la sua pagina e tutte». Sulla scheda pubblica
          di un'impresa (profilo-impresa) niente marchi: ne' fascia, ne' lati, ne'
-         carta in mezzo al testo. */
-      var schedaImpresa = /^\/profilo-impresa/i.test(location.pathname || '');
+         carta in mezzo al testo. (schedaImpresa e' calcolata qui sopra) */
       /* la fascia dei negozi: la disegna marchi-citta.js (stesso elenco ovunque) */
       if (!schedaImpresa && !document.getElementById('ti-marchi') && !document.querySelector('script[src*="marchi-citta"]')) {
         var m = document.createElement('script');
