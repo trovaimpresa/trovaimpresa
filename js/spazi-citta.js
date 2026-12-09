@@ -218,13 +218,21 @@
       + '.ti-cliccabile:hover{box-shadow:0 10px 26px rgba(0,0,0,.22)}'
       + '.ti-cliccabile:hover img{transform:scale(1.04)}'
       + '.ti-cliccabile:active img{transform:scale(.99)}'
-      + '.ti-vendi{position:absolute;left:0;right:0;bottom:0;z-index:2;background:#eef1f5;color:#0a2a4d;font-weight:800;'
+      + '.ti-vendi{position:relative;display:block;flex:none;align-self:stretch;width:100%;box-sizing:border-box;z-index:2;background:#eef1f5;color:#0a2a4d;font-weight:800;'
       + 'font-size:clamp(12px,1vw,17px);letter-spacing:.03em;text-align:center;height:32px;line-height:32px;padding:0 8px;white-space:nowrap;overflow:hidden;cursor:pointer'
       + '}.ti-vendi:hover{background:#e1e7ef}'
       + 'a[data-stato=ospite] .ti-vendi{border-radius:0 0 12px 12px}'
       + '.ti-preso,.ti-preso:hover{background:#e8f5ec;color:#1b5e34;cursor:default;font-size:clamp(11px,.85vw,15px);letter-spacing:0}'
       + '.ti-cliccabile:has(.ti-vendi) .ti-frec{bottom:40px}'
-      + '.ti-cliccabile:has(.ti-vendi)>img{height:calc(100% - 32px) !important}'
+      // 9 dic 2026 (Alex: «si vedono male»): la fascia da 32 px rubava posto
+      // all'immagine, che veniva tagliata sopra e sotto (telefono e scritte
+      // dei clienti a meta'). Ora l'immagine resta INTERA nella forma 400x260
+      // e la fascia sta SOTTO: il cartello e' 32 px piu' alto.
+      + '.ti-cliccabile:has(.ti-vendi){height:auto!important;aspect-ratio:auto!important;flex-direction:column!important}'
+      + '.ti-cliccabile:has(.ti-vendi)>img{height:auto!important;aspect-ratio:400/260;flex:none}'
+      // sul telefono la fascia blu sotto (.hero-banda) sale di 34 px e copriva
+      // il fondo del cartello in alto: gli si lascia lo spazio
+      + '@media(max-width:1100px){.hero-pub.ti-cliccabile{margin-bottom:46px!important}}'
       + '.ti-frec{position:absolute;right:8px;bottom:8px;width:26px;height:26px;'
       + 'border-radius:50%;background:rgba(255,255,255,.92);'
       + 'box-shadow:0 1px 4px rgba(0,0,0,.25);display:flex;align-items:center;'
@@ -353,7 +361,7 @@
     a.style.textDecoration = 'none';
     var box = document.createElement('div');
     // 15 nov 2026: sotto c'e' la fascia «Spazio da acquistare» (32 px)
-    box.style.cssText = 'position:relative;width:100%;height:calc(100% - 32px);text-align:center;font-family:inherit';
+    box.style.cssText = 'position:relative;width:100%;aspect-ratio:400/260;text-align:center;font-family:inherit';
     var top = document.createElement('div');
     top.textContent = 'Imprese di ' + CITTA;
     top.style.cssText = 'position:absolute;top:8px;left:8px;z-index:2;font-size:' + ft + ';font-weight:700;color:#5b6b80;background:rgba(255,255,255,.9);padding:3px 8px;border-radius:6px';
@@ -375,6 +383,7 @@
     }
     var tx = document.createElement('div');
     // 30 nov 2026 (Alex): il nome sta sotto la scheda, non dentro la foto
+    tx.className = 'ti-nome-sotto';
     tx.style.cssText = 'position:absolute;left:0;right:0;top:calc(100% + 6px);text-align:center';
     var nm = document.createElement('div');
     nm.textContent = o.nome || 'Impresa';
@@ -892,12 +901,19 @@
       var r = sez.getBoundingClientRect();
       var centro = r.top + window.scrollY + r.height / 2;
       var pila = parseInt(a.getAttribute('data-pila'), 10);
-      if (pila === 0) centro -= (H / 2 + 7);
-      if (pila === 1) centro += (H / 2 + 7);
       a.style.display = 'block';
       a.style.width = L + 'px';
       a.style.height = H + 'px';
-      a.style.top = Math.round(centro - H / 2) + 'px';
+      // 9 dic 2026: altezza VERA del cartello = immagine + fascia (32) + nome
+      // sotto (schede ospite). Prima la pila contava solo l'immagine e i due
+      // cartelli si coprivano.
+      var Ht = H + (a.querySelector('.ti-vendi') ? 32 : 0);
+      var nomeSotto = a.querySelector('.ti-nome-sotto');
+      if (nomeSotto) Ht += nomeSotto.offsetHeight + 6;
+      var top = centro - Ht / 2;
+      if (pila === 0) top = centro - 7 - Ht;
+      if (pila === 1) top = centro + 7;
+      a.style.top = Math.round(top) + 'px';
       var lib = (larghezzaSchermo() - larghezzaRiquadro(sez)) / 2;
       var bordo = Math.max(BORDO_MIN, Math.min(BORDO, Math.floor(lib - L - DISTANZA_MIN)));
       if (bordo < bordoComune) bordoComune = bordo;
