@@ -88,27 +88,34 @@
     if (el) el.parentNode.removeChild(el);
   }
 
+  // 9 dic 2026: sulla SCHEDA dell'impresa (profilo-impresa) la pagina e' larga
+  // quanto lo schermo: il cartello fisso a sinistra copriva il contenuto mentre
+  // si scorre. Li' l'annuncio pagato entra DENTRO la pagina, in fondo alla
+  // scheda (non sotto il nome: la pagina e' dell'impresa, Alex la vuole pulita).
+  var SCHEDA = /^\/profilo-impresa/i.test(location.pathname || '');
   function telefono() {
+    if (SCHEDA) return true;
     try { return window.matchMedia('(max-width:1400px)').matches; } catch (e) { return false; }
   }
 
   // dove infilare l'annuncio sul telefono: subito dopo il titolo della pagina
   function puntoTelefono() {
+    if (SCHEDA) { var ml = document.querySelector('.main-layout'); if (ml) return ml; }
     var h = document.querySelector('main h1, h1');
     if (h && h.parentNode) return h;
     var s = document.querySelector('main section, section');
     return s || null;
   }
 
-  var messoSuTelefono = false;
+  var ultimoTel = null;
   function mostraAdTelefono(ann) {
-    if (messoSuTelefono) return;
-    var dopo = puntoTelefono();
+    // uno per spazio (prima ne entrava uno solo: il secondo pagante spariva)
+    if (document.querySelector('a.ti-spazio-tel[data-spazio-tel="' + ann.spazio_id + '"]')) return;
+    var dopo = ultimoTel || puntoTelefono();
     if (!dopo) return;
-    messoSuTelefono = true;
     var a = document.createElement('a');
     a.className = 'ti-spazio-tel pub-link';
-    a.setAttribute('data-spazio-tel', '1');
+    a.setAttribute('data-spazio-tel', ann.spazio_id || '1');
     a.href = ann.link_url || (ann.impresa_id ? '/profilo-impresa.html?id=' + ann.impresa_id : '#');
     a.target = '_blank';
     a.rel = 'noopener noreferrer';
@@ -119,6 +126,7 @@
     im.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block';
     a.appendChild(im);
     dopo.insertAdjacentElement('afterend', a);
+    ultimoTel = a;
   }
 
   function mostraAd(sid, ann) {

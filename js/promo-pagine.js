@@ -135,8 +135,13 @@
         try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {}
       }
 
+      /* 9 dic 2026 (Alex): «la scheda dell'impresa e' piena di locandine di Awin,
+         togliamole, lasciamo pulita la sua pagina e tutte». Sulla scheda pubblica
+         di un'impresa (profilo-impresa) niente marchi: ne' fascia, ne' lati, ne'
+         carta in mezzo al testo. */
+      var schedaImpresa = /^\/profilo-impresa/i.test(location.pathname || '');
       /* la fascia dei negozi: la disegna marchi-citta.js (stesso elenco ovunque) */
-      if (!document.getElementById('ti-marchi') && !document.querySelector('script[src*="marchi-citta"]')) {
+      if (!schedaImpresa && !document.getElementById('ti-marchi') && !document.querySelector('script[src*="marchi-citta"]')) {
         var m = document.createElement('script');
         m.src = '/js/marchi-citta.js?v=14';
         m.defer = true;
@@ -144,7 +149,7 @@
       }
       /* 19 nov 2026 (Alex): una carta di un marchio anche DENTRO la pagina,
          a meta' del testo, su tutte le pagine pubbliche (js/marchio-in-guida.js) */
-      if (!document.querySelector('script[src*="marchio-in-guida"]')) {
+      if (!schedaImpresa && !document.querySelector('script[src*="marchio-in-guida"]')) {
         var mg = document.createElement('script');
         mg.src = '/js/marchio-in-guida.js?v=4';
         mg.defer = true;
