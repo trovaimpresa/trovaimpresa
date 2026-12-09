@@ -840,6 +840,11 @@ body .stat-card,body .chart-card,body .table-wrap,body .cre-card,body .loc-card,
         <span class="nav-icon"><svg class="ti-ic ti-ic-solo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.8L20 10l-5 3.6L16.5 20 12 16.6 7.5 20 9 13.6 4 10l6.1-1.2z"/></svg></span> Crediti AI
         <span class="nav-badge" id="badge-crediti-ai" style="background:#1b8a3f;display:none" title="Hanno comprato">0</span>
       </div>
+      <!-- 9 dicembre 2026 — Marche da bollo da pagare con l'F24 -->
+      <div class="nav-item" onclick="showSection('bolli',this)">
+        <span class="nav-icon"><svg class="ti-ic ti-ic-solo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9h6M9 13h6M9 17h3"/></svg></span> Marche da bollo
+        <span class="nav-badge" id="badge-bolli" style="background:var(--rosso);display:none" title="Da pagare">0</span>
+      </div>
       <!-- 15 ottobre 2026 - quanti clienti entrano, cercano e chiedono contatto o preventivo. -->
       <div class="nav-item" onclick="showSection('clienti-cercano',this)">
         <span class="nav-icon">📈</span> Clienti che cercano
@@ -2174,6 +2179,18 @@ body .stat-card,body .chart-card,body .table-wrap,body .cre-card,body .loc-card,
       </div>
     </div>
 
+    <div class="section" id="sec-bolli">
+      <div class="topbar">
+        <div class="topbar-title"><svg class="ti-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9h6M9 13h6M9 17h3"/></svg> Marche da bollo</div>
+        <div class="topbar-right"><span class="admin-badge">Admin</span></div>
+      </div>
+      <div style="padding:18px">
+        <div id="bo-trim"></div>
+        <div class="u-filtri"><button class="u-btn" onclick="caricaBolli()">Aggiorna</button></div>
+        <div id="bo-lista"><div class="loading">Caricamento...</div></div>
+      </div>
+    </div>
+
     <div class="section" id="sec-chientra">
       <div class="topbar">
         <div class="topbar-title"><svg class="ti-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> Chi entra nel sito</div>
@@ -2504,6 +2521,7 @@ function showSection(id, el, fromPopstate) {
   if (id === 'avvisi') caricaAvvisi(true);
   if (id === 'siti-web') caricaSitiWeb();
   if (id === 'crediti-ai') caricaCreditiAi();
+  if (id === 'bolli') caricaBolli();
   if (id === 'ricerche') caricaRicerche();
   if (id === 'clienti-cercano') caricaClientiCercano();
   if (id === 'clienti-categoria') caricaCategorie();
@@ -4495,6 +4513,9 @@ async function caricaBadgeAvvisi(){
     _creditiAi = c.data || [];
     const bc = document.getElementById('badge-crediti-ai');
     if(bc){ bc.textContent = _creditiAi.length; bc.style.display = _creditiAi.length ? '' : 'none'; }
+    const bo = await _avChiedi('bolli');
+    _bolli = bo.data || { fatture: [], pagati: [] };
+    _bolliBadge();
   }catch(e){ /* la campanella resta spenta, il resto del pannello va */ }
 }
 
@@ -4634,6 +4655,95 @@ function disegnaCreditiAi(){
         + '<div style="grid-column:1/-1"><div class="k">Acquisti</div><div class="v">' + elenco + '</div></div>'
       + '</div></div>';
   }).join('');
+}
+
+/* 9 dicembre 2026 — MARCHE DA BOLLO. Ogni fattura sopra 77,47 € ha il bollo
+   da 2 € (sta dentro il prezzo pagato dal cliente), ma lo versa Alex con l'F24.
+   Qui: quanto pagare per ogni trimestre, entro quando, con quale codice tributo,
+   e il pulsante «L'ho pagato». Regole (DL 73/2022): 1° trim. entro 31 mag, o
+   30 set se sotto 5.000 €; 2° entro 30 set; 1°+2° sotto 5.000 € entro 30 nov;
+   3° entro 30 nov; 4° entro il 28 feb dell'anno dopo. Sabato/domenica: lunedi'. */
+let _bolli = { fatture: [], pagati: [] };
+const _BO_COD = { 1:'2521', 2:'2522', 3:'2523', 4:'2524' };
+const _BO_NOME = { 1:'1° trimestre (gen-mar)', 2:'2° trimestre (apr-giu)', 3:'3° trimestre (lug-set)', 4:'4° trimestre (ott-dic)' };
+function _boLavorativo(d){ const g = d.getDay(); if (g === 6) d.setDate(d.getDate() + 2); else if (g === 0) d.setDate(d.getDate() + 1); return d; }
+function _boTrimestri(){
+  const t = {};
+  (_bolli.fatture || []).forEach(f => {
+    const k = f.anno + '-' + f.trimestre;
+    if (!t[k]) t[k] = { anno: f.anno, trim: f.trimestre, euro: 0, n: 0 };
+    t[k].euro += Number(f.bollo) || 0; t[k].n++;
+  });
+  const pag = {}; (_bolli.pagati || []).forEach(p => { pag[p.anno + '-' + p.trimestre] = p.pagato_il; });
+  return Object.values(t).map(x => {
+    const tot = k => (t[x.anno + '-' + k] || { euro: 0 }).euro;
+    let s;
+    if (x.trim === 1) s = tot(1) > 5000 ? new Date(x.anno, 4, 31) : (tot(1) + tot(2) > 5000 ? new Date(x.anno, 8, 30) : new Date(x.anno, 10, 30));
+    else if (x.trim === 2) s = tot(1) + tot(2) > 5000 ? new Date(x.anno, 8, 30) : new Date(x.anno, 10, 30);
+    else if (x.trim === 3) s = new Date(x.anno, 10, 30);
+    else s = new Date(x.anno + 1, 2, 0);   // ultimo giorno di febbraio
+    x.scadenza = _boLavorativo(s);
+    x.pagato = pag[x.anno + '-' + x.trim] || null;
+    return x;
+  }).sort((a, b) => (b.anno - a.anno) || (b.trim - a.trim));
+}
+function _bolliBadge(){
+  const da = _boTrimestri().filter(x => !x.pagato).length;
+  const b = document.getElementById('badge-bolli');
+  if (b) { b.textContent = da; b.style.display = da ? '' : 'none'; }
+}
+async function caricaBolli(){
+  const box = document.getElementById('bo-lista');
+  if (box) box.innerHTML = '<div class="loading">Caricamento...</div>';
+  try {
+    const j = await _avChiedi('bolli');
+    _bolli = j.data || { fatture: [], pagati: [] };
+    disegnaBolli(); _bolliBadge();
+  } catch(e) {
+    if (box) box.innerHTML = '<div style="background:#fdecea;border:2px solid #f5c2bd;color:#b3261e;padding:16px;border-radius:12px;font-weight:600">Non sono riuscito a leggere i dati: ' + _uEsc(e.message) + '</div>';
+  }
+}
+async function segnaBollo(anno, trim, pagato){
+  try {
+    const res = await fetch('/.netlify/functions/admin-avvisi', { method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ u: adminU, p: adminP, azione: 'bollo_pagato', anno, trimestre: trim, pagato }) });
+    const j = await res.json().catch(() => ({}));
+    if (!j.success) throw new Error(j.error || 'errore');
+    await caricaBolli();
+  } catch(e) {
+    const box = document.getElementById('bo-trim');
+    if (box) box.insertAdjacentHTML('afterbegin', '<div style="background:#fdecea;color:#b3261e;padding:12px;border-radius:10px;font-weight:700;margin-bottom:10px">Non salvato: ' + _uEsc(e.message) + '</div>');
+  }
+}
+function disegnaBolli(){
+  const tr = _boTrimestri();
+  const giorno = d => d.toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' });
+  const box = document.getElementById('bo-trim');
+  if (box) box.innerHTML = tr.length ? tr.map(x => {
+    const fatto = !!x.pagato;
+    const giorni = Math.ceil((x.scadenza - new Date()) / 86400000);
+    const urg = !fatto && giorni <= 15;
+    return '<div class="u-riga ' + (fatto ? 'viva' : (urg ? 'mai' : 'ferma')) + '" style="margin-bottom:12px">'
+      + '<div class="n">' + (fatto ? 'Pagato' : 'Da pagare') + ': ' + _caEuro(x.euro) + ' — ' + _BO_NOME[x.trim] + ' ' + x.anno + '</div>'
+      + '<div class="s">' + x.n + (x.n === 1 ? ' fattura' : ' fatture') + ' con il bollo da 2 €</div>'
+      + '<div class="u-stato ' + (fatto ? 'viva' : (urg ? 'mai' : 'ferma')) + '">' + (fatto ? 'Pagato il ' + giorno(new Date(x.pagato)) : 'Entro il ' + giorno(x.scadenza) + (giorni >= 0 ? ' (mancano ' + giorni + ' giorni)' : ' — SCADUTO')) + '</div>'
+      + '<div class="u-det">'
+        + '<div><div class="k">Come si paga</div><div class="v">F24 (anche dalla tua banca online)</div></div>'
+        + '<div><div class="k">Codice tributo</div><div class="v">' + _BO_COD[x.trim] + '</div></div>'
+        + '<div><div class="k">Anno di riferimento</div><div class="v">' + x.anno + '</div></div>'
+        + '<div><div class="k">Importo</div><div class="v">' + _caEuro(x.euro) + '</div></div>'
+      + '</div>'
+      + '<div style="margin-top:12px"><button class="u-btn' + (fatto ? '' : ' attivo') + '" onclick="segnaBollo(' + x.anno + ',' + x.trim + ',' + (!fatto) + ')">' + (fatto ? 'Non l\'ho ancora pagato' : 'L\'ho pagato') + '</button></div>'
+      + '</div>';
+  }).join('') : '<div style="text-align:center;color:#5b6b80;padding:30px;font-size:16px">Nessuna marca da bollo da pagare.</div>';
+  const lista = document.getElementById('bo-lista');
+  if (!lista) return;
+  const f = _bolli.fatture || [];
+  lista.innerHTML = f.length ? '<div style="font-weight:800;font-size:18px;color:#0a2a4d;margin:18px 0 10px">Le fatture con il bollo</div>'
+    + f.map(x => '<div class="u-riga" style="margin-bottom:8px">'
+      + '<div class="n">Fattura n. ' + _uEsc(x.numero) + ' del ' + new Date(x.data).toLocaleDateString('it-IT') + ' — ' + _caEuro(x.bollo) + '</div>'
+      + '<div class="s">' + _uEsc(x.cliente || '') + ' &middot; ' + _BO_NOME[x.trimestre] + ' ' + x.anno + '</div>'
+      + '</div>').join('') : '';
 }
 
 async function caricaChiEntra(){

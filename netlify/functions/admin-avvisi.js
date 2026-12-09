@@ -5,6 +5,8 @@
 //   { u, p, azione:'letti' }   -> segna tutti gli avvisi come letti
 //   { u, p, azione:'siti' }    -> chi è entrato / ha iniziato / ha pagato il sito
 //   { u, p, azione:'crediti' } -> chi ha comprato i pacchetti di crediti AI (9 dic)
+//   { u, p, azione:'bolli' }   -> marche da bollo da pagare (9 dic)
+//   { u, p, azione:'bollo_pagato', anno, trimestre, pagato } -> segna/toglie «pagato»
 //
 // Stessa protezione di admin-chi-entra.js: utente e password verificati qui,
 // lettura col service role (le tabelle non sono leggibili da nessun altro).
@@ -46,6 +48,22 @@ exports.handler = async function (event) {
   try {
     if (b.azione === 'letti') {
       const { error } = await sb.from('avvisi_admin').update({ letto: true }).eq('letto', false);
+      if (error) throw error;
+      return out(200, { success: true });
+    }
+    // 9 dic 2026: voce «Marche da bollo» — fatture con bollo e trimestri pagati
+    if (b.azione === 'bolli') {
+      const { data, error } = await sb.rpc('admin_bolli');
+      if (error) throw error;
+      return out(200, { success: true, data: data || { fatture: [], pagati: [] } });
+    }
+    if (b.azione === 'bollo_pagato') {
+      const anno = parseInt(b.anno, 10), trim = parseInt(b.trimestre, 10);
+      if (!(anno > 2000 && anno < 2100) || !(trim >= 1 && trim <= 4)) return out(400, { error: 'Anno o trimestre non validi.' });
+      const q = b.pagato
+        ? sb.from('bolli_pagati').upsert({ anno, trimestre: trim, pagato_il: new Date().toISOString() }).select('anno')
+        : sb.from('bolli_pagati').delete().eq('anno', anno).eq('trimestre', trim).select('anno');
+      const { error } = await q;
       if (error) throw error;
       return out(200, { success: true });
     }
