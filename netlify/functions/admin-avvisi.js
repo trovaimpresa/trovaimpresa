@@ -79,9 +79,8 @@ exports.handler = async function (event) {
       if (error) throw error;
       return out(200, { success: true, data: data || [] });
     }
-    const { data, error } = await sb.from('avvisi_admin')
-      .select('id, tipo, titolo, testo, letto, created_at')
-      .order('created_at', { ascending: false }).limit(150);
+    // 10 dic 2026: il testo delle schede del sito (nome, città, dominio) si legge com'è OGGI
+    const { data, error } = await sb.rpc('admin_avvisi_lista', { p_limite: 150 });
     if (error) throw error;
     const { count } = await sb.from('avvisi_admin').select('id', { count: 'exact', head: true }).eq('letto', false);
     return out(200, { success: true, data: data || [], non_letti: count || 0 });

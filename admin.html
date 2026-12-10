@@ -2142,7 +2142,6 @@ body .stat-card,body .chart-card,body .table-wrap,body .cre-card,body .loc-card,
       <div style="padding:18px">
         <div class="u-filtri">
           <button class="u-btn attivo" onclick="filtraAvvisi('tutti',this)">Tutti</button>
-          <button class="u-btn" onclick="filtraAvvisi('sito',this)">Siti web</button>
           <button class="u-btn" onclick="filtraAvvisi('impresa_nuova',this)">Nuove imprese</button>
           <button class="u-btn" onclick="filtraAvvisi('crediti_comprati',this)">Crediti comprati</button>
           <button class="u-btn" onclick="caricaAvvisi()">Aggiorna</button>
@@ -4591,7 +4590,7 @@ function filtraAvvisi(f, el){
 function disegnaAvvisi(){
   const box = document.getElementById('av-lista');
   if(!box) return;
-  const righe = _avvisi.filter(a => _avFiltro === 'tutti' || (_avFiltro === 'sito' ? a.tipo.indexOf('sito_') === 0 : a.tipo === _avFiltro));
+  const righe = _avvisi.filter(a => _avFiltro === 'tutti' || a.tipo === _avFiltro);
   if(!righe.length){ box.innerHTML = '<div style="text-align:center;color:#5b6b80;padding:40px;font-size:16px">Ancora nessun avviso.</div>'; return; }
   box.innerHTML = righe.map(a =>
     '<div class="u-riga ' + (_AV_COL[a.tipo] || '') + '">'

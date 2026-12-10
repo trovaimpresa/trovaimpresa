@@ -78,8 +78,9 @@ const LOGO_EMAIL = `<div style="text-align:center;padding:16px 0 20px">
   </a>
 </div>`;
 
-async function avvisaAlessio(oggetto, righe, cosaFare, sottotitolo) {
+async function avvisaAlessio(oggetto, righe, cosaFare, sottotitolo, buono) {
   sottotitolo = sottotitolo || 'Il pagamento &egrave; arrivato. Quello che doveva succedere dopo, no.';
+  // 10 dic 2026: buono = una bella notizia (sito pagato): riquadro verde, niente riga «Stripe riprova»
   try {
     const chiave = (process.env.RESEND_API_KEY || '').trim();
     if (!chiave) { console.error('[ALLARME] RESEND_API_KEY manca: mail non partita —', oggetto); return; }
@@ -94,16 +95,16 @@ async function avvisaAlessio(oggetto, righe, cosaFare, sottotitolo) {
 
     const html = '<div style="font-family:sans-serif;max-width:560px;margin:0 auto;color:#333">'
       + LOGO_EMAIL
-      + '<div style="background:#fdecec;border:1px solid #f5c6c6;border-radius:12px;padding:18px 20px">'
-      + '<div style="font-size:18px;font-weight:800;color:#c0392b;margin:0 0 6px">' + oggetto + '</div>'
-      + '<div style="font-size:14px;color:#7a3b34">' + sottotitolo + '</div>'
+      + '<div style="background:' + (buono ? '#e7f6ec;border:1px solid #b9e2c6' : '#fdecec;border:1px solid #f5c6c6') + ';border-radius:12px;padding:18px 20px">'
+      + '<div style="font-size:18px;font-weight:800;color:' + (buono ? '#1e7a3c' : '#c0392b') + ';margin:0 0 6px">' + oggetto + '</div>'
+      + '<div style="font-size:14px;color:' + (buono ? '#24543a' : '#7a3b34') + '">' + sottotitolo + '</div>'
       + '</div>'
       + '<table style="margin:18px 0;border-collapse:collapse">' + elenco + '</table>'
       + '<div style="background:#fff8ec;border:1px solid #f0d9b0;border-radius:10px;padding:14px 16px;font-size:14px;line-height:1.6;color:#6b5330">'
       + '<b>Cosa fare</b><br>' + cosaFare + '</div>'
-      + '<p style="font-size:13px;color:#7a8798;line-height:1.6;margin-top:18px">'
+      + (buono ? '' : '<p style="font-size:13px;color:#7a8798;line-height:1.6;margin-top:18px">'
       + 'Stripe riprova da solo per circa 3 giorni. Se una riprova riesce, questa mail smette di arrivare.'
-      + '</p></div>';
+      + '</p>') + '</div>';
 
     const r = await fetch('https://api.resend.com/emails', {
       method: 'POST',
@@ -421,13 +422,28 @@ async function attivaSito(supabase, stripe, s, ev) {
       aruba = datiAruba(dom.data && dom.data.intestatario_dominio, fatt.data);
     } catch (e) { aruba = { 'Dati per Aruba': 'non letti (' + (e && e.message) + '): guardali nel pannello admin, Siti web' }; }
   }
-  await avvisaAlessio('Nuovo sito acceso: ' + (meta.indirizzo || riga.indirizzo), Object.assign({
-    'Chi': meta.email, 'Piano': meta.prodotto, 'Prova gratis fino al': provaFino ? provaFino.slice(0, 10) : 'no',
-    'Indirizzo': meta.indirizzo
+  // 10 dic 2026: UNA sola email «ha pagato» (prima ne arrivavano 2: questa e quella degli avvisi).
+  // Dentro anche impresa, città, telefono e quanto ha pagato.
+  let imp = null;
+  if (meta.impresa_id) {
+    try {
+      const r = await supabase.from('imprese').select('nome_attivita, nome, citta, telefono')
+        .eq('id', Number(meta.impresa_id)).maybeSingle();
+      imp = r.data || null;
+    } catch (e) { imp = null; }
+  }
+  await avvisaAlessio('Qualcuno ha pagato il sito web! ' + (riga.dominio || meta.indirizzo || riga.indirizzo), Object.assign({
+    'Impresa': imp ? (imp.nome_attivita || imp.nome || '—') : '—',
+    'Città': imp ? (imp.citta || '—') : '—',
+    'Telefono': imp ? (imp.telefono || '—') : '—',
+    'Email': meta.email, 'Piano': meta.prodotto,
+    'Pagato': s.amount_total > 0 ? (s.amount_total / 100).toFixed(2).replace('.', ',') + ' €' : '—',
+    'Prova gratis fino al': provaFino ? provaFino.slice(0, 10) : 'no',
+    'Indirizzo': meta.indirizzo, 'Dominio': riga.dominio || '—'
   }, aruba), riga.piano === 'star'
     ? 'Compra il dominio <b>' + riga.dominio + '</b> (Aruba) e aggiungi <b>www.' + riga.dominio + '</b> su Netlify &rarr; Domain management. Finch&eacute; non c\'&egrave;, il sito si apre da <b>trovaimpresa.com/sito/' + riga.indirizzo + '</b>.'
     : 'Su Netlify &rarr; Domain management aggiungi <b>' + riga.indirizzo + '.trovaimpresa.com</b>. Intanto il sito si apre gi&agrave; da <b>trovaimpresa.com/sito/' + riga.indirizzo + '</b>.',
-    'Un\'impresa ha acceso il suo sito.');
+    'Il sito &egrave; acceso. Ora tocca a te il dominio.', true);
   return true;
 }
 

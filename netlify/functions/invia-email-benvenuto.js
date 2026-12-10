@@ -463,10 +463,11 @@ ${appStore}<tr><td class="pad" style="padding:14px 20px 4px;text-align:center">
        ad Alessio lo dice in rosso. Non blocca niente: avvisa e basta.
        Se il controllo fallisce, l'email parte lo stesso senza avviso. */
     let doppioni = [];
+    let ioRiga = null;   // 10 dic 2026: la riga dell'iscritto, per mettere città e telefono nell'email ad Alessio
     if (!premium && SUPABASE_KEY && tipo !== 'candidato') {
       try {
         const h = { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY };
-        const r = await fetch(SUPABASE_URL + '/rest/v1/imprese?select=id,email,tipo,nome_attivita,telefono'
+        const r = await fetch(SUPABASE_URL + '/rest/v1/imprese?select=id,email,tipo,nome_attivita,telefono,citta,provincia,partita_iva'
                               + '&or=(is_test.is.null,is_test.eq.false)', { headers: h, signal: AbortSignal.timeout(6000) });
         if (r.ok) {
           const tutte = await r.json();
@@ -474,6 +475,7 @@ ${appStore}<tr><td class="pad" style="padding:14px 20px 4px;text-align:center">
           const nom = x => String(x || '').toLowerCase().replace(/[^a-z0-9]/g, '');
           const io = tutte.find(x => String(x.email || '').toLowerCase() === String(email).toLowerCase());
           if (io) {
+            ioRiga = io;
             const t = tel(io.telefono), n = nom(io.nome_attivita);
             doppioni = tutte.filter(x => x.id !== io.id && (
               (t.length === 9 && tel(x.telefono) === t) ||
@@ -518,6 +520,10 @@ ${appStore}<tr><td class="pad" style="padding:14px 20px 4px;text-align:center">
                 + '<p><strong>Nome:</strong> ' + (nome || '—') + '</p>'
                 + '<p><strong>Email:</strong> ' + email + '</p>'
                 + '<p><strong>Tipo:</strong> ' + (tipo || '—') + '</p>'
+                + (ioRiga ? '<p><strong>Città:</strong> ' + escD(ioRiga.citta || '—') + (ioRiga.provincia ? ' (' + escD(ioRiga.provincia) + ')' : '') + '</p>'
+                  + '<p><strong>Telefono:</strong> ' + escD(ioRiga.telefono || '—') + '</p>'
+                  + (ioRiga.partita_iva ? '<p><strong>P.IVA:</strong> ' + escD(ioRiga.partita_iva) + '</p>' : '')
+                  + '<p><a href="https://trovaimpresa.com/profilo-impresa?id=' + ioRiga.id + '">Apri la scheda</a> · <a href="https://trovaimpresa.com/admin.html#avvisi">Avvisi nel pannello</a></p>' : '')
                 + (premium ? '<p><strong>Gestionale:</strong> sì</p>' : '')
                 + (daGestionale && !premium ? '<p><strong>Da:</strong> gestionale (la scheda sul sito resta spenta)</p>' : '')
         })

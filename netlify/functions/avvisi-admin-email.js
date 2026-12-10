@@ -47,13 +47,26 @@ exports.handler = async function () {
 
   const sb = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
 
-  const { data: righe, error } = await sb.from('avvisi_admin')
+  let { data: righe, error } = await sb.from('avvisi_admin')
     .select('id, tipo, titolo, testo, created_at')
     .eq('email_inviata', false)
     .order('created_at', { ascending: false })
     .limit(60);
   if (error) { console.error('[avvisi-admin] lettura:', error.message); return { statusCode: 500, body: error.message }; }
   if (!righe || !righe.length) return { statusCode: 200, body: 'niente da spedire' };
+
+  // 10 dic 2026 — UNA email per evento. Questi avvisi restano nel pannello ma
+  // l'email la manda già un'altra function, con più dati:
+  //   impresa_nuova -> invia-email-benvenuto.js («🔔 Nuova iscrizione», col controllo doppioni)
+  //   sito_pagato   -> stripe-webhook-abbonamenti.js («Qualcuno ha pagato il sito web!», coi dati per Aruba)
+  const SOLO_PANNELLO = ['impresa_nuova', 'sito_pagato'];
+  const soloPannello = righe.filter(r => SOLO_PANNELLO.indexOf(r.tipo) >= 0);
+  if (soloPannello.length) {
+    await sb.from('avvisi_admin').update({ email_inviata: true })
+      .in('id', soloPannello.map(x => x.id));
+  }
+  righe = righe.filter(r => SOLO_PANNELLO.indexOf(r.tipo) < 0);
+  if (!righe.length) return { statusCode: 200, body: 'niente da spedire (solo pannello)' };
 
   // 9 dic 2026: anche chi compra un pacchetto (crediti AI, messaggi, invii SDI) ha pagato: parte subito
   const PAGATO = ['sito_pagato', 'crediti_comprati'];
