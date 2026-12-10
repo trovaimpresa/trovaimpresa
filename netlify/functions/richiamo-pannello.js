@@ -11,10 +11,17 @@
 // Dopo il giro 2 basta: nessuno riceve piu' di due email.
 // Chi si iscrive in futuro e non entra mai entra da solo nel giro (dopo 3 giorni).
 //
-// TETTO: Resend gratis = 100 email al giorno per TUTTO il sito. Qui vale lo
-// stesso tetto delle email programmate (50, il lunedi' 40), contato insieme a
-// loro in admin_email_inviate: le altre restano per conferme e iscrizioni.
+// TETTO: dal 5 dic 2026 Resend e' sul piano Pro (nessun tetto al giorno,
+// 50.000 al mese). Il vecchio tetto di 50 al giorno e' tolto il 10 dic:
+// si scrive a TUTTI quelli che oggi tocca. Resta un freno di sicurezza
+// (TETTO_GIORNO) contro un errore che mandasse migliaia di email.
 // Prima il giro 2 (ha una data), poi il giro 1 dal piu' vecchio iscritto.
+//
+// UNA VOLTA SOLA AL GIORNO: il 10 dic Netlify ha fatto partire la funzione
+// due volte a 13 secondi di distanza: 17 imprese hanno avuto la mail doppia.
+// Ora all'inizio si scrive in sito_impostazioni la chiave del giorno
+// ('richiamo_pannello_fatto_AAAA-MM-GG', chiave primaria): se c'e' gia',
+// il secondo giro si ferma subito.
 //
 // SPEGNERE: in sito_impostazioni la chiave 'richiamo_pannello' = 'spento'.
 //
@@ -26,8 +33,8 @@ const { createClient } = require('@supabase/supabase-js');
 const { testoInHtml } = require('./invia-annuncio');
 const { nuovoLinkEntra, impronta } = require('./lib/entra-diretto');
 
-const TETTO_GIORNO = 50;          // uguale a invia-coda-email.js
-const MENO_IL_LUNEDI = 10;
+const TETTO_GIORNO = 1000;        // freno di sicurezza (Resend Pro: nessun tetto al giorno)
+const MENO_IL_LUNEDI = 0;
 const GIORNI_FRA_I_GIRI = 3;
 const MITTENTE = 'TrovaImpresa <info@trovaimpresa.com>';
 const COPIA_A = 'info@trovaimpresa.com';
@@ -78,6 +85,13 @@ const handler = async () => {
   // 0. interruttore
   const { data: imp } = await sb.from('sito_impostazioni').select('valore').eq('chiave', 'richiamo_pannello').limit(1);
   if (imp && imp[0] && String(imp[0].valore).trim() === 'spento') { console.log('richiamo-pannello: spento'); return { statusCode: 200, body: 'spento' }; }
+
+  // 0b. una volta sola al giorno (vedi in cima)
+  const giorno = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Rome' });
+  const { error: gia } = await sb.from('sito_impostazioni')
+    .insert({ chiave: 'richiamo_pannello_fatto_' + giorno, valore: new Date().toISOString() });
+  if (gia) { console.log('richiamo-pannello: gia\' partito oggi', gia.message); return { statusCode: 200, body: 'gia-fatto' }; }
+  await sb.from('sito_impostazioni').delete().like('chiave', 'richiamo_pannello_fatto_%').neq('chiave', 'richiamo_pannello_fatto_' + giorno);
 
   // 1. quante email sono gia' partite oggi (stesso conto di invia-coda-email.js)
   const { data: giaOggi, error: eg } = await sb.from('admin_email_inviate').select('quanti').gte('created_at', inizioGiornoRoma());
