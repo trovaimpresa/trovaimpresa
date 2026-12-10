@@ -322,6 +322,42 @@ async function accreditaCrediti(supabase, s, ev) {
 //    l'importo e' 0: il sito si accende lo stesso, l'incasso no.
 // ⚠️ Se il database non risponde: errore a Stripe (riprova) + mail ad Alessio.
 // ---------------------------------------------------------------------
+// 10 dic 2026 — i dati per registrare il .it su Aruba, nell'ordine del modulo di Aruba.
+// Arrivano da siti_imprese.intestatario_dominio (questionario) + dati_fatturazione.
+const TIPO_ARUBA = { societa: 'Azienda (società)', ditta: 'Ditta individuale', libero: 'Libero professionista', privato: 'Privato (persona fisica)' };
+function datiAruba(d, f) {
+  if (!d) return { 'Dati per Aruba': 'MANCANO: chiedili all\'impresa (riquadro «Intestatario del dominio .it» nel pannello)' };
+  const r = d.rapp || {}, o = {};
+  o['— DATI PER ARUBA —'] = '';
+  o['Tipo intestatario'] = TIPO_ARUBA[d.tipo] || d.tipo;
+  if (d.tipo !== 'privato' && f) {
+    o['Ragione sociale'] = f.denominazione;
+    o['Partita IVA'] = f.partita_iva;
+    o['Codice fiscale impresa'] = f.codice_fiscale;
+    o['Sede: via'] = f.indirizzo;
+    o['Sede: CAP'] = f.cap;
+    o['Sede: comune'] = f.comune;
+    o['Sede: provincia'] = f.provincia;
+  }
+  o['Email'] = d.email;
+  o['Cellulare'] = d.cellulare;
+  const chi = d.tipo === 'societa' ? 'Legale rappr.' : (d.tipo === 'privato' ? 'Intestatario' : 'Titolare');
+  o[chi + ': nome'] = r.nome;
+  o[chi + ': cognome'] = r.cognome;
+  o[chi + ': codice fiscale'] = r.cf;
+  if (d.tipo === 'societa' || d.tipo === 'privato') {
+    o[chi + ': via residenza'] = r.indirizzo;
+    o[chi + ': CAP'] = r.cap;
+    o[chi + ': comune'] = r.comune;
+    o[chi + ': provincia'] = r.provincia;
+  }
+  if (d.tipo === 'societa') {
+    o[chi + ': email'] = r.email;
+    o[chi + ': telefono'] = r.telefono;
+  }
+  return o;
+}
+
 async function attivaSito(supabase, stripe, s, ev) {
   const meta = s.metadata || {};
   const pagato = s.payment_status === 'paid' || s.payment_status === 'no_payment_required';
@@ -374,10 +410,21 @@ async function attivaSito(supabase, stripe, s, ev) {
   }
   // il lavoro che (per ora) resta a mano ad Alessio: il nome del sito su Netlify e, per lo Star, il dominio
   const riga = up.data[0];
-  await avvisaAlessio('Nuovo sito acceso: ' + (meta.indirizzo || riga.indirizzo), {
+  // 10 dic 2026: per lo Star, nella mail tutti i dati che Aruba vuole, pronti da copiare
+  let aruba = {};
+  if (riga.piano === 'star') {
+    try {
+      const [dom, fatt] = await Promise.all([
+        supabase.from('siti_imprese').select('intestatario_dominio').eq('id', meta.sito_id).maybeSingle(),
+        meta.impresa_id ? supabase.from('dati_fatturazione').select('*').eq('impresa_id', Number(meta.impresa_id)).maybeSingle() : Promise.resolve({ data: null })
+      ]);
+      aruba = datiAruba(dom.data && dom.data.intestatario_dominio, fatt.data);
+    } catch (e) { aruba = { 'Dati per Aruba': 'non letti (' + (e && e.message) + '): guardali nel pannello admin, Siti web' }; }
+  }
+  await avvisaAlessio('Nuovo sito acceso: ' + (meta.indirizzo || riga.indirizzo), Object.assign({
     'Chi': meta.email, 'Piano': meta.prodotto, 'Prova gratis fino al': provaFino ? provaFino.slice(0, 10) : 'no',
     'Indirizzo': meta.indirizzo
-  }, riga.piano === 'star'
+  }, aruba), riga.piano === 'star'
     ? 'Compra il dominio <b>' + riga.dominio + '</b> (Aruba) e aggiungi <b>www.' + riga.dominio + '</b> su Netlify &rarr; Domain management. Finch&eacute; non c\'&egrave;, il sito si apre da <b>trovaimpresa.com/sito/' + riga.indirizzo + '</b>.'
     : 'Su Netlify &rarr; Domain management aggiungi <b>' + riga.indirizzo + '.trovaimpresa.com</b>. Intanto il sito si apre gi&agrave; da <b>trovaimpresa.com/sito/' + riga.indirizzo + '</b>.',
     'Un\'impresa ha acceso il suo sito.');

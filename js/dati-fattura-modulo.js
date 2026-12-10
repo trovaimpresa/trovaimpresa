@@ -200,11 +200,17 @@
         return !!st.salvati;
       },
       haDati: function () { return !!st.salvati; },
+      dati: function () { return st.salvati; },
       /* true = dati a posto e salvati; false = c'e' un errore (gia' scritto nel riquadro) */
       salva: async function () {
         if (st.salvati && !st.apri) { errore(''); return true; }
         var l = leggi();
         if (l.errori.length) { errore('Per la fattura controlla: ' + l.errori.join(', ') + '.'); return false; }
+        /* 10 dic 2026: CAP, comune e provincia devono andare d'accordo (js/dominio-intestatario.js) */
+        if (window.CapComune) {
+          var pc = await window.CapComune.controlla(l.dati.cap, l.dati.comune, l.dati.provincia);
+          if (pc) { errore('Per la fattura controlla: ' + pc + '.'); return false; }
+        }
         errore('');
         if (!st.client || !st.impresa || !st.impresa.id) { errore('Profilo non trovato. Ricarica la pagina.'); return false; }
         var riga = Object.assign({ impresa_id: st.impresa.id }, l.dati);

@@ -594,6 +594,16 @@
   .u-det{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
   .u-det > div{background:#f4f7fb;border-radius:10px;padding:12px 14px}
   .u-det .k{font-size:16px;color:#3d4b5c} .u-det .v{font-size:16px;font-weight:700;margin-top:2px}
+  /* 10 dic 2026: dati per Aruba (Siti web) */
+  .sw-ar{margin-top:14px;border:2px solid #9fd8b5;background:#f3fbf6;border-radius:12px;padding:14px 16px}
+  .sw-ar-t{font-size:17px;font-weight:800;color:#0a5a2c;margin-bottom:10px}
+  .sw-ar.manca{border-color:#f5c2bd;background:#fdecea}.sw-ar.manca .sw-ar-t{color:#b3261e;margin:0}
+  .sw-ar-r{display:grid;grid-template-columns:220px 1fr auto;gap:12px;align-items:center;padding:7px 0;border-top:1px solid #d7eee0;font-size:16px}
+  .sw-ar-r:first-of-type{border-top:0}
+  .sw-ar-r .k{color:#3d4b5c}.sw-ar-r .v{font-weight:700;word-break:break-word}
+  .sw-ar-r button{font:inherit;font-size:15px;font-weight:800;color:#0066ff;background:#fff;border:2px solid #0066ff;border-radius:10px;padding:6px 14px;cursor:pointer}
+  .sw-ar-r button.ok{color:#0a7a3a;border-color:#0a7a3a}
+  @media (max-width:640px){.sw-ar-r{grid-template-columns:1fr auto}.sw-ar-r .k{grid-column:1/-1}}
   /* 28 nov 2026 — Facebook */
   .fb-grafico{display:flex;align-items:flex-end;gap:6px;overflow-x:auto;padding:10px 0 4px}
   .fb-col{flex:1 0 46px;text-align:center}
@@ -4637,8 +4647,38 @@ function disegnaSitiWeb(){
         + '<div><div class="k">Ultima volta dentro</div><div class="v">' + (r.ultimo_ingresso ? _uQuando(r.ultimo_ingresso) : '—') + '</div></div>'
         + '<div><div class="k">Questionario iniziato</div><div class="v">' + (r.iniziato_il ? _uQuando(r.iniziato_il) : '—') + '</div></div>'
         + '<div><div class="k">Pagato il</div><div class="v">' + (r.attivato_il ? _uQuando(r.attivato_il) : '—') + '</div></div>'
-      + '</div></div>';
+      + '</div>' + _swAruba(r) + '</div>';
   }).join('');
+}
+
+/* 10 dic 2026 — DATI PER ARUBA, uno per riga col tasto «Copia», nell'ordine del modulo di Aruba.
+   Da siti_imprese.intestatario_dominio (questionario) + dati_fatturazione (admin_siti_web). */
+const _SW_TIPO = { societa:'Azienda (società)', ditta:'Ditta individuale', libero:'Libero professionista', privato:'Privato (persona fisica)' };
+function _swAruba(r){
+  if(!r.dominio) return '';
+  const d = r.intestatario, f = r.fattura;
+  if(!d) return '<div class="sw-ar manca"><div class="sw-ar-t">Dati per Aruba: mancano. L\'impresa li scrive nel riquadro «Intestatario del dominio .it».</div></div>';
+  const p = d.rapp || {}, v = [];
+  v.push(['Dominio', r.dominio], ['Tipo intestatario', _SW_TIPO[d.tipo] || d.tipo]);
+  if(d.tipo !== 'privato' && f){
+    v.push(['Ragione sociale', f.denominazione], ['Partita IVA', f.partita_iva], ['Codice fiscale impresa', f.codice_fiscale],
+           ['Sede: via', f.indirizzo], ['Sede: CAP', f.cap], ['Sede: comune', f.comune], ['Sede: provincia', f.provincia]);
+  }
+  v.push(['Email', d.email], ['Cellulare', d.cellulare]);
+  const chi = d.tipo === 'societa' ? 'Legale rappr.' : (d.tipo === 'privato' ? 'Intestatario' : 'Titolare');
+  v.push([chi + ': nome', p.nome], [chi + ': cognome', p.cognome], [chi + ': codice fiscale', p.cf]);
+  if(d.tipo === 'societa' || d.tipo === 'privato')
+    v.push([chi + ': via residenza', p.indirizzo], [chi + ': CAP', p.cap], [chi + ': comune', p.comune], [chi + ': provincia', p.provincia]);
+  if(d.tipo === 'societa') v.push([chi + ': email', p.email], [chi + ': telefono', p.telefono]);
+  return '<div class="sw-ar"><div class="sw-ar-t">Dati per Aruba — pronti da copiare</div>'
+    + v.map(x => '<div class="sw-ar-r"><div class="k">' + _uEsc(x[0]) + '</div><div class="v">' + _uEsc(x[1] || '—') + '</div>'
+      + (x[1] ? '<button type="button" data-v="' + _uEsc(x[1]) + '" onclick="_swCopia(this)">Copia</button>' : '<span></span>') + '</div>').join('')
+    + '</div>';
+}
+async function _swCopia(b){
+  try{ await navigator.clipboard.writeText(b.dataset.v); b.textContent = 'Copiato'; b.classList.add('ok'); }
+  catch(e){ b.textContent = 'Non copiato'; }
+  setTimeout(() => { b.textContent = 'Copia'; b.classList.remove('ok'); }, 1500);
 }
 
 /* 9 dicembre 2026 — CREDITI AI: chi ha comprato i pacchetti di crediti.

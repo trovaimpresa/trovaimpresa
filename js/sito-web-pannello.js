@@ -624,6 +624,12 @@
         '<div class="sw-d" id="sw-d-fatt" style="border-top-color:#0a7a3a"><div class="sw-d-tit">Dati per la fattura <span class="sw-facolt">Li scrivi una volta sola</span></div>' +
           '<div id="sw-fatt"></div></div>' +
 
+        /* 10 dic 2026: i dati che Aruba vuole per registrare il .it (js/dominio-intestatario.js).
+           Senza, il Sito Star non si paga (il server ricontrolla). */
+        '<div class="sw-d" id="sw-d-dom" style="border-top-color:#0a7a3a"><div class="sw-d-tit">Intestatario del dominio .it <span class="sw-facolt">Obbligatorio</span></div>' +
+          '<p style="font-size:16px;color:#3f4652;margin:-4px 0 16px">Il dominio <b id="sw-dom-nome"></b> è intestato a te. Il Registro .it vuole questi dati.</p>' +
+          '<div id="sw-dom"></div></div>' +
+
         '<div class="sw-msg" id="sw-msg"></div>' +
         '<div class="sw-azioni">' +
           '<button type="button" class="sw-btn bianco" id="sw-vedi">' + ic('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>') + ' Vedi il sito</button>' +
@@ -643,6 +649,7 @@
       '</div></div>';
     main.appendChild(sec);
     if (window.DatiFattura) S.fatt = window.DatiFattura.crea($('sw-fatt'));
+    if (window.DominioIntestatario) S.dom = window.DominioIntestatario.crea($('sw-dom'));
     lega(sec);
   }
 
@@ -1222,6 +1229,8 @@
     /* pulsante */
     var b = $('sw-attiva');
     var df = $('sw-d-fatt'); if (df) df.style.display = (S.riga && S.riga.stato === 'attivo') ? 'none' : '';
+    var dd = $('sw-d-dom'); if (dd) dd.style.display = domServe() ? '' : 'none';
+    var dn = $('sw-dom-nome'); if (dn) dn.textContent = (S.riga && S.riga.stato === 'attivo' && S.riga.dominio) || ((S.indirizzo || 'il-tuo-nome') + '.it');
     if (S.riga && S.riga.stato === 'attivo') b.textContent = 'Salva le modifiche';
     else b.textContent = 'Attiva il ' + window.SITO_PIANI[S.piano].nome;
 
@@ -1782,7 +1791,9 @@
 
     var riga = r && r.data;
     S.riga = riga || null;
-    if (S.fatt) S.fatt.carica(c, i);
+    /* il riquadro del dominio parte dai dati della fattura: si carica dopo */
+    var dom = function () { if (S.dom) S.dom.carica(i, S.riga && S.riga.intestatario_dominio, S.fatt && S.fatt.dati ? S.fatt.dati() : null); };
+    if (S.fatt) S.fatt.carica(c, i).then(dom, dom); else dom();
     fotoSalvato();
     if (riga) {
       S.piano = (riga.piano === 'base' && riga.stato !== 'attivo') ? 'star' : riga.piano; S.periodo = riga.periodo; S.indirizzo = riga.indirizzo; S.frase = riga.frase || '';
@@ -1939,15 +1950,38 @@
     return s && s.data && s.data.session && s.data.session.access_token;
   }
 
+  /* 10 dic 2026: il riquadro del dominio serve per lo Star finche' il sito non e' acceso;
+     a sito acceso solo se i dati mancano ancora (es. chi ha pagato prima di questa domanda) */
+  function domServe() {
+    if (S.piano !== 'star') return false;
+    if (!(S.riga && S.riga.stato === 'attivo')) return true;
+    return !S.riga.intestatario_dominio;
+  }
+  async function salvaDominio() {
+    if (!domServe()) return true;
+    if (!S.dom) { messaggio('Ricarica la pagina e riprova.', false); return false; }
+    var ok = await S.dom.salva(client(), S.riga.id, S.fatt && S.fatt.dati ? S.fatt.dati() : null);
+    if (ok) {
+      var r = await client().from('siti_imprese').select('intestatario_dominio').eq('id', S.riga.id).maybeSingle();
+      if (r && r.data) S.riga.intestatario_dominio = r.data.intestatario_dominio;
+    }
+    return ok;
+  }
+
   async function attiva() {
     var b = $('sw-attiva');
     b.disabled = true;
     try {
       if (!(await salva())) return;
-      if (S.riga.stato === 'attivo') { messaggio('Fatto: il sito è aggiornato.', true); disegna(); return; }
+      if (S.riga.stato === 'attivo') {
+        if (!(await salvaDominio())) return;
+        messaggio('Fatto: il sito è aggiornato.', true); disegna(); return;
+      }
       /* 8 dic 2026: dati per la fattura prima del pagamento (il server ricontrolla) */
       if (!S.fatt) { messaggio('Ricarica la pagina e riprova.', false); return; }
       if (!(await S.fatt.salva())) return;
+      /* 10 dic 2026: dati per il dominio .it (dopo la fattura: la sede si legge da li') */
+      if (!(await salvaDominio())) return;
       var t = await token();
       var r = await fetch('/.netlify/functions/crea-checkout-sito', {
         method: 'POST',

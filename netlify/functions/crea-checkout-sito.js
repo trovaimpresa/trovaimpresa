@@ -33,6 +33,24 @@ const rispondi = (codice, corpo) => ({
   body: JSON.stringify(corpo)
 });
 
+// i dati che Aruba vuole: '' = tutto a posto, se no cosa manca
+function domManca(d) {
+  if (!d || typeof d !== 'object') return 'tutti';
+  const r = d.rapp || {};
+  const pieno = (v, n) => typeof v === 'string' && v.trim().length >= (n || 2);
+  const m = [];
+  if (!['societa', 'ditta', 'libero', 'privato'].includes(d.tipo)) m.push('tipo');
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email || '')) m.push('email');
+  if (!/^\+393[0-9]{8,9}$/.test(d.cellulare || '')) m.push('cellulare');
+  if (!pieno(r.nome) || !pieno(r.cognome)) m.push('nome e cognome');
+  if (!/^[A-Z0-9]{16}$/.test(r.cf || '')) m.push('codice fiscale');
+  if (d.tipo === 'societa' || d.tipo === 'privato') {
+    if (!pieno(r.indirizzo, 3) || !/^[0-9]{5}$/.test(r.cap || '') || !pieno(r.comune) || !/^[A-Z]{2}$/.test(r.provincia || '')) m.push('residenza');
+  }
+  if (d.tipo === 'societa' && (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(r.email || '') || !pieno(r.telefono, 6))) m.push('email e telefono del legale rappresentante');
+  return m.join(', ');
+}
+
 exports.handler = async (event) => {
   try {
     if (event.httpMethod !== 'POST') return rispondi(405, { error: 'Metodo non consentito' });
@@ -62,6 +80,13 @@ exports.handler = async (event) => {
     const { data: fatt } = await supabase.from('dati_fatturazione')
       .select('impresa_id').eq('impresa_id', impresa.id).maybeSingle();
     if (!fatt) return rispondi(400, { error: 'Mancano i dati per la fattura: scrivili qui sopra e riprova.' });
+
+    // 10 dic 2026 — SENZA I DATI PER IL DOMINIO .it NON SI PAGA LO STAR.
+    // Aruba li vuole per registrare il dominio (js/dominio-intestatario.js).
+    if (sito.piano === 'star') {
+      const manca = domManca(sito.intestatario_dominio);
+      if (manca) return rispondi(400, { error: 'Mancano i dati per il dominio (' + manca + '): scrivili nel riquadro «Intestatario del dominio .it» e riprova.' });
+    }
 
     const piano = PIANI[sito.piano];
     if (!piano) return rispondi(400, { error: 'Scegli il Sito Star nel questionario e riprova.' });
