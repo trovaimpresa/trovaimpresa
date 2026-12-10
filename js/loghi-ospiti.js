@@ -132,6 +132,18 @@
     return a;
   }
 
+  async function paganti(c) {
+    var oggi = new Date().toISOString().slice(0, 10);
+    var q = SUPABASE_URL + '/rest/v1/annunci_pubblicitari?select=impresa_id'
+      + '&citta=ilike.' + encodeURIComponent(c) + '&stato=eq.pagato&data_fine=gte.' + oggi + '&impresa_id=not.is.null';
+    var fuori = {};
+    try {
+      var r = await fetch(q, { headers: { apikey: SUPABASE_ANON_KEY } });
+      if (r.ok) (await r.json()).forEach(function (x) { if (x && x.impresa_id) fuori[String(x.impresa_id)] = 1; });
+    } catch (e) {}
+    return fuori;
+  }
+
   async function cerca(c) {
     var q = SUPABASE_URL + '/rest/v1/imprese_pubbliche'
       + '?select=id,nome,mestiere,logo_url'
@@ -304,6 +316,10 @@
     CITTA = cittaPagina();
     if (!CITTA) return;
     var lista = await cerca(CITTA);
+    // 10 dic 2026 (Alex): chi ha comprato uno spazio in questa citta' non
+    // compare anche tra i loghi regalati.
+    var pag = await paganti(CITTA);
+    lista = lista.filter(function (o) { return !pag[String(o.id)]; });
     var ids = idDellaPagina();
     if (ids) lista = lista.filter(function (o) { return ids[String(o.id)]; });
     if (!lista.length) return;

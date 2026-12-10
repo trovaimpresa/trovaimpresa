@@ -222,6 +222,8 @@
       + 'font-size:clamp(12px,1vw,17px);letter-spacing:.03em;text-align:center;height:32px;line-height:32px;padding:0 8px;white-space:nowrap;overflow:hidden;cursor:pointer'
       + '}.ti-vendi:hover{background:#e1e7ef}'
       + 'a[data-stato=ospite] .ti-vendi{border-radius:0 0 12px 12px}'
+      // 10 dic 2026: fuori dal telefono il nome sta sotto il cartello, nella fascia non serve
+      + '.ti-spazio-citta:not(.ti-spazio-tel) .ti-imp-nome{display:none}'
       + '.ti-preso,.ti-preso:hover{background:#e8f5ec;color:#1b5e34;cursor:default;font-size:clamp(11px,.85vw,15px);letter-spacing:0}'
       + '.ti-cliccabile:has(.ti-vendi) .ti-frec{bottom:40px}'
       // 9 dic 2026 (Alex: «si vedono male»): la fascia da 32 px rubava posto
@@ -290,6 +292,52 @@
     setTimeout(prova, 1500);
   }
 
+  // 10 dic 2026 (Alex: «quella regalata si vede molto meglio»): la locandina
+  // laterale di chi ha pagato prende la stessa forma delle schede regalate —
+  // fascia sotto («Vedi l'impresa →», porta alla sua scheda come il resto) e
+  // nome + mestiere sotto il cartello. Stessa altezza, stessa riga.
+  // 10 dic 2026 (Alex): «foto pulita e i suoi dati li mettiamo sotto la locandina»
+  function telBello(t) {
+    var n = String(t || '').replace(/[^0-9+]/g, '').replace(/^(\+39|0039)/, '');
+    if (!/^[0-9]{6,11}$/.test(n)) return '';
+    return n.length === 10 ? n.slice(0, 3) + ' ' + n.slice(3, 6) + ' ' + n.slice(6) : n;
+  }
+  function bandaImpresa(a, ann, inAlto) {
+    stileCartelli();
+    if (a.querySelector('.ti-vendi')) return;
+    var info = ann.impresa_id && PAGANTI[String(ann.impresa_id)];
+    var tel = info ? telBello(info.telefono) : '';
+    var b = document.createElement('span');
+    b.className = 'ti-vendi ti-vendi-imp';
+    // in alto non c'e' posto sotto: nome e telefono stanno nella fascia
+    if (inAlto && info) b.textContent = (info.nome || '') + (tel ? ' \u00b7 \u260e ' + tel : '') + ' \u2192';
+    else {
+      // sul telefono il nome sotto non si vede: allora sta nella fascia
+      b.innerHTML = '<span class="ti-imp-nome"></span>Vedi l\u2019impresa \u2192';
+      if (info) b.firstChild.textContent = (info.nome || '') + ' \u00b7 ';
+    }
+    a.appendChild(b);
+    if (inAlto) { b.style.borderRadius = '0 0 12px 12px'; return; }
+    if (!info) return;
+    a.style.containerType = 'inline-size';
+    a.style.overflow = 'visible';
+    a.style.background = '#fff';
+    var im = a.querySelector(':scope>img');
+    if (im) im.style.borderRadius = '12px 12px 0 0';
+    b.style.borderRadius = '0 0 12px 12px';
+    var tx = document.createElement('div');
+    tx.className = 'ti-nome-sotto';
+    tx.style.cssText = 'position:absolute;left:0;right:0;top:calc(100% + 6px);text-align:center';
+    var nm = document.createElement('div');
+    nm.textContent = info.nome || '';
+    nm.style.cssText = 'font-weight:800;color:#0a2a4d;font-size:clamp(14px,5.2cqw,26px);line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
+    var ms = document.createElement('div');
+    ms.textContent = [info.mestiere || '', tel ? '\u260e ' + tel : ''].filter(Boolean).join(' \u00b7 ');
+    ms.style.cssText = 'color:#5b6b80;font-size:clamp(12px,3.6cqw,18px);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
+    tx.appendChild(nm); tx.appendChild(ms);
+    a.appendChild(tx);
+  }
+
   // 30 nov 2026 (Alex): sotto lo spazio comprato si scrive quando e' stato preso.
   function bandaAcquistato(a, ann) {
     stileCartelli();
@@ -317,7 +365,9 @@
     s.textContent = '.ti-spazio-tel{display:block!important;position:relative!important;'
       + 'width:100%;max-width:420px;margin:16px auto;aspect-ratio:400/260;'
       + 'border-radius:12px;overflow:hidden;text-decoration:none;'
-      + 'box-shadow:0 2px 12px rgba(0,0,0,.12)}';
+      + 'box-shadow:0 2px 12px rgba(0,0,0,.12)}'
+      + '.ti-spazio-tel .ti-nome-sotto{display:none}';
+
     document.head.appendChild(s);
   }
 
@@ -439,7 +489,12 @@
 
   async function avvia() {
     var venduti = await cercaVenduti();
-    OSPITI = await cercaOspiti();
+    // 10 dic 2026 (Alex): chi ha comprato uno spazio in questa pagina NON
+    // compare anche in un posto regalato (Flcostruzioni usciva due volte).
+    var paganti = {};
+    Object.keys(venduti).forEach(function (k) { if (venduti[k].impresa_id) paganti[String(venduti[k].impresa_id)] = 1; });
+    OSPITI = (await cercaOspiti()).filter(function (o) { return !paganti[String(o.id)]; });
+    PAGANTI = await nomiPaganti(Object.keys(paganti));
     IN_ALTO.forEach(function (id) { if (venduti[id]) VENDUTI_ALTO[id] = venduti[id]; });
     creaColonna(venduti);
     creaExtra();
@@ -448,6 +503,20 @@
     window.addEventListener('load', sistema);
     setTimeout(sistema, 600);
     setTimeout(sistema, 1600);
+  }
+
+  // 10 dic 2026: nome e mestiere di chi ha pagato, per scriverli SOTTO la sua
+  // locandina laterale come nelle schede regalate (stessa altezza, stessa riga).
+  var PAGANTI = {};
+  async function nomiPaganti(ids) {
+    if (!ids.length) return {};
+    var url = SUPABASE_URL + '/rest/v1/imprese_pubbliche?select=id,nome,mestiere,telefono&id=in.(' + ids.map(Number).filter(Boolean).join(',') + ')';
+    var fuori = {};
+    try {
+      var r = await fetch(url, { headers: { apikey: SUPABASE_ANON_KEY } });
+      if (r.ok) (await r.json()).forEach(function (i) { fuori[String(i.id)] = i; });
+    } catch (e) {}
+    return fuori;
   }
 
   // --- chi ha pagato questi spazi in questa citta' -------------------------
@@ -676,7 +745,7 @@
 
       a.appendChild(im);
       frecciaSu(a);
-      if (!ann) bandaVendita(a, v.spazio); else bandaAcquistato(a, ann);
+      if (!ann) bandaVendita(a, v.spazio); else { bandaAcquistato(a, ann); bandaImpresa(a, ann); }
       document.body.appendChild(a);
       if (ann && ann.id) guardaQuando(a, ann.id);
     });
@@ -765,6 +834,7 @@
     if (getComputedStyle(a).position === 'static') a.style.position = 'relative';
     frecciaSu(a);
     bandaAcquistato(a, ann);
+    bandaImpresa(a, ann, true);   // 10 dic 2026: nome e telefono sotto la locandina grande
     if (ann.id) guardaQuando(a, ann.id);
   }
 
