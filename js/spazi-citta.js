@@ -309,18 +309,23 @@
     var tel = info ? telBello(info.telefono) : '';
     var b = document.createElement('span');
     b.className = 'ti-vendi ti-vendi-imp';
-    // in alto non c'e' posto sotto: nome e telefono stanno nella fascia
-    if (inAlto && info) b.textContent = (info.nome || '') + (tel ? ' \u00b7 \u260e ' + tel : '') + ' \u2192';
+    // 10 dic 2026 (Alex): «qualunque sia la loro locandina, in basso fuori dalla
+    // locandina mettiamo sempre nome e mestiere, in grande, come le regalate».
+    // Anche quella grande in alto: al computer sotto c'e' posto. Sul telefono
+    // sotto c'e' la fascia blu: li' nome e telefono restano nella fascia.
+    var sottoAlto = inAlto && info && !window.matchMedia(TELEFONO).matches;
+    if (inAlto && info && !sottoAlto) b.textContent = (info.nome || '') + (tel ? ' \u00b7 \u260e ' + tel : '') + ' \u2192';
+    else if (sottoAlto) b.textContent = 'Vedi l\u2019impresa \u2192';
     else {
       // sul telefono il nome sotto non si vede: allora sta nella fascia
       b.innerHTML = '<span class="ti-imp-nome"></span>Vedi l\u2019impresa \u2192';
       if (info) b.firstChild.textContent = (info.nome || '') + ' \u00b7 ';
     }
     a.appendChild(b);
-    if (inAlto) { b.style.borderRadius = '0 0 12px 12px'; return; }
+    if (inAlto && !sottoAlto) { b.style.borderRadius = '0 0 12px 12px'; return; }
     if (!info) return;
     a.style.containerType = 'inline-size';
-    a.style.overflow = 'visible';
+    a.style.setProperty('overflow', 'visible', 'important');
     a.style.background = '#fff';
     var im = a.querySelector(':scope>img');
     if (im) im.style.borderRadius = '12px 12px 0 0';
@@ -330,10 +335,11 @@
     tx.style.cssText = 'position:absolute;left:0;right:0;top:calc(100% + 6px);text-align:center';
     var nm = document.createElement('div');
     nm.textContent = info.nome || '';
-    nm.style.cssText = 'font-weight:800;color:#0a2a4d;font-size:clamp(14px,5.2cqw,26px);line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
+    // quella grande in alto e' piu' larga: il nome viene piu' grande (fino a 34 px)
+    nm.style.cssText = 'font-weight:800;color:#0a2a4d;font-size:' + (sottoAlto ? 'clamp(18px,6.4cqw,34px)' : 'clamp(14px,5.2cqw,26px)') + ';line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
     var ms = document.createElement('div');
     ms.textContent = [info.mestiere || '', tel ? '\u260e ' + tel : ''].filter(Boolean).join(' \u00b7 ');
-    ms.style.cssText = 'color:#5b6b80;font-size:clamp(12px,3.6cqw,18px);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
+    ms.style.cssText = 'color:#5b6b80;font-size:' + (sottoAlto ? 'clamp(13px,4cqw,20px)' : 'clamp(12px,3.6cqw,18px)') + ';margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
     tx.appendChild(nm); tx.appendChild(ms);
     a.appendChild(tx);
   }

@@ -85,6 +85,67 @@
       .nav-links{display:none;}
       .ins-img{width:100%;}
     }
+    /* 10 dic 2026 — Sistemala da solo / Fatelo voi / 4 proposte */
+    .ins-largo{flex:1 1 100%;min-width:0;}
+    .sez{border-radius:12px;padding:16px;margin-top:14px}
+    .sez-blu{border:2px solid #cfe0ff;background:#f5f9ff}
+    .sez-ar{border:2px solid #ff8800;background:#fff6ea}
+    .sez-verde{border:2px solid #1a7f43;background:#f3fbf6}
+    .sez-t{font-weight:800;font-size:18px;color:#0a2a4d}
+    .sez-s{font-size:15px;color:#4b5d73;margin:3px 0 12px}
+    .tasti{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+    .tasto{background:#fff;border:2px solid #dbe3ec;border-radius:12px;padding:14px 8px;text-align:center;font-weight:800;font-size:14px;color:#0a2a4d;cursor:pointer;font-family:inherit}
+    .tasto .ic{font-size:28px;display:block;margin-bottom:4px}
+    .tasto:hover{border-color:#a9c6ff}
+    .tasto.on{border-color:var(--verde);background:#eaf2ff;color:var(--verde)}
+    .pan{margin-top:14px}
+    .galleria{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:14px}
+    .gfoto{position:relative;aspect-ratio:1;border-radius:8px;border:3px solid transparent;padding:0;overflow:hidden;cursor:pointer;background:#e7ecf2}
+    .gfoto img{width:100%;height:100%;object-fit:cover;display:block}
+    .gfoto.sel{border-color:var(--verde);box-shadow:0 0 0 3px #bcd4ff}
+    .gfoto.sel:after{content:'✓';position:absolute;top:4px;right:4px;background:var(--verde);color:#fff;border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800}
+    .ante{margin-top:14px;background:#fff;border:1px solid #e3e9f0;border-radius:12px;padding:14px}
+    .ante-t{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+    .ante-t b{font-size:16px;color:#0a2a4d}
+    .sw{display:inline-flex;border:1.5px solid #dbe3ec;border-radius:20px;overflow:hidden}
+    .sw button{border:0;background:#fff;padding:7px 14px;color:#4b5d73;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+    .sw button.on{background:#0a2a4d;color:#fff}
+    .pagina{border:1px solid #dfe5ec;border-radius:8px;background:#f7f9fc;padding:10px;display:grid;grid-template-columns:1fr 2.4fr 1fr;gap:10px}
+    .pagina.tel{grid-template-columns:1fr;max-width:340px;margin:0 auto}
+    .pg-barra{grid-column:1/-1;height:20px;background:#fff;border-radius:4px;display:flex;align-items:center;padding:0 8px;font-size:11px;color:#999}
+    .pg-col{display:flex;flex-direction:column;gap:8px;min-width:0}
+    .pg-blk{background:#e7ecf2;border-radius:6px;height:46px}
+    .pg-mio{border-radius:8px;outline:3px solid #ff8800;outline-offset:2px;overflow:hidden;background:#fff}
+    .pg-mio img{width:100%;aspect-ratio:400/260;object-fit:cover;display:block}
+    .pg-fascia{background:#eef2f7;color:#0a2a4d;font-size:11px;font-weight:800;padding:5px 6px;text-align:center}
+    .pg-nome{font-weight:900;color:#0a2a4d;font-size:15px;text-align:center;line-height:1.2;margin-top:4px;text-transform:uppercase}
+    .pg-mest{font-size:12px;color:#5f6c7b;text-align:center}
+    .freccia-qui{font-size:12px;font-weight:800;color:#c45e28;text-align:center}
+    .sez textarea{width:100%;font:inherit;font-size:15px;padding:10px;border:1.5px solid #e3c9a0;border-radius:8px;background:#fff;resize:vertical}
+    .sez textarea.err{border-color:#c92a2a;background:#fffafa}
+    .lab{display:block;font-weight:800;font-size:15px;color:#0a2a4d;margin-bottom:6px}
+    .lab i{color:#c92a2a;font-style:normal}
+    .cont{font-size:13px;color:#8a97a8;text-align:right;margin-top:3px}
+    .errore{color:#c92a2a;font-weight:700;font-size:14px;margin-top:6px}
+    .avviso-ar{background:#fff4e5;border:2px solid #b26a00;border-radius:12px;padding:12px 14px;font-weight:800;color:#b26a00;font-size:16px}
+    .avviso-ok{background:#e7f6ec;border:2px solid #1a7f43;border-radius:12px;padding:10px 14px;font-weight:700;color:#1a7f43;font-size:15px;margin-bottom:10px}
+    .hai-scritto{font-size:14px;color:#4b5d73;margin-top:8px}
+    .btn-ar{background:#ff8800}.btn-ar:hover{background:#e67a00}
+    .btn-verde{background:#1a7f43}.btn-verde:hover{background:#156a37}
+    .btn-out-ar{color:#c45e28;border-color:#e8733a}
+    .prop{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+    .pc{background:#fff;border:3px solid #e3e9f0;border-radius:14px;padding:10px;cursor:pointer;font-family:inherit;text-align:left}
+    .pc img{width:100%;aspect-ratio:400/260;object-fit:cover;border-radius:8px;display:block;background:#f1f5f9}
+    .pc.sel{border-color:#1a7f43;box-shadow:0 0 0 4px #c9ecd5}
+    .pc-n{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-weight:800;color:#0a2a4d;font-size:16px}
+    .radio{width:26px;height:26px;border-radius:50%;border:3px solid #c9d2dd;display:inline-block}
+    .pc.sel .radio{border-color:#1a7f43;background:radial-gradient(#1a7f43 45%,#fff 50%)}
+    @media(max-width:640px){
+      .tasti{grid-template-columns:repeat(2,1fr)}
+      .galleria{grid-template-columns:repeat(3,1fr)}
+      .prop{grid-template-columns:1fr}
+      .ins-largo .riga-azioni .btn{width:100%}
+    }
   </style>
   <link rel="stylesheet" href="/css/mobile.css?v=3">
 <style>
@@ -223,7 +284,7 @@ function statoDi(a){
 async function carica(){
   const box = document.getElementById('contenuto');
   const res = await sb.from('annunci_pubblicitari')
-    .select('id,spazio_id,citta,logo_url,link_url,data_inizio,data_fine,stato,prezzo,rinnovo_auto,disdetto_il,sistemazione_richiesta_il,sistemazione_fatta_il')
+    .select('id,spazio_id,citta,logo_url,link_url,data_inizio,data_fine,stato,prezzo,rinnovo_auto,disdetto_il,sistemazione_richiesta_il,sistemazione_fatta_il,sistemazione_nota,sistemazione_proposte')
     .eq('impresa_id', currentImpresa.id)
     .order('data_fine', { ascending: false });
 
@@ -334,43 +395,24 @@ function numeriHTML(a){
   + '</div>';
 }
 
-// 30 nov 2026 (Alex): anche dopo la pubblicazione il cliente puo' chiederci
-// di migliorare la sua locandina. Gratis.
-function sistemazioneHTML(a){
-  let stato = '';
-  if (a.sistemazione_richiesta_il && !a.sistemazione_fatta_il) {
-    stato = '<div class="msg" style="color:#b26a00;font-weight:700;margin-top:8px">⏳ Richiesta inviata: ci lavoriamo e ti avvisiamo per email appena la nuova locandina è online.</div>';
-  } else if (a.sistemazione_fatta_il) {
-    stato = '<div class="msg" style="color:#1a7f43;font-weight:700;margin-top:8px">✅ La tua locandina è stata sistemata da noi. Se non ti piace, chiedici un\'altra modifica.</div>';
-  }
-  return '<div style="border:2px solid #ff8800;background:#fff6ea;border-radius:12px;padding:12px 14px;margin:10px 0">'
-    + '<div style="font-weight:800;font-size:16px;color:#0a2a4d">🪄 Vuoi che la sistemiamo noi?</div>'
-    + '<div style="font-size:14px;color:#4b5d73;margin:3px 0 8px">Ti prepariamo noi una locandina migliore, gratis.</div>'
-    + '<textarea id="snota-'+a.id+'" rows="2" maxlength="500" placeholder="Vuoi dirci qualcosa? (colori, scritte, foto da usare)" style="width:100%;box-sizing:border-box;font:inherit;padding:8px;border:1px solid #e3c9a0;border-radius:8px"></textarea>'
-    + '<button class="btn" style="margin-top:8px;background:#ff8800" data-azione="sistema" data-id="'+a.id+'" id="sbtn-'+a.id+'">Sì, migliorate la mia locandina</button>'
-    + stato
-  + '</div>';
-}
-
+// 10 dic 2026: «Sistemala da solo», «Fatelo voi» e le 4 proposte stanno in js/inserzioni-locandina.js
 function cardAttiva(a){
   return '<div class="ins">'
     + imgHTML(a, 'prev-'+a.id)
     + '<div class="ins-body">'
       + intestazione(a)
       + numeriHTML(a)
-      + sistemazioneHTML(a)
-      + '<div style="margin:10px 0 4px"><button class="btn btn-out" data-azione="ritaglia" data-id="'+a.id+'">✋ Sposta e ingrandisci la mia immagine</button></div>'
-      + '<div id="rit-'+a.id+'"></div>'
-      + '<label class="f" for="file-'+a.id+'">Cambia immagine (PNG o JPG) — si adatta da sola allo spazio</label>'
-      + '<input type="file" id="file-'+a.id+'" accept="image/png,image/jpeg">'
-      + '<label class="f" for="link-'+a.id+'">Link di destinazione</label>'
+      + '<div class="msg" id="msg-'+a.id+'"></div>'
+    + '</div>'
+    + locandinaHTML(a)
+    + '<div class="ins-largo" style="margin-top:14px">'
+      + '<label class="f" for="link-'+a.id+'">Link di destinazione (dove porta il clic)</label>'
       + '<input type="url" id="link-'+a.id+'" value="'+(a.link_url||'')+'" placeholder="https://iltuosito.it">'
       + '<div class="riga-azioni">'
-        + '<button class="btn" id="btn-'+a.id+'" data-azione="salva" data-id="'+a.id+'">Salva modifiche</button>'
+        + '<button class="btn btn-out" id="btn-'+a.id+'" data-azione="salva" data-id="'+a.id+'">Salva il link</button>'
         + (a.rinnovo_auto
             ? '<button class="btn btn-out" id="disd-'+a.id+'" data-azione="disdici" data-id="'+a.id+'">Disdici</button>'
             : '')
-        + '<span class="msg" id="msg-'+a.id+'"></span>'
       + '</div>'
     + '</div>'
   + '</div>';
@@ -530,31 +572,13 @@ function apriRitaglio(id){
   });
 }
 
-async function chiediSistemazione(id, btn){
-  const nota = (document.getElementById('snota-'+id) || {}).value || '';
-  if (btn) { btn.disabled = true; btn.textContent = 'Invio…'; }
-  try {
-    const r = await sb.rpc('chiedi_sistemazione_locandina', { p_annuncio: id, p_nota: nota.trim() });
-    if (r.error) throw new Error(r.error.message);
-    if (!r.data || !r.data.ok) throw new Error('Richiesta non consentita su questa inserzione.');
-    fetch('/.netlify/functions/richiesta-sistemazione-locandina', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true,
-      body: JSON.stringify({ annuncio_id: id })
-    });
-    await carica();
-  } catch (e) {
-    alert('Richiesta non riuscita: ' + e.message);
-    if (btn) { btn.disabled = false; btn.textContent = 'Sì, migliorate la mia locandina'; }
-  }
-}
-
 async function salva(id, btn){
   btn = btn || document.getElementById('btn-'+id);
   const msg   = document.getElementById('msg-'+id);
   const campoF = document.getElementById('file-'+id);
   const campoL = document.getElementById('link-'+id);
-  if (!campoF || !campoL) return;   // elenco ridisegnato nel frattempo
-  const file = campoF.files[0];
+  if (!campoL) return;   // elenco ridisegnato nel frattempo
+  const file = campoF && campoF.files[0];   // 10 dic 2026: la foto ora passa da «Sistemala da solo»
   let link = campoL.value.trim();
   { const n = puliscilinkBanner(link); if (n === false) { link = '??'; } else { link = n || ''; } }
 
@@ -597,15 +621,16 @@ async function salva(id, btn){
     if (!res.data || !res.data.length) throw new Error('Modifica non consentita su questa inserzione.');
 
     if (patch.logo_url) document.getElementById('prev-'+id).src = patch.logo_url;
-    document.getElementById('file-'+id).value = '';
+    if (campoF) campoF.value = '';
     esito('✅ Salvato, la modifica è già online.', '#1a7f43');
   } catch (e) {
     esito('❌ ' + e.message, '#c92a2a');
   }
 
-  if (btn) { btn.disabled = false; btn.textContent = 'Salva modifiche'; }
+  if (btn) { btn.disabled = false; btn.textContent = 'Salva il link'; }
 }
 </script>
+<script src="/js/inserzioni-locandina.js?v=1"></script>
 <script src="/cookie-banner.js"></script>
 <script src="/js/freccia-indietro.js"></script>
 

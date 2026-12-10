@@ -2770,10 +2770,12 @@ function pubStatoReale(a) {
   return a.stato || 'pending';
 }
 
-/* 30 nov 2026 — LOCANDINE DA SISTEMARE. Il cliente ha spuntato «Vuoi che la
-   sistemiamo noi?» (nel modulo d'acquisto o in Le mie inserzioni). Qui Alex vede
-   la richiesta, carica la locandina sistemata e la mette online: il cliente
-   riceve una email. Gratis per chi compra. */
+/* 30 nov 2026 — LOCANDINE DA SISTEMARE. 10 dic 2026: giro delle 4 proposte.
+   Il cliente scrive cosa vuole (obbligatorio) -> qui Alex carica 4 proposte
+   (dalle foto dell'impresa o dal computer) -> il cliente riceve l'email e
+   sceglie dal suo pannello -> va online da sola e Alex riceve l'avviso. */
+const _prop = {};          // id annuncio -> [dataURL|null, x4]
+const _propFoto = {};      // id annuncio -> foto dell'impresa
 function renderPubRichieste() {
   let box = document.getElementById('pub-richieste');
   if (!box) {
@@ -2782,26 +2784,127 @@ function renderPubRichieste() {
     box = document.createElement('div'); box.id = 'pub-richieste';
     ril.parentNode.insertBefore(box, ril.nextSibling);
   }
-  const da = _pubData.filter(a => a.sistemazione_richiesta_il && !a.sistemazione_fatta_il);
+  const da = _pubData.filter(a => a.sistemazione_richiesta_il && !a.sistemazione_fatta_il)
+    .sort((x, y) => String(y.sistemazione_richiesta_il).localeCompare(String(x.sistemazione_richiesta_il)));
   if (!da.length) { box.innerHTML = ''; return; }
+  const daFare = da.filter(a => !(Array.isArray(a.sistemazione_proposte) && a.sistemazione_proposte.length)).length;
+  const bt = 'border:0;border-radius:8px;padding:10px 16px;font-weight:700;font-size:15px;cursor:pointer;font-family:inherit;';
   box.innerHTML = '<div style="border:2px solid #ff8800;background:#fff6ea;border-radius:14px;padding:16px;margin:16px 0">'
-    + '<div style="font-weight:800;font-size:18px;color:#0a2a4d;margin-bottom:10px">🪄 Locandine da sistemare (' + da.length + ')</div>'
+    + '<div style="font-weight:800;font-size:19px;color:#0a2a4d;margin-bottom:4px">🪄 Locandine da preparare: ' + daFare + '</div>'
+    + (da.length > daFare ? '<div style="font-size:14px;color:#4b5d73">In attesa della scelta del cliente: ' + (da.length - daFare) + '</div>' : '')
     + da.map(a => {
         const nome = (a._imp && (a._imp.nome_attivita || a._imp.nome)) || ('#' + a.impresa_id);
-        return '<div style="display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;background:#fff;border:1px solid #f0d9b5;border-radius:10px;padding:12px;margin-top:10px">'
-          + '<a href="' + esc(a.logo_url) + '" target="_blank"><img src="' + esc(a.logo_url) + '" alt="" style="width:150px;height:98px;object-fit:contain;background:#f1f5f9;border-radius:8px;display:block"></a>'
-          + '<div style="flex:1;min-width:220px"><div style="font-weight:800;color:#0a2a4d;font-size:16px">' + esc(nome) + '</div>'
-          + '<div style="font-size:14px;color:#4b5d73">' + esc(a.spazio_id) + ' · ' + esc(a.citta) + (a._imp && a._imp.email ? ' · ' + esc(a._imp.email) : '') + '</div>'
-          + '<div style="font-size:14px;margin-top:4px">' + (a.sistemazione_nota ? '«' + esc(a.sistemazione_nota) + '»' : '<span style="color:#94a3b8">nessuna nota</span>') + '</div>'
-          + '<div style="margin-top:8px"><button style="background:#0a2a4d;color:#fff;border:0;border-radius:8px;padding:9px 14px;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit;" onclick="ritagliaLocandinaPub(\'' + a.id + '\')">✋ Sposta e ingrandisci</button></div>'
+        const inviate = Array.isArray(a.sistemazione_proposte) && a.sistemazione_proposte.length;
+        if (!_prop[a.id]) _prop[a.id] = [null, null, null, null];
+        let h = '<div style="background:#fff;border:1px solid #f0d9b5;border-radius:12px;padding:14px;margin-top:12px">'
+          + '<div style="font-weight:800;color:#0a2a4d;font-size:17px">' + esc(nome) + ' <span style="font-size:13px;font-weight:700;padding:3px 10px;border-radius:20px;' + (inviate ? 'background:#e7f6ec;color:#1a7f43">Proposte inviate' : 'background:#fff4e5;color:#b26a00">Da fare') + '</span></div>'
+          + '<div style="font-size:14px;color:#4b5d73;margin-top:2px">' + esc(a.spazio_id) + ' · ' + esc(a.citta)
+          + (a._imp && a._imp.email ? ' · ' + esc(a._imp.email) : '') + (a._imp && a._imp.telefono ? ' · ☎ ' + esc(a._imp.telefono) : '')
+          + ' · chiesta il ' + new Date(a.sistemazione_richiesta_il).toLocaleDateString('it-IT') + '</div>'
+          + '<div style="background:#fff;border-left:5px solid #ff8800;padding:10px 12px;border-radius:6px;font-size:16px;margin-top:8px;box-shadow:0 0 0 1px #f0d9b5 inset">'
+          + (a.sistemazione_nota ? '«' + esc(a.sistemazione_nota) + '»' : '<span style="color:#94a3b8">nessuna nota</span>') + '</div>'
+          + '<div style="display:flex;gap:12px;align-items:center;margin-top:10px;flex-wrap:wrap"><span style="font-size:14px;color:#4b5d73">Locandina attuale:</span>'
+          + '<a href="' + esc(a.logo_url) + '" target="_blank"><img src="' + esc(a.logo_url) + '" alt="" style="width:120px;height:78px;object-fit:cover;border-radius:6px;display:block;background:#f1f5f9"></a></div>';
+        if (inviate) {
+          h += '<div style="font-weight:800;margin-top:12px;color:#1a7f43">✅ Proposte inviate il ' + new Date(a.sistemazione_proposte_il).toLocaleDateString('it-IT') + ': aspettiamo la sua scelta</div>'
+            + '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px">'
+            + a.sistemazione_proposte.map((u, k) => '<a href="' + esc(u) + '" target="_blank" style="position:relative;display:block"><img src="' + esc(u) + '" alt="" style="width:100%;aspect-ratio:400/260;object-fit:cover;border-radius:8px;display:block"><b style="position:absolute;top:4px;left:6px;color:#fff;text-shadow:0 1px 3px #000">' + (k + 1) + '</b></a>').join('')
+            + '</div>';
+        } else {
+          const p = _prop[a.id], piene = p.filter(Boolean).length;
+          h += '<div style="font-weight:800;margin-top:14px;color:#0a2a4d">Le sue foto <span style="font-weight:400;font-size:14px;color:#4b5d73">(tocca una foto: va nella prima casella vuota)</span></div>'
+            + '<div id="pfoto-' + a.id + '">' + (_propFoto[a.id]
+                ? (_propFoto[a.id].length
+                    ? '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-top:8px">' + _propFoto[a.id].map(u => '<img src="' + esc(u) + '" alt="" loading="lazy" onclick="propUsaFoto(\'' + a.id + '\', this.src)" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;cursor:pointer;border:2px solid #e3e9f0">').join('') + '</div>'
+                    : '<div style="color:#94a3b8;margin-top:6px">Non ha foto nel profilo.</div>')
+                : '<button style="' + bt + 'background:#eef1f5;color:#0a2a4d;margin-top:8px" onclick="propCaricaFoto(\'' + a.id + '\')">🖼️ Mostra le sue foto</button>') + '</div>'
+            + '<div style="font-weight:800;margin-top:14px;color:#0a2a4d">Le 4 proposte</div>'
+            + '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:8px">'
+            + p.map((d, k) => d
+                ? '<div style="position:relative"><img src="' + d + '" alt="" style="width:100%;aspect-ratio:400/260;object-fit:cover;border-radius:10px;border:2px solid #1a7f43;display:block">'
+                  + '<b style="position:absolute;top:6px;left:8px;color:#fff;text-shadow:0 1px 3px #000;font-size:18px">' + (k + 1) + '</b>'
+                  + '<button title="Togli" onclick="propTogli(\'' + a.id + '\',' + k + ')" style="position:absolute;top:6px;right:6px;border:0;border-radius:50%;width:28px;height:28px;background:#fff;color:#c92a2a;font-weight:800;cursor:pointer">✕</button></div>'
+                : '<label style="border:2px dashed #b9c6d6;border-radius:10px;aspect-ratio:400/260;display:flex;align-items:center;justify-content:center;flex-direction:column;color:#6b7a8d;font-weight:800;font-size:15px;background:#fafcff;cursor:pointer">'
+                  + '<span style="font-size:28px">＋</span>Carica la ' + (k + 1)
+                  + '<input type="file" accept="image/png,image/jpeg" style="display:none" onchange="propFile(\'' + a.id + '\',' + k + ',this)"></label>').join('')
+            + '</div>'
+            + '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px">'
+            + '<button id="pmanda-' + a.id + '" ' + (piene === 4 ? '' : 'disabled ') + 'style="' + bt + (piene === 4 ? 'background:#1a7f43;color:#fff' : 'background:#c9d2dd;color:#fff;cursor:default') + '" onclick="propManda(\'' + a.id + '\', this)">📧 Manda le 4 proposte al cliente</button>'
+            + (piene === 4 ? '' : '<span style="font-size:14px;color:#8a97a8">Caselle piene: ' + piene + ' su 4</span>') + '</div>';
+        }
+        h += '<details style="margin-top:12px"><summary style="cursor:pointer;color:#4b5d73;font-size:14px">Altre azioni</summary>'
+          + '<div style="margin-top:8px"><button style="' + bt + 'background:#0a2a4d;color:#fff" onclick="ritagliaLocandinaPub(\'' + a.id + '\')">✋ Sposta e ingrandisci la sua</button></div>'
           + '<div id="sist-rit-' + a.id + '"></div>'
           + '<div style="margin-top:8px"><input type="file" id="sist-file-' + a.id + '" accept="image/png,image/jpeg"></div>'
           + '<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">'
-          + '<button style="background:#ff8800;color:#fff;border:0;border-radius:8px;padding:9px 14px;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit;" onclick="sistemaLocandinaPub(\'' + a.id + '\', false)">Metti online la sistemata</button>'
-          + '<button style="background:#eef1f5;color:#0a2a4d;border:0;border-radius:8px;padding:9px 14px;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit;" onclick="sistemaLocandinaPub(\'' + a.id + '\', true)">Segna fatta senza cambiare</button>'
-          + '</div></div></div>';
+          + '<button style="' + bt + 'background:#ff8800;color:#fff" onclick="sistemaLocandinaPub(\'' + a.id + '\', false)">Metti online subito questa (senza proposte)</button>'
+          + '<button style="' + bt + 'background:#eef1f5;color:#0a2a4d" onclick="sistemaLocandinaPub(\'' + a.id + '\', true)">Segna fatta senza cambiare</button>'
+          + '</div></details></div>';
+        return h;
       }).join('')
     + '</div>';
+}
+
+// Un'immagine (Image gia' caricata) -> JPEG 800x520 adattato allo spazio
+function propAdatta(img) {
+  let c = window.tiAdatta && window.tiAdatta.canvas(img, 800, 520);
+  if (!c) {
+    c = document.createElement('canvas'); c.width = 800; c.height = 520;
+    const k = Math.max(800 / img.width, 520 / img.height);
+    c.getContext('2d').drawImage(img, (800 - img.width * k) / 2, (520 - img.height * k) / 2, img.width * k, img.height * k);
+  }
+  return c.toDataURL('image/jpeg', 0.88);
+}
+function propMetti(id, k, dataUrl) {
+  const p = _prop[id]; if (!p) return;
+  if (k == null) k = p.indexOf(null);
+  if (k < 0) { alert('Le 4 caselle sono piene: togline una con la ✕.'); return; }
+  p[k] = dataUrl; renderPubRichieste();
+}
+function propTogli(id, k) { if (_prop[id]) { _prop[id][k] = null; renderPubRichieste(); } }
+function propFile(id, k, inp) {
+  const f = inp.files && inp.files[0]; if (!f) return;
+  const url = URL.createObjectURL(f), im = new Image();
+  im.onload = () => { propMetti(id, k, propAdatta(im)); URL.revokeObjectURL(url); };
+  im.onerror = () => alert('Immagine non leggibile.');
+  im.src = url;
+}
+function propUsaFoto(id, src) {
+  const im = new Image(); im.crossOrigin = 'anonymous';
+  im.onload = () => propMetti(id, null, propAdatta(im));
+  im.onerror = () => alert('Questa foto non si riesce ad aprire.');
+  im.src = src;
+}
+async function propCaricaFoto(id) {
+  const box = document.getElementById('pfoto-' + id); if (box) box.innerHTML = '<div style="color:#4b5d73;margin-top:6px">Carico…</div>';
+  try {
+    const res = await fetch('/.netlify/functions/admin-sistema-locandina', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ u: adminU, p: adminP, id, foto: true })
+    });
+    const j = await res.json().catch(() => ({}));
+    if (!(res.ok && j.success)) throw new Error(j.error || 'non riuscito');
+    _propFoto[id] = j.foto || [];
+  } catch (e) { alert('Foto non caricate: ' + e.message); _propFoto[id] = null; }
+  renderPubRichieste();
+}
+async function propManda(id, btn) {
+  const p = _prop[id]; if (!p || p.filter(Boolean).length !== 4) return;
+  if (!confirm('Mando le 4 proposte al cliente per email?')) return;
+  btn.disabled = true; btn.textContent = 'Invio…';
+  try {
+    const res = await fetch('/.netlify/functions/admin-sistema-locandina', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ u: adminU, p: adminP, id, proposte: p })
+    });
+    const j = await res.json().catch(() => ({}));
+    if (!(res.ok && j.success)) throw new Error(j.error || 'invio non riuscito');
+    delete _prop[id];
+    await caricaPubblicitaClienti(false);
+  } catch (e) {
+    alert('Errore: ' + e.message);
+    btn.disabled = false; btn.textContent = '📧 Manda le 4 proposte al cliente';
+  }
 }
 
 // 30 nov 2026: Alex sposta/ingrandisce l'immagine del cliente e la mette online.

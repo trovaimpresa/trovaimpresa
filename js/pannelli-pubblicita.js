@@ -212,8 +212,12 @@
         + '</div>';
 
     var inAttesa = a.sistemazione_richiesta_il && !a.sistemazione_fatta_il;
-    var attesa = inAttesa
-      ? '<p class="tp-attesa">⏳ Ci stiamo lavorando: ti avvisiamo per email quando la nuova immagine è online.</p>'
+    // 10 dic 2026: giro delle 4 proposte
+    var pronte = inAttesa && Array.isArray(a.sistemazione_proposte) && a.sistemazione_proposte.length;
+    var attesa = pronte
+      ? '<p class="tp-attesa" style="color:#1a7f43">🎉 Le tue proposte sono pronte: <a href="le-mie-inserzioni.html" style="color:#1a7f43;font-weight:800">scegli quella che ti piace →</a></p>'
+      : inAttesa
+      ? '<p class="tp-attesa">⏳ Ci stiamo lavorando: ti mandiamo 4 proposte per email.</p>'
       : '';
 
     return '<div class="tp-ann" data-id="' + esc(a.id) + '">'
@@ -229,7 +233,7 @@
       + (inAttesa ? '' : '<button type="button" class="tp-altro" data-tp="chiedi">Chiedi di sistemarla</button>')
       + '</div>'
       + '<div class="tp-chiedi">'
-      + '<textarea rows="2" maxlength="500" placeholder="Cosa vuoi cambiare? (colori, scritte, foto)" data-no-dettato></textarea>'
+      + '<textarea rows="2" maxlength="500" placeholder="Cosa vuoi nella locandina? (obbligatorio) Es.: foto del bagno, scritta «Ristrutturazioni», colori blu" data-no-dettato></textarea>'
       + '<div class="tp-btn"><button type="button" class="tp-si" data-tp="manda">Manda la richiesta</button></div>'
       + '</div>'
       + '</div></div>';
@@ -259,6 +263,14 @@
         var card = b.closest('.tp-ann');
         var id = card.getAttribute('data-id');
         var nota = card.querySelector('textarea').value.trim();
+        // 10 dic 2026: senza descrizione la richiesta non parte
+        if (nota.length < 15) {
+          var mc = card.querySelector('.tp-errore');
+          if (!mc) { mc = document.createElement('p'); mc.className = 'tp-nota rossa tp-errore'; card.querySelector('.tp-chiedi').appendChild(mc); }
+          mc.textContent = '⚠️ Scrivi cosa vuoi (almeno 15 lettere): senza, non sappiamo cosa prepararti.';
+          card.querySelector('textarea').focus();
+          return;
+        }
         b.disabled = true; b.textContent = 'Invio…';
         try {
           var r = await sb.rpc('chiedi_sistemazione_locandina', { p_annuncio: id, p_nota: nota });
@@ -303,7 +315,7 @@
     var annunci = [], statAnn = {};
     try {
       var a = await sb.from('annunci_pubblicitari')
-        .select('id,citta,spazio_id,logo_url,data_inizio,data_fine,rinnovo_auto,disdetto_il,stato,sistemazione_richiesta_il,sistemazione_fatta_il')
+        .select('id,citta,spazio_id,logo_url,data_inizio,data_fine,rinnovo_auto,disdetto_il,stato,sistemazione_richiesta_il,sistemazione_fatta_il,sistemazione_proposte')
         .eq('impresa_id', imp.id).eq('stato', 'pagato').gte('data_fine', oggiTxt())
         .order('data_inizio', { ascending: false });   // in cima l'ultimo comprato
       annunci = a.data || [];

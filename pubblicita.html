@@ -501,8 +501,10 @@
           <input type="checkbox" id="sist-check" style="width:22px;height:22px;margin-top:3px;flex:0 0 auto;accent-color:#ff8800">
           <span style="flex:1;min-width:0">
             <span style="display:block;font-weight:800;font-size:17px;color:#0a2a4d">🪄 Vuoi che la sistemiamo noi?</span>
-            <span style="display:block;font-size:15px;color:#4b5d73;line-height:1.5;margin-top:3px">Ti prepariamo noi la locandina, <b>senza costi</b>. Intanto va online la tua: appena è pronta la nuova, la sostituiamo e ti avvisiamo. Potrai cambiarla quando vuoi.</span>
-            <textarea id="sist-nota" rows="2" maxlength="500" placeholder="Vuoi dirci qualcosa? (colori, scritte da mettere, foto da usare)" style="display:none;width:100%;box-sizing:border-box;margin-top:10px;font:inherit;font-size:15px;padding:10px;border:1px solid #e3c9a0;border-radius:8px"></textarea>
+            <span style="display:block;font-size:15px;color:#4b5d73;line-height:1.5;margin-top:3px">Ti prepariamo <b>4 proposte</b>, <b>senza costi</b>: tu scegli quella che ti piace. Intanto va online la tua. Potrai cambiarla quando vuoi.</span>
+            <span id="sist-nota-lab" style="display:none;font-weight:800;font-size:15px;color:#0a2a4d;margin-top:10px">Cosa vuoi nella locandina? <span style="color:#c92a2a">*</span></span>
+            <textarea id="sist-nota" rows="3" maxlength="500" placeholder="Es.: foto del bagno rifatto, scritta «Ristrutturazioni chiavi in mano», colori blu e bianco" style="display:none;width:100%;box-sizing:border-box;margin-top:6px;font:inherit;font-size:15px;padding:10px;border:1.5px solid #e3c9a0;border-radius:8px"></textarea>
+            <span id="sist-nota-err" style="display:none;color:#c92a2a;font-weight:700;font-size:14px;margin-top:6px">⚠️ Scrivi cosa vuoi (almeno 15 lettere): senza, non sappiamo cosa prepararti.</span>
           </span>
         </label>
       </div>
@@ -772,7 +774,7 @@ async function bozzaRiprendi() {
   aggiornaPrezziPeriodo(); aggiornaRiepilogo();
   document.getElementById('p-link').value = b.link || '';
   var sc = document.getElementById('sist-check');
-  if (sc && b.sist) { sc.checked = true; document.getElementById('sist-nota').style.display = 'block'; document.getElementById('sist-nota').value = b.nota || ''; }
+  if (sc && b.sist) { sc.checked = true; document.getElementById('sist-nota').style.display = 'block'; document.getElementById('sist-nota').value = b.nota || ''; var lbB = document.getElementById('sist-nota-lab'); if (lbB) lbB.style.display = 'block'; }
   if (!cittaSel) { showPage(2); return; }
   showPage(3);
   if (!b.img) return;
@@ -1534,7 +1536,15 @@ function ritRitaglia() {
 
 document.addEventListener('DOMContentLoaded', function () {
   var sc = document.getElementById('sist-check'), sn = document.getElementById('sist-nota');
-  if (sc && sn) sc.addEventListener('change', function () { sn.style.display = sc.checked ? 'block' : 'none'; });
+  if (sc && sn) sc.addEventListener('change', function () {
+    sn.style.display = sc.checked ? 'block' : 'none';
+    var lb = document.getElementById('sist-nota-lab'); if (lb) lb.style.display = sc.checked ? 'block' : 'none';
+    if (!sc.checked) { var er = document.getElementById('sist-nota-err'); if (er) er.style.display = 'none'; sn.style.borderColor = '#e3c9a0'; }
+  });
+  // 10 dic 2026: la scritta rossa sparisce appena il cliente scrive abbastanza
+  if (sn) sn.addEventListener('input', function () {
+    if (sn.value.trim().length >= 15) { var er = document.getElementById('sist-nota-err'); if (er) er.style.display = 'none'; sn.style.borderColor = '#e3c9a0'; }
+  });
 });
 
 document.addEventListener('DOMContentLoaded', function () {
@@ -1867,6 +1877,15 @@ async function inviaOrdine() {
   if (!spazioSel || !cittaSel) { alert('Seleziona posizione e città!'); return; }
   if (!document.getElementById('p-logo').files[0] && !window._logoRipreso) {
     alert('Carica l\'immagine del banner pubblicitario per procedere al pagamento.');
+    return;
+  }
+  // 10 dic 2026: «Fatelo voi» senza descrizione non parte (arrivava vuota)
+  var scK = document.getElementById('sist-check'), snK = document.getElementById('sist-nota');
+  if (scK && scK.checked && snK && snK.value.trim().length < 15) {
+    var erK = document.getElementById('sist-nota-err');
+    if (erK) erK.style.display = 'block';
+    snK.style.borderColor = '#c92a2a';
+    snK.scrollIntoView({ behavior: 'smooth', block: 'center' }); snK.focus();
     return;
   }
   // 1 dic 2026: l'accesso si chiede SOLO adesso; la scelta resta salvata
