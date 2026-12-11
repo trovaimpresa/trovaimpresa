@@ -25,10 +25,21 @@ try { if (/TrovaImpresaApp/i.test(navigator.userAgent)) { var _st = document.cre
   var android = /Android/.test(ua);
   var dentroSocial = /FBAN|FBAV|FB_IAB|Instagram|Line\/|WhatsApp/i.test(ua);
   var installata = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  /* 11 dic 2026 — ora le app vere sono sull'App Store: su iPhone l'invito non fa piu'
+     «aggiungi alla Home» ma porta all'App Store (ok di Alessio sull'anteprima).
+     Chiave nuova: chi aveva chiuso il vecchio invito vede una volta il nuovo.
+     Su Android resta il vecchio invito finche' le app non sono su Google Play. */
+  var dentroApp = /TrovaImpresaApp/i.test(ua);
+  var appStore = iphone || prova;
+  if (appStore) CHIAVE = CHIAVE.replace('ti-app-invito', 'ti-appstore-invito');
+  var linkStore = gest ? 'https://apps.apple.com/it/app/gestionale-edilizia/id6840325608'
+                       : 'https://apps.apple.com/it/app/trovaimpresa-italia/id6839027320';
+  var nomeApp = gest ? 'Gestionale Edilizia' : 'TrovaImpresa Italia';
+  var mela = '<svg width="22" height="22" viewBox="0 0 24 24" fill="#fff" aria-hidden="true" style="vertical-align:-4px;margin-right:8px"><path d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.8 1.2 1.8 2.6 3.1 2.5 1.3-.1 1.7-.8 3.2-.8s1.9.8 3.2.8c1.3 0 2.2-1.2 3-2.4.9-1.4 1.3-2.7 1.3-2.8-.1 0-2.5-1-2.5-4.2zM13.9 5c.7-.8 1.1-1.9 1-3-1 0-2.2.7-2.9 1.5-.6.7-1.2 1.8-1 2.9 1.1.1 2.2-.6 2.9-1.4z"/></svg>';
   var chiusa = false;
   try { chiusa = localStorage.getItem(CHIAVE) === '1'; } catch (e) {}
 
-  if (!prova && (installata || chiusa || dentroSocial || !(iphone || android))) return;
+  if (!prova && (dentroApp || installata || chiusa || dentroSocial || !(iphone || android))) return;
 
   var nome = gest ? 'il Gestionale' : 'TrovaImpresa';
   var icona = gest ? '/img/app/gestionale-192.png' : '/img/app/trovaimpresa-192.png';
@@ -66,24 +77,38 @@ try { if (/TrovaImpresaApp/i.test(navigator.userAgent)) { var _st = document.cre
     d.id = 'ti-app-invito';
     d.setAttribute('role', 'dialog');
     d.setAttribute('aria-label', 'Metti ' + nome + ' sul telefono');
+    if (appStore) {
+      d.setAttribute('aria-label', 'Scarica l\'app ' + nomeApp);
+      d.innerHTML = '<div class="r"><img class="ic" src="' + icona + '" alt="">'
+        + '<div class="t"><b>Scarica l\'app ' + nomeApp + '</b><span>Gratis per iPhone</span></div>'
+        + '<button class="x" type="button" aria-label="Chiudi">&times;</button></div>'
+        + '<a class="bt" href="' + linkStore + '" style="text-align:center;text-decoration:none;box-sizing:border-box">' + mela + 'Scarica dall\'App Store</a>';
+    } else
     d.innerHTML = '<div class="r"><img class="ic" src="' + icona + '" alt="">'
       + '<div class="t"><b>Metti ' + nome + ' sul telefono</b><span>Si apre come un\'app, con un tocco</span></div>'
       + '<button class="x" type="button" aria-label="Chiudi">&times;</button></div>'
       + '<button class="bt" type="button">' + (android && !iphone && !prova ? 'Installa' : 'Come si fa') + '</button>';
     document.body.appendChild(d);
+    // 11 dic 2026: spazio in fondo alla pagina, cosi' l'invito non copre piu' l'ultima riga
+    // (es. «Torna a TrovaImpresa» nella pagina d'accesso del gestionale)
+    var pbPrima = document.body.style.paddingBottom;
+    var pbBase = parseFloat(getComputedStyle(document.body).paddingBottom) || 0;
+    document.body.style.paddingBottom = (pbBase + d.offsetHeight + 20) + 'px';
+    function via() { document.body.style.paddingBottom = pbPrima; d.remove(); }
 
     d.querySelector('.x').onclick = function () {
       try { localStorage.setItem(CHIAVE, '1'); } catch (e) {}
-      d.remove();
+      via();
     };
+    if (appStore) return;
     d.querySelector('.bt').onclick = function () {
       var bt = this;
       if (promptAndroid) {
         promptAndroid.prompt();
-        promptAndroid.userChoice.then(function (r) { if (r && r.outcome === 'accepted') d.remove(); });
+        promptAndroid.userChoice.then(function (r) { if (r && r.outcome === 'accepted') via(); });
         return;
       }
-      if (d.querySelector('ol')) { d.remove(); return; }
+      if (d.querySelector('ol')) { via(); return; }
       var ol = document.createElement('ol');
       ol.innerHTML = (iphone || prova)
         ? '<li>Tocca <b>Condividi</b> ' + condividi + ' nella barra di Safari</li>'
