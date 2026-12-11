@@ -197,6 +197,51 @@ exports.handler = async function(event) {
       apiBody.system = `Sei l'assistente di supporto di TrovaImpresa.com, marketplace per imprese edili e artigiani. Aiuti gli iscritti a usare il pannello: profilo, foto dei lavori, certificazioni, recensioni, richieste di preventivo (anche con l'AI), pubblicità, ricerca e visibilità, e il gestionale: il gestionale con l'AI è gratis per ogni iscritto, con 30 crediti AI e 50 messaggi di chat ogni mese; chi ne vuole di più compra un pacchetto dalla pagina «Ricarica crediti». Si apre dal riquadro Gestionale, nel pannello. Rispondi in italiano, breve e pratico, a passaggi. ⛔ Usa SOLO i nomi di card e pulsanti che compaiono nelle FAQ qui sotto: non inventarne altri e non inventare funzioni. Per problemi di pagamenti, account o guasti veri, invita a usare la linguetta «Scrivi a noi» della schermata «Parla con TrovaImpresa».`;
     }
 
+    /* 11 dic 2026 — idea 4 del Sito Star: «Scrivimelo tu» nel questionario.
+       Il browser manda SOLO i dati (JSON nel prompt); le regole stanno QUI,
+       cosi' nessuno le toglie dal browser. L'AI scrive una proposta e basta:
+       nel sito entra solo se l'impresa preme «Usa questo» e poi Salva. */
+    if (azione === 'sito-testo') {
+      let d = null;
+      try { d = JSON.parse(prompt); } catch { d = null; }
+      if (!d || typeof d !== 'object') return rispondi(400, { error: 'Dati mancanti.' });
+      const t = (x, n) => String(x == null ? '' : x).replace(/\s+/g, ' ').trim().slice(0, n);
+      const CAMPI = {
+        frase: 'la FRASE sotto il nome dell\'impresa, in alto nella prima pagina del sito: UNA frase sola, massimo 100 caratteri, che dica cosa fa l\'impresa e dove.',
+        chi: 'il testo «Chi siamo» del sito: 2-4 frasi brevi, massimo 550 caratteri, su come lavora l\'impresa.',
+        t: 'la descrizione del lavoro «' + t(d.lavoro, 60) + '» sulla sua pagina del sito: 2-4 frasi brevi, fra 120 e 450 caratteri, che spieghino al cliente cosa facciamo in quel lavoro.',
+        v: 'l\'elenco «Cosa comprende» del lavoro «' + t(d.lavoro, 60) + '»: da 3 a 6 voci, UNA PER RIGA, ognuna massimo 60 caratteri, senza trattini, numeri o punti all\'inizio.'
+      };
+      const campo = CAMPI[d.campo] ? d.campo : null;
+      if (!campo) return rispondi(400, { error: 'Campo sconosciuto.' });
+      apiBody.model = 'claude-haiku-5-5';
+      delete apiBody.thinking;
+      apiBody.output_config = { effort: 'low' };
+      apiBody.max_tokens = 1200;
+      apiBody.system = 'Scrivi i testi del sito web di una piccola impresa italiana (edilizia, artigiani, professionisti tecnici). ' +
+        'Italiano semplice e caldo, frasi corte, prima persona plurale («facciamo», «ti seguiamo»), dando del tu al cliente. ' +
+        'REGOLE CHE NON SI SGARRANO: ' +
+        '1) NIENTE prezzi, euro, sconti o «gratis». ' +
+        '2) NIENTE numeri inventati: anni di attivita\', anno di fondazione, durate, giorni, persone in squadra, misure, garanzie, certificazioni. Un fatto con numeri si usa SOLO se e\' scritto nei testi dell\'impresa qui sotto. ' +
+        '3) Non inventare fatti, marche, materiali particolari o promesse che l\'impresa non ha scritto. ' +
+        '4) Niente parole vuote da pubblicita\' («leader», «i migliori», «eccellenza», «qualita\' superiore»). ' +
+        '5) Se c\'e\' gia\' un testo dell\'impresa per questo campo, RISCRIVILO meglio tenendo tutti i suoi fatti e senza aggiungerne. ' +
+        '6) Rispondi SOLO con il testo da mettere nel sito: niente virgolette, niente titoli, niente markdown, niente spiegazioni.';
+      const righe = [
+        'Devi scrivere ' + CAMPI[campo],
+        'Impresa: ' + t(d.nome, 80),
+        d.mestiere ? 'Mestiere: ' + t(d.mestiere, 60) : '',
+        d.citta ? 'Citta\': ' + t(d.citta, 60) : '',
+        Array.isArray(d.lavori) && d.lavori.length ? 'Lavori che fa: ' + d.lavori.slice(0, 12).map(x => t(x, 40)).join(', ') : '',
+        campo !== 'frase' && d.frase ? 'Frase in alto gia\' scritta: ' + t(d.frase, 120) : '',
+        campo !== 'chi' && d.chi ? 'Chi siamo gia\' scritto: ' + t(d.chi, 600) : '',
+        campo === 'v' && d.dueRighe ? 'Descrizione del lavoro gia\' scritta: ' + t(d.dueRighe, 500) : '',
+        d.testo ? 'TESTO DELL\'IMPRESA DA SISTEMARE: ' + String(d.testo).slice(0, 600) : 'Il campo e\' vuoto: scrivilo da zero.',
+        d.prima ? 'Proposta di prima, che NON e\' piaciuta: scrivine una diversa. «' + String(d.prima).slice(0, 600) + '»' : ''
+      ].filter(Boolean);
+      apiBody.messages = [{ role: 'user', content: righe.join('\n') }];
+    }
+
     const response = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: {
@@ -214,7 +259,11 @@ exports.handler = async function(event) {
       return rispondi(502, { error: msg });
     }
 
-    const risposta = (data.content || []).filter(x => x && x.type === 'text').map(x => x.text).join('\n').trim();
+    let risposta = (data.content || []).filter(x => x && x.type === 'text').map(x => x.text).join('\n').trim();
+    if (azione === 'sito-testo') {   /* via virgolette, grassetti e trattini che l'AI a volte mette */
+      risposta = risposta.replace(/\*\*/g, '').split('\n').map(r => r.replace(/^\s*(?:[-*•]|\d+[.)])\s+/, '').trim()).filter(Boolean).join('\n')
+        .replace(/^[«"“']+|[»"”']+$/g, '').trim();
+    }
     const tin = data.usage?.input_tokens || 0;
     const tout = data.usage?.output_tokens || 0;
     /* 7 nov 2026 — il costo si conta con le tariffe del modello che ha

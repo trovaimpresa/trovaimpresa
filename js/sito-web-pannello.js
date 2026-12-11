@@ -21,6 +21,13 @@
     return '<svg class="ti-ic' + (solo ? ' ti-ic-solo' : '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
   };
 
+  /* 11 dic 2026 — idea 4: «Scrivimelo tu» sotto i campi di testo. L'AI scrive SOLO
+     la proposta: il testo entra nel campo solo con «Usa questo», e si salva col Salva. */
+  var IC_AI = '<path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 3v4"/><path d="M21 5h-4"/>';
+  var aiBtn = function (c) {
+    return '<div class="sw-ai-riga"><button type="button" class="sw-ai" data-ai="' + c + '">' + ic(IC_AI) + '<span>Scrivimelo tu</span></button></div><div class="sw-ai-box" hidden></div>';
+  };
+
   var S = {             /* lo stato del questionario */
     riga: null, piano: 'star', periodo: 'mese', indirizzo: '', frase: '', lavori: [], pagine: {}, pagineChiave: '', colore: 'blu', carattere: 'moderno', testata: '', sezioni: null, rit: {},
     foto: [], fotoDisponibili: [], offerte: [], documenti: [], wa: { on: true, numero: '' }, tel: { on: true, numero: '' },
@@ -101,6 +108,20 @@
   '#sec-sito-web .sw-st b{font-size:30px;line-height:1.1;color:#fff;font-synthesis:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}' +
   '#sec-sito-web .sw-st span{font-size:14px;font-weight:800;padding:6px 14px;border-radius:8px}' +
   /* 6 dic 2026: la scrittura (dentro la domanda 5) */
+  /* 11 dic 2026 — idea 4 «Testi aiutati»: pulsante «Scrivimelo tu» e proposta sotto il campo */
+  '#sec-sito-web .sw-ai-riga{display:flex;justify-content:flex-end;margin-top:10px}' +
+  '#sec-sito-web .sw-ai{font:inherit;font-size:16px;font-weight:800;color:#7b1fa2;background:#fff;border:2px solid #7b1fa2;border-radius:12px;padding:9px 16px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}' +
+  '#sec-sito-web .sw-ai .ti-ic{width:20px;height:20px;flex:0 0 20px}' +
+  '#sec-sito-web .sw-ai:disabled{opacity:.6;cursor:wait}' +
+  '#sec-sito-web .sw-ai-box{margin-top:12px;background:#f7f0fb;border:2px solid #e3cdef;border-radius:14px;padding:16px 18px}' +
+  '#sec-sito-web .sw-ai-box[hidden]{display:none}' +
+  '#sec-sito-web .sw-ai-tit{font-size:15px;font-weight:800;color:#7b1fa2;margin-bottom:8px}' +
+  '#sec-sito-web .sw-ai-testo{font-size:17px;line-height:1.5;color:#1a1a1a;white-space:pre-wrap}' +
+  '#sec-sito-web .sw-ai-ko{font-size:16px;color:#b3261e;font-weight:700}' +
+  '#sec-sito-web .sw-ai-bot{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}' +
+  '#sec-sito-web .sw-ai-bot button{font:inherit;font-size:16px;font-weight:800;border-radius:12px;padding:10px 16px;cursor:pointer;border:2px solid #7b1fa2;background:#fff;color:#7b1fa2}' +
+  '#sec-sito-web .sw-ai-bot button.si{background:#7b1fa2;color:#fff}' +
+  '#sec-sito-web .sw-ai-bot button.no{border-color:#cfd8e3;color:#5f6b7a}' +
   '#sec-sito-web .sw-indietro{margin-left:auto;font:inherit;font-size:16px;font-weight:800;color:#0066ff;background:#fff;border:2px solid #0066ff;border-radius:12px;padding:9px 16px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}' +
   '#sec-sito-web .sw-indietro svg{width:20px;height:20px}' +
   '#sec-sito-web .sw-sotto{font-size:17px;font-weight:800;color:#0a2a4d;margin:22px 0 10px}' +
@@ -549,7 +570,7 @@
           '<div class="sw-libero" id="sw-libero"></div></div>' +
 
         '<div class="sw-d"><div class="sw-d-tit"><span class="sw-n">3</span>La frase sotto il tuo nome</div>' +
-          '<input type="text" id="sw-frase" maxlength="110" placeholder="Es. Bagni e pavimenti a Rieti, con il preventivo scritto prima di iniziare."></div>' +
+          '<input type="text" id="sw-frase" maxlength="110" placeholder="Es. Bagni e pavimenti a Rieti, con il preventivo scritto prima di iniziare.">' + aiBtn('frase') + '</div>' +
 
         '<div class="sw-d"><div class="sw-d-tit"><span class="sw-n">4</span>I lavori che fai</div>' +
           '<div class="sw-chip" id="sw-lavori"></div>' +
@@ -599,7 +620,7 @@
           '</div><div class="sw-num-prof" id="sw-num-prof"></div></div>' +
 
         '<div class="sw-d"><div class="sw-d-tit"><span class="sw-n">10</span>Due righe su di te</div>' +
-          '<textarea id="sw-chi" maxlength="600" data-no-dettato placeholder="Es. Lavoriamo dal 1998, squadra di 5 persone, preventivo gratis in 48 ore."></textarea></div>' +
+          '<textarea id="sw-chi" maxlength="600" data-no-dettato placeholder="Es. Lavoriamo dal 1998, squadra di 5 persone, preventivo gratis in 48 ore."></textarea>' + aiBtn('chi') + '</div>' +
 
         '<div class="sw-d" id="sw-d-logo"><div class="sw-d-tit"><span class="sw-n">11</span>Il tuo logo</div>' +
           '<div class="sw-social"><div><label for="sw-lg-scritta">Cosa c\'è scritto</label><input type="text" id="sw-lg-scritta" maxlength="40"></div>' +
@@ -694,7 +715,83 @@
   function messaggio(t, ok) { var m = $('sw-msg'); m.className = 'sw-msg ' + (ok ? 'ok' : 'ko'); m.textContent = t; }
   function togliMessaggio() { var m = $('sw-msg'); m.className = 'sw-msg'; m.textContent = ''; }
 
+  /* ------------------------------------------------- «Scrivimelo tu» (idea 4, 11 dic 2026)
+     L'AI scrive solo una PROPOSTA sotto il campo. Nel campo entra solo con «Usa questo»
+     (che fa scattare l'oninput di sempre: S si aggiorna come se l'avesse scritto lui).
+     La function è ai-claude.js, azione «sito-testo»: le regole (niente prezzi, niente
+     numeri o anni inventati) stanno LÀ, non qui, così nessuno le toglie dal browser. */
+  function aiCampo(b) {
+    var c = b.getAttribute('data-ai');
+    if (c === 'frase') return $('sw-frase');
+    if (c === 'chi') return $('sw-chi');
+    var det = b.closest('details');
+    return det ? det.querySelector('[data-k=' + c + ']') : null;
+  }
+  function aiEtichetta(b) {
+    var f = aiCampo(b), sp = b.querySelector('span');
+    if (f && sp) sp.textContent = f.value.trim() ? 'Sistemamelo tu' : 'Scrivimelo tu';
+  }
+  function aiEtichette(sec) { sec.querySelectorAll('.sw-ai').forEach(aiEtichetta); }
+  async function aiChiedi(b, prima) {
+    var f = aiCampo(b), box = b.parentNode.nextElementSibling;
+    if (!f || !box) return;
+    var i = impresa() || {}, c = b.getAttribute('data-ai'), det = b.closest('details');
+    var dati = {
+      campo: c, nome: nomeImpresa(i), citta: i.citta || '', mestiere: mestiereBello(i),
+      lavori: S.lavori.slice(0, 12), lavoro: det ? det.getAttribute('data-l') : '',
+      testo: f.value.trim(), frase: S.frase.trim(), chi: S.chi.trim(),
+      dueRighe: det ? (det.querySelector('[data-k=t]').value || '').trim() : '',
+      max: parseInt(f.getAttribute('maxlength') || '0', 10) || (c === 'v' ? 400 : 500),
+      prima: prima || ''
+    };
+    b.disabled = true;
+    box.hidden = false;
+    box.innerHTML = '<div class="sw-ai-tit">Sto scrivendo…</div>';
+    var ris = '', err = '';
+    try {
+      var h = { 'Content-Type': 'application/json' };
+      var cl = client();
+      if (cl) { var se = await cl.auth.getSession(); var tk = se && se.data && se.data.session && se.data.session.access_token; if (tk) h.Authorization = 'Bearer ' + tk; }
+      var r = await fetch('/.netlify/functions/ai-claude', { method: 'POST', headers: h, body: JSON.stringify({ azione: 'sito-testo', prompt: JSON.stringify(dati) }) });
+      var d = await r.json().catch(function () { return null; });
+      if (r.status === 429) err = 'Per oggi hai usato tutti gli aiuti dell\'AI. Riprova domani.';
+      else if (!r.ok || !d || !d.risposta) err = (d && d.error) || 'Non sono riuscito a scrivere. Riprova.';
+      else ris = String(d.risposta).trim();
+    } catch (e) { err = 'Connessione assente. Riprova.'; }
+    b.disabled = false;
+    if (err) {
+      box.innerHTML = '<div class="sw-ai-ko">' + esc(err) + '</div><div class="sw-ai-bot"><button type="button" class="no" data-ai-no>Chiudi</button></div>';
+      return;
+    }
+    if (dati.max) ris = ris.slice(0, dati.max);
+    box.setAttribute('data-prop', ris);
+    box.innerHTML = '<div class="sw-ai-tit">Ti propongo questo</div><div class="sw-ai-testo">' + esc(ris) + '</div>' +
+      '<div class="sw-ai-bot"><button type="button" class="si" data-ai-si>Usa questo</button><button type="button" data-ai-altra>Un\'altra</button><button type="button" class="no" data-ai-no>No, grazie</button></div>';
+  }
+  function aiLega(sec) {
+    sec.addEventListener('input', function (e) {
+      var t = e.target; if (!t || !t.matches('#sw-frase,#sw-chi,[data-k=t],[data-k=v]')) return;
+      var b = t.parentNode.querySelectorAll('.sw-ai');
+      b.forEach(function (x) { if (aiCampo(x) === t) aiEtichetta(x); });
+    });
+    sec.addEventListener('click', function (e) {
+      var b = e.target.closest('.sw-ai');
+      if (b) { e.preventDefault(); aiChiedi(b, ''); return; }
+      var box = e.target.closest('.sw-ai-box'); if (!box) return;
+      var bt = box.previousElementSibling.querySelector('.sw-ai');
+      if (e.target.closest('[data-ai-no]')) { box.hidden = true; box.innerHTML = ''; return; }
+      if (e.target.closest('[data-ai-altra]')) { aiChiedi(bt, box.getAttribute('data-prop') || ''); return; }
+      if (e.target.closest('[data-ai-si]')) {
+        var f = aiCampo(bt); if (!f) return;
+        f.value = box.getAttribute('data-prop') || '';
+        f.dispatchEvent(new Event('input', { bubbles: true }));
+        box.hidden = true; box.innerHTML = '';
+      }
+    });
+  }
+
   function lega(sec) {
+    aiLega(sec);
     sec.querySelectorAll('.sw-piano').forEach(function (p) {
       p.onclick = function () {
         if (S.riga && S.riga.stato === 'attivo') return;   /* il piano acceso lo cambia Stripe */
@@ -836,7 +933,9 @@
       return '<details class="sw-pag" data-l="' + esc(l) + '"' + (aperti[l] ? ' open' : '') + '><summary>' + esc(l) + '<span class="sw-pag-st"></span></summary><div class="sw-pag-in">' +
         '<label>Due righe su questo lavoro</label><textarea rows="4" data-k="t" maxlength="' + M.t + '" placeholder="Es. Rifacciamo il bagno completo in circa 10 giorni: tubi, scarichi, piastrelle e sanitari nuovi.">' + esc(P.t || '') + '</textarea>' +
         '<div class="sw-pag-conta"></div>' +
+        aiBtn('t') +
         '<label>Cosa comprende <span class="sw-facolt">Facoltativo</span></label><textarea rows="3" data-k="v" placeholder="Una voce per riga, es. Tubi e scarichi nuovi">' + esc((P.v || []).join('\n')) + '</textarea>' +
+        aiBtn('v') +
         (foto.length ? '<label>Le foto di questo lavoro <span class="sw-facolt">Facoltativo</span></label><div class="sw-pag-foto">' + foto.map(function (u) {
           return '<div class="' + ((P.f || []).indexOf(u) >= 0 ? 'on' : '') + '" data-u="' + esc(u) + '" style="background-image:url(\'' + esc(u).replace(/'/g, '%27') + '\')"></div>';
         }).join('') + '</div>' : '') +
@@ -1212,6 +1311,7 @@
     });
     $('sw-conta').textContent = 'Scelti ' + S.lavori.length + ' su ' + lim.lavori;
     disegnaPagine();
+    var swsec = document.getElementById('sec-sito-web'); if (swsec) aiEtichette(swsec);
 
     /* 11 dic 2026 (idea 2): gli stili gia' pronti (SITO_STILI in sito-web-comune.js) */
     caricaCaratteri();
