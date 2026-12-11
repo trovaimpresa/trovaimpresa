@@ -1,5 +1,6 @@
 /* ============================================================
-   EMILIA — l'assistente di TrovaImpresa sul sito (era «Assistente
+   EMILIA — l'assistente di TrovaImpresa sul sito. Dall'11 dic 2026 (scelta B di Alex)
+   lilla e prugna, stellina al posto della «E», nome scritto a mano (Dancing Script). (era «Assistente
    TrovaImpresa», diventata Emilia l'11 dic 2026: stessa faccia «E»
    del gestionale e dei pannelli). Finestrella interattiva del sito
    Campo libero (AI: ai-orienta) + menu di voci fisse (gratis).
@@ -69,31 +70,40 @@ function assistenteQuiCiSta(){
   window.__assistenteTI = true;
 
   const css = `
-  #ti-bolla{position:fixed;bottom:20px;right:20px;z-index:99999;width:68px;height:68px;border-radius:50%;background:linear-gradient(135deg,#0066ff,#7b1fa2);color:#fff;border:none;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.22);font-family:inherit;font-size:32px;font-weight:800;display:flex;align-items:center;justify-content:center;transition:transform .15s}
+  @font-face{font-family:'Emilia Script';font-weight:700;font-display:swap;src:url(/fonts/dancing-script-latin-700-normal.woff2) format('woff2')}
+  #ti-bolla{position:fixed;bottom:20px;right:20px;z-index:99999;width:68px;height:68px;border-radius:50%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23fff' d='M12 1.5c.6 4.7 2.2 8.3 10.5 10.5C14.2 14.2 12.6 17.8 12 22.5 11.4 17.8 9.8 14.2 1.5 12 9.8 9.8 11.4 6.2 12 1.5Z'/%3E%3Ccircle cx='19.5' cy='4.5' r='1.6' fill='%23fff'/%3E%3C/svg%3E") center/56% no-repeat,linear-gradient(135deg,#b57edc,#6d2e8f);color:transparent;border:none;cursor:pointer;box-shadow:0 4px 16px rgba(109,46,143,.35);font-family:inherit;font-size:0;font-weight:800;display:flex;align-items:center;justify-content:center;transition:transform .15s}
   #ti-bolla:hover{transform:scale(1.08)}
   /* la home ricolora #ti-bolla in blu scuro con !important: la faccia di Emilia resta sua */
-  button#ti-bolla{background:linear-gradient(135deg,#0066ff,#7b1fa2) !important}
-  #ti-bolla-nome{position:fixed;bottom:36px;right:100px;z-index:99999;background:#fff;color:#0a2a4d;border-radius:20px;padding:9px 16px;font-size:16px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.15);cursor:pointer;font-family:'Trebuchet MS',sans-serif}
+  button#ti-bolla{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23fff' d='M12 1.5c.6 4.7 2.2 8.3 10.5 10.5C14.2 14.2 12.6 17.8 12 22.5 11.4 17.8 9.8 14.2 1.5 12 9.8 9.8 11.4 6.2 12 1.5Z'/%3E%3Ccircle cx='19.5' cy='4.5' r='1.6' fill='%23fff'/%3E%3C/svg%3E") center/56% no-repeat,linear-gradient(135deg,#b57edc,#6d2e8f) !important}
+  #ti-bolla-nome{position:fixed;bottom:34px;right:100px;z-index:99999;background:#fff;color:#6d2e8f;border-radius:22px;padding:8px 18px;font-size:24px;font-weight:700;font-family:'Emilia Script',cursive !important;box-shadow:0 4px 14px rgba(0,0,0,.15);cursor:pointer}
   #ti-bolla-nome.via{display:none}
   #ti-box{position:fixed;top:20px;bottom:20px;right:20px;z-index:99999;width:33vw;min-width:360px;max-width:calc(100vw - 40px);background:#fff;border-radius:16px;box-shadow:0 4px 16px rgba(0,0,0,.18);overflow:hidden;display:none;flex-direction:column;font-family:'Trebuchet MS',sans-serif}
   #ti-box.aperto{display:flex}
-  #ti-head{flex:0 0 auto;background:linear-gradient(135deg,#0066ff,#7b1fa2);color:#fff;padding:18px 20px;display:flex;justify-content:space-between;align-items:center}
+  #ti-head{flex:0 0 auto;background:linear-gradient(135deg,#b57edc,#6d2e8f);color:#fff;padding:18px 20px;display:flex;justify-content:space-between;align-items:center}
   #ti-testa{display:flex;align-items:center;gap:14px}
-  #ti-faccia{width:52px;height:52px;flex:0 0 52px;border-radius:50%;background:#fff;color:#7b1fa2;font-weight:800;font-size:24px;display:flex;align-items:center;justify-content:center}
-  #ti-nome{font-size:24px;font-weight:800;line-height:1.1}
+  #ti-faccia{width:52px;height:52px;flex:0 0 52px;border-radius:50%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%236d2e8f' d='M12 1.5c.6 4.7 2.2 8.3 10.5 10.5C14.2 14.2 12.6 17.8 12 22.5 11.4 17.8 9.8 14.2 1.5 12 9.8 9.8 11.4 6.2 12 1.5Z'/%3E%3Ccircle cx='19.5' cy='4.5' r='1.6' fill='%236d2e8f'/%3E%3C/svg%3E") center/60% no-repeat,#fff;color:transparent;font-weight:800;font-size:0;display:flex;align-items:center;justify-content:center}
+  #ti-nome{font-family:'Emilia Script',cursive;font-size:36px;font-weight:700;line-height:1.05}
   #ti-sotto{font-size:15px;opacity:.92;margin-top:3px}
   #ti-punto{display:inline-block;width:9px;height:9px;border-radius:50%;background:#4ade80;margin-right:6px;vertical-align:middle}
   #ti-chiudi{background:none;border:none;color:#fff;font-size:30px;cursor:pointer;line-height:1}
   #ti-body{flex:1 1 auto;padding:20px;overflow-y:auto}
-  .ti-msg{position:relative;margin-left:44px;background:#eef3ff;border-radius:12px;padding:15px;margin-bottom:12px;font-size:16px;color:#222;line-height:1.5;white-space:pre-wrap}
-  .ti-msg::before{content:"E";position:absolute;left:-44px;top:0;width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#0066ff,#7b1fa2);color:#fff;font-weight:800;font-size:16px;line-height:34px;text-align:center;white-space:normal}
+  .ti-msg{position:relative;margin-left:44px;background:#f6effb;border-radius:12px;padding:15px;margin-bottom:12px;font-size:16px;color:#222;line-height:1.5;white-space:pre-wrap}
+  .ti-msg::before{content:"";position:absolute;left:-44px;top:0;width:34px;height:34px;border-radius:50%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23fff' d='M12 1.5c.6 4.7 2.2 8.3 10.5 10.5C14.2 14.2 12.6 17.8 12 22.5 11.4 17.8 9.8 14.2 1.5 12 9.8 9.8 11.4 6.2 12 1.5Z'/%3E%3Ccircle cx='19.5' cy='4.5' r='1.6' fill='%23fff'/%3E%3C/svg%3E") center/58% no-repeat,linear-gradient(135deg,#b57edc,#6d2e8f);color:#fff;font-weight:800;font-size:16px;line-height:34px;text-align:center;white-space:normal}
   .ti-sep{font-size:14px;color:#888;text-align:center;margin:14px 0 6px}
-  .ti-btn{display:block;width:100%;background:#0066ff;color:#fff;border:none;border-radius:8px;padding:15px;margin-top:9px;font-size:16px;cursor:pointer;font-family:inherit}
-  .ti-btn:hover{background:#0052cc}
-  .ti-btn.sec{background:#fff;color:#0066ff;border:2px solid #0066ff}
+  .ti-btn{display:block;width:100%;background:#6d2e8f;color:#fff;border:none;border-radius:8px;padding:15px;margin-top:9px;font-size:16px;cursor:pointer;font-family:inherit}
+  .ti-btn:hover{background:#5a2577}
+  .ti-btn.sec{background:#fff;color:#6d2e8f;border:2px solid #b57edc}
   #ti-input{width:100%;box-sizing:border-box;border:2px solid #ddd;border-radius:8px;padding:13px;font-size:16px;font-family:inherit;resize:none}
-  .ti-link{display:block;text-align:center;background:#0066ff;color:#fff;text-decoration:none;border-radius:8px;padding:15px;margin-top:9px;font-size:16px}
-  @media (max-width:600px){#ti-box{top:10px;bottom:10px;right:10px;left:10px;width:auto;min-width:0;max-width:none}#ti-bolla-nome{display:none}#ti-faccia{width:46px;height:46px;flex-basis:46px;font-size:21px}#ti-nome{font-size:22px}.ti-msg{margin-left:40px}.ti-msg::before{left:-40px;width:32px;height:32px;line-height:32px;font-size:15px}}
+  .ti-link{display:block;text-align:center;background:#6d2e8f;color:#fff;text-decoration:none;border-radius:8px;padding:15px;margin-top:9px;font-size:16px}
+  @media (max-width:600px){#ti-box{top:10px;bottom:10px;right:10px;left:10px;width:auto;min-width:0;max-width:none}#ti-bolla-nome{display:none}#ti-faccia{width:46px;height:46px;flex-basis:46px}#ti-nome{font-size:32px}.ti-msg{margin-left:40px}.ti-msg::before{left:-40px;width:32px;height:32px;line-height:32px;font-size:15px}}
+    /* la home (index.html) ricolora testata e pulsanti in blu scuro con !important:
+     qui un id in piu' pesa di piu', cosi' Emilia resta lilla e prugna */
+  #ti-box #ti-head{background:linear-gradient(135deg,#b57edc,#6d2e8f) !important}
+  #ti-box .ti-btn,#ti-box .ti-link{background:#6d2e8f !important}
+  #ti-box .ti-btn:hover{background:#5a2577 !important}
+  #ti-box .ti-btn.sec{background:#fff !important;color:#6d2e8f !important;border-color:#b57edc !important}
+  /* sul telefono il riquadro «Metti TrovaImpresa sul telefono» (js/app-invito.js) copriva Emilia aperta */
+  body:has(#ti-box.aperto) #ti-app-invito{display:none !important}
   `;
   const style = document.createElement('style');
   style.textContent = css;
