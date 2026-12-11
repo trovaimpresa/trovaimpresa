@@ -1,0 +1,159 @@
+// =====================================================================
+// ✨ EMILIA SUI SITI STAR — 11 dicembre 2026 (pezzo 5)
+//
+// La chat di Emilia sui siti delle imprese (sito.html, js/emilia-star.js).
+// Aiuta il CLIENTE a scrivere la richiesta di preventivo; quando ha
+// abbastanza, prepara la richiesta e il cliente tocca «Metti nel modulo».
+//
+// ⛔ MAI PREZZI (deciso da Alex): niente cifre in euro, niente «di solito
+//    costa». Oltre alle istruzioni c'e' il filtro `senzaPrezzi`: una risposta
+//    con un prezzo dentro NON esce, esce la frase fissa.
+// ⛔ Non scrive mai nel database della richiesta: riempie il modulo, invia il cliente.
+// ⛔ Tetti decisi da Alex: →300← messaggi al mese per sito, →15← al giorno per
+//    visitatore (impronta dell'IP, mai l'IP in chiaro). Tabella
+//    `emilia_star_messaggi` (sql/2026-12-11-emilia-star.sql).
+// ⛔ Il sito deve essere ACCESO: lo dice sito_pubblico() chiamato con la
+//    chiave di servizio (auth.uid() vuoto = solo siti attivi). Il sito di
+//    esempio «esempio-star» non sta nel database: ha i suoi dati qui sotto.
+// =====================================================================
+import { createClient } from '@supabase/supabase-js';
+import crypto from 'node:crypto';
+
+const MODELLO = 'claude-haiku-5-5';
+const EUR_IN = 0.092, EUR_OUT = 0.46;   // € per milione di gettoni (come ai-cliente)
+export const TETTO_MESE = 300, TETTO_GIORNO = 15;
+export const FRASE_PREZZO = 'Il prezzo non te lo so dire: lo dà l\'impresa, dopo aver capito bene il lavoro. Intanto ti aiuto a scrivere la richiesta.';
+
+export const ESEMPIO = { nome: 'Rossi Ristrutturazioni', citta: 'Roma', lavori: ['Ristrutturazioni complete', 'Bagni', 'Cucine', 'Pavimenti', 'Cartongesso', 'Impianti elettrici'] };
+
+export function istruzioni(imp) {
+  const lavori = (imp.lavori || []).filter(Boolean);
+  return `Ti chiami Emilia e parli al femminile. Sei sul sito dell'impresa «${imp.nome}»${imp.citta ? ' (' + imp.citta + ')' : ''}.
+Il tuo unico compito: aiutare un cliente a scrivere bene la sua richiesta di preventivo per questa impresa.
+
+Lavori che fa l'impresa: ${lavori.length ? lavori.join(', ') : 'non indicati'}.
+
+Regole:
+- MAI PREZZI. Non dire mai cifre in euro, prezzi al metro, «di solito costa», «più o meno». Se il cliente chiede un prezzo rispondi: il prezzo lo dà l'impresa dopo aver capito il lavoro.
+- Non promettere tempi, sconti, sopralluoghi o date: decide l'impresa.
+- Non parlare di altre imprese e non mandare il cliente altrove.
+- Frasi corte e semplici, dai del tu. Al massimo 2 domande per volta.
+- Chiedi solo quello che serve all'impresa: che lavoro, dove (comune), misure o quantità più o meno, com'è ora, cosa vuole, quanto va di fretta.
+- Se il cliente parla d'altro, riportalo gentilmente alla richiesta.
+- Dopo 2-3 scambi, o appena hai lavoro e comune, prepara la richiesta. Non insistere se il cliente non sa le misure.
+
+Rispondi SOLO con questo JSON, senza testo attorno:
+{"testo":"","pronta":null}
+oppure, quando la richiesta è pronta:
+{"testo":"","pronta":{"lavoro":"","citta":"","fretta":"","descrizione":""}}
+
+- "testo": quello che dici al cliente.
+- "lavoro": uno di questi, scritto uguale: ${lavori.length ? lavori.map(l => '"' + l + '"').join(', ') + ', ' : ''}"Altro".
+- "citta": il comune dei lavori, solo se detto dal cliente.
+- "fretta": "Normale", "Entro la settimana" o "Urgente".
+- "descrizione": la richiesta scritta in prima persona dal cliente, chiara, 2-5 frasi, solo cose dette da lui. NON INVENTARE niente.`;
+}
+
+/* pura: un prezzo non esce mai (il banco la prova da sola) */
+export function haPrezzo(t) {
+  const s = String(t || '');
+  return /€|\beur\b|\beuro\b/i.test(s) || /\d[\d.,]*\s*(€|euro|eur\b)/i.test(s) || /(costa|costo|prezzo|spesa)[^.]{0,30}\d/i.test(s);
+}
+export function senzaPrezzi(r, imp) {
+  const lavori = (imp.lavori || []).concat(['Altro']);
+  const out = { testo: String((r && r.testo) || '').trim().slice(0, 1200), pronta: null };
+  if (!out.testo || haPrezzo(out.testo)) out.testo = FRASE_PREZZO;
+  const p = r && r.pronta;
+  if (p && typeof p === 'object') {
+    let desc = String(p.descrizione || '').trim().slice(0, 1500);
+    // la descrizione sono parole del cliente (anche un suo budget): il filtro vale per cio' che DICE Emilia
+    if (desc) {
+      const lav = String(p.lavoro || '').trim();
+      const fr = String(p.fretta || '').trim();
+      out.pronta = {
+        lavoro: lavori.indexOf(lav) >= 0 ? lav : 'Altro',
+        citta: String(p.citta || '').trim().slice(0, 80),
+        fretta: ['Normale', 'Entro la settimana', 'Urgente'].indexOf(fr) >= 0 ? fr : 'Normale',
+        descrizione: desc
+      };
+    }
+  }
+  return out;
+}
+/* pura: solo gli ultimi 20 messaggi, ruoli giusti, testo corto */
+export function pulisciChat(m) {
+  const a = Array.isArray(m) ? m : [];
+  const out = a.slice(-20).map(x => ({ role: x && x.ruolo === 'io' ? 'user' : 'assistant', content: String((x && x.testo) || '').slice(0, 1500).trim() }))
+    .filter(x => x.content);
+  while (out.length && out[0].role !== 'user') out.shift();
+  return out;
+}
+
+const rispondi = (codice, corpo) => new Response(JSON.stringify(corpo), { status: codice, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
+
+export default async function (req) {
+  if (req.method !== 'POST') return rispondi(405, { error: 'Method Not Allowed' });
+  const URL_SB = process.env.SUPABASE_URL, SERVIZIO = process.env.SUPABASE_SERVICE_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SERVICE_ROLE;
+  if (!URL_SB || !SERVIZIO || !process.env.ANTHROPIC_API_KEY) return rispondi(500, { error: 'Emilia adesso non è disponibile.' });
+
+  let corpo;
+  try { corpo = JSON.parse((await req.text()) || '{}'); } catch { return rispondi(400, { error: 'Richiesta non valida.' }); }
+  const sito = String(corpo.sito || '').toLowerCase().trim().slice(0, 120);
+  const chat = pulisciChat(corpo.messaggi);
+  if (!sito || !chat.length || chat[chat.length - 1].role !== 'user') return rispondi(400, { error: 'Scrivi qualcosa e riprovo.' });
+
+  const servizio = createClient(URL_SB, SERVIZIO, { auth: { persistSession: false } });
+
+  // ---- chi e' l'impresa (solo siti accesi)
+  let imp;
+  if (sito === 'esempio-star') imp = ESEMPIO;
+  else {
+    // ⛔ con supabase-js 2.39.8 la chiamata NON ha .catch(): si usa try (trovato dal banco)
+    let D = null;
+    try { const r = await servizio.rpc('sito_pubblico', { _indirizzo: sito.replace(/^www\./, '') }); D = r.data; } catch (_) { D = null; }
+    if (!D || !D.impresa || !D.sito || D.sito.stato !== 'attivo') return rispondi(404, { error: 'Emilia adesso non è disponibile.' });
+    imp = { nome: D.impresa.nome || 'l\'impresa', citta: D.impresa.citta || '', lavori: D.sito.lavori || [] };
+  }
+
+  // ---- i tetti, PRIMA dell'AI
+  const ip = req.headers.get('x-nf-client-connection-ip') || (req.headers.get('x-forwarded-for') || '').split(',')[0].trim() || 'ignoto';
+  const visitatore = crypto.createHash('sha256').update('emilia|' + ip).digest('hex').slice(0, 32);
+  const ora = new Date();
+  const inizioMese = new Date(Date.UTC(ora.getUTCFullYear(), ora.getUTCMonth(), 1)).toISOString();
+  const ieri = new Date(ora.getTime() - 24 * 3600 * 1000).toISOString();
+  try {
+    const [m, g] = await Promise.all([
+      servizio.from('emilia_star_messaggi').select('id', { count: 'exact', head: true }).eq('sito', sito).gte('creato_at', inizioMese),
+      servizio.from('emilia_star_messaggi').select('id', { count: 'exact', head: true }).eq('visitatore', visitatore).gte('creato_at', ieri)
+    ]);
+    if (m.error || g.error) throw (m.error || g.error);
+    if ((m.count || 0) >= TETTO_MESE) return rispondi(429, { error: 'Emilia per questo mese ha finito i messaggi. Scrivi pure la richiesta qui sotto nel modulo: l\'impresa la riceve uguale.', tetto: 'mese' });
+    if ((g.count || 0) >= TETTO_GIORNO) return rispondi(429, { error: 'Per oggi abbiamo parlato tanto! Scrivi la richiesta nel modulo qui sotto: l\'impresa la riceve uguale.', tetto: 'giorno' });
+  } catch (e) {
+    console.error('[emilia-star] conteggio:', e && e.message);
+    return rispondi(500, { error: 'Emilia adesso non è disponibile. Usa pure il modulo qui sotto.' });
+  }
+
+  try {
+    const r = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'x-api-key': process.env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
+      body: JSON.stringify({ model: MODELLO, max_tokens: 1600, output_config: { effort: 'low' }, system: istruzioni(imp), messages: chat }),
+      signal: AbortSignal.timeout(25000)
+    });
+    if (!r.ok) throw new Error('AI ' + r.status + ': ' + (await r.text()).slice(0, 200));
+    const d = await r.json();
+    let t = ((d.content || []).find(x => x && x.type === 'text') || {}).text || '';
+    t = t.trim().replace(/^```(?:json)?\s*\n?/i, '').replace(/\n?```\s*$/i, '').trim();
+    if (!t.startsWith('{')) { const i = t.indexOf('{'), j = t.lastIndexOf('}'); if (i >= 0 && j > i) t = t.slice(i, j + 1); }
+    let grezzo; try { grezzo = JSON.parse(t); } catch { grezzo = { testo: t.startsWith('{') ? '' : t }; }
+    const out = senzaPrezzi(grezzo, imp);
+    const tin = (d.usage && d.usage.input_tokens) || 0, tout = (d.usage && d.usage.output_tokens) || 0;
+    await servizio.from('emilia_star_messaggi').insert({ sito, visitatore, token_in: tin, token_out: tout,
+      cost_eur: Number(((tin / 1e6) * EUR_IN + (tout / 1e6) * EUR_OUT).toFixed(5)), pronta: !!out.pronta }).then(() => {}, () => {});
+    return rispondi(200, { ok: true, ...out });
+  } catch (e) {
+    console.error('[emilia-star] AI:', e && e.message);
+    return rispondi(502, { error: 'Emilia non ha risposto. Riprova tra un attimo, oppure usa il modulo qui sotto.' });
+  }
+}

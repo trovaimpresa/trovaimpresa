@@ -481,6 +481,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/js/sito-web-comune.js?v=13"></script>
 <script src="/js/sito-logo.js?v=4"></script>
+<script src="/js/emilia-star.js?v=1"></script>
 </head>
 <body>
 <div id="sito"></div>
@@ -1664,12 +1665,15 @@ function titoloDescr(D){
   async function avvia() {
     if (BOZZA) return bozzaAvvia();
     var k = chiave();
-    if (DEMO[k]) return metti(DEMO[k]);
+    /* 11 dic 2026 — EMILIA (js/emilia-star.js): solo sui siti accesi e sull'esempio */
+    var emilia = function (D) { try { if (window.emiliaStar) window.emiliaStar(k, D); } catch (_) {} };
+    if (DEMO[k]) { metti(DEMO[k]); return emilia(DEMO[k]); }
     if (!k || !sc) return nonTrovato();
     try {
       var r = await sc.rpc('sito_pubblico', { _indirizzo: k });
       if (r.error || !r.data || !r.data.sito) return nonTrovato();
       metti(r.data);
+      if (r.data.sito.stato === 'attivo') emilia(r.data);
     } catch (e) { nonTrovato(); }
   }
   window.__sitoMetti = metti;   /* per le prove (banco) */
