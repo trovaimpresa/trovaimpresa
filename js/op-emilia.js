@@ -152,8 +152,11 @@
       }
       var conPulsante = /\[assistenza\]/i.test(data.risposta);
       var pulito = String(data.risposta).replace(/\s*\[assistenza\]\s*/gi, "\n").trim();
-      attesa.innerHTML = (typeof window.testoAI === "function") ? window.testoAI(pulito) : esc(pulito).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
-      attesa.style.whiteSpace = "normal";
+      /* l'app operaio non carica js/testo-ai.js: senza, si tiene pre-wrap,
+         se no gli a capo dei passi 1. 2. 3. si perdono (visto dal vivo l'11 dic) */
+      var conTestoAI = typeof window.testoAI === "function";
+      attesa.innerHTML = conTestoAI ? window.testoAI(pulito) : esc(pulito).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+      attesa.style.whiteSpace = conTestoAI ? "normal" : "pre-wrap";
       STORIA.push({ d: testo, r: pulito });
       if (conPulsante) {
         var m = document.createElement("button"); m.type = "button"; m.className = "ope-manda";
