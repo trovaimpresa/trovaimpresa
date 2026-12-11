@@ -36,6 +36,15 @@
     elegante:   { nome: 'Elegante',   tit: "'Playfair'", testo: "'Inter'", peso: 700, file: ['inter-latin-400-normal', 'inter-latin-700-normal', 'inter-latin-800-normal', 'playfair-latin-700-normal'] },
     cantiere:   { nome: 'Da cantiere', tit: "'Bebas'", testo: "'Inter'", peso: 400, file: ['inter-latin-400-normal', 'inter-latin-700-normal', 'inter-latin-800-normal', 'bebas-latin-400-normal'] }
   };
+  /* 11 dic 2026 (idea 2, come Squarespace): «Com'e' la tua impresa?» — 4 abbinamenti
+     gia' pronti di colore e scrittura. Non si salvano: toccarne uno sceglie colore e
+     scrittura qui sotto, che restano liberi. Acceso quello che combacia con la scelta. */
+  window.SITO_STILI = [
+    { k: 'seria',    nome: 'Seria',       colore: 'notte',    carattere: 'classico' },
+    { k: 'moderna',  nome: 'Moderna',     colore: 'petrolio', carattere: 'geometrico' },
+    { k: 'famiglia', nome: 'Di famiglia', colore: 'terra',    carattere: 'amichevole' },
+    { k: 'decisa',   nome: 'Decisa',      colore: 'cantiere', carattere: 'robusto' }
+  ];
   /* le regole @font-face della scrittura scelta (si scaricano solo quelle) */
   window.sitoCaratteriCss = function (k) {
     var F = window.SITO_CARATTERI[k] || window.SITO_CARATTERI.moderno;

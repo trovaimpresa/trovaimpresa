@@ -93,6 +93,13 @@
   '#sec-sito-web .sw-pd-add{width:100%;margin-top:12px;padding:14px;border:2px dashed #0066ff;border-radius:12px;background:#f4f8ff;color:#0066ff;font:inherit;font-size:17px;font-weight:800;cursor:pointer}' +
   '#sec-sito-web .sw-conta{margin-top:10px;font-size:15px;font-weight:700;color:#3f4652}' +
   '#sec-sito-web .sw-colori{display:grid;grid-template-columns:repeat(8,1fr);gap:12px}' +
+  /* 11 dic 2026 (idea 2): «Com'e' la tua impresa?» sopra i colori */
+  '#sec-sito-web .sw-stili{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:6px}' +
+  '#sec-sito-web .sw-stili button{border:2px solid #d6dde7;border-radius:14px;padding:8px 8px 12px;cursor:pointer;background:#fff;font:inherit;font-size:17px;font-weight:800;color:#0a2a4d;text-align:center}' +
+  '#sec-sito-web .sw-stili button.on{border-color:#0066ff;box-shadow:0 0 0 3px rgba(0,102,255,.2)}' +
+  '#sec-sito-web .sw-st{height:112px;border-radius:9px;margin-bottom:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:0 8px}' +
+  '#sec-sito-web .sw-st b{font-size:30px;line-height:1.1;color:#fff;font-synthesis:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}' +
+  '#sec-sito-web .sw-st span{font-size:14px;font-weight:800;padding:6px 14px;border-radius:8px}' +
   /* 6 dic 2026: la scrittura (dentro la domanda 5) */
   '#sec-sito-web .sw-indietro{margin-left:auto;font:inherit;font-size:16px;font-weight:800;color:#0066ff;background:#fff;border:2px solid #0066ff;border-radius:12px;padding:9px 16px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}' +
   '#sec-sito-web .sw-indietro svg{width:20px;height:20px}' +
@@ -419,6 +426,7 @@
   ' #sec-sito-web .sw-d-tit{font-size:18px}' +
   ' #sec-sito-web .sw-piani{grid-template-columns:1fr;gap:22px}' +
   ' #sec-sito-web .sw-colori{grid-template-columns:repeat(4,1fr)}' +
+  ' #sec-sito-web .sw-stili{grid-template-columns:repeat(2,minmax(0,1fr))}' +
   ' #sec-sito-web .sw-car{grid-template-columns:repeat(2,1fr)}' +
   ' #sec-sito-web .sw-mio-tit{flex:1 1 100%}' +
   ' #sec-sito-web .sw-testate{grid-template-columns:repeat(2,1fr)}' +
@@ -539,6 +547,8 @@
           '<div id="sw-pagine"></div></div>' +
 
         '<div class="sw-d"><div class="sw-d-tit"><span class="sw-n">5</span>Il colore e la grafica<button type="button" class="sw-indietro" id="sw-indietro" style="display:none">' + ic('<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>') + ' Torna a com\'era prima</button></div>' +
+          '<div class="sw-sotto" style="margin-top:4px">Com\'è la tua impresa?</div><div class="sw-stili" id="sw-stili"></div>' +
+          '<div class="sw-sotto">Oppure scegli tu il colore</div>' +
           '<div class="sw-colori" id="sw-colori"></div>' +
           '<div class="sw-mio" id="sw-mio"></div>' +
           '<div class="sw-sotto">La scrittura dei titoli</div><div class="sw-car" id="sw-car"></div>' +
@@ -1186,6 +1196,19 @@
     $('sw-conta').textContent = 'Scelti ' + S.lavori.length + ' su ' + lim.lavori;
     disegnaPagine();
 
+    /* 11 dic 2026 (idea 2): gli stili gia' pronti (SITO_STILI in sito-web-comune.js) */
+    caricaCaratteri();
+    var ST = window.SITO_STILI || [];
+    $('sw-stili').innerHTML = ST.map(function (x, i) {
+      var c = window.SITO_COLORI[x.colore], f = window.SITO_CARATTERI[x.carattere];
+      var on = S.colore === x.colore && S.carattere === x.carattere;
+      return '<button type="button" class="' + (on ? 'on' : '') + '" data-i="' + i + '"><div class="sw-st" style="background:' + c.c1 + '">' +
+        '<b style="font-family:' + f.tit + ',system-ui,sans-serif;font-weight:' + f.peso + '">' + esc(nomeCorto()) + '</b>' +
+        '<span style="background:' + c.c2 + ';color:' + window.sitoTestoSu(c.c2) + '">Preventivo</span></div>' + esc(x.nome) + '</button>';
+    }).join('');
+    $('sw-stili').querySelectorAll('button').forEach(function (b) {
+      b.onclick = function () { var x = ST[+b.dataset.i]; S.colore = x.colore; S.carattere = x.carattere; disegna(); };
+    });
     /* colori */
     var C = window.SITO_COLORI;
     $('sw-colori').innerHTML = Object.keys(C).map(function (k) {
