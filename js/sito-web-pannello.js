@@ -776,10 +776,10 @@
       m = String(m || '').replace(/[-_]/g, ' ').trim();
       if (m) dal.push(nome(m.charAt(0).toUpperCase() + m.slice(1)));
     });
-    /* 11 dic 2026: prima i lavori che l'impresa nomina nella descrizione, poi gli altri */
-    var nelTesto = edile ? window.sitoLavoriNelTesto(i.descrizione) : [];
+    /* 11 dic 2026: la descrizione NON si legge (Alex: un'impresa nomina anche lavori che non fa
+       lei, es. i serramenti). Si tolgono solo i doppioni col nome della lista. */
     var tutti = [], chiave = function (x) { return nome(x).toLowerCase(); };
-    S.lavori.concat(dal, nelTesto, base).forEach(function (x) {
+    S.lavori.concat(dal, base).forEach(function (x) {
       if (x && !tutti.some(function (y) { return chiave(y) === chiave(x); })) tutti.push(x);
     });
     return tutti;

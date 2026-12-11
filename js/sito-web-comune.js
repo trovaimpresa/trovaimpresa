@@ -158,8 +158,7 @@
   };
   /* 11 dic 2026 — «partenza già pronta»: il mestiere del profilo («Ristrutturazione»,
      «Idraulico», «Piastrellista») diventa il lavoro della lista («Ristrutturazioni complete»,
-     «Impianti idraulici», «Pavimenti»): niente doppioni. Le stesse parole si cercano
-     nella descrizione del profilo, per mettere in cima i lavori che l'impresa nomina. */
+     «Impianti idraulici», «Pavimenti»): niente doppioni. La descrizione del profilo NON si legge. */
   window.SITO_LAVORI_PAROLE = [
     ['Ristrutturazioni complete', /ristruttur/i], ['Bagni', /\bbagn/i], ['Cucine', /\bcucin/i],
     ['Pavimenti', /paviment|piastrell/i], ['Cartongesso', /cartongess/i], ['Facciate', /facciat/i],
@@ -172,11 +171,6 @@
     var x = String(t || '');
     for (var k = 0; k < window.SITO_LAVORI_PAROLE.length; k++) if (window.SITO_LAVORI_PAROLE[k][1].test(x)) return window.SITO_LAVORI_PAROLE[k][0];
     return '';
-  };
-  window.sitoLavoriNelTesto = function (t) {
-    var x = String(t || ''), trovati = [];
-    window.SITO_LAVORI_PAROLE.forEach(function (p) { var m = x.search(p[1]); if (m >= 0) trovati.push([m, p[0]]); });
-    return trovati.sort(function (a, b) { return a[0] - b[0]; }).map(function (p) { return p[1]; });
   };
   /* da «Rossi Ristrutturazioni S.r.l.» a «rossiristrutturazioni» */
   window.sitoIndirizzoDaNome = function (nome) {
