@@ -769,14 +769,18 @@
   function lavoriProposti() {
     var i = impresa() || {};
     var base = (i.tipo === 'professionista') ? window.SITO_LAVORI.professionista : window.SITO_LAVORI.edili;
+    var edile = i.tipo !== 'professionista';
+    var nome = function (x) { return (edile && window.sitoLavoroNome(x)) || x; };
     var dal = [];
     (Array.isArray(i.mestieri) ? i.mestieri : []).concat(i.mestiere ? [i.mestiere] : []).forEach(function (m) {
       m = String(m || '').replace(/[-_]/g, ' ').trim();
-      if (m) dal.push(m.charAt(0).toUpperCase() + m.slice(1));
+      if (m) dal.push(nome(m.charAt(0).toUpperCase() + m.slice(1)));
     });
-    var tutti = [];
-    S.lavori.concat(dal, base).forEach(function (x) {
-      if (x && !tutti.some(function (y) { return y.toLowerCase() === x.toLowerCase(); })) tutti.push(x);
+    /* 11 dic 2026: prima i lavori che l'impresa nomina nella descrizione, poi gli altri */
+    var nelTesto = edile ? window.sitoLavoriNelTesto(i.descrizione) : [];
+    var tutti = [], chiave = function (x) { return nome(x).toLowerCase(); };
+    S.lavori.concat(dal, nelTesto, base).forEach(function (x) {
+      if (x && !tutti.some(function (y) { return chiave(y) === chiave(x); })) tutti.push(x);
     });
     return tutti;
   }
