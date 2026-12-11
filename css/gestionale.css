@@ -6597,3 +6597,22 @@ body .wrap section .tab-tot span, body .wrap section .tab-tot b{ color:#fff !imp
 .ft-soglia-barra{height:18px;background:var(--sfondo);border-radius:999px;overflow:hidden;margin:10px 0 8px}
 .ft-soglia-barra span{display:block;height:100%;border-radius:999px}
 .ft-soglia-d{font-size:14.5px;line-height:1.45}
+
+/* ✨ 11 dic 2026 — EMILIA, l'assistente AI (approvata da Alex con le foto).
+   La faccia e' una «E» colorata, non una foto finta. La faccina piccola delle
+   risposte e' un ::before: nessun elemento in piu', cosi' domandaSopra() e
+   testoBolla() di js/gest-chat.js trovano le bolle come prima. */
+#chat .em-testa{ display:flex; align-items:center; gap:14px; padding:4px 28px 6px; }
+#chat .em-faccia{ width:52px; height:52px; flex:0 0 52px; border-radius:50%; background:linear-gradient(135deg,#0066ff,#7b1fa2); color:#fff; font-weight:800; font-size:24px; display:flex; align-items:center; justify-content:center; box-shadow:0 2px 8px rgba(0,102,255,.25); }
+#chat .em-nome{ font-size:26px; font-weight:800; letter-spacing:-.3px; color:var(--testo); }
+#chat .em-sotto{ font-size:15px; color:var(--testo-2); margin-top:2px; }
+#chat .em-punto{ display:inline-block; width:9px; height:9px; border-radius:50%; background:#16a34a; margin-right:6px; vertical-align:middle; }
+#chat .asst-msg.suo{ position:relative; padding-left:50px!important; }
+#chat .asst-msg.suo::before{ content:"E"; position:absolute; left:0; top:2px; width:34px; height:34px; border-radius:50%; background:linear-gradient(135deg,#0066ff,#7b1fa2); color:#fff; font-weight:800; font-size:16px; line-height:34px; text-align:center; }
+#chat .asst-msg .chip.em-manda{ background:#0066ff!important; color:#fff!important; border-color:#0066ff!important; font-weight:700; }
+#chat .asst-msg .em-fatto{ color:#15803d; }
+@media(max-width:880px){
+  #chat .sec-head{ display:none; }
+  #chat .em-testa{ padding:4px 4px 10px; }
+  #chat .asst-msg.suo{ padding-left:44px!important; }
+}

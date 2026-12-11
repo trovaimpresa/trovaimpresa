@@ -219,7 +219,7 @@
       .replace(SEGNALINO_WA, pulsanteWa).replace(SEGNALINO_PAG, pulsantePagata)
       /* 6 nov 2026 — due segnalini senza id: quando non sa, e quando gli
          racconti la giornata (vedi passaAllAssistenza e dividiRacconto) */
-      .replace(/\[assistenza\]/g, ' <button class="chip" type="button" data-passa="1">Passa la domanda all\'assistenza</button>')
+      .replace(/\[assistenza\]/g, ' <button class="chip em-manda" type="button" data-passa="1">Sì, mandalo all\'assistenza</button>')
       .replace(/\[racconto\]/g, ' <button class="chip" type="button" data-racconto="1">Dividilo in schede</button>')
       /* 8 ott 2026 — i pulsanti a un tocco stanno TUTTI IN FILA: la chat li
          scrive ognuno su una riga sua e con `white-space:pre-wrap` si
@@ -343,11 +343,15 @@
     Array.prototype.slice.call(copia.querySelectorAll('button')).forEach(function (x) { x.remove(); });
     return (copia.innerText || copia.textContent || '').trim();
   }
-  function passaAllAssistenza(b) {
-    var q = domandaSopra(b), r = testoBolla(b);
-    if (r.length > 600) r = r.slice(0, 600) + '…';
-    var msg = 'Ho chiesto all\'assistente del gestionale: «' + q + '»\n'
-      + 'Mi ha risposto: «' + r + '»\n\nMi serve una mano.';
+  /* ✨ 11 dic 2026 — EMILIA MANDA LEI IL PROBLEMA (approvato da Alex con le foto).
+     Prima il pulsante apriva «Assistenza diretta» col testo gia' scritto e
+     l'impresa doveva premere «Invia». Adesso un clic basta: la riga va in
+     `supporto_messaggi` (la stessa casella che legge il pannello admin) e
+     l'email parte da `supporto-avviso`, come per «Assistenza diretta».
+     ⛔ `.select('id')`: una scrittura fermata dai permessi torna «riuscita»
+        a vuoto. Se non torna la riga si dice che non e' partito.
+     Se qualcosa va storto si torna alla strada vecchia (apre la sezione). */
+  function apriAssistenzaConTesto(msg) {
     var v = document.querySelector('nav.tabs button[data-tab="assistenza"]');
     if (!v) { scrivi('ai', 'Apri «Assistenza diretta» in fondo al menu e scrivi lì.'); return; }
     v.click();
@@ -357,6 +361,33 @@
       if (ta) { ta.value = msg; ta.dispatchEvent(new Event('input', { bubbles: true })); ta.focus(); return; }
       if (Date.now() < fine) setTimeout(metti, 150);
     })();
+  }
+  async function passaAllAssistenza(b) {
+    if (b.disabled) return;
+    var q = domandaSopra(b), r = testoBolla(b);
+    if (r.length > 600) r = r.slice(0, 600) + '…';
+    var msg = 'Da Emilia — ho chiesto: «' + q + '»\n'
+      + 'Emilia ha risposto: «' + r + '»\n\nMi serve una mano.';
+    b.disabled = true; var prima = b.textContent; b.textContent = 'Lo sto mandando…';
+    try {
+      var c = window._gc;
+      var ses = c && c.auth ? (await c.auth.getSession()).data.session : null;
+      if (!ses) throw new Error('senza sessione');
+      var riga = { user_id: ses.user.id, da_admin: false, messaggio: msg, letto: false, origine: 'gestionale' };
+      var res = await c.from('supporto_messaggi').insert(riga).select('id');
+      if (res.error || !res.data || !res.data.length) throw new Error('non scritto');
+      try {
+        fetch('/.netlify/functions/supporto-avviso', { method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + ses.access_token },
+          body: JSON.stringify({ msg_id: res.data[0].id }) }).catch(function () {});
+      } catch (_) {}
+      b.remove();
+      var ok = scrivi('ai', '<b class="em-fatto">✔️ Fatto.</b> Ho passato il problema all\'assistenza di TrovaImpresa.\nTi rispondono in «Assistenza diretta». Puoi continuare a lavorare.');
+      if (ok) ok.classList.add('em-ok');
+    } catch (e) {
+      b.disabled = false; b.textContent = prima;
+      apriAssistenzaConTesto(msg);
+    }
   }
   function dividiRacconto(b) {
     var q = domandaSopra(b);
@@ -521,12 +552,15 @@
          si mangiavano 84 px di altezza proprio dove serve lo spazio.
          Quello che c'era da dire (cosa guarda, quando si ferma) sta nella
          schermata vuota, dentro la chat, dove uno lo legge davvero. */
-      '<div class="sec-head"><h2>Chat con AI</h2></div>'
+      '<div class="sec-head"><h2>Emilia</h2></div>'
     + '<div class="asst-wrap">'
     +   '<div class="chat-col">'
+    /* ✨ 11 dic 2026 — EMILIA: nome e faccia in cima (approvato da Alex) */
+    +     '<div class="em-testa"><div class="em-faccia" aria-hidden="true">E</div>'
+    +       '<div><div class="em-nome">Emilia</div><div class="em-sotto"><span class="em-punto"></span>assistente AI di TrovaImpresa</div></div></div>'
     +     '<div class="asst-msgs" id="chat-righe"></div>'
     +     '<div class="asst-scrivi">'
-    +       '<textarea id="chat-domanda" rows="3" placeholder="Scrivi qui la tua domanda&hellip;"></textarea>'
+    +       '<textarea id="chat-domanda" rows="3" placeholder="Scrivi a Emilia&hellip;"></textarea>'
     /* ✨ 30 agosto 2026 — IL «+»: una foto della bolla o il PDF della
        fattura del fornitore, cosi' non deve ribattere tutto a mano.
        ⛔ La casella vera del file sta nascosta dentro la <label>: e' il
