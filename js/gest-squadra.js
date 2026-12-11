@@ -195,7 +195,8 @@
   function sqTestoInvito(link){
     return _sqPro()
       ? "Ciao! Ti ho aggiunto ai collaboratori dello studio. Apri questo link per collegarti: "+link
-      : "Ciao! Ti ho aggiunto alla squadra. Apri questo link per collegarti: "+link;
+      : "Ciao! Ti ho aggiunto alla squadra. Apri questo link per collegarti: "+link
+        +"\n\nHai l'iPhone? Poi scarica l'app «Giornate di cantiere»: https://apps.apple.com/it/app/giornate-di-cantiere/id6840336480";
   }
   function sqRuoloNome(r){ return (_sqPro()?SQ_RUOLO_PRO[r]:SQ_RUOLO[r])||""; }
 

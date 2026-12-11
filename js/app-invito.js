@@ -118,20 +118,50 @@ try { if (/TrovaImpresaApp/i.test(navigator.userAgent)) { var _st = document.cre
    ⛔ ACCESO = false finche' Apple non finisce la verifica «operatore commerciale»
       e l'app non si apre davvero nell'App Store. Prima porterebbe a «pagina non trovata».
    Per vederlo da spento, per prova: aggiungere ?prova-appstore=1 all'indirizzo. */
+/* 11 dic 2026 — LE 3 APP IPHONE (ok di Alessio sull'anteprima)
+   ti   = TrovaImpresa Italia   → pagine del sito
+   gest = Gestionale Edilizia   → pagine del gestionale e menu del gestionale
+   gio  = Giornate di cantiere  → operai, squadra, invito operaio
+   Nel piede di ogni pagina: «Le nostre app» con tutte e 3 (prima quella della pagina).
+   data-app-store="gest" / "gio" sceglie l'app; vuoto = l'app della pagina.
+   data-app-tutte = le 3 app grandi (fascia della home). */
 (function () {
   var ACCESO = true;
-  var LINK = 'https://apps.apple.com/it/app/trovaimpresa-italia/id6839027320';
   var prova = /[?&]prova-appstore=1/.test(location.search);
   if (!ACCESO && !prova) return;
   var dentroApp = (window.Capacitor && typeof Capacitor.isNativePlatform === 'function' && Capacitor.isNativePlatform())
     || !!(window.webkit && webkit.messageHandlers && webkit.messageHandlers.bridge)
     || navigator.standalone === true
     || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
-  if (dentroApp && !prova) return;
+
+  var APPS = {
+    ti:   { nome: 'TrovaImpresa Italia',  per: 'Cerca imprese e artigiani',      icona: '/img/app/trovaimpresa-192.png', link: 'https://apps.apple.com/it/app/trovaimpresa-italia/id6839027320' },
+    gest: { nome: 'Gestionale Edilizia',  per: 'Preventivi, fatture e cantieri', icona: '/img/app/gestionale-192.png',   link: 'https://apps.apple.com/it/app/gestionale-edilizia/id6840325608' },
+    gio:  { nome: 'Giornate di cantiere', per: "L'app per i tuoi operai",        icona: '/img/app/giornate-icona.png',   link: 'https://apps.apple.com/it/app/giornate-di-cantiere/id6840336480' }
+  };
+  function appPagina() {
+    var p = location.pathname.toLowerCase().replace(/\.html$/, '');
+    if (/^\/(gestionale-invito|gestionale-operatore|software-gestione-ore-operai|app-rapportini-cantiere)/.test(p)) return 'gio';
+    if (/^\/(gestionale|software-|programma-preventivi|prova-il-gestionale|quanto-costa-un-gestionale|migliori-gestionali)/.test(p)) return 'gest';
+    return 'ti';
+  }
+  var PAG = appPagina();
 
   var MELA = '<svg width="34" height="40" viewBox="0 0 384 512" aria-hidden="true"><path fill="#fff" d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/></svg>';
-  var BADGE = '<a class="ti-appstore" href="' + LINK + '" target="_blank" rel="noopener" aria-label="Scarica TrovaImpresa su App Store">'
-    + MELA + '<span><small>Scarica su</small><b>App Store</b></span></a>';
+  function badge(k) {
+    var a = APPS[k] || APPS[PAG];
+    return '<a class="ti-appstore" href="' + a.link + '" target="_blank" rel="noopener" aria-label="Scarica ' + a.nome + ' su App Store">'
+      + MELA + '<span><small>Scarica su</small><b>App Store</b></span></a>';
+  }
+  function scheda(k) {
+    var a = APPS[k];
+    return '<div class="ti-app1"><div class="ti-app1-t"><img src="' + a.icona + '" alt="" width="56" height="56" loading="lazy">'
+      + '<div><b>' + a.nome + '</b><small>' + a.per + '</small></div></div>' + badge(k) + '</div>';
+  }
+  function tutte() {
+    var ord = [PAG].concat(['ti', 'gest', 'gio'].filter(function (k) { return k !== PAG; }));
+    return '<div class="ti-app3">' + ord.map(scheda).join('') + '</div>';
+  }
 
   var css = ''
     + '.ti-appstore{display:inline-flex;align-items:center;gap:12px;background:#000;color:#fff!important;border:1px solid #a6a6a6;border-radius:12px;padding:10px 22px 10px 16px;text-decoration:none!important;line-height:1;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;box-sizing:border-box}'
@@ -140,35 +170,82 @@ try { if (/TrovaImpresaApp/i.test(navigator.userAgent)) { var _st = document.cre
     + '.ti-appstore small{font-size:14px;color:#fff}'
     + '.ti-appstore b{font-size:28px;font-weight:600;color:#fff;letter-spacing:-.5px}'
     + '.ti-appstore-piede{margin:22px 0 4px;text-align:center}'
-    + '.ti-appstore-piede .tit{display:block;font-weight:700;font-size:17px;margin-bottom:10px}'
+    + '.ti-appstore-piede .tit{display:block;font-weight:700;font-size:17px;margin-bottom:12px}'
     + '.footer .footer-section .ti-appstore-piede{text-align:left}'
+    + '.ti-app3{display:flex;flex-wrap:wrap;justify-content:center;gap:18px 28px}'
+    + '.ti-app1{display:flex;flex-direction:column;align-items:flex-start;gap:10px;text-align:left}'
+    + '.ti-app1-t{display:flex;align-items:center;gap:12px}'
+    + '.ti-app1-t img{width:56px;height:56px;border-radius:13px;box-shadow:0 2px 8px rgba(0,0,0,.2);flex:0 0 auto}'
+    + '.ti-app1-t b{display:block;font-size:17px;line-height:1.2}'
+    + '.ti-app1-t small{display:block;font-size:14px;opacity:.8;margin-top:2px}'
+    + '.footer .footer-section .ti-app3{flex-direction:column;align-items:flex-start}'
+    + '.ti-app3-grande .ti-app3{justify-content:center;gap:26px 60px;margin-top:22px}'
+    + '.ti-app3-grande .ti-app1{align-items:center;text-align:center}'
+    + '.ti-app3-grande .ti-app1-t{flex-direction:column;gap:10px}'
+    + '.ti-app3-grande .ti-app1-t img{width:96px;height:96px;border-radius:22px;box-shadow:0 0 0 2px rgba(255,255,255,.35),0 10px 24px rgba(0,0,0,.35)}'
+    + '.ti-app3-grande .ti-app1-t b{font-size:22px;color:#fff}'
+    + '.ti-app3-grande .ti-app1-t small{font-size:15px;color:#cfe0f7;opacity:1}'
+    + '.ti-appstore-hero{margin-top:22px}'
     + '.ti-appstore-menu{margin:16px 2px 6px}'
     + '.ti-appstore-menu .ti-appstore{gap:9px;padding:8px 16px 8px 12px;border-radius:10px}'
     + '.ti-appstore-menu .ti-appstore svg{width:26px;height:31px}'
     + '.ti-appstore-menu .ti-appstore small{font-size:13px}'
     + '.ti-appstore-menu .ti-appstore b{font-size:21px}'
     + '@media(max-width:900px){.ti-appstore-menu{display:none}}'
+    + '.ti-sq-app{display:flex;align-items:center;flex-wrap:wrap;gap:14px 20px;background:#0a2a4d;color:#fff;border-radius:16px;padding:16px 18px;margin:0 0 16px}'
+    + '.ti-sq-app img{width:60px;height:60px;border-radius:14px;flex:0 0 auto;box-shadow:0 0 0 2px rgba(255,255,255,.35)}'
+    + '.ti-sq-app .t{flex:1 1 220px}.ti-sq-app .t b{display:block;font-size:19px}.ti-sq-app .t small{display:block;font-size:15px;color:#cfe0f7;margin-top:3px;line-height:1.4}'
+    + '.ti-sq-app .wa{display:inline-flex;align-items:center;min-height:48px;padding:0 18px;border-radius:12px;background:#25d366;color:#fff!important;font-weight:800;font-size:16px;text-decoration:none!important}'
     + '.hb-app:not(:empty){margin-top:22px}'
     + '[data-app-store-sez]{display:none}'
     + '.ti-appstore-on [data-app-store-sez]{display:block}';
+
+  /* la scheda «Giornate di cantiere» in cima alla Squadra del gestionale (la lista nasce dopo) */
+  function squadra() {
+    var lista = document.getElementById('dip-list');
+    if (!lista || !lista.parentNode || lista.parentNode.querySelector('.ti-sq-app')) return;
+    var a = APPS.gio;
+    var testo = "Scarica l'app «Giornate di cantiere» per segnare le giornate dal telefono: " + a.link;
+    var d = document.createElement('div');
+    d.className = 'ti-sq-app';
+    d.innerHTML = '<img src="' + a.icona + '" alt=""><div class="t"><b>L\'app per i tuoi operai</b>'
+      + '<small>«Giornate di cantiere» sull\'iPhone: timbrano, segnano la giornata e ti mandano le foto.</small></div>'
+      + badge('gio') + '<a class="wa" href="https://wa.me/?text=' + encodeURIComponent(testo) + '" target="_blank" rel="noopener">Mandala su WhatsApp</a>';
+    lista.parentNode.insertBefore(d, lista);
+  }
 
   function metti() {
     if (document.documentElement.classList.contains('ti-appstore-on')) return;
     var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
     document.documentElement.classList.add('ti-appstore-on');
 
+    // la scheda della Squadra vale anche dentro l'app Gestionale Edilizia
+    if (document.querySelector('aside.side')) { squadra(); setInterval(squadra, 1500); }
+    if (dentroApp && !prova) return;
+
     // 1. i posti segnati nella pagina
     var posti = document.querySelectorAll('[data-app-store]');
-    for (var i = 0; i < posti.length; i++) posti[i].innerHTML = BADGE;
+    for (var i = 0; i < posti.length; i++) posti[i].innerHTML = badge(posti[i].getAttribute('data-app-store'));
+    var grandi = document.querySelectorAll('[data-app-tutte]');
+    for (var g = 0; g < grandi.length; g++) { grandi[g].classList.add('ti-app3-grande'); grandi[g].innerHTML = tutte(); }
 
-    // 2. il piede della pagina
-    // l'ultimo <footer>: alcune pagine hanno altri footer dentro le schede
-    var tutti = document.querySelectorAll('footer');
-    var piede = tutti[tutti.length - 1];
+    // 2. pagine del gestionale: il bottone sotto i pulsanti in cima
+    if (PAG === 'gest') {
+      var bott = document.querySelector('.hero .bottoni');
+      if (bott && !document.querySelector('.ti-appstore-hero')) {
+        var h = document.createElement('div'); h.className = 'ti-appstore-hero'; h.innerHTML = badge('gest');
+        bott.parentNode.insertBefore(h, bott.nextSibling);
+      }
+    }
+
+    // 3. il piede della pagina: «Le nostre app»
+    var blocco = '<span class="tit">Le nostre app</span>' + tutte();
+    var tuttiF = document.querySelectorAll('footer');
+    var piede = tuttiF[tuttiF.length - 1];
     if (piede) {
       var d = document.createElement('div');
       d.className = 'ti-appstore-piede';
-      d.innerHTML = '<span class="tit">Scarica l\'app</span>' + BADGE;
+      d.innerHTML = blocco;
       var colonna = piede.querySelector('.footer-section');
       if (colonna) colonna.appendChild(d);
       else {
@@ -176,22 +253,22 @@ try { if (/TrovaImpresaApp/i.test(navigator.userAgent)) { var _st = document.cre
         if (basso) piede.insertBefore(d, basso); else piede.appendChild(d);
       }
     } else if (!document.querySelector('aside.side')) {
-      // 11 dic 2026 — pagine senza <footer> (es. guida-codice-sdi): il bottone va in fondo al <main>
+      // pagine senza <footer> (es. guida-codice-sdi): in fondo al <main>
       var corpo = document.querySelector('main');
       if (corpo) {
         var d2 = document.createElement('div');
         d2.className = 'ti-appstore-piede';
-        d2.innerHTML = '<span class="tit">Scarica l\'app</span>' + BADGE;
+        d2.innerHTML = blocco;
         corpo.appendChild(d2);
       }
     }
 
-    // 3. il menu a sinistra del gestionale
+    // 4. il menu a sinistra del gestionale: Gestionale Edilizia
     var menu = document.querySelector('aside.side');
     if (menu && !menu.querySelector('.ti-appstore-menu')) {
       var m = document.createElement('div');
       m.className = 'ti-appstore-menu';
-      m.innerHTML = BADGE;
+      m.innerHTML = badge('gest');
       menu.appendChild(m);
     }
   }

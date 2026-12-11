@@ -334,10 +334,20 @@ exports.handler = async function(event) {
   //    a «pagina non trovata». Il bottone e' un'immagine (img/email/scarica-app-store.png):
   //    molti programmi di posta non mostrano gli SVG.
   const APP_STORE_ACCESO = true;
-  const appStore = APP_STORE_ACCESO
-    ? `<tr><td class="pad" style="padding:12px 20px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="background:#0a2a4d;border-radius:16px;padding:18px 16px"><div style="font-size:19px;font-weight:800;color:#ffffff;line-height:1.2">TrovaImpresa sul tuo iPhone</div><div style="font-size:15px;line-height:1.45;color:#cfe0f7;margin:6px 0 14px">Il tuo pannello e il gestionale sempre in tasca. Gratis.</div><a href="https://apps.apple.com/it/app/trovaimpresa-italia/id6839027320"><img src="${IMG}scarica-app-store.png" width="216" height="68" alt="Scarica su App Store" style="display:block;border:0;margin:0 auto;width:216px;height:68px"></a></td></tr></table></td></tr>
+  // 11 dic 2026 — le 3 app iPhone: il riquadro grande e' l'app giusta per l'email,
+  // sotto una riga per ognuna delle altre due (icone PNG in img/app/).
+  const APPS = {
+    ti:   { nome: 'TrovaImpresa Italia',  per: 'Cerca imprese e artigiani',      icona: 'https://trovaimpresa.com/img/app/trovaimpresa-192.png', link: 'https://apps.apple.com/it/app/trovaimpresa-italia/id6839027320' },
+    gest: { nome: 'Gestionale Edilizia',  per: 'Preventivi, fatture e cantieri', icona: 'https://trovaimpresa.com/img/app/gestionale-192.png',   link: 'https://apps.apple.com/it/app/gestionale-edilizia/id6840325608' },
+    gio:  { nome: 'Giornate di cantiere', per: 'L\'app per i tuoi operai',       icona: 'https://trovaimpresa.com/img/app/giornate-icona.png',   link: 'https://apps.apple.com/it/app/giornate-di-cantiere/id6840336480' }
+  };
+  const rigaApp = (k) => { const a = APPS[k]; return `<tr><td width="52" style="width:52px;padding:6px 0"><img src="${a.icona}" width="44" height="44" alt="" style="display:block;border:0;border-radius:10px;width:44px;height:44px"></td><td style="padding:6px 8px;font-size:15px;line-height:1.3;color:#0a2a4d"><b>${a.nome}</b><br><span style="color:#5f6c7b;font-size:14px">${a.per}</span></td><td align="right" style="padding:6px 0"><a href="${a.link}" style="display:inline-block;background:#000000;color:#ffffff;font-size:14px;font-weight:700;text-decoration:none;padding:9px 14px;border-radius:9px;white-space:nowrap">App Store</a></td></tr>`; };
+  const boxApp = (k, titolo, sotto, altre) => APP_STORE_ACCESO
+    ? `<tr><td class="pad" style="padding:12px 20px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="background:#0a2a4d;border-radius:16px 16px 0 0;padding:18px 16px"><img src="${APPS[k].icona}" width="64" height="64" alt="" style="display:block;border:2px solid #3d5f86;margin:0 auto 10px;border-radius:15px;width:64px;height:64px"><div style="font-size:19px;font-weight:800;color:#ffffff;line-height:1.2">${titolo}</div><div style="font-size:15px;line-height:1.45;color:#cfe0f7;margin:6px 0 14px">${sotto}</div><a href="${APPS[k].link}"><img src="${IMG}scarica-app-store.png" width="216" height="68" alt="Scarica su App Store" style="display:block;border:0;margin:0 auto;width:216px;height:68px"></a></td></tr><tr><td style="background:#f3f6fa;border-radius:0 0 16px 16px;padding:12px 16px"><div style="font-size:15px;font-weight:800;color:#0a2a4d;margin-bottom:4px">Le altre nostre app</div><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${altre.map(rigaApp).join('')}</table></td></tr></table></td></tr>
 `
     : '';
+  const appStore = boxApp('ti', 'TrovaImpresa sul tuo iPhone', 'Il tuo pannello e il gestionale sempre in tasca. Gratis.', ['gest', 'gio']);
+  const appStoreGest = boxApp('gest', 'Gestionale Edilizia sul tuo iPhone', 'Preventivi, fatture e cantieri sempre in tasca.', ['gio']);
   const FORUM_URL = 'https://trovaimpresa.com/forum';
   const ctaUrl = daGestionale ? 'https://trovaimpresa.com/gestionale-app.html' : linkPannello;
   const titoloNome = nome ? ', ' + nome : '';
@@ -424,7 +434,7 @@ ${appStore}<tr><td class="pad" style="padding:14px 20px 4px;text-align:center">
   </tr></table>
 </td></tr></table></td></tr>
 
-${appStore}<tr><td class="pad" style="padding:14px 20px 4px;text-align:center">
+${appStoreGest}<tr><td class="pad" style="padding:14px 20px 4px;text-align:center">
   ${pillole}
 </td></tr>
 <tr><td style="padding:12px 20px 0">${require('./lib/avviso-sicurezza')('impresa')}</td></tr>

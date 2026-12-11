@@ -73,6 +73,14 @@
       '<div><div class="opi-t">Metti l\'app sul telefono</div>' +
       '<div class="opi-s">Un\'icona sulla schermata, come WhatsApp. La apri con un tocco.</div></div></div>';
     if(eIphone()){
+      /* 11 dic 2026 — sull'iPhone c'e' l'app vera «Giornate di cantiere» nell'App Store */
+      box.innerHTML =
+        '<div class="opi-top"><img class="opi-logo" src="/img/app/giornate-icona.png" alt="">' +
+        '<div><div class="opi-t">Scarica l\'app Giornate di cantiere</div>' +
+        '<div class="opi-s">Gratis sull\'App Store. Entri con la stessa email e password.</div></div></div>' +
+        '<a class="opi-btn" href="https://apps.apple.com/it/app/giornate-di-cantiere/id6840336480" target="_blank" rel="noopener" style="background:#000;text-decoration:none">Scarica su App Store</a>' +
+        '<button type="button" class="opi-dopo">Dopo</button>';
+    }else if(false){
       box.innerHTML = testa +
         '<ol class="opi-passi">' +
         '<li><span class="opi-n">1</span>' + ic("cond") + '<span>Tocca <b>Condividi</b>, in basso in Safari</span></li>' +
