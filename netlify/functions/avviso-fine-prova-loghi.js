@@ -82,7 +82,7 @@ function htmlPer(imp) {
     + '<p style="margin:0;font-size:16px;line-height:1.7;color:#12233a">Alessio<br>TrovaImpresa</p>'
     + '</div>'
     + '<div style="text-align:center;font-size:13px;color:#5b6b80;padding:18px 10px;line-height:1.6">'
-    + 'TrovaImpresa.it &middot; Alessio Pinto &middot; Rieti (RI)<br>'
+    + 'TrovaImpresa.it &middot; Rieti (RI)<br>'
     + 'Ricevi questa email perch&eacute; sei iscritto a TrovaImpresa.it<br>'
     + '<a href="https://trovaimpresa.com/niente-email?e=' + encodeURIComponent(imp.email || '')
     + '&c=' + codiceDisiscrizione(imp.email) + '" style="color:#5b6b80">Non vuoi pi&ugrave; ricevere queste email? Togliti con un clic</a>'

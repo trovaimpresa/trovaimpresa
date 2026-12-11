@@ -46,7 +46,7 @@ function html(a) {
     <p style="margin:18px 0"><a href="${base}&azione=rinnova" style="background:#0066ff;color:#fff;text-decoration:none;font-weight:bold;padding:13px 22px;border-radius:10px;display:inline-block">Sì, rinnovalo</a></p>
     <p style="font-size:15px;line-height:1.6;color:#555">Se non ti serve più non devi fare niente: alla scadenza si chiude da solo. Puoi sempre riaprirlo o modificarlo da <a href="${base}" style="color:#0066ff">questo link</a>.</p>
     <hr style="border:none;border-top:1px solid #e5e7eb;margin:24px 0">
-    <p style="font-size:13px;color:#777">TrovaImpresa &ndash; Alessio Pinto &ndash; Rieti (RI) &ndash; <a href="mailto:info@trovaimpresa.com" style="color:#0066ff">info@trovaimpresa.com</a></p>
+    <p style="font-size:13px;color:#777">TrovaImpresa &ndash; Rieti (RI) &ndash; <a href="mailto:info@trovaimpresa.com" style="color:#0066ff">info@trovaimpresa.com</a></p>
   </div>`;
 }
 

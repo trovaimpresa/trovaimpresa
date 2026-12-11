@@ -98,6 +98,30 @@ function cliccabili(html) {
   });
 }
 
+/* 11 dic 2026 — LE 3 APP IPHONE dentro le campagne. Un paragrafo con
+   scritto solo [APP] diventa questo riquadro. Quando arrivano le app
+   Android basta riempire «play» e compare il bottone Google Play. */
+const APP_EMAIL = [
+  { nome: 'TrovaImpresa Italia',  per: 'Il tuo pannello e le richieste dei clienti', icona: 'https://trovaimpresa.com/img/app/trovaimpresa-192.png', ios: 'https://apps.apple.com/it/app/trovaimpresa-italia/id6839027320', play: '' },
+  { nome: 'Gestionale Edilizia',  per: 'Preventivi, fatture e cantieri',             icona: 'https://trovaimpresa.com/img/app/gestionale-192.png',   ios: 'https://apps.apple.com/it/app/gestionale-edilizia/id6840325608', play: '' },
+  { nome: 'Giornate di cantiere', per: 'L\'app per i tuoi operai',                    icona: 'https://trovaimpresa.com/img/app/giornate-icona.png',   ios: 'https://apps.apple.com/it/app/giornate-di-cantiere/id6840336480', play: '' }
+];
+function riquadroApp() {
+  const una = a => '<tr><td align="center" style="background:#ffffff;border-radius:14px;padding:18px 14px">'
+    + '<img src="' + a.icona + '" width="72" height="72" alt="" style="display:block;border:0;margin:0 auto 10px;border-radius:16px;width:72px;height:72px">'
+    + '<div style="font-size:19px;font-weight:800;color:#0a2a4d;line-height:1.25">' + esc(a.nome) + '</div>'
+    + '<div style="font-size:15px;color:#5f6c7b;line-height:1.4;margin:4px 0 12px">' + esc(a.per) + '</div>'
+    + '<a href="' + a.ios + '"><img src="https://trovaimpresa.com/img/email/scarica-app-store.png" width="180" height="57" alt="Scarica su App Store" style="display:block;border:0;margin:0 auto;width:180px;height:57px"></a>'
+    + (a.play ? '<a href="' + a.play + '" style="display:inline-block;margin-top:8px;background:#000;color:#fff;font-size:14px;font-weight:700;text-decoration:none;padding:9px 14px;border-radius:9px">Google Play</a>' : '')
+    + '</td></tr><tr><td style="height:12px;font-size:0;line-height:0">&nbsp;</td></tr>';
+  return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:6px 0 22px">'
+    + '<tr><td style="background:#0a2a4d;border-radius:16px;padding:18px 14px 6px">'
+    + '<div style="text-align:center;font-size:20px;font-weight:800;color:#ffffff;margin:0 0 4px">Le nostre app per iPhone</div>'
+    + '<div style="text-align:center;font-size:15px;color:#cfe0f7;margin:0 0 14px">Gratis, entri con la stessa email del sito</div>'
+    + '<table role="presentation" width="100%" cellpadding="0" cellspacing="0">' + APP_EMAIL.map(una).join('') + '</table>'
+    + '</td></tr></table>';
+}
+
 function testoInHtml(testo, emailDest) {
   const paragrafi = String(testo || '').split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
   const corpo = paragrafi
@@ -105,6 +129,10 @@ function testoInHtml(testo, emailDest) {
       /* 8 nov 2026 — il PULSANTE arancione. Un paragrafo scritto cosi':
            [PULSANTE Apri il gestionale https://trovaimpresa.com/...]
          diventa un bottone grande. Solo indirizzi https: niente javascript:. */
+      /* 11 dic 2026 — [APP] da solo su una riga: il riquadro blu con le 3 app
+         iPhone (icona, nome, a cosa serve, bottone App Store). Stessi link e
+         icone di js/app-invito.js e dell'email di benvenuto. */
+      if (p === '[APP]') return riquadroApp();
       const b = p.match(/^\[PULSANTE\s+([^\]]+?)\s+(https:\/\/[^\s\]]+)\]$/);
       if (b) {
         return '<div style="text-align:center;margin:8px 0 22px">'
@@ -124,7 +152,7 @@ function testoInHtml(testo, emailDest) {
     + corpo
     + '</div>'
     + '<div style="text-align:center;font-size:13px;color:#5b6b80;padding:18px 10px;line-height:1.6">'
-    + 'TrovaImpresa.it &middot; Alessio Pinto &middot; Rieti (RI)<br>'
+    + 'TrovaImpresa.it &middot; Rieti (RI)<br>'
     + 'Ricevi questa email perche&#39; sei iscritto a TrovaImpresa.it<br>'
     + '<a href="https://trovaimpresa.com/niente-email?e=' + encodeURIComponent(emailDest || '')
     + '&c=' + codiceDisiscrizione(emailDest)
