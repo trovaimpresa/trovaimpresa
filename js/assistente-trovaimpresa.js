@@ -1,5 +1,7 @@
 /* ============================================================
-   ASSISTENTE TROVAIMPRESA — finestrella interattiva del sito
+   EMILIA — l'assistente di TrovaImpresa sul sito (era «Assistente
+   TrovaImpresa», diventata Emilia l'11 dic 2026: stessa faccia «E»
+   del gestionale e dei pannelli). Finestrella interattiva del sito
    Campo libero (AI: ai-orienta) + menu di voci fisse (gratis).
    JS puro, niente dipendenze.
    ============================================================ */
@@ -67,22 +69,31 @@ function assistenteQuiCiSta(){
   window.__assistenteTI = true;
 
   const css = `
-  #ti-bolla{position:fixed;bottom:20px;right:20px;z-index:99999;width:64px;height:64px;border-radius:50%;background:#0066ff;color:#fff;border:none;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.2);font-size:28px;display:flex;align-items:center;justify-content:center;transition:transform .15s}
+  #ti-bolla{position:fixed;bottom:20px;right:20px;z-index:99999;width:68px;height:68px;border-radius:50%;background:linear-gradient(135deg,#0066ff,#7b1fa2);color:#fff;border:none;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.22);font-family:inherit;font-size:32px;font-weight:800;display:flex;align-items:center;justify-content:center;transition:transform .15s}
   #ti-bolla:hover{transform:scale(1.08)}
+  /* la home ricolora #ti-bolla in blu scuro con !important: la faccia di Emilia resta sua */
+  button#ti-bolla{background:linear-gradient(135deg,#0066ff,#7b1fa2) !important}
+  #ti-bolla-nome{position:fixed;bottom:36px;right:100px;z-index:99999;background:#fff;color:#0a2a4d;border-radius:20px;padding:9px 16px;font-size:16px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.15);cursor:pointer;font-family:'Trebuchet MS',sans-serif}
+  #ti-bolla-nome.via{display:none}
   #ti-box{position:fixed;top:20px;bottom:20px;right:20px;z-index:99999;width:33vw;min-width:360px;max-width:calc(100vw - 40px);background:#fff;border-radius:16px;box-shadow:0 4px 16px rgba(0,0,0,.18);overflow:hidden;display:none;flex-direction:column;font-family:'Trebuchet MS',sans-serif}
   #ti-box.aperto{display:flex}
-  #ti-head{flex:0 0 auto;background:linear-gradient(135deg,#0066ff,#0047b3);color:#fff;padding:20px;display:flex;justify-content:space-between;align-items:center}
-  #ti-head b{font-size:18px}
-  #ti-chiudi{background:none;border:none;color:#fff;font-size:24px;cursor:pointer;line-height:1}
+  #ti-head{flex:0 0 auto;background:linear-gradient(135deg,#0066ff,#7b1fa2);color:#fff;padding:18px 20px;display:flex;justify-content:space-between;align-items:center}
+  #ti-testa{display:flex;align-items:center;gap:14px}
+  #ti-faccia{width:52px;height:52px;flex:0 0 52px;border-radius:50%;background:#fff;color:#7b1fa2;font-weight:800;font-size:24px;display:flex;align-items:center;justify-content:center}
+  #ti-nome{font-size:24px;font-weight:800;line-height:1.1}
+  #ti-sotto{font-size:15px;opacity:.92;margin-top:3px}
+  #ti-punto{display:inline-block;width:9px;height:9px;border-radius:50%;background:#4ade80;margin-right:6px;vertical-align:middle}
+  #ti-chiudi{background:none;border:none;color:#fff;font-size:30px;cursor:pointer;line-height:1}
   #ti-body{flex:1 1 auto;padding:20px;overflow-y:auto}
-  .ti-msg{background:#eef3ff;border-radius:12px;padding:15px;margin-bottom:12px;font-size:16px;color:#222;line-height:1.5;white-space:pre-wrap}
-  .ti-sep{font-size:13px;color:#888;text-align:center;margin:14px 0 6px}
+  .ti-msg{position:relative;margin-left:44px;background:#eef3ff;border-radius:12px;padding:15px;margin-bottom:12px;font-size:16px;color:#222;line-height:1.5;white-space:pre-wrap}
+  .ti-msg::before{content:"E";position:absolute;left:-44px;top:0;width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#0066ff,#7b1fa2);color:#fff;font-weight:800;font-size:16px;line-height:34px;text-align:center;white-space:normal}
+  .ti-sep{font-size:14px;color:#888;text-align:center;margin:14px 0 6px}
   .ti-btn{display:block;width:100%;background:#0066ff;color:#fff;border:none;border-radius:8px;padding:15px;margin-top:9px;font-size:16px;cursor:pointer;font-family:inherit}
   .ti-btn:hover{background:#0052cc}
   .ti-btn.sec{background:#fff;color:#0066ff;border:2px solid #0066ff}
   #ti-input{width:100%;box-sizing:border-box;border:2px solid #ddd;border-radius:8px;padding:13px;font-size:16px;font-family:inherit;resize:none}
   .ti-link{display:block;text-align:center;background:#0066ff;color:#fff;text-decoration:none;border-radius:8px;padding:15px;margin-top:9px;font-size:16px}
-  @media (max-width:600px){#ti-box{top:10px;bottom:10px;right:10px;left:10px;width:auto;min-width:0;max-width:none}}
+  @media (max-width:600px){#ti-box{top:10px;bottom:10px;right:10px;left:10px;width:auto;min-width:0;max-width:none}#ti-bolla-nome{display:none}#ti-faccia{width:46px;height:46px;flex-basis:46px;font-size:21px}#ti-nome{font-size:22px}.ti-msg{margin-left:40px}.ti-msg::before{left:-40px;width:32px;height:32px;line-height:32px;font-size:15px}}
   `;
   const style = document.createElement('style');
   style.textContent = css;
@@ -90,26 +101,35 @@ function assistenteQuiCiSta(){
 
   const bolla = document.createElement('button');
   bolla.id = 'ti-bolla';
-  bolla.setAttribute('aria-label', 'Assistente TrovaImpresa');
-  bolla.innerHTML = '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7A8.5 8.5 0 1 1 21 11.5Z"/></svg>';
+  bolla.setAttribute('aria-label', 'Chiedi a Emilia');
+  bolla.textContent = 'E';
+  /* 11 dic 2026 — il nome accanto alla faccina (solo computer) */
+  const nome = document.createElement('div');
+  nome.id = 'ti-bolla-nome';
+  nome.textContent = 'Chiedi a Emilia';
 
   const box = document.createElement('div');
   box.id = 'ti-box';
   box.innerHTML =
-    '<div id="ti-head"><b>Assistente TrovaImpresa</b>' +
+    '<div id="ti-head"><div id="ti-testa"><div id="ti-faccia">E</div><div>' +
+    '<div id="ti-nome">Emilia</div><div id="ti-sotto"><span id="ti-punto"></span>Assistente di TrovaImpresa</div>' +
+    '</div></div>' +
     '<button id="ti-chiudi" aria-label="Chiudi">×</button></div>' +
     '<div id="ti-body"></div>';
 
+  document.body.appendChild(nome);
   document.body.appendChild(bolla);
   document.body.appendChild(box);
 
   const body = box.querySelector('#ti-body');
 
+  nome.onclick = () => bolla.onclick();
   bolla.onclick = () => {
     box.classList.toggle('aperto');
+    nome.classList.toggle('via', box.classList.contains('aperto'));
     if (box.classList.contains('aperto')) schermataIniziale();
   };
-  box.querySelector('#ti-chiudi').onclick = () => box.classList.remove('aperto');
+  box.querySelector('#ti-chiudi').onclick = () => { box.classList.remove('aperto'); nome.classList.remove('via'); };
 
   /* ---------- helper (textContent = niente XSS) ---------- */
   function msg(testo) {
@@ -150,7 +170,7 @@ function assistenteQuiCiSta(){
   /* ---------- Menu iniziale ---------- */
   function schermataIniziale() {
     pulisci();
-    msg('Ciao! Dimmi cosa cerchi, oppure scegli un\'opzione qui sotto.');
+    msg('Ciao, sono Emilia! Dimmi cosa cerchi, oppure scegli qui sotto.');
     const ta = document.createElement('textarea');
     ta.id = 'ti-input';
     ta.rows = 3;
@@ -196,7 +216,7 @@ function assistenteQuiCiSta(){
     if (/computo/i.test(testo)) { ramoComputo(); return; }
     if (PAROLE_GESTIONALE.test(testo)) { ramoGestionale(); return; }
     pulisci();
-    msg('Sto cercando...');
+    msg('Un attimo, cerco per te...');
     try {
       const r = await fetch('/.netlify/functions/ai-orienta', {
         method: 'POST',
@@ -235,7 +255,7 @@ function assistenteQuiCiSta(){
   /* ---------- Come funziona ---------- */
   function ramoComeFunziona() {
     pulisci();
-    msg('TrovaImpresa ti aiuta a trovare artigiani, imprese, negozi e professionisti edili nella tua città.\n\nScrivi cosa ti serve o scegli una categoria, confronta i profili e contatta chi preferisci.\n\nSei un\'azienda? Registrati: ti diamo una vetrina nella tua zona, e con il Premium anche il gestionale per tenere in ordine lavori, preventivi e fatture.');
+    msg('TrovaImpresa ti aiuta a trovare artigiani, imprese, negozi e professionisti edili nella tua città.\n\nScrivi cosa ti serve o scegli una categoria, confronta i profili e contatta chi preferisci.\n\nSei un\'azienda? Registrati: ti diamo una vetrina nella tua zona e il gestionale gratis, con l\'AI compresa, per tenere in ordine lavori, preventivi e fatture.');
     bottoneIndietro();
   }
 
