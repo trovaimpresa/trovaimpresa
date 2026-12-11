@@ -89,7 +89,7 @@ async function leggiGiorno(c, tok, giorno) {
       return contaDownload(testo);
     }
     const t = await r.text().catch(() => '');
-    ultimo = r.status + ' ' + t.slice(0, 300);
+    ultimo = r.status + ' ' + t.slice(0, 600);
     if (r.status === 404) {
       // «There were no sales for the date specified» → giorno con zero download
       if (/no sales/i.test(t)) return { ti: 0, gest: 0, gio: 0 };
@@ -99,10 +99,16 @@ async function leggiGiorno(c, tok, giorno) {
     }
     if (r.status === 401) throw new Error('Apple non riconosce la chiave (401): Issuer ID, Key ID o file .p8 sbagliati.');
     if (r.status === 403) throw new Error('Apple dice che la chiave non puo\' leggere i report (403): serve una chiave con ruolo Admin, Finance o Sales.');
-    if (r.status === 400 && /vendor/i.test(t)) throw new Error('Apple non riconosce il Vendor number (400): controlla APPLE_VENDOR_NUMBER.');
-    // altri 400: si prova l'altra versione del report
+    // 400: si prova l'altra versione del report; se falliscono tutte e due
+    // si mostra la frase ESATTA di Apple (11 dic 2026: il primo giro diceva
+    // «Vendor number» anche quando il problema era un altro).
   }
-  throw new Error('Risposta di Apple non prevista: ' + ultimo);
+  let frase = ultimo;
+  try {
+    const j = JSON.parse(ultimo.replace(/^\d+\s/, ''));
+    frase = ultimo.slice(0, 3) + ' ' + (j.errors || []).map(e => e.detail || e.title).join(' | ');
+  } catch (_) {}
+  throw new Error('Apple risponde: ' + frase);
 }
 
 function contaDownload(testo) {
