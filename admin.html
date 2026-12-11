@@ -17,6 +17,15 @@
   if(w<1400){var z=(w/1400).toFixed(4);
     document.getElementById('vp-admin').setAttribute('content','width=1400, initial-scale='+z+', minimum-scale='+z);}
 }catch(e){}})();
+/* 11 dic 2026 — la Casella di Emilia sul telefono si legge a tutta
+   larghezza (Alex: «b», foto approvata). Le altre sezioni restano a 1400
+   rimpicciolite come sopra. La chiama showSection. */
+window.vistaTelAdmin=function(id){try{
+  var w=Math.min(screen.width||1400, 1400); if(w>=700) return;
+  var vp=document.getElementById('vp-admin');
+  if(id==='emilia') vp.setAttribute('content','width=device-width, initial-scale=1');
+  else{var z=(w/1400).toFixed(4); vp.setAttribute('content','width=1400, initial-scale='+z+', minimum-scale='+z);}
+}catch(e){}};
 </script>
 <title>Admin — TrovaImpresa</title>
   <meta name="robots" content="noindex, nofollow">
@@ -511,7 +520,7 @@
 .em-claude{margin-top:12px;background:#f3f8ff;border:1px solid #cfe0ff;border-radius:10px;padding:10px 12px;font-size:15px;line-height:1.55;color:#12233a;white-space:pre-wrap}
 .em-claude b{color:#0046b3}
 .em-bott{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-@media (max-width:700px){.em-faccia-adm{width:44px;height:44px;flex-basis:44px}.em-q{font-size:16px}}
+@media (max-width:700px){.em-faccia-adm{width:44px;height:44px;flex-basis:44px}.em-q{font-size:16px}.em-bott .u-btn{flex:1 1 100%;min-height:48px;font-size:16px}}
   /* 15 ottobre 2026 - pagina «Clienti che cercano» */
   .cc-per { display:flex; gap:10px; flex-wrap:wrap; margin:6px 0 22px; }
   .cc-grid { display:flex; align-items:stretch; gap:12px; }
@@ -2643,6 +2652,7 @@ function showSection(id, el, fromPopstate) {
     })[0];
   }
   if (el) el.classList.add('active');
+  if (window.vistaTelAdmin) vistaTelAdmin(id);
   /* 28 nov 2026 — Offerte, Candidati e Candidature sono UNA voce «Lavoro» con 3 linguette */
   if (['offerte-lavoro','candidati','candidature'].indexOf(id) > -1) lavLinguette(id);
   if (id === 'segnalazioni') caricaSegnalazioni();

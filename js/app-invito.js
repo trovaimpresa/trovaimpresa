@@ -255,7 +255,7 @@ try { if (/TrovaImpresaApp/i.test(navigator.userAgent)) { var _st = document.cre
     + '.ti-sq-app{display:flex;align-items:center;flex-wrap:wrap;gap:14px 20px;background:#0a2a4d;color:#fff;border-radius:16px;padding:16px 18px;margin:0 0 16px}'
     + '.ti-sq-app img{width:60px;height:60px;border-radius:14px;flex:0 0 auto;box-shadow:0 0 0 2px rgba(255,255,255,.35)}'
     + '.ti-sq-app .t{flex:1 1 220px}.ti-sq-app .t b{display:block;font-size:19px}.ti-sq-app .t small{display:block;font-size:15px;color:#cfe0f7;margin-top:3px;line-height:1.4}'
-    + '.ti-sq-app .wa{display:inline-flex;align-items:center;min-height:48px;padding:0 18px;border-radius:12px;background:#25d366;color:#fff!important;font-weight:800;font-size:16px;text-decoration:none!important}'
+    + '.ti-sq-app .wa{display:inline-flex;align-items:center;min-height:50px;padding:0 18px;border-radius:12px;background:#25d366;color:#fff!important;font-weight:800;font-size:16px;text-decoration:none!important}'
     + '.hb-app:not(:empty){margin-top:22px}'
     + '[data-app-store-sez]{display:none}'
     + '.ti-appstore-on [data-app-store-sez]{display:block}';
