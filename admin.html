@@ -547,6 +547,36 @@
 </style>
 <link rel="stylesheet" href="/css/mobile.css?v=3">
 <style>
+/* 11 dic 2026 — Download delle app. Stessa forma di «Da dove arrivano» (.u-numeri / .u-num) */
+.da-app{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-bottom:22px}
+.da-card{background:#fff;border:2px solid var(--border,#e2e8f0);border-radius:14px;padding:20px}
+.da-testa{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.da-testa img{width:56px;height:56px;border-radius:13px;flex:0 0 56px}
+.da-nome{font-weight:800;font-size:18px;line-height:1.25}
+.da-per{font-size:14.5px;color:#5b6b80}
+.da-tab{width:100%;border-collapse:collapse;font-size:16px}
+.da-tab th{text-align:right;font-size:13.5px;color:#5b6b80;font-weight:700;padding:6px 4px;border-bottom:2px solid #eef2f7}
+.da-tab th:first-child,.da-tab td:first-child{text-align:left}
+.da-tab td{text-align:right;padding:9px 4px;border-bottom:1px solid #eef2f7;font-weight:700}
+.da-tab tr.tot td{border-bottom:0;font-weight:800;color:#0052cc}
+.da-tab td.attesa{color:#8a96a6;font-weight:600;font-size:14px}
+.da-grafico-box{background:#fff;border:2px solid var(--border,#e2e8f0);border-radius:14px;padding:20px;margin-bottom:18px}
+.da-tit{font-weight:800;font-size:17px;margin-bottom:14px}
+.da-grafico{display:flex;align-items:flex-end;gap:4px;height:170px;border-bottom:2px solid #eef2f7}
+.da-bar{flex:1;background:#0066ff;border-radius:4px 4px 0 0;min-height:2px;position:relative}
+.da-bar span{position:absolute;top:-20px;left:50%;transform:translateX(-50%);font-size:12px;font-weight:700;color:#3f4652}
+.da-assi{display:flex;justify-content:space-between;font-size:13px;color:#5b6b80;margin-top:6px}
+.da-piede{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:15px;color:#5b6b80}
+.da-avviso{background:#fdf3e3;border:2px solid #f0d9a8;color:#12233a;padding:16px;border-radius:12px;font-size:16px;line-height:1.6;margin-bottom:18px}
+@media (max-width:600px){
+  #sec-download-app .u-numeri{grid-template-columns:1fr 1fr;gap:10px}
+  #sec-download-app .u-num{padding:14px}
+  #sec-download-app .u-num .v{font-size:1.9rem}
+  .da-grafico{height:130px;gap:2px}
+  .da-bar span{display:none}
+}
+</style>
+<style>
   /* Le mie viste */
   .mv-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px}
   .mv-card{background:#fff;border:2px solid var(--border,#e2e8f0);border-radius:14px;padding:20px}
@@ -932,6 +962,9 @@ body .stat-card,body .chart-card,body .table-wrap,body .cre-card,body .loc-card,
       </div>
       <div class="nav-item" onclick="showSection('arrivi',this)">
         <span class="nav-icon"><svg class="ti-ic ti-ic-solo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m16 8-2 6-6 2 2-6z"/></svg></span> Da dove arrivano
+      </div>
+      <div class="nav-item" onclick="showSection('download-app',this)">
+        <span class="nav-icon"><svg class="ti-ic ti-ic-solo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 7v7"/><path d="m9 11 3 3 3-3"/></svg></span> Download delle app
       </div>
       <div class="nav-item" onclick="showSection('utilizzo',this)">
         <span class="nav-icon"><svg class="ti-ic ti-ic-solo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 15 4-5 3 3 5-7"/></svg></span> Chi usa il gestionale
@@ -2032,6 +2065,31 @@ body .stat-card,body .chart-card,body .table-wrap,body .cre-card,body .loc-card,
       </div>
     </div>
 
+    <!-- DOWNLOAD DELLE APP (11 dic 2026) -->
+    <div class="section" id="sec-download-app">
+      <div class="topbar">
+        <div class="topbar-title"><svg class="ti-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 7v7"/><path d="m9 11 3 3 3-3"/></svg> Download delle app</div>
+        <div class="topbar-right"><span class="admin-badge"><svg class="ti-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> Admin</span></div>
+      </div>
+      <div style="padding:18px">
+        <div class="st-nota" style="margin:0 0 18px">
+          Quante persone hanno scaricato le 3 app. Numeri veri di <b>Apple</b>, letti ogni mattina
+          (Apple li dà con un giorno di ritardo). <b>Google Play</b> arriva quando l'app Android è pubblicata.
+        </div>
+        <div id="da-avviso"></div>
+        <div class="u-numeri" id="da-numeri"></div>
+        <div class="da-app" id="da-app"></div>
+        <div class="da-grafico-box">
+          <div class="da-tit">Download al giorno — ultimi 30 giorni (tutte e 3 le app)</div>
+          <div class="da-grafico" id="da-grafico"></div>
+        </div>
+        <div class="da-piede">
+          <span id="da-aggiornato"></span>
+          <button class="u-btn" onclick="caricaDownloadApp(true)">Aggiorna da Apple</button>
+        </div>
+      </div>
+    </div>
+
     <!-- CHI USA IL GESTIONALE -->
     <div class="section" id="sec-utilizzo">
       <div class="topbar">
@@ -2562,6 +2620,7 @@ function showSection(id, el, fromPopstate) {
   if (id === 'pubblicita-clienti') caricaPubblicitaClienti();
   if (id === 'mappa-spazi') caricaMappaSpazi();
   if (id === 'arrivi') caricaArrivi();
+  if (id === 'download-app') caricaDownloadApp();
   if (id === 'utilizzo') caricaUtilizzo();
   if (id === 'chientra') caricaChiEntra();
   if (id === 'avvisi') caricaAvvisi(true);
@@ -4143,6 +4202,92 @@ const AR_ICONE = {
   'Giro dentro il sito':'🔁', 'Altro':'•',
   'ChatGPT e altre AI':'🤖', 'Google Ads (a pagamento)':'💰'
 };
+
+/* ===== 11 dic 2026 — DOWNLOAD DELLE APP =====
+   I numeri li scrive ogni mattina netlify/functions/download-app-giro.js
+   (legge i report di Apple) nella tabella `download_app`. Qui si leggono
+   con admin-download-app.js. Android: stesse righe con negozio='android',
+   appena l'app e' su Google Play — la card e' gia' pronta. */
+const DA_APP = [
+  { k:'ti',   nome:'TrovaImpresa Italia',  per:'Cerca imprese e artigiani',      icona:'/img/app/trovaimpresa-192.png' },
+  { k:'gest', nome:'Gestionale Edilizia',  per:'Preventivi, fatture e cantieri', icona:'/img/app/gestionale-192.png' },
+  { k:'gio',  nome:'Giornate di cantiere', per:"L'app per i tuoi operai",        icona:'/img/app/giornate-icona.png' }
+];
+function _daN(n){ return (+n || 0).toLocaleString('it-IT'); }
+async function caricaDownloadApp(rileggiApple){
+  const box = document.getElementById('da-app');
+  if (box) box.innerHTML = '<div class="loading">' + (rileggiApple ? 'Leggo i numeri da Apple...' : 'Caricamento...') + '</div>';
+  try{
+    const res = await fetch('/.netlify/functions/admin-download-app', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ u: adminU, p: adminP, giro: !!rileggiApple })
+    });
+    const j = await res.json().catch(function(){ return {}; });
+    if(!j.success) throw new Error(j.error || 'errore sconosciuto');
+    disegnaDownloadApp(j);
+  }catch(e){
+    document.getElementById('da-numeri').innerHTML = '';
+    if (box) box.innerHTML = '<div style="background:#fdecea;border:2px solid #f5c2bd;color:#b3261e;padding:16px;border-radius:12px;font-weight:600">Non sono riuscito a leggere i dati: ' + String(e.message).replace(/</g,'&lt;') + '</div>';
+  }
+}
+/* j.righe = [{giorno:'2026-12-10', app:'ti', negozio:'ios'|'android', download:3}, ...] */
+function disegnaDownloadApp(j){
+  const righe = j.righe || [];
+  const oggi = new Date(); oggi.setHours(0,0,0,0);
+  const giorniFa = function(g){ return Math.round((oggi - new Date(g + 'T00:00:00')) / 86400000); };
+  const conta = function(filtro){ return righe.filter(filtro).reduce(function(t,r){ return t + (+r.download || 0); }, 0); };
+  const tot  = conta(function(){ return true; });
+  const d7   = conta(function(r){ return giorniFa(r.giorno) <= 7; });
+  const d30  = conta(function(r){ return giorniFa(r.giorno) <= 30; });
+  const ieri = conta(function(r){ return giorniFa(r.giorno) === 1; });
+  document.getElementById('da-numeri').innerHTML =
+    '<div class="u-num verde"><div class="v">' + _daN(tot) + '</div><div class="e">download in tutto</div></div>' +
+    '<div class="u-num"><div class="v">' + _daN(ieri) + '</div><div class="e">ieri</div></div>' +
+    '<div class="u-num"><div class="v">' + _daN(d7) + '</div><div class="e">ultimi 7 giorni</div></div>' +
+    '<div class="u-num"><div class="v">' + _daN(d30) + '</div><div class="e">ultimi 30 giorni</div></div>';
+
+  const androidAcceso = righe.some(function(r){ return r.negozio === 'android'; });
+  document.getElementById('da-app').innerHTML = DA_APP.map(function(a){
+    const riga = function(neg){
+      const f = function(r){ return r.app === a.k && r.negozio === neg; };
+      return [ conta(f), conta(function(r){ return f(r) && giorniFa(r.giorno) <= 7; }), conta(function(r){ return f(r) && giorniFa(r.giorno) <= 30; }) ];
+    };
+    const ios = riga('ios'), and = riga('android');
+    const and_html = androidAcceso
+      ? '<td>' + _daN(and[1]) + '</td><td>' + _daN(and[2]) + '</td><td>' + _daN(and[0]) + '</td>'
+      : '<td class="attesa" colspan="3">in arrivo</td>';
+    return '<div class="da-card"><div class="da-testa"><img src="' + a.icona + '" alt=""><div>' +
+      '<div class="da-nome">' + a.nome + '</div><div class="da-per">' + a.per + '</div></div></div>' +
+      '<table class="da-tab"><tr><th></th><th>7 giorni</th><th>30 giorni</th><th>In tutto</th></tr>' +
+      '<tr><td>iPhone</td><td>' + _daN(ios[1]) + '</td><td>' + _daN(ios[2]) + '</td><td>' + _daN(ios[0]) + '</td></tr>' +
+      '<tr><td>Android</td>' + and_html + '</tr>' +
+      '<tr class="tot"><td>Totale</td><td>' + _daN(ios[1]+and[1]) + '</td><td>' + _daN(ios[2]+and[2]) + '</td><td>' + _daN(ios[0]+and[0]) + '</td></tr>' +
+      '</table></div>';
+  }).join('');
+
+  /* Grafico: un'asta per giorno, ultimi 30 giorni */
+  const aste = [];
+  for (let i = 30; i >= 1; i--){
+    const d = new Date(oggi); d.setDate(d.getDate() - i);
+    const g = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+    aste.push({ g: g, n: conta(function(r){ return r.giorno === g; }) });
+  }
+  const max = Math.max(1, Math.max.apply(null, aste.map(function(a){ return a.n; })));
+  const fmt = function(g){ const p = g.split('-'); return (+p[2]) + '/' + (+p[1]); };
+  document.getElementById('da-grafico').innerHTML = aste.map(function(a){
+    return '<div class="da-bar" title="' + fmt(a.g) + ': ' + a.n + '" style="height:' + Math.round(a.n / max * 100) + '%">' + (a.n ? '<span>' + a.n + '</span>' : '') + '</div>';
+  }).join('') ;
+  const box = document.getElementById('da-grafico');
+  if (!box.nextElementSibling || !box.nextElementSibling.classList.contains('da-assi')){
+    box.insertAdjacentHTML('afterend', '<div class="da-assi"><span>' + fmt(aste[0].g) + '</span><span>' + fmt(aste[14].g) + '</span><span>' + fmt(aste[29].g) + '</span></div>');
+  }
+
+  const agg = j.aggiornato ? new Date(j.aggiornato) : null;
+  document.getElementById('da-aggiornato').innerHTML = agg
+    ? 'Ultimo aggiornamento da Apple: <b>' + agg.toLocaleDateString('it-IT', {day:'numeric', month:'long'}) + ', ore ' + agg.toLocaleTimeString('it-IT', {hour:'2-digit', minute:'2-digit'}) + '</b>'
+    : 'Apple non ha ancora mandato nessun numero.';
+  document.getElementById('da-avviso').innerHTML = j.avviso ? '<div class="da-avviso">' + j.avviso + '</div>' : '';
+}
 
 async function caricaArrivi(){
   const box = document.getElementById('ar-lista');
