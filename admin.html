@@ -4672,6 +4672,10 @@ async function caricaAvvisi(segnaLetti){
   try{
     const j = await _avChiedi('avvisi');
     _avvisi = j.data || [];
+    /* i dati per Aruba della scheda «HA PAGATO» stanno nei siti */
+    if(!_sitiWeb.length && _avvisi.some(x => x.tipo === 'sito_pagato')){
+      try{ const sw = await _avChiedi('siti'); _sitiWeb = sw.data || []; }catch(e){}
+    }
     disegnaAvvisi();
     if(segnaLetti && j.non_letti){
       await _avChiedi('letti');
@@ -4695,11 +4699,18 @@ function disegnaAvvisi(){
   if(!box) return;
   const righe = _avvisi.filter(a => _avFiltro === 'tutti' || a.tipo === _avFiltro);
   if(!righe.length){ box.innerHTML = '<div style="text-align:center;color:#5b6b80;padding:40px;font-size:16px">Ancora nessun avviso.</div>'; return; }
+  /* 11 dic 2026: nella scheda «HA PAGATO» anche i dati per Aruba, pronti da copiare */
+  const aruba = a => {
+    if(a.tipo !== 'sito_pagato' || !a.impresa_id) return '';
+    const r = _sitiWeb.find(x => x.impresa_id === a.impresa_id);
+    return r ? _swAruba(r) : '';
+  };
   box.innerHTML = righe.map(a =>
     '<div class="u-riga ' + (_AV_COL[a.tipo] || '') + '">'
     + '<div class="n">' + (a.letto ? '' : '<span class="u-stato mai" style="margin-right:8px">Nuovo</span>') + _uEsc(a.titolo) + '</div>'
     + '<div class="s">' + _uEsc(a.testo || '') + '</div>'
     + '<div class="s" style="margin:0;color:#5b6b80;font-size:15px">' + _uQuando(a.created_at) + '</div>'
+    + aruba(a)
     + '</div>').join('');
 }
 
@@ -4755,25 +4766,33 @@ function disegnaSitiWeb(){
 
 /* 10 dic 2026 — DATI PER ARUBA, uno per riga col tasto «Copia», nell'ordine del modulo di Aruba.
    Da siti_imprese.intestatario_dominio (questionario) + dati_fatturazione (admin_siti_web). */
-const _SW_TIPO = { societa:'Azienda (società)', ditta:'Ditta individuale', libero:'Libero professionista', privato:'Privato (persona fisica)' };
+/* 11 dic 2026: nell'ordine del modulo Aruba; la ditta (con la SEDE LEGALE) sta in d.ditta,
+   per chi l'ha scritta prima si ripiega sui Dati per la fattura. «MANCA» in rosso. */
+const _SW_TIPO = { societa:'Azienda / ente / associazione', ditta:'Ditta individuale', libero:'Libero professionista', privato:'Persona fisica' };
 function _swAruba(r){
   if(!r.dominio) return '';
   const d = r.intestatario, f = r.fattura;
   if(!d) return '<div class="sw-ar manca"><div class="sw-ar-t">Dati per Aruba: mancano. L\'impresa li scrive nel riquadro «Intestatario del dominio .it».</div></div>';
   const p = d.rapp || {}, v = [];
   v.push(['Dominio', r.dominio], ['Tipo intestatario', _SW_TIPO[d.tipo] || d.tipo]);
-  if(d.tipo !== 'privato' && f){
-    v.push(['Ragione sociale', f.denominazione], ['Partita IVA', f.partita_iva], ['Codice fiscale impresa', f.codice_fiscale],
-           ['Sede: via', f.indirizzo], ['Sede: CAP', f.cap], ['Sede: comune', f.comune], ['Sede: provincia', f.provincia]);
+  if(d.tipo !== 'privato'){
+    const t = d.ditta || {}, ff = f || {};
+    v.push(['Ragione sociale', t.ragione || ff.denominazione]);
+    if(d.tipo === 'societa') v.push(['Tipologia società', t.forma]);
+    v.push(['Sede legale: provincia', t.provincia || ff.provincia], ['Sede legale: comune', t.comune || ff.comune],
+           ['Sede legale: CAP', t.cap || ff.cap], ['Sede legale: indirizzo', t.indirizzo || ff.indirizzo],
+           ['Partita IVA', t.piva || ff.partita_iva], ['Codice fiscale ditta', t.cf || ff.codice_fiscale]);
   }
   v.push(['Email', d.email], ['Cellulare', d.cellulare]);
   const chi = d.tipo === 'societa' ? 'Legale rappr.' : (d.tipo === 'privato' ? 'Intestatario' : 'Titolare');
-  v.push([chi + ': nome', p.nome], [chi + ': cognome', p.cognome], [chi + ': codice fiscale', p.cf]);
+  v.push([chi + ': nome', p.nome], [chi + ': cognome', p.cognome]);
   if(d.tipo === 'societa' || d.tipo === 'privato')
-    v.push([chi + ': via residenza', p.indirizzo], [chi + ': CAP', p.cap], [chi + ': comune', p.comune], [chi + ': provincia', p.provincia]);
+    v.push([chi + ': residenza provincia', p.provincia], [chi + ': residenza comune', p.comune],
+           [chi + ': residenza CAP', p.cap], [chi + ': residenza indirizzo', p.indirizzo]);
+  v.push([chi + ': codice fiscale', p.cf]);
   if(d.tipo === 'societa') v.push([chi + ': email', p.email], [chi + ': telefono', p.telefono]);
   return '<div class="sw-ar"><div class="sw-ar-t">Dati per Aruba — pronti da copiare</div>'
-    + v.map(x => '<div class="sw-ar-r"><div class="k">' + _uEsc(x[0]) + '</div><div class="v">' + _uEsc(x[1] || '—') + '</div>'
+    + v.map(x => '<div class="sw-ar-r"><div class="k">' + _uEsc(x[0]) + '</div><div class="v">' + (x[1] ? _uEsc(x[1]) : '<b style="color:#b3261e">MANCA</b>') + '</div>'
       + (x[1] ? '<button type="button" data-v="' + _uEsc(x[1]) + '" onclick="_swCopia(this)">Copia</button>' : '<span></span>') + '</div>').join('')
     + '</div>';
 }

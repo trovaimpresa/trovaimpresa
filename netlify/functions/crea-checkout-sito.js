@@ -33,24 +33,71 @@ const rispondi = (codice, corpo) => ({
   body: JSON.stringify(corpo)
 });
 
+// 11 dic 2026: stessi controlli del questionario (js/dominio-intestatario.js) —
+// FL Costruzioni: sede legale mancante e C.F. con lettere invertite, Aruba l'ha rifiutato.
+const CF_D = { '0':1,'1':0,'2':5,'3':7,'4':9,'5':13,'6':15,'7':17,'8':19,'9':21,
+  A:1,B:0,C:5,D:7,E:9,F:13,G:15,H:17,I:19,J:21,K:2,L:4,M:18,N:20,O:11,P:3,Q:6,R:8,S:12,T:14,U:16,V:10,W:22,X:25,Y:24,Z:23 };
+const CF_FORMA = /^[A-Z]{6}[0-9LMNPQRSTUV]{2}[ABCDEHLMPRST][0-9LMNPQRSTUV]{2}[A-Z][0-9LMNPQRSTUV]{3}[A-Z]$/;
+function cfControllo(cf) {
+  let s = 0;
+  for (let i = 0; i < 15; i++) { const ch = cf[i]; s += i % 2 === 0 ? CF_D[ch] : (/[0-9]/.test(ch) ? +ch : ch.charCodeAt(0) - 65); }
+  return String.fromCharCode(65 + (s % 26));
+}
+function pivaGiusta(p) {
+  p = String(p || '');
+  if (!/^[0-9]{11}$/.test(p)) return false;
+  let s = 0;
+  for (let i = 0; i < 11; i++) { let c = +p[i]; if (i % 2 === 1) { c *= 2; if (c > 9) c -= 9; } s += c; }
+  return s % 10 === 0;
+}
+const lettere = t => String(t || '').toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Z]/g, '');
+function tre(t, nome) {
+  const l = lettere(t), c = l.replace(/[AEIOU]/g, ''), v = l.replace(/[^AEIOU]/g, '');
+  if (nome && c.length > 3) return c[0] + c[2] + c[3];
+  return (c + v + 'XXX').slice(0, 3);
+}
+function cfPersonaGiusto(cf, nome, cognome) {
+  cf = String(cf || '');
+  return CF_FORMA.test(cf) && cfControllo(cf) === cf[15] && cf.slice(0, 6) === tre(cognome, false) + tre(nome, true);
+}
+function cfDittaGiusto(cf) {
+  cf = String(cf || '');
+  return /^[0-9]{11}$/.test(cf) ? pivaGiusta(cf) : (CF_FORMA.test(cf) && cfControllo(cf) === cf[15]);
+}
+function sulDominio(e, dom) {
+  dom = String(dom || '').toLowerCase().replace(/^www\./, '');
+  const parte = String(e || '').toLowerCase().split('@')[1] || '';
+  return !!dom && (parte === dom || parte.endsWith('.' + dom));
+}
+
 // i dati che Aruba vuole: '' = tutto a posto, se no cosa manca
-function domManca(d) {
+function domManca(d, dominio) {
   if (!d || typeof d !== 'object') return 'tutti';
-  const r = d.rapp || {};
+  const r = d.rapp || {}, t = d.ditta || {};
   const pieno = (v, n) => typeof v === 'string' && v.trim().length >= (n || 2);
+  const mailOk = e => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e || '');
   const m = [];
   if (!['societa', 'ditta', 'libero', 'privato'].includes(d.tipo)) m.push('tipo');
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email || '')) m.push('email');
+  if (d.tipo !== 'privato') {
+    if (!pieno(t.ragione)) m.push('ragione sociale');
+    if (d.tipo === 'societa' && !pieno(t.forma)) m.push('tipologia società');
+    if (!pivaGiusta(t.piva)) m.push('partita IVA');
+    if (!cfDittaGiusto(t.cf)) m.push('codice fiscale della ditta');
+    if (!pieno(t.indirizzo, 3) || !/^[0-9]{5}$/.test(t.cap || '') || !pieno(t.comune) || !/^[A-Z]{2}$/.test(t.provincia || '')) m.push('sede legale');
+  }
+  if (!mailOk(d.email)) m.push('email');
+  else if (sulDominio(d.email, dominio)) m.push('email (non può finire con @' + String(dominio).replace(/^www\./, '') + ')');
   if (!/^\+393[0-9]{8,9}$/.test(d.cellulare || '')) m.push('cellulare');
   if (!pieno(r.nome) || !pieno(r.cognome)) m.push('nome e cognome');
-  if (!/^[A-Z0-9]{16}$/.test(r.cf || '')) m.push('codice fiscale');
+  else if (!cfPersonaGiusto(r.cf, r.nome, r.cognome)) m.push('codice fiscale (non va d\'accordo con nome e cognome)');
   if (d.tipo === 'societa' || d.tipo === 'privato') {
     if (!pieno(r.indirizzo, 3) || !/^[0-9]{5}$/.test(r.cap || '') || !pieno(r.comune) || !/^[A-Z]{2}$/.test(r.provincia || '')) m.push('residenza');
   }
-  if (d.tipo === 'societa' && (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(r.email || '') || !pieno(r.telefono, 6))) m.push('email e telefono del legale rappresentante');
+  if (d.tipo === 'societa' && (!mailOk(r.email) || sulDominio(r.email, dominio) || !pieno(r.telefono, 6))) m.push('email e telefono del legale rappresentante');
   return m.join(', ');
 }
 
+exports._domManca = domManca; // per il banco
 exports.handler = async (event) => {
   try {
     if (event.httpMethod !== 'POST') return rispondi(405, { error: 'Metodo non consentito' });
@@ -84,7 +131,7 @@ exports.handler = async (event) => {
     // 10 dic 2026 — SENZA I DATI PER IL DOMINIO .it NON SI PAGA LO STAR.
     // Aruba li vuole per registrare il dominio (js/dominio-intestatario.js).
     if (sito.piano === 'star') {
-      const manca = domManca(sito.intestatario_dominio);
+      const manca = domManca(sito.intestatario_dominio, sito.dominio);
       if (manca) return rispondi(400, { error: 'Mancano i dati per il dominio (' + manca + '): scrivili nel riquadro «Intestatario del dominio .it» e riprova.' });
     }
 

@@ -7,7 +7,15 @@
    dati: nome, cognome, codice fiscale, residenza, email, cellulare. Ragione sociale, P.IVA, C.F. e sede
    si prendono dai «Dati per la fattura» (dati_fatturazione): non si
    chiedono due volte.
-   Salva in `siti_imprese.intestatario_dominio` (jsonb).
+   11 dic 2026: FL Costruzioni — mancava la sede legale e il codice fiscale
+   del legale rappresentante aveva le lettere invertite (Aruba lo ha
+   rifiutato). Da oggi il riquadro chiede TUTTO quello che vuole Aruba:
+   dati della ditta (ragione sociale, tipologia società, P.IVA, C.F.,
+   SEDE LEGALE) precompilati dai Dati per la fattura ma modificabili,
+   e controlla: codice fiscale (forma, carattere di controllo, lettere
+   d'accordo con nome e cognome), P.IVA (cifra di controllo), email NON
+   sul dominio che si registra.
+   Salva in `siti_imprese.intestatario_dominio` (jsonb), con d.ditta.
    ⛔ Il server ricontrolla (crea-checkout-sito.js): senza questi dati
       il Sito Star non si paga.
 
@@ -78,6 +86,11 @@
     '.di-box .di-sotto{font-size:18px;font-weight:800;color:#0a2a4d;margin:22px 0 12px;padding-top:18px;border-top:1.5px solid #e6ebf1}' +
     '.di-box label{font-size:15px;font-weight:800;color:#3f4652;display:block;margin-bottom:6px}' +
     '.di-box input[type=text],.di-box input[type=email],.di-box input[type=tel]{width:100%;box-sizing:border-box;font:inherit;font-size:17px;padding:13px 15px;border:1.5px solid #d6dde7;border-radius:12px;background:#fff;color:#1a1a1a}' +
+    '.di-box select{width:100%;box-sizing:border-box;font:inherit;font-size:17px;padding:13px 15px;border:1.5px solid #d6dde7;border-radius:12px;background:#fff;color:#1a1a1a}' +
+    '.di-box .di-cfmsg{display:none;margin-top:10px;border-radius:12px;padding:10px 14px;font-size:16px;font-weight:700}' +
+    '.di-box .di-cfmsg.no{display:block;background:#fdecec;border:1px solid #f5c6c6;color:#9b2c22}' +
+    '.di-box .di-cfmsg.si{display:block;background:#eaf7ef;border:1px solid #bfe3cc;color:#0a6a32}' +
+    '.di-box .di-avviso{font-size:15px;color:#3f4652;margin:6px 0 0}' +
     '.di-box .di-err{display:none;margin-top:14px;background:#fdecec;border:1px solid #f5c6c6;color:#9b2c22;border-radius:12px;padding:12px 15px;font-size:16px;font-weight:700}' +
     '@media (max-width:640px){.di-box .di-scelte,.di-box .di-griglia,.di-box .di-tre{grid-template-columns:1fr}.di-box .di-cp{grid-template-columns:1fr 70px}.di-box .di-cp>div:first-child{grid-column:1/-1}}';
 
@@ -93,10 +106,6 @@
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   }
-  function cfPersona(cf) {
-    cf = String(cf || '').toUpperCase();
-    return /^[A-Z0-9]{16}$/.test(cf) && (!window.DatiFattura || window.DatiFattura.cfGiusto(cf));
-  }
   function cell(t) {   /* +39 e 9-10 cifre che iniziano per 3 */
     var n = String(t || '').replace(/[\s.\-\/()]/g, '').replace(/^(\+39|0039)/, '');
     return /^3[0-9]{8,9}$/.test(n) ? '+39' + n : '';
@@ -106,6 +115,82 @@
     return /^[03][0-9]{5,10}$/.test(n) ? '+39' + n : '';
   }
   function emailOk(e) { return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(e || '')); }
+
+  /* ------------------------------------------------ codice fiscale e P.IVA (11 dic 2026) */
+  function pivaGiusta(p) {
+    p = String(p || '');
+    if (!/^[0-9]{11}$/.test(p)) return false;
+    var s = 0;
+    for (var i = 0; i < 11; i++) { var c = +p[i]; if (i % 2 === 1) { c *= 2; if (c > 9) c -= 9; } s += c; }
+    return s % 10 === 0;
+  }
+  var CF_D = { '0':1,'1':0,'2':5,'3':7,'4':9,'5':13,'6':15,'7':17,'8':19,'9':21,
+    A:1,B:0,C:5,D:7,E:9,F:13,G:15,H:17,I:19,J:21,K:2,L:4,M:18,N:20,O:11,P:3,Q:6,R:8,S:12,T:14,U:16,V:10,W:22,X:25,Y:24,Z:23 };
+  var CF_FORMA = /^[A-Z]{6}[0-9LMNPQRSTUV]{2}[ABCDEHLMPRST][0-9LMNPQRSTUV]{2}[A-Z][0-9LMNPQRSTUV]{3}[A-Z]$/;
+  function cfControllo(cf) {   /* il 16° carattere */
+    var s = 0;
+    for (var i = 0; i < 15; i++) { var ch = cf[i]; s += i % 2 === 0 ? CF_D[ch] : (/[0-9]/.test(ch) ? +ch : ch.charCodeAt(0) - 65); }
+    return String.fromCharCode(65 + (s % 26));
+  }
+  function lettere(t) { return String(t || '').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Z]/g, ''); }
+  function treCognome(t) {
+    var l = lettere(t), c = l.replace(/[AEIOU]/g, ''), v = l.replace(/[^AEIOU]/g, '');
+    return (c + v + 'XXX').slice(0, 3);
+  }
+  function treNome(t) {
+    var l = lettere(t), c = l.replace(/[AEIOU]/g, ''), v = l.replace(/[^AEIOU]/g, '');
+    if (c.length > 3) return c[0] + c[2] + c[3];
+    return (c + v + 'XXX').slice(0, 3);
+  }
+  /* null = giusto; stringa = cosa non va, scritta per chi lo legge */
+  function cfProblema(cf, nome, cognome) {
+    cf = String(cf || '').replace(/\s/g, '').toUpperCase();
+    if (!cf) return 'manca il codice fiscale';
+    if (cf.length !== 16) return 'il codice fiscale ha ' + cf.length + ' caratteri, ne servono 16';
+    if (!CF_FORMA.test(cf)) return 'il codice fiscale non è scritto bene (controlla lettere e numeri)';
+    if (cfControllo(cf) !== cf[15]) return 'il codice fiscale ha un carattere sbagliato (l\'ultima lettera non torna): ricopialo dalla tessera sanitaria';
+    if (lettere(cognome).length >= 2 && lettere(nome).length >= 2) {
+      var g = treCognome(cognome) + treNome(nome);
+      if (cf.slice(0, 6) !== g)
+        return 'il codice fiscale non va d\'accordo con nome e cognome: per ' + nome + ' ' + cognome +
+          ' deve iniziare con ' + g + ', tu hai scritto ' + cf.slice(0, 6) + '. Controlla di non aver invertito delle lettere, o nome e cognome';
+    }
+    return null;
+  }
+  /* C.F. della ditta: 11 cifre (= P.IVA) o 16 caratteri del titolare */
+  function cfDittaGiusto(cf) {
+    cf = String(cf || '').replace(/\s/g, '').toUpperCase();
+    if (/^[0-9]{11}$/.test(cf)) return pivaGiusta(cf);
+    return CF_FORMA.test(cf) && cfControllo(cf) === cf[15];
+  }
+  /* email che finisce col dominio che stiamo registrando: Aruba non la accetta */
+  function sulDominio(e, dom) {
+    dom = String(dom || '').toLowerCase().replace(/^www\./, '');
+    var parte = String(e || '').toLowerCase().split('@')[1] || '';
+    return !!dom && (parte === dom || parte.slice(-(dom.length + 1)) === '.' + dom);
+  }
+  var FORME = ['Srl', 'Srls', 'Snc', 'Sas', 'Spa', 'Società cooperativa', 'Consorzio', 'Associazione', 'Ente', 'Altro'];
+  function indovinaForma(den) {
+    den = String(den || '');
+    if (/s\.?r\.?l\.?s\b|srls/i.test(den)) return 'Srls';
+    if (/s\.?r\.?l\b/i.test(den)) return 'Srl';
+    if (/s\.?n\.?c\b/i.test(den)) return 'Snc';
+    if (/s\.?a\.?s\b/i.test(den)) return 'Sas';
+    if (/s\.?p\.?a\b/i.test(den)) return 'Spa';
+    if (/coop/i.test(den)) return 'Società cooperativa';
+    if (/consorzio/i.test(den)) return 'Consorzio';
+    if (/associazione|asd\b|aps\b/i.test(den)) return 'Associazione';
+    return '';
+  }
+  /* i dati salvati bastano per Aruba? (anche per chi li ha scritti prima dell'11 dic) */
+  function completo(d) {
+    if (!d || !d.tipo) return false;
+    if (d.tipo === 'privato') return true;
+    var t = d.ditta || {};
+    if (!t.ragione || !t.piva || !t.cf || !t.indirizzo || !t.cap || !t.comune || !t.provincia) return false;
+    if (d.tipo === 'societa' && !t.forma) return false;
+    return true;
+  }
   function indovinaTipo(nome, impresa) {
     if (/\b(s\.?r\.?l\.?s?|s\.?n\.?c\.?|s\.?a\.?s\.?|s\.?p\.?a\.?|soc(ieta|ietà)?\b|coop|consorzio)/i.test(nome || '')) return 'societa';
     if (impresa && /profession/i.test(String(impresa.tipo || ''))) return 'libero';
@@ -117,19 +202,36 @@
   function crea(box) {
     stile();
     var n = 'di' + (++uid);
-    var st = { impresa: null, fatt: null };
+    var st = { impresa: null, fatt: null, dominio: '' };
     box.classList.add('di-box');
     box.innerHTML =
       '<div class="di-scelte" data-di="scelte">' +
-        '<label class="di-scelta"><input type="radio" name="' + n + '-tipo" value="societa"> Società<br>(Srl, Snc…)</label>' +
+        '<label class="di-scelta"><input type="radio" name="' + n + '-tipo" value="societa"> Società,<br>ente o associazione</label>' +
         '<label class="di-scelta"><input type="radio" name="' + n + '-tipo" value="ditta"> Ditta individuale</label>' +
         '<label class="di-scelta"><input type="radio" name="' + n + '-tipo" value="libero"> Libero professionista</label>' +
-        '<label class="di-scelta"><input type="radio" name="' + n + '-tipo" value="privato"> Privato<br>(senza P.IVA)</label>' +
+        '<label class="di-scelta"><input type="radio" name="' + n + '-tipo" value="privato"> Persona fisica<br>(senza P.IVA)</label>' +
       '</div>' +
-      '<div class="di-da" data-di="da"></div>' +
-      '<div class="di-griglia">' +
+      /* --- la ditta (non per il privato) --- */
+      '<div data-di="ditta">' +
+        '<div class="di-sotto" style="margin-top:4px;padding-top:0;border-top:0" data-di="dt-tit">La tua impresa</div>' +
+        '<div class="di-griglia">' +
+          '<div data-di="rag-box"><label data-di="rag-lab">Ragione sociale</label><input type="text" data-di="rag" maxlength="200"></div>' +
+          '<div data-di="forma-box"><label>Tipologia società</label><select data-di="forma"><option value="">Scegli…</option>' +
+            FORME.map(function (f) { return '<option>' + f + '</option>'; }).join('') + '</select></div>' +
+          '<div><label>Partita IVA</label><input type="text" data-di="piva" inputmode="numeric" maxlength="13" placeholder="11 cifre"></div>' +
+          '<div><label>Codice fiscale della ditta</label><input type="text" data-di="dcf" maxlength="16" style="text-transform:uppercase" placeholder="Anche se uguale alla P.IVA"></div>' +
+          '<div class="di-tutta"><label>Sede legale: indirizzo</label><input type="text" data-di="si" maxlength="200" placeholder="Via e numero"></div>' +
+          '<div class="di-tutta di-cp">' +
+            '<div><label>CAP</label><input type="text" data-di="scap" inputmode="numeric" maxlength="5"></div>' +
+            '<div><label>Comune</label><input type="text" data-di="scom" maxlength="100"></div>' +
+            '<div><label>Prov.</label><input type="text" data-di="spr" maxlength="2" style="text-transform:uppercase" placeholder="RI"></div>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="di-griglia" style="margin-top:12px">' +
         '<div><label data-di="em-lab">Email dell\'impresa</label><input type="email" data-di="em" maxlength="200" autocomplete="email"></div>' +
         '<div><label>Cellulare</label><input type="tel" data-di="cel" maxlength="20" inputmode="tel" placeholder="+39 3.."></div>' +
+        '<div class="di-tutta di-avviso" data-di="em-avv"></div>' +
       '</div>' +
       '<div class="di-sotto" data-di="rp-tit">Legale rappresentante</div>' +
       '<div class="di-tre">' +
@@ -137,6 +239,7 @@
         '<div><label>Cognome</label><input type="text" data-di="rc" maxlength="80" autocomplete="family-name"></div>' +
         '<div><label>Codice fiscale</label><input type="text" data-di="rcf" maxlength="16" style="text-transform:uppercase" placeholder="16 caratteri"></div>' +
       '</div>' +
+      '<div class="di-cfmsg" data-di="cfmsg"></div>' +
       '<div data-di="res">' +
         '<div class="di-griglia" style="margin-top:12px">' +
           '<div class="di-tutta"><label>Indirizzo di residenza</label><input type="text" data-di="ri" maxlength="200" placeholder="Via e numero"></div>' +
@@ -161,21 +264,34 @@
     }
     function scegli(t) { var r = box.querySelector('input[name="' + n + '-tipo"][value="' + t + '"]'); if (r) r.checked = true; }
 
+    function avvisoEmail() {
+      var dom = st.dominio || 'il-tuo-dominio.it';
+      q('em-avv').innerHTML = 'Usa un\'email che hai già (es. Gmail): <b>non</b> una che finisce con @' + esc(dom.replace(/^www\./, '')) + ', perché quel dominio non esiste ancora.';
+    }
     function mostra() {
       var t = tipo(), soc = t === 'societa', priv = t === 'privato';
+      q('ditta').style.display = priv ? 'none' : '';
+      q('forma-box').style.display = soc ? '' : 'none';
+      q('rag-lab').textContent = soc ? 'Ragione sociale' : 'Nome della ditta';
+      q('dt-tit').textContent = soc ? 'La tua società' : 'La tua ditta';
       q('res').style.display = (soc || priv) ? '' : 'none';
       q('rcont').style.display = soc ? '' : 'none';
       q('rp-tit').textContent = soc ? 'Legale rappresentante' : (priv ? 'I tuoi dati' : 'Titolare');
-      q('em-lab').textContent = priv ? 'La tua email' : 'Email dell\'impresa';
-      q('da').style.display = priv ? 'none' : '';
-      var f = st.fatt;
-      q('da').innerHTML = f
-        ? '<b>' + esc(f.denominazione) + '</b><br>' +
-          (f.partita_iva ? 'P.IVA ' + esc(f.partita_iva) + ' · ' : '') + 'C.F. ' + esc(f.codice_fiscale) + '<br>' +
-          esc(f.indirizzo) + ', ' + esc(f.cap) + ' ' + esc(f.comune) + ' (' + esc(f.provincia) + ')'
-        : 'Ragione sociale, Partita IVA e sede le prendiamo dai <b>Dati per la fattura</b> qui sopra.';
+      q('em-lab').textContent = priv ? 'La tua email' : (soc ? 'Email della società' : 'Email della ditta');
+      avvisoEmail();
+      cfVivo();
     }
     box.querySelectorAll('input[name="' + n + '-tipo"]').forEach(function (r) { r.addEventListener('change', mostra); });
+
+    /* il codice fiscale si controlla mentre si scrive */
+    function cfVivo() {
+      var cf = val('rcf').replace(/\s/g, '').toUpperCase(), m = q('cfmsg');
+      if (cf.length < 16) { m.className = 'di-cfmsg'; m.textContent = ''; return; }
+      var p = cfProblema(cf, val('rn'), val('rc'));
+      m.className = 'di-cfmsg ' + (p ? 'no' : 'si');
+      m.textContent = p ? 'Attenzione: ' + p + '.' : 'Codice fiscale giusto.';
+    }
+    ['rcf', 'rn', 'rc'].forEach(function (k) { q(k).addEventListener('input', cfVivo); });
 
     function errore(t) {
       var e = q('err');
@@ -183,30 +299,54 @@
       e.style.display = t ? 'block' : 'none';
       if (t) box.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
+    /* si riempie da sola dai Dati per la fattura, ma solo le caselle vuote
+       o quelle che aveva riempito lei (quello scritto a mano non si tocca) */
+    var auto = {};
+    function riempiDitta(f, forza) {
+      if (!f || f.tipo === 'privato') return;
+      var pv = function (k, v) {
+        v = v == null ? '' : String(v);
+        if (forza || !val(k) || val(k) === auto[k]) { q(k).value = v; auto[k] = v; }
+      };
+      pv('rag', f.denominazione); pv('piva', f.partita_iva); pv('dcf', String(f.codice_fiscale || '').toUpperCase());
+      pv('si', f.indirizzo); pv('scap', f.cap); pv('scom', f.comune); pv('spr', String(f.provincia || '').toUpperCase());
+      if (!q('forma').value) q('forma').value = indovinaForma(f.denominazione);
+    }
 
     return {
       /* imp = riga imprese, salvati = siti_imprese.intestatario_dominio, fatt = dati_fatturazione (o null) */
-      carica: function (imp, salvati, fatt) {
+      carica: function (imp, salvati, fatt, dominio) {
         st.impresa = imp || {}; st.fatt = fatt || null;
-        var d = salvati || {}, r = d.rapp || {};
+        if (dominio) st.dominio = dominio;
+        var d = salvati || {}, r = d.rapp || {}, t = d.ditta || {};
         var den = (fatt && fatt.denominazione) || st.impresa.nome_attivita || st.impresa.nome || '';
         scegli(d.tipo || (fatt && fatt.tipo === 'privato' ? 'privato' : indovinaTipo(den, st.impresa)));
-        metti('em', d.email || st.impresa.email);
+        metti('rag', t.ragione); metti('piva', t.piva); metti('dcf', t.cf);
+        metti('si', t.indirizzo); metti('scap', t.cap); metti('scom', t.comune); metti('spr', t.provincia);
+        if (t.forma) q('forma').value = t.forma;
+        riempiDitta(fatt, false);
+        if (!q('forma').value) q('forma').value = indovinaForma(den);
+        /* l'email sul dominio che si registra non si propone (Aruba la rifiuta) */
+        var emImp = sulDominio(st.impresa.email, st.dominio) ? '' : st.impresa.email;
+        metti('em', d.email || emImp);
         metti('cel', d.cellulare || cell(st.impresa.whatsapp) || cell(st.impresa.telefono));
         metti('rn', r.nome); metti('rc', r.cognome);
         var cfF = fatt && String(fatt.codice_fiscale || '').toUpperCase();
         metti('rcf', r.cf || (cfF && cfF.length === 16 ? cfF : ''));
         metti('ri', r.indirizzo); metti('rcap', r.cap); metti('rcom', r.comune); metti('rpr', r.provincia);
-        metti('rem', r.email || st.impresa.email);
+        metti('rem', r.email || emImp);
         metti('rtel', r.telefono || cell(st.impresa.whatsapp) || tel(st.impresa.telefono));
         errore('');
         mostra();
       },
-      /* la fattura e' stata appena salvata/cambiata: si aggiorna il riquadro grigio */
-      fattura: function (fatt) { st.fatt = fatt || null; mostra(); },
+      /* il nome del dominio scelto (serve per l'avviso sull'email) */
+      dominio: function (dom) { st.dominio = dom || ''; avvisoEmail(); },
+      /* la fattura e' stata appena salvata/cambiata: si riempiono le caselle vuote della ditta */
+      fattura: function (fatt) { st.fatt = fatt || null; riempiDitta(fatt, false); },
       /* true = tutto a posto e salvato; false = errore (gia' scritto nel riquadro) */
-      salva: async function (client, sitoId, fatt) {
-        if (fatt) { st.fatt = fatt; mostra(); }
+      salva: async function (client, sitoId, fatt, dominio) {
+        if (fatt) { st.fatt = fatt; riempiDitta(fatt, false); }
+        if (dominio) st.dominio = dominio;
         var t = tipo(), soc = t === 'societa', priv = t === 'privato', e = [];
         var d = {
           tipo: t,
@@ -216,18 +356,37 @@
             nome: val('rn'), cognome: val('rc'), cf: val('rcf').replace(/\s/g, '').toUpperCase()
           }
         };
+        if (!priv) {
+          d.ditta = {
+            ragione: val('rag'),
+            forma: soc ? q('forma').value : '',
+            piva: val('piva').replace(/^IT/i, '').replace(/\s/g, ''),
+            cf: val('dcf').replace(/\s/g, '').toUpperCase(),
+            indirizzo: val('si'), cap: val('scap'), comune: val('scom'), provincia: val('spr').toUpperCase()
+          };
+        }
         if (soc || priv) {
           d.rapp.indirizzo = val('ri'); d.rapp.cap = val('rcap'); d.rapp.comune = val('rcom');
           d.rapp.provincia = val('rpr').toUpperCase();
         }
         if (soc) { d.rapp.email = val('rem'); d.rapp.telefono = tel(val('rtel')); }
-        if (!t) e.push('se sei società, ditta individuale, libero professionista o privato');
+        if (!t) e.push('se sei società, ditta individuale, libero professionista o persona fisica');
+        if (!priv) {
+          var dt = d.ditta;
+          if (dt.ragione.length < 2) e.push(soc ? 'la ragione sociale' : 'il nome della ditta');
+          if (soc && !dt.forma) e.push('la tipologia della società (Srl, Srls…)');
+          if (!pivaGiusta(dt.piva)) e.push('la Partita IVA (11 cifre giuste)');
+          if (!cfDittaGiusto(dt.cf)) e.push('il codice fiscale della ditta');
+          if (dt.indirizzo.length < 3) e.push('l\'indirizzo della sede legale');
+          if (!/^[0-9]{5}$/.test(dt.cap)) e.push('il CAP della sede legale (5 cifre)');
+          if (dt.comune.length < 2) e.push('il comune della sede legale');
+          if (!/^[A-Z]{2}$/.test(dt.provincia)) e.push('la provincia della sede legale (2 lettere)');
+        }
         if (!emailOk(d.email)) e.push('l\'email');
         if (!d.cellulare) e.push('il cellulare (deve iniziare con 3)');
         var chi = soc ? ' del legale rappresentante' : (priv ? '' : ' del titolare');
         if (d.rapp.nome.length < 2) e.push('il nome' + chi);
         if (d.rapp.cognome.length < 2) e.push('il cognome' + chi);
-        if (!cfPersona(d.rapp.cf)) e.push('il codice fiscale' + chi + ' (16 caratteri giusti)');
         if (soc || priv) {
           if (d.rapp.indirizzo.length < 3) e.push('l\'indirizzo di residenza');
           if (!/^[0-9]{5}$/.test(d.rapp.cap)) e.push('il CAP di residenza (5 cifre)');
@@ -239,14 +398,22 @@
           if (!d.rapp.telefono) e.push('il telefono' + chi);
         }
         if (e.length) { errore('Per il dominio controlla: ' + e.join(', ') + '.'); return false; }
+        /* codice fiscale della persona: forma, controllo, lettere di nome e cognome */
+        var pcf = cfProblema(d.rapp.cf, d.rapp.nome, d.rapp.cognome);
+        if (pcf) { errore('Codice fiscale' + chi + ': ' + pcf + '.'); cfVivo(); return false; }
+        /* l'email non puo' stare sul dominio che si registra */
+        if (sulDominio(d.email, st.dominio) || (soc && sulDominio(d.rapp.email, st.dominio))) {
+          errore('L\'email non può finire con @' + st.dominio.replace(/^www\./, '') + ': quel dominio non esiste ancora e Aruba la rifiuta. Scrivi un\'altra email.');
+          return false;
+        }
         /* CAP e comune devono andare d'accordo (Aruba li controlla) */
+        if (!priv) {
+          var s = await controlla(d.ditta.cap, d.ditta.comune, d.ditta.provincia);
+          if (s) { errore('Sede legale: ' + s + '.'); return false; }
+        }
         if (soc || priv) {
           var p = await controlla(d.rapp.cap, d.rapp.comune, d.rapp.provincia);
           if (p) { errore('Residenza: ' + p + '.'); return false; }
-        }
-        if (st.fatt && !priv) {
-          var s = await controlla(st.fatt.cap, st.fatt.comune, st.fatt.provincia);
-          if (s) { errore('Sede (Dati per la fattura): ' + s + '. Premi «Cambia» nei Dati per la fattura e correggi.'); return false; }
         }
         errore('');
         if (!client || !sitoId) { errore('Ricarica la pagina e riprova.'); return false; }
@@ -261,5 +428,9 @@
     };
   }
 
-  window.DominioIntestatario = { crea: crea };
+  window.DominioIntestatario = {
+    crea: crea, completo: completo,
+    /* per i banchi di prova */
+    cfProblema: cfProblema, pivaGiusta: pivaGiusta, cfDittaGiusto: cfDittaGiusto, sulDominio: sulDominio
+  };
 })();

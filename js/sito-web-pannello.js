@@ -650,6 +650,8 @@
     main.appendChild(sec);
     if (window.DatiFattura) S.fatt = window.DatiFattura.crea($('sw-fatt'));
     if (window.DominioIntestatario) S.dom = window.DominioIntestatario.crea($('sw-dom'));
+    /* 11 dic 2026: mentre scrive i Dati per la fattura, la sede legale del dominio si riempie da sola */
+    if (S.dom && S.fatt && S.fatt.bozza) $('sw-fatt').addEventListener('input', function () { S.dom.fattura(S.fatt.bozza()); });
     lega(sec);
   }
 
@@ -1231,6 +1233,7 @@
     var df = $('sw-d-fatt'); if (df) df.style.display = (S.riga && S.riga.stato === 'attivo') ? 'none' : '';
     var dd = $('sw-d-dom'); if (dd) dd.style.display = domServe() ? '' : 'none';
     var dn = $('sw-dom-nome'); if (dn) dn.textContent = (S.riga && S.riga.stato === 'attivo' && S.riga.dominio) || ((S.indirizzo || 'il-tuo-nome') + '.it');
+    if (S.dom && S.dom.dominio) S.dom.dominio(domNome());
     if (S.riga && S.riga.stato === 'attivo') b.textContent = 'Salva le modifiche';
     else b.textContent = 'Attiva il ' + window.SITO_PIANI[S.piano].nome;
 
@@ -1792,7 +1795,7 @@
     var riga = r && r.data;
     S.riga = riga || null;
     /* il riquadro del dominio parte dai dati della fattura: si carica dopo */
-    var dom = function () { if (S.dom) S.dom.carica(i, S.riga && S.riga.intestatario_dominio, S.fatt && S.fatt.dati ? S.fatt.dati() : null); };
+    var dom = function () { if (S.dom) S.dom.carica(i, S.riga && S.riga.intestatario_dominio, S.fatt && S.fatt.dati ? S.fatt.dati() : null, domNome()); };
     if (S.fatt) S.fatt.carica(c, i).then(dom, dom); else dom();
     fotoSalvato();
     if (riga) {
@@ -1955,12 +1958,18 @@
   function domServe() {
     if (S.piano !== 'star') return false;
     if (!(S.riga && S.riga.stato === 'attivo')) return true;
-    return !S.riga.intestatario_dominio;
+    /* 11 dic 2026: si riapre anche se i dati ci sono ma ne manca un pezzo (es. sede legale) */
+    var D = window.DominioIntestatario;
+    return D && D.completo ? !D.completo(S.riga.intestatario_dominio) : !S.riga.intestatario_dominio;
+  }
+  /* 11 dic 2026: il dominio scelto (l'email non puo' stare su questo dominio) */
+  function domNome() {
+    return (S.riga && S.riga.stato === 'attivo' && S.riga.dominio) || ((S.indirizzo || 'il-tuo-nome') + '.it');
   }
   async function salvaDominio() {
     if (!domServe()) return true;
     if (!S.dom) { messaggio('Ricarica la pagina e riprova.', false); return false; }
-    var ok = await S.dom.salva(client(), S.riga.id, S.fatt && S.fatt.dati ? S.fatt.dati() : null);
+    var ok = await S.dom.salva(client(), S.riga.id, S.fatt && S.fatt.dati ? S.fatt.dati() : null, domNome());
     if (ok) {
       var r = await client().from('siti_imprese').select('intestatario_dominio').eq('id', S.riga.id).maybeSingle();
       if (r && r.data) S.riga.intestatario_dominio = r.data.intestatario_dominio;

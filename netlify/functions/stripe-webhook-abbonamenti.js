@@ -325,20 +325,24 @@ async function accreditaCrediti(supabase, s, ev) {
 // ---------------------------------------------------------------------
 // 10 dic 2026 — i dati per registrare il .it su Aruba, nell'ordine del modulo di Aruba.
 // Arrivano da siti_imprese.intestatario_dominio (questionario) + dati_fatturazione.
-const TIPO_ARUBA = { societa: 'Azienda (società)', ditta: 'Ditta individuale', libero: 'Libero professionista', privato: 'Privato (persona fisica)' };
+// 11 dic 2026: la ditta (ragione sociale, tipologia, P.IVA, C.F., SEDE LEGALE) sta in d.ditta;
+// per chi l'ha scritta prima si ripiega sui Dati per la fattura.
+const TIPO_ARUBA = { societa: 'Azienda / ente / associazione', ditta: 'Ditta individuale', libero: 'Libero professionista', privato: 'Persona fisica' };
 function datiAruba(d, f) {
   if (!d) return { 'Dati per Aruba': 'MANCANO: chiedili all\'impresa (riquadro «Intestatario del dominio .it» nel pannello)' };
   const r = d.rapp || {}, o = {};
   o['— DATI PER ARUBA —'] = '';
   o['Tipo intestatario'] = TIPO_ARUBA[d.tipo] || d.tipo;
-  if (d.tipo !== 'privato' && f) {
-    o['Ragione sociale'] = f.denominazione;
-    o['Partita IVA'] = f.partita_iva;
-    o['Codice fiscale impresa'] = f.codice_fiscale;
-    o['Sede: via'] = f.indirizzo;
-    o['Sede: CAP'] = f.cap;
-    o['Sede: comune'] = f.comune;
-    o['Sede: provincia'] = f.provincia;
+  if (d.tipo !== 'privato') {
+    const t = d.ditta || {}, ff = f || {}, x = (a, b) => a || b || 'MANCA';
+    o['Ragione sociale'] = x(t.ragione, ff.denominazione);
+    if (d.tipo === 'societa') o['Tipologia società'] = x(t.forma);
+    o['Sede legale: provincia'] = x(t.provincia, ff.provincia);
+    o['Sede legale: comune'] = x(t.comune, ff.comune);
+    o['Sede legale: CAP'] = x(t.cap, ff.cap);
+    o['Sede legale: indirizzo'] = x(t.indirizzo, ff.indirizzo);
+    o['Partita IVA'] = x(t.piva, ff.partita_iva);
+    o['Codice fiscale ditta'] = x(t.cf, ff.codice_fiscale);
   }
   o['Email'] = d.email;
   o['Cellulare'] = d.cellulare;
@@ -347,10 +351,10 @@ function datiAruba(d, f) {
   o[chi + ': cognome'] = r.cognome;
   o[chi + ': codice fiscale'] = r.cf;
   if (d.tipo === 'societa' || d.tipo === 'privato') {
-    o[chi + ': via residenza'] = r.indirizzo;
-    o[chi + ': CAP'] = r.cap;
-    o[chi + ': comune'] = r.comune;
-    o[chi + ': provincia'] = r.provincia;
+    o[chi + ': residenza provincia'] = r.provincia;
+    o[chi + ': residenza comune'] = r.comune;
+    o[chi + ': residenza CAP'] = r.cap;
+    o[chi + ': residenza indirizzo'] = r.indirizzo;
   }
   if (d.tipo === 'societa') {
     o[chi + ': email'] = r.email;

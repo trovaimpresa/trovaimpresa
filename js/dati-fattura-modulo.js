@@ -201,6 +201,8 @@
       },
       haDati: function () { return !!st.salvati; },
       dati: function () { return st.salvati; },
+      /* 11 dic 2026: quello che c'e' scritto adesso (anche non salvato), per il riquadro del dominio */
+      bozza: function () { return st.salvati && !st.apri ? st.salvati : leggi().dati; },
       /* true = dati a posto e salvati; false = c'e' un errore (gia' scritto nel riquadro) */
       salva: async function () {
         if (st.salvati && !st.apri) { errore(''); return true; }
