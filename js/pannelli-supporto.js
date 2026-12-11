@@ -317,6 +317,15 @@ async function segnaLettiTI() {
   } catch (e) {}
 }
 
+/* ✨ 11 dic 2026 — il riquadro «Messaggi da TrovaImpresa» e' diventato «Emilia»
+   (chiesto da Alex). Se c'e' una risposta nuova dell'assistenza si apre
+   «Messaggi», cosi' non si perde; se no si apre Emilia. La banda che
+   lampeggia continua ad aprire «Messaggi» (apriMessaggiTI). */
+function apriEmiliaTI() {
+  if (_tiNonLetti > 0) { apriMessaggiTI(); return; }
+  showSection('supporto', document.querySelector('.dash-quick-card[data-card-id="supporto"]'));
+  mostraPezzoSupporto('ai');
+}
 function apriMessaggiTI() {
   showSection('supporto', document.querySelector('.dash-quick-card[data-card-id="supporto"]'));
   mostraPezzoSupporto('chat');

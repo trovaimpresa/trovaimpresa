@@ -40,3 +40,13 @@
 /* stesso foglio: sotto i →768← px mette `max-width:100% !important` a tutto,
    e la bolla di Emilia (spostata per la faccina) usciva a destra */
 #sup-ai #ai-msgs .em-bolla{ max-width:calc(100% - 52px) !important; }
+
+/* il riquadro «Emilia» nella pagina principale del pannello (era «Messaggi da TrovaImpresa»).
+   La scatola dell'icona la disegna js/sezioni-vetrina.js (chiara, scritta blu):
+   qui diventa la faccia di Emilia, tonda e colorata con la «E» bianca. */
+#sec-dashboard .dash-quick-card[data-card-id="supporto"] .dash-quick-icon{ background:linear-gradient(135deg,#0066ff,#7b1fa2) !important; color:#fff !important; border-radius:50% !important; box-shadow:0 2px 8px rgba(0,102,255,.25); }
+.dash-quick-card[data-card-id="supporto"] .em-card{ color:#fff; font-size:24px; font-weight:800; line-height:1; }
+/* ⛔ js/home-ordine.js colora di blu, con `#ho-z2#ho-z2 [class*="icon"] *` e !important,
+   tutto quello che sta dentro un'icona: la «E» spariva blu su blu. Due id pesano di piu'. */
+#ho-z2#ho-z2 .dash-quick-card[data-card-id="supporto"] .dash-quick-icon,
+#ho-z2#ho-z2 .dash-quick-card[data-card-id="supporto"] .em-card{ color:#fff !important; }
