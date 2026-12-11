@@ -74,6 +74,11 @@
   /* ------------------------------------------------ stile */
   var CSS =
     '.di-box .di-scelte{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}' +
+    /* 11 dic: il riquadro sta in colonne di larghezza diversa (pannello a 2 colonne, finestra media):
+       si guarda la larghezza del RIQUADRO, non dello schermo. Sotto 720 px: 2 colonne */
+    '.di-box{container-type:inline-size}' +
+    '@container (max-width:720px){.di-box .di-scelte{grid-template-columns:1fr 1fr}}' +
+    '@container (max-width:400px){.di-box .di-scelte{grid-template-columns:1fr}}' +
     '.di-box .di-scelta{display:flex;align-items:center;gap:12px;font-size:17px;font-weight:700;color:#1a1a1a;border:1.5px solid #d6dde7;border-radius:12px;padding:12px 15px;cursor:pointer;background:#fff}' +
     '.di-box .di-scelta input{width:22px;height:22px;accent-color:#0066ff;margin:0;flex:0 0 22px}' +
     '.di-box .di-scelta:has(input:checked){border-color:#0066ff;background:#f0f6ff}' +
@@ -218,8 +223,8 @@
           '<div data-di="rag-box"><label data-di="rag-lab">Ragione sociale</label><input type="text" data-di="rag" maxlength="200"></div>' +
           '<div data-di="forma-box"><label>Tipologia società</label><select data-di="forma"><option value="">Scegli…</option>' +
             FORME.map(function (f) { return '<option>' + f + '</option>'; }).join('') + '</select></div>' +
-          '<div><label>Partita IVA</label><input type="text" data-di="piva" inputmode="numeric" maxlength="13" placeholder="11 cifre"></div>' +
-          '<div><label>Codice fiscale della ditta</label><input type="text" data-di="dcf" maxlength="16" style="text-transform:uppercase" placeholder="Anche se uguale alla P.IVA"></div>' +
+          '<div><label>Partita IVA</label><input type="text" data-di="piva" inputmode="numeric" maxlength="13" placeholder="11 cifre"><div class="di-cfmsg" data-di="piva-msg"></div></div>' +
+          '<div><label>Codice fiscale della ditta</label><input type="text" data-di="dcf" maxlength="16" style="text-transform:uppercase" placeholder="Anche se uguale alla P.IVA"><div class="di-cfmsg" data-di="dcf-msg"></div></div>' +
           '<div class="di-tutta"><label>Sede legale: indirizzo</label><input type="text" data-di="si" maxlength="200" placeholder="Via e numero"></div>' +
           '<div class="di-tutta di-cp">' +
             '<div><label>CAP</label><input type="text" data-di="scap" inputmode="numeric" maxlength="5"></div>' +
@@ -229,7 +234,7 @@
         '</div>' +
       '</div>' +
       '<div class="di-griglia" style="margin-top:12px">' +
-        '<div><label data-di="em-lab">Email dell\'impresa</label><input type="email" data-di="em" maxlength="200" autocomplete="email"></div>' +
+        '<div><label data-di="em-lab">Email dell\'impresa</label><input type="email" data-di="em" maxlength="200" autocomplete="email"><div class="di-cfmsg" data-di="em-msg"></div></div>' +
         '<div><label>Cellulare</label><input type="tel" data-di="cel" maxlength="20" inputmode="tel" placeholder="+39 3.."></div>' +
         '<div class="di-tutta di-avviso" data-di="em-avv"></div>' +
       '</div>' +
@@ -250,7 +255,7 @@
           '</div>' +
         '</div>' +
         '<div class="di-griglia" data-di="rcont" style="margin-top:12px">' +
-          '<div><label>Email</label><input type="email" data-di="rem" maxlength="200"></div>' +
+          '<div><label>Email</label><input type="email" data-di="rem" maxlength="200"><div class="di-cfmsg" data-di="rem-msg"></div></div>' +
           '<div><label>Telefono</label><input type="tel" data-di="rtel" maxlength="20" inputmode="tel"></div>' +
         '</div>' +
       '</div>' +
@@ -292,6 +297,58 @@
       m.textContent = p ? 'Attenzione: ' + p + '.' : 'Codice fiscale giusto.';
     }
     ['rcf', 'rn', 'rc'].forEach(function (k) { q(k).addEventListener('input', cfVivo); });
+
+    /* 11 dic 2026: anche P.IVA, codice fiscale della ditta ed email si controllano subito,
+       sotto la casella (prima l'errore usciva solo premendo il pulsante in fondo) */
+    function avviso(k, testo, giusto) {
+      var m = q(k + '-msg');
+      if (!testo) { m.className = 'di-cfmsg'; m.textContent = ''; return; }
+      m.className = 'di-cfmsg ' + (giusto ? 'si' : 'no');
+      m.textContent = testo;
+    }
+    var uscito = {};   /* caselle da cui l'impresa e' gia' uscita una volta */
+    function pivaVivo() {
+      var p = val('piva').replace(/\s/g, '');
+      if (!p || (!uscito.piva && p.length < 11)) return avviso('piva', '');
+      if (!/^[0-9]+$/.test(p)) return avviso('piva', 'Attenzione: la Partita IVA ha solo numeri, 11 cifre.');
+      if (p.length !== 11) return avviso('piva', 'Attenzione: la Partita IVA ha ' + p.length + ' cifre, ne servono 11.');
+      if (!pivaGiusta(p)) return avviso('piva', 'Attenzione: la Partita IVA ha una cifra sbagliata: ricopiala da una fattura o dalla visura.');
+      avviso('piva', 'Partita IVA giusta.', true);
+    }
+    function dcfVivo() {
+      var c = val('dcf').replace(/\s/g, '').toUpperCase();
+      if (!c || (!uscito.dcf && c.length !== 11 && c.length !== 16)) return avviso('dcf', '');
+      if (cfDittaGiusto(c)) return avviso('dcf', 'Codice fiscale giusto.', true);
+      if (c.length !== 11 && c.length !== 16)
+        return avviso('dcf', /^[0-9]+$/.test(c)
+          ? 'Attenzione: il codice fiscale della ditta ha ' + c.length + ' cifre: ne servono 11 (come la Partita IVA).'
+          : 'Attenzione: il codice fiscale ha ' + c.length + ' caratteri: ne servono 16.');
+      avviso('dcf', c.length === 11
+        ? 'Attenzione: il codice fiscale della ditta ha una cifra sbagliata: ricopialo da una fattura o dalla visura.'
+        : 'Attenzione: il codice fiscale ha un carattere sbagliato: ricopialo dalla tessera sanitaria.');
+    }
+    function emailVivo(k) {
+      var e = val(k);
+      if (!e || !uscito[k]) return avviso(k, '');
+      if (!emailOk(e)) return avviso(k, 'Attenzione: l\'email non è scritta bene (esempio: nome@gmail.com).');
+      if (sulDominio(e, st.dominio))
+        return avviso(k, 'Attenzione: questa email finisce con @' + String(st.dominio).replace(/^www\./, '') +
+          ', che non esiste ancora. Usa un\'email che hai già (es. Gmail).');
+      avviso(k, '');   /* giusta: nessun riquadro */
+    }
+    function tuttiVivi() { pivaVivo(); dcfVivo(); emailVivo('em'); emailVivo('rem'); }
+    q('piva').addEventListener('input', pivaVivo);
+    q('dcf').addEventListener('input', dcfVivo);
+    q('piva').addEventListener('blur', function () { uscito.piva = true; pivaVivo(); });
+    q('dcf').addEventListener('blur', function () { uscito.dcf = true; dcfVivo(); });
+    ['em', 'rem'].forEach(function (k) {
+      /* mentre scrive: il rosso sparisce appena e' giusta, ma non compare finche' non esce */
+      q(k).addEventListener('input', function () {
+        var e = val(k);
+        if (!e || (emailOk(e) && !sulDominio(e, st.dominio))) avviso(k, '');
+      });
+      q(k).addEventListener('blur', function () { uscito[k] = true; emailVivo(k); });
+    });
 
     function errore(t) {
       var e = q('err');
@@ -338,11 +395,14 @@
         metti('rtel', r.telefono || cell(st.impresa.whatsapp) || tel(st.impresa.telefono));
         errore('');
         mostra();
+        /* i dati gia' scritti (salvati o presi dalla fattura) si controllano subito */
+        ['piva', 'dcf', 'em', 'rem'].forEach(function (k) { if (val(k)) uscito[k] = true; });
+        tuttiVivi();
       },
       /* il nome del dominio scelto (serve per l'avviso sull'email) */
-      dominio: function (dom) { st.dominio = dom || ''; avvisoEmail(); },
+      dominio: function (dom) { st.dominio = dom || ''; avvisoEmail(); emailVivo('em'); emailVivo('rem'); },
       /* la fattura e' stata appena salvata/cambiata: si riempiono le caselle vuote della ditta */
-      fattura: function (fatt) { st.fatt = fatt || null; riempiDitta(fatt, false); },
+      fattura: function (fatt) { st.fatt = fatt || null; riempiDitta(fatt, false); pivaVivo(); dcfVivo(); },
       /* true = tutto a posto e salvato; false = errore (gia' scritto nel riquadro) */
       salva: async function (client, sitoId, fatt, dominio) {
         if (fatt) { st.fatt = fatt; riempiDitta(fatt, false); }
