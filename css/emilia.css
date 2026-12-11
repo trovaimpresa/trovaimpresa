@@ -1,0 +1,42 @@
+/* ✨ 11 dic 2026 — EMILIA nei 3 pannelli (impresa, artigiano, professionisti).
+   Stessa faccia del gestionale (css/gestionale.css, #chat .em-*): una «E»
+   colorata, non una foto finta. Tutto sta dentro #sup-ai e .sup-ling, cosi'
+   non tocca niente fuori dalla linguetta. */
+.sup-ling button[data-sup="ai"]{ display:inline-flex; align-items:center; }
+.sup-ling .em-mini{ display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px; border-radius:50%; background:linear-gradient(135deg,#0066ff,#7b1fa2); color:#fff; font-size:13px; font-weight:800; margin-right:8px; }
+.sup-ling button.on .em-mini{ box-shadow:0 0 0 2px #fff; }
+
+#sup-ai .em-riga{ display:flex; justify-content:space-between; align-items:center; gap:12px; margin:0 0 14px; }
+#sup-ai .em-testa{ display:flex; align-items:center; gap:14px; }
+#sup-ai .em-faccia{ width:52px; height:52px; flex:0 0 52px; border-radius:50%; background:linear-gradient(135deg,#0066ff,#7b1fa2); color:#fff; font-weight:800; font-size:24px; display:flex; align-items:center; justify-content:center; box-shadow:0 2px 8px rgba(0,102,255,.25); }
+#sup-ai .em-nome{ font-size:26px; font-weight:800; letter-spacing:-.3px; color:#0a2a4d; line-height:1.1; }
+#sup-ai .em-sotto{ font-size:15px; color:#5b6b80; margin-top:3px; }
+#sup-ai .em-punto{ display:inline-block; width:9px; height:9px; border-radius:50%; background:#16a34a; margin-right:6px; vertical-align:middle; }
+
+/* la faccina piccola accanto alle risposte di Emilia */
+#ai-msgs .em-bolla{ position:relative; margin-left:44px; }
+#ai-msgs .em-bolla::before{ content:"E"; position:absolute; left:-44px; top:0; width:34px; height:34px; border-radius:50%; background:linear-gradient(135deg,#0066ff,#7b1fa2); color:#fff; font-weight:800; font-size:16px; line-height:34px; text-align:center; white-space:normal; }
+#ai-msgs .em-manda{ display:inline-block; margin-top:10px; padding:11px 18px; border:none; border-radius:10px; background:#0066ff; color:#fff; font-family:inherit; font-size:15px; font-weight:700; cursor:pointer; }
+#ai-msgs .em-manda:disabled{ opacity:.6; cursor:wait; }
+#ai-msgs .em-fatto{ color:#15803d; }
+#ai-msgs .em-apri{ display:inline-block; margin-top:8px; color:#0066ff; font-weight:700; text-decoration:underline; cursor:pointer; background:none; border:none; padding:0; font-family:inherit; font-size:15px; }
+
+@media(max-width:600px){
+  #sup-ai .em-riga{ flex-wrap:wrap; }
+  #sup-ai .em-faccia{ width:46px; height:46px; flex-basis:46px; font-size:21px; }
+  #sup-ai .em-nome{ font-size:23px; }
+  #ai-msgs .em-bolla{ margin-left:40px; }
+  #ai-msgs .em-bolla::before{ left:-40px; width:32px; height:32px; line-height:32px; font-size:15px; }
+}
+
+/* ⛔ 11 dic 2026 — SUL TELEFONO LE CHAT SI SPEZZAVANO IN DUE COLONNE.
+   css/mobile.css mette `flex-wrap:wrap !important` a ogni elemento con
+   `display:flex` scritto nello stile. Le due scatole delle chat sono flex in
+   colonna, alte →420← px: appena i messaggi superavano l'altezza, quelli
+   nuovi finivano in una seconda colonna fuori dallo schermo (misurato a
+   →375←: scatola larga →562← px, ultime bolle a x=→369←). Valeva anche per
+   «Messaggi». L'id pesa piu' dell'attributo, quindi qui vince. */
+#ai-msgs, #supporto-msgs{ flex-wrap:nowrap !important; }
+/* stesso foglio: sotto i →768← px mette `max-width:100% !important` a tutto,
+   e la bolla di Emilia (spostata per la faccina) usciva a destra */
+#sup-ai #ai-msgs .em-bolla{ max-width:calc(100% - 52px) !important; }

@@ -43,6 +43,7 @@ function _aiBolla(testo, mia, html) {
   div.style.cssText = 'max-width:78%;padding:9px 13px;border-radius:12px;font-size:14px;line-height:1.4;white-space:pre-wrap;word-break:break-word;'
     + (mia ? 'align-self:flex-end;background:#0066ff;color:#fff'
            : 'align-self:flex-start;background:#fff;color:#111;border:1px solid var(--border)');
+  if (!mia) div.className = 'em-bolla';   /* 11 dic 2026: la faccina «E» di Emilia (css/emilia.css) */
   if (html) { div.style.whiteSpace = 'normal'; div.innerHTML = testo; }
   else div.textContent = testo;
   box.appendChild(div);
@@ -81,7 +82,7 @@ async function chiediSupportoAI() {
   }
 
   const faqTesto = FAQS_LIST.map(f => `D: ${f.domanda}\nR: ${f.risposta}`).join('\n\n');
-  const promptCompleto = `Rispondi basandoti su queste FAQ ufficiali di TrovaImpresa, non inventare funzioni o informazioni non presenti. Se la risposta non è nelle FAQ, dillo e invita a usare la linguetta «Scrivi a noi» qui sopra.\n\nFAQ UFFICIALI:\n${faqTesto}\n\nDOMANDA DELL'UTENTE:\n${testo}`;
+  const promptCompleto = `Rispondi basandoti su queste FAQ ufficiali di TrovaImpresa, non inventare funzioni o informazioni non presenti. Se la risposta non è nelle FAQ, dillo in una riga e metti il segnalino [assistenza].\n\nFAQ UFFICIALI:\n${faqTesto}\n\nDOMANDA DELL'UTENTE:\n${testo}`;
   try {
     const resp = await fetch('/.netlify/functions/ai-claude', {
       method: 'POST',
@@ -103,9 +104,23 @@ async function chiediSupportoAI() {
          js/testo-ai.js, che e' uno solo per tutti e quattro i pannelli.
          ⚠️ Se il file non si fosse caricato si torna al modo di prima,
          cosi' la risposta si legge lo stesso invece di sparire. */
+      /* 11 dic 2026 — EMILIA: il segnalino [assistenza] diventa il pulsante
+         «Sì, mandalo all'assistenza» (come nel gestionale, js/gest-chat.js). */
+      const conPulsante = /\[assistenza\]/i.test(data.risposta);
+      const pulito = String(data.risposta).replace(/\s*\[assistenza\]\s*/gi, '\n').trim();
       rispondi((typeof window.testoAI === 'function')
-        ? window.testoAI(data.risposta)
-        : escHtml(data.risposta).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>'), true);
+        ? window.testoAI(pulito)
+        : escHtml(pulito).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>'), true);
+      if (conPulsante && attesa) {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'em-manda';
+        b.textContent = 'Sì, mandalo all\'assistenza';
+        b.onclick = function () { emiliaPassa(b, testo, pulito); };
+        attesa.appendChild(document.createElement('br'));
+        attesa.appendChild(b);
+        const box = document.getElementById('ai-msgs');
+        if (box) box.scrollTop = box.scrollHeight;
+      }
     } else {
       rispondi('Risposta vuota.', false);
     }
@@ -116,6 +131,43 @@ async function chiediSupportoAI() {
     btn.style.opacity = '';
     btn.style.cursor = '';
     casella.focus();
+  }
+}
+
+/* ✨ 11 dic 2026 — EMILIA MANDA LEI IL PROBLEMA (come nel gestionale).
+   Un clic: la riga va in `supporto_messaggi` col testo «Da Emilia — …»
+   (cosi' il trigger la mette anche nella «Casella di Emilia» del pannello
+   admin, sql/2026-12-11-emilia-casella.sql) e l'email parte da
+   `supporto-avviso`. Il messaggio si vede anche nella linguetta «Messaggi».
+   ⛔ `.select('id')`: una scrittura fermata dai permessi torna «riuscita» a
+      vuoto. Se non torna la riga, il pulsante resta e si dice di riprovare. */
+async function emiliaPassa(b, domanda, risposta) {
+  if (!b || b.disabled) return;
+  let r = String(risposta || '').trim();
+  if (r.length > 600) r = r.slice(0, 600) + '…';
+  const msg = 'Da Emilia — ho chiesto: «' + String(domanda || '').trim() + '»\n'
+    + 'Emilia ha risposto: «' + r + '»\n\nMi serve una mano.';
+  const prima = b.textContent;
+  b.disabled = true; b.textContent = 'Lo sto mandando…';
+  try {
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) throw new Error('senza sessione');
+    const { data: nuovo, error } = await sb.from('supporto_messaggi')
+      .insert({ user_id: session.user.id, da_admin: false, messaggio: msg, letto: false })
+      .select('id');
+    if (error || !nuovo || !nuovo.length) throw new Error('non scritto');
+    try {
+      fetch('/.netlify/functions/supporto-avviso', { method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + session.access_token },
+        body: JSON.stringify({ msg_id: nuovo[0].id }) }).catch(function () {});
+    } catch (_) {}
+    b.remove();
+    const ok = _aiBolla('<b class="em-fatto">✔️ Fatto.</b> Ho passato il problema all\'assistenza di TrovaImpresa. Ti rispondono in «Messaggi».<br><button type="button" class="em-apri">Apri Messaggi</button>', false, true);
+    const ap = ok && ok.querySelector('.em-apri');
+    if (ap) ap.onclick = function () { if (typeof mostraPezzoSupporto === 'function') mostraPezzoSupporto('chat'); if (typeof scrollSupporto === 'function') setTimeout(scrollSupporto, 200); };
+  } catch (e) {
+    b.disabled = false; b.textContent = prima;
+    _aiBolla('Non sono riuscita a mandarlo. Riprova, oppure scrivi tu in «Messaggi».', false, false);
   }
 }
 

@@ -1131,6 +1131,7 @@
 <script src="/js/gestionale-base.js"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@600&family=IBM+Plex+Sans:wght@500;600;700&display=swap">
 <link rel="stylesheet" href="/css/porte-unico.css?v=7">
+<link rel="stylesheet" href="/css/emilia.css?v=1">
 <style>/* 5 ott 2026: bordo blu scuro sulle schede (come il Gestionale); lo sfondo resta quello scelto dall utente */
 body .profilo-card,body .dash-quick-card,body .prev-card,body .candidatura-card{border:2px solid #0a2a4d !important}
 </style>
@@ -2152,22 +2153,23 @@ body .profilo-card,body .dash-quick-card,body .prev-card,body .candidatura-card{
         </div>
       </div>
             <div class="sup-ling">
-        <button type="button" data-sup="domande" class="on" onclick="mostraPezzoSupporto('domande', this)">Le domande di tutti</button>
-        <button type="button" data-sup="ai" onclick="mostraPezzoSupporto('ai', this)">&#10024; Chiedi all'AI</button>
+        <button type="button" data-sup="ai" class="on" onclick="mostraPezzoSupporto('ai', this)"><span class="em-mini" aria-hidden="true">E</span>Emilia</button>
+        <button type="button" data-sup="domande" onclick="mostraPezzoSupporto('domande', this)">Le domande di tutti</button>
         <button type="button" data-sup="chat" onclick="mostraPezzoSupporto('chat', this)">Messaggi<span class="ti-num" id="ti-num-tab"></span></button>
       </div>
-      <div class="profilo-card sup-pezzo on" id="sup-domande">
+      <div class="profilo-card sup-pezzo" id="sup-domande">
         <div class="faq-list" id="faq-list"></div>
       </div>
 
-      <div class="profilo-card sup-pezzo" id="sup-ai">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 12px">
-          <p style="margin:0;color:#555;font-size:0.9rem">Risponde subito, anche di notte e nei festivi.</p>
+      <div class="profilo-card sup-pezzo on" id="sup-ai">
+        <div class="em-riga">
+          <div class="em-testa"><div class="em-faccia" aria-hidden="true">E</div>
+            <div><div class="em-nome">Emilia</div><div class="em-sotto"><span class="em-punto"></span>assistente AI di TrovaImpresa</div></div></div>
           <button type="button" onclick="svuotaChatAI()" style="padding:7px 12px;border:1.5px solid #c9d4e0;border-radius:9px;background:#fff;color:#5b6b80;font-weight:700;font-size:15px;cursor:pointer;white-space:nowrap">&#128229; Svuota la mia schermata</button>
         </div>
         <div id="ai-msgs" style="height:420px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:10px;background:#f7f8fa;border:1px solid var(--border);border-radius:12px;margin-bottom:12px"></div>
         <div style="display:flex;gap:8px;align-items:flex-end">
-          <textarea id="ai-supporto-prompt" rows="3" placeholder="Scrivi la tua domanda..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();chiediSupportoAI();}" style="flex:1;min-height:96px;padding:16px;border:1.5px solid var(--border);border-radius:12px;font-size:16px;font-family:inherit;resize:vertical;box-sizing:border-box"></textarea>
+          <textarea id="ai-supporto-prompt" rows="3" placeholder="Scrivi a Emilia…" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();chiediSupportoAI();}" style="flex:1;min-height:96px;padding:16px;border:1.5px solid var(--border);border-radius:12px;font-size:16px;font-family:inherit;resize:vertical;box-sizing:border-box"></textarea>
           <button type="button" id="btn-ai-supporto" onclick="chiediSupportoAI()" style="padding:14px 26px;background:#0066ff;color:#fff;border:none;border-radius:10px;font-weight:700;font-size:16px;cursor:pointer">Invia</button>
         </div>
       </div>
@@ -2694,7 +2696,7 @@ body .profilo-card,body .dash-quick-card,body .prev-card,body .candidatura-card{
 <script src="/js/pannelli-contatti.js?v=1"></script>
 <script src="/js/pannelli-lavori.js?v=1"></script>
 <script src="/js/pannelli-preventivi.js?v=5"></script>
-<script src="/js/pannelli-ai.js?v=1"></script>
+<script src="/js/pannelli-ai.js?v=2"></script>
 <script src="/js/pannelli-qr.js?v=1"></script>
 <script src="/js/pannelli-vari.js?v=3"></script>
 <script>
@@ -2891,7 +2893,7 @@ function showSection(id, el, fromPopstate) {
   if (id === 'preventivi') apriModalPreventivi();
   if (id === 'messaggi') caricaConversazioni();
   if (id === 'anteprima') caricaAnteprima();
-  if (id === 'supporto') { caricaSupporto(); apriModalRisoluzione(); mostraPezzoSupporto('domande'); }
+  if (id === 'supporto') { caricaSupporto(); apriModalRisoluzione(); mostraPezzoSupporto('ai'); }
   if (!fromPopstate) history.pushState({ section: id }, '', '#' + id);
 }
 
@@ -3590,7 +3592,7 @@ const FAQS_LIST = [
   },
   {
     domanda: "Ho un problema non elencato qui",
-    risposta: "Qui in cima hai tre linguette. «Le domande di tutti» sono queste risposte già scritte. «Chiedi all'AI» risponde subito, anche di notte e nei festivi, ma sa solo quello che c'è scritto in queste domande. «Scrivi a noi» è la chat: ti rispondiamo noi, a botta e risposta, e puoi allegare una foto o un PDF."
+    risposta: "Qui in cima hai tre linguette. «Emilia» è l'assistente AI: risponde subito, anche di notte e nei festivi, e se non sa risolvere passa il problema all'assistenza con un clic. «Le domande di tutti» sono queste risposte già scritte. «Messaggi» è la chat: ti rispondiamo noi, a botta e risposta, e puoi allegare una foto o un PDF."
   }
 ];
 
