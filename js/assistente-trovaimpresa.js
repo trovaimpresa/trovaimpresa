@@ -21,6 +21,7 @@ const PAGINA_PREZZI           = 'prezzi.html';
 const PAGINA_CONTATTI         = 'contatti.html';
 const PAGINA_OFFERTE_LAVORO   = 'offerte-lavoro.html';
 const PAGINA_SUBAPPALTO       = 'subappalto.html';
+const PAGINA_SITO_STAR        = 'sito-web.html';
 
 /* Pagine di RICERCA — combaciano con ai-orienta, NON cambiare */
 const PAGINE_RICERCA = [
@@ -196,9 +197,11 @@ function assistenteQuiCiSta(){
     btn('Offerte di lavoro', ramoLavoro, true);
     btn('Subappalti', ramoSubappalti, true);
     btn('Registra la tua attività', ramoImpresa, true);
+    btn('Un sito per la tua attività', ramoSito, true);
     btn('Prezzi e piani', ramoPrezzi, true);
     btn('Chi paga compare prima?', ramoPremium, true);
     btn('Accedi', ramoAccedi, true);
+    btn('Non riesco a entrare', ramoAccount, true);
     btn('Contatti', ramoContatti, true);
     ta.focus();
   }
@@ -220,11 +223,20 @@ function assistenteQuiCiSta(){
      ============================================================ */
   const PAROLE_GESTIONALE = /gestional|computo|prezzario|scadenzario|rapportin|software|programma per|app per (le |la |il )?(impres|ditt|aziend|cantier|lavori)|gestire (i |le |il )?(lavori|cantieri|pratiche|clienti)/i;
 
+  const PAROLE_LAVORO  = /cerco lavoro|cerca lavoro|offert[ae] di lavoro|lavorare (come|da|in|per)|assunzion|mi assum|candidat|curriculum/i;
+  const PAROLE_SITO    = /sito (web|internet|star)|(un|il|mio|nostro) sito (per|della|del|alla)|sito per (la mia|il mio|la nostra)|dominio|pagina web/i;
+  const PAROLE_ACCOUNT = /password|account|non riesco (a|ad) (entrare|accedere)|non (mi fa|riesco a) (entrare|accedere)|login|email di conferma|mail di conferma|eliminare (il )?(mio )?profilo/i;
+
   async function orienta(testo) {
     testo = (testo || '').trim();
     if (!testo) return;
     if (/computo/i.test(testo)) { ramoComputo(); return; }
     if (PAROLE_GESTIONALE.test(testo)) { ramoGestionale(); return; }
+    /* 11 dic 2026 (grande prova di Emilia): «cerco lavoro», «voglio un sito»
+       e «non riesco a entrare» finivano tutti su una ricerca di imprese. */
+    if (PAROLE_LAVORO.test(testo))  { ramoLavoro();  return; }
+    if (PAROLE_SITO.test(testo))    { ramoSito();    return; }
+    if (PAROLE_ACCOUNT.test(testo)) { ramoAccount(); return; }
     pulisci();
     msg('Un attimo, cerco per te...');
     try {
@@ -249,7 +261,9 @@ function assistenteQuiCiSta(){
     pulisci();
     if (!dato || !PAGINE_RICERCA.includes(dato.pagina)) return fallback();
     if (dato.motivo) msg(dato.motivo);
-    link('Vai alla ricerca', dato.pagina);
+    /* la città la controlla ai-orienta (solo le 106 nostre): qui si mette nel link */
+    const dove = dato.citta ? '?citta=' + encodeURIComponent(dato.citta) : '';
+    link(dato.citta ? 'Vai alla ricerca a ' + dato.citta : 'Vai alla ricerca', dato.pagina + dove);
     bottoneIndietro();
   }
   function fallback() {
@@ -279,15 +293,16 @@ function assistenteQuiCiSta(){
   /* ---------- In quali città siete? ---------- */
   function ramoCitta() {
     pulisci();
-    msg('TrovaImpresa copre tutte le principali città italiane. Cerca per la tua città e trovi le imprese e i professionisti della tua zona.');
+    msg('Siamo in 106 città italiane: tutti i capoluoghi di provincia. Scrivi qui sopra cosa ti serve e la tua città, e ti porto alle imprese e ai professionisti della tua zona.');
     bottoneIndietro();
   }
 
   /* ---------- Offerte di lavoro ---------- */
   function ramoLavoro() {
     pulisci();
-    msg('Su TrovaImpresa le imprese pubblicano offerte di lavoro e i candidati possono rispondere. Dai un\'occhiata alle offerte disponibili.');
+    msg('Cerchi lavoro nell\'edilizia? Le imprese pubblicano qui le loro offerte: le guardi e rispondi gratis.');
     link('Vai alle offerte di lavoro', PAGINA_OFFERTE_LAVORO);
+    link('Entra come candidato', PAGINA_LOGIN_CANDIDATO);
     bottoneIndietro();
   }
 
@@ -341,8 +356,25 @@ function assistenteQuiCiSta(){
   /* ---------- Premium: compari prima? ---------- */
   function ramoPremium() {
     pulisci();
-    msg('No. Nelle ricerche sono tutti uguali: ogni attività compare nella sua città, che paghi o no. Il piano a pagamento riguarda solo l\'assistenza AI dentro il gestionale, non la visibilità.');
+    msg('No. Nei risultati sono tutti uguali: ogni attività compare nella sua città, che paghi o no.\n\nL\'unica cosa in cima è la pubblicità, e c\'è sempre scritto «Sponsorizzato».');
     link('Vedi i prezzi', PAGINA_PREZZI);
+    bottoneIndietro();
+  }
+
+  /* ---------- Un sito per la tua attività (Sito Star) ---------- */
+  function ramoSito() {
+    pulisci();
+    msg('Ti facciamo noi il sito della tua attività: il Sito Star, col tuo dominio .it, logo, locandina e QR. Pensiamo a tutto noi.\n\nLa scheda dentro TrovaImpresa resta gratis.');
+    link('Vedi il Sito Star', PAGINA_SITO_STAR);
+    bottoneIndietro();
+  }
+
+  /* ---------- Non riesco a entrare ---------- */
+  function ramoAccount() {
+    pulisci();
+    msg('Non riesci a entrare? Apri la pagina di accesso e premi «Hai dimenticato la password?»: ti arriva una mail per farne una nuova.\n\nSe non arriva, guarda nella posta indesiderata. Se ancora non va, scrivici e ti aiutiamo noi.');
+    link('Vai all\'accesso', PAGINA_LOGIN_IMPRESA);
+    link('Scrivici', PAGINA_CONTATTI);
     bottoneIndietro();
   }
 
