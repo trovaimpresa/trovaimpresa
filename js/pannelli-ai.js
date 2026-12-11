@@ -106,7 +106,8 @@ async function chiediSupportoAI() {
          cosi' la risposta si legge lo stesso invece di sparire. */
       /* 11 dic 2026 — EMILIA: il segnalino [assistenza] diventa il pulsante
          «Sì, mandalo all'assistenza» (come nel gestionale, js/gest-chat.js). */
-      const conPulsante = /\[assistenza\]/i.test(data.risposta);
+      /* 11 dic 2026 — pulsante sicuro: se chiede «vuoi che lo passi all'assistenza?» senza segnalino, esce lo stesso */
+      const conPulsante = /\[assistenza\]/i.test(data.risposta) || /(?:vuoi|devo|posso|preferisci)[^?\n]{0,60}(?:pass|mand|gir|inoltr|segnal)[^?\n]{0,40}assistenza[^?\n]*\?/i.test(data.risposta);
       const pulito = String(data.risposta).replace(/\s*\[assistenza\]\s*/gi, '\n').trim();
       rispondi((typeof window.testoAI === 'function')
         ? window.testoAI(pulito)

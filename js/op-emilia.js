@@ -150,7 +150,8 @@
         attesa.textContent = (data && data.error) || "Non riesco a rispondere adesso. Riprova tra poco.";
         return;
       }
-      var conPulsante = /\[assistenza\]/i.test(data.risposta);
+      /* 11 dic 2026 — pulsante sicuro: se chiede «vuoi che lo passi all'assistenza?» senza segnalino, esce lo stesso */
+      var conPulsante = /\[assistenza\]/i.test(data.risposta) || /(?:vuoi|devo|posso|preferisci)[^?\n]{0,60}(?:pass|mand|gir|inoltr|segnal)[^?\n]{0,40}assistenza[^?\n]*\?/i.test(data.risposta);
       var pulito = String(data.risposta).replace(/\s*\[assistenza\]\s*/gi, "\n").trim();
       /* l'app operaio non carica js/testo-ai.js: senza, si tiene pre-wrap,
          se no gli a capo dei passi 1. 2. 3. si perdono (visto dal vivo l'11 dic) */

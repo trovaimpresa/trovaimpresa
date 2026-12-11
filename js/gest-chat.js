@@ -206,8 +206,17 @@
       .replace(/\[([^\]\n:]{1,60})\]\([^)\s]{0,300}\)/g, '«$1»')
       .replace(/\n{3,}/g, '\n\n');
   }
+  /* 11 dic 2026 (grande prova) — PULSANTE SICURO: a volte Emilia chiede
+     «vuoi che lo passi all'assistenza?» ma dimentica il segnalino, e il
+     pulsante non usciva. Se la domanda c'e', il segnalino si aggiunge qui.
+     La stessa riga sta in js/pannelli-ai.js e js/op-emilia.js. */
+  var CHIEDE_ASSIST = /(?:vuoi|devo|posso|preferisci)[^?\n]{0,60}(?:pass|mand|gir|inoltr|segnal)[^?\n]{0,40}assistenza[^?\n]*\?/i;
+  function conSegnalino(t) {
+    t = String(t == null ? '' : t);
+    return (!/\[assistenza\]/i.test(t) && CHIEDE_ASSIST.test(t)) ? t + ' [assistenza]' : t;
+  }
   function testoRisposta(t) {
-    return esc(pulisciMarkdown(t)).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')
+    return esc(pulisciMarkdown(conSegnalino(t))).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')
       /* 18 nov 2026 — la chat a volte scrive «scadenze» invece di «scad» */
       .replace(/\[apri:scadenze:/g, '[apri:scad:')
       .replace(SEGNALINO, pulsanteApri)

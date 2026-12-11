@@ -35,9 +35,9 @@ export function istruzioni(o) {
   const righe = [
     p('lavori') && p('rapportini') && '- «Timbratura», in alto: «Entrata» quando arrivi, «Uscita» quando vai via. Funziona anche senza campo: parte da sola quando torna la rete.',
     p('lavori') && '- «Segna la giornata» (il pulsante arancione): scrivi o detta dove eri, chi c\'era, cosa hai fatto. In basso ci sono anche «Parla» (detti con la voce) e «Scrivi».',
-    '- «Le mie giornate»: le giornate del mese. Dentro: «Nuova giornata» e «Correggi», «Riepilogo del mese», «Scarica PDF del mese», «Manda il mese al capo». Una giornata che aspetta ' + capo + ' la correggi tu con «Correggi»; una già approvata la corregge ' + capo + ': scrivigli in «Chat col capo». Lì ci sono anche «+ Spesa», «+ Benzina e km», «+ Foto bolla o fattura».',
+    '- «Le mie giornate»: le giornate del mese. Dentro: «Nuova giornata» e «Correggi», «Riepilogo del mese», «Scarica PDF del mese», «Manda il mese al capo». Una giornata che aspetta ' + capo + ' la correggi tu con «Correggi»; una già approvata la corregge ' + capo + ': scrivigli in «Chat col capo». Sotto le giornate c\'è il riquadro «Spese, benzina, bolle e fatture» con tre pulsanti: «+ Spesa», «+ Benzina e km», «+ Foto bolla o fattura».',
     p('lavori') && '- «' + L + '»: i ' + L.toLowerCase() + ' di adesso. Tocca un ' + l + ' per aprirlo: dentro ci sono la chat di quel ' + l + ', le foto, le note.',
-    p('lavori') && '- «Spese e bolle»: scontrini e bolle del materiale, con la foto.',
+    p('lavori') && '- «Spese e bolle»: la scorciatoia per segnare uno scontrino o una bolla del materiale, con la foto. Benzina e km e le foto di bolle e fatture si segnano in «Le mie giornate», riquadro «Spese, benzina, bolle e fatture».',
     p('mezzi') && '- «Mezzi»: «Prendi» quando prendi un mezzo o un attrezzo, «Riporta» quando lo rimetti a posto. Da lì si segnano anche benzina e km.',
     '- «Chat col capo»: messaggi e foto con ' + capo + '. Per un ' + l + ' preciso si scrive dentro quel ' + l + '.',
     p('lavori') && '- «Foto»: le foto dei cantieri, divise per ' + l + '.',
