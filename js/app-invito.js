@@ -135,9 +135,9 @@ try { if (/TrovaImpresaApp/i.test(navigator.userAgent)) { var _st = document.cre
     || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
 
   var APPS = {
-    ti:   { nome: 'TrovaImpresa Italia',  per: 'Cerca imprese e artigiani',      icona: '/img/app/trovaimpresa-192.png', link: 'https://apps.apple.com/it/app/trovaimpresa-italia/id6839027320' },
-    gest: { nome: 'Gestionale Edilizia',  per: 'Preventivi, fatture e cantieri', icona: '/img/app/gestionale-192.png',   link: 'https://apps.apple.com/it/app/gestionale-edilizia/id6840325608' },
-    gio:  { nome: 'Giornate di cantiere', per: "L'app per i tuoi operai",        icona: '/img/app/giornate-icona.png',   link: 'https://apps.apple.com/it/app/giornate-di-cantiere/id6840336480' }
+    ti:   { nome: 'TrovaImpresa Italia',  per: 'Cerca imprese e artigiani',      icona: '/img/app/trovaimpresa-192.png', link: 'https://apps.apple.com/it/app/trovaimpresa-italia/id6839027320', play: '' },
+    gest: { nome: 'Gestionale Edilizia',  per: 'Preventivi, fatture e cantieri', icona: '/img/app/gestionale-192.png',   link: 'https://apps.apple.com/it/app/gestionale-edilizia/id6840325608', play: '' },
+    gio:  { nome: 'Giornate di cantiere', per: "L'app per i tuoi operai",        icona: '/img/app/giornate-icona.png',   link: 'https://apps.apple.com/it/app/giornate-di-cantiere/id6840336480', play: '' }
   };
   function appPagina() {
     var p = location.pathname.toLowerCase().replace(/\.html$/, '');
@@ -146,6 +146,17 @@ try { if (/TrovaImpresaApp/i.test(navigator.userAgent)) { var _st = document.cre
     return 'ti';
   }
   var PAG = appPagina();
+  /* ANDROID: quando un'app e' su Google Play, scrivere il suo link in «play»
+     (es. 'https://play.google.com/store/apps/details?id=com.trovaimpresa.app'):
+     accanto ad App Store compare da solo il bottone Google Play. */
+  var PLAY = '<svg width="30" height="33" viewBox="0 0 512 512" aria-hidden="true"><path fill="#00d7fe" d="M48 59l217 197L48 453c-10-6-16-17-16-31V90c0-14 6-25 16-31z"/><path fill="#ffce00" d="M353 175l66 38c27 15 27 55 0 70l-66 38-88-65z"/><path fill="#00f076" d="M48 59c8-5 19-6 30 0l275 116-88 81z"/><path fill="#f63448" d="M265 256l88 65L78 453c-11 6-22 5-30 0z"/></svg>';
+  function badgePlay(k) {
+    var a = APPS[k] || APPS[PAG];
+    if (!a.play) return '';
+    return '<a class="ti-appstore ti-play" href="' + a.play + '" target="_blank" rel="noopener" aria-label="Scarica ' + a.nome + ' su Google Play">'
+      + PLAY + '<span><small>Disponibile su</small><b>Google Play</b></span></a>';
+  }
+  function badges(k) { return '<div class="ti-appb">' + badge(k) + badgePlay(k) + '</div>'; }
 
   var MELA = '<svg width="34" height="40" viewBox="0 0 384 512" aria-hidden="true"><path fill="#fff" d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/></svg>';
   function badge(k) {
@@ -156,7 +167,15 @@ try { if (/TrovaImpresaApp/i.test(navigator.userAgent)) { var _st = document.cre
   function scheda(k) {
     var a = APPS[k];
     return '<div class="ti-app1"><div class="ti-app1-t"><img src="' + a.icona + '" alt="" width="56" height="56" loading="lazy">'
-      + '<div><b>' + a.nome + '</b><small>' + a.per + '</small></div></div>' + badge(k) + '</div>';
+      + '<div><b>' + a.nome + '</b><small>' + a.per + '</small></div></div>' + badges(k) + '</div>';
+  }
+  /* 11 dic 2026 — le 3 app in piccolo, dove prima c'era un solo bottone */
+  function mini() {
+    var ord = [PAG].concat(['ti', 'gest', 'gio'].filter(function (k) { return k !== PAG; }));
+    return '<div class="ti-app3-mini">' + ord.map(function (k) {
+      var a = APPS[k];
+      return '<div class="ti-appm"><div class="ti-appm-t"><img src="' + a.icona + '" alt="" width="28" height="28" loading="lazy"><b>' + a.nome + '</b></div>' + badges(k) + '</div>';
+    }).join('') + '</div>';
   }
   function tutte() {
     var ord = [PAG].concat(['ti', 'gest', 'gio'].filter(function (k) { return k !== PAG; }));
@@ -186,11 +205,25 @@ try { if (/TrovaImpresaApp/i.test(navigator.userAgent)) { var _st = document.cre
     + '.ti-app3-grande .ti-app1-t b{font-size:22px;color:#fff}'
     + '.ti-app3-grande .ti-app1-t small{font-size:15px;color:#cfe0f7;opacity:1}'
     + '.ti-appstore-hero{margin-top:22px}'
+    + '.ti-appb{display:flex;flex-wrap:wrap;gap:8px}'
+    + '.ti-app3-grande .ti-appb{justify-content:center}'
+    + '.ti-app3-mini{display:flex;flex-wrap:wrap;gap:12px 16px}'
+    + '.ti-appm{display:flex;flex-direction:column;align-items:flex-start;gap:6px}'
+    + '.ti-appm-t{display:flex;align-items:center;gap:7px}'
+    + '.ti-appm-t img{width:28px;height:28px;border-radius:7px;flex:0 0 auto;box-shadow:0 0 0 1px rgba(255,255,255,.3)}'
+    + '.ti-appm-t b{font-size:14px;font-weight:700;line-height:1.1;white-space:nowrap}'
+    + '.ti-appm .ti-appstore{gap:8px;padding:6px 14px 6px 10px;border-radius:9px}'
+    + '.ti-appm .ti-appstore svg{width:20px;height:24px}'
+    + '.ti-appm .ti-appstore span{gap:2px}'
+    + '.ti-appm .ti-appstore small{font-size:11px}'
+    + '.ti-appm .ti-appstore b{font-size:18px;letter-spacing:-.3px}'
+    + '.hb-app .ti-appm-t b,.ti-appstore-hero .ti-appm-t b,.ti-appstore-menu .ti-appm-t b{color:#fff}'
+    + '.ti-appstore-menu .ti-app3-mini{flex-direction:column;gap:10px}'
     + '.ti-appstore-menu{margin:16px 2px 6px}'
-    + '.ti-appstore-menu .ti-appstore{gap:9px;padding:8px 16px 8px 12px;border-radius:10px}'
-    + '.ti-appstore-menu .ti-appstore svg{width:26px;height:31px}'
-    + '.ti-appstore-menu .ti-appstore small{font-size:13px}'
-    + '.ti-appstore-menu .ti-appstore b{font-size:21px}'
+    + '.ti-appstore-menu > .ti-appstore{gap:9px;padding:8px 16px 8px 12px;border-radius:10px}'
+    + '.ti-appstore-menu > .ti-appstore svg{width:26px;height:31px}'
+    + '.ti-appstore-menu > .ti-appstore small{font-size:13px}'
+    + '.ti-appstore-menu > .ti-appstore b{font-size:21px}'
     + '@media(max-width:900px){.ti-appstore-menu{display:none}}'
     + '.ti-sq-app{display:flex;align-items:center;flex-wrap:wrap;gap:14px 20px;background:#0a2a4d;color:#fff;border-radius:16px;padding:16px 18px;margin:0 0 16px}'
     + '.ti-sq-app img{width:60px;height:60px;border-radius:14px;flex:0 0 auto;box-shadow:0 0 0 2px rgba(255,255,255,.35)}'
@@ -225,7 +258,10 @@ try { if (/TrovaImpresaApp/i.test(navigator.userAgent)) { var _st = document.cre
 
     // 1. i posti segnati nella pagina
     var posti = document.querySelectorAll('[data-app-store]');
-    for (var i = 0; i < posti.length; i++) posti[i].innerHTML = badge(posti[i].getAttribute('data-app-store'));
+    for (var i = 0; i < posti.length; i++) {
+      var quale = posti[i].getAttribute('data-app-store');
+      posti[i].innerHTML = quale ? badge(quale) : mini();   // vuoto = le 3 app in piccolo
+    }
     var grandi = document.querySelectorAll('[data-app-tutte]');
     for (var g = 0; g < grandi.length; g++) { grandi[g].classList.add('ti-app3-grande'); grandi[g].innerHTML = tutte(); }
 
@@ -233,7 +269,7 @@ try { if (/TrovaImpresaApp/i.test(navigator.userAgent)) { var _st = document.cre
     if (PAG === 'gest') {
       var bott = document.querySelector('.hero .bottoni');
       if (bott && !document.querySelector('.ti-appstore-hero')) {
-        var h = document.createElement('div'); h.className = 'ti-appstore-hero'; h.innerHTML = badge('gest');
+        var h = document.createElement('div'); h.className = 'ti-appstore-hero'; h.innerHTML = mini();
         bott.parentNode.insertBefore(h, bott.nextSibling);
       }
     }
@@ -268,7 +304,7 @@ try { if (/TrovaImpresaApp/i.test(navigator.userAgent)) { var _st = document.cre
     if (menu && !menu.querySelector('.ti-appstore-menu')) {
       var m = document.createElement('div');
       m.className = 'ti-appstore-menu';
-      m.innerHTML = badge('gest');
+      m.innerHTML = mini();
       menu.appendChild(m);
     }
   }
