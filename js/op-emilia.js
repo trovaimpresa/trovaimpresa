@@ -182,7 +182,10 @@
     var prima = btn.textContent; btn.disabled = true; btn.textContent = "Lo sto mandando…";
     try {
       var s = await sessione(); if (!s) throw new Error("senza sessione");
-      var ins = await sb.from("supporto_messaggi").insert({ user_id: s.user.id, da_admin: false, messaggio: msg, letto: false }).select("id");
+      /* 11 dic 2026: origine «gestionale», se no nella Casella dell'admin l'operaio usciva «dal sito» */
+      var riga = { user_id: s.user.id, da_admin: false, messaggio: msg, letto: false, origine: "gestionale" };
+      var ins = await sb.from("supporto_messaggi").insert(riga).select("id");
+      if (ins.error && /origine|42703|PGRST204|schema cache/i.test((ins.error.code || "") + " " + (ins.error.message || ""))) { delete riga.origine; ins = await sb.from("supporto_messaggi").insert(riga).select("id"); }
       if (ins.error || !ins.data || !ins.data.length) throw new Error("non scritto");
       try {
         fetch("/.netlify/functions/supporto-avviso", { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + s.access_token }, body: JSON.stringify({ msg_id: ins.data[0].id }) }).catch(function () {});

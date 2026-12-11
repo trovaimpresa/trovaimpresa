@@ -8098,7 +8098,7 @@ async function caricaEmilia(soloPallino) {
     box.innerHTML = '<div class="empty-table"><div class="eicon">✅</div>' + (EM_FILTRO === 'risolto' ? 'Ancora nessun problema risolto' : 'Nessun problema aperto') + '</div>';
     return;
   }
-  const TIPO = { impresa: 'Impresa', artigiano: 'Artigiano', professionista: 'Studio tecnico', negozio: 'Negozio' };
+  const TIPO = { impresa: 'Impresa', artigiano: 'Artigiano', professionista: 'Studio tecnico', negozio: 'Negozio', operaio: 'App operaio' };
   box.innerHTML = lista.map(r => {
     const p = emiliaParti(r.messaggio);
     const d = r.created_at ? new Date(r.created_at) : null;

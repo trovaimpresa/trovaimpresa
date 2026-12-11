@@ -44,6 +44,8 @@ try { if (/TrovaImpresaApp/i.test(navigator.userAgent)) { var _st = document.cre
        (computo, e le schede del Noleggio a 360 px): finche' c'e' una finestra
        aperta l'invito si fa da parte, e torna quando la chiudi. */
     + 'body:has(.overlay.open) #ti-app-invito,body:has(.tif-ov) #ti-app-invito{display:none}'
+    /* 11 dic 2026 (prova di Emilia): a 375 px copriva la chat di Emilia nei pannelli e nel gestionale */
+    + 'body:has(#sec-supporto.active) #ti-app-invito,body:has(section#chat.active) #ti-app-invito{display:none}'
     + '#ti-app-invito .r{display:flex;align-items:center;gap:12px}'
     + '#ti-app-invito img.ic{width:56px;height:56px;border-radius:13px;flex:none;border:1px solid rgba(255,255,255,.25)}'
     + '#ti-app-invito .t{flex:1;min-width:0}'
