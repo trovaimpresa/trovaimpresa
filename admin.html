@@ -495,6 +495,22 @@
 .u-btn.rqa-on{background:#0066ff!important;color:#fff!important;border-color:#0066ff!important}
 .u-btn.rqa-salva{background:#f3f8ff;border-color:#0066ff;color:#0046b3}
 .rqa-nota{font-size:14px;color:#5b6b80;margin-top:8px}
+/* 11 dic 2026 — Casella di Emilia (stessa faccia «E» del gestionale, css/gestionale.css .em-faccia) */
+.em-mini{display:inline-flex;width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,#0066ff,#7b1fa2);color:#fff;font-weight:800;font-size:13px;align-items:center;justify-content:center;font-style:normal}
+.em-testa-adm{display:flex;align-items:center;gap:14px;margin:0 0 16px}
+.em-faccia-adm{width:52px;height:52px;flex:0 0 52px;border-radius:50%;background:linear-gradient(135deg,#0066ff,#7b1fa2);color:#fff;font-weight:800;font-size:24px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,102,255,.25)}
+.em-sotto-adm{font-size:16px;color:#5b6b80;margin-top:2px;line-height:1.5}
+.em-riga{background:#fff;border:1px solid #e2e8f0;border-left:6px solid #c0392b;border-radius:14px;padding:18px;margin-bottom:14px;box-shadow:0 3px 10px rgba(15,23,42,.06)}
+.em-riga.em-risolto{border-left-color:#2fa46a}
+.em-chi{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:10px;color:#5b6b80;font-size:15px;line-height:1.5}
+.em-chi b{color:#12233a;font-size:16px}
+.em-et{font-size:14px;font-weight:700;color:#5b6b80;text-transform:uppercase;letter-spacing:.3px;margin-top:8px}
+.em-q{font-size:17px;line-height:1.6;font-weight:600;color:#12233a}
+.em-r{font-size:15px;line-height:1.6;color:#334;white-space:pre-wrap}
+.em-claude{margin-top:12px;background:#f3f8ff;border:1px solid #cfe0ff;border-radius:10px;padding:10px 12px;font-size:15px;line-height:1.55;color:#12233a;white-space:pre-wrap}
+.em-claude b{color:#0046b3}
+.em-bott{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+@media (max-width:700px){.em-faccia-adm{width:44px;height:44px;flex-basis:44px;font-size:20px}.em-q{font-size:16px}}
   /* 15 ottobre 2026 - pagina «Clienti che cercano» */
   .cc-per { display:flex; gap:10px; flex-wrap:wrap; margin:6px 0 22px; }
   .cc-grid { display:flex; align-items:stretch; gap:12px; }
@@ -953,6 +969,13 @@ body .stat-card,body .chart-card,body .table-wrap,body .cre-card,body .loc-card,
       <div class="nav-item" onclick="showSection('supporto-gest',this)">
         <span class="nav-icon"><svg class="ti-ic ti-ic-solo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span> Supporto gestionale
         <span class="nav-badge" id="badge-supporto-gest" style="background:var(--rosso);display:none">0</span>
+      </div>
+      <!-- 11 dic 2026 — CASELLA DI EMILIA: i problemi che Emilia (l'assistente
+           del gestionale) passa all'assistenza. Aperti / risolti, in cima gli ultimi.
+           Ogni mattina Claude li legge e scrive qui la sua nota. -->
+      <div class="nav-item" onclick="showSection('emilia',this)">
+        <span class="nav-icon"><span class="em-mini" aria-hidden="true">E</span></span> Casella di Emilia
+        <span class="nav-badge" id="badge-emilia" style="background:var(--rosso);display:none">0</span>
       </div>
       <div class="nav-item" onclick="showSection('scrivi-tutti',this)">
         <span class="nav-icon"><svg class="ti-ic ti-ic-solo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 6 10-6"/></svg></span> Scrivi alle imprese
@@ -1540,6 +1563,20 @@ body .stat-card,body .chart-card,body .table-wrap,body .cre-card,body .loc-card,
           <div style="padding:0 14px 12px;font-size:15px;color:#5b6b80">Invio con <b>Invio</b> &middot; per andare a capo <b>Maiusc + Invio</b></div>
         </div>
       </div>
+    </div>
+
+    <!-- 11 dic 2026 — CASELLA DI EMILIA -->
+    <div class="section" id="sec-emilia">
+      <div class="em-testa-adm">
+        <span class="em-faccia-adm" aria-hidden="true">E</span>
+        <div><h2 style="margin:0">Casella di Emilia</h2>
+        <div class="em-sotto-adm">I problemi che Emilia ha passato all'assistenza. Ogni mattina Claude li legge.</div></div>
+      </div>
+      <div class="rqa-filtri">
+        <button type="button" class="rqa-f on" data-em-f="aperto" onclick="emiliaFiltro('aperto')">Aperti</button>
+        <button type="button" class="rqa-f" data-em-f="risolto" onclick="emiliaFiltro('risolto')">Risolti</button>
+      </div>
+      <div id="lista-emilia"><div class="loading">Caricamento...</div></div>
     </div>
 
     <div class="section" id="sec-supporto-gest">
@@ -2633,6 +2670,7 @@ function showSection(id, el, fromPopstate) {
   if (id === 'abbandoni') caricaAbbandoni();
   if (id === 'incassi') caricaPagamenti();
   if (id === 'richieste') caricaRichieste();
+  if (id === 'emilia') caricaEmilia();
   if (id === 'scrivi-tutti') { contaDestinatari(); preparaProgramma(); caricaProgrammate(); siNTutte(); }
   if (id === 'email-inviate') caricaEmailInviate();
   if (!fromPopstate && (!history.state || history.state.section !== id)) history.pushState({section: id}, '');
@@ -5963,10 +6001,11 @@ async function uploadLocandina(slot, input) {
 
 // CARICA TUTTO
 async function caricaTutto() {
-  await Promise.all([caricaImprese(), caricaPreventivi(), caricaRecensioni(), caricaValutazioniSito(), caricaSegnalazioni(), caricaSupportoAdmin(), caricaBadgePubblicita(), caricaVisite(), caricaRichiesteClienti(), caricaBadgeRichieste(), caricaClientiIscritti().catch(() => {}), caricaNumeriLavoro().catch(() => {})]);
+  await Promise.all([caricaImprese(), caricaPreventivi(), caricaRecensioni(), caricaValutazioniSito(), caricaSegnalazioni(), caricaSupportoAdmin(), caricaBadgePubblicita(), caricaVisite(), caricaRichiesteClienti(), caricaBadgeRichieste(), caricaEmilia(true).catch(() => {}), caricaClientiIscritti().catch(() => {}), caricaNumeriLavoro().catch(() => {})]);
   caricaVotiGestionale();   /* dopo le imprese: serve il nome di chi ha votato */
   caricaBadgeAvvisi();      /* 8 dic 2026: campanella e siti pagati */
   if (location.hash === '#avvisi') showSection('avvisi');
+  if (location.hash === '#emilia') showSection('emilia');
 }
 
 // QUANTE PERSONE HANNO APERTO IL SITO (caselle in cima alla dashboard)
@@ -8018,6 +8057,80 @@ async function rqaAvvisa(id) {
 }
 
 /* 22 ott 2026 — il pallino rosso nel menu: richieste ancora da fare */
+/* =====================================================================
+   11 dic 2026 — CASELLA DI EMILIA
+   I messaggi «Da Emilia — …» che il gestionale scrive in supporto_messaggi
+   (js/gest-chat.js, passaAllAssistenza). Un trigger del database li mette
+   anche in emilia_casella (sql/2026-12-11-emilia-casella.sql) con lo stato
+   aperto/risolto e la nota di Claude. Tutto passa da admin-supporto.js.
+   In cima sempre gli ultimi arrivati.
+   ===================================================================== */
+let EM_CACHE = [], EM_FILTRO = 'aperto';
+function emiliaParti(t) {
+  t = String(t || '');
+  const q = (t.match(/ho chiesto: «([\s\S]*?)»\s*\n/) || [])[1] || '';
+  const r = (t.match(/Emilia ha risposto: «([\s\S]*?)»\s*(\n|$)/) || [])[1] || '';
+  return { q: q || t, r };
+}
+async function caricaEmilia(soloPallino) {
+  const box = document.getElementById('lista-emilia');
+  if (!soloPallino && box) box.innerHTML = '<div class="loading">Caricamento...</div>';
+  let j = null;
+  try { j = await suppFetch('emilia_lista'); } catch (e) {}
+  if (!j || !j.success) {
+    if (!soloPallino && box) box.innerHTML = '<div class="empty-table"><div class="eicon">⚠️</div>Non riesco a caricare la casella. Riprova fra poco.</div>';
+    return;
+  }
+  EM_CACHE = (j.righe || []).slice().sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
+  const aperti = EM_CACHE.filter(r => r.stato !== 'risolto').length;
+  const bd = document.getElementById('badge-emilia');
+  if (bd) { bd.textContent = aperti; bd.style.display = aperti ? '' : 'none'; }
+  if (soloPallino || !box) return;
+  document.querySelectorAll('[data-em-f]').forEach(b => {
+    const k = b.dataset.emF;
+    const n = k === 'aperto' ? aperti : EM_CACHE.length - aperti;
+    b.classList.toggle('on', k === EM_FILTRO);
+    b.textContent = (k === 'aperto' ? 'Aperti' : 'Risolti') + ' (' + n + ')';
+  });
+  const lista = EM_CACHE.filter(r => EM_FILTRO === 'risolto' ? r.stato === 'risolto' : r.stato !== 'risolto');
+  if (!lista.length) {
+    box.innerHTML = '<div class="empty-table"><div class="eicon">✅</div>' + (EM_FILTRO === 'risolto' ? 'Ancora nessun problema risolto' : 'Nessun problema aperto') + '</div>';
+    return;
+  }
+  const TIPO = { impresa: 'Impresa', artigiano: 'Artigiano', professionista: 'Studio tecnico', negozio: 'Negozio' };
+  box.innerHTML = lista.map(r => {
+    const p = emiliaParti(r.messaggio);
+    const d = r.created_at ? new Date(r.created_at) : null;
+    const quando = d ? d.toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit', year: 'numeric' }) + ' alle ' + d.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' }) : '';
+    const dove = [TIPO[r.tipo], r.citta].filter(Boolean).join(' · ');
+    const ris = r.stato === 'risolto';
+    return '<div class="em-riga' + (ris ? ' em-risolto' : '') + '">'
+      + '<div class="em-chi"><span><b>' + esc(r.nome || r.email || 'Impresa') + '</b>' + (dove ? ' &middot; ' + esc(dove) : '') + '<br>' + esc(quando) + (r.email && r.nome ? ' &middot; ' + esc(r.email) : '') + '</span>'
+      +   '<span class="badge ' + (ris ? 'badge-v' : 'badge-rig') + '">' + (ris ? 'Risolto' : 'Aperto') + '</span></div>'
+      + '<div class="em-et">Ha chiesto</div><div class="em-q">' + esc(p.q) + '</div>'
+      + (p.r ? '<div class="em-et">Emilia ha risposto</div><div class="em-r">' + esc(p.r) + '</div>' : '')
+      + (r.nota ? '<div class="em-claude"><b>Claude:</b> ' + esc(r.nota) + '</div>' : '')
+      + '<div class="em-bott">'
+      +   '<button class="u-btn" onclick="emiliaApri(\'' + esc(r.user_id) + '\')">Apri la conversazione</button>'
+      +   (ris ? '<button class="u-btn" onclick="emiliaStato(' + Number(r.id) + ',\'aperto\')">Riapri</button>'
+               : '<button class="u-btn rqa-salva" onclick="emiliaStato(' + Number(r.id) + ',\'risolto\')">Segna risolto</button>')
+      + '</div></div>';
+  }).join('');
+}
+function emiliaFiltro(f) { EM_FILTRO = f; caricaEmilia(); }
+async function emiliaStato(id, stato) {
+  let j = null;
+  try { j = await suppFetch('emilia_stato', { msg_id: id, stato }); } catch (e) {}
+  if (!j || !j.success) { rqaToast('Non sono riuscito a salvarlo. Riprova.'); return; }
+  rqaToast(stato === 'risolto' ? 'Segnato come risolto' : 'Riaperto');
+  caricaEmilia();
+}
+function emiliaApri(uid) {
+  showSection('supporto-gest');
+  SUPP.gestionale.uid = uid;
+  setTimeout(() => { try { apriConversazioneAdmin(uid, 'gestionale'); } catch (e) {} }, 400);
+}
+
 function aggiornaBadgeRichieste(data) {
   const n = (data || []).filter(r => r.stato !== 'fatta' && r.stato !== 'non_faremo').length;
   const b = document.getElementById('badge-richieste-gest');

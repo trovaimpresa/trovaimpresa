@@ -62,9 +62,9 @@ exports.handler = async function (event) {
     return { statusCode: 500, headers: corsHeaders, body: JSON.stringify({ error: 'Configurazione server mancante.' }) };
   }
 
-  let u, p, action, user_id, messaggio, msg_id, richiesta_id, origine, gruppo, prova, user_ids, conEmail, oggetto;
+  let u, p, action, user_id, messaggio, msg_id, richiesta_id, origine, gruppo, prova, user_ids, conEmail, oggetto, stato;
   try {
-    ({ u, p, action, user_id, messaggio, msg_id, richiesta_id, origine, gruppo, prova, user_ids, email: conEmail, oggetto } = JSON.parse(event.body || '{}'));
+    ({ u, p, action, user_id, messaggio, msg_id, richiesta_id, origine, gruppo, prova, user_ids, email: conEmail, oggetto, stato } = JSON.parse(event.body || '{}'));
   } catch {
     return { statusCode: 400, headers: corsHeaders, body: JSON.stringify({ error: 'Body JSON non valido.' }) };
   }
@@ -152,6 +152,45 @@ exports.handler = async function (event) {
         ${r.risposta ? '<p style="background:#f4f8ff;border-left:4px solid #0066ff;border-radius:8px;padding:10px 14px">' + escH(r.risposta) + '</p>' : ''}
         <p><a href="https://trovaimpresa.com/gestionale-app.html#richieste" style="display:inline-block;background:#0066ff;color:#fff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:10px">Apri il gestionale</a></p>`);
       return { statusCode: 200, headers: corsHeaders, body: JSON.stringify({ success: true, email }) };
+    }
+
+    // ---- 11 dic 2026 — CASELLA DI EMILIA ----
+    // emilia_casella (sql/2026-12-11-emilia-casella.sql) la riempie un trigger
+    // quando Emilia passa un problema all'assistenza. Qui si legge e si cambia
+    // lo stato; la nota la scrive Claude nel giro del mattino.
+    if (action === 'emilia_lista') {
+      const { data: righe, error } = await sb.from('emilia_casella')
+        .select('msg_id, user_id, stato, nota, risolto_il, created_at')
+        .order('created_at', { ascending: false }).limit(300);
+      if (error) throw error;
+      const mids = (righe || []).map(r => r.msg_id);
+      const uids = [...new Set((righe || []).map(r => r.user_id).filter(Boolean))];
+      const testi = {}, imp = {};
+      if (mids.length) {
+        const { data: m } = await sb.from('supporto_messaggi').select('id, messaggio').in('id', mids);
+        (m || []).forEach(x => { testi[x.id] = x.messaggio; });
+      }
+      if (uids.length) {
+        const { data: im } = await sb.from('imprese').select('user_id, nome, nome_attivita, email, tipo, citta').in('user_id', uids);
+        (im || []).forEach(x => { imp[x.user_id] = x; });
+      }
+      const out = (righe || []).map(r => {
+        const i = imp[r.user_id] || {};
+        return { id: r.msg_id, user_id: r.user_id, stato: r.stato, nota: r.nota, risolto_il: r.risolto_il, created_at: r.created_at,
+                 messaggio: testi[r.msg_id] || '', nome: i.nome_attivita || i.nome || '', email: i.email || '', tipo: i.tipo || '', citta: i.citta || '' };
+      });
+      return { statusCode: 200, headers: corsHeaders, body: JSON.stringify({ success: true, righe: out }) };
+    }
+    if (action === 'emilia_stato') {
+      if (!msg_id || !['aperto', 'risolto'].includes(stato)) {
+        return { statusCode: 400, headers: corsHeaders, body: JSON.stringify({ error: 'Dati mancanti.' }) };
+      }
+      const { data, error } = await sb.from('emilia_casella')
+        .update({ stato, risolto_il: stato === 'risolto' ? new Date().toISOString() : null })
+        .eq('msg_id', msg_id).select('msg_id');
+      if (error) throw error;
+      if (!data || !data.length) return { statusCode: 404, headers: corsHeaders, body: JSON.stringify({ error: 'Non trovato.' }) };
+      return { statusCode: 200, headers: corsHeaders, body: JSON.stringify({ success: true }) };
     }
 
     if (action === 'mark_read') {

@@ -58,9 +58,10 @@ exports.handler = async function (event) {
       if (imp) chi = (imp.nome_attivita || imp.nome || chi) + (imp.citta ? ' — ' + imp.citta : '') + (imp.tipo ? ' (' + imp.tipo + ')' : '');
     } catch (e) {}
 
+    const emilia = String(m.messaggio || '').indexOf('Da Emilia — ') === 0;
     const html = `
       <div style="font-family:system-ui,Arial,sans-serif;font-size:17px;line-height:1.7;color:#12233a;max-width:620px">
-        <p><b>${esc(chi)}</b>${email ? ' &lt;' + esc(email) + '&gt;' : ''} ti ha scritto in <b>Assistenza diretta</b>:</p>
+        <p><b>${esc(chi)}</b>${email ? ' &lt;' + esc(email) + '&gt;' : ''} ${emilia ? 'ha chiesto aiuto a <b>Emilia</b>, che ti passa il problema:' : 'ti ha scritto in <b>Assistenza diretta</b>:'}</p>
         <blockquote style="border-left:4px solid #0066ff;margin:18px 0;padding:8px 0 8px 16px;font-size:18px">${esc(m.messaggio)}</blockquote>
         ${m.allegato_nome ? '<p style="color:#5b6b80;font-size:15px">Con un allegato: ' + esc(m.allegato_nome) + '</p>' : ''}
         <p><a href="https://trovaimpresa.com/admin.html" style="display:inline-block;background:#0066ff;color:#fff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:10px">Rispondi dal pannello admin</a></p>
@@ -69,9 +70,19 @@ exports.handler = async function (event) {
     const r = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { 'Authorization': 'Bearer ' + process.env.RESEND_API_KEY, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from: 'TrovaImpresa <info@trovaimpresa.com>', to: [ADMIN], subject: 'Assistenza — ' + chi, html, reply_to: email ? [email] : undefined })
+      body: JSON.stringify({ from: 'TrovaImpresa <info@trovaimpresa.com>', to: [ADMIN], subject: (emilia ? 'Emilia — ' : 'Assistenza — ') + chi, html, reply_to: email ? [email] : undefined })
     });
     if (!r.ok) { console.error('[supporto-avviso] resend', r.status, await r.text()); return no(502, 'Email non partita.'); }
+    // 11 dic 2026 — un problema passato da EMILIA suona anche sul telefono di
+    // Alessio (i telefoni accesi del suo account, «Avvisi sul telefono» del
+    // gestionale). Se non ne ha nessuno resta l'email: non si ferma niente.
+    if (emilia) {
+      try {
+        const { data: fid } = await sb.rpc('fondatore_uid');
+        if (fid) await require('./lib/push-avvisi').avvisaTelefoni(sb, fid, 'richieste',
+          { titolo: 'Emilia — ' + chi, testo: 'Un problema passato all\'assistenza. Tocca per aprirlo.', url: '/admin.html#emilia' });
+      } catch (e) { console.error('[supporto-avviso] telefono', e.message); }
+    }
     return ok({ ok: true });
   } catch (e) {
     console.error('[supporto-avviso]', e);
