@@ -176,6 +176,7 @@
     g.innerHTML = V.map(function (v) {
       return '<button type="button" class="oh-t" data-oh="' + v.k + '"><div class="oh-ic">' + svg(v.ic) + '</div><b>' + e(v.t) + (v.n ? '<span class="oh-n">' + e(v.n) + '</span>' : '') + '</b><small>' + e(v.s || "") + '</small></button>';
     }).join("");
+    if (window.opEmilia) window.opEmilia.striscia();   /* 11 dic 2026 — la striscia di Emilia sotto i riquadri */
   }
 
   function modo(sez) {
@@ -186,12 +187,15 @@
     B.classList.toggle("oh-sez", !!sez);
     B.classList.toggle("oh-sez-giornate", sez === "giornate");
     B.classList.toggle("oh-sez-altro", sez === "altro");
+    B.classList.toggle("oh-sez-emilia", sez === "emilia");   /* 11 dic 2026 — js/op-emilia.js */
     var alt = $("#oh-altro"); if (alt) alt.style.display = sez === "altro" ? "" : "none";
     var b = $("#oh-back");
     if (b && sez) {
       var nomi = { giornate: "Le mie giornate", lavori: "Lavori", mezzi: "Mezzi", chat: "Chat col capo", foto: "Foto", altro: "Altro", preventivi: "Preventivi", archivio: "Lavori vecchi" };
       b.innerHTML = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>';
-      var tt = $("#oh-tit-t"); if (tt) tt.textContent = nomi[sez] || "";
+      var tt = $("#oh-tit-t");
+      if (tt && sez === "emilia") tt.innerHTML = '<span class="ope-faccia"></span>Emilia';
+      else if (tt) tt.textContent = nomi[sez] || "";
     }
     if (!sez) disegna();
     if (sez === "giornate") { mgBox(); speseMese(); }
@@ -217,6 +221,9 @@
       var va = $("#view-agenda"), al = $("#oh-altro");
       if (!al) { al = document.createElement("div"); al.id = "oh-altro"; va.insertBefore(al, $("#oh-grid").nextSibling); al.addEventListener("click", function (ev) { var b = ev.target.closest("[data-oh]"); if (b) apri(b.getAttribute("data-oh")); }); }
       al.innerHTML = altroVoci().map(function (a) { return '<button type="button" class="oh-r" data-oh="' + a.k + '"><span class="oh-ic">' + svg(a.ic, 26) + '</span>' + e(a.t) + '</button>'; }).join("");
+    } else if (k === "emilia") {   /* 11 dic 2026 — la chat di Emilia (js/op-emilia.js) */
+      if (!window.opEmilia) return;
+      window.opEmilia.apri();
     } else if (k !== "giornate" && typeof opVaiScheda === "function") {
       opVaiScheda(k);
     }
@@ -527,4 +534,5 @@
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", parti); else parti();
   window.opCasa = casa;
+  window.opCasaApri = apri;
 })();

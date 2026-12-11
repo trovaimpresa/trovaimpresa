@@ -57,6 +57,17 @@ exports.handler = async function (event) {
       const { data: imp } = await sb.from('imprese').select('nome_attivita, nome, citta, tipo').eq('user_id', uid).limit(1).maybeSingle();
       if (imp) chi = (imp.nome_attivita || imp.nome || chi) + (imp.citta ? ' — ' + imp.citta : '') + (imp.tipo ? ' (' + imp.tipo + ')' : '');
     } catch (e) {}
+    // 11 dic 2026 — chi scrive dall'app dell'operaio (Emilia) non sta in imprese: il nome dalla squadra
+    if (chi === (u.user.email || 'Un\'impresa')) {
+      try {
+        const { data: mm } = await sb.from('gest_membri').select('impresa_id, operatore_id').eq('membro_id', uid).eq('stato', 'attivo').limit(1);
+        if (mm && mm.length) {
+          const { data: op } = mm[0].operatore_id ? await sb.from('gest_operatori').select('nome').eq('id', mm[0].operatore_id).maybeSingle() : { data: null };
+          const { data: ci } = await sb.from('imprese').select('nome_attivita, nome').eq('user_id', mm[0].impresa_id).limit(1).maybeSingle();
+          chi = ((op && op.nome) || 'Un operaio') + ' — operaio di ' + ((ci && (ci.nome_attivita || ci.nome)) || 'un\'impresa');
+        }
+      } catch (e) {}
+    }
 
     const emilia = String(m.messaggio || '').indexOf('Da Emilia — ') === 0;
     const html = `

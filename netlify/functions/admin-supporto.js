@@ -24,6 +24,28 @@ async function emailDi(sb, uid) {
   } catch (e) {}
   return null;
 }
+// 11 dic 2026 — EMILIA NELL'APP DELL'OPERAIO: chi scrive dall'app «Giornate di
+// cantiere» non sta in `imprese`. Il nome si prende dalla squadra (gest_membri →
+// gest_operatori) con l'impresa per cui lavora. Torna { uid: {nome, impresa} }.
+async function operaiDi(sb, uids) {
+  const out = {};
+  if (!uids || !uids.length) return out;
+  try {
+    const { data: mm } = await sb.from('gest_membri').select('membro_id, impresa_id, operatore_id').in('membro_id', uids).eq('stato', 'attivo');
+    if (!mm || !mm.length) return out;
+    const opIds = [...new Set(mm.map(m => m.operatore_id).filter(Boolean))];
+    const impIds = [...new Set(mm.map(m => m.impresa_id).filter(Boolean))];
+    const [ops, imps] = await Promise.all([
+      opIds.length ? sb.from('gest_operatori').select('id, nome').in('id', opIds) : Promise.resolve({ data: [] }),
+      impIds.length ? sb.from('imprese').select('user_id, nome_attivita, nome').in('user_id', impIds) : Promise.resolve({ data: [] })
+    ]);
+    const nOp = {}, nImp = {};
+    (ops.data || []).forEach(o => { nOp[o.id] = o.nome; });
+    (imps.data || []).forEach(i => { nImp[i.user_id] = i.nome_attivita || i.nome || ''; });
+    mm.forEach(m => { if (!out[m.membro_id]) out[m.membro_id] = { nome: nOp[m.operatore_id] || 'Operaio', impresa: nImp[m.impresa_id] || '' }; });
+  } catch (e) { console.error('[admin-supporto] operai:', e.message); }
+  return out;
+}
 async function mandaEmail(to, subject, corpo, pieno) {
   // pieno = corpo gia' completo (emailMessaggio): niente logo e saluti aggiunti qui
   if (!process.env.RESEND_API_KEY || !to) return false;
@@ -92,6 +114,9 @@ exports.handler = async function (event) {
         (imp || []).forEach(r => {
           utenti[r.user_id] = { nome: r.nome_attivita || r.nome || r.email || 'Utente', email: r.email || '', tipo: r.tipo || '' };
         });
+        const senza = ids.filter(id => !utenti[id]);
+        const ops = await operaiDi(sb, senza);
+        Object.keys(ops).forEach(id => { utenti[id] = { nome: ops[id].nome + (ops[id].impresa ? ' — operaio di ' + ops[id].impresa : ' — operaio'), email: '', tipo: 'operaio' }; });
       }
       // 3 settembre 2026 — allegati: il bucket e' privato, il pannello riceve
       // un link firmato (vale un'ora). Se la firma fallisce il messaggio
@@ -125,7 +150,12 @@ exports.handler = async function (event) {
       if (!recenti || !recenti.length) {
         const dest = await emailDi(sb, user_id);
         // dal gestionale si torna nella chat del gestionale; dal sito, al pannello
-        const link = origine === 'sito' ? 'https://trovaimpresa.com/login-impresa.html' : 'https://trovaimpresa.com/gestionale-app.html#assistenza';
+        let link = origine === 'sito' ? 'https://trovaimpresa.com/login-impresa.html' : 'https://trovaimpresa.com/gestionale-app.html#assistenza';
+        // 11 dic 2026: un operaio (non sta in imprese) legge la risposta dentro Emilia, nella sua app
+        try {
+          const { data: im } = await sb.from('imprese').select('user_id').eq('user_id', user_id).limit(1);
+          if (!im || !im.length) { const op = await operaiDi(sb, [user_id]); if (op[user_id]) link = 'https://trovaimpresa.com/gestionale-operatore.html#sez-emilia'; }
+        } catch (e) {}
         if (dest) email = await mandaEmail(dest.email, 'Ti abbiamo risposto — Assistenza TrovaImpresa', `
           <p>Ciao${dest.nome ? ' ' + escH(dest.nome) : ''},</p>
           <p>c'è una risposta al messaggio che ci hai scritto:</p>
@@ -174,6 +204,8 @@ exports.handler = async function (event) {
         const { data: im } = await sb.from('imprese').select('user_id, nome, nome_attivita, email, tipo, citta').in('user_id', uids);
         (im || []).forEach(x => { imp[x.user_id] = x; });
       }
+      const ops = await operaiDi(sb, uids.filter(id => !imp[id]));
+      Object.keys(ops).forEach(id => { imp[id] = { nome: ops[id].nome, nome_attivita: ops[id].nome + (ops[id].impresa ? ' (operaio di ' + ops[id].impresa + ')' : ' (operaio)'), tipo: 'operaio' }; });
       const out = (righe || []).map(r => {
         const i = imp[r.user_id] || {};
         return { id: r.msg_id, user_id: r.user_id, stato: r.stato, nota: r.nota, risolto_il: r.risolto_il, created_at: r.created_at,

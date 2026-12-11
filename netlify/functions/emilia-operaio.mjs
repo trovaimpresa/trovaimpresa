@@ -1,0 +1,151 @@
+// =====================================================================
+// ✨ EMILIA NELL'APP «GIORNATE DI CANTIERE» — 11 dicembre 2026 (pezzo 6)
+//
+// La chat di Emilia nell'app dell'operaio (gestionale-operatore.html,
+// js/op-emilia.js). Spiega DOVE SI CLICCA nell'app. Non scrive mai nel
+// database: niente giornate, ore o spese segnate da lei.
+//
+// ⛔ Chi chiama lo dice l'ACCESSO (gettone della sessione), mai il browser:
+//    deve essere un membro ATTIVO di una squadra (gest_membri).
+// ⛔ Tetto: →20← messaggi al giorno per operaio, →600← al mese per impresa.
+//    Tabella `emilia_operaio_messaggi` (sql/2026-12-11-emilia-operaio.sql).
+// ⛔ Paga, ore da pagare, ferie, lavoro di domani: decide il capo → Emilia
+//    manda in «Chat col capo», non inventa.
+// ⛔ Il segnalino [assistenza] lo trasforma il browser nel pulsante
+//    «Sì, mandalo all'assistenza» (problemi dell'app, accesso, errori).
+// =====================================================================
+import { createClient } from '@supabase/supabase-js';
+
+const MODELLO = 'claude-haiku-5-5';
+const EUR_IN = 0.092, EUR_OUT = 0.46;   // € per milione di gettoni (come emilia-star)
+export const TETTO_GIORNO = 20, TETTO_MESE_IMPRESA = 600;
+
+/* pura: cosa vede questo operaio nell'app (gli stessi permessi di op-base.js) */
+const PARTENZA = { calendario: true, lavori: true, foto: true, note: true, clienti: false, fatture: false, pagamenti: false, mezzi: true };
+export function puo(permessi, k) {
+  const p = permessi && typeof permessi === 'object' && Object.keys(permessi).length ? permessi : null;
+  return p ? p[k] === true : PARTENZA[k] === true;
+}
+
+export function istruzioni(o) {
+  const studio = o.tipo === 'professionista';
+  const L = studio ? 'Pratiche' : 'Lavori', l = studio ? 'pratica' : 'lavoro', capo = studio ? 'il titolare dello studio' : 'il capo';
+  const p = k => puo(o.permessi, k);
+  const altro = [p('clienti') && 'Clienti', p('fatture') && 'Fatture', p('clienti') && 'Scadenze'].filter(Boolean);
+  const righe = [
+    p('lavori') && p('rapportini') && '- «Timbratura», in alto: «Entrata» quando arrivi, «Uscita» quando vai via. Funziona anche senza campo: parte da sola quando torna la rete.',
+    p('lavori') && '- «Segna la giornata» (il pulsante arancione): scrivi o detta dove eri, chi c\'era, cosa hai fatto. In basso ci sono anche «Parla» (detti con la voce) e «Scrivi».',
+    '- «Le mie giornate»: le giornate del mese. Dentro: «Nuova giornata» e «Correggi», «Riepilogo del mese», «Scarica PDF del mese», «Manda il mese al capo». Una giornata che aspetta ' + capo + ' la correggi tu con «Correggi»; una già approvata la corregge ' + capo + ': scrivigli in «Chat col capo». Lì ci sono anche «+ Spesa», «+ Benzina e km», «+ Foto bolla o fattura».',
+    p('lavori') && '- «' + L + '»: i ' + L.toLowerCase() + ' di adesso. Tocca un ' + l + ' per aprirlo: dentro ci sono la chat di quel ' + l + ', le foto, le note.',
+    p('lavori') && '- «Spese e bolle»: scontrini e bolle del materiale, con la foto.',
+    p('mezzi') && '- «Mezzi»: «Prendi» quando prendi un mezzo o un attrezzo, «Riporta» quando lo rimetti a posto. Da lì si segnano anche benzina e km.',
+    '- «Chat col capo»: messaggi e foto con ' + capo + '. Per un ' + l + ' preciso si scrive dentro quel ' + l + '.',
+    p('lavori') && '- «Foto»: le foto dei cantieri, divise per ' + l + '.',
+    p('lavori') && '- «Altro»: «Preventivi», «Lavori vecchi e calendario»' + (altro.length ? ', ' + altro.map(x => '«' + x + '»').join(', ') : '') + '.',
+    '- «‹» (la freccia in alto a sinistra) torna alla prima pagina. «Esci» in alto a destra esce dall\'app.',
+    '- Per avere l\'app sul telefono: dal browser, «Installa app» o «Aggiungi a schermata Home».'
+  ].filter(Boolean).join('\n');
+  return `Ti chiami Emilia e sei l'assistente di TrovaImpresa dentro l'app «Giornate di cantiere». Parli al femminile («sono sicura»). Parli con ${o.nome || 'un operaio'}, che lavora per «${o.impresa || 'la sua impresa'}».
+Il tuo compito: spiegare DOVE SI CLICCA nell'app, a passi corti. Chi ti scrive spesso è in cantiere, col telefono in mano.
+
+Cosa c'è nella sua app (solo questo: non inventare altri pulsanti o funzioni):
+${righe}
+
+Regole:
+- Frasi corte e semplici, dai del tu. Al massimo 4 passi numerati. Metti i nomi dei pulsanti tra «».
+- Tu NON segni niente: non dire «l'ho segnato» o «fatto». Spieghi dove si fa.
+- Paga, soldi, ore da pagare, ferie, permessi, dove andare domani, cosa fare in cantiere: decide ${capo}. Di' di scrivergli in «Chat col capo». Non dare consigli su contratti o buste paga.
+- Se una cosa non c'è nell'elenco sopra, forse ${capo} non te l'ha data: di' di chiederla a lui.
+- QUANDO NON SAI, DILLO in una riga. Se c'è un problema dell'app che non risolvi (un errore, una pagina bianca, un pulsante che non fa niente, non riesce a entrare): chiedi in una riga se vuole che lo passi all'assistenza di TrovaImpresa e scrivi il segnalino [assistenza] da solo in fondo. Non scriverlo quando hai già risolto o quando la cosa è per ${capo}.
+- Niente prezzi, niente link a siti esterni.`;
+}
+
+/* pura: le ultime 6 domande e risposte, testo corto, ruoli giusti */
+export function messaggi(storia, domanda) {
+  const out = [];
+  (Array.isArray(storia) ? storia : []).slice(-6).forEach(x => {
+    const d = String((x && x.d) || '').trim().slice(0, 800), r = String((x && x.r) || '').trim().slice(0, 1500);
+    if (d && r) { out.push({ role: 'user', content: d }); out.push({ role: 'assistant', content: r }); }
+  });
+  out.push({ role: 'user', content: String(domanda || '').trim().slice(0, 1500) });
+  return out;
+}
+
+const rispondi = (codice, corpo) => new Response(JSON.stringify(corpo), { status: codice, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
+
+export default async function (req) {
+  if (req.method !== 'POST') return rispondi(405, { error: 'Method Not Allowed' });
+  const URL_SB = process.env.SUPABASE_URL, SERVIZIO = process.env.SUPABASE_SERVICE_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SERVICE_ROLE;
+  if (!URL_SB || !SERVIZIO || !process.env.ANTHROPIC_API_KEY) return rispondi(500, { error: 'Emilia adesso non è disponibile.' });
+
+  const gettone = String(req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '').trim();
+  if (!gettone) return rispondi(401, { error: 'Accesso scaduto: esci e rientra.' });
+  let corpo;
+  try { corpo = JSON.parse((await req.text()) || '{}'); } catch { return rispondi(400, { error: 'Richiesta non valida.' }); }
+  const domanda = String(corpo.domanda || '').trim();
+  if (!domanda) return rispondi(400, { error: 'Scrivi qualcosa e riprovo.' });
+
+  const sb = createClient(URL_SB, SERVIZIO, { auth: { persistSession: false } });
+
+  // ---- chi e': lo dice l'accesso
+  let uid;
+  try {
+    const { data: u, error } = await sb.auth.getUser(gettone);
+    if (error || !u || !u.user) return rispondi(401, { error: 'Accesso scaduto: esci e rientra.' });
+    uid = u.user.id;
+  } catch { return rispondi(401, { error: 'Accesso scaduto: esci e rientra.' }); }
+
+  const o = { nome: '', impresa: '', tipo: null, permessi: {} };
+  let impresaId;
+  try {
+    const { data: mm } = await sb.from('gest_membri').select('impresa_id, operatore_id, permessi').eq('membro_id', uid).eq('stato', 'attivo').limit(1);
+    if (!mm || !mm.length) return rispondi(403, { error: 'Emilia è per chi è in una squadra.' });
+    impresaId = mm[0].impresa_id; o.permessi = mm[0].permessi || {};
+    const [op, imp] = await Promise.all([
+      mm[0].operatore_id ? sb.from('gest_operatori').select('nome').eq('id', mm[0].operatore_id).maybeSingle() : Promise.resolve({ data: null }),
+      sb.from('imprese').select('nome_attivita, nome, tipo').eq('user_id', impresaId).limit(1).maybeSingle()
+    ]);
+    o.nome = (op.data && op.data.nome) || '';
+    if (imp.data) { o.impresa = imp.data.nome_attivita || imp.data.nome || ''; o.tipo = imp.data.tipo || null; }
+  } catch (e) {
+    console.error('[emilia-operaio] chi:', e && e.message);
+    return rispondi(500, { error: 'Emilia adesso non è disponibile.' });
+  }
+
+  // ---- i tetti, PRIMA dell'AI
+  const ora = new Date();
+  const ieri = new Date(ora.getTime() - 24 * 3600 * 1000).toISOString();
+  const inizioMese = new Date(Date.UTC(ora.getUTCFullYear(), ora.getUTCMonth(), 1)).toISOString();
+  try {
+    const [g, m] = await Promise.all([
+      sb.from('emilia_operaio_messaggi').select('id', { count: 'exact', head: true }).eq('user_id', uid).gte('creato_at', ieri),
+      sb.from('emilia_operaio_messaggi').select('id', { count: 'exact', head: true }).eq('impresa_id', impresaId).gte('creato_at', inizioMese)
+    ]);
+    if (g.error || m.error) throw (g.error || m.error);
+    if ((g.count || 0) >= TETTO_GIORNO) return rispondi(429, { error: 'Per oggi abbiamo parlato tanto! Domani ci sono di nuovo. Se è urgente scrivi in «Chat col capo».', tetto: 'giorno' });
+    if ((m.count || 0) >= TETTO_MESE_IMPRESA) return rispondi(429, { error: 'Per questo mese ho finito i messaggi. Scrivi in «Chat col capo».', tetto: 'mese' });
+  } catch (e) {
+    console.error('[emilia-operaio] conteggio:', e && e.message);
+    return rispondi(500, { error: 'Emilia adesso non è disponibile.' });
+  }
+
+  try {
+    const r = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'x-api-key': process.env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
+      body: JSON.stringify({ model: MODELLO, max_tokens: 1600, output_config: { effort: 'low' }, system: istruzioni(o), messages: messaggi(corpo.storia, domanda) }),
+      signal: AbortSignal.timeout(25000)
+    });
+    if (!r.ok) throw new Error('AI ' + r.status + ': ' + (await r.text()).slice(0, 200));
+    const d = await r.json();
+    const t = String(((d.content || []).find(x => x && x.type === 'text') || {}).text || '').trim().slice(0, 2000);
+    if (!t) throw new Error('risposta vuota');
+    const tin = (d.usage && d.usage.input_tokens) || 0, tout = (d.usage && d.usage.output_tokens) || 0;
+    await sb.from('emilia_operaio_messaggi').insert({ user_id: uid, impresa_id: impresaId, token_in: tin, token_out: tout,
+      cost_eur: Number(((tin / 1e6) * EUR_IN + (tout / 1e6) * EUR_OUT).toFixed(5)) }).then(() => {}, () => {});
+    return rispondi(200, { ok: true, risposta: t });
+  } catch (e) {
+    console.error('[emilia-operaio] AI:', e && e.message);
+    return rispondi(502, { error: 'Emilia non ha risposto. Riprova tra un attimo.' });
+  }
+}
