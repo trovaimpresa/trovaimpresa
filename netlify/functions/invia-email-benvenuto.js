@@ -333,7 +333,7 @@ exports.handler = async function(event) {
   //    a ACCESO in js/app-invito.js (il bottone sul sito). Prima il link porterebbe
   //    a «pagina non trovata». Il bottone e' un'immagine (img/email/scarica-app-store.png):
   //    molti programmi di posta non mostrano gli SVG.
-  const APP_STORE_ACCESO = false;
+  const APP_STORE_ACCESO = true;
   const appStore = APP_STORE_ACCESO
     ? `<tr><td class="pad" style="padding:12px 20px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="background:#0a2a4d;border-radius:16px;padding:18px 16px"><div style="font-size:19px;font-weight:800;color:#ffffff;line-height:1.2">TrovaImpresa sul tuo iPhone</div><div style="font-size:15px;line-height:1.45;color:#cfe0f7;margin:6px 0 14px">Il tuo pannello e il gestionale sempre in tasca. Gratis.</div><a href="https://apps.apple.com/it/app/trovaimpresa-italia/id6839027320"><img src="${IMG}scarica-app-store.png" width="216" height="68" alt="Scarica su App Store" style="display:block;border:0;margin:0 auto;width:216px;height:68px"></a></td></tr></table></td></tr>
 `

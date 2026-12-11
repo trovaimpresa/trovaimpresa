@@ -119,7 +119,7 @@ try { if (/TrovaImpresaApp/i.test(navigator.userAgent)) { var _st = document.cre
       e l'app non si apre davvero nell'App Store. Prima porterebbe a «pagina non trovata».
    Per vederlo da spento, per prova: aggiungere ?prova-appstore=1 all'indirizzo. */
 (function () {
-  var ACCESO = false;
+  var ACCESO = true;
   var LINK = 'https://apps.apple.com/it/app/trovaimpresa-italia/id6839027320';
   var prova = /[?&]prova-appstore=1/.test(location.search);
   if (!ACCESO && !prova) return;
@@ -174,6 +174,15 @@ try { if (/TrovaImpresaApp/i.test(navigator.userAgent)) { var _st = document.cre
       else {
         var basso = piede.querySelector('.bot, .footer-bottom');
         if (basso) piede.insertBefore(d, basso); else piede.appendChild(d);
+      }
+    } else if (!document.querySelector('aside.side')) {
+      // 11 dic 2026 — pagine senza <footer> (es. guida-codice-sdi): il bottone va in fondo al <main>
+      var corpo = document.querySelector('main');
+      if (corpo) {
+        var d2 = document.createElement('div');
+        d2.className = 'ti-appstore-piede';
+        d2.innerHTML = '<span class="tit">Scarica l\'app</span>' + BADGE;
+        corpo.appendChild(d2);
       }
     }
 
