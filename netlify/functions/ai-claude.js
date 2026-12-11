@@ -225,7 +225,9 @@ exports.handler = async function(event) {
         '2) NIENTE numeri inventati: anni di attivita\', anno di fondazione, durate, giorni, persone in squadra, misure, garanzie, certificazioni. Un fatto con numeri si usa SOLO se e\' scritto nei testi dell\'impresa qui sotto. ' +
         '3) Non inventare fatti, marche, materiali particolari o promesse che l\'impresa non ha scritto. ' +
         '4) Niente parole vuote da pubblicita\' («leader», «i migliori», «eccellenza», «qualita\' superiore»). ' +
-        '5) Se c\'e\' gia\' un testo dell\'impresa per questo campo, RISCRIVILO meglio tenendo tutti i suoi fatti e senza aggiungerne. ' +
+        '5) Se c\'e\' gia\' un testo dell\'impresa per questo campo, RISCRIVILO meglio tenendo TUTTI i suoi fatti, nessuno escluso, e senza aggiungerne: ' +
+        'ogni luogo («Rieti e provincia», paesi, quartieri), ogni lavoro, materiale, servizio, nome e numero scritto dall\'impresa deve restare, con le stesse parole. ' +
+        'Puoi cambiare l\'ordine e il modo di dirlo, mai togliere o accorciare un fatto. Se per stare nella lunghezza devi tagliare, togli parole di contorno, non fatti. ' +
         '6) Rispondi SOLO con il testo da mettere nel sito: niente virgolette, niente titoli, niente markdown, niente spiegazioni.';
       const righe = [
         'Devi scrivere ' + CAMPI[campo],

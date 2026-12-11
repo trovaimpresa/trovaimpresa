@@ -117,6 +117,8 @@
   '#sec-sito-web .sw-ai-box[hidden]{display:none}' +
   '#sec-sito-web .sw-ai-tit{font-size:15px;font-weight:800;color:#7b1fa2;margin-bottom:8px}' +
   '#sec-sito-web .sw-ai-testo{font-size:17px;line-height:1.5;color:#1a1a1a;white-space:pre-wrap}' +
+  '#sec-sito-web ul.sw-ai-testo{white-space:normal;margin:0;padding-left:24px;list-style:disc}' +
+  '#sec-sito-web ul.sw-ai-testo li{margin:6px 0;padding-left:2px}' +
   '#sec-sito-web .sw-ai-ko{font-size:16px;color:#b3261e;font-weight:700}' +
   '#sec-sito-web .sw-ai-bot{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}' +
   '#sec-sito-web .sw-ai-bot button{font:inherit;font-size:16px;font-weight:800;border-radius:12px;padding:10px 16px;cursor:pointer;border:2px solid #7b1fa2;background:#fff;color:#7b1fa2}' +
@@ -378,6 +380,21 @@
   '#sec-sito-web #sw-vivo-sc{box-sizing:border-box;max-width:none!important;position:absolute;top:0;left:0;transform-origin:0 0;background:#fff}' +
   '#sec-sito-web #sw-vivo-sc #sw-vivo-f{max-width:none!important;display:block;width:100%;height:100%;border:0;background:#fff}' +
   '#sec-sito-web .sw-vivo.tel #sw-vivo-sc{border:12px solid #1a1d23;border-radius:44px;overflow:hidden;box-shadow:0 14px 36px rgba(10,42,77,.25)}' +
+  /* 11 dic 2026 — idea 5 «Lista finale a spunte»: cosa e' pronto e cosa manca, sopra «Attiva» */
+  '#sec-sito-web .sw-lista{border-top-color:#0a2a4d}' +
+  '#sec-sito-web .sw-li-conta{margin-left:auto;font-size:16px;font-weight:800;color:#0a2a4d;background:#eef1f5;border-radius:999px;padding:4px 12px}' +
+  '#sec-sito-web .sw-li-tutto{font-size:17px;font-weight:800;color:#0a5a2c;background:#e7f7ee;border:1px solid #9fd8b5;border-radius:12px;padding:12px 16px;margin-bottom:12px}' +
+  '#sec-sito-web .sw-li{display:flex;align-items:center;gap:14px;width:100%;font:inherit;text-align:left;background:#fff;border:0;border-top:1px solid #eef1f5;padding:14px 4px;cursor:pointer;color:#1a1a1a}' +
+  '#sec-sito-web .sw-li:first-of-type{border-top:0}' +
+  '#sec-sito-web .sw-li:hover{background:#f6f9ff}' +
+  '#sec-sito-web .sw-li .sw-n{flex:0 0 32px;width:32px;height:32px;font-size:15px;background:#eef1f5;color:#0a2a4d}' +
+  '#sec-sito-web .sw-li-t{flex:1;min-width:0;font-size:17px;font-weight:700;line-height:1.35}' +
+  '#sec-sito-web .sw-li-t small{display:block;font-size:15px;font-weight:600;color:#5f6b7a;margin-top:2px}' +
+  '#sec-sito-web .sw-li-s{flex:0 0 auto;font-size:15px;font-weight:800;border-radius:999px;padding:5px 12px;white-space:nowrap}' +
+  '#sec-sito-web .sw-li.ok .sw-li-s{color:#0a5a2c;background:#e7f7ee}' +
+  '#sec-sito-web .sw-li.manca .sw-li-s{color:#9b2c22;background:#fdecec}' +
+  '#sec-sito-web .sw-li.cons .sw-li-s{color:#8a5300;background:#fff4e0}' +
+  '#sec-sito-web .sw-li-sotto{font-size:15px;font-weight:800;color:#5f6b7a;margin:18px 0 2px}' +
   '#sec-sito-web .sw-lampo{outline:4px solid #0066ff;outline-offset:4px;transition:outline-color .4s}' +
   /* ---- 4 dic 2026 sera: LA VETRINA GRANDE in cima al pannello.
      Valori COPIATI da «Il tuo gestionale» (.gest-c in css/porte-unico.css):
@@ -674,6 +691,7 @@
           '<p style="font-size:16px;color:#3f4652;margin:-4px 0 16px">Il dominio <b id="sw-dom-nome"></b> è intestato a te. Il Registro .it vuole questi dati.</p>' +
           '<div id="sw-dom"></div></div>' +
 
+        '<div class="sw-d sw-lista" id="sw-lista"></div>' +
         '<div class="sw-msg" id="sw-msg"></div>' +
         '<div class="sw-azioni">' +
           '<button type="button" class="sw-btn bianco" id="sw-vedi">' + ic('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>') + ' Vedi il sito</button>' +
@@ -765,7 +783,11 @@
     }
     if (dati.max) ris = ris.slice(0, dati.max);
     box.setAttribute('data-prop', ris);
-    box.innerHTML = '<div class="sw-ai-tit">Ti propongo questo</div><div class="sw-ai-testo">' + esc(ris) + '</div>' +
+    /* «Cosa comprende»: una voce per riga, col pallino (sul telefono le righe si leggevano attaccate) */
+    var mostra = c === 'v'
+      ? '<ul class="sw-ai-testo">' + ris.split('\n').map(function (r) { return r.trim(); }).filter(Boolean).map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('') + '</ul>'
+      : '<div class="sw-ai-testo">' + esc(ris) + '</div>';
+    box.innerHTML = '<div class="sw-ai-tit">Ti propongo questo</div>' + mostra +
       '<div class="sw-ai-bot"><button type="button" class="si" data-ai-si>Usa questo</button><button type="button" data-ai-altra>Un\'altra</button><button type="button" class="no" data-ai-no>No, grazie</button></div>';
   }
   function aiLega(sec) {
@@ -792,6 +814,7 @@
 
   function lega(sec) {
     aiLega(sec);
+    listaLega(sec);
     sec.querySelectorAll('.sw-piano').forEach(function (p) {
       p.onclick = function () {
         if (S.riga && S.riga.stato === 'attivo') return;   /* il piano acceso lo cambia Stripe */
@@ -1362,6 +1385,8 @@
     $('sw-d-logo').style.display = star ? '' : 'none';
     $('sw-d-loca').style.display = star ? '' : 'none';
     $('sw-d-email').style.display = star ? '' : 'none';
+    /* 11 dic 2026: Google Maps aveva il 12 come la locandina: viene dopo l'email */
+    var mn = document.querySelector('#sw-d-maps .sw-n'); if (mn) mn.textContent = star ? '14' : '11';
     document.querySelectorAll('#sec-sito-web input[name=sw-em]').forEach(function (r) { r.checked = r.value === S.emailImpresa; });
     var es = document.querySelector('#sec-sito-web .sw-em-es');
     if (es) es.textContent = 'Es. info@' + (S.indirizzo || 'nome') + '.it, con la sua password, anche sul telefono';
@@ -1383,6 +1408,7 @@
 
     disegnaStato();
     disegnaVede();
+    disegnaLista();
   }
 
   /* ------------------------------------------------- logo e locandina */
@@ -1995,15 +2021,98 @@
   /* tocca una parte del sito: si va alla domanda giusta del questionario, che lampeggia */
   function vivoVaiA(k) {
     var n = DOVE[k]; if (!n) return;
-    var el = null;
-    if (n === 'sez') el = $('sw-sezioni');
-    else document.querySelectorAll('#sec-sito-web .sw-d').forEach(function (d) { var x = d.querySelector('.sw-d-tit .sw-n'); if (!el && x && x.textContent.trim() === n && d.offsetParent) el = d; });
+    vaiA({ n: n, fuoco: k === 'testa' || k === 'chi' });
+  }
+  /* porta alla domanda n (o al riquadro con id x.el), la fa lampeggiare, mette il cursore nel campo */
+  function vaiA(x) {
+    var n = x.n, el = x.el ? $(x.el) : null;
+    if (el && !el.offsetParent) el = null;
+    if (!el && n === 'sez') el = $('sw-sezioni');
+    if (!el && n && n !== 'sez') document.querySelectorAll('#sec-sito-web .sw-d').forEach(function (d) { var t = d.querySelector('.sw-d-tit .sw-n'); if (!el && t && t.textContent.trim() === n && d.offsetParent) el = d; });
     if (!el) return;
     el.scrollIntoView({ behavior: 'smooth', block: n === 'sez' ? 'center' : 'start' });
     el.classList.add('sw-lampo');
     setTimeout(function () { el.classList.remove('sw-lampo'); }, 1800);
-    var campo = n === 'sez' ? null : el.querySelector('textarea,input[type=text]');
-    if (campo && (k === 'testa' || k === 'chi')) setTimeout(function () { try { campo.focus({ preventScroll: true }); } catch (_) {} }, 500);
+    var campo = x.campo ? $(x.campo) : (x.fuoco && n !== 'sez' ? el.querySelector('textarea,input[type=text]') : null);
+    if (campo) setTimeout(function () { try { campo.focus({ preventScroll: true }); } catch (_) {} }, 500);
+  }
+
+  /* ================= 11 dic 2026 — IDEA 5: LISTA FINALE A SPUNTE =================
+     Un posto solo per «cosa manca»: la lista sopra «Attiva» e il Salva leggono
+     tutti e due controlli(). salva:true = senza, il sito non si salva (come prima);
+     attiva:true = serve solo per pagare (fattura, dominio: li salva «Attiva»);
+     cons:true = consigliato, non blocca. Toccando una riga si va alla domanda. */
+  function controlli() {
+    var L = [], fr = S.frase.trim().length, ch = S.chi.trim().length;
+    var attivo = !!(S.riga && S.riga.stato === 'attivo');
+    L.push({ n: '2', t: 'L\'indirizzo del sito', ok: !!S.libero, salva: true, campo: 'sw-nome',
+      msg: 'Scegli un indirizzo libero (domanda 2).' });
+    /* 6 dic 2026: frase e «Due righe su di te» obbligatorie — ogni sito diverso dagli altri (per Google) */
+    L.push({ n: '3', t: 'La frase sotto il tuo nome', ok: fr >= 15, salva: true, campo: 'sw-frase',
+      su: fr && fr < 15 ? 'Ancora ' + (15 - fr) + ' lettere' : '',
+      msg: 'Scrivi la frase sotto il tuo nome (domanda 3): almeno 15 lettere.' });
+    L.push({ n: '4', t: 'I lavori che fai', ok: S.lavori.length > 0, salva: true,
+      su: S.lavori.length ? S.lavori.length + (S.lavori.length === 1 ? ' lavoro' : ' lavori') : '',
+      msg: 'Scegli almeno un lavoro (domanda 4).' });
+    var nessuno = !S.wa.on && !S.tel.on && !S.email.on, senzaNum = (S.wa.on && !S.wa.numero.trim()) || (S.tel.on && !S.tel.numero.trim());
+    L.push({ n: '9', t: 'Come ti contattano i clienti', ok: !nessuno && !senzaNum, salva: true,
+      su: !nessuno && senzaNum ? 'Manca il numero di telefono' : '',
+      msg: nessuno ? 'Scegli almeno un modo per farti contattare (domanda 9).' : 'Scrivi il numero di telefono (domanda 9).' });
+    L.push({ n: '10', t: 'Due righe su di te', ok: ch >= 40, salva: true, campo: 'sw-chi',
+      su: ch && ch < 40 ? 'Ancora ' + (40 - ch) + ' lettere' : '',
+      msg: 'Scrivi due righe su di te (domanda 10): almeno 40 lettere.' });
+    /* il prima e dopo compare solo se ce n'e' almeno uno cominciato */
+    var pdC = S.lavori.some(function (l) { var P = S.pagine[l]; return P && Array.isArray(P.pd) && P.pd.some(function (y) { return y.p || y.d || String(y.z || '').trim() || String(y.e || '').trim() || String(y.a || '').trim(); }); });
+    var pdM = pdManca();
+    if (pdC) L.push({ n: '4', t: 'Le foto prima e dopo', ok: !pdM, salva: true, su: pdM.replace(/\s*\(domanda 4\)\.?$/, '').replace(/^Nel prima e dopo di /, 'In ').replace(/\.$/, ''), msg: pdM });
+    /* per pagare (solo Sito Star non ancora acceso): si salvano con «Attiva» */
+    if (!attivo && S.piano === 'star' && S.fatt && S.fatt.errori) {
+      var ef = S.fatt.errori();
+      L.push({ el: 'sw-d-fatt', t: 'Dati per la fattura', ok: !ef.length, attiva: true, su: ef.length === 1 ? 'Manca ' + ef[0] : (ef.length ? 'Mancano ' + ef.length + ' dati' : '') });
+    }
+    if (domServe() && S.dom && S.dom.errori) {
+      var ed = S.dom.errori();
+      L.push({ el: 'sw-d-dom', t: 'Intestatario del dominio .it', ok: !ed.length, attiva: true, su: ed.length === 1 ? 'Manca ' + ed[0] : (ed.length ? 'Mancano ' + ed.length + ' dati' : '') });
+    }
+    /* consigliati: non bloccano */
+    var senzaT = S.lavori.filter(function (l) { var P = S.pagine[l]; return !(P && String(P.t || '').trim()); });
+    if (S.lavori.length) L.push({ n: '4', t: 'La pagina di ogni lavoro', ok: !senzaT.length, cons: true,
+      su: senzaT.length ? 'Scrivi le «Due righe» di ' + (senzaT.length === 1 ? '«' + senzaT[0] + '»' : senzaT.length + ' lavori') : '' });
+    L.push({ n: '6', t: 'Le foto dei tuoi lavori', ok: S.foto.length > 0 || S.fotoDisponibili.length > 0, cons: true,
+      su: S.foto.length || S.fotoDisponibili.length ? '' : 'Senza foto il sito sembra vuoto' });
+    return L;
+  }
+  function disegnaLista() {
+    var box = $('sw-lista'); if (!box || !S.caricato) return;
+    var L = controlli(), obb = L.filter(function (x) { return !x.cons; }), pronti = obb.filter(function (x) { return x.ok; }).length;
+    var attivo = !!(S.riga && S.riga.stato === 'attivo');
+    var riga = function (x, k) {
+      var cl = x.ok ? 'ok' : (x.cons ? 'cons' : 'manca');
+      var parola = x.ok ? 'Fatto ✓' : (x.cons ? 'Meglio farlo ›' : 'Manca ›');
+      return '<button type="button" class="sw-li ' + cl + '" data-li="' + k + '">' +
+        '<span class="sw-n">' + (x.n && x.n !== 'sez' ? x.n : '✎') + '</span>' +
+        '<span class="sw-li-t">' + esc(x.t) + (x.su && !x.ok ? '<small>' + esc(x.su) + '</small>' : '') + '</span>' +
+        '<span class="sw-li-s">' + parola + '</span></button>';
+    };
+    var html = '<div class="sw-d-tit">' + (attivo ? 'Prima di salvare' : 'Prima di attivare') +
+      '<span class="sw-li-conta">' + pronti + ' su ' + obb.length + ' pronte</span></div>';
+    if (pronti === obb.length) html += '<div class="sw-li-tutto">Tutto pronto: ' + (attivo ? 'puoi salvare le modifiche.' : 'puoi attivare il sito.') + '</div>';
+    html += L.map(function (x, k) { return x.cons ? '' : riga(x, k); }).join('');
+    var cons = L.map(function (x, k) { return x.cons ? riga(x, k) : ''; }).join('');
+    if (cons) html += '<div class="sw-li-sotto">Per un sito più forte</div>' + cons;
+    box.innerHTML = html;
+    box.L = L;
+  }
+  function listaLega(sec) {
+    var t = 0;
+    var dopo = function () { clearTimeout(t); t = setTimeout(disegnaLista, 250); };
+    sec.addEventListener('input', dopo);
+    sec.addEventListener('change', dopo);
+    sec.addEventListener('click', function (e) {
+      var b = e.target.closest('.sw-li');
+      if (b) { var box = $('sw-lista'), x = box && box.L && box.L[+b.getAttribute('data-li')]; if (x) vaiA(x); return; }
+      dopo();
+    });
   }
 
   /* 6 dic 2026 — il numero si prende dal profilo SOLO quando il sito si crea.
@@ -2161,15 +2270,9 @@
   async function salva() {
     togliMessaggio();
     if (!S.caricato) return false;
-    if (!S.libero) { messaggio('Scegli un indirizzo libero (domanda 2).', false); $('sw-nome').focus(); return false; }
-    /* 6 dic 2026: frase e «Due righe su di te» obbligatorie — ogni sito diverso dagli altri (per Google) */
-    if (S.frase.trim().length < 15) { messaggio('Scrivi la frase sotto il tuo nome (domanda 3): almeno 15 lettere.', false); $('sw-frase').focus(); return false; }
-    if (!S.lavori.length) { messaggio('Scegli almeno un lavoro (domanda 4).', false); return false; }
-    if (!S.wa.on && !S.tel.on && !S.email.on) { messaggio('Scegli almeno un modo per farti contattare (domanda 9).', false); return false; }
-    if ((S.wa.on && !S.wa.numero.trim()) || (S.tel.on && !S.tel.numero.trim())) { messaggio('Scrivi il numero di telefono (domanda 9).', false); return false; }
-    if (S.chi.trim().length < 40) { messaggio('Scrivi due righe su di te (domanda 10): almeno 40 lettere.', false); $('sw-chi').focus(); return false; }
-    var pdM = pdManca();
-    if (pdM) { messaggio(pdM, false); return false; }
+    /* 11 dic 2026 (idea 5): i controlli stanno in controlli(), lo stesso che disegna la lista a spunte */
+    var manca = controlli().filter(function (x) { return x.salva && !x.ok; })[0];
+    if (manca) { messaggio(manca.msg, false); vaiA(manca); disegnaLista(); return false; }
     if (S.foto.some(function (u) { return String(u).indexOf('blob:') === 0; })) { messaggio('Aspetta: le foto si stanno ancora caricando (domanda 6).', false); return false; }
     if (S.offerte.some(function (o) { return o.su; })) { messaggio('Aspetta: una locandina si sta ancora caricando (domanda 7).', false); return false; }
     if (S.documenti.some(function (o) { return o.su; })) { messaggio('Aspetta: un PDF si sta ancora caricando (domanda 8).', false); return false; }

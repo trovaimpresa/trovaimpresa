@@ -370,43 +370,8 @@
       if (!q('forma').value) q('forma').value = indovinaForma(f.denominazione);
     }
 
-    return {
-      /* imp = riga imprese, salvati = siti_imprese.intestatario_dominio, fatt = dati_fatturazione (o null) */
-      carica: function (imp, salvati, fatt, dominio) {
-        st.impresa = imp || {}; st.fatt = fatt || null;
-        if (dominio) st.dominio = dominio;
-        var d = salvati || {}, r = d.rapp || {}, t = d.ditta || {};
-        var den = (fatt && fatt.denominazione) || st.impresa.nome_attivita || st.impresa.nome || '';
-        scegli(d.tipo || (fatt && fatt.tipo === 'privato' ? 'privato' : indovinaTipo(den, st.impresa)));
-        metti('rag', t.ragione); metti('piva', t.piva); metti('dcf', t.cf);
-        metti('si', t.indirizzo); metti('scap', t.cap); metti('scom', t.comune); metti('spr', t.provincia);
-        if (t.forma) q('forma').value = t.forma;
-        riempiDitta(fatt, false);
-        if (!q('forma').value) q('forma').value = indovinaForma(den);
-        /* l'email sul dominio che si registra non si propone (Aruba la rifiuta) */
-        var emImp = sulDominio(st.impresa.email, st.dominio) ? '' : st.impresa.email;
-        metti('em', d.email || emImp);
-        metti('cel', d.cellulare || cell(st.impresa.whatsapp) || cell(st.impresa.telefono));
-        metti('rn', r.nome); metti('rc', r.cognome);
-        var cfF = fatt && String(fatt.codice_fiscale || '').toUpperCase();
-        metti('rcf', r.cf || (cfF && cfF.length === 16 ? cfF : ''));
-        metti('ri', r.indirizzo); metti('rcap', r.cap); metti('rcom', r.comune); metti('rpr', r.provincia);
-        metti('rem', r.email || emImp);
-        metti('rtel', r.telefono || cell(st.impresa.whatsapp) || tel(st.impresa.telefono));
-        errore('');
-        mostra();
-        /* i dati gia' scritti (salvati o presi dalla fattura) si controllano subito */
-        ['piva', 'dcf', 'em', 'rem'].forEach(function (k) { if (val(k)) uscito[k] = true; });
-        tuttiVivi();
-      },
-      /* il nome del dominio scelto (serve per l'avviso sull'email) */
-      dominio: function (dom) { st.dominio = dom || ''; avvisoEmail(); emailVivo('em'); emailVivo('rem'); },
-      /* la fattura e' stata appena salvata/cambiata: si riempiono le caselle vuote della ditta */
-      fattura: function (fatt) { st.fatt = fatt || null; riempiDitta(fatt, false); pivaVivo(); dcfVivo(); },
-      /* true = tutto a posto e salvato; false = errore (gia' scritto nel riquadro) */
-      salva: async function (client, sitoId, fatt, dominio) {
-        if (fatt) { st.fatt = fatt; riempiDitta(fatt, false); }
-        if (dominio) st.dominio = dominio;
+    /* i dati scritti adesso nel riquadro e cosa manca (11 dic 2026: tolto da salva, uguale) */
+    function leggiDom() {
         var t = tipo(), soc = t === 'societa', priv = t === 'privato', e = [];
         var d = {
           tipo: t,
@@ -457,6 +422,49 @@
           if (!emailOk(d.rapp.email)) e.push('l\'email' + chi);
           if (!d.rapp.telefono) e.push('il telefono' + chi);
         }
+        return { t: t, soc: soc, priv: priv, e: e, d: d, chi: chi };
+    }
+
+    return {
+      /* imp = riga imprese, salvati = siti_imprese.intestatario_dominio, fatt = dati_fatturazione (o null) */
+      carica: function (imp, salvati, fatt, dominio) {
+        st.impresa = imp || {}; st.fatt = fatt || null;
+        if (dominio) st.dominio = dominio;
+        var d = salvati || {}, r = d.rapp || {}, t = d.ditta || {};
+        var den = (fatt && fatt.denominazione) || st.impresa.nome_attivita || st.impresa.nome || '';
+        scegli(d.tipo || (fatt && fatt.tipo === 'privato' ? 'privato' : indovinaTipo(den, st.impresa)));
+        metti('rag', t.ragione); metti('piva', t.piva); metti('dcf', t.cf);
+        metti('si', t.indirizzo); metti('scap', t.cap); metti('scom', t.comune); metti('spr', t.provincia);
+        if (t.forma) q('forma').value = t.forma;
+        riempiDitta(fatt, false);
+        if (!q('forma').value) q('forma').value = indovinaForma(den);
+        /* l'email sul dominio che si registra non si propone (Aruba la rifiuta) */
+        var emImp = sulDominio(st.impresa.email, st.dominio) ? '' : st.impresa.email;
+        metti('em', d.email || emImp);
+        metti('cel', d.cellulare || cell(st.impresa.whatsapp) || cell(st.impresa.telefono));
+        metti('rn', r.nome); metti('rc', r.cognome);
+        var cfF = fatt && String(fatt.codice_fiscale || '').toUpperCase();
+        metti('rcf', r.cf || (cfF && cfF.length === 16 ? cfF : ''));
+        metti('ri', r.indirizzo); metti('rcap', r.cap); metti('rcom', r.comune); metti('rpr', r.provincia);
+        metti('rem', r.email || emImp);
+        metti('rtel', r.telefono || cell(st.impresa.whatsapp) || tel(st.impresa.telefono));
+        errore('');
+        mostra();
+        /* i dati gia' scritti (salvati o presi dalla fattura) si controllano subito */
+        ['piva', 'dcf', 'em', 'rem'].forEach(function (k) { if (val(k)) uscito[k] = true; });
+        tuttiVivi();
+      },
+      /* il nome del dominio scelto (serve per l'avviso sull'email) */
+      dominio: function (dom) { st.dominio = dom || ''; avvisoEmail(); emailVivo('em'); emailVivo('rem'); },
+      /* la fattura e' stata appena salvata/cambiata: si riempiono le caselle vuote della ditta */
+      fattura: function (fatt) { st.fatt = fatt || null; riempiDitta(fatt, false); pivaVivo(); dcfVivo(); },
+      /* true = tutto a posto e salvato; false = errore (gia' scritto nel riquadro) */
+      /* 11 dic 2026 (idea 5): cosa manca ADESSO, senza salvare (per la lista a spunte) */
+      errori: function () { return leggiDom().e; },
+      salva: async function (client, sitoId, fatt, dominio) {
+        if (fatt) { st.fatt = fatt; riempiDitta(fatt, false); }
+        if (dominio) st.dominio = dominio;
+        var L = leggiDom(), t = L.t, soc = L.soc, priv = L.priv, e = L.e, d = L.d, chi = L.chi;
         if (e.length) { errore('Per il dominio controlla: ' + e.join(', ') + '.'); return false; }
         /* codice fiscale della persona: forma, controllo, lettere di nome e cognome */
         var pcf = cfProblema(d.rapp.cf, d.rapp.nome, d.rapp.cognome);

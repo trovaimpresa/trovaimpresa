@@ -200,6 +200,8 @@
         return !!st.salvati;
       },
       haDati: function () { return !!st.salvati; },
+      /* 11 dic 2026 (idea 5): cosa manca ADESSO, senza salvare (per la lista a spunte del sito) */
+      errori: function () { return (st.salvati && !st.apri) ? [] : leggi().errori; },
       dati: function () { return st.salvati; },
       /* 11 dic 2026: quello che c'e' scritto adesso (anche non salvato), per il riquadro del dominio */
       bozza: function () { return st.salvati && !st.apri ? st.salvati : leggi().dati; },
