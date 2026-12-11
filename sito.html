@@ -562,6 +562,15 @@
     }
   };
 
+  /* 11 dic 2026 (Idea 3, «Anteprima dal vivo»): dentro il pannello il sito gira in un
+     riquadro (iframe) con ?bozza=1. Non legge il database: disegna la BOZZA che il
+     pannello gli manda a ogni modifica (anche non salvata). Le pagine dei lavori si
+     aprono nel riquadro, i link verso fuori e il modulo non partono, e toccando una
+     parte il pannello porta alla domanda giusta. */
+  var BOZZA = /[?&]bozza=1(&|$)/.test(location.search) && window.parent !== window;
+  var BOZZA_PAG = { slug: '', zona: '' }, BOZZA_D = null;
+  function parte(h, k) { return h ? String(h).replace(/^(\s*<[a-z]+)/i, '$1 data-parte="' + k + '"') : h; }
+
   /* ---------- chi e' l'impresa: dall'indirizzo ---------- */
   function chiave() {
     var h = location.hostname.toLowerCase();
@@ -580,11 +589,13 @@
 
   /* 6 dic 2026 sera — la pagina di un lavoro: /servizi/<slug> (sul .it) o /sito/<nome>/servizi/<slug> */
   function slugChiesto() {
+    if (BOZZA) return BOZZA_PAG.slug;
     var m = location.pathname.match(/\/servizi\/([a-z0-9-]+)(?:\/[a-z0-9-]+)?\/?$/i);
     return m ? m[1].toLowerCase() : '';
   }
   /* 6 dic 2026 notte — la zona: /servizi/bagni/cittaducale */
   function zonaChiesta() {
+    if (BOZZA) return BOZZA_PAG.zona;
     var m = location.pathname.match(/\/servizi\/[a-z0-9-]+\/([a-z0-9-]+)\/?$/i);
     return m ? m[1].toLowerCase() : '';
   }
@@ -952,16 +963,16 @@
     var pdSez = pdSezione(D, window.sitoPrimaDopo(s).slice(0, window.SITO_PD_MAX.n), 'Prima e dopo', true);
     var dopoPd = accese.indexOf('foto') >= 0 && foto.length ? 'foto' : (accese.indexOf('lavori') >= 0 ? 'lavori' : '');
     var fila = [];
-    accese.forEach(function (k) { fila.push(pezzo[k]()); if (k === dopoPd) fila.push(pdSez); });
-    if (!dopoPd) fila.push(pdSez);
+    accese.forEach(function (k) { fila.push(parte(pezzo[k](), k)); if (k === dopoPd) fila.push(parte(pdSez, 'pd')); });
+    if (!dopoPd) fila.push(parte(pdSez, 'pd'));
     var mezzo = inFila(fila);
 
-    return '<div class="menu"><div class="box">' + marcaHtml(D) +
+    return '<div class="menu" data-parte="logo"><div class="box">' + marcaHtml(D) +
         '<nav>' + nav + '</nav><a class="btn pieno" href="#preventivo"><span class="lng">Chiedi un preventivo</span><span class="cor">Preventivo</span></a></div></div>' +
-      testaStar(D, copertina, punti) +
+      parte(testaStar(D, copertina, punti), 'testa') +
       mezzo.html +
-      moduloSezione(D, mezzo.sfondoDopo) +
-      piedeHtml(D);
+      parte(moduloSezione(D, mezzo.sfondoDopo), 'contatti') +
+      parte(piedeHtml(D), 'contatti');
   }
 
   /* 5 dic 2026 — foto nel modulo del sito: stesso deposito privato e stessi tipi
@@ -1211,7 +1222,7 @@ function titoloDescr(D){
     var V = window.sitoVariabili(D.sito.colore, D.sito.aspetto);
     Object.keys(V).forEach(function (k) { document.body.style.setProperty(k, V[k]); });
     var ck = (D.sito.aspetto || {}).carattere, F = window.SITO_CARATTERI[ck] || window.SITO_CARATTERI.moderno;
-    var st = document.createElement('style'); st.textContent = window.sitoCaratteriCss(ck); document.head.appendChild(st);
+    var st = document.getElementById('sito-car') || document.createElement('style'); st.id = 'sito-car'; st.textContent = window.sitoCaratteriCss(ck); document.head.appendChild(st);
     document.body.style.setProperty('--f-tit', F.tit + ',system-ui,sans-serif');
     document.body.style.setProperty('--f-testo', F.testo + ',system-ui,sans-serif');
     document.body.style.setProperty('--f-peso', F.peso);
@@ -1220,9 +1231,10 @@ function titoloDescr(D){
     document.title = T.titolo;
     var md = document.querySelector('meta[name=description]');
     if (md) md.setAttribute('content', T.descrizione);
-    var mc = document.createElement('meta'); mc.name = 'theme-color'; mc.content = C.c1; document.head.appendChild(mc);
+    var mc = document.getElementById('sito-tc') || document.createElement('meta'); mc.id = 'sito-tc'; mc.name = 'theme-color'; mc.content = C.c1; document.head.appendChild(mc);
     var avviso = D.sito.stato !== 'attivo' ? '<div class="anteprima">Anteprima: solo tu vedi questo sito. Si accende quando lo attivi dal pannello.</div>' : '';
-    if (D.demo) avviso = '<div class="anteprima">Questo è un sito di esempio, con dati inventati. <a href="https://trovaimpresa.com/sito-web" style="text-decoration:underline">Fai il tuo su TrovaImpresa →</a></div>';
+    if (BOZZA) avviso = '';
+    else if (D.demo) avviso = '<div class="anteprima">Questo è un sito di esempio, con dati inventati. <a href="https://trovaimpresa.com/sito-web" style="text-decoration:underline">Fai il tuo su TrovaImpresa →</a></div>';
     if (D.sito.stato !== 'attivo' || D.demo) { var r = document.createElement('meta'); r.name = 'robots'; r.content = 'noindex'; document.head.appendChild(r); }
     var R = window.sitoRitocchi(D.sito.piano, D.sito.aspetto);
     document.body.classList.toggle('scuro', R.tema === 'scuro');
@@ -1605,7 +1617,52 @@ function titoloDescr(D){
     });
   }
 
+  function bozzaDisegna(daCapo) {
+    var y = window.scrollY;
+    var w = document.getElementById('wa-fisso'); if (w) { w.remove(); document.body.classList.remove('con-wa'); }
+    metti(BOZZA_D);
+    window.scrollTo(0, daCapo ? 0 : y);
+  }
+  function bozzaAvvia() {
+    document.body.classList.add('bozza');
+    var st = document.createElement('style');
+    st.textContent = 'body.bozza [data-parte]{cursor:pointer}body.bozza [data-parte]:not(.menu){position:relative}' +
+      'body.bozza [data-parte]:hover{outline:calc(3px * var(--bz,1)) solid #0066ff;outline-offset:calc(-3px * var(--bz,1))}' +
+      'body.bozza [data-parte]:hover::after{content:"Modifica";position:absolute;top:calc(10px * var(--bz,1));right:calc(10px * var(--bz,1));z-index:50;pointer-events:none;' +
+      'background:#0066ff;color:#fff;font:800 calc(16px * var(--bz,1))/1 system-ui,sans-serif;padding:calc(8px * var(--bz,1)) calc(16px * var(--bz,1));border-radius:99px;box-shadow:0 4px 14px rgba(0,0,0,.25)}';
+    document.head.appendChild(st);
+    window.addEventListener('message', function (e) {
+      if (e.origin !== location.origin || e.source !== window.parent || !e.data || e.data.tipo !== 'ti-sito-bozza') return;
+      document.body.style.setProperty('--bz', e.data.zoom || 1);
+      BOZZA_D = e.data.D;
+      if (BOZZA_PAG.slug && !window.sitoPagine(BOZZA_D.sito).some(function (x) { return x.slug === BOZZA_PAG.slug; })) BOZZA_PAG = { slug: '', zona: '' };
+      bozzaDisegna(false);
+    });
+    /* il modulo non manda niente */
+    document.addEventListener('submit', function (e) { e.preventDefault(); e.stopImmediatePropagation(); }, true);
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest('a');
+      if (a) {
+        var h = a.getAttribute('href') || '';
+        if (h.charAt(0) === '#') return;          /* menu, preventivo, privacy: restano nella pagina */
+        e.preventDefault(); e.stopImmediatePropagation();
+        var u; try { u = new URL(a.href, location.href); } catch (_) { return; }
+        if (u.origin !== location.origin || !BOZZA_D) return;   /* WhatsApp, telefono, Facebook: non partono */
+        var m = u.pathname.match(/\/servizi\/([a-z0-9-]+)(?:\/([a-z0-9-]+))?\/?$/i);
+        if (m) { BOZZA_PAG = { slug: m[1].toLowerCase(), zona: (m[2] || '').toLowerCase() }; bozzaDisegna(true); }
+        else if (/^\/sito\/[a-z0-9-]+\/?$/i.test(u.pathname) || u.pathname === '/') { BOZZA_PAG = { slug: '', zona: '' }; bozzaDisegna(true); }
+        return;
+      }
+      if (e.target.closest('button,input,select,textarea,label,summary,#area,#priv')) return;
+      var p = e.target.closest('[data-parte]');
+      var k = p ? p.getAttribute('data-parte') : (BOZZA_PAG.slug ? 'pagina' : '');
+      if (k) window.parent.postMessage({ tipo: 'ti-sito-tocca', parte: k }, location.origin);
+    }, true);
+    window.parent.postMessage({ tipo: 'ti-sito-pronto' }, location.origin);
+  }
+
   async function avvia() {
+    if (BOZZA) return bozzaAvvia();
     var k = chiave();
     if (DEMO[k]) return metti(DEMO[k]);
     if (!k || !sc) return nonTrovato();

@@ -346,6 +346,18 @@
   '#sec-sito-web .sw-m-bollino{margin:16px 20px 18px;padding:10px;border-top:1px solid #eef0f4;text-align:center;font-size:14px;font-weight:700;color:#3f4652}' +
   '#sec-sito-web .sw-m-bollino b{color:#0066ff}#sec-sito-web .sw-m-bollino b i{color:#e8733a;font-style:normal}' +
   '#sec-sito-web .sw-vede-piede{padding:14px 18px;border-top:1px solid #eef0f4;font-size:15px;font-weight:700;color:#3f4652;background:#f8fafc}' +
+  /* 11 dic 2026 (Idea 3): il sito VERO nel riquadro, Computer / Telefono, tocca e modifica */
+  '#sec-sito-web .sw-vista{display:flex;gap:8px;padding:10px 14px;background:#f8fafc;border-bottom:1px solid #eef0f4}' +
+  '#sec-sito-web .sw-vista button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;border:2px solid #d6dde7;border-radius:12px;background:#fff;font:inherit;font-size:16px;font-weight:800;color:#3f4652;padding:9px 12px;cursor:pointer}' +
+  '#sec-sito-web .sw-vista button svg{width:20px;height:20px}' +
+  '#sec-sito-web .sw-vista button.on{border-color:#0066ff;background:#0066ff;color:#fff}' +
+  '#sec-sito-web .sw-vivo{display:none;position:relative;overflow:hidden;background:#e9edf2;height:72vh;min-height:520px}' +
+  '#sec-sito-web .sw-vede.vivo .sw-vivo{display:block}#sec-sito-web .sw-vede.vivo .sw-m{display:none!important}' +
+  '#sec-sito-web .sw-vede:not(.vivo) .sw-vista{display:none}' +
+  '#sec-sito-web #sw-vivo-sc{box-sizing:border-box;max-width:none!important;position:absolute;top:0;left:0;transform-origin:0 0;background:#fff}' +
+  '#sec-sito-web #sw-vivo-sc #sw-vivo-f{max-width:none!important;display:block;width:100%;height:100%;border:0;background:#fff}' +
+  '#sec-sito-web .sw-vivo.tel #sw-vivo-sc{border:12px solid #1a1d23;border-radius:44px;overflow:hidden;box-shadow:0 14px 36px rgba(10,42,77,.25)}' +
+  '#sec-sito-web .sw-lampo{outline:4px solid #0066ff;outline-offset:4px;transition:outline-color .4s}' +
   /* ---- 4 dic 2026 sera: LA VETRINA GRANDE in cima al pannello.
      Valori COPIATI da «Il tuo gestionale» (.gest-c in css/porte-unico.css):
      blu #0a2a4d a quadretti 40px, logo alto 104, titolo 42, sotto 20 #d6e2f4,
@@ -411,6 +423,7 @@
   '@media(min-width:1101px){body:has(#sec-sito-web.active) .sidebar,body:has(#sec-sito-web.active) .mob-menu-btn,body:has(#sec-sito-web.active) .sidebar-overlay{display:none!important}body:has(#sec-sito-web.active) .main{margin-left:0!important}' +
   '#sec-sito-web .sw-vede{top:64px;display:flex;flex-direction:column;height:calc(100vh - 90px);min-height:560px}' +
   '#sec-sito-web .sw-vede .sw-m{flex:1;display:flex;flex-direction:column;overflow:auto}' +
+  '#sec-sito-web .sw-vede .sw-vivo{flex:1;height:auto;min-height:0}' +
   '#sec-sito-web .sw-vede .sw-m-head{padding:64px 28px 56px}' +
   '#sec-sito-web .sw-vede .sw-m-tondo{width:116px;height:116px;font-size:42px;margin-bottom:18px}' +
   '#sec-sito-web .sw-vede .sw-m-tondo.lg{width:auto;height:auto}#sec-sito-web .sw-vede .sw-m-tondo.lg svg{height:74px}#sec-sito-web .sw-vede .st-logo .sw-m-tondo.lg svg{height:120px}' +
@@ -649,13 +662,16 @@
 
       '<div class="sw-vede">' +
         '<div class="sw-vede-testa">' + ic(IC_WEB) + ' Come viene <b id="sw-url"></b></div>' +
+        '<div class="sw-vista" id="sw-vista"><button type="button" class="on" data-v="pc">' + ic(IC_WEB) + ' Computer</button>' +
+          '<button type="button" data-v="tel">' + ic('<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/>') + ' Telefono</button></div>' +
+        '<div class="sw-vivo" id="sw-vivo"><div class="sw-vivo-sc" id="sw-vivo-sc"><iframe id="sw-vivo-f" title="Il tuo sito, come viene" src="/sito/anteprima?bozza=1"></iframe></div></div>' +
         '<div class="sw-m" id="sw-m">' +
           '<div class="sw-m-head" id="sw-m-head"><div class="sw-m-testo"><div class="sw-m-tondo" id="sw-m-tondo"></div><div class="sw-m-nome" id="sw-m-nome"></div><div class="sw-m-citta" id="sw-m-citta"></div>' +
           '<div class="sw-m-frase" id="sw-m-frase"></div><div class="sw-m-btn" id="sw-m-btn"></div></div><div class="sw-m-lato" id="sw-m-lato"></div></div>' +
           '<div id="sw-m-sezioni"></div>' +
           '<div class="sw-m-bollino">Ci trovi su <b>Trova<i>Impresa</i></b></div>' +
         '</div>' +
-        '<div class="sw-vede-piede">Nome, logo, città e recensioni li prendiamo dal tuo profilo.</div>' +
+        '<div class="sw-vede-piede" id="sw-vede-piede">Nome, logo, città e recensioni li prendiamo dal tuo profilo.</div>' +
       '</div></div>';
     main.appendChild(sec);
     if (window.DatiFattura) S.fatt = window.DatiFattura.crea($('sw-fatt'));
@@ -663,6 +679,7 @@
     /* 11 dic 2026: mentre scrive i Dati per la fattura, la sede legale del dominio si riempie da sola */
     if (S.dom && S.fatt && S.fatt.bozza) $('sw-fatt').addEventListener('input', function () { S.dom.fattura(S.fatt.bozza()); });
     lega(sec);
+    vivoLega(sec);
   }
 
   function $(id) { return document.getElementById(id); }
@@ -1775,6 +1792,118 @@
     if (S.email.on && !btn.length) btn.push('<span class="ch">Scrivici</span>');
     $('sw-m-btn').innerHTML = btn.join('');
     $('sw-m-sezioni').innerHTML = vedeSezioni();
+    vivoManda();
+  }
+
+  /* ================= 11 dic 2026 — IDEA 3: ANTEPRIMA DAL VIVO =================
+     Nel riquadro gira sito.html vero (?bozza=1): riceve la bozza di adesso, anche
+     non salvata, e la disegna con lo stesso codice del sito online. Se il riquadro
+     non parte (rete), resta il disegno semplice di prima (#sw-m). */
+  var V = { pronto: false, vista: 'pc', t: 0, rec: null, foto: null };
+  var DOVE = { testa: '3', logo: '11', lavori: '4', pd: '4', pagina: '4', foto: '6', offerte: '7', documenti: '8', contatti: '9', chi: '10', numeri: 'sez', passi: 'sez', domande: 'sez' };
+  function vivoLega(sec) {
+    var f = $('sw-vivo-f');
+    window.addEventListener('message', function (e) {
+      if (e.origin !== location.origin || !f || e.source !== f.contentWindow || !e.data) return;
+      if (e.data.tipo === 'ti-sito-pronto') {
+        V.pronto = true;
+        /* sul telefono il sito largo verrebbe minuscolo: si parte da «Telefono» */
+        if (window.innerWidth < 700) { V.vista = 'tel'; $('sw-vista').querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x.dataset.v === 'tel'); }); }
+        sec.querySelector('.sw-vede').classList.add('vivo');
+        $('sw-vede-piede').textContent = 'Tocca una parte del sito per cambiarla.';
+        vivoAdatta(); vivoDati(); vivoManda(true);
+      }
+      if (e.data.tipo === 'ti-sito-tocca') vivoVaiA(e.data.parte);
+    });
+    $('sw-vista').querySelectorAll('button').forEach(function (b) {
+      b.onclick = function () {
+        V.vista = b.dataset.v;
+        $('sw-vista').querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); });
+        vivoAdatta(); vivoManda(true);
+      };
+    });
+    /* ogni cosa scritta o toccata nel questionario arriva al riquadro (anche le pagine dei lavori) */
+    sec.addEventListener('input', function () { vivoManda(); });
+    sec.addEventListener('change', function () { vivoManda(); });
+    sec.addEventListener('click', function () { vivoManda(); });
+    if (window.ResizeObserver) new ResizeObserver(function () { vivoAdatta(); }).observe($('sw-vivo'));
+    window.addEventListener('resize', vivoAdatta);
+  }
+  function vivoZoom() {
+    var box = $('sw-vivo'); if (!box) return 1;
+    var W = box.clientWidth, H = box.clientHeight;
+    if (V.vista === 'tel') return Math.min(1, (W - 40) / 399, (H - 40) / 764);
+    return W / 1280;
+  }
+  function vivoAdatta() {
+    var box = $('sw-vivo'), sc = $('sw-vivo-sc'); if (!box || !sc || !V.pronto) return;
+    var W = box.clientWidth, H = box.clientHeight, z = vivoZoom();
+    box.classList.toggle('tel', V.vista === 'tel');
+    if (V.vista === 'tel') {
+      sc.style.width = '399px'; sc.style.height = '764px';
+      sc.style.left = Math.max(0, (W - 399 * z) / 2) + 'px'; sc.style.top = Math.max(0, (H - 764 * z) / 2) + 'px';
+    } else {
+      sc.style.width = '1280px'; sc.style.height = Math.ceil(H / z) + 'px'; sc.style.left = '0'; sc.style.top = '0';
+    }
+    sc.style.transform = 'scale(' + z + ')';
+  }
+  /* recensioni e foto pubbliche: come le prende il sito vero (sito_pubblico) */
+  async function vivoDati() {
+    var c = client(), i = impresa(); if (!c || !i || !i.id) return;
+    try {
+      var sess = await c.auth.getSession(), uid = sess && sess.data && sess.data.session && sess.data.session.user && sess.data.session.user.id;
+      var r = await c.from('feedback_clienti').select('nome_cliente,testo,stelle,created_at').eq('impresa_id', i.id).eq('confermata', true)
+        .order('verificata', { ascending: false }).order('created_at', { ascending: false }).limit(12);
+      V.rec = ((r && r.data) || []).filter(function (x) { return String(x.testo || '').trim(); }).slice(0, 6)
+        .map(function (x) { return { nome: x.nome_cliente, testo: x.testo, stelle: x.stelle, quando: x.created_at }; });
+      if (uid) {
+        var f = await c.from('lavori_foto').select('foto').eq('owner_id', uid).eq('pubblico', true)
+          .order('ordine', { ascending: false, nullsFirst: false }).order('created_at', { ascending: false }).limit(24);
+        V.foto = ((f && f.data) || []).map(function (x) { return x.foto; }).filter(Boolean);
+      }
+    } catch (e) { /* senza, il riquadro va lo stesso */ }
+    vivoManda(true);
+  }
+  function vivoD() {
+    var i = impresa(); if (!i || !i.id) return null;
+    var s = datiDaSalvare();
+    s.aspetto = senzaPrima(aspettoOra());
+    s.stato = 'bozza';
+    return {
+      sito: s,
+      impresa: {
+        id: i.id, nome: nomeImpresa(i), tipo: i.tipo, citta: i.citta, provincia: i.provincia, indirizzo: i.indirizzo,
+        telefono: i.telefono, whatsapp: i.whatsapp, email: i.email, logo_url: i.logo_url, copertina: i.foto_copertina_url,
+        descrizione: i.descrizione, anno_fondazione: i.anno_fondazione, anni_esperienza: i.anni_esperienza, dipendenti: i.dipendenti,
+        mestiere: i.mestiere, mestieri: i.mestieri, zone: i.zone, orari: i.orari,
+        valutazione: i.valutazione_media != null ? i.valutazione_media : i.rating, num_recensioni: i.num_recensioni,
+        sopralluogo_gratuito: i.sopralluogo_gratuito, risponde_24h: i.risponde_24h, preventivo_online: i.preventivo_online
+      },
+      foto_lavori: V.foto || S.fotoDisponibili.slice(0, 24),
+      recensioni: V.rec || []
+    };
+  }
+  function vivoManda(subito) {
+    if (!V.pronto) return;
+    clearTimeout(V.t);
+    V.t = setTimeout(function () {
+      var f = $('sw-vivo-f'), D; if (!f || !f.contentWindow) return;
+      try { D = vivoD(); } catch (e) { return; }
+      if (D) f.contentWindow.postMessage({ tipo: 'ti-sito-bozza', D: JSON.parse(JSON.stringify(D)), zoom: 1 / vivoZoom() }, location.origin);
+    }, subito ? 0 : 180);
+  }
+  /* tocca una parte del sito: si va alla domanda giusta del questionario, che lampeggia */
+  function vivoVaiA(k) {
+    var n = DOVE[k]; if (!n) return;
+    var el = null;
+    if (n === 'sez') el = $('sw-sezioni');
+    else document.querySelectorAll('#sec-sito-web .sw-d').forEach(function (d) { var x = d.querySelector('.sw-d-tit .sw-n'); if (!el && x && x.textContent.trim() === n && d.offsetParent) el = d; });
+    if (!el) return;
+    el.scrollIntoView({ behavior: 'smooth', block: n === 'sez' ? 'center' : 'start' });
+    el.classList.add('sw-lampo');
+    setTimeout(function () { el.classList.remove('sw-lampo'); }, 1800);
+    var campo = n === 'sez' ? null : el.querySelector('textarea,input[type=text]');
+    if (campo && (k === 'testa' || k === 'chi')) setTimeout(function () { try { campo.focus({ preventScroll: true }); } catch (_) {} }, 500);
   }
 
   /* 6 dic 2026 — il numero si prende dal profilo SOLO quando il sito si crea.
