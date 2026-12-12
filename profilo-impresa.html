@@ -3010,5 +3010,17 @@ document.addEventListener('DOMContentLoaded',function(){
 </div>
 <script src="/js/convenzioni.js"></script>
 <script src="/js/app-invito.js" defer></script>
+<script>
+/* 12 dic 2026 — «Emilia ti consiglia»: il pulsante «Preventivo» arriva con
+   ?richiesta=1 e apre subito il modulo, appena la scheda è caricata. */
+(function(){
+  var qs=new URLSearchParams(location.search); if(qs.get('richiesta')!=='1') return;
+  qs.delete('richiesta'); try{history.replaceState(null,'',location.pathname+'?'+qs.toString()+location.hash);}catch(e){}
+  var n=0,t=setInterval(function(){
+    var nome=(document.getElementById('profile-name')||{}).textContent||'';
+    if((nome.trim() && nome.indexOf('Caricamento')<0 && typeof apriRichiesta==='function') || ++n>40){ clearInterval(t); if(n<=40){ try{apriRichiesta();}catch(e){} } }
+  },250);
+})();
+</script>
 </body>
 </html>
