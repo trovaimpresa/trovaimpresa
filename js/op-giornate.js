@@ -59,6 +59,8 @@
     dopo.parentNode.appendChild(p);
     p.addEventListener("click", function (ev) {
       var b = ev.target.closest("button"); if (!b) return;
+      if (b.dataset.tical && racconta) { leggiModulo(); racconta.data = b.dataset.tical; disegna(); return; }
+      if (b.dataset.ticalNav && racconta) { leggiModulo(); racconta.calYm = sposta(racconta.calYm || racconta.data.slice(0, 7), +b.dataset.ticalNav); disegna(); return; }
       if (b.dataset.mg === "prev" || b.dataset.mg === "next") { mese = sposta(mese, b.dataset.mg === "next" ? 1 : -1); disegna(); }
       if (b.dataset.mg === "segna" && typeof rvApri === "function") rvApri();
       if (b.dataset.mg === "racconta") { apriRacconto(""); }
@@ -71,6 +73,26 @@
   }
 
   var MG_MIE = {};
+  /* 12 dic 2026 — i giorni gia' segnati dall'operaio, per il CALENDARIO (giorno -> true).
+     Li usano «Racconta la tua giornata» qui e «La giornata completa» (window.mgSegnati). */
+  var SEGN = {};
+  async function segnati(m) {
+    if (SEGN[m]) return SEGN[m];
+    var pronto = (typeof sb !== "undefined") && sb && typeof MIO !== "undefined" && MIO.impresaId;
+    if (!pronto) return {};
+    var a = m + "-01", b = sposta(m, 1) + "-01", g = {};
+    try {
+      var r = await sb.rpc("gest_mie_giornate", { p_impresa: MIO.impresaId, p_da: a, p_a: b });
+      (r.data || []).forEach(function (o) { g[o.data] = true; });
+      if (MIO.uid) {
+        var rp = await sb.from("gest_giornate_proposte").select("data").eq("user_id", MIO.impresaId).eq("membro_id", MIO.uid).eq("stato", "da_vedere").gte("data", a).lt("data", b);
+        (rp.data || []).forEach(function (o) { g[o.data] = true; });
+      }
+    } catch (x) {}
+    SEGN[m] = g; return g;
+  }
+  window.mgSegnati = segnati;
+  window.mgSegnatiAzzera = function () { SEGN = {}; };
   async function disegna(){
     var p = pannello(); if (!p) return;
     if (racconta && document.getElementById("mg-data")) leggiModulo();
@@ -102,6 +124,7 @@
       }
       var giorni = {};
       ore.forEach(function (o) { giorni[o.data] = 1; });
+      SEGN[mese] = {}; ore.forEach(function (o) { SEGN[mese][o.data] = true; }); mie.forEach(function (m) { if (m.stato === "da_vedere") SEGN[mese][m.data] = true; });
       var n = Object.keys(giorni).length;
       var attesa = mie.map(function (m) {
         /* 28 nov 2026 — finche' il capo non l'approva, si corregge o si butta */
@@ -137,8 +160,11 @@
   }
   function modulo() {
     var c = cantieri();
-    return '<div class="mg-form"><div class="mg-due"><label style="flex:1;min-width:140px">Giorno<input type="date" id="mg-data" max="' + oggi() + '" value="' + e(racconta.data) + '"></label>'
-      + '<label style="flex:2;min-width:180px">Cantiere<input type="text" id="mg-dove" list="mg-cantieri" value="' + e(racconta.dove) + '" placeholder="Dove hai lavorato"></label></div>'
+    var cym = racconta.calYm || racconta.data.slice(0, 7);
+    if (!SEGN[cym]) segnati(cym).then(function () { if (racconta) disegna(); });
+    return '<div class="mg-form">' + (window.tiCal ? window.tiCal.html({ ym: cym, scelto: racconta.data, segnati: SEGN[cym] || {}, max: oggi(), nav: true })
+        : '<label>Giorno<input type="date" id="mg-data" max="' + oggi() + '" value="' + e(racconta.data) + '"></label>')
+      + '<div class="mg-due"><label style="flex:2;min-width:180px">Cantiere<input type="text" id="mg-dove" list="mg-cantieri" value="' + e(racconta.dove) + '" placeholder="Dove hai lavorato"></label></div>'
       + '<datalist id="mg-cantieri">' + c.map(function (x) { return '<option value="' + e(x) + '">'; }).join("") + '</datalist>'
       + '<label>Cosa hai fatto<textarea id="mg-cosa" placeholder="Puoi anche dettarlo col microfono">' + e(racconta.cosa) + '</textarea></label>'
       + '<div class="mg-msg ' + e(racconta.k || "") + '">' + e(racconta.msg || "") + '</div>'
@@ -173,7 +199,7 @@
       racconta.msg = "Non mandata: " + ((r.error && r.error.message) || "nessuna riga") + ". Riprova."; racconta.k = "err"; disegna(); return;
     }
     mese = racconta.data.slice(0, 7);
-    racconta = null;
+    racconta = null; SEGN = {};
     await disegna();
     if (typeof toast === "function") { try { if (typeof window.tiSpunta === "function") window.tiSpunta("Mandata al capo"); else toast("Mandata al capo ✔"); } catch (x) {} }
   }

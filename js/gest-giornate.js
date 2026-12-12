@@ -44,6 +44,8 @@ let giorConferma = null;   /* chiave della riga da cancellare */
 let giorModK = null;       /* 18 nov 2026: la giornata che si sta modificando PER INTERO nella scheda (giorno, cantiere, persone, testo) */
 let giorModifica = null;   /* chiave della riga di cui si cambia il testo */
 let giorVoce = "";
+let giorScelto = null;      /* 12 dic 2026: il giorno toccato nel calendario (vuoto = oggi) */
+function _gScelto(){ return giorScelto||_gOggi(); }
 let giorAggiungi = null;
 let giorIoNuovo = false;   /* il capo non e' ancora in Squadra: sta scrivendo il suo nome */
 let giorIoNome = "";
@@ -577,6 +579,7 @@ function giorDisegna(msg){
   }
 
   h+=`<div class="gb"><h4>Racconta la giornata</h4>
+    ${!giorProp&&window.tiCal?giorCalHTML():""}
     <textarea id="gior-voce" placeholder="${_gP("«Oggi io, Wahid e Luis a Campoloniano, rifatto il tetto»","«Oggi io e Giulia sopralluogo per la CILA Rossi, poi visure al catasto»")}">${esc(giorVoce)}</textarea>
     <button type="button" class="gbig" data-gior="compila" ${giorOccupato?"disabled":""}>${giorOccupato?"Ci penso…":"Compila la giornata"}</button>
     <div class="gmsg ${msg&&msg.k||""}" id="gior-msg">${esc(msg&&msg.t||"")}</div>
@@ -667,6 +670,14 @@ function giorDisegna(msg){
   if(imp) imp.addEventListener("toggle",function(){ giorImpAperto=imp.open; });
 }
 
+/* 12 dic 2026 — CALENDARIO del mese al posto della casella data (come la pagina «Giornate di cantiere» di Alex):
+   oggi bordato arancio, giorni gia' segnati verdi col pallino, domeniche e feste rosse, il giorno toccato pieno arancio.
+   Il giorno scelto va all'AI (le date del racconto si contano da li'), a «Scrivila a mano» e a «Come ieri». */
+function giorCalHTML(){
+  const seg={};
+  giorRighe.forEach(g=>{ const n=[...new Set(g.ore.map(o=>giorNomeOp(o.operatore_id)))]; seg[g.data]=[...new Set((seg[g.data]?seg[g.data].split(", "):[]).concat(n))].join(", "); });
+  return window.tiCal.html({ym:giorMese,scelto:_gScelto(),segnati:seg});
+}
 function giorDisegnaProp(){
   if(!_gIo()&&giorOps.length<=1&&giorProp){
     if(giorNomeTitolare===null){
@@ -772,7 +783,7 @@ async function giorCompila(){
   let j=null, err="";
   try{
     const r=await fetch(GIOR_URL_AI,{method:"POST",headers:{Authorization:"Bearer "+tk,"Content-Type":"application/json"},
-      body:JSON.stringify({modo:"giornata",testo:t.slice(0,3000),oggi:_gOggi(),squadra:giorOps.map(o=>o.nome),cantieri:[...new Set(giorLav.map(_gNomeLav))].slice(0,80)})});
+      body:JSON.stringify({modo:"giornata",testo:t.slice(0,3000),oggi:_gScelto(),squadra:giorOps.map(o=>o.nome),cantieri:[...new Set(giorLav.map(_gNomeLav))].slice(0,80)})});
     const b=await r.json().catch(()=>({}));
     if(r.ok&&b.result) j=b.result; else err=b.error||"Il servizio non ha risposto.";
   }catch(e){ err="Niente rete. Riprova, oppure scrivila a mano."; }
@@ -790,7 +801,7 @@ async function giorCompila(){
       if(!giorNuovi.includes(N)) giorNuovi.push(N);
       chi.add(N);
     });
-    const d=/^\d{4}-\d\d-\d\d$/.test(g.data||"")?g.data:_gOggi();
+    const d=/^\d{4}-\d\d-\d\d$/.test(g.data||"")?g.data:_gScelto();
     /* l'AI a volte lascia tutto minuscolo: la maiuscola la mettiamo noi */
     let dove=String(g.dove||"").trim().slice(0,120);
     if(dove===dove.toLowerCase()) dove=dove.replace(/(^|\s)(\S)/g,(m,a,b)=>a+b.toUpperCase());
@@ -967,7 +978,7 @@ async function giorSalva(){
   try{ fatte=await giorScrivi(schede); }
   catch(e){ giorDisegna({t:e.message,k:"err"}); if(e.parziale) await renderGiornate(); return; }
   try{ sp=await giorScriviSpese(schede); }catch(e){ sp={n:0,ko:1}; }
-  giorProp=null; giorNuovi=[]; giorVoce="";
+  giorProp=null; giorNuovi=[]; giorVoce=""; giorScelto=null;
   { const tv=document.getElementById("gior-voce"); if(tv) tv.value=""; }   /* 18 nov 2026: se no giorDisegna lo rileggeva dalla casella e il racconto restava li', pronto per un doppione */
   giorMese=schede[0].data.slice(0,7);
   await renderGiornate();
@@ -1399,13 +1410,17 @@ document.addEventListener("change",async e=>{
     if(r.ok){ giorSera.ora=e.target.value; _gSeraMsg("Fatto: ti chiedo alle "+e.target.value+".","ok"); } else _gSeraMsg(r.error||"Non salvato.","err");
   }
 });
+document.addEventListener("click",e=>{
+  const c=e.target.closest&&e.target.closest("#giornate [data-tical]"); if(!c) return;
+  giorScelto=c.dataset.tical; giorDisegna();
+});
 document.addEventListener("click",async e=>{
   const b=e.target.closest&&e.target.closest("#giornate [data-gior]"); if(!b) return;
   const a=b.dataset.gior;
   if(a==="prev"||a==="next"){ giorProp=null; giorModK=null; giorConferma=null; giorModifica=null; giorMese=_gSposta(giorMese,a==="next"?1:-1); renderGiornate(); return; }
   if(a==="compila"){ giorModK=null; return giorCompila(); }
-  if(a==="ieri"&&giorUltima){ giorLeggiProp(); giorNuovi=[]; giorModK=null; giorProp=giorUltima.schede.map(c=>({data:_gOggi(),chi:new Set(c.chi),dove:c.dove,cosa:"",mezza:new Set()})); giorDisegna({t:"Stessa squadra e stesso cantiere, con la data di oggi. Controlla e premi «Salva».",k:"ok"}); return; }
-  if(a==="mano"){ giorLeggiProp(); giorNuovi=[]; giorModK=null; giorProp=[{data:_gOggi(),chi:new Set(),dove:"",cosa:"",mezza:new Set()}]; giorDisegna(); return; }
+  if(a==="ieri"&&giorUltima){ giorLeggiProp(); giorNuovi=[]; giorModK=null; giorProp=giorUltima.schede.map(c=>({data:_gScelto(),chi:new Set(c.chi),dove:c.dove,cosa:"",mezza:new Set()})); giorDisegna({t:"Stessa squadra e stesso cantiere, con la data di "+(_gScelto()===_gOggi()?"oggi":_gData(_gScelto()))+". Controlla e premi «Salva».",k:"ok"}); return; }
+  if(a==="mano"){ giorLeggiProp(); giorNuovi=[]; giorModK=null; giorProp=[{data:_gScelto(),chi:new Set(),dove:"",cosa:"",mezza:new Set()}]; giorDisegna(); return; }
   if(a==="annulla"){ giorProp=null; giorModK=null; giorNuovi=[]; giorAggiungi=null; giorDisegna(); return; }
   if(a==="mz"){
     giorLeggiProp(); const c=giorProp[+b.dataset.i]; const n=b.dataset.n; if(!c) return;

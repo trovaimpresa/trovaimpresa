@@ -79,6 +79,13 @@
   function euro(n) { return (+n || 0).toLocaleString("it-IT", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €"; }
   function numero(t) { return typeof _numIt === "function" ? _numIt(t) : parseFloat(String(t || "").replace(",", ".")); }
 
+  /* 12 dic 2026 — CALENDARIO del mese al posto della casella «Giorno» (niente giorni futuri) */
+  function gcCal() {
+    if (!window.tiCal) return '<label class="gc-lab" for="gc-data">Giorno</label><input class="gc-in" id="gc-data" type="date" max="' + oggi() + '" value="' + e(GC.data) + '">';
+    var ym = GC.calYm || GC.data.slice(0, 7), seg = GC.segn && GC.segn[ym];
+    if (!seg && typeof window.mgSegnati === "function") { GC.segn = GC.segn || {}; GC.segn[ym] = {}; window.mgSegnati(ym).then(function (g) { if (GC) { GC.segn[ym] = g; if (RV.tipo === "completa" && RV.passo === 3) { leggi(); modulo(); } } }); }
+    return '<div style="margin-top:12px">' + window.tiCal.html({ ym: ym, scelto: GC.data, segnati: seg || {}, max: oggi(), nav: true }) + '</div>';
+  }
   function modulo() {
     var corpo = document.getElementById("rv-corpo"), tit = document.getElementById("rv-tit");
     if (!corpo || !GC) return;
@@ -88,7 +95,7 @@
     corpo.innerHTML =
       (nome ? '<div class="rv-nota">' + e(nome) + '</div>'
             : '<label class="gc-lab" for="gc-dove">Cantiere</label><input class="gc-in" id="gc-dove" type="text" value="' + e(GC.dove) + '" placeholder="Dove hai lavorato">')
-      + '<label class="gc-lab" for="gc-data">Giorno</label><input class="gc-in" id="gc-data" type="date" max="' + oggi() + '" value="' + e(GC.data) + '">'
+      + gcCal()
       + '<label class="gc-lab" for="gc-cosa">Cosa hai fatto</label><textarea class="gc-in" id="gc-cosa" placeholder="Puoi anche dettarlo col microfono della tastiera">' + e(GC.cosa) + '</textarea>'
 
       + '<div class="gc-sez"><div class="gc-tit">' + IC.cam + 'Foto del lavoro' + (GC.foto.length ? " (" + GC.foto.length + ")" : "") + '</div>'
@@ -166,6 +173,8 @@
 
   document.getElementById("rv-corpo").addEventListener("click", function (ev) {
     if (!(RV.tipo === "completa" && GC)) return;
+    var tc = ev.target.closest("[data-tical],[data-tical-nav]");
+    if (tc) { leggi(); if (tc.dataset.tical) GC.data = tc.dataset.tical; else GC.calYm = window.tiCal.sposta(GC.calYm || GC.data.slice(0, 7), +tc.dataset.ticalNav); modulo(); return; }
     var b = ev.target.closest("[data-gc]"); if (!b && !ev.target.closest("#gc-manda") && !ev.target.closest("#gc-salva")) return;
     leggi();
     if (ev.target.closest("#gc-manda")) { manda(); return; }
@@ -251,7 +260,7 @@
     var bz = GC.bozzaId; GC = null;
     if (bz) bozzaVia(bz);
     if (typeof rvChiudi === "function") rvChiudi();
-    try { if (window.mgRidisegna) window.mgRidisegna(); if (window.opSpeseMese) window.opSpeseMese(); } catch (x) {}
+    try { if (window.mgSegnatiAzzera) window.mgSegnatiAzzera(); if (window.mgRidisegna) window.mgRidisegna(); if (window.opSpeseMese) window.opSpeseMese(); } catch (x) {}
     if (typeof window.tiSpunta === "function") window.tiSpunta("Mandata al capo", pezzi.length ? { sotto: "Con " + pezzi.join(", ") } : null);
     else if (typeof toast === "function") toast("Mandata al capo" + (pezzi.length ? ", con " + pezzi.join(", ") : ""));
   }
@@ -338,7 +347,7 @@
     var r = await sb.from("gest_giornate_proposte").delete().eq("id", id).select("id");
     if (r.error || !r.data || !r.data.length) { if (typeof toast === "function") toast("Non buttata: " + ((r.error && r.error.message) || "forse il capo l'ha già approvata")); return; }
     if (typeof toast === "function") toast("Giornata buttata via");
-    try { if (window.mgRidisegna) window.mgRidisegna(); if (window.opSpeseMese) window.opSpeseMese(); } catch (x) {}
+    try { if (window.mgSegnatiAzzera) window.mgSegnatiAzzera(); if (window.mgRidisegna) window.mgRidisegna(); if (window.opSpeseMese) window.opSpeseMese(); } catch (x) {}
   }
   window.opProposta = { correggi: propCorreggi, butta: propButta };
 
