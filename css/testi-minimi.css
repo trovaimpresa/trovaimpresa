@@ -1,0 +1,8 @@
+/* Scritte mai sotto 13px e pubblicita' che non esce sul telefono
+   Home, Forum, Lavoro Edilizia — 12 dic 2026 */
+.f-chip,.f-tag-imp,.f-prezzo,.f-ph .f-av,.hcard-k{font-size:13px}
+.ti-mig-sopra,.ti-ads small,.ti-vendi,.ti-vendi *,.ti-appb .ti-appstore small{font-size:13px!important}
+.pb-ill .bar span,.pb-ill .ph small,.pb-ill .ph em,.pb-ill .post p,.pb-ill .az span,.pb-ill .rep strong,.pb-ill .rep u,.pb-ill .rep p{font-size:13px}
+/* colonna laterale: la pubblicita' Google non la allarga piu' oltre lo schermo */
+.f-layout>*{min-width:0}
+.f-side ins.adsbygoogle{margin-left:0!important;width:100%!important}
