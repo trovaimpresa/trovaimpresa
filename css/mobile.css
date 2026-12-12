@@ -22,6 +22,21 @@
     flex-wrap: wrap !important;
   }
 
+  /* 12 dic 2026 — nelle finestre del gestionale la spunta resta accanto
+     alla sua scritta (prima andava a capo staccata). Se la scritta e'
+     lunga va a capo lei, la spunta resta in alto alla prima riga. */
+  .sheet label[style*="display:flex"] {
+    flex-wrap: nowrap !important;
+    align-items: flex-start !important;
+  }
+  .sheet label[style*="display:flex"] > input {
+    margin-top: 1px !important;
+  }
+  .sheet label[style*="display:flex"] > span {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
   img,
   video {
     max-width: 100%;
