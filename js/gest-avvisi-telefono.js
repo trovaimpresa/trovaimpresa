@@ -60,15 +60,7 @@
     var ep = await endpoint(true);
     return ep ? { endpoint: ep, apns: ultimo } : null;
   }
-  /* Toccando l'avviso si apre la pagina giusta (url nel messaggio) */
-  if (dentro()) {
-    try {
-      plug().addListener('pushNotificationActionPerformed', function (a) {
-        var u = a && a.notification && a.notification.data && a.notification.data.url;
-        if (u && /^\/[^\/]/.test(u)) location.href = u;
-      });
-    } catch (e) {}
-  }
+  /* Il tocco sull'avviso ora sta in js/app-tocco-avviso.js (tutte le pagine) */
   window.avvApp = { dentro: dentro, permesso: permesso, endpoint: endpoint, iscrizione: iscrizione };
 })();
 
