@@ -119,7 +119,7 @@ prova('reparto che non c\'e\': 404', r.status === 404);
 r = await apri('https://trovaimpresa.com/sito/rossi/servizi/bagni-rieti', ctxSito); h = await r.text();
 prova('/sito/nome/servizi/bagni: titolo scritto', h.includes('<title>Bagni a Rieti — Rossi Srl</title>'));
 r = await apri('https://www.rossi.it/'); h = await r.text();
-prova('home dello Star intatta', h.includes('<link rel="canonical" href="https://www.rossi.it/">') && h.includes('<title>Rossi Srl — Bagni a Rieti</title>'));
+prova('home dello Star intatta', h.includes('<link rel="canonical" href="https://www.rossi.it/">') && h.includes('<title>Rossi Srl — Bagni, Pavimenti a Rieti</title>'));
 r = await apri('https://trovaimpresa.com/servizi/bagni'); h = await r.text();
 prova('trovaimpresa.com/servizi/...: passa intatta', h === HOME);
 r = await apri('https://www.rossi.it/sitemap.xml'); h = await r.text();

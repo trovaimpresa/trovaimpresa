@@ -50,7 +50,10 @@ function titoloDescr(D){
   var nome=String(i.nome||'').trim()||'Impresa';
   var citta=String(i.citta||'').trim();
   var lav=Array.isArray(s.lavori)?s.lavori.filter(Boolean).map(function(x){return String(x).trim();}):[];
-  var titolo=nome+(lav.length?' — '+lav[0]:'')+(citta?(lav.length?' a ':' — ')+citta:'');
+  /* 12 dic 2026: i primi DUE lavori se il titolo resta sotto i 65 caratteri (prima solo il primo) */
+  var cosa=lav.length?lav[0]:'';
+  if(lav.length>1&&(nome+' — '+lav[0]+', '+lav[1]+(citta?' a '+citta:'')).length<=65) cosa=lav[0]+', '+lav[1];
+  var titolo=nome+(cosa?' — '+cosa:'')+(citta?(cosa?' a ':' — ')+citta:'');
   var frase=String(s.frase||'').replace(/\s+/g,' ').trim();
   var pezzi=[];
   pezzi.push(frase?(/[.!?…]$/.test(frase)?frase:frase+'.'):nome+'.');

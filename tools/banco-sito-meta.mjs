@@ -46,7 +46,7 @@ const ctxSito = { next: async () => pagina(stampo), rewrite: async () => pagina(
 const apri = async (indirizzo, c = ctx) => (await fn(new Request(indirizzo), c)).text();
 
 let h = await apri('https://provacollaudo.trovaimpresa.com/');
-prova('sottodominio: titolo scritto', h.includes('<title>Rossi &amp; Figli — Ristrutturazioni a Rieti</title>'));
+prova('sottodominio: titolo scritto', h.includes('<title>Rossi &amp; Figli — Ristrutturazioni, Bagni a Rieti</title>'));
 prova('sottodominio: descrizione scritta', h.includes('<meta name="description" content="Sito di prova &quot;del&quot; collaudo. Ristrutturazioni, Bagni a Rieti. Chiedi un preventivo.">'));
 prova('sottodominio: canonical giusto', h.includes('<link rel="canonical" href="https://provacollaudo.trovaimpresa.com/">'));
 prova('sottodominio: foto anteprima', h.includes('og:image" content="https://x.it/c.jpg"'));
@@ -58,7 +58,7 @@ prova('Star: canonical sul dominio con www', h.includes('href="https://www.rossi
 prova('Star: foto dai lavori', h.includes('og:image" content="https://x.it/f.jpg"'));
 
 h = await apri('https://trovaimpresa.com/sito/provacollaudo', ctxSito);
-prova('/sito/nome: titolo scritto', h.includes('<title>Rossi &amp; Figli — Ristrutturazioni a Rieti</title>'));
+prova('/sito/nome: titolo scritto', h.includes('<title>Rossi &amp; Figli — Ristrutturazioni, Bagni a Rieti</title>'));
 
 h = await apri('https://bozza.trovaimpresa.com/');
 prova('bozza: stampo intatto', h.includes('<title>Sito</title>') && !h.includes('canonical'));

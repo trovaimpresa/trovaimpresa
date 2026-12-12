@@ -99,12 +99,13 @@
   .cont{display:flex;gap:16px;align-items:center;background:#fff;border:1px solid #e3e8ef;border-radius:16px;padding:20px 22px;text-decoration:none;font-size:19px;font-weight:700;color:var(--c1);overflow-wrap:anywhere}
   .cont .tondino{flex:0 0 52px;width:52px;height:52px;border-radius:50%;background:var(--c1);color:#fff;display:flex;align-items:center;justify-content:center}
   .cont small{display:block;font-size:15px;font-weight:600;color:#5f6b7a}
+  .cont .mappa{display:block;font-style:normal;font-size:15px;font-weight:600;text-decoration:underline;text-underline-offset:3px;margin-top:2px}
 
   /* ---------- bollino e piede ---------- */
   .piede{background:var(--c1);color:#fff;padding:36px 24px;text-align:center;font-size:16px}
   .piede .social{margin:0 0 18px}
   .bollino{display:inline-flex;align-items:center;gap:10px;background:#fff;color:#1a1a1a;border-radius:999px;padding:10px 20px;font-size:16px;font-weight:700;text-decoration:none;margin-top:6px}
-  .bollino b{color:#0066ff}.bollino b i{color:#e8733a;font-style:normal}
+  .bollino b{color:#0066ff}.bollino b i{color:#c2410c;font-style:normal}
   .piede .riga{opacity:.8;margin-top:16px;font-size:15px}
 
   /* ---------- Star: menu ---------- */
@@ -548,7 +549,7 @@
 <script src="/js/emilia-star.js?v=3"></script>
 </head>
 <body>
-<div id="sito"></div>
+<main id="sito"></main>
 <script>
 (function () {
   'use strict';
@@ -803,7 +804,8 @@
     if (dove) c.push('<div class="cont"><span class="tondino">' + ic('pin') + '</span><span><small>Dove lavoriamo</small>' + esc(dove) + (i.zone ? ' e ' + esc(i.zone) : '') + '</span></div>');
     /* 6 dic 2026: «Come arrivare» = solo un link a Google Maps (niente mappa incorporata: niente cookie di terzi) */
     if (D.sito.piano === 'star' && i.indirizzo && String(i.indirizzo).trim())
-      c.push('<a class="cont" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent([i.indirizzo, i.citta, i.provincia].filter(Boolean).join(', ')) + '" target="_blank" rel="noopener"><span class="tondino">' + ic('dx') + '</span><span><small>Come arrivare</small>Apri su Google Maps</span></a>');
+      /* 12 dic 2026 («Che voto ha la tua impresa?»): la via si LEGGE sul sito, non solo nei dati per Google */
+      c.push('<a class="cont" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent([i.indirizzo, i.citta, i.provincia].filter(Boolean).join(', ')) + '" target="_blank" rel="noopener"><span class="tondino">' + ic('pin') + '</span><span><small>Indirizzo</small>' + esc(String(i.indirizzo).trim()) + (i.citta ? ', ' + esc(i.citta) : '') + '<em class="mappa">Apri su Google Maps</em></span></a>');
     if (i.orari) c.push('<div class="cont"><span class="tondino">' + ic('orologio') + '</span><span><small>Orari</small>' + esc(i.orari) + '</span></div>');
     return '<div class="contatti">' + c.join('') + '</div>';
   }
@@ -1328,7 +1330,10 @@ function titoloDescr(D){
   var nome=String(i.nome||'').trim()||'Impresa';
   var citta=String(i.citta||'').trim();
   var lav=Array.isArray(s.lavori)?s.lavori.filter(Boolean).map(function(x){return String(x).trim();}):[];
-  var titolo=nome+(lav.length?' — '+lav[0]:'')+(citta?(lav.length?' a ':' — ')+citta:'');
+  /* 12 dic 2026: i primi DUE lavori se il titolo resta sotto i 65 caratteri (prima solo il primo) */
+  var cosa=lav.length?lav[0]:'';
+  if(lav.length>1&&(nome+' — '+lav[0]+', '+lav[1]+(citta?' a '+citta:'')).length<=65) cosa=lav[0]+', '+lav[1];
+  var titolo=nome+(cosa?' — '+cosa:'')+(citta?(cosa?' a ':' — ')+citta:'');
   var frase=String(s.frase||'').replace(/\s+/g,' ').trim();
   var pezzi=[];
   pezzi.push(frase?(/[.!?…]$/.test(frase)?frase:frase+'.'):nome+'.');
