@@ -6,3 +6,6 @@
 /* colonna laterale: la pubblicita' Google non la allarga piu' oltre lo schermo */
 .f-layout>*{min-width:0}
 .f-side ins.adsbygoogle{margin-left:0!important;width:100%!important}
+/* computer grande: il riquadro «Scopri di piu'» di Google non esce piu' di 90px a destra */
+.f-side .ti-ads{overflow:hidden}
+.f-side ins.adsbygoogle *{max-width:100%!important}
