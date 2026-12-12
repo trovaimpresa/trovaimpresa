@@ -62,7 +62,7 @@
     }
     var h = '';
     h += '<div class="emc-chiesto"><span>Hai scritto: <b>' + esc(chiesto || 'una foto') + '</b>' + (foto ? ' · 1 foto' : '') + '</span></div>';
-    if (d.sembra) h += '<p class="emc-sembra">' + esc(d.sembra).replace(/sembra/i, '<b>sembra</b>') + ' La conferma la dà l\'impresa al sopralluogo.</p>';
+    if (d.sembra) h += '<p class="emc-sembra">' + esc(d.sembra).replace(/sembra/i, '<b>sembra</b>') + (/sembra/i.test(d.sembra) ? ' La conferma la dà l\'impresa al sopralluogo.' : '') + '</p>';
     var passi = (d.passi || []).length ? '<div><h3 class="emc-tit">I passaggi</h3><ol class="emc-passi">' + d.passi.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ol></div>' : '';
     var prezzo = d.prezzo ? '<div class="emc-prezzo"><span class="emc-etichetta">Prezzo indicativo</span><div class="emc-cifra">' + esc(d.prezzo.cifra).replace(/ €/g, '\u00a0€') + '</div>' +
       '<div class="emc-per">' + esc(d.prezzo.per) + '</div><div class="emc-fonte">Dalla guida <a href="' + esc(d.prezzo.url) + '">' + esc(d.prezzo.titolo) + '</a>. Il prezzo vero lo fa l\'impresa dopo il sopralluogo.</div></div>' : '';

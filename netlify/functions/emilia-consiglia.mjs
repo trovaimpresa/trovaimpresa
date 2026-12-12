@@ -92,7 +92,7 @@ export function pulisci(g, conFoto, citta) {
   const capito = x.capito !== false;
   let sembra = conFoto ? pulito(x.sembra).slice(0, 300) : '';
   if (sembra && HA_EURO(sembra)) sembra = '';
-  if (sembra && !/sembr/i.test(sembra)) sembra = 'Dalla foto sembra: ' + sembra.charAt(0).toLowerCase() + sembra.slice(1);
+  if (sembra && !/sembr|dalla foto/i.test(sembra)) sembra = 'Dalla foto sembra: ' + sembra.charAt(0).toLowerCase() + sembra.slice(1);
   const passi = (Array.isArray(x.passi) ? x.passi : []).map(p => pulito(p).slice(0, 160)).filter(p => p && !HA_EURO(p)).slice(0, 6);
   let gk = String(x.guida || '').trim();
   if (gk === 'bagno' && citta === 'Roma') gk = 'bagno_roma';
