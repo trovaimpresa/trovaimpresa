@@ -154,7 +154,7 @@
   window.SITO_OFFERTE_MAX = { n: 4, t: 60 };
   window.SITO_DOC_MAX = { n: 5, mb: 10, nome: 60 };
   window.SITO_PIANI = {
-    star: { nome: 'Sito Star', mese: 29, anno: 290, lavori: 6, foto: 8 }
+    star: { nome: 'Sito Star', mese: 29, anno: 290, lavori: 12, foto: 8 }   /* 12 dic 2026: reparti da 1 a 12 */
   };
   /* lavori da proporre nel questionario (si aggiungono i mestieri del profilo) */
   window.SITO_LAVORI = {
@@ -195,12 +195,14 @@
   };
 
   /* 6 dic 2026 sera — PAGINE DEI LAVORI (solo Sito Star): www.rossi.it/servizi/bagni.
-     Una pagina esiste SOLO se l'impresa ha scritto almeno SITO_PAGINA_MIN lettere su
-     quel lavoro (niente pagine vuote: Google le scarta). Dati in siti_imprese.pagine:
-     { "Bagni": { t: "due righe", v: ["voce", ...], f: ["url foto", ...] } }.
+     12 dic 2026 — REPARTI: la pagina c'e' SEMPRE, per ogni reparto scelto (tolta la
+     vecchia regola dei 60 lettere). Dati in siti_imprese.pagine:
+     { "Bagni": { t: "due righe", v: ["voce"], f: ["url foto"], pd: [...],
+                  prezzo: 3500 (euro interi, «da»), giorni: 10 («circa»), r: id recensione } }.
+     g = la pagina va su Google (una foto, il prezzo, due righe o un prima/dopo):
+     la stessa regola di suGoogle() nel pannello. Senza → noindex e fuori sitemap.
      ⚠️ sitoSlug e sitoPagine sono COPIATE in netlify/edge-functions/sito-host.js
         (banco: tools/banco-sito-pagine.mjs). Se ne cambi una, cambia anche l'altra. */
-  window.SITO_PAGINA_MIN = 60;
   window.SITO_PAGINA_MAX = { t: 500, voci: 6, voce: 70, foto: 6 };
   window.sitoSlug = function (t) {
     return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
@@ -210,16 +212,23 @@
     var s = sito || {}, P = (s.pagine && typeof s.pagine === 'object') ? s.pagine : {}, visti = {};
     if (s.piano !== 'star') return [];
     return (Array.isArray(s.lavori) ? s.lavori : []).map(function (l) {
-      var x = P[l] || {}, slug = window.sitoSlug(l);
-      return { lavoro: String(l || '').trim(), slug: slug, t: String(x.t || '').replace(/\s+/g, ' ').trim(),
+      var x = P[l] || {}, slug = window.sitoSlug(l), pr = Number(x.prezzo), gg = Number(x.giorni);
+      var y = { lavoro: String(l || '').trim(), slug: slug, t: String(x.t || '').replace(/\s+/g, ' ').trim(),
         v: (Array.isArray(x.v) ? x.v : []).map(function (y) { return String(y || '').trim(); }).filter(Boolean),
         f: (Array.isArray(x.f) ? x.f : []).filter(function (y) { return typeof y === 'string' && /^(https:\/\/|\/img\/)/.test(y); }),
-        pd: window.sitoPd(x) };
+        pd: window.sitoPd(x),
+        prezzo: pr > 0 && pr <= 10000000 ? Math.round(pr) : 0,
+        giorni: gg >= 1 && gg <= 999 ? Math.round(gg) : 0,
+        r: typeof x.r === 'number' && x.r > 0 ? x.r : 0 };
+      y.g = !!(y.t || y.f.length || y.prezzo || (Array.isArray(x.pd) ? x.pd : []).some(function (z) { return z && z.p && z.d; }));
+      return y;
     }).filter(function (x) {
-      if (!x.slug || x.t.length < window.SITO_PAGINA_MIN || visti[x.slug]) return false;
+      if (!x.slug || visti[x.slug]) return false;
       visti[x.slug] = 1; return true;
     });
   };
+  /* «3.500 €»: il prezzo «da» scritto all'italiana (sito, pagina, Emilia) */
+  window.sitoEuro = function (n) { return String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' €'; };
   /* 6 dic 2026 notte — FOTO PRIMA/DOPO (solo Star): pagine[lavoro].pd =
      [{ p: url foto prima, d: url foto dopo, z: zona, e: com'era, a: cosa abbiamo fatto }].
      Si vede SOLO con tutte e due le foto e la zona. Le pagine per ZONA

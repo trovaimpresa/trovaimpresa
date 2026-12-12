@@ -1,4 +1,4 @@
-// tools/banco-sito-pagine.mjs — 6 dic 2026 sera
+// tools/banco-sito-pagine.mjs — 6 dic 2026 sera (12 dic 2026: REPARTI, la pagina c'e' sempre)
 // Prova le PAGINE DEI LAVORI del Sito Star (www.rossi.it/servizi/bagni):
 //   - sitoSlug/sitoPagine uguali in js/sito-web-comune.js e in sito-host.js
 //   - titolo, canonical, 404 e sitemap scritti dal server (sito-host.js)
@@ -19,20 +19,32 @@ const prova = (nome, cond) => { if (cond) { ok++; console.log('  ✓ ' + nome); 
 
 // 1) le due copie fanno la stessa cosa
 const win = {}; vm.runInNewContext(srcCom, { window: win });
-const corpo = (src, nome) => { const i = src.indexOf(nome); const a = src.indexOf('{', i); let n = 0, j = a; do { if (src[j] === '{') n++; else if (src[j] === '}') n--; j++; } while (n); return src.slice(a, j).replace(/window\.(sitoSlug|SITO_PAGINA_MIN|sitoPd|SITO_PD_MAX|sitoPagine)/g, '$1').replace(/\s+/g, ' '); };
+const corpo = (src, nome) => { const i = src.indexOf(nome); const a = src.indexOf('{', i); let n = 0, j = a; do { if (src[j] === '{') n++; else if (src[j] === '}') n--; j++; } while (n); return src.slice(a, j).replace(/window\.(sitoSlug|sitoPd|SITO_PD_MAX|sitoPagine|sitoEuro)/g, '$1').replace(/\s+/g, ' '); };
 prova('sitoSlug: stesso codice nelle due copie', corpo(srcCom, 'window.sitoSlug = function') === corpo(srcFn, 'function sitoSlug('));
 prova('sitoPagine: stesso codice nelle due copie', corpo(srcCom, 'window.sitoPagine = function') === corpo(srcFn, 'function sitoPagine('));
 prova('sitoPd: stesso codice nelle due copie', corpo(srcCom, 'window.sitoPd = function') === corpo(srcFn, 'function sitoPd('));
 prova('sitoPrimaDopo: stesso codice nelle due copie', corpo(srcCom, 'window.sitoPrimaDopo = function') === corpo(srcFn, 'function sitoPrimaDopo('));
 prova('sitoZone: stesso codice nelle due copie', corpo(srcCom, 'window.sitoZone = function') === corpo(srcFn, 'function sitoZone('));
 prova('stessi limiti del prima/dopo', JSON.stringify(vm.runInNewContext('(' + srcFn.match(/const SITO_PD_MAX = (\{[^}]*\});/)[1] + ')')) === JSON.stringify(win.SITO_PD_MAX));
-prova('stessa soglia di lettere', new RegExp('SITO_PAGINA_MIN = ' + win.SITO_PAGINA_MIN + ';').test(srcFn));
+prova('sitoEuro: stesso codice nelle due copie', corpo(srcCom, 'window.sitoEuro = function') === corpo(srcFn, 'function sitoEuro('));
+prova('descrPagina: stesso codice in sito.html', corpo(stampo, 'function descrPagina(') === corpo(srcFn, 'function descrPagina('));
+prova('la regola dei 60 lettere non c\'e\' piu\'', !/SITO_PAGINA_MIN/.test(srcCom + srcFn + stampo));
+prova('sitoEuro: 3500 → «3.500 €», 1250000 → «1.250.000 €»', win.sitoEuro(3500) === '3.500 €' && win.sitoEuro(1250000) === '1.250.000 €' && win.sitoEuro(900) === '900 €');
 prova('slug: «Edilizia / Muratura» → edilizia-muratura', win.sitoSlug('Edilizia / Muratura') === 'edilizia-muratura');
 prova('slug: accenti e &', win.sitoSlug('Più città & Tetti') === 'piu-citta-e-tetti');
 const lungo = 'Rifacciamo il bagno completo in circa dieci giorni, con tubi e scarichi nuovi.';
-prova('sitoPagine: sotto 60 lettere niente pagina', win.sitoPagine({ piano: 'star', lavori: ['Bagni'], pagine: { Bagni: { t: 'corto' } } }).length === 0);
+const vuoto = win.sitoPagine({ piano: 'star', lavori: ['Bagni', 'Tetti'], pagine: {} });
+prova('sitoPagine: la pagina c\'e\' SEMPRE, anche senza niente', vuoto.length === 2 && vuoto[1].slug === 'tetti');
+prova('sitoPagine: reparto vuoto = non su Google (g false)', vuoto[0].g === false);
+const mk = x => win.sitoPagine({ piano: 'star', lavori: ['Bagni'], pagine: { Bagni: x } })[0];
+prova('sitoPagine: g con una foto, il prezzo, due righe o un prima/dopo', mk({ f: ['https://a/b.jpg'] }).g && mk({ prezzo: 3500 }).g && mk({ t: 'corto' }).g && mk({ pd: [{ p: 'https://a', d: 'https://b' }] }).g);
+prova('sitoPagine: giorni da soli NON bastano per Google', mk({ giorni: 10 }).g === false);
+prova('sitoPagine: prezzo, giorni e recensione letti', mk({ prezzo: 3500, giorni: 10, r: 7 }).prezzo === 3500 && mk({ giorni: 10 }).giorni === 10 && mk({ r: 7 }).r === 7);
+prova('sitoPagine: prezzo/giorni fuori misura = niente', mk({ prezzo: -5 }).prezzo === 0 && mk({ prezzo: 99999999 }).prezzo === 0 && mk({ giorni: 0 }).giorni === 0 && mk({ giorni: 1000 }).giorni === 0 && mk({ prezzo: '3500' }).prezzo === 3500);
+prova('sitoPagine: recensione non numero = niente', mk({ r: '7' }).r === 0);
+prova('sitoPagine: stesso reparto due volte = una pagina', win.sitoPagine({ piano: 'star', lavori: ['Bagni', 'bagni'] }).length === 1);
 prova('sitoPagine: il Base non ha pagine', win.sitoPagine({ piano: 'base', lavori: ['Bagni'], pagine: { Bagni: { t: lungo } } }).length === 0);
-prova('sitoPagine: lavoro tolto = pagina tolta', win.sitoPagine({ piano: 'star', lavori: ['Cucine'], pagine: { Bagni: { t: lungo } } }).length === 0);
+prova('sitoPagine: reparto tolto = pagina tolta', !win.sitoPagine({ piano: 'star', lavori: ['Cucine'], pagine: { Bagni: { t: lungo } } }).some(x => x.slug === 'bagni'));
 prova('sitoPagine: foto non https scartate', JSON.stringify(win.sitoPagine({ piano: 'star', lavori: ['Bagni'], pagine: { Bagni: { t: lungo, f: ['https://a/b.jpg', 'javascript:x', 'http://c'] } } })[0].f) === '["https://a/b.jpg"]');
 
 // 1b) prima/dopo e zone
@@ -48,8 +60,9 @@ prova('sitoPrimaDopo: anche dei lavori senza pagina', win.sitoPrimaDopo(PD).leng
 prova('sitoPrimaDopo: il Base niente', win.sitoPrimaDopo(Object.assign({}, PD, { piano: 'base' })).length === 0);
 const Zs = win.sitoZone(PD, 'Rieti');
 prova('sitoZone: niente zona della città dell\'impresa', !Zs.some(z => z.zs === 'rieti'));
-prova('sitoZone: «Cittaducale» e «cittàducale» = una zona sola con 2 prima/dopo', Zs.length === 1 && Zs[0].zs === 'cittaducale' && Zs[0].pd.length === 2);
-prova('sitoZone: niente zone dei lavori senza pagina', !Zs.some(z => z.slug === 'pavimenti'));
+const Zb = Zs.filter(z => z.slug === 'bagni');
+prova('sitoZone: «Cittaducale» e «cittàducale» = una zona sola con 2 prima/dopo', Zb.length === 1 && Zb[0].zs === 'cittaducale' && Zb[0].pd.length === 2);
+prova('sitoZone: anche i reparti con poche righe hanno le zone (la pagina c\'e\' sempre)', Zs.some(z => z.slug === 'pavimenti' && z.zs === 'antrodoco'));
 
 // 2) il server
 globalThis.Deno = { env: { get: () => undefined } };
@@ -78,10 +91,14 @@ prova('pagina: descrizione = le righe dell\'impresa', h.includes('<meta name="de
 prova('pagina: og:url sulla pagina', h.includes('og:url" content="https://www.rossi.it/servizi/bagni"'));
 prova('pagina: JSON-LD dell\'impresa resta sulla home', h.includes('"@id":"https://www.rossi.it/#impresa"'));
 r = await apri('https://www.rossi.it/servizi/pavimenti'); h = await r.text();
-prova('pagina con meno di 60 lettere: 404', r.status === 404);
-prova('pagina con meno di 60 lettere: noindex, niente canonical', h.includes('noindex') && !h.includes('canonical'));
-r = await apri('https://www.rossi.it/servizi/tetti');
-prova('lavoro senza righe: 404', r.status === 404);
+prova('reparto con poche righe: la pagina c\'e\' (200)', r.status === 200 && h.includes('<title>Pavimenti a Rieti — Rossi Srl</title>'));
+prova('reparto con poche righe: va su Google (niente noindex)', !h.includes('<meta name="robots" content="noindex">'));
+r = await apri('https://www.rossi.it/servizi/tetti'); h = await r.text();
+prova('reparto vuoto: la pagina c\'e\' (200)', r.status === 200 && h.includes('<title>Tetti a Rieti — Rossi Srl</title>'));
+prova('reparto vuoto: noindex', h.includes('<meta name="robots" content="noindex">'));
+prova('reparto vuoto: descrizione coi dati veri', h.includes('<meta name="description" content="Tetti a Rieti. Chiedi un preventivo a Rossi Srl.">'));
+r = await apri('https://www.rossi.it/servizi/scale');
+prova('reparto che non c\'e\': 404', r.status === 404);
 r = await apri('https://trovaimpresa.com/sito/rossi/servizi/bagni', ctxSito); h = await r.text();
 prova('/sito/nome/servizi/bagni: titolo scritto', h.includes('<title>Bagni a Rieti — Rossi Srl</title>'));
 r = await apri('https://www.rossi.it/'); h = await r.text();
@@ -90,7 +107,8 @@ r = await apri('https://trovaimpresa.com/servizi/bagni'); h = await r.text();
 prova('trovaimpresa.com/servizi/...: passa intatta', h === HOME);
 r = await apri('https://www.rossi.it/sitemap.xml'); h = await r.text();
 prova('sitemap: home + la pagina accesa', h.includes('<loc>https://www.rossi.it/</loc>') && h.includes('<loc>https://www.rossi.it/servizi/bagni</loc>'));
-prova('sitemap: niente pagine spente', !h.includes('pavimenti') && !h.includes('tetti'));
+prova('sitemap: il reparto con qualcosa dentro', h.includes('<loc>https://www.rossi.it/servizi/pavimenti</loc>'));
+prova('sitemap: niente reparti vuoti', !h.includes('tetti'));
 prova('sitemap: la pagina della zona', h.includes('<loc>https://www.rossi.it/servizi/bagni/cittaducale</loc>'));
 prova('sitemap: niente zona della città', !h.includes('servizi/bagni/rieti'));
 r = await apri('https://www.rossi.it/servizi/bagni/cittaducale'); h = await r.text();
@@ -102,10 +120,16 @@ prova('zona = città dell\'impresa: 404', r.status === 404);
 r = await apri('https://www.rossi.it/servizi/bagni/poggio');
 prova('zona senza prima/dopo: 404', r.status === 404);
 r = await apri('https://www.rossi.it/servizi/pavimenti/antrodoco');
-prova('zona di un lavoro senza pagina: 404', r.status === 404);
+prova('zona di un reparto con poche righe: c\'e\' (la pagina del reparto c\'e\' sempre)', r.status === 200);
 r = await apri('https://trovaimpresa.com/sito/rossi/servizi/bagni/cittaducale', ctxSito); h = await r.text();
 prova('/sito/nome/servizi/bagni/cittaducale: titolo scritto', h.includes('<title>Bagni a Cittaducale — Rossi Srl</title>'));
 prova('titoloZona/descrZona: stesso codice in sito.html', corpo(stampo, 'function titoloZona(') === corpo(srcFn, 'function titoloZona(') && corpo(stampo, 'function descrZona(').replace(/var /g, 'const ') === corpo(srcFn, 'function descrZona('));
+
+SITO.sito.pagine.Tetti = { prezzo: 12000, giorni: 1 };
+r = await apri('https://www.rossi.it/servizi/tetti'); h = await r.text();
+prova('reparto col solo prezzo: su Google, descrizione «a partire da 12.000 €, in circa 1 giorno»', !h.includes('<meta name="robots" content="noindex">') && h.includes('content="Tetti a Rieti, a partire da 12.000 €, in circa 1 giorno. Chiedi un preventivo a Rossi Srl."'));
+r = await apri('https://www.rossi.it/sitemap.xml'); h = await r.text();
+prova('sitemap: reparto col solo prezzo dentro', h.includes('servizi/tetti'));
 
 console.log(`\n${ok} ok, ${ko} rotti`);
 process.exit(ko ? 1 : 0);

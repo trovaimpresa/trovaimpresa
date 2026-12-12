@@ -86,6 +86,26 @@
   '#sec-sito-web .sw-pag-foto div{aspect-ratio:1;border-radius:10px;background:#eef1f5 center/cover;cursor:pointer;border:3px solid transparent;position:relative}' +
   '#sec-sito-web .sw-pag-foto div.on{border-color:#0066ff}' +
   '#sec-sito-web .sw-pag-foto div.on::after{content:"✓";position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;background:#0066ff;color:#fff;font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center}' +
+  /* 12 dic 2026: i REPARTI (prezzo «da», giorni, recensione scelta, ordine) */
+  '#sec-sito-web .sw-pag summary::after{margin-left:2px}' +
+  '#sec-sito-web .sw-rep-n{flex:0 0 auto;width:30px;height:30px;border-radius:50%;background:#0a2a4d;color:#fff;font-size:15px;font-weight:800;display:flex;align-items:center;justify-content:center}' +
+  '#sec-sito-web .sw-rep-nome{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
+  '#sec-sito-web .sw-rep-su{display:flex;gap:6px;margin-left:auto}' +
+  '#sec-sito-web .sw-rep-su button{width:38px;height:38px;border-radius:10px;border:1.5px solid #cfd8e3;background:#fff;color:#0a2a4d;font:inherit;font-size:18px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center}' +
+  '#sec-sito-web .sw-rep-su button:disabled{opacity:.35;cursor:default}' +
+  '#sec-sito-web .sw-pag summary .sw-rep-su+.sw-pag-st{margin-left:0}' +
+  '#sec-sito-web .sw-rep-due{display:grid;grid-template-columns:1fr 1fr;gap:14px}' +
+  '#sec-sito-web .sw-rep-campo{display:flex;align-items:center;border:1.5px solid #d6dde7;border-radius:12px;overflow:hidden;background:#fff}' +
+  '#sec-sito-web .sw-rep-campo input{border:none !important;border-radius:0 !important;min-width:0}' +
+  '#sec-sito-web .sw-rep-campo span{padding:0 14px;font-size:17px;font-weight:700;color:#3f4652;background:#f3f5f8;align-self:stretch;display:flex;align-items:center;white-space:nowrap}' +
+  '#sec-sito-web .sw-rec{display:flex;flex-direction:column;gap:8px}' +
+  '#sec-sito-web .sw-rec button{text-align:left;font:inherit;font-size:16px;color:#0a2a4d;background:#fff;border:1.5px solid #d6dde7;border-radius:12px;padding:12px 14px;cursor:pointer}' +
+  '#sec-sito-web .sw-rec button.on{border:2px solid #0066ff;background:#f4f8ff}' +
+  '#sec-sito-web .sw-rec b{display:block;font-size:16px;margin-bottom:3px}' +
+  '#sec-sito-web .sw-rec small{display:block;font-size:15px;color:#3f4652;line-height:1.4}' +
+  '#sec-sito-web .sw-rec-st{display:inline-flex;gap:1px;margin-left:6px;vertical-align:-2px}' +
+  '#sec-sito-web .sw-rec-vuoto{font-size:15px;color:#5f6b7a}' +
+  '#sec-sito-web .sw-rep-togli{display:block;margin:16px 0 0 auto;background:none;border:0;color:#c62828;font:inherit;font-size:15px;font-weight:800;cursor:pointer;padding:6px 4px}' +
   /* 6 dic 2026 notte: prima e dopo, dentro ogni lavoro */
   '#sec-sito-web .sw-pd-lista{display:flex;flex-direction:column;gap:12px}' +
   '#sec-sito-web .sw-pd{border:1.5px solid #d6dde7;border-radius:14px;background:#fff;padding:14px}' +
@@ -501,6 +521,11 @@
   ' #sec-sito-web .sw-indirizzo span{padding:10px 15px}' +
   ' #sec-sito-web .sw-btn{width:100%;justify-content:center}' +
   ' #sec-sito-web .sw-m-card{grid-template-columns:1fr}' +
+  ' #sec-sito-web .sw-rep-due{grid-template-columns:1fr}' +
+  ' #sec-sito-web .sw-pag summary{flex-wrap:wrap;row-gap:10px}' +
+  ' #sec-sito-web .sw-rep-nome{flex:1 1 calc(100% - 80px);white-space:normal;order:1}' +
+  ' #sec-sito-web .sw-rep-n{order:0}#sec-sito-web .sw-pag summary::after{order:2;margin-left:auto}' +
+  ' #sec-sito-web .sw-rep-su{order:3;margin-left:42px}#sec-sito-web .sw-pag-st{order:4}' +
   ' #sec-sito-web .sw-rit{gap:8px}#sec-sito-web .sw-rit button{padding:6px 5px 9px}#sec-sito-web .sw-rs em{font-size:14px;padding:8px 10px}' +
   ' #sec-sito-web .sw-vede-testa{flex-wrap:wrap}' +
   ' #sec-sito-web .sw-vede-testa b{margin-left:0;width:100%;word-break:break-all}' +
@@ -589,12 +614,12 @@
         '<div class="sw-d"><div class="sw-d-tit"><span class="sw-n">3</span>La frase sotto il tuo nome</div>' +
           '<input type="text" id="sw-frase" maxlength="110" placeholder="Es. Bagni e pavimenti a Rieti, con il preventivo scritto prima di iniziare.">' + aiBtn('frase') + '</div>' +
 
-        '<div class="sw-d"><div class="sw-d-tit"><span class="sw-n">4</span>I lavori che fai</div>' +
+        '<div class="sw-d"><div class="sw-d-tit"><span class="sw-n">4</span>I tuoi reparti</div>' +
           '<div class="sw-chip" id="sw-lavori"></div>' +
-          '<div class="sw-altro"><input type="text" id="sw-lavoro-altro" maxlength="40" placeholder="Un altro lavoro…"><button type="button" id="sw-lavoro-add">Aggiungi</button></div>' +
+          '<div class="sw-altro"><input type="text" id="sw-lavoro-altro" maxlength="40" placeholder="Un altro reparto…"><button type="button" id="sw-lavoro-add">Aggiungi</button></div>' +
           '<div class="sw-conta" id="sw-conta"></div>' +
-          '<div class="sw-sotto">Una pagina per ogni lavoro <span class="sw-facolt">Facoltativo</span></div>' +
-          '<div class="sw-pag-nota">Scrivi almeno ' + window.SITO_PAGINA_MIN + ' lettere su un lavoro: diventa una pagina del tuo sito, che mandiamo a Google e Bing.</div>' +
+          '<div class="sw-sotto">Ogni reparto ha la sua pagina</div>' +
+          '<div class="sw-pag-nota">Con una foto, il prezzo o due righe la mandiamo a Google e Bing.</div>' +
           '<div id="sw-pagine"></div></div>' +
 
         '<div class="sw-d"><div class="sw-d-tit"><span class="sw-n">5</span>Il colore e la grafica<button type="button" class="sw-indietro" id="sw-indietro" style="display:none">' + ic('<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>') + ' Torna a com\'era prima</button></div>' +
@@ -841,7 +866,7 @@
       var t = $('sw-lavoro-altro').value.trim();
       if (!t) return;
       if (S.lavori.indexOf(t) < 0) {
-        if (S.lavori.length >= max().lavori) { messaggio('Puoi scegliere al massimo ' + max().lavori + ' lavori: togline uno.', false); return; }
+        if (S.lavori.length >= max().lavori) { messaggio('Puoi avere al massimo ' + max().lavori + ' reparti: togline uno.', false); return; }
         S.lavori.push(t);
       }
       $('sw-lavoro-altro').value = '';
@@ -934,41 +959,103 @@
 
   /* 6 dic 2026 sera — UNA PAGINA PER OGNI LAVORO. Si ridisegna solo se cambiano i lavori
      scelti o le foto (scrivendo non si perde il punto dove si sta scrivendo). */
-  function pagina(l) { if (!S.pagine[l]) S.pagine[l] = { t: '', v: [], f: [] }; return S.pagine[l]; }
+  function pagina(l) { if (!S.pagine[l]) S.pagine[l] = { t: '', v: [], f: [] }; if (!Array.isArray(S.pagine[l].f)) S.pagine[l].f = []; return S.pagine[l]; }
+  /* 12 dic 2026: la pagina del reparto c'e' SEMPRE; va su Google se ha almeno una foto, il prezzo o due righe */
+  function suGoogle(P) {
+    return !!(String(P.t || '').trim() || (P.f || []).length || (typeof P.prezzo === 'number' && P.prezzo > 0) ||
+      (P.pd || []).some(function (y) { return y.p && y.d; }));
+  }
   function statoPagina(det) {
-    var l = det.getAttribute('data-l'), n = String(pagina(l).t || '').replace(/\s+/g, ' ').trim().length, min = window.SITO_PAGINA_MIN;
+    var P = pagina(det.getAttribute('data-l')), on = suGoogle(P), n = String(P.t || '').replace(/\s+/g, ' ').trim().length;
     var st = det.querySelector('.sw-pag-st'), co = det.querySelector('.sw-pag-conta');
-    st.className = 'sw-pag-st' + (n >= min ? ' on' : '');
-    st.textContent = n >= min ? 'Pagina accesa' : 'Senza pagina';
-    co.className = 'sw-pag-conta' + (n >= min ? ' ok' : '');
-    co.textContent = n >= min ? n + ' lettere: la pagina c\'è' : n + ' lettere su ' + min;
+    st.className = 'sw-pag-st' + (on ? ' on' : '');
+    st.textContent = on ? 'Su Google' : 'Non su Google';
+    co.textContent = n ? n + ' lettere' : '';
+  }
+  /* numeri all'italiana («12.500,00» = 12500): numeroItaliano dei pannelli, poi euro interi */
+  function soloCifre(v) {
+    var t = String(v || '').replace(/[€\s]/g, ''), n;
+    if (typeof window.numeroItaliano === 'function') n = window.numeroItaliano(t);
+    else n = parseFloat(t.replace(/\./g, '').replace(',', '.'));
+    n = Math.round(Number(n));
+    return isFinite(n) && n > 0 ? n : null;
+  }
+  function euroTesto(n) { return n ? String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.') : ''; }
+  function disegnaRecensioni(box, P) {
+    var R = S.recensioni || [];
+    if (!R.length) { box.innerHTML = '<div class="sw-rec-vuoto">Non hai ancora recensioni confermate.</div>'; return; }
+    var scelta = typeof P.r === 'number' && R.some(function (x) { return x.id === P.r; }) ? P.r : null;
+    box.innerHTML = '<div class="sw-rec"><button type="button" data-r=""' + (scelta ? '' : ' class="on"') + '><b>Nessuna</b></button>' + R.map(function (x) {
+      return '<button type="button" data-r="' + x.id + '"' + (scelta === x.id ? ' class="on"' : '') + '><b>' + esc(x.nome_cliente || 'Cliente') +
+        (x.stelle ? ' <span class="sw-rec-st">' + new Array(Math.max(1, Math.min(5, x.stelle)) + 1).join('<svg viewBox="0 0 24 24" width="17" height="17"><path fill="#f5b50a" d="M12 2.5l2.9 6.2 6.6.7-4.9 4.5 1.4 6.6L12 17.2 6 20.5l1.4-6.6L2.5 9.4l6.6-.7z"/></svg>') + '</span>' : '') + '</b><small>' + esc(String(x.testo || '').slice(0, 140)) + '</small></button>';
+    }).join('') + '</div>';
+    box.querySelectorAll('[data-r]').forEach(function (b) {
+      b.onclick = function () {
+        var v = b.getAttribute('data-r');
+        if (v) P.r = +v; else delete P.r;
+        disegnaRecensioni(box, P);
+      };
+    });
   }
   function disegnaPagine() {
     var box = $('sw-pagine'); if (!box) return;
     var foto = S.fotoDisponibili.slice(0, 30), M = window.SITO_PAGINA_MAX;
-    var chiave = S.lavori.join('|') + '#' + foto.join('|');
+    var chiave = S.lavori.join('|') + '#' + foto.join('|') + '#' + (S.recensioni || []).map(function (x) { return x.id; }).join(',');
     if (chiave === S.pagineChiave && box.children.length) return;
     var aperti = {};
     box.querySelectorAll('details[open]').forEach(function (d) { aperti[d.getAttribute('data-l')] = 1; });
     S.pagineChiave = chiave;
-    box.innerHTML = S.lavori.map(function (l) {
+    var N = S.lavori.length;
+    box.innerHTML = S.lavori.map(function (l, k) {
       var P = pagina(l);
-      return '<details class="sw-pag" data-l="' + esc(l) + '"' + (aperti[l] ? ' open' : '') + '><summary>' + esc(l) + '<span class="sw-pag-st"></span></summary><div class="sw-pag-in">' +
-        '<label>Due righe su questo lavoro</label><textarea rows="4" data-k="t" maxlength="' + M.t + '" placeholder="Es. Rifacciamo il bagno completo in circa 10 giorni: tubi, scarichi, piastrelle e sanitari nuovi.">' + esc(P.t || '') + '</textarea>' +
+      /* le foto scelte in cima (le ultime scelte per prime), poi le altre della Galleria */
+      var lista = (P.f || []).filter(function (u) { return foto.indexOf(u) >= 0; }).concat(foto.filter(function (u) { return (P.f || []).indexOf(u) < 0; }));
+      return '<details class="sw-pag" data-l="' + esc(l) + '"' + (aperti[l] ? ' open' : '') + '><summary><span class="sw-rep-n">' + (k + 1) + '</span><span class="sw-rep-nome">' + esc(l) + '</span>' +
+        '<span class="sw-rep-su"><button type="button" data-su="-1" aria-label="Sposta su"' + (k ? '' : ' disabled') + '>↑</button><button type="button" data-su="1" aria-label="Sposta giù"' + (k < N - 1 ? '' : ' disabled') + '>↓</button></span>' +
+        '<span class="sw-pag-st"></span></summary><div class="sw-pag-in">' +
+        '<div class="sw-rep-due"><div><label>Prezzo a partire da <span class="sw-facolt">Facoltativo</span></label><div class="sw-rep-campo"><span>da</span><input type="text" inputmode="numeric" data-k="prezzo" maxlength="9" placeholder="Es. 3.500" value="' + euroTesto(P.prezzo) + '"><span>€</span></div></div>' +
+        '<div><label>Quanto ci vuole <span class="sw-facolt">Facoltativo</span></label><div class="sw-rep-campo"><span>circa</span><input type="text" inputmode="numeric" data-k="giorni" maxlength="3" placeholder="Es. 10" value="' + (P.giorni || '') + '"><span>giorni</span></div></div></div>' +
+        '<label>Due righe su questo reparto <span class="sw-facolt">Facoltativo</span></label><textarea rows="4" data-k="t" maxlength="' + M.t + '" placeholder="Es. Rifacciamo il bagno completo in circa 10 giorni: tubi, scarichi, piastrelle e sanitari nuovi.">' + esc(P.t || '') + '</textarea>' +
         '<div class="sw-pag-conta"></div>' +
         aiBtn('t') +
         '<label>Cosa comprende <span class="sw-facolt">Facoltativo</span></label><textarea rows="3" data-k="v" placeholder="Una voce per riga, es. Tubi e scarichi nuovi">' + esc((P.v || []).join('\n')) + '</textarea>' +
         aiBtn('v') +
-        (foto.length ? '<label>Le foto di questo lavoro <span class="sw-facolt">Facoltativo</span></label><div class="sw-pag-foto">' + foto.map(function (u) {
+        (foto.length ? '<label>Le foto di questo reparto <span class="sw-facolt">Facoltativo</span></label><div class="sw-pag-foto">' + lista.map(function (u) {
           return '<div class="' + ((P.f || []).indexOf(u) >= 0 ? 'on' : '') + '" data-u="' + esc(u) + '" style="background-image:url(\'' + esc(u).replace(/'/g, '%27') + '\')"></div>';
         }).join('') + '</div>' : '') +
         '<label>Prima e dopo <span class="sw-facolt">Facoltativo</span></label><div class="sw-pd-box"></div>' +
+        '<label>La recensione da mostrare <span class="sw-facolt">Facoltativo</span></label><div class="sw-rec-box"></div>' +
+        '<button type="button" class="sw-rep-togli">Togli questo reparto</button>' +
         '</div></details>';
     }).join('');
     box.querySelectorAll('details').forEach(function (det) {
       var P = pagina(det.getAttribute('data-l'));
       statoPagina(det);
       disegnaPd(det.querySelector('.sw-pd-box'), P);
+      disegnaRecensioni(det.querySelector('.sw-rec-box'), P);
+      var l = det.getAttribute('data-l');
+      det.querySelectorAll('[data-su]').forEach(function (b) {
+        b.onclick = function (e) {
+          e.preventDefault(); e.stopPropagation();
+          var k = S.lavori.indexOf(l), j = k + (+b.getAttribute('data-su'));
+          if (k < 0 || j < 0 || j >= S.lavori.length) return;
+          S.lavori.splice(k, 1); S.lavori.splice(j, 0, l);
+          disegna();
+        };
+      });
+      det.querySelector('.sw-rep-togli').onclick = function () {
+        var k = S.lavori.indexOf(l); if (k < 0) return;
+        S.lavori.splice(k, 1); togliMessaggio(); disegna();
+      };
+      det.querySelector('[data-k=prezzo]').oninput = function () {
+        var n = soloCifre(this.value); if (n && n > 10000000) n = 10000000;
+        if (n) P.prezzo = n; else delete P.prezzo; statoPagina(det);
+      };
+      det.querySelector('[data-k=prezzo]').onblur = function () { this.value = euroTesto(P.prezzo); };
+      det.querySelector('[data-k=giorni]').oninput = function () {
+        var n = soloCifre(this.value); if (n && n > 999) n = 999;
+        if (n) P.giorni = n; else delete P.giorni;
+      };
       det.querySelector('[data-k=t]').oninput = function () { P.t = this.value; statoPagina(det); };
       det.querySelector('[data-k=v]').oninput = function () {
         P.v = this.value.split('\n').map(function (x) { return x.trim().slice(0, M.voce); }).filter(Boolean).slice(0, M.voci);
@@ -977,10 +1064,11 @@
         d.onclick = function () {
           var u = d.getAttribute('data-u'), k = P.f.indexOf(u);
           if (k >= 0) P.f.splice(k, 1);
-          else if (P.f.length < M.foto) P.f.push(u);
+          else if (P.f.length < M.foto) P.f.unshift(u);
           else { messaggio('Al massimo ' + M.foto + ' foto per ogni lavoro.', false); return; }
           togliMessaggio();
           d.classList.toggle('on', k < 0);
+          statoPagina(det);
         };
       });
     });
@@ -1296,7 +1384,13 @@
       var pd = (Array.isArray(P.pd) ? P.pd : []).filter(function (y) { return y.p && y.d && window.sitoSlug(y.z); }).slice(0, Q.n).map(function (y) {
         return { p: y.p, d: y.d, z: String(y.z || '').trim().slice(0, Q.z), e: String(y.e || '').trim().slice(0, Q.e), a: String(y.a || '').trim().slice(0, Q.e) };
       });
-      if (t || v.length || f.length || pd.length) out[l] = pd.length ? { t: t, v: v, f: f, pd: pd } : { t: t, v: v, f: f };
+      /* 12 dic 2026: prezzo «da» (euro interi), giorni, r = id della recensione scelta (feedback_clienti) */
+      var x = { t: t, v: v, f: f };
+      if (pd.length) x.pd = pd;
+      if (typeof P.prezzo === 'number' && P.prezzo > 0) x.prezzo = Math.min(10000000, Math.round(P.prezzo));
+      if (typeof P.giorni === 'number' && P.giorni >= 1) x.giorni = Math.min(999, Math.round(P.giorni));
+      if (typeof P.r === 'number' && (S.recensioni || []).some(function (y) { return y.id === P.r; })) x.r = P.r;
+      if (t || v.length || f.length || pd.length || x.prezzo || x.giorni || x.r) out[l] = x;
     });
     return out;
   }
@@ -1327,12 +1421,12 @@
         var l = b.getAttribute('data-l'), k = S.lavori.indexOf(l);
         if (k >= 0) S.lavori.splice(k, 1);
         else if (S.lavori.length < lim.lavori) S.lavori.push(l);
-        else { messaggio('Puoi scegliere al massimo ' + lim.lavori + ' lavori: togline uno.', false); return; }
+        else { messaggio('Puoi avere al massimo ' + lim.lavori + ' reparti: togline uno.', false); return; }
         togliMessaggio();
         disegna();
       };
     });
-    $('sw-conta').textContent = 'Scelti ' + S.lavori.length + ' su ' + lim.lavori;
+    $('sw-conta').textContent = 'Reparti: ' + S.lavori.length + ' su ' + lim.lavori;
     disegnaPagine();
     var swsec = document.getElementById('sec-sito-web'); if (swsec) aiEtichette(swsec);
 
@@ -2156,6 +2250,10 @@
     var f = uid ? await c.from('lavori_foto').select('foto').eq('owner_id', uid)
       .order('ordine', { ascending: false, nullsFirst: false }).order('created_at', { ascending: false }).limit(30) : { data: [] };
     S.fotoDisponibili = ((f && f.data) || []).map(function (x) { return x.foto; }).filter(Boolean);
+    /* 12 dic 2026: le SUE recensioni confermate, per sceglierne una per reparto (le ultime in cima) */
+    var rc = await c.from('feedback_clienti').select('id,nome_cliente,testo,stelle,created_at').eq('impresa_id', i.id)
+      .eq('confermata', true).order('created_at', { ascending: false }).limit(50);
+    S.recensioni = ((rc && rc.data) || []).filter(function (x) { return String(x.testo || '').trim(); });
 
     var riga = r && r.data;
     S.riga = riga || null;

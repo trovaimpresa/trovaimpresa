@@ -8,6 +8,9 @@
 // ⛔ MAI PREZZI (deciso da Alex): niente cifre in euro, niente «di solito
 //    costa». Oltre alle istruzioni c'e' il filtro `senzaPrezzi`: una risposta
 //    con un prezzo dentro NON esce, esce la frase fissa.
+// 12 dic 2026 — REPARTI: nella pagina di un reparto Emilia sa qual e' e puo'
+//    ripetere SOLO il «da …» scritto dall'impresa (pagine[reparto].prezzo).
+//    Nessun'altra cifra: il filtro toglie quel solo prezzo e poi controlla il resto.
 // ⛔ Non scrive mai nel database della richiesta: riempie il modulo, invia il cliente.
 // ⛔ Tetti decisi da Alex: →300← messaggi al mese per sito, →15← al giorno per
 //    visitatore (impronta dell'IP, mai l'IP in chiaro). Tabella
@@ -26,15 +29,27 @@ export const FRASE_PREZZO = 'Il prezzo non te lo so dire: lo dà l\'impresa, dop
 
 export const ESEMPIO = { nome: 'Rossi Ristrutturazioni', citta: 'Roma', lavori: ['Ristrutturazioni complete', 'Bagni', 'Cucine', 'Pavimenti', 'Cartongesso', 'Impianti elettrici'] };
 
+/* «3.500 €», come lo scrive il sito (sitoEuro in js/sito-web-comune.js) */
+export function euro(n) { return String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' €'; }
+/* pura: il reparto della pagina, solo se e' davvero uno dei lavori del sito; prezzo solo se scritto dall'impresa */
+export function repartoDi(sito, nome) {
+  const s = sito || {}, l = String(nome || '').trim();
+  if (!l || !Array.isArray(s.lavori) || s.lavori.map(x => String(x || '').trim()).indexOf(l) < 0) return null;
+  const x = (s.pagine && typeof s.pagine === 'object' && s.pagine[l]) || {}, pr = Number(x.prezzo);
+  return { nome: l, prezzo: pr > 0 && pr <= 10000000 ? Math.round(pr) : 0 };
+}
 export function istruzioni(imp) {
   const lavori = (imp.lavori || []).filter(Boolean);
+  const R = imp.reparto;
+  const prezzoOk = R && R.prezzo ? 'a partire da ' + euro(R.prezzo) : '';
   return `Ti chiami Emilia e parli al femminile. Sei sul sito dell'impresa «${imp.nome}»${imp.citta ? ' (' + imp.citta + ')' : ''}.
 Il tuo unico compito: aiutare un cliente a scrivere bene la sua richiesta di preventivo per questa impresa.
 
 Lavori che fa l'impresa: ${lavori.length ? lavori.join(', ') : 'non indicati'}.
-
+${R ? `Il cliente è nella pagina «${R.nome}»: parla di questo lavoro, a meno che lui non dica altro.
+` : ''}
 Regole:
-- MAI PREZZI. Non dire mai cifre in euro, prezzi al metro, «di solito costa», «più o meno». Se il cliente chiede un prezzo rispondi: il prezzo lo dà l'impresa dopo aver capito il lavoro.
+${prezzoOk ? `- PREZZI: l'unica cifra che puoi dire è quella scritta dall'impresa per «${R.nome}»: «${prezzoOk}», ripetuta così, e solo se il cliente chiede il prezzo. Aggiungi che il prezzo vero lo dà l'impresa dopo aver capito il lavoro. Nessun'altra cifra in euro, niente prezzi al metro, niente «di solito costa», niente calcoli.` : `- MAI PREZZI. Non dire mai cifre in euro, prezzi al metro, «di solito costa», «più o meno». Se il cliente chiede un prezzo rispondi: il prezzo lo dà l'impresa dopo aver capito il lavoro.`}
 - Non promettere tempi, sconti, sopralluoghi o date: decide l'impresa.
 - Non parlare di altre imprese e non mandare il cliente altrove.
 - Frasi corte e semplici, dai del tu. Al massimo 2 domande per volta.
@@ -59,10 +74,18 @@ export function haPrezzo(t) {
   const s = String(t || '');
   return /€|\beur\b|\beuro\b/i.test(s) || /\d[\d.,]*\s*(€|euro|eur\b)/i.test(s) || /(costa|costo|prezzo|spesa)[^.]{0,30}\d/i.test(s);
 }
+/* pura: toglie SOLO il «da …» dell'impresa (scritto 3.500 o 3500, con € o euro); il resto passa da haPrezzo */
+export function senzaIlSuoPrezzo(t, prezzo) {
+  if (!prezzo) return String(t || '');
+  const n = String(Math.round(prezzo)), punti = n.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  const cifra = '(?:' + punti.replace(/\./g, '\\.') + '|' + n + ')(?:,00)?';
+  return String(t || '').replace(new RegExp('(?:a partire da|parte da|partono da|da)?\\s*(?:€\\s*)?' + cifra + '(?![\\d.,])\\s*(?:€|euro|eur\\b)?', 'gi'), ' ');
+}
 export function senzaPrezzi(r, imp) {
   const lavori = (imp.lavori || []).concat(['Altro']);
   const out = { testo: String((r && r.testo) || '').trim().slice(0, 1200), pronta: null };
-  if (!out.testo || haPrezzo(out.testo)) out.testo = FRASE_PREZZO;
+  const suo = imp.reparto && imp.reparto.prezzo;
+  if (!out.testo || haPrezzo(senzaIlSuoPrezzo(out.testo, suo))) out.testo = FRASE_PREZZO;
   const p = r && r.pronta;
   if (p && typeof p === 'object') {
     let desc = String(p.descrizione || '').trim().slice(0, 1500);
@@ -112,7 +135,7 @@ export default async function (req) {
     let D = null;
     try { const r = await servizio.rpc('sito_pubblico', { _indirizzo: sito.replace(/^www\./, '') }); D = r.data; } catch (_) { D = null; }
     if (!D || !D.impresa || !D.sito || D.sito.stato !== 'attivo') return rispondi(404, { error: 'Emilia adesso non è disponibile.' });
-    imp = { nome: D.impresa.nome || 'l\'impresa', citta: D.impresa.citta || '', lavori: D.sito.lavori || [] };
+    imp = { nome: D.impresa.nome || 'l\'impresa', citta: D.impresa.citta || '', lavori: D.sito.lavori || [], reparto: repartoDi(D.sito, corpo.reparto) };
   }
 
   // ---- i tetti, PRIMA dell'AI

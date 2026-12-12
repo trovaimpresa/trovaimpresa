@@ -6,6 +6,8 @@
    modulo «Chiedi un preventivo» (#m-lavoro, #m-citta, #m-fretta, #m-desc).
    ⛔ Non invia niente da sola: la richiesta la manda il cliente col modulo.
    ⛔ MAI prezzi e tetti di messaggi: li fa netlify/functions/emilia-star.mjs.
+   12 dic 2026: manda anche il reparto della pagina (window.__sitoReparto, lo mette
+   sito.html): Emilia puo' ripetere SOLO il «da …» scritto dall'impresa per quel reparto.
    La chiama sito.html (avvia → window.emiliaStar) solo per siti accesi e per
    il sito di esempio; nell'anteprima del pannello (bozza) non c'e'.
    La chiacchierata resta finché la scheda è aperta (sessionStorage), così
@@ -67,7 +69,8 @@
     var msgs = box.querySelector('#em-msgs'), inp = box.querySelector('#em-in'), bt = box.querySelector('#em-invia');
 
     function disegna() {
-      var h = '<div class="em-m lei">Ciao! Sono Emilia. Raccontami il lavoro con parole tue: ti aiuto a scrivere la richiesta per ' + esc(nomeImp) + '.</div>';
+      var rep = window.__sitoReparto || '';   /* 12 dic 2026: nella pagina di un reparto Emilia lo sa */
+      var h = '<div class="em-m lei">Ciao! Sono Emilia. Raccontami il lavoro con parole tue: ti aiuto a scrivere la richiesta' + (rep ? ' per «' + esc(rep) + '»' : '') + ' per ' + esc(nomeImp) + '.</div>';
       chat.forEach(function (m, i) {
         if (m.ruolo === 'io') h += '<div class="em-m io">' + esc(m.testo) + '</div>';
         else if (m.ruolo === 'err') h += '<div class="em-m lei err">' + esc(m.testo) + '</div>';
@@ -122,7 +125,7 @@
       chat.push({ ruolo: 'io', testo: t }); inp.value = ''; bt.disabled = true; salva(); disegna();
       try {
         var r = await fetch('/.netlify/functions/emilia-star', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ sito: sito, messaggi: chat.filter(function (m) { return m.ruolo !== 'err'; }).map(function (m) { return { ruolo: m.ruolo, testo: m.testo }; }) }) });
+          body: JSON.stringify({ sito: sito, reparto: window.__sitoReparto || '', messaggi: chat.filter(function (m) { return m.ruolo !== 'err'; }).map(function (m) { return { ruolo: m.ruolo, testo: m.testo }; }) }) });
         var d = await r.json().catch(function () { return {}; });
         if (r.ok && d.ok) chat.push({ ruolo: 'lei', testo: d.testo, pronta: d.pronta || null });
         else chat.push({ ruolo: 'err', testo: d.error || 'Emilia non ha risposto. Riprova tra un attimo, oppure usa il modulo.' });

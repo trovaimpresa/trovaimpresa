@@ -452,6 +452,67 @@
   .altri{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:26px}
   .altri a{font-size:17px;font-weight:800;color:var(--c1);background:#fff;border:1.5px solid #d6dde7;border-radius:999px;padding:10px 18px;text-decoration:none}
   body.scuro .comprende li{color:var(--tx2)}
+  /* 12 dic 2026 — REPARTI: ogni card = un reparto con la sua pagina.
+     1-6 reparti = 3 per riga grandi; 7-12 = 4 per riga (solo tra 901 e 1599 px:
+     sul 1920 restano GRANDI a 3 per riga). Telefono: 1 per riga (2 se sono 7-12).
+     Un pezzo che manca non si vede: niente caselle vuote. */
+  .reparti{display:flex;flex-wrap:wrap;justify-content:center;gap:26px}
+  .reparto{flex:0 1 calc((100% - 52px) / 3);min-width:0;display:flex;flex-direction:column;background:#fff;border:1px solid #e3e8ef;border-radius:18px;overflow:hidden;color:inherit;text-decoration:none;box-shadow:0 10px 28px rgba(10,42,77,.06);transition:transform .15s,box-shadow .15s}
+  .reparto:hover{transform:translateY(-3px);box-shadow:0 16px 34px rgba(10,42,77,.12)}
+  .rp-foto{position:relative;aspect-ratio:4/3;background:#eef1f5}
+  .rp-foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transition:transform .25s}
+  .reparto:hover .rp-foto img{transform:scale(1.04)}
+  .rp-foto.senza{display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--c2) 10%,#fff)}
+  .rp-foto.senza .tondino{width:104px;height:104px;border-radius:50%;background:#fff;color:var(--c2s);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 22px rgba(10,42,77,.1)}
+  .rp-foto.senza .tondino .ic{width:50px;height:50px}
+  .rp-n{position:absolute;right:12px;bottom:12px;display:inline-flex;align-items:center;gap:7px;background:rgba(10,10,10,.68);color:#fff;font-size:15px;font-weight:800;padding:7px 13px;border-radius:30px}
+  .rp-n .ic{width:18px;height:18px}
+  .rp-testo{display:flex;flex-direction:column;gap:10px;padding:22px 24px 24px;flex:1}
+  .rp-testo h3{margin:0;font-size:24px;line-height:1.25;color:var(--c1);font-weight:800}
+  .rp-dati{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;font-size:17px;font-weight:700;color:#3f4652}
+  .rp-dati .rp-prezzo{font-size:20px;font-weight:800;color:var(--c2s)}
+  .rp-dati span{display:inline-flex;align-items:center;gap:6px}
+  .rp-dati .ic{width:19px;height:19px}
+  .reparto .vai{margin-top:auto;padding-top:4px;font-size:17px;font-weight:800;color:var(--c2s)}
+  @media(min-width:901px) and (max-width:1599px){
+    .reparti.piccole{gap:20px}
+    .reparti.piccole .reparto{flex-basis:calc((100% - 60px) / 4)}
+    .reparti.piccole .rp-testo{padding:18px 18px 20px}
+    .reparti.piccole .rp-testo h3{font-size:21px}
+    .reparti.piccole .rp-dati{font-size:16px}
+    .reparti.piccole .rp-dati .rp-prezzo{font-size:18px}
+  }
+  @media(max-width:900px){.reparti .reparto{flex-basis:calc((100% - 26px) / 2)}}
+  @media(max-width:600px){
+    .reparti{gap:18px}.reparti .reparto{flex-basis:100%}
+    .reparti.piccole{gap:12px}.reparti.piccole .reparto{flex-basis:calc((100% - 12px) / 2)}
+    .reparti.piccole .rp-testo{padding:12px 12px 14px;gap:6px}
+    .reparti.piccole .rp-testo h3{font-size:17px}
+    .reparti.piccole .rp-dati{font-size:14px;gap:4px 10px}
+    .reparti.piccole .rp-dati .rp-prezzo{font-size:16px}
+    .reparti.piccole .rp-n{font-size:14px;padding:5px 10px;right:8px;bottom:8px}
+    .reparti.piccole .rp-foto.senza .tondino{width:70px;height:70px}.reparti.piccole .rp-foto.senza .tondino .ic{width:34px;height:34px}
+    .reparti.piccole .vai{font-size:15px}
+  }
+  body.scuro .reparto{background:var(--card);border-color:var(--bordo);box-shadow:none}
+  body.scuro .rp-testo h3{color:#fff}
+  body.scuro .rp-dati{color:var(--tx2)}
+  body.scuro .rp-dati .rp-prezzo,body.scuro .reparto .vai{color:var(--c2)}
+  body.scuro .rp-foto.senza{background:var(--sf)}
+  /* la pagina del reparto: prezzo e tempi in alto, una recensione vera */
+  .rp-chip{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 28px}
+  .rp-chip span{display:inline-flex;align-items:center;gap:9px;background:rgba(255,255,255,.16);border:1.5px solid rgba(255,255,255,.45);border-radius:999px;padding:10px 20px;font-size:19px;font-weight:700}
+  .rp-chip b{font-size:22px}
+  .rp-chip .ic{width:22px;height:22px}
+  .rec.sola{max-width:720px;margin:0 auto;padding:34px 38px;text-align:center}
+  .rec.sola p{font-size:21px;line-height:1.55}
+  .rec .verif{display:inline-flex;align-items:center;gap:6px;margin-left:10px;font-size:15px;font-weight:700;color:#128c4a}
+  .rec .verif .ic{width:17px;height:17px}
+  .rec .quando{display:block;margin-top:4px;font-size:15px;color:#5f6b7a;font-weight:600}
+  .modulo .rp-per{font-size:19px;font-weight:700;color:#3f4652;margin:-2px 0 8px}
+  .m-mq{position:relative}.m-mq input{padding-right:58px}
+  .m-mq span{position:absolute;right:16px;top:50%;transform:translateY(-50%);font-weight:800;color:#5f6b7a;pointer-events:none}
+  body.scuro .rec .quando,body.scuro .modulo .rp-per{color:var(--tx2)}
   body.scuro .altri a{background:transparent;color:#fff;border-color:rgba(255,255,255,.3)}
   /* 6 dic 2026 notte — foto prima/dopo (si trascina la riga) */
   .pd-griglia{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
@@ -479,9 +540,9 @@
   @media(max-width:820px){.pd-griglia{grid-template-columns:1fr}.pd-testo{padding:20px}.pd-testo h3{font-size:22px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="/js/sito-web-comune.js?v=13"></script>
+<script src="/js/sito-web-comune.js?v=14"></script>
 <script src="/js/sito-logo.js?v=4"></script>
-<script src="/js/emilia-star.js?v=1"></script>
+<script src="/js/emilia-star.js?v=2"></script>
 </head>
 <body>
 <div id="sito"></div>
@@ -495,6 +556,7 @@
 
   /* icone dei lavori: stanno in js/sito-logo.js (una copia sola) */
   var I = window.SITO_ICONE;
+  if (I && !I.fotocamera) I.fotocamera = '<path d="M3 8.5h3.5L8.5 5.5h7l2 3H21v11H3z"/><circle cx="12" cy="13.5" r="3.6"/>';
   function ic(n, cl) { return '<svg class="ic' + (cl ? ' ' + cl : '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (I[n] || I.martello) + '</svg>'; }
   function icLavoro(t) { return window.sitoIconaLavoro(t); }
   function iniziali(n) {
@@ -664,14 +726,19 @@
     if (lg) return '<a class="marca marca-logo" href="#top" aria-label="' + esc(D.impresa.nome) + '">' + lg + '</a>';
     return '<a class="marca" href="#top">' + tondoHtml(D, 'mini') + '<span>' + esc(D.impresa.nome) + '</span></a>';
   }
+  /* 12 dic 2026 — LE CARD DEI REPARTI. Ogni card apre SEMPRE la pagina del suo reparto
+     (sitoPagine: la pagina c'e' per ogni reparto). Foto vera = la prima scelta per il
+     reparto; senza foto l'icona. «da …» e «circa …» solo se l'impresa li ha scritti. */
   function lavoriHtml(D, n) {
-    var pag = {};
-    window.sitoPagine(D.sito).forEach(function (p) { pag[p.lavoro] = p.slug; });
-    return '<div class="lavori' + (n > 3 ? ' servizi' : '') + '">' + (D.sito.lavori || []).slice(0, n).map(function (l) {
-      var dentro = '<div class="tondino">' + ic(icLavoro(l)) + '</div><h3>' + esc(l) + '</h3>';
-      /* 11 dic 2026: senza pagina del lavoro il riquadro porta al modulo col lavoro gia' scelto (legaLavori) */
-      return pag[l] ? '<a class="lavoro" href="' + esc(linkPagina(pag[l])) + '">' + dentro + '<span class="vai">Scopri di più →</span></a>'
-        : '<a class="lavoro" href="#preventivo" data-lavoro="' + esc(l) + '">' + dentro + '<span class="vai">Chiedi un preventivo →</span></a>';
+    var R = window.sitoPagine(D.sito).slice(0, n);
+    return '<div class="reparti' + (R.length > 6 ? ' piccole' : '') + '">' + R.map(function (P) {
+      var foto = P.f[0] ? '<div class="rp-foto"><img src="' + esc(P.f[0]) + '" alt="' + esc(P.lavoro) + '" loading="lazy">' +
+          (P.f.length > 1 ? '<span class="rp-n">' + ic('fotocamera') + P.f.length + ' foto</span>' : '') + '</div>'
+        : '<div class="rp-foto senza"><div class="tondino">' + ic(icLavoro(P.lavoro)) + '</div></div>';
+      var dati = (P.prezzo ? '<span class="rp-prezzo">da ' + esc(window.sitoEuro(P.prezzo)) + '</span>' : '') +
+        (P.giorni ? '<span>' + ic('orologio') + 'circa ' + P.giorni + (P.giorni === 1 ? ' giorno' : ' giorni') + '</span>' : '');
+      return '<a class="reparto" href="' + esc(linkPagina(P.slug)) + '">' + foto + '<div class="rp-testo"><h3>' + esc(P.lavoro) + '</h3>' +
+        (dati ? '<div class="rp-dati">' + dati + '</div>' : '') + '<span class="vai">Scopri di più →</span></div></a>';
     }).join('') + '</div>';
   }
   function fotoScelte(D, n) {
@@ -697,6 +764,18 @@
       r.map(function (x) {
         return '<div class="rec"><div class="st">' + stelle(x.stelle) + '</div><p>“' + esc(x.testo) + '”</p><b>' + esc(x.nome || 'Cliente') + '</b></div>';
       }).join('') + '</div></div></section>';
+  }
+  /* 12 dic 2026: UNA recensione per reparto, scelta dall'impresa (pagine[l].r).
+     Arriva da sito_pubblico → recensioni_scelte (solo sue, solo confermate). MAI inventata. */
+  function recensioneSceltaHtml(D, P) {
+    var x = P.r && D.recensioni_scelte ? D.recensioni_scelte[String(P.r)] : null;
+    if (!x || !String(x.testo || '').trim()) return '';
+    var q = x.quando ? new Date(x.quando) : null, mesi = ['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
+    var quando = q && !isNaN(q) ? mesi[q.getMonth()] + ' ' + q.getFullYear() : '';
+    return '<section class="sez@@SF@@" id="recensioni"><div class="box"><h2 class="tit tit-c">Cosa dice un cliente</h2>' +
+      '<div class="rec sola"><div class="st">' + stelle(x.stelle) + '</div><p>“' + esc(x.testo) + '”</p><b>' + esc(x.nome || 'Cliente') + '</b>' +
+      (x.verificata ? '<span class="verif">' + ic('ok') + 'Recensione verificata</span>' : '') +
+      (quando ? '<span class="quando">' + esc(quando) + '</span>' : '') + '</div></div></section>';
   }
   function contattiHtml(D) {
     var k = D.sito.contatti || {}, i = D.impresa, c = [];
@@ -731,8 +810,28 @@
      4 dic 2026 sera: lo stesso modulo nel Base e nello Star (deciso da Alex:
      resta tutto nella pagina dell'impresa, niente link verso TrovaImpresa).
      Lo lega legaModulo(): stesso salvataggio in `preventivi`. */
-  function moduloSezione(D, sfondo) {
+  function moduloSezione(D, sfondo, P) {
     var i = D.impresa, s = D.sito;
+    /* 12 dic 2026: nella pagina di un reparto il lavoro e' gia' scelto e bastano 3 domande */
+    if (P) return '<section class="sez ' + sfondo + '" id="preventivo"><div class="box prev">' +
+        '<form class="modulo" id="modulo" novalidate data-reparto="' + esc(P.lavoro) + '"><h2 class="tit" style="margin:0 0 4px">Chiedi un preventivo</h2>' +
+          '<p class="rp-per">per ' + esc(P.lavoro) + '</p>' +
+          '<div class="due"><div><label for="m-mq">Quanti metri quadri, più o meno?</label><div class="m-mq"><input id="m-mq" type="text" inputmode="decimal" maxlength="8" placeholder="Es. 6"><span>mq</span></div></div>' +
+          '<div><label for="m-fretta">Quando vorresti farlo?</label><select id="m-fretta"><option value="Normale">Senza fretta</option><option value="Entro la settimana">Entro la settimana</option><option value="Urgente">Il prima possibile</option></select></div></div>' +
+          '<div><label for="m-desc">Cosa c\u2019è da rifare?</label><textarea id="m-desc" placeholder="Es. Tolgo la vasca e metto la doccia, piastrelle nuove."></textarea></div>' +
+          '<div class="due"><div><label for="m-nome">Nome</label><input id="m-nome" autocomplete="name"></div>' +
+          '<div><label for="m-tel">Telefono</label><input id="m-tel" type="tel" autocomplete="tel"></div></div>' +
+          '<div class="due"><div><label for="m-email">Email</label><input id="m-email" type="email" autocomplete="email"></div>' +
+          '<div><label for="m-citta">Dove sono i lavori</label><input id="m-citta" value="' + esc(i.citta || '') + '"></div></div>' +
+          '<div><label for="m-file">Foto del lavoro <span class="facolt">Facoltativo</span></label>' +
+            '<input id="m-file" type="file" multiple accept="image/*,.pdf">' +
+            '<div class="m-nota">Massimo ' + FILE_MAX_N + ' file, ' + FILE_MAX_MB + ' MB l\'uno.</div><div class="m-lista" id="m-lista"></div></div>' +
+          '<p class="m-priv">Inviando la richiesta, l’impresa riceve i tuoi dati per risponderti. <a href="#privacy" data-priv>Leggi la privacy</a>.</p>' +
+          '<div class="esito" id="m-esito"></div>' +
+          '<button class="btn pieno" type="submit" id="m-invia">Invia la richiesta</button>' +
+          '<button class="m-svuota" type="button" id="m-svuota">Svuota il modulo</button></form>' +
+        '<div><h2 class="tit" id="contatti">Contatti</h2>' + contattiHtml(D) + '</div>' +
+      '</div></section>';
     var opzioni = (s.lavori || []).map(function (l) { return '<option>' + esc(l) + '</option>'; }).join('') + '<option>Altro</option>';
     return '<section class="sez ' + sfondo + '" id="preventivo"><div class="box prev">' +
         '<form class="modulo" id="modulo" novalidate><h2 class="tit" style="margin:0 0 4px">Chiedi un preventivo</h2>' +
@@ -860,6 +959,15 @@
     var c = String(D.impresa.citta || '').trim();
     return P.lavoro + (c ? ' a ' + c : '') + ' — ' + D.impresa.nome;
   }
+  /* COPIA ESATTA in sito-host.js (descrPagina): senza due righe, i dati veri del reparto */
+  function descrPagina(D, P) {
+    var c = String(D.impresa.citta || '').trim();
+    if (!P.t) return P.lavoro + (c ? ' a ' + c : '') + (P.prezzo ? ', a partire da ' + window.sitoEuro(P.prezzo) : '') + (P.giorni ? ', in circa ' + P.giorni + (P.giorni === 1 ? ' giorno' : ' giorni') : '') + '. Chiedi un preventivo a ' + D.impresa.nome + '.';
+    return P.t.length > 160 ? P.t.slice(0, 157).replace(/\s+\S*$/, '') + '…' : P.t;
+  }
+  /* 12 dic 2026 — LA PAGINA DEL REPARTO (c'e' SEMPRE): galleria solo di quel reparto,
+     prezzo «a partire da», tempi, prima/dopo, UNA recensione scelta, preventivo con
+     3 domande e il reparto gia' scelto. Un pezzo che manca non si vede. */
   function paginaLavoro(D, P) {
     var i = D.impresa, casa = linkCasa();
     var tutte = window.sitoPagine(D.sito);
@@ -869,25 +977,26 @@
     var nav = '<a href="' + esc(casa) + '#servizi">Servizi</a><a href="' + esc(casa) + '#chi">Chi siamo</a><a href="#contatti">Contatti</a>';
     var menu = '<div class="menu"><div class="box">' + marcaHtml(D).replace('href="#top"', 'href="' + esc(casa) + '"') +
       '<nav>' + nav + '</nav><a class="btn pieno" href="#preventivo"><span class="lng">Chiedi un preventivo</span><span class="cor">Preventivo</span></a></div></div>';
+    var chip = (P.prezzo ? '<span>A partire da <b>' + esc(window.sitoEuro(P.prezzo)) + '</b></span>' : '') +
+      (P.giorni ? '<span>' + ic('orologio') + 'Circa <b>' + P.giorni + '</b>' + (P.giorni === 1 ? ' giorno' : ' giorni') + '</span>' : '');
     var testa = '<header class="eroe a-colore pag" id="top"><div class="box">' +
       '<div class="briciole"><a href="' + esc(casa) + '">Home</a> › ' + esc(P.lavoro) + '</div>' +
-      '<h1>' + esc(P.lavoro) + (c ? ' a ' + esc(c) : '') + '</h1><p class="frase">' + esc(P.t) + '</p>' +
+      '<h1>' + esc(P.lavoro) + (c ? ' a ' + esc(c) : '') + '</h1>' + (P.t ? '<p class="frase">' + esc(P.t) + '</p>' : '') +
+      (chip ? '<div class="rp-chip">' + chip + '</div>' : '') +
       '<div class="bottoni"><a class="btn pieno" href="#preventivo">Chiedi un preventivo</a>' + contattiBottoni(D, 'linea', 'linea') + '</div></div></header>';
     var pezzi = [];
-    if (P.v.length) pezzi.push('<section class="sez@@SF@@"><div class="box' + (foto[0] ? ' chi' : '') + '"><div><h2 class="tit">Cosa comprende</h2><ul class="comprende">' +
-      P.v.slice(0, window.SITO_PAGINA_MAX.voci).map(function (v) { return '<li>' + ic('ok') + '<span>' + esc(v) + '</span></li>'; }).join('') + '</ul></div>' +
-      (foto[0] ? '<div class="foto-chi" style="background-image:url(\'' + esc(foto[0]).replace(/'/g, '%27') + '\')" role="img" aria-label="' + esc(P.lavoro) + '"></div>' : '') + '</div></section>');
-    if (foto.length > (P.v.length ? 1 : 0)) pezzi.push('<section class="sez@@SF@@"><div class="box"><h2 class="tit tit-c">I nostri lavori: ' + esc(P.lavoro) + '</h2>' +
-      fotoHtml(P.v.length ? foto.slice(1) : foto, false).replace(/alt="Foto di un lavoro (\d+)"/g, 'alt="' + esc(P.lavoro) + ', lavoro $1"') + '</div></section>');
-    /* 6 dic 2026 notte: i prima/dopo di questo lavoro, subito dopo «Cosa comprende» */
-    var pdSez = pdSezione(D, pdDi(P, P.pd), P.lavoro + ': prima e dopo', 'zone');
-    if (pdSez) pezzi.splice(P.v.length ? 1 : 0, 0, pdSez);
+    if (foto.length) pezzi.push('<section class="sez@@SF@@"><div class="box"><h2 class="tit tit-c">I nostri lavori: ' + esc(P.lavoro) + '</h2>' +
+      fotoHtml(foto, false).replace(/alt="Foto di un lavoro (\d+)"/g, 'alt="' + esc(P.lavoro) + ', lavoro $1"') + '</div></section>');
+    if (P.v.length) pezzi.push('<section class="sez@@SF@@"><div class="box"><h2 class="tit tit-c">Cosa comprende</h2><ul class="comprende" style="display:table;margin:0 auto">' +
+      P.v.slice(0, window.SITO_PAGINA_MAX.voci).map(function (v) { return '<li>' + ic('ok') + '<span>' + esc(v) + '</span></li>'; }).join('') + '</ul></div></section>');
+    pezzi.push(pdSezione(D, pdDi(P, P.pd), P.lavoro + ': prima e dopo', 'zone'));
+    pezzi.push(recensioneSceltaHtml(D, P));
     var altri = tutte.filter(function (x) { return x.slug !== P.slug; });
     pezzi.push('<section class="sez@@SF@@"><div class="box"><h2 class="tit tit-c">Dove lavoriamo</h2><p class="pag-zone">' + esc(zone.join(', ')) + (i.zone ? '' : (i.provincia ? ' e provincia' : ' e dintorni')) + '</p>' +
       (altri.length ? '<p class="pag-zone" style="margin-top:30px;font-weight:800">Facciamo anche</p><div class="altri" style="margin-top:14px">' + altri.map(function (x) { return '<a href="' + esc(linkPagina(x.slug)) + '">' + esc(x.lavoro) + '</a>'; }).join('') + '</div>' : '') + '</div></section>');
-    pezzi.push(recensioniHtml(D));
+    /* 12 dic 2026: qui UNA recensione sola, quella scelta per il reparto (sopra): niente elenco di tutte */
     var mezzo = inFila(pezzi);
-    return menu + testa + mezzo.html + moduloSezione(D, mezzo.sfondoDopo) + piedeHtml(D);
+    return menu + testa + mezzo.html + moduloSezione(D, mezzo.sfondoDopo, P) + piedeHtml(D);
   }
 
   /* ================= SITO STAR ================= */
@@ -1128,7 +1237,14 @@
       var v = function (id) { return document.getElementById(id).value.trim(); };
       var es = document.getElementById('m-esito');
       var no = function (t) { es.className = 'esito ko'; es.textContent = t; };
-      var nome = v('m-nome'), tel = v('m-tel'), email = v('m-email'), citta = v('m-citta'), lavoro = v('m-lavoro'), desc = v('m-desc');
+      var rep = f.getAttribute('data-reparto') || '';
+      var nome = v('m-nome'), tel = v('m-tel'), email = v('m-email'), citta = v('m-citta'), lavoro = rep || v('m-lavoro'), desc = v('m-desc');
+      /* 12 dic 2026: i metri quadri (solo nella pagina di un reparto) → colonna mq */
+      var mqT = document.getElementById('m-mq') ? v('m-mq') : '', mq = null;
+      if (mqT) {
+        mq = Number(mqT.replace(/\s|mq|m2|m²/gi, '').replace(/\./g, '').replace(',', '.'));
+        if (!(mq > 0 && mq < 100000)) return no('Scrivi i metri quadri con un numero (es. 6).');
+      }
       if (!nome) return no('Scrivi il tuo nome.');
       if (tel.replace(/[^0-9]/g, '').length < 8) return no('Scrivi un numero di telefono giusto.');
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return no('Scrivi un’email giusta.');
@@ -1155,7 +1271,8 @@
       var riga = {
         impresa_id: D.impresa.id, nome: nome, email: email, telefono: tel, citta: citta,
         categoria_lavoro: lavoro, tipo_lavoro: lavoro,
-        descrizione: (desc ? desc + '\n\n' : '') + '(Richiesta arrivata dal ' + (/(^|\.)trovaimpresa\.(com|it)$/.test(location.hostname) ? 'sito ' + location.hostname + location.pathname.replace(/\/$/, '') : 'sito web dell\u2019impresa') + ')',
+        mq: mq,
+        descrizione: (mq ? 'Metri quadri: ' + String(mq).replace('.', ',') + '\n' : '') + (desc ? desc + '\n\n' : (mq ? '\n' : '')) + '(Richiesta arrivata dal ' + (/(^|\.)trovaimpresa\.(com|it)$/.test(location.hostname) ? 'sito ' + location.hostname + location.pathname.replace(/\/$/, '') : 'sito web dell\u2019impresa') + ')',
         /* ⛔ 6 dic 2026: il nome di un dominio .it nel testo e' un «link» per il
            database (blocca_link, TI001): la richiesta dal Sito Star veniva RESPINTA.
            Sui nostri indirizzi il nome resta, sui domini dell'impresa no. */
@@ -1169,8 +1286,8 @@
         created_at: new Date().toISOString()
       };
       var r = await sc.from('preventivi').insert(riga);
-      if (r.error && /alternative_inviate_at|condivisibile|allegati|urgenza|token_cliente/i.test(r.error.message || '')) {
-        delete riga.alternative_inviate_at; delete riga.condivisibile; delete riga.allegati; delete riga.urgenza; delete riga.token_cliente;
+      if (r.error && /alternative_inviate_at|condivisibile|allegati|urgenza|token_cliente|mq/i.test(r.error.message || '')) {
+        delete riga.alternative_inviate_at; delete riga.condivisibile; delete riga.allegati; delete riga.urgenza; delete riga.token_cliente; delete riga.mq;
         r = await sc.from('preventivi').insert(riga);
       }
       b.disabled = false; b.textContent = 'Invia la richiesta';
@@ -1249,7 +1366,9 @@ function titoloDescr(D){
       P = window.sitoPagine(D.sito).filter(function (x) { return x.slug === slug; })[0];
       if (!P) return paginaNonTrovata();
       document.title = titoloPagina(D, P);
-      if (md) md.setAttribute('content', P.t.length > 160 ? P.t.slice(0, 157).replace(/\s+\S*$/, '') + '…' : P.t);
+      if (md) md.setAttribute('content', descrPagina(D, P));
+      /* 12 dic 2026: reparto senza foto, prezzo, righe ne' prima/dopo: la pagina c'e', Google no */
+      if (!P.g && !zona && !document.querySelector('meta[name=robots]')) { var nr = document.createElement('meta'); nr.name = 'robots'; nr.content = 'noindex'; document.head.appendChild(nr); }
       if (zona) {
         Z = window.sitoZone(D.sito, i.citta).filter(function (x) { return x.slug === slug && x.zs === zona; })[0];
         if (!Z) return paginaNonTrovata();
@@ -1259,7 +1378,7 @@ function titoloDescr(D){
     }
     document.getElementById('sito').innerHTML = avviso + (Z ? paginaZona(D, P, Z) : P ? paginaLavoro(D, P) : sitoStar(D));
     legaPd();
-    if (P) { var sel = document.getElementById('m-lavoro'); if (sel) sel.value = P.lavoro; }
+    window.__sitoReparto = P ? P.lavoro : '';   /* Emilia sa in che reparto e' il cliente */
     if (Z) { var dove = document.getElementById('m-citta'); if (dove) dove.value = Z.zona; }
     legaFrecce();
     legaModulo(D);

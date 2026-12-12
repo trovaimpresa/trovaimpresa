@@ -63,9 +63,10 @@ function titoloDescr(D){
 }
 
 /* 6 dic 2026 sera — PAGINE DEI LAVORI (www.rossi.it/servizi/bagni).
-   ⚠️ sitoSlug e sitoPagine sono COPIE ESATTE di quelle in js/sito-web-comune.js
+   12 dic 2026 — REPARTI: la pagina c'e' SEMPRE (tolta la regola dei 60 lettere);
+   g = va su Google (foto, prezzo, due righe o prima/dopo), se no noindex e fuori sitemap.
+   ⚠️ sitoSlug, sitoPagine e sitoEuro sono COPIE ESATTE di quelle in js/sito-web-comune.js
       (banco: tools/banco-sito-pagine.mjs). Se ne cambi una, cambia anche l'altra. */
-const SITO_PAGINA_MIN = 60;
 function sitoSlug(t) {
     return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
       .replace(/&/g, ' e ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60).replace(/-+$/, '');
@@ -74,16 +75,22 @@ function sitoPagine(sito) {
     var s = sito || {}, P = (s.pagine && typeof s.pagine === 'object') ? s.pagine : {}, visti = {};
     if (s.piano !== 'star') return [];
     return (Array.isArray(s.lavori) ? s.lavori : []).map(function (l) {
-      var x = P[l] || {}, slug = sitoSlug(l);
-      return { lavoro: String(l || '').trim(), slug: slug, t: String(x.t || '').replace(/\s+/g, ' ').trim(),
+      var x = P[l] || {}, slug = sitoSlug(l), pr = Number(x.prezzo), gg = Number(x.giorni);
+      var y = { lavoro: String(l || '').trim(), slug: slug, t: String(x.t || '').replace(/\s+/g, ' ').trim(),
         v: (Array.isArray(x.v) ? x.v : []).map(function (y) { return String(y || '').trim(); }).filter(Boolean),
         f: (Array.isArray(x.f) ? x.f : []).filter(function (y) { return typeof y === 'string' && /^(https:\/\/|\/img\/)/.test(y); }),
-        pd: sitoPd(x) };
+        pd: sitoPd(x),
+        prezzo: pr > 0 && pr <= 10000000 ? Math.round(pr) : 0,
+        giorni: gg >= 1 && gg <= 999 ? Math.round(gg) : 0,
+        r: typeof x.r === 'number' && x.r > 0 ? x.r : 0 };
+      y.g = !!(y.t || y.f.length || y.prezzo || (Array.isArray(x.pd) ? x.pd : []).some(function (z) { return z && z.p && z.d; }));
+      return y;
     }).filter(function (x) {
-      if (!x.slug || x.t.length < SITO_PAGINA_MIN || visti[x.slug]) return false;
+      if (!x.slug || visti[x.slug]) return false;
       visti[x.slug] = 1; return true;
     });
 }
+function sitoEuro(n) { return String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' €'; }
   /* 6 dic 2026 notte — FOTO PRIMA/DOPO (solo Star): pagine[lavoro].pd =
      [{ p: url foto prima, d: url foto dopo, z: zona, e: com'era, a: cosa abbiamo fatto }].
      Si vede SOLO con tutte e due le foto e la zona. Le pagine per ZONA
@@ -132,7 +139,12 @@ function titoloPagina(D, P) {
   const c = String(D.impresa.citta || '').trim();
   return P.lavoro + (c ? ' a ' + c : '') + ' — ' + D.impresa.nome;
 }
-function descrPagina(P) { return P.t.length > 160 ? P.t.slice(0, 157).replace(/\s+\S*$/, '') + '…' : P.t; }
+/* 12 dic 2026: senza due righe la descrizione si fa coi dati veri del reparto */
+function descrPagina(D, P) {
+  var c = String(D.impresa.citta || '').trim();
+  if (!P.t) return P.lavoro + (c ? ' a ' + c : '') + (P.prezzo ? ', a partire da ' + sitoEuro(P.prezzo) : '') + (P.giorni ? ', in circa ' + P.giorni + (P.giorni === 1 ? ' giorno' : ' giorni') : '') + '. Chiedi un preventivo a ' + D.impresa.nome + '.';
+  return P.t.length > 160 ? P.t.slice(0, 157).replace(/\s+\S*$/, '') + '…' : P.t;
+}
 function slugDi(pathname) { const m = pathname.match(/\/servizi\/([a-z0-9-]+)(?:\/[a-z0-9-]+)?\/?$/i); return m ? m[1].toLowerCase() : ''; }
 /* 6 dic 2026 notte — la zona: /servizi/bagni/cittaducale */
 function zonaDi(pathname) { const m = pathname.match(/\/servizi\/[a-z0-9-]+\/([a-z0-9-]+)\/?$/i); return m ? m[1].toLowerCase() : ''; }
@@ -194,7 +206,7 @@ function datiStrutturati(D, url, descr) {
 }
 
 function blocco(D, P, Z) {
-  const T = Z ? { titolo: titoloZona(D, Z), descrizione: descrZona(Z) } : P ? { titolo: titoloPagina(D, P), descrizione: descrPagina(P) } : titoloDescr(D);
+  const T = Z ? { titolo: titoloZona(D, Z), descrizione: descrZona(Z) } : P ? { titolo: titoloPagina(D, P), descrizione: descrPagina(D, P) } : titoloDescr(D);
   const S = D.sito, I = D.impresa;
   const casa = indirizzoVero(S);
   const url = Z ? casa + 'servizi/' + Z.slug + '/' + Z.zs : P ? casa + 'servizi/' + P.slug : casa;
@@ -203,6 +215,8 @@ function blocco(D, P, Z) {
   const r = [
     '<!-- scritto dal bordo della rete: netlify/edge-functions/sito-host.js -->',
     `<meta name="description" content="${esc(T.descrizione)}">`,
+    // 12 dic 2026: reparto senza foto, prezzo, righe ne' prima/dopo → la pagina c'e' ma Google no
+    ...(P && !Z && !P.g ? ['<meta name="robots" content="noindex">'] : []),
     `<link rel="canonical" href="${esc(url)}">`,
     '<meta property="og:type" content="website">',
     `<meta property="og:site_name" content="${esc(I.nome)}">`,
@@ -260,7 +274,7 @@ async function fileDelSito(tipo, k) {
   const casa = indirizzoVero(D.sito);
   const origine = new URL(casa).origin;
   if (tipo === 'sitemap') {
-    const tutte = [casa].concat(sitoPagine(D.sito).map(x => casa + 'servizi/' + x.slug))
+    const tutte = [casa].concat(sitoPagine(D.sito).filter(x => x.g).map(x => casa + 'servizi/' + x.slug))
       .concat(sitoZone(D.sito, D.impresa && D.impresa.citta).map(z => casa + 'servizi/' + z.slug + '/' + z.zs));
     return risposta(XML + '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + tutte.map(u => '  <url><loc>' + esc(u) + '</loc></url>\n').join('') + '</urlset>\n', 'application/xml');
   }
@@ -322,7 +336,7 @@ export default async (request, context) => {
 
     let html = await risposta.text();
     if (!/<title>Sito<\/title>/.test(html)) return new Response(html, risposta);
-    // 6 dic 2026 sera: la pagina di un lavoro; se non c'e' (meno di 60 lettere, lavoro tolto) → 404 e noindex
+    // 6 dic 2026 sera: la pagina di un lavoro; se non c'e' (reparto tolto) → 404 e noindex
     const slug = slugDi(url.pathname);
     const P = slug ? sitoPagine(D.sito).find(x => x.slug === slug) : null;
     const zona = zonaDi(url.pathname);
