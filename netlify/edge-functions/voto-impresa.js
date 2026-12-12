@@ -11,6 +11,8 @@
 // browser. Senza chiave si prova lo stesso, ma la quota gratis condivisa e'
 // quasi sempre finita: allora la velocita' torna { misurata:false } e il voto
 // si fa sugli altri punti (lo calcola js/voto-impresa.js).
+// 12 dic 2026 sera: chiave «Voto impresa PageSpeed» creata (progetto Google TrovaImpresa,
+// limitata alla sola PageSpeed Insights API) e messa su Netlify come segreto.
 // ⛔ Diamo solo consigli: leggiamo la pagina pubblica, non tocchiamo niente.
 // ⛔ Non si salva niente: il voto lo vede solo chi l'ha chiesto.
 // =====================================================================
