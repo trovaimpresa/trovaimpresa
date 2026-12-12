@@ -356,7 +356,7 @@ function fotoInCima(D) {
   function fotoW(u, w) {
     u = String(u || '');
     if (u.indexOf('https://nacvrsgkyfavykxjxszu.supabase.co/storage/v1/object/public/') !== 0) return u;
-    return '/.netlify/images?url=' + encodeURIComponent(u) + '&w=' + w + '&q=75';
+    return '/.netlify/images?url=' + encodeURIComponent(u) + '&w=' + w + '&q=75&fm=webp';
   }
 function veloce(D, k, paginaInterna) {
   const foto = paginaInterna ? '' : fotoInCima(D);

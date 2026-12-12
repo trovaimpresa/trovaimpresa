@@ -787,12 +787,13 @@
   }
   /* 12 dic 2026 — VELOCITA': le foto del deposito Supabase passano dal rimpicciolitore
      di Netlify (Image CDN, stesso indirizzo del sito: niente collegamento nuovo;
-     sceglie da solo webp/avif). Si paga solo il traffico, che cosi' scende.
+     fm=webp scritto apposta: senza, Netlify rimandava il JPG (98 KB invece di 46).
+     Si paga solo il traffico, che cosi' scende.
      ⚠️ COPIA ESATTA in netlify/edge-functions/sito-host.js (banco-sito-veloce). */
   function fotoW(u, w) {
     u = String(u || '');
     if (u.indexOf('https://nacvrsgkyfavykxjxszu.supabase.co/storage/v1/object/public/') !== 0) return u;
-    return '/.netlify/images?url=' + encodeURIComponent(u) + '&w=' + w + '&q=75';
+    return '/.netlify/images?url=' + encodeURIComponent(u) + '&w=' + w + '&q=75&fm=webp';
   }
   var FOTO_TIT = {};   /* indirizzo della foto -> titolo (da sito_pubblico.foto_titoli) */
   function fotoHtml(lista, otto, scorri) {
