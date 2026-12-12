@@ -91,11 +91,17 @@
     function chiudi() { document.body.classList.remove('em-aperta'); }
     bolla.onclick = apri; nome.onclick = apri;
     box.querySelector('#em-x').onclick = chiudi;
-    /* sul telefono la stellina si toglie quando il modulo e' a schermo (come WhatsApp fisso) */
-    var mod0 = document.getElementById('modulo');
-    if (mod0 && 'IntersectionObserver' in window) new IntersectionObserver(function (v) {
-      bolla.classList.toggle('nascosta', window.innerWidth <= 640 && v[0].isIntersecting);
-    }).observe(mod0);
+    /* sul telefono la stellina si toglie quando a schermo c'e' il modulo o ci sono i
+       pulsanti in alto (Preventivo/WhatsApp/Chiama), come WhatsApp fisso: se no ci finisce
+       sopra e li copre (12 dic 2026) */
+    var guarda = [document.getElementById('modulo'), document.querySelector('.eroe .bottoni, .bottoni')].filter(Boolean), vis0 = [];
+    if (guarda.length && 'IntersectionObserver' in window) {
+      var io0 = new IntersectionObserver(function (v) {
+        v.forEach(function (e) { vis0[guarda.indexOf(e.target)] = e.isIntersecting; });
+        bolla.classList.toggle('nascosta', window.innerWidth <= 640 && vis0.some(Boolean));
+      }, { threshold: 0.05 });
+      guarda.forEach(function (x) { io0.observe(x); });
+    }
 
     function metti(p) {
       var sel = document.getElementById('m-lavoro');

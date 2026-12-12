@@ -73,6 +73,9 @@
   .foto a{display:block;aspect-ratio:4/3;border-radius:14px;overflow:hidden;background:#eef1f5}
   .foto img{width:100%;height:100%;object-fit:cover;transition:transform .25s}
   .foto a:hover img{transform:scale(1.04)}
+  .foto a{position:relative}
+  .foto .did{position:absolute;left:0;right:0;bottom:0;padding:26px 14px 0;border-bottom:11px solid rgba(0,0,0,.72);background:linear-gradient(transparent,rgba(0,0,0,.72));color:#fff;font-weight:700;font-size:15px;line-height:1.3;text-align:left;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  @media(max-width:640px){.foto .did{font-size:14px;padding:22px 10px 0;border-bottom-width:9px}}
 
   /* ---------- recensioni ---------- */
   .recensioni{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
@@ -117,7 +120,7 @@
   .menu .btn{white-space:nowrap}
   .menu .cor{display:none}
   .menu nav{display:flex;gap:22px}
-  .menu nav a{text-decoration:none;font-weight:700;font-size:17px;color:#2b2f36}
+  .menu nav a{text-decoration:none;font-weight:700;font-size:17px;color:#2b2f36;white-space:nowrap}
   .menu nav a:hover{color:var(--c2s)}
   .menu .btn{font-size:17px;padding:12px 20px}
 
@@ -542,7 +545,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/js/sito-web-comune.js?v=15"></script>
 <script src="/js/sito-logo.js?v=4"></script>
-<script src="/js/emilia-star.js?v=2"></script>
+<script src="/js/emilia-star.js?v=3"></script>
 </head>
 <body>
 <div id="sito"></div>
@@ -621,7 +624,12 @@
         logo: { modello: 1, scritta: 'Rossi Ristrutturazioni', sotto: 'Roma dal 2004', icona: 'martello' } },
       impresa: { id: 0, nome: 'Rossi Ristrutturazioni', citta: 'Roma', provincia: 'RM', telefono: '0600000000', email: 'esempio@trovaimpresa.com',
         zone: 'provincia di Roma', orari: 'Lun–Ven 8:00–18:00', anno_fondazione: 2004, sopralluogo_gratuito: true, risponde_24h: true },
-      foto_lavori: [], recensioni: []
+      foto_lavori: [], recensioni: [],
+      /* titoli inventati delle foto di esempio (come quelli che l'impresa scrive nella Galleria) */
+      foto_titoli: { '/img/sito-web/esempio/foto-1.svg': 'Ristrutturazione · Roma, Prati', '/img/sito-web/esempio/foto-2.svg': 'Bagno nuovo · Fiumicino',
+        '/img/sito-web/esempio/foto-3.svg': 'Cucina · Roma, Eur', '/img/sito-web/esempio/foto-4.svg': 'Pareti in cartongesso · Ostia',
+        '/img/sito-web/esempio/foto-5.svg': 'Pavimento · Roma, Monteverde', '/img/sito-web/esempio/foto-6.svg': 'Impianto elettrico · Ciampino',
+        '/img/sito-web/esempio/foto-7.svg': 'Bagno con doccia · Pomezia', '/img/sito-web/esempio/foto-8.svg': 'Ristrutturazione · Guidonia' }
     }
   };
 
@@ -742,12 +750,16 @@
     var f = (D.sito.foto && D.sito.foto.length) ? D.sito.foto : (D.foto_lavori || []);
     return f.filter(Boolean).slice(0, n);
   }
+  var FOTO_TIT = {};   /* indirizzo della foto -> titolo (da sito_pubblico.foto_titoli) */
   function fotoHtml(lista, otto, scorri) {
     if (scorri && lista.length > 2) return '<div class="galleria"><button type="button" class="freccia sx" data-scorri="-1" aria-label="Foto prima" disabled>' + ic('sx') + '</button>' +
       fotoHtml(lista, false).replace('class="foto"', 'class="foto scorri"').replace(/ loading="lazy"/g, '') +
       '<button type="button" class="freccia dx" data-scorri="1" aria-label="Foto dopo">' + ic('dx') + '</button></div>';
     return '<div class="foto' + (otto ? ' otto' : '') + '">' + lista.map(function (u, i) {
-      return '<a href="' + esc(u) + '" target="_blank" rel="noopener"><img src="' + esc(u) + '" alt="Foto di un lavoro ' + (i + 1) + '" loading="lazy"></a>';
+      /* 12 dic 2026: sotto la foto il titolo che l'impresa le ha dato nella Galleria (se c'e') */
+      var t = String(FOTO_TIT[u] || '').trim().slice(0, 80);
+      return '<a href="' + esc(u) + '" target="_blank" rel="noopener"><img src="' + esc(u) + '" alt="' + (t ? esc(t) : 'Foto di un lavoro ' + (i + 1)) + '" loading="lazy">' +
+        (t ? '<span class="did">' + esc(t) + '</span>' : '') + '</a>';
     }).join('') + '</div>';
   }
   function recensioniHtml(D) {
@@ -969,6 +981,7 @@
      prezzo «a partire da», tempi, prima/dopo, UNA recensione scelta, preventivo con
      3 domande e il reparto gia' scelto. Un pezzo che manca non si vede. */
   function paginaLavoro(D, P) {
+    FOTO_TIT = (D.foto_titoli && typeof D.foto_titoli === 'object') ? D.foto_titoli : {};
     var i = D.impresa, casa = linkCasa();
     var tutte = window.sitoPagine(D.sito);
     var zone = [i.citta].concat(String(i.zone || '').split(/\s*,\s*/)).map(function (z) { return String(z || '').trim(); }).filter(Boolean);
@@ -1001,6 +1014,7 @@
 
   /* ================= SITO STAR ================= */
   function sitoStar(D) {
+    FOTO_TIT = (D.foto_titoli && typeof D.foto_titoli === 'object') ? D.foto_titoli : {};
     var i = D.impresa, s = D.sito;
     var foto = fotoScelte(D, window.SITO_PIANI.star.foto);
     var copertina = i.copertina || foto[0] || '';
