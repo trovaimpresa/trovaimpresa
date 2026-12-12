@@ -610,16 +610,21 @@
         contatti: { whatsapp: { on: true, numero: '3330000000' }, telefono: { on: true, numero: '0600000000' }, email: { on: true } },
         chi_siamo: 'Dal 2004 ristrutturiamo case e appartamenti a Roma e provincia. Siamo una squadra di muratori, elettricisti e idraulici che lavora insieme: così non devi cercare e coordinare tre ditte diverse. Prima di iniziare ricevi un preventivo scritto, voce per voce.',
         facebook: '', instagram: '', stato: 'attivo',
+        /* 12 dic 2026: ogni reparto con le SUE foto (prima «Bagni» mostrava il pavimento).
+           Niente prezzo «da» nell'esempio: lo mette l'impresa, mai inventato (decisione di Alex). */
         pagine: {
-          'Bagni': { t: 'Rifacciamo il bagno completo in circa 10 giorni: togliamo il vecchio, rifacciamo tubi e scarichi, mettiamo piastrelle e sanitari nuovi.',
-            v: ['Bagno completo chiavi in mano', 'Vasca sostituita con la doccia', 'Tubi e scarichi nuovi', 'Piastrelle, sanitari e mobile'], f: [FOTO_ESEMPIO[1], FOTO_ESEMPIO[4], FOTO_ESEMPIO[6]],
+          'Ristrutturazioni complete': { t: '', v: [], f: [FOTO_ESEMPIO[0], FOTO_ESEMPIO[7]] },
+          'Bagni': { t: 'Rifacciamo il bagno completo: togliamo il vecchio, rifacciamo tubi e scarichi, mettiamo piastrelle e sanitari nuovi.', giorni: 10,
+            v: ['Bagno completo chiavi in mano', 'Vasca sostituita con la doccia', 'Tubi e scarichi nuovi', 'Piastrelle, sanitari e mobile'], f: [FOTO_ESEMPIO[1], FOTO_ESEMPIO[6]],
             pd: [{ p: '/img/sito-web/esempio/prima-1.svg', d: '/img/sito-web/esempio/dopo-1.svg', z: 'Fiumicino',
               e: 'Piastrelle rotte, la vasca perdeva e c’era muffa sul soffitto.', a: 'Tolto tutto, tubi e scarichi nuovi, doccia al posto della vasca, piastrelle e sanitari nuovi. 9 giorni.' }] },
-          'Pavimenti': { t: '', v: [], f: [],
+          'Pavimenti': { t: '', v: [], f: [FOTO_ESEMPIO[4]],
             pd: [{ p: '/img/sito-web/esempio/prima-2.svg', d: '/img/sito-web/esempio/dopo-2.svg', z: 'Roma, Monteverde',
               e: 'Vecchio pavimento in graniglia crepato e non in piano.', a: 'Massetto rifatto e parquet in rovere posato su 40 m².' }] },
           'Cucine': { t: 'Prepariamo la cucina prima che arrivino i mobili: impianto elettrico, attacchi dell’acqua e del gas, rivestimento e pavimento.',
-            v: ['Prese e linee nuove', 'Attacchi acqua e gas al posto giusto', 'Rivestimento e pavimento'], f: [FOTO_ESEMPIO[2]] }
+            v: ['Prese e linee nuove', 'Attacchi acqua e gas al posto giusto', 'Rivestimento e pavimento'], f: [FOTO_ESEMPIO[2]] },
+          'Cartongesso': { t: '', v: [], f: [FOTO_ESEMPIO[3]] },
+          'Impianti elettrici': { t: '', v: [], f: [FOTO_ESEMPIO[5]] }
         },
         logo: { modello: 1, scritta: 'Rossi Ristrutturazioni', sotto: 'Roma dal 2004', icona: 'martello' } },
       impresa: { id: 0, nome: 'Rossi Ristrutturazioni', citta: 'Roma', provincia: 'RM', telefono: '0600000000', email: 'esempio@trovaimpresa.com',
