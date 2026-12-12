@@ -19,7 +19,8 @@ async function passa(srcFn, stampo, nome) {
   const r = await fn(new Request('https://www.provaveloce.it/'), { next: async () => pag(), rewrite: async () => pag() });
   fs.writeFileSync(path.join(fuori, nome + '.html'), await r.text());
 }
-const git = p => execSync('git show HEAD:' + p, { cwd: radice, maxBuffer: 1 << 26 }).toString();
+const RIF = process.env.VECCHIA || '760f52c';  // il sito PRIMA del lavoro sulla velocita'
+const git = p => execSync('git show ' + RIF + ':' + p, { cwd: radice, maxBuffer: 1 << 26 }).toString();
 await passa(git('netlify/edge-functions/sito-host.js'), git('sito.html'), 'vecchia');
 await passa(fs.readFileSync(path.join(radice, 'netlify/edge-functions/sito-host.js'), 'utf8'),
             fs.readFileSync(path.join(radice, 'sito.html'), 'utf8'), 'nuova');

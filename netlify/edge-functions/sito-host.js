@@ -352,9 +352,17 @@ function fotoInCima(D) {
   const u = String(i.copertina || f.filter(Boolean)[0] || '');
   return /^https:\/\//.test(u) ? u : '';
 }
+/* COPIA ESATTA in sito.html — non cambiarne una sola (banco-sito-veloce) */
+  function fotoW(u, w) {
+    u = String(u || '');
+    if (u.indexOf('https://nacvrsgkyfavykxjxszu.supabase.co/storage/v1/object/public/') !== 0) return u;
+    return '/.netlify/images?url=' + encodeURIComponent(u) + '&w=' + w + '&q=75';
+  }
 function veloce(D, k, paginaInterna) {
   const foto = paginaInterna ? '' : fotoInCima(D);
-  return (foto ? '<link rel="preload" as="image" href="' + esc(foto) + '" fetchpriority="high">\n' : '') +
+  // la stessa foto che sito.html mette in cima: 900 sul telefono, 1600 sul computer
+  return (foto ? '<link rel="preload" as="image" href="' + esc(fotoW(foto, 900)) + '" media="(max-width:820px)" fetchpriority="high">\n' +
+                 '<link rel="preload" as="image" href="' + esc(fotoW(foto, 1600)) + '" media="(min-width:821px)" fetchpriority="high">\n' : '') +
     '<script>window.__SITO_D=' + jsonSicuro({ k: k, d: D }) + ';</script>\n';
 }
 

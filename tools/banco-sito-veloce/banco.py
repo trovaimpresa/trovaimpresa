@@ -6,7 +6,7 @@
 #   4. chiede subito la foto grande in cima (preload) e non la foto di «Chi siamo»,
 #   5. manda ancora il modulo preventivo, anche se supabase-js arriva tardi,
 #   6. senza i dati del server (vecchia strada) funziona come prima.
-# La pagina VECCHIA (HEAD di git) deve FALLIRE i punti 2-4: e' il sabotaggio.
+# La pagina VECCHIA (commit 760f52c, prima del lavoro) deve FALLIRE i punti 2-4: e' il sabotaggio.
 # Uso:  python3 tools/banco-sito-veloce/banco.py      (serve Playwright e node)
 import json, os, subprocess, sys, tempfile, time, glob, io
 from playwright.sync_api import sync_playwright
@@ -54,6 +54,7 @@ def apri(pw, html, larg=375, invia=False):
         log.append((u, pg.evaluate('0') if False else time.time()))
         if u.startswith('https://www.provaveloce.it/'):
             p = u.split('provaveloce.it', 1)[1].split('?')[0].split('#')[0]
+            if p == '/.netlify/images': return route.fulfill(status=200, content_type='image/jpeg', body=JPG)
             if p == '/': return route.fulfill(status=200, content_type='text/html; charset=utf-8', body=html)
             f = os.path.join(RAD, p.lstrip('/'))
             if os.path.isfile(f): return route.fulfill(status=200, path=f)
@@ -66,7 +67,7 @@ def apri(pw, html, larg=375, invia=False):
             return route.fulfill(status=201, content_type='application/json', body='[]' if r.method != 'HEAD' else '')
         if '/auth/v1/' in u:
             return route.fulfill(status=200, content_type='application/json', body='{}')
-        if '/storage/v1/' in u:
+        if '/storage/v1/' in u or '/.netlify/images' in u:
             return route.fulfill(status=200, content_type='image/jpeg', body=JPG)
         return route.abort()
     ordine = []
@@ -86,7 +87,12 @@ def apri(pw, html, larg=375, invia=False):
     m['chiDopo'] = pg.evaluate("() => { const c=document.querySelector('.foto-chi'); return c ? getComputedStyle(c).backgroundImage : null }")
     m['html'] = pg.evaluate("""() => { const c = document.getElementById('sito').cloneNode(true);
       c.querySelectorAll('.foto-chi').forEach(x => { x.removeAttribute('style'); x.removeAttribute('data-sfondo'); });
+      c.querySelectorAll('#top, #top .lato').forEach(x => { x.removeAttribute('style'); x.classList.remove('ha-foto'); });
+      c.querySelectorAll('img[src*="/.netlify/images"]').forEach(x => {
+        x.setAttribute('src', decodeURIComponent(new URL(x.src).searchParams.get('url'))); });
       return c.innerHTML; }""")
+    m['cima'] = pg.evaluate("() => { const t=document.getElementById('top'); const l=t.querySelector('.lato'); return getComputedStyle(l||t).backgroundImage; }")
+    m['fotoCima'] = [u for u in log_urls(log) if 'a1.jpg' in u and ('&w=900' in u or '&w=1600' in u or '/storage/v1/' in u)]  # la galleria (w=800) non conta
     m['errori'] = []
     if invia:
         pg.fill('#m-nome', 'Mario Prova'); pg.fill('#m-tel', '3331234567'); pg.fill('#m-email', 'mario@example.com')
@@ -102,6 +108,7 @@ def apri(pw, html, larg=375, invia=False):
     m['log'] = [u for u, _ in log]
     return m
 
+def log_urls(log): return [u for u, _ in log]
 def tempo(m, pezzo):
     t = [s for u, s in m['res'] if pezzo in u]
     return t[0] if t else None
@@ -121,7 +128,10 @@ with sync_playwright() as pw:
         prova(('' if nuova else '[sabotaggio accusato] ') + '2. niente chiamata a sito_pubblico', not any('sito_pubblico' in u for u in m['log']), nuova)
         js, dis = tempo(m, 'supabase-js'), m['disegnato']
         prova(('' if nuova else '[sabotaggio accusato] ') + '3. disegnata prima di scaricare supabase-js', js is not None and dis is not None and dis < js, nuova)
-        prova(('' if nuova else '[sabotaggio accusato] ') + '4a. foto in cima chiesta subito (preload)', m['pre'] == [D['sito']['foto'][0]], nuova)
+        prova(('' if nuova else '[sabotaggio accusato] ') + '4a. foto in cima chiesta subito (preload)', len(m['pre']) == 2 and all('a1.jpg' in x for x in m['pre']), nuova)
+        prova(('' if nuova else '[sabotaggio accusato] ') + '4d. telefono: foto in cima piccola (w=900), una volta sola',
+              len(m['fotoCima']) == 1 and 'w%3D900' not in m['fotoCima'][0] and '&w=900' in m['fotoCima'][0], nuova)
+        prova('4e. la foto in cima si vede (sfondo con a1.jpg)', 'a1.jpg' in (m['cima'] or ''))
         prova(('' if nuova else '[sabotaggio accusato] ') + '4b. foto di «Chi siamo» NON scaricata in cima', m['chiPrima'] in ('none', None) and tempo(m, 'a2.jpg') is None, nuova)
         prova('4c. foto di «Chi siamo» arriva scendendo', m['chiDopo'] and 'a2.jpg' in m['chiDopo'])
         prova('5. il modulo preventivo parte', m.get('inviata'))
@@ -133,6 +143,12 @@ with sync_playwright() as pw:
         for r in list(difflib.unified_diff(MV['html'].split('><'), MN['html'].split('><'), lineterm=''))[:20]: print('     ' + r[:160])
     a, b = apri(pw, N, larg=1440), apri(pw, V, larg=1440)
     prova('1b. #sito uguale tra vecchia e nuova (computer 1440)', a['html'] == b['html'])
+    prova('1c. computer: foto in cima grande (w=1600), una volta sola', len(a['fotoCima']) == 1 and '&w=1600' in a['fotoCima'][0])
+    prova('1d. computer: la foto in cima si vede', 'a1.jpg' in (a['cima'] or ''))
+    import re
+    fw = lambda t: (re.search(r'function fotoW\(u, w\) \{[\s\S]*?\n\s*\}', t) or [None])[0]
+    a1, a2 = fw(open(os.path.join(RAD, 'sito.html'), encoding='utf-8').read()), fw(open(os.path.join(RAD, 'netlify/edge-functions/sito-host.js'), encoding='utf-8').read())
+    prova('fotoW uguale in sito.html e sito-host.js', a1 and a2 and a1.split('\n')[1:] == a2.split('\n')[1:] and [x.strip() for x in a1.split('\n')] == [x.strip() for x in a2.split('\n')])
     s = apri(pw, senza, invia=True)
     prova('6a. senza dati del server: chiama sito_pubblico', any('sito_pubblico' in u for u in s['log']))
     prova('6b. senza dati del server: stessa pagina', s['html'] == MN['html'])

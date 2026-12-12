@@ -1,3 +1,9 @@
+# 12 dic 2026 — VELOCITA' DEI SITI STAR: il rimpicciolitore di foto di Netlify
+# (/.netlify/images) puo' prendere le foto dal deposito pubblico di Supabase.
+# Si paga solo il traffico (che scende: la foto in cima da ~175 KB a ~45 KB).
+[images]
+  remote_images = ["https://nacvrsgkyfavykxjxszu\\.supabase\\.co/storage/v1/object/public/.*"]
+
 [build]
   publish = "."
   functions = "netlify/functions"

@@ -153,6 +153,9 @@
   .eroe.a-meta .testo{display:flex;align-items:center;justify-content:flex-end;padding:70px 48px 70px 24px;background-image:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px);background-size:28px 28px}
   .eroe.a-meta .testo>div{width:100%;max-width:664px}
   .eroe.a-meta .lato{background:#eef1f5 center/cover no-repeat;min-height:600px}
+  /* 12 dic 2026 — foto in cima rimpicciolita da Netlify: telefono --ft, computer --fp */
+  .eroe.ha-foto,.eroe.a-meta .lato.ha-foto{background-image:var(--fp)}
+  @media(max-width:820px){.eroe.ha-foto,.eroe.a-meta .lato.ha-foto{background-image:var(--ft)}}
   .eroe.a-logo{background:#f6f8fb;color:var(--c1);text-align:center;min-height:0}
   .eroe.a-logo::before{display:none}
   .eroe.a-logo .box{padding-top:56px;padding-bottom:64px}
@@ -782,6 +785,15 @@
     var f = (D.sito.foto && D.sito.foto.length) ? D.sito.foto : (D.foto_lavori || []);
     return f.filter(Boolean).slice(0, n);
   }
+  /* 12 dic 2026 — VELOCITA': le foto del deposito Supabase passano dal rimpicciolitore
+     di Netlify (Image CDN, stesso indirizzo del sito: niente collegamento nuovo;
+     sceglie da solo webp/avif). Si paga solo il traffico, che cosi' scende.
+     ⚠️ COPIA ESATTA in netlify/edge-functions/sito-host.js (banco-sito-veloce). */
+  function fotoW(u, w) {
+    u = String(u || '');
+    if (u.indexOf('https://nacvrsgkyfavykxjxszu.supabase.co/storage/v1/object/public/') !== 0) return u;
+    return '/.netlify/images?url=' + encodeURIComponent(u) + '&w=' + w + '&q=75';
+  }
   var FOTO_TIT = {};   /* indirizzo della foto -> titolo (da sito_pubblico.foto_titoli) */
   function fotoHtml(lista, otto, scorri) {
     if (scorri && lista.length > 2) return '<div class="galleria"><button type="button" class="freccia sx" data-scorri="-1" aria-label="Foto prima" disabled>' + ic('sx') + '</button>' +
@@ -790,7 +802,7 @@
     return '<div class="foto' + (otto ? ' otto' : '') + '">' + lista.map(function (u, i) {
       /* 12 dic 2026: sotto la foto il titolo che l'impresa le ha dato nella Galleria (se c'e') */
       var t = String(FOTO_TIT[u] || '').trim().slice(0, 80);
-      return '<a href="' + esc(u) + '" target="_blank" rel="noopener"><img src="' + esc(u) + '" alt="' + (t ? esc(t) : 'Foto di un lavoro ' + (i + 1)) + '" loading="lazy">' +
+      return '<a href="' + esc(u) + '" target="_blank" rel="noopener"><img src="' + esc(fotoW(u, 800)) + '" alt="' + (t ? esc(t) : 'Foto di un lavoro ' + (i + 1)) + '" loading="lazy">' +
         (t ? '<span class="did">' + esc(t) + '</span>' : '') + '</a>';
     }).join('') + '</div>';
   }
@@ -916,19 +928,20 @@
     var stile = window.sitoTestata('star', (s.aspetto || {}).testata);
     if (!copertina && stile === 'meta') stile = 'colore';   /* senza foto la «foto grande» resta com'era (solo colore) */
     var url = function (u) { return 'url(\'' + esc(u).replace(/'/g, '%27') + '\')'; };
+    var dueFoto = function (u) { return '--ft:' + url(fotoW(u, 900)) + ';--fp:' + url(fotoW(u, 1600)); };
     var chiara = stile === 'logo';
     var dentro = '<h1>' + esc(i.nome) + '</h1>' + (s.frase ? '<p class="frase">' + esc(s.frase) + '</p>' : '') +
       '<ul class="punti">' + punti.map(function (p) { return '<li>' + ic('ok') + esc(p) + '</li>'; }).join('') + '</ul>' +
       '<div class="bottoni"><a class="btn pieno" href="#preventivo">Chiedi un preventivo</a>' + contattiBottoni(D, chiara ? 'scura' : 'linea', chiara ? 'scura' : 'linea') + '</div>';
     if (stile === 'meta')
-      return '<header class="eroe a-meta" id="top"><div class="testo"><div>' + dentro + '</div></div><div class="lato" style="background-image:' + url(copertina) + '" role="img" aria-label="Foto di un lavoro"></div></header>';
+      return '<header class="eroe a-meta" id="top"><div class="testo"><div>' + dentro + '</div></div><div class="lato ha-foto" style="' + dueFoto(copertina) + '" role="img" aria-label="Foto di un lavoro"></div></header>';
     if (stile === 'logo') {
       var lg = logoScelto(D);
       return '<header class="eroe a-logo" id="top"><div class="box"><div class="logo-gr">' + (lg || tondoHtml(D, 'tondo')) + '</div>' +
         (lg ? dentro.replace(/^<h1>[\s\S]*?<\/h1>/, '') : dentro) + '</div></header>';
     }
     if (stile === 'colore') return '<header class="eroe a-colore" id="top"><div class="box">' + dentro + '</div></header>';
-    return '<header class="eroe" id="top" style="' + (copertina ? 'background-image:' + url(copertina) : '') + '"><div class="box">' + dentro + '</div></header>';
+    return '<header class="eroe' + (copertina ? ' ha-foto' : '') + '" id="top" style="' + (copertina ? dueFoto(copertina) : '') + '"><div class="box">' + dentro + '</div></header>';
   }
 
   /* ================= FOTO PRIMA/DOPO (6 dic 2026 notte, solo Star) =================
@@ -1090,7 +1103,7 @@
       },
       chi: function () {
         return chiTesto ? '<section class="sez@@SF@@" id="chi"><div class="box chi"><div><h2 class="tit">Chi siamo</h2><p>' + esc(chiTesto) + '</p></div>' +
-          (foto[1] || foto[0] ? '<div class="foto-chi" data-sfondo="' + esc(foto[1] || foto[0]) + '"></div>' : '') + '</div></section>' : '<span id="chi"></span>';
+          (foto[1] || foto[0] ? '<div class="foto-chi" data-sfondo="' + esc(fotoW(foto[1] || foto[0], 900)) + '"></div>' : '') + '</div></section>' : '<span id="chi"></span>';
       },
       foto: function () { return foto.length ? '<section class="sez@@SF@@" id="lavori"><div class="box"><h2 class="tit tit-c">I nostri lavori</h2>' + fotoHtml(foto, true, rit.galleria === 'scorrimento') + '</div></section>' : ''; },
       recensioni: function () { return recensioniHtml(D); },
