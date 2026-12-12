@@ -1081,7 +1081,7 @@ async function giorSeraAccendi(){
   if(_gApp()){
     const ai=await window.avvApp.iscrizione();
     if(!ai){ if((await window.avvApp.permesso())==="denied"){ giorSera={si:false,perche:"negato"}; giorDisegna(); } else giorDisegna({t:"Non riesco ad accendere le notifiche su questo telefono. Riprova.",k:"err"}); return; }
-    const ra=await giorSeraChiama({azione:"iscrivi",apns:ai.apns,endpoint:ai.endpoint,ora,sera:true});
+    const ra=await giorSeraChiama({azione:"iscrivi",apns:ai.apns,fcm:ai.fcm,endpoint:ai.endpoint,ora,sera:true});
     if(!ra.ok){ giorDisegna({t:ra.error,k:"err"}); return; }
     giorSera={si:true,ora:ra.ora||ora};
     giorDisegna({t:"Accesa: ogni sera alle "+giorSera.ora+" il telefono ti chiede com'è andata.",k:"ok"});

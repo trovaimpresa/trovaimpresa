@@ -10,6 +10,7 @@
 const { createClient } = require('@supabase/supabase-js');
 const { chiavi, manda } = require('./lib/push-chiavi');
 const { faiEndpoint } = require('./lib/push-apns');
+const fcm = require('./lib/push-fcm');
 
 const cors = { 'Access-Control-Allow-Origin': 'https://trovaimpresa.com', 'Access-Control-Allow-Headers': 'authorization, content-type', 'Content-Type': 'application/json' };
 const ok = b => ({ statusCode: 200, headers: cors, body: JSON.stringify(b) });
@@ -38,6 +39,12 @@ exports.handler = async (event) => {
         /* 12 dic 2026: telefono dentro le app iPhone — il token di Apple e
            l'app che l'ha chiesto (sql/gest-avvisi-app.sql, lib/push-apns.js) */
         const ep = faiEndpoint(String(b.apns.topic || ''), String(b.apns.token || ''));
+        if (!ep) return no(400, 'Iscrizione non valida.');
+        riga = { user_id: uid, endpoint: ep, p256dh: null, auth: null, ora, attivo: true };
+      } else if (b.fcm) {
+        /* 12 dic 2026: telefono dentro le app Android — il token di Firebase
+           e l'app che l'ha chiesto (lib/push-fcm.js) */
+        const ep = fcm.faiEndpoint(String(b.fcm.topic || ''), String(b.fcm.token || ''));
         if (!ep) return no(400, 'Iscrizione non valida.');
         riga = { user_id: uid, endpoint: ep, p256dh: null, auth: null, ora, attivo: true };
       } else {
@@ -100,6 +107,7 @@ exports.handler = async (event) => {
       catch (e) {
         if (e.statusCode === 404 || e.statusCode === 410) { await sb.from('gest_avvisi_sera').delete().eq('id', r.data.id); return no(410, 'Il telefono non accetta più le notifiche: riaccendile.'); }
         if (/^apns/.test(e.message || '')) { console.error('avviso-sera prova:', e.message); return no(502, 'Apple non ha preso l’avviso (' + String(e.message).replace(/^apns\s*/, '').slice(0, 120) + ').'); }
+        if (/^fcm/.test(e.message || '')) { console.error('avviso-sera prova:', e.message); return no(502, 'Google non ha preso l’avviso (' + String(e.message).replace(/^fcm\s*/, '').slice(0, 120) + ').'); }
         throw e;
       }
       return ok({ ok: true });

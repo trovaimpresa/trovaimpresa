@@ -18,14 +18,19 @@
      endpoint(chiedi) -> 'apns://<app>/<token>' (chiedi=true fa uscire la
                       domanda di Apple), null se non si puo'
      iscrizione()  -> { endpoint, apns:{token,topic} } per avviso-sera.js
-   ⛔ Solo iOS: su Android l'app non ha ancora google-services.json e
-      register() la farebbe chiudere.
+   12 dicembre 2026 — ANCHE ANDROID: gli avvisi li porta Google (Firebase).
+     endpoint = 'fcm://<app>/<token>', iscrizione() -> { endpoint, fcm }.
+   ⛔ Su Android solo se l'app ha «TIAvvisi/» nel nome del browser (le build
+      con google-services.json): nelle build vecchie register() la farebbe
+      chiudere.
    ===================================================================== */
 (function () {
   var C = window.Capacitor;
   function plug() { return C && C.Plugins ? C.Plugins.PushNotifications : null; }
+  function sistema() { try { return C && C.isNativePlatform && C.isNativePlatform() && C.getPlatform ? C.getPlatform() : ''; } catch (e) { return ''; } }
+  function android() { return sistema() === 'android' && /TIAvvisi\//.test(navigator.userAgent || ''); }
   function dentro() {
-    try { return !!(C && C.isNativePlatform && C.isNativePlatform() && C.getPlatform && C.getPlatform() === 'ios' && plug()); } catch (e) { return false; }
+    try { return !!((sistema() === 'ios' || android()) && plug()); } catch (e) { return false; }
   }
   var ultimo = null;   // { token, topic }
   async function topic() {
@@ -52,13 +57,23 @@
       if (!chiedi || p === 'denied') return null;
       try { var q = await plug().requestPermissions(); if (!q || q.receive !== 'granted') return null; } catch (e) { return null; }
     }
+    if (android()) {
+      /* il canale «avvisi» (suono e banner), lo stesso che manda push-fcm.js */
+      try { await plug().createChannel({ id: 'avvisi', name: 'Avvisi', description: 'Richieste, promemoria e giornate', importance: 5, visibility: 1, vibration: true }); } catch (e) {}
+    }
     var tk = await token(); if (!tk) return null;
+    if (android()) {
+      /* ⛔ il token di Firebase ha le maiuscole: non si tocca */
+      ultimo = { token: String(tk), topic: await topic() };
+      return 'fcm://' + ultimo.topic + '/' + ultimo.token;
+    }
     ultimo = { token: String(tk).toLowerCase(), topic: await topic() };
     return 'apns://' + ultimo.topic + '/' + ultimo.token;
   }
   async function iscrizione() {
     var ep = await endpoint(true);
-    return ep ? { endpoint: ep, apns: ultimo } : null;
+    if (!ep) return null;
+    return android() ? { endpoint: ep, fcm: ultimo } : { endpoint: ep, apns: ultimo };
   }
   /* Il tocco sull'avviso ora sta in js/app-tocco-avviso.js (tutte le pagine) */
   window.avvApp = { dentro: dentro, permesso: permesso, endpoint: endpoint, iscrizione: iscrizione };
@@ -150,7 +165,7 @@
         else msg('Non riesco ad accenderli su questo telefono. Riprova.', 'err');
         return;
       }
-      var ra = await chiama(Object.assign({ azione: 'iscrivi', apns: ai.apns, endpoint: ai.endpoint }, scelte));
+      var ra = await chiama(Object.assign({ azione: 'iscrivi', apns: ai.apns, fcm: ai.fcm, endpoint: ai.endpoint }, scelte));
       if (!ra.ok) { msg(ra.error, 'err'); return; }
       stato = Object.assign({ puo: true, acceso: true }, scelte);
       disegna(); msg('Acceso ✔ Prova «Fallo suonare adesso».', 'ok');

@@ -7,14 +7,16 @@
    Va caricato in ogni pagina dove un avviso puo' portare. Se l'app parte
    da spenta, Capacitor tiene da parte il tocco finche' una pagina con
    questo file non si mette in ascolto.
-   ⛔ Solo iOS (su Android manca ancora Firebase).
+   12 dic 2026: anche Android (Firebase), solo nelle build con «TIAvvisi/».
    ===================================================================== */
 (function () {
   if (window.__toccoAvviso) return;
   window.__toccoAvviso = true;
   var C = window.Capacitor;
   try {
-    if (!(C && C.isNativePlatform && C.isNativePlatform() && C.getPlatform && C.getPlatform() === 'ios')) return;
+    if (!(C && C.isNativePlatform && C.isNativePlatform() && C.getPlatform)) return;
+    var so = C.getPlatform();
+    if (!(so === 'ios' || (so === 'android' && /TIAvvisi\//.test(navigator.userAgent || '')))) return;
     var P = C.Plugins && C.Plugins.PushNotifications;
     if (!P) return;
     P.addListener('pushNotificationActionPerformed', function (a) {
