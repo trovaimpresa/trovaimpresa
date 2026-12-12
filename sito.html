@@ -540,7 +540,7 @@
   @media(max-width:820px){.pd-griglia{grid-template-columns:1fr}.pd-testo{padding:20px}.pd-testo h3{font-size:22px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="/js/sito-web-comune.js?v=14"></script>
+<script src="/js/sito-web-comune.js?v=15"></script>
 <script src="/js/sito-logo.js?v=4"></script>
 <script src="/js/emilia-star.js?v=2"></script>
 </head>
@@ -650,17 +650,13 @@
     return '';
   }
 
-  /* 6 dic 2026 sera — la pagina di un lavoro: /servizi/<slug> (sul .it) o /sito/<nome>/servizi/<slug> */
-  function slugChiesto() {
-    if (BOZZA) return BOZZA_PAG.slug;
-    var m = location.pathname.match(/\/servizi\/([a-z0-9-]+)(?:\/[a-z0-9-]+)?\/?$/i);
-    return m ? m[1].toLowerCase() : '';
-  }
-  /* 6 dic 2026 notte — la zona: /servizi/bagni/cittaducale */
-  function zonaChiesta() {
-    if (BOZZA) return BOZZA_PAG.zona;
-    var m = location.pathname.match(/\/servizi\/[a-z0-9-]+\/([a-z0-9-]+)\/?$/i);
-    return m ? m[1].toLowerCase() : '';
+  /* 6 dic 2026 sera — la pagina di un lavoro: /servizi/<...> (sul .it) o /sito/<nome>/servizi/<...>
+     12 dic 2026 — PASSO 5: /servizi/bagni-rieti e /servizi/bagni-cittaducale (window.sitoCerca);
+     i vecchi /servizi/bagni e /servizi/bagni/cittaducale li gira il server (301), qui si corregge la barra. */
+  function pezziChiesti() {
+    if (BOZZA) return BOZZA_PAG.slug ? [BOZZA_PAG.slug, BOZZA_PAG.zona] : null;
+    var m = location.pathname.match(/\/servizi\/([a-z0-9-]+)(?:\/([a-z0-9-]+))?\/?$/i);
+    return m ? [m[1].toLowerCase(), (m[2] || '').toLowerCase()] : null;
   }
   /* dove sta la home del sito: «» sul .it e sul sottodominio, «/sito/<nome>» su trovaimpresa.com */
   function radice() {
@@ -672,8 +668,9 @@
     if (/\.trovaimpresa\.com$/.test(h) && h !== 'www.trovaimpresa.com') return '/sito/' + h.replace(/\.trovaimpresa\.com$/, '');
     return '';
   }
-  function linkPagina(slug) { return radice() + '/servizi/' + slug; }
-  function linkZona(slug, zs) { return radice() + '/servizi/' + slug + '/' + zs; }
+  var CITTA_LINK = '';   /* la citta' dell'impresa, messa da metti() */
+  function linkPagina(slug) { return radice() + '/servizi/' + window.sitoStrada(slug, CITTA_LINK); }
+  function linkZona(slug, zs) { return radice() + '/servizi/' + window.sitoStrada(slug, zs); }
   function linkCasa() { return radice() + '/' + location.search; }
 
   function paginaNonTrovata() {
@@ -930,7 +927,7 @@
     var d = t.trim() || Z.t;
     return d.length > 160 ? d.slice(0, 157).replace(/\s+\S*$/, '') + '…' : d;
   }
-  /* la pagina di una zona: /servizi/bagni/cittaducale */
+  /* la pagina di una zona: /servizi/bagni-cittaducale (12 dic 2026; prima /servizi/bagni/cittaducale) */
   function paginaZona(D, P, Z) {
     var casa = linkCasa();
     var nav = '<a href="' + esc(casa) + '#servizi">Servizi</a><a href="' + esc(casa) + '#chi">Chi siamo</a><a href="#contatti">Contatti</a>';
@@ -963,7 +960,10 @@
   function descrPagina(D, P) {
     var c = String(D.impresa.citta || '').trim();
     if (!P.t) return P.lavoro + (c ? ' a ' + c : '') + (P.prezzo ? ', a partire da ' + window.sitoEuro(P.prezzo) : '') + (P.giorni ? ', in circa ' + P.giorni + (P.giorni === 1 ? ' giorno' : ' giorni') : '') + '. Chiedi un preventivo a ' + D.impresa.nome + '.';
-    return P.t.length > 160 ? P.t.slice(0, 157).replace(/\s+\S*$/, '') + '…' : P.t;
+    var coda = P.prezzo ? ' A partire da ' + window.sitoEuro(P.prezzo) + '.' : '';
+    var t = /[.!?…]$/.test(P.t) ? P.t : P.t + '.';
+    if (t.length > 160 - coda.length) t = t.slice(0, 157 - coda.length).replace(/\s+\S*$/, '') + '…';
+    return t + coda;
   }
   /* 12 dic 2026 — LA PAGINA DEL REPARTO (c'e' SEMPRE): galleria solo di quel reparto,
      prezzo «a partire da», tempi, prima/dopo, UNA recensione scelta, preventivo con
@@ -1361,17 +1361,21 @@ function titoloDescr(D){
     document.body.classList.toggle('ang-squadrati', R.angoli === 'squadrati');
     document.body.classList.toggle('ang-tondi', R.angoli === 'tondi');
     if (R.tema === 'scuro') mc.content = getComputedStyle(document.body).getPropertyValue('--sf2').trim() || C.c1;
-    var slug = slugChiesto(), P = null, zona = zonaChiesta(), Z = null;
-    if (slug) {
-      P = window.sitoPagine(D.sito).filter(function (x) { return x.slug === slug; })[0];
-      if (!P) return paginaNonTrovata();
+    CITTA_LINK = i.citta || '';
+    var pz = pezziChiesti(), P = null, Z = null;
+    if (pz) {
+      var tr = window.sitoCerca(D.sito, i.citta, pz[0], pz[1]);
+      if (!tr || !tr.P) return paginaNonTrovata();
+      P = tr.P; Z = tr.Z;
+      /* indirizzo vecchio: la barra passa al nuovo (il server ha gia' fatto il 301 sul sito vero) */
+      if (tr.rinvio && !BOZZA && (tr.rinvio !== pz[0] || pz[1]) && history.replaceState) {
+        try { history.replaceState(null, '', location.pathname.replace(/\/servizi\/.*$/, '/servizi/' + tr.rinvio) + location.search + location.hash); } catch (_) {}
+      }
       document.title = titoloPagina(D, P);
       if (md) md.setAttribute('content', descrPagina(D, P));
       /* 12 dic 2026: reparto senza foto, prezzo, righe ne' prima/dopo: la pagina c'e', Google no */
-      if (!P.g && !zona && !document.querySelector('meta[name=robots]')) { var nr = document.createElement('meta'); nr.name = 'robots'; nr.content = 'noindex'; document.head.appendChild(nr); }
-      if (zona) {
-        Z = window.sitoZone(D.sito, i.citta).filter(function (x) { return x.slug === slug && x.zs === zona; })[0];
-        if (!Z) return paginaNonTrovata();
+      if (!P.g && !Z && !document.querySelector('meta[name=robots]')) { var nr = document.createElement('meta'); nr.name = 'robots'; nr.content = 'noindex'; document.head.appendChild(nr); }
+      if (Z) {
         document.title = titoloZona(D, Z);
         if (md) md.setAttribute('content', descrZona(Z));
       }
@@ -1755,7 +1759,7 @@ function titoloDescr(D){
       if (e.origin !== location.origin || e.source !== window.parent || !e.data || e.data.tipo !== 'ti-sito-bozza') return;
       document.body.style.setProperty('--bz', e.data.zoom || 1);
       BOZZA_D = e.data.D;
-      if (BOZZA_PAG.slug && !window.sitoPagine(BOZZA_D.sito).some(function (x) { return x.slug === BOZZA_PAG.slug; })) BOZZA_PAG = { slug: '', zona: '' };
+      if (BOZZA_PAG.slug && !window.sitoCerca(BOZZA_D.sito, (BOZZA_D.impresa || {}).citta, BOZZA_PAG.slug, BOZZA_PAG.zona)) BOZZA_PAG = { slug: '', zona: '' };
       bozzaDisegna(false);
     });
     /* il modulo non manda niente */

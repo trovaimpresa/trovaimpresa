@@ -134,6 +134,32 @@ function sitoZone(sito, citta) {
     });
     return out;
 }
+  /* 12 dic 2026 — PASSO 5 GOOGLE: l'indirizzo del reparto porta la citta'.
+     /servizi/bagni-rieti (reparto) e /servizi/bagni-cittaducale (zona).
+     I vecchi /servizi/bagni e /servizi/bagni/cittaducale vanno in 301 sui nuovi.
+     Se lo slug finisce gia' con la citta' (o non c'e' citta') non si ripete.
+     ⚠️ sitoStrada e sitoCerca sono COPIATE in sito-host.js come le altre. */
+  function sitoStrada(slug, citta) {
+    var c = sitoSlug(citta);
+    if (!c || slug === c || slug.slice(-c.length - 1) === '-' + c) return slug;
+    return (slug + '-' + c).replace(/-+$/, '');
+}
+  /* chi sta in /servizi/<a>[/<b>]: { P, Z, rinvio } — rinvio = la strada nuova
+     quando si e' arrivati da un indirizzo vecchio (301). null = non c'e'. */
+  function sitoCerca(sito, citta, a, b) {
+    a = String(a || '').toLowerCase(); b = String(b || '').toLowerCase();
+    var PP = sitoPagine(sito), ZZ = sitoZone(sito, citta), i;
+    var diP = function (slug) { return PP.filter(function (x) { return x.slug === slug; })[0] || null; };
+    if (!a) return null;
+    if (!b) {
+      for (i = 0; i < PP.length; i++) if (sitoStrada(PP[i].slug, citta) === a) return { P: PP[i], Z: null, rinvio: '' };
+      for (i = 0; i < ZZ.length; i++) if (sitoStrada(ZZ[i].slug, ZZ[i].zona) === a) return { P: diP(ZZ[i].slug), Z: ZZ[i], rinvio: '' };
+      for (i = 0; i < PP.length; i++) if (PP[i].slug === a) return { P: PP[i], Z: null, rinvio: sitoStrada(PP[i].slug, citta) };
+      return null;
+    }
+    for (i = 0; i < ZZ.length; i++) if (ZZ[i].slug === a && ZZ[i].zs === b) return { P: diP(a), Z: ZZ[i], rinvio: sitoStrada(a, ZZ[i].zona) };
+    return null;
+}
 /* COPIA di titoloPagina e della descrizione in sito.html */
 function titoloPagina(D, P) {
   const c = String(D.impresa.citta || '').trim();
@@ -143,11 +169,13 @@ function titoloPagina(D, P) {
 function descrPagina(D, P) {
   var c = String(D.impresa.citta || '').trim();
   if (!P.t) return P.lavoro + (c ? ' a ' + c : '') + (P.prezzo ? ', a partire da ' + sitoEuro(P.prezzo) : '') + (P.giorni ? ', in circa ' + P.giorni + (P.giorni === 1 ? ' giorno' : ' giorni') : '') + '. Chiedi un preventivo a ' + D.impresa.nome + '.';
-  return P.t.length > 160 ? P.t.slice(0, 157).replace(/\s+\S*$/, '') + '…' : P.t;
+  var coda = P.prezzo ? ' A partire da ' + sitoEuro(P.prezzo) + '.' : '';
+  var t = /[.!?…]$/.test(P.t) ? P.t : P.t + '.';
+  if (t.length > 160 - coda.length) t = t.slice(0, 157 - coda.length).replace(/\s+\S*$/, '') + '…';
+  return t + coda;
 }
-function slugDi(pathname) { const m = pathname.match(/\/servizi\/([a-z0-9-]+)(?:\/[a-z0-9-]+)?\/?$/i); return m ? m[1].toLowerCase() : ''; }
-/* 6 dic 2026 notte — la zona: /servizi/bagni/cittaducale */
-function zonaDi(pathname) { const m = pathname.match(/\/servizi\/[a-z0-9-]+\/([a-z0-9-]+)\/?$/i); return m ? m[1].toLowerCase() : ''; }
+/* 12 dic 2026: /servizi/<a> (bagni-rieti, bagni-cittaducale) o il vecchio /servizi/<a>/<b> */
+function pezziDi(pathname) { const m = pathname.match(/\/servizi\/([a-z0-9-]+)(?:\/([a-z0-9-]+))?\/?$/i); return m ? [m[1].toLowerCase(), (m[2] || '').toLowerCase()] : null; }
 /* COPIA di titoloZona e descrZona in sito.html */
 function titoloZona(D, Z) { return Z.lavoro + ' a ' + Z.zona + ' — ' + D.impresa.nome; }
 function descrZona(Z) {
@@ -205,11 +233,30 @@ function datiStrutturati(D, url, descr) {
   return '<script type="application/ld+json">' + JSON.stringify(o).replace(/</g, '\\u003c') + '</script>';
 }
 
+// 12 dic 2026 — PASSO 5: JSON-LD «Service» sulla pagina del reparto (e della zona).
+// Solo dati che la pagina mostra: nome del reparto, zona, impresa, foto,
+// e il prezzo «da» come offerta SOLO se l'impresa l'ha scritto.
+function servizioLd(D, P, Z, casa, url, descr) {
+  const I = D.impresa || {};
+  const tipo = (I.tipo === 'impresa' || I.tipo === 'artigiano') ? 'HomeAndConstructionBusiness' : 'LocalBusiness';
+  const dove = Z ? Z.zona : String(I.citta || '').trim();
+  const o = { '@context': 'https://schema.org', '@type': 'Service', '@id': url + '#servizio',
+    name: P.lavoro + (dove ? ' a ' + dove : ''), serviceType: P.lavoro, url: url,
+    provider: { '@type': tipo, '@id': casa + '#impresa', name: String(I.nome || '').trim(), url: casa } };
+  if (descr) o.description = descr;
+  if (dove) o.areaServed = { '@type': 'City', name: dove };
+  const imm = (Z ? Z.pd.map(y => y.d) : P.f.concat(P.pd.map(y => y.d))).map(httpsOk).filter(Boolean);
+  if (imm.length) o.image = [...new Set(imm)].slice(0, 6);
+  if (P.prezzo) o.offers = { '@type': 'Offer', priceCurrency: 'EUR', url: url,
+    priceSpecification: { '@type': 'PriceSpecification', minPrice: P.prezzo, priceCurrency: 'EUR' } };
+  return '<script type="application/ld+json">' + JSON.stringify(o).replace(/</g, '\\u003c') + '</script>';
+}
+
 function blocco(D, P, Z) {
   const T = Z ? { titolo: titoloZona(D, Z), descrizione: descrZona(Z) } : P ? { titolo: titoloPagina(D, P), descrizione: descrPagina(D, P) } : titoloDescr(D);
   const S = D.sito, I = D.impresa;
   const casa = indirizzoVero(S);
-  const url = Z ? casa + 'servizi/' + Z.slug + '/' + Z.zs : P ? casa + 'servizi/' + P.slug : casa;
+  const url = Z ? casa + 'servizi/' + sitoStrada(Z.slug, Z.zona) : P ? casa + 'servizi/' + sitoStrada(P.slug, I.citta) : casa;
   const foto = Array.isArray(D.foto_lavori) && D.foto_lavori.length ? D.foto_lavori[0] : '';
   const img = String(I.copertina || foto || I.logo_url || '').trim();
   const r = [
@@ -244,6 +291,7 @@ function blocco(D, P, Z) {
       `<link rel="apple-touch-icon" href="${esc(fatte)}-icona.png">`);
   }
   r.push(datiStrutturati(D, casa, P ? titoloDescr(D).descrizione : T.descrizione));
+  if (P && (Z || P.g)) r.push(servizioLd(D, P, Z, casa, url, T.descrizione));
   return { titolo: T.titolo, righe: r.join('\n') };
 }
 
@@ -274,8 +322,9 @@ async function fileDelSito(tipo, k) {
   const casa = indirizzoVero(D.sito);
   const origine = new URL(casa).origin;
   if (tipo === 'sitemap') {
-    const tutte = [casa].concat(sitoPagine(D.sito).filter(x => x.g).map(x => casa + 'servizi/' + x.slug))
-      .concat(sitoZone(D.sito, D.impresa && D.impresa.citta).map(z => casa + 'servizi/' + z.slug + '/' + z.zs));
+    const citta = D.impresa && D.impresa.citta;
+    const tutte = [casa].concat(sitoPagine(D.sito).filter(x => x.g).map(x => casa + 'servizi/' + sitoStrada(x.slug, citta)))
+      .concat(sitoZone(D.sito, citta).map(z => casa + 'servizi/' + sitoStrada(z.slug, z.zona)));
     return risposta(XML + '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + tutte.map(u => '  <url><loc>' + esc(u) + '</loc></url>\n').join('') + '</urlset>\n', 'application/xml');
   }
   const righe = ['User-agent: *', 'Allow: /', 'Sitemap: ' + origine + '/sitemap.xml'];
@@ -337,11 +386,15 @@ export default async (request, context) => {
     let html = await risposta.text();
     if (!/<title>Sito<\/title>/.test(html)) return new Response(html, risposta);
     // 6 dic 2026 sera: la pagina di un lavoro; se non c'e' (reparto tolto) → 404 e noindex
-    const slug = slugDi(url.pathname);
-    const P = slug ? sitoPagine(D.sito).find(x => x.slug === slug) : null;
-    const zona = zonaDi(url.pathname);
-    const Z = (P && zona) ? sitoZone(D.sito, D.impresa.citta).find(x => x.slug === slug && x.zs === zona) : null;
-    if ((slug && !P) || (zona && !Z)) {
+    // 12 dic 2026: /servizi/bagni-rieti; i vecchi /servizi/bagni e /servizi/bagni/cittaducale → 301
+    const pz = pezziDi(url.pathname);
+    const trovato = pz ? sitoCerca(D.sito, D.impresa.citta, pz[0], pz[1]) : null;
+    if (trovato && trovato.rinvio && (trovato.rinvio !== pz[0] || pz[1])) {
+      const nuovo = url.pathname.replace(/\/servizi\/.*$/, '/servizi/' + trovato.rinvio);
+      return new Response(null, { status: 301, headers: { location: url.origin + nuovo + url.search, 'cache-control': 'public, max-age=0, must-revalidate' } });
+    }
+    const P = trovato ? trovato.P : null, Z = trovato ? trovato.Z : null;
+    if (pz && !P) {
       const t404 = new Headers(risposta.headers);
       t404.set('content-type', 'text/html; charset=utf-8'); t404.delete('content-length');
       t404.set('cache-control', 'public, max-age=0, must-revalidate');

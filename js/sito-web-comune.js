@@ -272,4 +272,30 @@
     });
     return out;
   };
+  /* 12 dic 2026 — PASSO 5 GOOGLE: l'indirizzo del reparto porta la citta'.
+     /servizi/bagni-rieti (reparto) e /servizi/bagni-cittaducale (zona).
+     I vecchi /servizi/bagni e /servizi/bagni/cittaducale vanno in 301 sui nuovi.
+     Se lo slug finisce gia' con la citta' (o non c'e' citta') non si ripete.
+     ⚠️ sitoStrada e sitoCerca sono COPIATE in sito-host.js come le altre. */
+  window.sitoStrada = function (slug, citta) {
+    var c = window.sitoSlug(citta);
+    if (!c || slug === c || slug.slice(-c.length - 1) === '-' + c) return slug;
+    return (slug + '-' + c).replace(/-+$/, '');
+  };
+  /* chi sta in /servizi/<a>[/<b>]: { P, Z, rinvio } — rinvio = la strada nuova
+     quando si e' arrivati da un indirizzo vecchio (301). null = non c'e'. */
+  window.sitoCerca = function (sito, citta, a, b) {
+    a = String(a || '').toLowerCase(); b = String(b || '').toLowerCase();
+    var PP = window.sitoPagine(sito), ZZ = window.sitoZone(sito, citta), i;
+    var diP = function (slug) { return PP.filter(function (x) { return x.slug === slug; })[0] || null; };
+    if (!a) return null;
+    if (!b) {
+      for (i = 0; i < PP.length; i++) if (window.sitoStrada(PP[i].slug, citta) === a) return { P: PP[i], Z: null, rinvio: '' };
+      for (i = 0; i < ZZ.length; i++) if (window.sitoStrada(ZZ[i].slug, ZZ[i].zona) === a) return { P: diP(ZZ[i].slug), Z: ZZ[i], rinvio: '' };
+      for (i = 0; i < PP.length; i++) if (PP[i].slug === a) return { P: PP[i], Z: null, rinvio: window.sitoStrada(PP[i].slug, citta) };
+      return null;
+    }
+    for (i = 0; i < ZZ.length; i++) if (ZZ[i].slug === a && ZZ[i].zs === b) return { P: diP(a), Z: ZZ[i], rinvio: window.sitoStrada(a, ZZ[i].zona) };
+    return null;
+  };
 })();
