@@ -9,3 +9,5 @@
 /* computer grande: il riquadro «Scopri di piu'» di Google non esce piu' di 90px a destra */
 .f-side .ti-ads{overflow:hidden}
 .f-side ins.adsbygoogle *{max-width:100%!important}
+/* «Negozio consigliato» nelle locandine della home: 13px (era 10-12px) — 12 dic 2026 */
+.tlm-sopra,.tml-sopra{font-size:13px!important}
