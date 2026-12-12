@@ -1038,10 +1038,13 @@ async function giorCdlProva(){
    il capo puo' averla sul telefono e non sul computer dell'ufficio.
    --------------------------------------------------------------------- */
 const GIOR_SERA_URL="/.netlify/functions/avviso-sera";
-function _gSeraPuo(){ return "serviceWorker" in navigator && "PushManager" in window && "Notification" in window; }
+/* 12 dic 2026: dentro le app iPhone gli avvisi li porta Apple (window.avvApp, js/gest-avvisi-telefono.js) */
+function _gApp(){ return !!(window.avvApp&&window.avvApp.dentro()); }
+function _gSeraPuo(){ return _gApp() || ("serviceWorker" in navigator && "PushManager" in window && "Notification" in window); }
 function _gSeraMsg(t,k){ const m=document.getElementById("gior-sera-msg"); if(m){ m.className="gmsg "+(k||""); m.textContent=t; } }
 function _gIphone(){ return /iphone|ipad|ipod/i.test(navigator.userAgent); }
 async function giorSeraIscrizione(){
+  if(_gApp()){ const ep=await window.avvApp.endpoint(false); return ep?{endpoint:ep}:null; }
   try{ const r=await navigator.serviceWorker.getRegistration("/"); return r?await r.pushManager.getSubscription():null; }catch(e){ return null; }
 }
 async function giorSeraChiama(corpo){
@@ -1054,7 +1057,7 @@ async function giorSeraChiama(corpo){
 }
 async function giorSeraLeggi(){
   if(!_gSeraPuo()){ giorSera={si:false,perche:"no"}; return; }
-  if(Notification.permission==="denied"){ giorSera={si:false,perche:"negato"}; return; }
+  if(_gApp()?(await window.avvApp.permesso())==="denied":Notification.permission==="denied"){ giorSera={si:false,perche:"negato"}; return; }
   const s=await giorSeraIscrizione();
   if(!s){ giorSera={si:false,ora:"18:30"}; return; }
   const r=await giorSeraChiama({azione:"stato",endpoint:s.endpoint});
@@ -1064,6 +1067,15 @@ function _gB64(s){ s=s.replace(/-/g,"+").replace(/_/g,"/"); const b=atob(s+"==="
 async function giorSeraAccendi(){
   if(!_gSeraPuo()){ giorDisegna({t:"Su questo browser le notifiche non si possono accendere.",k:"err"}); return; }
   const ora=((document.getElementById("gior-sera-ora")||{}).value)||"18:30";
+  if(_gApp()){
+    const ai=await window.avvApp.iscrizione();
+    if(!ai){ if((await window.avvApp.permesso())==="denied"){ giorSera={si:false,perche:"negato"}; giorDisegna(); } else giorDisegna({t:"Non riesco ad accendere le notifiche su questo telefono. Riprova.",k:"err"}); return; }
+    const ra=await giorSeraChiama({azione:"iscrivi",apns:ai.apns,endpoint:ai.endpoint,ora,sera:true});
+    if(!ra.ok){ giorDisegna({t:ra.error,k:"err"}); return; }
+    giorSera={si:true,ora:ra.ora||ora};
+    giorDisegna({t:"Accesa: ogni sera alle "+giorSera.ora+" il telefono ti chiede com'è andata.",k:"ok"});
+    return;
+  }
   try{
     const perm=await Notification.requestPermission();
     if(perm!=="granted"){ giorSera={si:false,perche:"negato"}; giorDisegna(); return; }
@@ -1089,7 +1101,7 @@ function giorSeraBox(){
       ?`<div class="gnota">Su iPhone le notifiche arrivano solo se il gestionale è sulla schermata Home: in Safari tocca il tasto Condividi, poi «Aggiungi alla schermata Home», e aprilo da lì.</div>`
       :`<div class="gnota">Su questo browser le notifiche non ci sono. Prova da Chrome sul telefono.</div>`;
   } else if(giorSera.perche==="negato"){
-    c+=`<div class="gnota">Su questo telefono le notifiche di trovaimpresa.com sono bloccate. Sbloccale dalle impostazioni del browser (il lucchetto accanto all'indirizzo) e torna qui.</div>`;
+    c+=_gApp()?`<div class="gnota">Su questo telefono le notifiche dell'app sono spente. Aprile da Impostazioni → Notifiche → questa app, e torna qui.</div>`:`<div class="gnota">Su questo telefono le notifiche di trovaimpresa.com sono bloccate. Sbloccale dalle impostazioni del browser (il lucchetto accanto all'indirizzo) e torna qui.</div>`;
   } else if(giorSera.si){
     c+=`<div class="gnota">Accesa su questo telefono. Se la giornata è già segnata, non suona. Domenica mai.</div>
       <div class="gora">Alle ${sel}</div>
@@ -1445,7 +1457,7 @@ document.addEventListener("click",async e=>{
   if(a==="squadra"){ const t=document.querySelector('nav.tabs button[data-tab="squadra"]'); if(t) t.click(); return; }
   if(a==="sera-parla"){ giorDallaSera=false; const v=document.getElementById("gv-btn"); if(v) v.click(); else { const t=document.getElementById("gior-voce"); if(t) t.focus(); } giorDisegna(); return; }
   if(a==="sera-accendi"){ b.disabled=true; await giorSeraAccendi(); return; }
-  if(a==="sera-spegni"){ b.disabled=true; const rs=await giorSeraChiama({azione:"spegni",solo:"sera"}); if(!(rs&&rs.resta)){ try{ const r=await navigator.serviceWorker.getRegistration("/"); const x=r&&await r.pushManager.getSubscription(); if(x) await x.unsubscribe(); }catch(e){} } giorSera={si:false,ora:"18:30"}; giorDisegna({t:"Domanda della sera spenta su questo telefono.",k:"ok"}); return; }
+  if(a==="sera-spegni"){ b.disabled=true; const rs=await giorSeraChiama({azione:"spegni",solo:"sera"}); if(!(rs&&rs.resta)&&!_gApp()){ try{ const r=await navigator.serviceWorker.getRegistration("/"); const x=r&&await r.pushManager.getSubscription(); if(x) await x.unsubscribe(); }catch(e){} } giorSera={si:false,ora:"18:30"}; giorDisegna({t:"Domanda della sera spenta su questo telefono.",k:"ok"}); return; }
   if(a==="sera-prova"){ b.disabled=true; const r=await giorSeraChiama({azione:"prova"}); _gSeraMsg(r.ok?"Mandata: fra qualche secondo il telefono suona.":(r.error||"Non è partita."),r.ok?"ok":"err"); b.disabled=false; return; }
   if(a==="cdl-salva"){ b.disabled=true; await giorCdlSalva(); b.disabled=false; return; }
   if(a==="cdl-prova"){ b.disabled=true; await giorCdlProva(); b.disabled=false; return; }

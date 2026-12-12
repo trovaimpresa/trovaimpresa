@@ -9,6 +9,69 @@
    non sul computer dell'ufficio.
    Gratis e senza il tetto delle 100 email al giorno di Resend.
    ===================================================================== */
+/* =====================================================================
+   12 dicembre 2026 — DENTRO LE APP iPhone (Capacitor) gli avvisi li porta
+   Apple (APNs), non il web push di Safari. window.avvApp serve a questo
+   file e a js/gest-giornate.js (la domanda della sera):
+     dentro()      -> true se siamo nell'app iPhone col plugin degli avvisi
+     permesso()    -> 'granted' | 'denied' | 'prompt'
+     endpoint(chiedi) -> 'apns://<app>/<token>' (chiedi=true fa uscire la
+                      domanda di Apple), null se non si puo'
+     iscrizione()  -> { endpoint, apns:{token,topic} } per avviso-sera.js
+   ⛔ Solo iOS: su Android l'app non ha ancora google-services.json e
+      register() la farebbe chiudere.
+   ===================================================================== */
+(function () {
+  var C = window.Capacitor;
+  function plug() { return C && C.Plugins ? C.Plugins.PushNotifications : null; }
+  function dentro() {
+    try { return !!(C && C.isNativePlatform && C.isNativePlatform() && C.getPlatform && C.getPlatform() === 'ios' && plug()); } catch (e) { return false; }
+  }
+  var ultimo = null;   // { token, topic }
+  async function topic() {
+    try { var a = C.Plugins.App; if (a && a.getInfo) { var i = await a.getInfo(); if (i && i.id) return i.id; } } catch (e) {}
+    return /gestionale/i.test(location.pathname) ? 'com.trovaimpresa.gestionale' : 'com.trovaimpresa.app';
+  }
+  async function permesso() {
+    try { var p = await plug().checkPermissions(); var r = p && p.receive; return r === 'granted' ? 'granted' : (r === 'denied' ? 'denied' : 'prompt'); } catch (e) { return 'prompt'; }
+  }
+  function token() {
+    return new Promise(function (ok) {
+      var P = plug(), fatto = false, h1, h2;
+      function fine(v) { if (fatto) return; fatto = true; try { h1 && h1.remove(); h2 && h2.remove(); } catch (e) {} ok(v); }
+      Promise.resolve(P.addListener('registration', function (t) { fine(t && t.value); })).then(function (h) { h1 = h; });
+      Promise.resolve(P.addListener('registrationError', function () { fine(null); })).then(function (h) { h2 = h; });
+      P.register().catch(function () { fine(null); });
+      setTimeout(function () { fine(null); }, 15000);
+    });
+  }
+  async function endpoint(chiedi) {
+    if (!dentro()) return null;
+    var p = await permesso();
+    if (p !== 'granted') {
+      if (!chiedi || p === 'denied') return null;
+      try { var q = await plug().requestPermissions(); if (!q || q.receive !== 'granted') return null; } catch (e) { return null; }
+    }
+    var tk = await token(); if (!tk) return null;
+    ultimo = { token: String(tk).toLowerCase(), topic: await topic() };
+    return 'apns://' + ultimo.topic + '/' + ultimo.token;
+  }
+  async function iscrizione() {
+    var ep = await endpoint(true);
+    return ep ? { endpoint: ep, apns: ultimo } : null;
+  }
+  /* Toccando l'avviso si apre la pagina giusta (url nel messaggio) */
+  if (dentro()) {
+    try {
+      plug().addListener('pushNotificationActionPerformed', function (a) {
+        var u = a && a.notification && a.notification.data && a.notification.data.url;
+        if (u && /^\/[^\/]/.test(u)) location.href = u;
+      });
+    } catch (e) {}
+  }
+  window.avvApp = { dentro: dentro, permesso: permesso, endpoint: endpoint, iscrizione: iscrizione };
+})();
+
 (function () {
   var URL_AV = '/.netlify/functions/avviso-sera';
   var stato = null;   // {puo, negato, acceso, sera, mattina, richieste}
@@ -18,7 +81,8 @@
     ['sera', 'La sera: «Hai segnato la giornata?»']
   ];
 
-  function puo() { return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
+  function app() { return !!(window.avvApp && window.avvApp.dentro()); }
+  function puo() { return app() || ('serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window); }
   function iphone() { return /iphone|ipad|ipod/i.test(navigator.userAgent); }
   function box() { return document.getElementById('a-tel-box'); }
   function msg(t, k) { var m = document.getElementById('a-tel-msg'); if (m) { m.textContent = t || ''; m.style.color = k === 'err' ? 'var(--err,#c62828)' : (k === 'ok' ? '#2e7d32' : ''); } }
@@ -28,6 +92,7 @@
     try { var r = await sb.auth.getSession(); return r && r.data && r.data.session && r.data.session.access_token; } catch (e) { return null; }
   }
   async function iscrizione() {
+    if (app()) { var ep = await window.avvApp.endpoint(false); return ep ? { endpoint: ep } : null; }
     try { var r = await navigator.serviceWorker.getRegistration('/'); return r ? await r.pushManager.getSubscription() : null; } catch (e) { return null; }
   }
   async function chiama(corpo) {
@@ -42,7 +107,7 @@
 
   async function leggi() {
     if (!puo()) return { puo: false };
-    if (Notification.permission === 'denied') return { puo: true, negato: true };
+    if (app() ? (await window.avvApp.permesso()) === 'denied' : Notification.permission === 'denied') return { puo: true, negato: true };
     var s = await iscrizione();
     if (!s) return { puo: true, acceso: false };
     var r = await chiama({ azione: 'stato', endpoint: s.endpoint });
@@ -67,7 +132,9 @@
     else if (!stato.puo) h += iphone()
       ? '<div class="sh-nota">Su iPhone arrivano solo se il gestionale è sulla schermata Home: in Safari tocca il tasto Condividi, poi «Aggiungi alla schermata Home», e aprilo da lì.</div>'
       : '<div class="sh-nota">Su questo browser non si possono accendere. Prova da Chrome sul telefono.</div>';
-    else if (stato.negato) h += '<div class="sh-nota">Su questo telefono le notifiche di trovaimpresa.com sono bloccate. Sbloccale dalle impostazioni del browser (il lucchetto accanto all’indirizzo) e torna qui.</div>';
+    else if (stato.negato) h += app()
+      ? '<div class="sh-nota">Su questo telefono le notifiche dell’app sono spente. Aprile da Impostazioni → Notifiche → questa app, e torna qui.</div>'
+      : '<div class="sh-nota">Su questo telefono le notifiche di trovaimpresa.com sono bloccate. Sbloccale dalle impostazioni del browser (il lucchetto accanto all’indirizzo) e torna qui.</div>';
     else if (stato.acceso) h += '<div style="font-size:17px;font-weight:800;margin:6px 0 8px">Su questo telefono: <span style="color:#2e7d32">acceso ✔</span></div>' + caselle(true) +
       '<div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap">' +
       '<button type="button" class="btn" data-avt="prova" style="min-height:44px;font-size:16px">Fallo suonare adesso</button>' +
@@ -84,6 +151,19 @@
     document.querySelectorAll('#a-tel-box [data-avt-voce]').forEach(function (c) { scelte[c.getAttribute('data-avt-voce')] = !!c.checked; });
     if (!scelte.sera && !scelte.mattina && !scelte.richieste) { msg('Scegli almeno un avviso.', 'err'); return; }
     msg('Accendo…');
+    if (app()) {
+      var ai = await window.avvApp.iscrizione();
+      if (!ai) {
+        if ((await window.avvApp.permesso()) === 'denied') { stato = { puo: true, negato: true }; disegna(); }
+        else msg('Non riesco ad accenderli su questo telefono. Riprova.', 'err');
+        return;
+      }
+      var ra = await chiama(Object.assign({ azione: 'iscrivi', apns: ai.apns, endpoint: ai.endpoint }, scelte));
+      if (!ra.ok) { msg(ra.error, 'err'); return; }
+      stato = Object.assign({ puo: true, acceso: true }, scelte);
+      disegna(); msg('Acceso ✔ Prova «Fallo suonare adesso».', 'ok');
+      return;
+    }
     try {
       var perm = await Notification.requestPermission();
       if (perm !== 'granted') { stato = { puo: true, negato: true }; disegna(); return; }
@@ -114,7 +194,7 @@
     if (a === 'spegni') {
       b.disabled = true;
       await chiama({ azione: 'spegni' });
-      try { var reg = await navigator.serviceWorker.getRegistration('/'); var x = reg && await reg.pushManager.getSubscription(); if (x) await x.unsubscribe(); } catch (_) {}
+      if (!app()) { try { var reg = await navigator.serviceWorker.getRegistration('/'); var x = reg && await reg.pushManager.getSubscription(); if (x) await x.unsubscribe(); } catch (_) {} }
       stato = { puo: true, acceso: false }; disegna(); msg('Spenti su questo telefono.', 'ok');
     }
   });

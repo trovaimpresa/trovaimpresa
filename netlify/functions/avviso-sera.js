@@ -9,6 +9,7 @@
 // =====================================================================
 const { createClient } = require('@supabase/supabase-js');
 const { chiavi, manda } = require('./lib/push-chiavi');
+const { faiEndpoint } = require('./lib/push-apns');
 
 const cors = { 'Access-Control-Allow-Origin': 'https://trovaimpresa.com', 'Access-Control-Allow-Headers': 'authorization, content-type', 'Content-Type': 'application/json' };
 const ok = b => ({ statusCode: 200, headers: cors, body: JSON.stringify(b) });
@@ -31,13 +32,22 @@ exports.handler = async (event) => {
     let b = {}; try { b = JSON.parse(event.body || '{}'); } catch (e) {}
 
     if (b.azione === 'iscrivi') {
-      const s = b.sub || {}, k = s.keys || {};
-      if (!/^https:\/\//.test(s.endpoint || '') || !k.p256dh || !k.auth) return no(400, 'Iscrizione non valida.');
       const ora = ORA.test(b.ora || '') ? b.ora : '18:30';
+      let riga;
+      if (b.apns) {
+        /* 12 dic 2026: telefono dentro le app iPhone — il token di Apple e
+           l'app che l'ha chiesto (sql/gest-avvisi-app.sql, lib/push-apns.js) */
+        const ep = faiEndpoint(String(b.apns.topic || ''), String(b.apns.token || ''));
+        if (!ep) return no(400, 'Iscrizione non valida.');
+        riga = { user_id: uid, endpoint: ep, p256dh: null, auth: null, ora, attivo: true };
+      } else {
+        const s = b.sub || {}, k = s.keys || {};
+        if (!/^https:\/\//.test(s.endpoint || '') || !k.p256dh || !k.auth) return no(400, 'Iscrizione non valida.');
+        riga = { user_id: uid, endpoint: s.endpoint, p256dh: k.p256dh, auth: k.auth, ora, attivo: true };
+      }
       // lo stesso telefono passa a chi lo usa adesso
       /* 8 nov 2026: chi si iscrive puo' dire subito cosa vuole (sera, mattina,
          richieste). Se non lo dice, resta come prima: solo la sera. */
-      const riga = { user_id: uid, endpoint: s.endpoint, p256dh: k.p256dh, auth: k.auth, ora, attivo: true };
       for (const c of ['sera', 'mattina', 'richieste']) if (typeof b[c] === 'boolean') riga[c] = b[c];
       const r = await sb.from('gest_avvisi_sera').upsert(riga, { onConflict: 'endpoint' }).select('id');
       if (r.error) return no(500, 'Non salvato: ' + r.error.message);
@@ -89,6 +99,7 @@ exports.handler = async (event) => {
       try { await manda(sb, r.data, msgProva); }
       catch (e) {
         if (e.statusCode === 404 || e.statusCode === 410) { await sb.from('gest_avvisi_sera').delete().eq('id', r.data.id); return no(410, 'Il telefono non accetta più le notifiche: riaccendile.'); }
+        if (/^apns/.test(e.message || '')) { console.error('avviso-sera prova:', e.message); return no(502, 'Apple non ha preso l’avviso. Riprova fra poco.'); }
         throw e;
       }
       return ok({ ok: true });

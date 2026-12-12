@@ -65,6 +65,8 @@ function cifra(testo, p256dh, auth) {
 }
 
 async function manda(sb, sub, dati) {
+  /* 12 dic 2026: un telefono iscritto da dentro le app iPhone passa da Apple */
+  if (String(sub.endpoint || '').startsWith('apns://')) return require('./push-apns').mandaApns(sub.endpoint, dati);
   const k = await chiavi(sb);
   const res = await fetch(sub.endpoint, {
     method: 'POST',
