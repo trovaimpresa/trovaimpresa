@@ -408,3 +408,7 @@ body .wrap section .tab-tot.tab-tot-conta span{color:#334155 !important;font-siz
 #appview section :is(button,select,input[type=text],input[type=search],input:not([type])):not(#t){min-height:50px !important}
 #appview section a.cli-link:not(#t){display:inline-flex;align-items:center;min-height:50px !important}
 }
+/* 12 dic 2026 — sul telefono la scritta dei bottoni in fondo alle finestre va a capo invece di uscire tagliata ai lati (es. «Sì, mostrami lo studio tecnico») */
+@media (max-width:880px){
+.sheet--grande .sh-foot > button:not(#t){white-space:normal !important;height:auto !important;line-height:1.2 !important;padding-top:8px !important;padding-bottom:8px !important;overflow-wrap:anywhere}
+}
