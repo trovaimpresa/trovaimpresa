@@ -533,7 +533,7 @@ ${appStoreGest}<tr><td class="pad" style="padding:14px 20px 4px;text-align:cente
                 + (ioRiga ? '<p><strong>Città:</strong> ' + escD(ioRiga.citta || '—') + (ioRiga.provincia ? ' (' + escD(ioRiga.provincia) + ')' : '') + '</p>'
                   + '<p><strong>Telefono:</strong> ' + escD(ioRiga.telefono || '—') + '</p>'
                   + (ioRiga.partita_iva ? '<p><strong>P.IVA:</strong> ' + escD(ioRiga.partita_iva) + '</p>' : '')
-                  + '<p><a href="https://trovaimpresa.com/profilo-impresa?id=' + ioRiga.id + '">Apri la scheda</a> · <a href="https://trovaimpresa.com/admin.html#avvisi">Avvisi nel pannello</a></p>' : '')
+                  + '<p><a href="https://trovaimpresa.com/profilo-impresa?id=' + ioRiga.id + '">Apri la scheda</a> · <a href="https://trovaimpresa.com/admin.html#imprese">Imprese nel pannello</a></p>' : '')
                 + (premium ? '<p><strong>Gestionale:</strong> sì</p>' : '')
                 + (daGestionale && !premium ? '<p><strong>Da:</strong> gestionale (la scheda sul sito resta spenta)</p>' : '')
         })

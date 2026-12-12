@@ -103,7 +103,7 @@ exports.handler = async function () {
   const html = '<div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;color:#0a2a4d">'
     + LOGO_EMAIL + blocchi
     + '<div style="text-align:center;margin:22px 0 6px">'
-    + '<a href="https://trovaimpresa.com/admin.html#avvisi" style="background:#0066ff;color:#fff;text-decoration:none;font-weight:800;font-size:16px;padding:13px 26px;border-radius:10px;display:inline-block">Apri gli avvisi nel pannello</a>'
+    + '<a href="https://trovaimpresa.com/admin.html#' + (pagati || righe.some(r => /^sito_/.test(r.tipo)) ? 'siti-web' : pacchetti.length ? 'crediti-ai' : 'imprese') + '" style="background:#0066ff;color:#fff;text-decoration:none;font-weight:800;font-size:16px;padding:13px 26px;border-radius:10px;display:inline-block">Apri nel pannello</a>'
     + '</div></div>';
 
   const r = await fetch('https://api.resend.com/emails', {
