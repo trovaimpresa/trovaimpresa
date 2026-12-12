@@ -11,3 +11,9 @@
 .f-side ins.adsbygoogle *{max-width:100%!important}
 /* «Negozio consigliato» nelle locandine della home: 13px (era 10-12px) — 12 dic 2026 */
 .tlm-sopra,.tml-sopra{font-size:13px!important}
+/* ultime scritte piccole dei cartelli della home a 13px — 12 dic 2026
+   cartelli stretti (220px): niente bottone, il cartello e' tutto cliccabile, scritta intera */
+.tlm-nome small{font-size:clamp(13px,3cqw,14px)!important;white-space:normal}
+.tlm-btn{font-size:clamp(13px,3.6cqw,15px)!important}
+.tlg small{font-size:13px!important}
+@container (max-width:300px){.tlm-btn{display:none}}
