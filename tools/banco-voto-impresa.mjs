@@ -60,6 +60,9 @@ const t = analizza(TESTO, 'https://bianchi.it/');
 prova('telefono fisso scritto nel testo', t.telefono === true);
 prova('indirizzo scritto con CAP', t.indirizzo === true);
 
+const JS = `<html><head><title>Admin TrovaImpresa — Muratura a Rieti</title></head><body><div id="app"></div><script src="a.js"></script></body></html>`;
+prova('sito fatto col JavaScript: titolo grande «non si sa» (null)', analizza(JS, 'https://x.it/').h1 === null);
+prova('pagina con testo e senza h1: manca davvero', analizza('<title>Bianchi Impianti Rieti</title><p>' + 'parola '.repeat(80) + '</p>', 'https://x.it/').h1 === false);
 console.log('B) conto del voto');
 const tutto = { trovato: true, lucchetto: true, telefonoAdatto: true, telefono: true, indirizzo: true, titoloBuono: true, descrizione: true, h1: true, datiStrutturati: true, velocita: { misurata: true, punteggio: 95, secondi: 1.8 } };
 const si = { recensioni: true, foto: true, maps: true }, no = { recensioni: false, foto: false, maps: false };
@@ -78,5 +81,6 @@ prova('il titolo vero finisce nel consiglio', esempio.ko.some((x) => x.s === 'Il
 prova('voti sempre a mezzi punti', [lento, medio, esempio].every((r) => Number.isInteger(r.voto * 2)));
 prova('giudizi giusti', calcolaVoto(tutto, si).giudizio === 'Ottimo: ti trovano bene' && calcolaVoto({ trovato: false }, no).giudizio === 'Perdi molti clienti');
 
+prova('«non si sa» non toglie punti: tutto giusto resta 10', calcolaVoto(Object.assign({}, tutto, { h1: null }), si).voto === 10);
 console.log(`\n${ok} ok, ${ko} rotti`);
 process.exit(ko ? 1 : 0);

@@ -21,6 +21,7 @@
     var ok = [], ko = [];
     var punti = 0, massimo = 0;
     function voce(peso, buona, siTesto, noTesto, noSotto, siSotto) {
+      if (buona === null) return; // non si sa (sito fatto col JavaScript): non conta
       massimo += peso;
       if (buona) { punti += peso; ok.push({ t: siTesto, s: siSotto || '' }); }
       else ko.push({ t: noTesto, s: noSotto || '' });
