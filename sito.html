@@ -10,7 +10,11 @@
      injection del pannello) e sul sito dell'impresa l'indirizzo e' «/»,
      che lui scambia per la nostra home. Questa riga gli dice «gia' fatto»
      e lui non disegna niente. Deve stare PRIMA di ogni altro script. -->
-<script>window.__assistenteTI=true;</script>
+<script>window.__assistenteTI=true;window.__bluScuro=true;window.__barraUnica=1;</script>
+<!-- 12 dic 2026 — anche blu-scuro.js e barra-unica.js (snippet di Netlify, sono di
+     trovaimpresa.com) qui si fermano subito: blu-scuro rileggeva i colori di TUTTA la
+     pagina a ogni modifica e rallentava il telefono. L'unica cosa che cambiava (la
+     parola «Trova» del bollino) ora ha il suo colore nel CSS: .bollino b. -->
 <!-- =====================================================================
      4 dic 2026 — LO STAMPO DEL SITO WEB DELLE IMPRESE (dal 6 dic sera solo Star)
 
@@ -105,7 +109,7 @@
   .piede{background:var(--c1);color:#fff;padding:36px 24px;text-align:center;font-size:16px}
   .piede .social{margin:0 0 18px}
   .bollino{display:inline-flex;align-items:center;gap:10px;background:#fff;color:#1a1a1a;border-radius:999px;padding:10px 20px;font-size:16px;font-weight:700;text-decoration:none;margin-top:6px}
-  .bollino b{color:#0066ff}.bollino b i{color:#c2410c;font-style:normal}
+  .bollino b{color:#0a2a4d}.bollino b i{color:#c2410c;font-style:normal}
   .piede .riga{opacity:.8;margin-top:16px;font-size:15px}
 
   /* ---------- Star: menu ---------- */
@@ -543,7 +547,11 @@
   body.scuro .pd-vai,body.scuro .pd-testo h3 .ic,body.scuro a.lavoro .vai,body.scuro .comprende li .ic{color:var(--c2)}
   @media(max-width:820px){.pd-griglia{grid-template-columns:1fr}.pd-testo{padding:20px}.pd-testo h3{font-size:22px}}
 </style>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<!-- 12 dic 2026 — VELOCITA' (PageSpeed telefono): supabase-js NON blocca piu' la pagina.
+     Si scarica DOPO che il sito e' disegnato (scPronto() qui sotto). I dati del sito
+     li scrive gia' il server dentro la pagina (window.__SITO_D, da sito-host.js),
+     cosi' non si aspetta nemmeno la chiamata a sito_pubblico. -->
+<link rel="preconnect" href="https://nacvrsgkyfavykxjxszu.supabase.co">
 <script src="/js/sito-web-comune.js?v=15"></script>
 <script src="/js/sito-logo.js?v=4"></script>
 <script src="/js/emilia-star.js?v=3"></script>
@@ -556,7 +564,25 @@
   var SU = 'https://nacvrsgkyfavykxjxszu.supabase.co';
   var SK = 'sb_publishable_TnPNRwYVQu3IlwY4GpZsUg_okv0sI0R';
   var esc = function (t) { return window.sitoEsc(t); };
-  var sc = (window.supabase && window.supabase.createClient) ? window.supabase.createClient(SU, SK) : null;
+  /* 12 dic 2026 — supabase-js si carica tardi (vedi il commento in cima): sc resta
+     null finche' non arriva. Chi lo usa prima fa `await scPronto()`. */
+  var sc = null, scAttesa = null;
+  function scPronto() {
+    if (sc) return Promise.resolve(sc);
+    if (!scAttesa) scAttesa = new Promise(function (ok) {
+      var fatto = function () {
+        try { sc = (window.supabase && window.supabase.createClient) ? window.supabase.createClient(SU, SK) : null; } catch (_) { sc = null; }
+        if (!sc) scAttesa = null;   /* non arrivato: la prossima volta si riprova */
+        ok(sc);
+      };
+      if (window.supabase && window.supabase.createClient) return fatto();
+      var t = document.createElement('script');
+      t.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+      t.onload = fatto; t.onerror = fatto;
+      document.head.appendChild(t);
+    });
+    return scAttesa;
+  }
 
   /* icone dei lavori: stanno in js/sito-logo.js (una copia sola) */
   var I = window.SITO_ICONE;
@@ -1064,7 +1090,7 @@
       },
       chi: function () {
         return chiTesto ? '<section class="sez@@SF@@" id="chi"><div class="box chi"><div><h2 class="tit">Chi siamo</h2><p>' + esc(chiTesto) + '</p></div>' +
-          (foto[1] || foto[0] ? '<div class="foto-chi" style="background-image:url(\'' + esc(foto[1] || foto[0]).replace(/'/g, '%27') + '\')"></div>' : '') + '</div></section>' : '<span id="chi"></span>';
+          (foto[1] || foto[0] ? '<div class="foto-chi" data-sfondo="' + esc(foto[1] || foto[0]) + '"></div>' : '') + '</div></section>' : '<span id="chi"></span>';
       },
       foto: function () { return foto.length ? '<section class="sez@@SF@@" id="lavori"><div class="box"><h2 class="tit tit-c">I nostri lavori</h2>' + fotoHtml(foto, true, rit.galleria === 'scorrimento') + '</div></section>' : ''; },
       recensioni: function () { return recensioniHtml(D); },
@@ -1275,6 +1301,7 @@
       if (sop && !sop.giorno) return no('Scegli il giorno del sopralluogo.');
       if (sop && !sop.fascia) return no('Scegli mattina o pomeriggio.');
       if (D.demo) { es.className = 'esito ok'; es.textContent = 'Questo è un sito di esempio: la richiesta non è stata inviata a nessuno. Sul tuo sito, la richiesta arriva a te.'; return; }
+      await scPronto();
       if (!sc) return no('Invio non riuscito. Chiamaci o scrivici su WhatsApp.');
       var scelti = fileScelti.slice();
       if (scelti.length > FILE_MAX_N) return no('Puoi mandare al massimo ' + FILE_MAX_N + ' file. Togline qualcuno.');
@@ -1406,6 +1433,7 @@ function titoloDescr(D){
     }
     document.getElementById('sito').innerHTML = avviso + (Z ? paginaZona(D, P, Z) : P ? paginaLavoro(D, P) : sitoStar(D));
     legaPd();
+    legaSfondi();
     window.__sitoReparto = P ? P.lavoro : '';   /* Emilia sa in che reparto e' il cliente */
     if (Z) { var dove = document.getElementById('m-citta'); if (dove) dove.value = Z.zona; }
     legaFrecce();
@@ -1414,6 +1442,22 @@ function titoloDescr(D){
     legaPrivacy(D); legaArea(D);
     legaWaFisso(D);
     contaSito(D);
+  }
+
+  /* 12 dic 2026 — VELOCITA': le foto di sfondo lontane dall'alto (es. «Chi siamo»)
+     si scaricano solo quando ci si avvicina, cosi' non rubano la linea alla foto
+     grande in cima. Senza IntersectionObserver si mettono subito. */
+  function legaSfondi() {
+    var el = [].slice.call(document.querySelectorAll('[data-sfondo]'));
+    var metti1 = function (x) {
+      var u = x.getAttribute('data-sfondo'); x.removeAttribute('data-sfondo');
+      if (u) x.style.backgroundImage = "url('" + u.replace(/'/g, '%27') + "')";
+    };
+    if (!('IntersectionObserver' in window)) return el.forEach(metti1);
+    var oss = new IntersectionObserver(function (vv) {
+      vv.forEach(function (v) { if (v.isIntersecting) { oss.unobserve(v.target); metti1(v.target); } });
+    }, { rootMargin: '600px 0px' });
+    el.forEach(function (x) { oss.observe(x); });
   }
 
   /* ================= 6 dic 2026 — STATISTICHE: IL SITO CONTA LE VISITE =================
@@ -1466,9 +1510,10 @@ function titoloDescr(D){
           else if (/wa\.me\//i.test(href)) manda('whatsapp', null);
         }, true);
       };
-      if (sc && sc.auth) {
-        sc.auth.getSession().then(function (r) { titolare = !!(r && r.data && r.data.session); via(); }, via);
-      } else via();
+      scPronto().then(function () {
+        if (sc && sc.auth) sc.auth.getSession().then(function (r) { titolare = !!(r && r.data && r.data.session); via(); }, via);
+        else via();
+      }, via);
       window.__sitoTitolare = function () { titolare = true; };   /* chi entra nell'Area impresa smette di contare */
     } catch (_) {}
   }
@@ -1602,6 +1647,7 @@ function titoloDescr(D){
         var em = document.getElementById('ar-email').value.trim(), pw = document.getElementById('ar-pw').value;
         var ms = document.getElementById('ar-msg');
         if (!em || !pw) { ms.textContent = 'Scrivi email e password.'; return; }
+        await scPronto();
         if (!sc) { ms.textContent = 'Non riesco a collegarmi. Riprova tra poco.'; return; }
         ms.textContent = '';
         var r = await sc.auth.signInWithPassword({ email: em, password: pw });
@@ -1687,6 +1733,7 @@ function titoloDescr(D){
         stat = stDemo;
         return disegna();
       }
+      await scPronto();
       if (!sc) return entra('Non riesco a collegarmi. Riprova tra poco.');
       mostra('<div class="ar-vuota">Un momento…</div>');
       var u = await sc.auth.getUser();
@@ -1815,7 +1862,17 @@ function titoloDescr(D){
     /* 11 dic 2026 — EMILIA (js/emilia-star.js): solo sui siti accesi e sull'esempio */
     var emilia = function (D) { try { if (window.emiliaStar) window.emiliaStar(k, D); } catch (_) {} };
     if (DEMO[k]) { metti(DEMO[k]); return emilia(DEMO[k]); }
-    if (!k || !sc) return nonTrovato();
+    /* 12 dic 2026 — i dati scritti dal server (sito-host.js): niente attesa */
+    var pre = window.__SITO_D;
+    if (k && pre && pre.k === k && pre.d && pre.d.sito && pre.d.impresa) {
+      try { metti(pre.d); } catch (e) { return nonTrovato(); }
+      if (pre.d.sito.stato === 'attivo') emilia(pre.d);
+      scPronto();
+      return;
+    }
+    if (!k) return nonTrovato();
+    await scPronto();
+    if (!sc) return nonTrovato();
     try {
       var r = await sc.rpc('sito_pubblico', { _indirizzo: k });
       if (r.error || !r.data || !r.data.sito) return nonTrovato();

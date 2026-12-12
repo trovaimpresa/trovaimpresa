@@ -334,6 +334,30 @@ async function fileDelSito(tipo, k) {
   return risposta(righe.join('\n') + '\n', 'text/plain');
 }
 
+// 12 dic 2026 — VELOCITA' (PageSpeed sul telefono era 85, serve 90+).
+// 1) I dati del sito, gia' letti qui, si scrivono nella pagina (window.__SITO_D):
+//    sito.html li usa subito, senza la seconda chiamata a sito_pubblico.
+// 2) Sulla prima pagina, la foto grande in cima (la cosa piu' grande che Google
+//    misura) si chiede SUBITO, insieme alla pagina, invece che dopo il JavaScript.
+//    Stessa scelta di sito.html: copertina, se no la prima foto (fotoScelte);
+//    niente foto con le testate «colore» e «logo».
+function jsonSicuro(x) {
+  return JSON.stringify(x).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
+}
+function fotoInCima(D) {
+  const s = D.sito || {}, i = D.impresa || {};
+  const t = (s.aspetto || {}).testata;
+  if (t === 'colore' || t === 'logo') return '';
+  const f = (Array.isArray(s.foto) && s.foto.length) ? s.foto : (Array.isArray(D.foto_lavori) ? D.foto_lavori : []);
+  const u = String(i.copertina || f.filter(Boolean)[0] || '');
+  return /^https:\/\//.test(u) ? u : '';
+}
+function veloce(D, k, paginaInterna) {
+  const foto = paginaInterna ? '' : fotoInCima(D);
+  return (foto ? '<link rel="preload" as="image" href="' + esc(foto) + '" fetchpriority="high">\n' : '') +
+    '<script>window.__SITO_D=' + jsonSicuro({ k: k, d: D }) + ';</script>\n';
+}
+
 function chiave(url, host) {
   const m = url.pathname.match(/^\/sito\/([a-z0-9-]+)(\/servizi\/[a-z0-9-]+(\/[a-z0-9-]+)?)?\/?$/i);
   if (m) return m[1].toLowerCase();
@@ -406,7 +430,8 @@ export default async (request, context) => {
     const B = blocco(D, P, Z);
     html = html
       .replace(/<title>Sito<\/title>/, '<title>' + esc(B.titolo) + '</title>')
-      .replace(/<meta name="description" content="">/, B.righe);
+      .replace(/<meta name="description" content="">/, B.righe)
+      .replace('</head>', () => veloce(D, k, !!pz) + '</head>');
 
     const testate = new Headers(risposta.headers);
     testate.set('content-type', 'text/html; charset=utf-8');
