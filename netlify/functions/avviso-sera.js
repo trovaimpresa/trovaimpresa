@@ -99,7 +99,7 @@ exports.handler = async (event) => {
       try { await manda(sb, r.data, msgProva); }
       catch (e) {
         if (e.statusCode === 404 || e.statusCode === 410) { await sb.from('gest_avvisi_sera').delete().eq('id', r.data.id); return no(410, 'Il telefono non accetta più le notifiche: riaccendile.'); }
-        if (/^apns/.test(e.message || '')) { console.error('avviso-sera prova:', e.message); return no(502, 'Apple non ha preso l’avviso. Riprova fra poco.'); }
+        if (/^apns/.test(e.message || '')) { console.error('avviso-sera prova:', e.message); return no(502, 'Apple non ha preso l’avviso (' + String(e.message).replace(/^apns\s*/, '').slice(0, 120) + ').'); }
         throw e;
       }
       return ok({ ok: true });

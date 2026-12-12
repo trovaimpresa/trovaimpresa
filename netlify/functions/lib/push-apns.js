@@ -27,13 +27,15 @@ let jwtCache = null;
 const b64u = b => Buffer.from(b).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 
 function chiaveP8() {
-  let k = String(process.env.APNS_KEY || '').trim();
+  /* 12 dic 2026: la casella di Netlify e' su una riga sola e cambia gli a
+     capo in spazi. Qui si tiene solo il «corpo» della chiave (base64) e si
+     rifanno le righe BEGIN/END come le vuole Node, comunque sia incollata. */
+  const k = String(process.env.APNS_KEY || '')
+    .replace(/\\n/g, '\n')
+    .replace(/-----(BEGIN|END)[A-Z ]*-----/g, '')
+    .replace(/[^A-Za-z0-9+/=]/g, '');
   if (!k) return null;
-  k = k.replace(/\\n/g, '\n');                       // incollata con i \n scritti
-  if (!/BEGIN PRIVATE KEY/.test(k)) {                // incollata senza le righe BEGIN/END
-    k = '-----BEGIN PRIVATE KEY-----\n' + k.replace(/\s+/g, '').match(/.{1,64}/g).join('\n') + '\n-----END PRIVATE KEY-----';
-  }
-  return k;
+  return '-----BEGIN PRIVATE KEY-----\n' + k.match(/.{1,64}/g).join('\n') + '\n-----END PRIVATE KEY-----\n';
 }
 
 function pronta() { return !!(process.env.APNS_KEY_ID && process.env.APNS_TEAM_ID && chiaveP8()); }
@@ -43,7 +45,9 @@ function gettone() {
   if (jwtCache && ora - jwtCache.iat < 50 * 60) return jwtCache.t;
   const h = b64u(JSON.stringify({ alg: 'ES256', kid: process.env.APNS_KEY_ID }));
   const p = b64u(JSON.stringify({ iss: process.env.APNS_TEAM_ID, iat: ora }));
-  const firma = crypto.sign('sha256', Buffer.from(h + '.' + p), { key: crypto.createPrivateKey(chiaveP8()), dsaEncoding: 'ieee-p1363' });
+  let firma;
+  try { firma = crypto.sign('sha256', Buffer.from(h + '.' + p), { key: crypto.createPrivateKey(chiaveP8()), dsaEncoding: 'ieee-p1363' }); }
+  catch (e) { throw new Error('apns chiave: APNS_KEY non leggibile (' + e.message + ')'); }
   jwtCache = { iat: ora, t: h + '.' + p + '.' + b64u(firma) };
   return jwtCache.t;
 }
@@ -63,13 +67,15 @@ function faiEndpoint(topic, token) {
 function unaChiamata(host, topic, token, corpo) {
   return new Promise((ok, ko) => {
     let c;
-    try { c = http2.connect(host); } catch (e) { return ko(e); }
+    let tok;
+    try { tok = gettone(); } catch (e) { return ko(e); }
+    try { c = http2.connect(host); } catch (e) { return ko(new Error('apns rete: ' + e.message)); }
     const fine = (f, v) => { try { c.close(); } catch (_) {} f(v); };
-    c.on('error', e => fine(ko, e));
+    c.on('error', e => fine(ko, new Error('apns rete: ' + e.message)));
     c.setTimeout(10000, () => fine(ko, new Error('apns: tempo scaduto')));
     const req = c.request({
       ':method': 'POST', ':path': '/3/device/' + token,
-      authorization: 'bearer ' + gettone(),
+      authorization: 'bearer ' + tok,
       'apns-topic': topic, 'apns-push-type': 'alert', 'apns-priority': '10',
       'apns-expiration': String(Math.floor(Date.now() / 1000) + 10800),
       'content-type': 'application/json'
@@ -79,7 +85,7 @@ function unaChiamata(host, topic, token, corpo) {
     req.setEncoding('utf8');
     req.on('data', d => { testo += d; });
     req.on('end', () => fine(ok, { stato, testo }));
-    req.on('error', e => fine(ko, e));
+    req.on('error', e => fine(ko, new Error('apns rete: ' + e.message)));
     req.end(corpo);
   });
 }
