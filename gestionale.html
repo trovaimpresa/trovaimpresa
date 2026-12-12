@@ -98,7 +98,9 @@
   .hero-logo{display:block;height:84px;width:auto;margin:0 0 18px}
   .hero-foto{margin:0}
   .hero-foto img{display:block;width:100%;height:auto}
-  @media(min-width:861px){.hero .wrap{align-items:start}.hero-foto{margin:40px -60px 0 0}}
+  @media(min-width:861px){.hero .wrap{align-items:start}.hero-foto{margin:40px 0 0 0}}
+  /* 12 dic 2026 — sui portatili (861-1799 px) la foto usciva a destra di 41 px: la sporgenza di -60px solo sugli schermi grandi */
+  @media(min-width:1800px){.hero-foto{margin-right:-60px}}
   @media(max-width:860px){.hero-logo{height:64px;margin:0 auto 14px}}
   .hero .wrap{display:grid;grid-template-columns:1.02fr 1.28fr;gap:46px;align-items:center}
   h1{font-size:40px;line-height:1.12;letter-spacing:-1px;margin:0 0 14px;color:var(--ink)}
