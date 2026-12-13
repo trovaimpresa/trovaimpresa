@@ -4510,6 +4510,12 @@ body:has(#ti-fondatore) .sheet--grande{
 @media (max-width:880px){
   .aic-btn,.aic-mic{flex:1 1 auto;justify-content:center}
 }
+/* 13 dic 2026 — telefono: pulsanti ≥ 44 px veri. Lo zoom .88 (gestionale-stile.css) li
+   portava a 38,7; mobile.css mette 44 a tutti i button con :not(#id), che pesa come un id:
+   qui serve :not(#aic-z) per vincere. 50 nel codice = 44 a schermo. */
+@media (max-width:600px){
+  .aic-btn.aic-btn:not(#aic-z){min-height:50px}
+}
 
 
 /* ============================================================

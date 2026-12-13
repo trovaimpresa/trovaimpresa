@@ -226,16 +226,17 @@ async function partePagina() {
       caricati.push({ url: r.request().url(), pdf: buf.indexOf("%PDF-") >= 0 && buf.length > 1000 });
       r.fulfill({ status: 200, contentType: "application/json", body: '{"Key":"x"}' });
     });
+    /* il finto non restituisce le righe scritte: il link lo finge qui.
+       13 dic 2026: in rete (page.route), non su window.fetch — supabase-js 2.39.8
+       si tiene il fetch di quando nasce, e il trucco su window.fetch non arrivava
+       (la finestra non si apriva: «Non riesco a creare il link»). */
+    await page.route("**/rest/v1/gest_preventivi_link*", r => {
+      if (r.request().method() !== "POST") return r.fallback();
+      let b = JSON.parse(r.request().postData() || "{}"); b = Array.isArray(b) ? b[0] : b; b.id = "l1";
+      r.fulfill({ status: 201, headers: { "access-control-allow-origin": "*" }, contentType: "application/json", body: JSON.stringify([b]) });
+    });
     await page.goto(base + B.PAGINE.app.url, { waitUntil: "domcontentloaded" });
     await B.PAGINE.app.entra(page);
-    await page.evaluate(() => {   /* il finto non restituisce le righe scritte: il link lo finge qui */
-      const f0 = window.fetch;
-      window.fetch = function (u, o) {
-        const s = String(u && u.url || u), m = (o && o.method) || "GET";
-        if (/rest\/v1\/gest_preventivi_link/.test(s) && m === "POST") { let b = JSON.parse(o.body); b = Array.isArray(b) ? b[0] : b; b.id = "l1"; return Promise.resolve(new Response(JSON.stringify([b]), { status: 201, headers: { "content-type": "application/json" } })); }
-        return f0.apply(this, arguments);
-      };
-    });
     await page.evaluate(() => { const b = document.querySelector('nav.tabs button[data-tab="preventivi"]'); if (b) b.click(); });
     await B.aspetta(page, 1200);
     await page.evaluate(() => window.gestInviaCliente("00000000-0000-4000-8000-000000000402"));
