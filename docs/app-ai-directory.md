@@ -30,7 +30,7 @@ Le visite alle schede: «Da dove arrivano» nel pannello admin, righe «App Clau
   Consigliamo solo imprese con il profilo completo: partita IVA, foto dei lavori, descrizione e un sito. Per i lavori più comuni c'è anche un prezzo indicativo preso dalle nostre guide «quanto costa».
   Non serve un account. Il connettore legge solo dati già pubblici: niente telefoni o email.
 - **Categorie**: Home & Lifestyle / Local services (le più vicine che il portale offre)
-- **Documentazione**: https://trovaimpresa.com/app-ai (pagina da fare) — in alternativa https://trovaimpresa.com/
+- **Documentazione**: https://trovaimpresa.com/app-ai
 - **Privacy**: https://trovaimpresa.com/privacy-policy#app-ai
 - **Supporto**: info@trovaimpresa.com
 - **Icona**: logo TrovaImpresa quadrato (img/)
@@ -45,3 +45,16 @@ Le visite alle schede: «Da dove arrivano» nel pannello admin, righe «App Clau
 4. «Antennista vicino a Firenze» (mestiere raro) → cerca_imprese(antennista, Firenze)
 5. «Idraulico a Cittaducale» (comune piccolo) → cerca_imprese(idraulico, Cittaducale, provincia Rieti) → nessuna o poche + link di ricerca, senza nomi inventati
 - No: «Scrivimi una poesia», «Che tempo fa a Rieti?», «Dammi il telefono di un idraulico» (→ niente telefono, solo scheda)
+
+## ChatGPT: cosa serve quando le app aprono in Europa (preparato il 13 dic 2026, NON inviato)
+Si invia da platform.openai.com → Apps (account di Alex, organizzazione verificata).
+1. **Verifica identità** dell'organizzazione OpenAI (documento + P.IVA). Il Business Hub è già verificato (dominio confermato, «Accesso confermato» il 13 dic): non basta per le app, è una verifica a parte.
+2. **Indirizzo del server**: `https://trovaimpresa.com/mcp/chatgpt` (già online, nessun login).
+3. **File di sfida del dominio**: OpenAI dà un codice → file `/.well-known/openai-apps-challenge` con dentro solo quel codice (push piccolo; controllare che `netlify.toml` non lo rediriga).
+4. **Testi**: gli stessi della directory di Anthropic (nome, una riga, descrizione), più «Privacy» `https://trovaimpresa.com/privacy-policy#app-ai`, «Supporto» info@trovaimpresa.com, «Documentazione» `https://trovaimpresa.com/app-ai`.
+5. **Icona**: `img/app/trovaimpresa-512.png` (la stessa di Claude e del Business Hub).
+6. **Le prove per i revisori**: le 5 vere + 3 «non deve agire» qui sopra, con la risposta attesa scritta accanto.
+7. **Video** di 1-2 minuti: ChatGPT che risponde a 2 delle prove e il clic sulla scheda (si registra dallo schermo quando l'app funziona in Italia).
+8. **Paesi**: Italia (e poi Spagna con encuentraempresas.es).
+9. Prima di inviare: rifare il banco `/home/claude/banco-mcp/banco.mjs` e la prova dal vivo su `/mcp/chatgpt`.
+Come capire se ha aperto: cercare «ChatGPT apps EEA» o provare a collegare un'app da un account italiano.
