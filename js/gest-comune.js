@@ -919,6 +919,17 @@
       src:"/js/gest-documenti-pdf.js?v=13dic-lazy5",
       fn:["prevPdf","incaricoForm","incaricoPdf","ordineForm","ordinePdf","verbaleForm","verbalePdf"],
       sezioni:["preventivi"]
+    },
+    /* 13 dic 2026 — il POS guidato. Fuori esce solo posApri (async, al clic
+       su «⛑️ Fai il POS»: dispatcher di gest-finestre-eventi.js; la scheda
+       del lavoro in gest-riepilogo-schede.js guarda solo che esista).
+       posPdf lo usa solo il file stesso. I suoi ascoltatori (input, change,
+       click) lavorano solo a POS aperto: nessun ponte. Si scarica in
+       silenzio quando si apre Lavori o la pagina del lavoro. */
+    "pos":{
+      src:"/js/gest-pos.js?v=13dic-pos",
+      fn:["posApri"],
+      sezioni:["lavori","lavoro-foto"]
     }
   };
   var promesse={};
