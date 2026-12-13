@@ -22,7 +22,7 @@ Ultimo aggiornamento: 13 dic 2026 (completa il profilo) · prima: 6 dic 2026 ser
 
 ## 🔒 COMPILA IL TUO PROFILO (13 dic 2026)
 - ONLINE (→0acb4e9←, collaudato dal vivo): le imprese NUOVE (iscritte dal 13 dic 10:30 UTC) entrano nel pannello e vedono solo la pagina «Compila il tuo profilo» (`js/completa-profilo.js`): telefono, P.IVA, logo, descrizione (Emilia la scrive), 3 foto si fanno lì; città e mestiere portano a modifica-profilo. «Accedi al sito» diventa verde con 6 cose su 7. Le richieste dei clienti si leggono sempre; «Esci» in alto. Niente percentuali, niente lucchetti, niente fascia (decisione di Alex delle 11:20).
-- DB `sql/2026-12-13-profilo-completo.sql` ESEGUITO: `profilo_stato`/`profilo_mio` (soglia 6, `nuova`), `emilia_requisiti_ok` senza il sito (consigliate da →25← a →35←). Gestionale: `js/profilo-gestionale.js` scrive solo se `sbloccato` (oggi è vero per tutte le già iscritte). Banco `tools/banco-profilo-completo.py`: →41← prove, →15← sabotaggi accusati.
+- DB `sql/2026-12-13-profilo-completo.sql` ESEGUITO: `profilo_stato`/`profilo_mio` (soglia 6, `nuova`), `emilia_requisiti_ok` senza il sito (consigliate da →25← a →35←). Gestionale: `js/profilo-gestionale.js` scrive solo se `sbloccato` (oggi è vero per tutte le già iscritte). Banco `tools/banco-profilo-completo.py`: →42← prove, →15← sabotaggi accusati.
 - DA DECIDERE CON ALEX («poi ci pensiamo»): cosa fare con le imprese GIÀ iscritte (oggi non vedono niente). Poi la mail a tutte (bozza, «invia», mattina presto). `profilo_grazia_fino` (17 imprese) oggi non serve: resta lì.
 
 ## 🗂️ LA TUA SEGRETARIA (Emilia fa le carte) — 13 dic 2026
