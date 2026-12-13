@@ -476,6 +476,15 @@
   .rp-foto.senza{display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--c2) 10%,#fff)}
   .rp-foto.senza .tondino{width:104px;height:104px;border-radius:50%;background:#fff;color:var(--c2s);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 22px rgba(10,42,77,.1)}
   .rp-foto.senza .tondino .ic{width:50px;height:50px}
+  /* 13 dic 2026 — Alex: «sono enormi, troppo sproporzionati». Card SENZA foto = bassa,
+     icona a sinistra e nome a destra (da ~410 a ~110 px). Con la foto resta grande. */
+  .reparto:has(.rp-foto.senza){flex-direction:row;align-items:stretch}
+  .rp-foto.senza{aspect-ratio:auto;flex:0 0 120px}
+  .rp-foto.senza .tondino{width:76px;height:76px}
+  .rp-foto.senza .tondino .ic{width:36px;height:36px}
+  .reparto:has(.rp-foto.senza) .rp-testo{padding:20px 22px;justify-content:center;gap:8px;min-width:0}
+  .reparto:has(.rp-foto.senza) .vai{margin-top:0}
+  @media(max-width:600px){.rp-foto.senza{flex-basis:84px}.rp-foto.senza .tondino{width:58px;height:58px}.rp-foto.senza .tondino .ic{width:28px;height:28px}.reparto:has(.rp-foto.senza) .rp-testo{padding:14px 16px}.reparto:has(.rp-foto.senza) .rp-testo h3{font-size:20px;overflow-wrap:anywhere}}
   .rp-n{position:absolute;right:12px;bottom:12px;display:inline-flex;align-items:center;gap:7px;background:rgba(10,10,10,.68);color:#fff;font-size:15px;font-weight:800;padding:7px 13px;border-radius:30px}
   .rp-n .ic{width:18px;height:18px}
   .rp-testo{display:flex;flex-direction:column;gap:10px;padding:22px 24px 24px;flex:1}
