@@ -18,7 +18,7 @@
     const mm=String(dt.getMonth()+1).padStart(2,"0"),dd=String(dt.getDate()).padStart(2,"0");
     return dt.getFullYear()+"-"+mm+"-"+dd;
   }
-  const SCAD_RIPETI=[[0,"Non si ripete"],[3,"Ogni 3 mesi"],[6,"Ogni 6 mesi"],[12,"Ogni anno"],
+  const SCAD_RIPETI=[[0,"Non si ripete"],[3,"Ogni 3 mesi"],[4,"Ogni 4 mesi (DURC)"],[6,"Ogni 6 mesi"],[12,"Ogni anno"],
                      [24,"Ogni 2 anni"],[36,"Ogni 3 anni"],[60,"Ogni 5 anni"]];
   function _giorniDopo(ds,n){const[y,m,d]=ds.split("-").map(Number);const dt=new Date(y,m-1,d+n);const mm=String(dt.getMonth()+1).padStart(2,"0"),dd=String(dt.getDate()).padStart(2,"0");return dt.getFullYear()+"-"+mm+"-"+dd;}
   /* ============================================================
@@ -387,6 +387,90 @@
       }),
       cards:()=>L.map(s=>scadCard(s,cliMap,oggi,lim,mezMap,lavMap)).join("")
     });
+    try{ scadNovita(oggi); }catch(e){}
+  }
+  /* ============================================================
+     13 dic 2026 (ok di Alex, foto approvata) — LE SCADENZE DI OGNI IMPRESA
+     Servizio gratis per le imprese: patente a crediti, DURC, assicurazione,
+     corsi di sicurezza, visite mediche.
+     - riquadro «Le 5 scadenze di ogni impresa»: un clic e le trovi pronte,
+       metti solo le date. Si vede finche' ne manca almeno una.
+     - «Appena aggiunte»: le ultime salvate in cima (regola di Alex del
+       10 nov: in cima le ultime cose salvate). L'elenco sotto resta per
+       data, cosi' quella che scade domani non finisce in fondo.
+     Solo imprese e artigiani: per gli studi le scadenze sono altre.
+     ============================================================ */
+  const SCAD_PACCHETTO=[
+    {tipo:"Patente a crediti",titolo:"Patente a crediti",ripeti:0,
+     nota:"La patente non scade, ma i certificati dei crediti in pi\u00f9 s\u00ec: metti la data del primo che scade."},
+    {tipo:"DURC",titolo:"DURC",ripeti:4,nota:"Vale 120 giorni."},
+    {tipo:"Assicurazione",titolo:"Assicurazione RC",ripeti:12,nota:""},
+    {tipo:"Corso sicurezza",titolo:"Corso sicurezza",ripeti:60,nota:"L'aggiornamento di solito va fatto ogni 5 anni."},
+    {tipo:"Idoneit\u00e0 sanitaria",titolo:"Visite mediche",ripeti:12,nota:"Per ogni operaio la data si mette anche nella sua scheda in Squadra."}
+  ];
+  function scadPacchettoMancanti(){
+    const aperte=(scadCache||[]).filter(s=>s.stato!=="fatta"&&!s.eliminato_il);
+    return SCAD_PACCHETTO.filter(p=>!aperte.some(s=>s.tipo_pratica===p.tipo));
+  }
+  function scadNovita(oggi){
+    const box=$("#scad-novita");if(!box)return;
+    if(ruoloUtente==='professionista'||!sb||!sbUid){box.innerHTML="";return;}
+    let h="";
+    const manca=scadPacchettoMancanti();
+    if(manca.length){
+      h+='<div class="sc-pacchetto"><div class="sc-pt">Le 5 scadenze di ogni impresa'
+        +'<small>Patente a crediti, DURC, assicurazione, visite mediche, corsi di sicurezza. Tu metti solo le date.</small></div>'
+        +'<button class="btn sc-pbtn" data-action="scad-pacchetto">'+(manca.length===SCAD_PACCHETTO.length?"Aggiungile tutte":("Aggiungi le "+manca.length+" che mancano"))+'</button></div>';
+    }
+    if(scadVista!=="fatte"&&scadVista!=="scadute"){
+      const sette=_giorniDopo(oggi,-7);
+      const nuove=(scadCache||[]).filter(s=>s.stato!=="fatta"&&s.created_at&&String(s.created_at).slice(0,10)>=sette)
+        .sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at))).slice(0,3);
+      if(nuove.length){
+        h+='<div class="sc-nuove"><h3>Appena aggiunte</h3>'+nuove.map(s=>{
+          const q=quando(s.data_scadenza,{});
+          return '<button class="sc-riga" data-action="edit-scad" data-id="'+esc(String(s.id))+'"><span class="sc-nuovo">NUOVA</span>'
+            +'<b>'+esc(s.titolo||"Scadenza")+'</b><span class="sc-q '+(q.classe||"")+'">'+q.testo+'</span></button>';
+        }).join("")+'</div>';
+      }
+    }
+    box.innerHTML=h;
+    /* arrivato dal pannello col pulsante «Aggiungi le 5 scadenze» */
+    try{ if(sessionStorage.getItem("ti_scad_pacchetto")==="1"){ sessionStorage.removeItem("ti_scad_pacchetto"); if(manca.length) scadPacchetto(); } }catch(e){}
+  }
+  function scadPacchetto(){
+    const manca=scadPacchettoMancanti();
+    const c=SCAD_PACCHETTO.map((p,i)=>{
+      const gia=manca.indexOf(p)<0;
+      return '<div class="sc-pk-riga'+(gia?' gia':'')+'"><div class="sc-pk-nome">'+esc(p.titolo)
+        +(p.nota?'<small>'+esc(p.nota)+'</small>':'')+'</div>'
+        +(gia?'<span class="sc-pk-ok">\u2714 gi\u00e0 nelle scadenze</span>'
+             :'<input type="date" id="pk-'+i+'" aria-label="Data di scadenza: '+esc(p.titolo)+'">')+'</div>';
+    }).join("");
+    openSheetGrande("Le 5 scadenze di ogni impresa",
+      '<div class="sh-b"><p class="sh-nota" style="margin-top:0">Metti la data di quelle che hai. Quelle senza data non si salvano. Ti arriva una email 30, 7 e 1 giorno prima.</p>'+c+'</div>',
+      '<button class="btn b-cancel" data-action="close">Annulla</button>'
+      +'<button class="btn-primary b-save" data-action="save-pacchetto">Salva</button>');
+  }
+  async function savePacchetto(){
+    if(!sb||!sbUid){toast("Devi essere loggato");return;}
+    const manca=scadPacchettoMancanti();
+    const righe=[];
+    SCAD_PACCHETTO.forEach((p,i)=>{
+      if(manca.indexOf(p)<0)return;
+      const el=$("#pk-"+i);const d=el&&el.value;
+      if(!d)return;
+      righe.push({user_id:sbUid,mestiere_id:curMestiere(),titolo:p.titolo,tipo_pratica:p.tipo,data_scadenza:d,
+        stato:"aperta",avvisa:true,ripeti_mesi:p.ripeti,note:""});
+    });
+    if(!righe.length){toast("Metti almeno una data");return;}
+    let {error}=await sb.from("gest_scadenze").insert(righe);
+    if(error&&(error.message||"").indexOf("ripeti_mesi")>=0){righe.forEach(r=>delete r.ripeti_mesi);({error}=await sb.from("gest_scadenze").insert(righe));}
+    if(error&&(error.message||"").indexOf("avvisa")>=0){righe.forEach(r=>delete r.avvisa);({error}=await sb.from("gest_scadenze").insert(righe));}
+    if(error){toast("Errore: "+error.message);return;}
+    closeSheet();renderScadenze();
+    try{ rinfresca("calendario","riepilogo"); }catch(e){}
+    toast(righe.length===1?"Scadenza aggiunta \u2714":(righe.length+" scadenze aggiunte \u2714"));
   }
   /* 7 nov 2026 — collaudo della semplicita' (ok di Alex): «Aperta» non si capiva:
      adesso «In tempo»; i pulsanti delle righe si chiamano tutti «Apri». */

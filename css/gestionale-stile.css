@@ -451,3 +451,32 @@ input.emilia-scritto,textarea.emilia-scritto,select.emilia-scritto,
 .ai-riga .ai-riga-mk,.sheet .ai-riga-mk{background:linear-gradient(135deg,#b57edc,#6d2e8f)!important;color:#fff!important}
 .ai-riga .ai-riga-mk::before{content:"\2726 "}
 .ai-riga .ai-riga-t,.sheet .ai-riga-t{color:#6d2e8f!important}
+
+/* ===== 13 dic 2026 (ok di Alex, foto approvata) — LE 5 SCADENZE DI OGNI IMPRESA
+   Riquadro blu in cima allo Scadenzario + «Appena aggiunte» + la finestra
+   con le 5 date. Scritte grandi: niente sotto i 16px. ===== */
+#scad-novita:empty{display:none}
+.sc-pacchetto{display:flex;align-items:center;gap:18px;flex-wrap:wrap;background:#eef4fb;border:1.5px solid #1f6fd1;border-radius:14px;padding:18px 22px;margin:4px 0 20px}
+.sc-pacchetto .sc-pt{flex:1 1 380px;font-size:19px;font-weight:700;color:#0a2a4d}
+.sc-pacchetto .sc-pt small{display:block;font-size:16px;font-weight:500;color:#44546a;margin-top:4px;line-height:1.45}
+.sc-pacchetto .sc-pbtn{font-size:17px;min-height:48px;padding:0 22px;background:#1f6fd1;color:#fff;border:none;border-radius:10px;font-weight:600;cursor:pointer}
+.sc-pacchetto .sc-pbtn:hover{background:#1758ab}
+.sc-nuove{margin:0 0 18px}
+.sc-nuove h3{font-size:15px;font-weight:600;color:var(--testo-3);text-transform:uppercase;letter-spacing:.04em;margin:0 0 8px}
+.sc-nuove .sc-riga{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font-family:inherit;color:var(--testo);background:var(--card);border:1px solid var(--bordo);border-radius:12px;padding:12px 16px;margin-bottom:8px;font-size:17px;cursor:pointer}
+.sc-nuove .sc-riga:hover{background:var(--sfondo)}
+.sc-nuove .sc-riga b{font-weight:600;flex:1;min-width:0}
+.sc-nuove .sc-q{margin-left:auto;color:var(--testo-2);white-space:nowrap}
+.sc-nuove .sc-nuovo{font-size:13px;font-weight:700;color:#1e8e3e;background:#e8f6ef;border-radius:20px;padding:2px 9px;flex:0 0 auto}
+.sc-pk-riga{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:14px 0;border-top:1px solid var(--bordo)}
+.sc-pk-riga:first-of-type{border-top:none}
+.sc-pk-nome{flex:1 1 260px;font-size:18px;font-weight:600;color:var(--testo)}
+.sc-pk-nome small{display:block;font-size:15px;font-weight:400;color:var(--testo-2);margin-top:3px;line-height:1.4}
+.sc-pk-riga input[type=date]{font-size:17px;min-height:46px;padding:0 12px;border:1px solid var(--bordo-forte);border-radius:10px;font-family:inherit}
+.sc-pk-riga.gia .sc-pk-nome{color:var(--testo-2)}
+.sc-pk-ok{font-size:16px;font-weight:600;color:#1e8e3e}
+@media(max-width:600px){
+  .sc-nuove .sc-riga{flex-wrap:wrap}
+  .sc-nuove .sc-q{margin-left:0;flex-basis:100%;padding-left:2px}
+  .sc-pk-riga input[type=date]{width:100%}
+}

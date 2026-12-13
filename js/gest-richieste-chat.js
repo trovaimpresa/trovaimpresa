@@ -899,7 +899,8 @@
          dell'iscrizione», ma il tipo non c'era */
       "Iscrizione all'albo",
       "Altro"]
-    :["DURC","Assicurazione","Revisione mezzo","Bollo","Tagliando","Manutenzione programmata","Certificazione",
+    :[/* 13 dic 2026 — le scadenze di ogni impresa che va in cantiere */
+      "Patente a crediti","DURC","Assicurazione","Corso sicurezza","Revisione mezzo","Bollo","Tagliando","Manutenzione programmata","Certificazione",
       "Pagamento fornitore",
       /* 15 agosto 2026 — le cose che scadono addosso a UNA PERSONA. Prima
          finivano in "Attestati e patentini", un campo di testo libero: ci

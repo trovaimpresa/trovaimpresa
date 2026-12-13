@@ -933,6 +933,9 @@
       renderMezziBlock(mezziLavoroId);try{renderAttrezzature();renderMezzi();}catch(e){}return;
     }
     if(a==="new-scad")return scadForm(null);
+    /* 13 dic 2026 — le 5 scadenze di ogni impresa */
+    if(a==="scad-pacchetto")return scadPacchetto();
+    if(a==="save-pacchetto")return savePacchetto();
     /* "+ Aggiungi una scadenza" dalla scheda della pratica: nasce già collegata.
        Il modulo della scadenza si apre SOPRA quello della pratica: chiudendolo
        si torna alla pratica, quindi qui non chiudo niente. */
