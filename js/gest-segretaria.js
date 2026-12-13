@@ -29,7 +29,7 @@
    ============================================================ */
 const SEG_AUTO=[
   {id:"pagato",   ico:"💶", quando:"Quando il cliente paga",               fa:"Fattura alla commercialista e segnata «pagata»", costo:"Gratis",          gratis:true,  pronto:true},
-  {id:"scontrino",ico:"🧾", quando:"Foto dello scontrino o della fattura", fa:"Spesa segnata sul lavoro giusto e mandata alla commercialista", costo:"1 credito a foto", gratis:false, pronto:false},
+  {id:"scontrino",ico:"🧾", quando:"Foto dello scontrino o della fattura", fa:"Spesa segnata sul lavoro giusto e mandata alla commercialista", costo:"1 credito a foto", gratis:false, pronto:true},
   {id:"finito",   ico:"✅", quando:"Quando un lavoro è finito",            fa:"Fattura pronta da firmare e richiesta di recensione", costo:"1-2 crediti", gratis:false, pronto:false},
   {id:"lettera",  ico:"✉️", quando:"Foto di una lettera (INPS, PEC, multa)", fa:"Ti spiega cosa vogliono e segna la scadenza", costo:"1 credito a foto", gratis:false, pronto:true},
   {id:"cantiere", ico:"🏗️", quando:"Quando apri un cantiere",             fa:"Pacchetto pronto: DURC, visura, patente a crediti, POS, assicurazione", costo:"Gratis", gratis:true, pronto:false},
@@ -73,7 +73,8 @@ function segCard(a){
     +   '<div class="seg-cosa"><div class="seg-quando">'+esc(a.quando)+'</div><div class="seg-fa">'+esc(a.fa)+'</div></div>'
     +   destra+'</div>'
     + '<div class="seg-r2"><span class="seg-tag '+(a.gratis?'seg-gratis':'seg-costa')+'">'+esc(a.costo)+'</span></div>'
-    + (on&&a.id==="pagato"&&segComm!==null?segAChi():'')
+    + (on&&a.id==="scontrino"?segScoBottoni():'')
+    + (on&&(a.id==="pagato"||a.id==="scontrino")&&segComm!==null?segAChi():'')
     + (on&&a.id==="lettera"?segLetBottoni():'')
     + (on&&ultima?'<div class="seg-ultima">Ultima cosa: <b>'+segData(ultima.creato)+'</b> — '+esc(ultima.testo)+'</div>':'')
     + '</div>';
@@ -376,4 +377,329 @@ document.addEventListener("click",e=>{
   if(a){e.preventDefault();segLetAnnulla(a.getAttribute("data-seg-let-annulla"));return;}
   const b=e.target.closest&&e.target.closest("[data-seg-let-data]");
   if(b){e.preventDefault();segLetSegna(b.getAttribute("data-seg-let-data"));}
+});
+
+/* ============================================================
+   AUTOMATISMO N. 2 — «FOTO DELLO SCONTRINO O DELLA FATTURA» (13 dic 2026)
+   Si TOCCA: «Fotografa lo scontrino» nella card (accesa).
+   ⛔ Niente di nuovo da leggere: la stessa lettura di «Bolla del cantiere»
+      e dei Fornitori (ai-fattura, «dati_fattura_fornitore», 1 credito,
+      rimborso se sbaglia). Se ai-fattura non risponde, si legge con
+      ai-cantiere come fa ffFotoLeggi.
+   ⛔ Niente tabella nuova: la spesa e' una riga di gest_spese (come «Spese»
+      nel Lavoro e come gestParlaFoto), la foto va fra i documenti del
+      lavoro (gest_foto tipo «documento»), la merce negli Acquisti del mese.
+   ⛔ Il LAVORO lo propone Emilia (segScoProponi): quello dove si e' lavorato
+      quel giorno (gest_ore), se no l'ultimo dove si e' lavorato nelle due
+      settimane prima, se no il lavoro aperto piu' recente. Un tocco per
+      cambiarlo: si spostano spesa, foto e merce.
+   ⛔ La commercialista: netlify/functions/segretaria-scontrino.js (copiata
+      da segretaria-pagata.js), con la foto in allegato. Una volta sola per
+      spesa; la riga nel diario la scrive il server.
+   ⛔ Stessa spesa gia' segnata (stesso importo, stesso giorno): Emilia NON
+      fa niente da sola, chiede «Segna lo stesso».
+   ⛔ L'AI legge e basta: a scrivere e' la pagina, solo perche' l'utente ha
+      ACCESO l'interruttore. «Annulla» toglie spesa, foto e merce.
+   ============================================================ */
+let segScoOcc=false, segSco=null;
+function segScoStudio(){ try{return typeof ruoloUtente!=="undefined"&&ruoloUtente==="professionista";}catch(e){return false;} }
+function segScoLav(){ return segScoStudio()?"pratica":"lavoro"; }
+function segScoBottoni(){
+  return '<div class="seg-let">'
+    + '<label class="seg-let-btn seg-let-btn--pieno"><span class="seg-let-ic">📷</span><span>Fotografa lo scontrino</span>'
+    +   '<input type="file" accept="image/*" capture="environment" data-seg-scontrino hidden></label>'
+    + '<label class="seg-let-btn"><span>Scegli foto o PDF</span>'
+    +   '<input type="file" accept="image/*,application/pdf" data-seg-scontrino hidden></label>'
+    + '</div><div class="seg-let-st" id="seg-sco-st" aria-live="polite"></div>';
+}
+function segScoSt(t,err){ const st=document.getElementById("seg-sco-st"); if(!st){ if(t&&typeof toast==="function")toast(t); return; } st.className="seg-let-st"+(err?" err":""); st.textContent=t||""; }
+function segScoNomeLav(l){ return typeof _gNomeLav==="function"?_gNomeLav(l):((l&&(l.descrizione||l.dove))||"Lavoro"); }
+function segScoNorm(s){ return String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/\b(srl|s r l|spa|s p a|snc|sas|srls)\b/g,"").replace(/[^a-z0-9]+/g," ").trim(); }
+function segScoOggi(){ return typeof todayStr==="function"?todayStr():new Date().toISOString().slice(0,10); }
+function segScoGiorno(ds){ try{return new Date(ds+"T12:00:00").toLocaleDateString("it-IT",{day:"numeric",month:"long"});}catch(e){return ds;} }
+
+/* i lavori aperti (non finiti), del reparto giusto, i piu' recenti prima */
+async function segScoLavori(uid){
+  const r=await sb.from("gest_lavori").select("id,descrizione,dove,stato,mestiere_id,created_at").eq("user_id",uid).is("eliminato_il",null).order("created_at",{ascending:false}).limit(200);
+  if(!r||r.error)throw new Error("Non riesco a leggere i tuoi lavori. Riprova.");
+  let l=(r.data||[]).filter(x=>x.stato!=="fatto");
+  if(typeof _gNelReparto==="function")l=_gNelReparto(l);
+  return l;
+}
+/* il lavoro giusto: dove si e' lavorato quel giorno, se no l'ultimo nelle 2 settimane prima, se no il piu' recente */
+async function segScoProponi(uid,lav,data){
+  if(!lav.length)return {id:null,perche:""};
+  try{
+    const da=new Date(data+"T12:00:00"); da.setDate(da.getDate()-14);
+    const r=await sb.from("gest_ore").select("lavoro_id,data,ore").eq("user_id",uid).is("eliminato_il",null)
+      .in("lavoro_id",lav.map(l=>l.id)).gte("data",da.toISOString().slice(0,10)).lte("data",data);
+    const ore=(r&&!r.error&&r.data)||[];
+    const quel=ore.filter(o=>o.data===data), som={};
+    quel.forEach(o=>{som[o.lavoro_id]=(som[o.lavoro_id]||0)+(+o.ore||0);});
+    const top=Object.keys(som).sort((a,b)=>som[b]-som[a])[0];
+    if(top)return {id:top,perche:"Ci avete lavorato "+(data===segScoOggi()?"oggi":"il "+segScoGiorno(data))+"."};
+    if(ore.length){
+      const u=ore.slice().sort((a,b)=>a.data<b.data?1:-1)[0];
+      return {id:u.lavoro_id,perche:"È l'ultimo dove avete lavorato ("+segScoGiorno(u.data)+")."};
+    }
+  }catch(e){}
+  return {id:lav[0].id,perche:"È il "+segScoLav()+" aperto più recente."};
+}
+async function segScoFornitore(uid,nome,piva){
+  let lista=(typeof fornCache!=="undefined"&&fornCache&&fornCache.length)?fornCache:null;
+  if(!lista){ try{const r=await sb.from("gest_fornitori").select("id,nome,piva").eq("user_id",uid);lista=(r&&r.data)||[];}catch(e){lista=[];} }
+  const p=String(piva||"").replace(/\D/g,"");
+  if(p.length>=11){const x=lista.find(f=>String(f.piva||"").replace(/\D/g,"")===p);if(x)return x;}
+  const n=segScoNorm(nome); if(!n)return null;
+  return lista.find(f=>segScoNorm(f.nome)===n)||lista.find(f=>{const m=segScoNorm(f.nome);return m.length>3&&(n.indexOf(m)>=0||m.indexOf(n)>=0);})||null;
+}
+
+/* la foto → la lettura (stessa cura di ffFotoLeggi: 1600 px, niente HEIC) */
+async function segScontrino(file){
+  if(!file||segScoOcc)return;
+  if(!window.AI||typeof window.AI.cantiere!=="function"||typeof _aicBase64!=="function"){segScoSt("L'assistente non si è caricato: ricarica la pagina (F5).",true);return;}
+  let blob=file, tipo=file.type||"";
+  if(tipo!=="application/pdf"){
+    const p=typeof preparaFileUpload==="function"?await preparaFileUpload(file,{lato:1600,qualita:0.82}):{file:file};
+    if(p.errore){segScoSt(p.errore,true);return;}
+    blob=p.file; tipo=(p.compressa||!file.type)?"image/jpeg":file.type;
+    if(["image/jpeg","image/png","image/webp"].indexOf(tipo)<0){
+      if(/heic|heif/i.test(file.type||file.name||"")){segScoSt("Questa foto è in un formato che non riesco a leggere (HEIC). Fai una foto nuova dal pulsante.",true);return;}
+      tipo="image/jpeg";
+    }
+  }
+  if(blob.size>5*1024*1024){segScoSt("Il file è troppo grande: massimo 5 MB. Fotografa solo la prima pagina.",true);return;}
+  segScoOcc=true; segScoSt("Emilia sta leggendo lo scontrino… (10 secondi)");
+  let d=null;
+  try{
+    const dati=await _aicBase64(blob);
+    const testo="Leggi questo scontrino (o fattura) di un fornitore.";
+    try{ d=await window.AI.cantiere("dati_fattura_fornitore",testo,{tipo:tipo,dati:dati},true,"ai-fattura"); }
+    catch(e1){ d=await window.AI.cantiere("dati_fattura_fornitore",testo,{tipo:tipo,dati:dati},true); }
+  }catch(e){ segScoOcc=false; segScoSt((e&&e.message)||"Non ci sono riuscita. Riprova fra un attimo.",true); return; }
+  segScoOcc=false;
+  if(!d){segScoSt("");return;}   /* crediti finiti: la finestra l'ha gia' mostrata l'AI */
+  if(d.leggibile===false){segScoSt("Non riesco a leggerlo: la foto è sfocata o non è uno scontrino. Rifallo dritto, con più luce, e che si veda il totale.",true);return;}
+  segScoSt("");
+  await segScontrinoLetto(d,blob,tipo);
+}
+
+/* quello che Emilia ha letto → cosa manca? se non manca niente segna subito */
+window.segScontrinoLetto=async function(d,blob,tipo){
+  const uid=(typeof sbUid!=="undefined"&&sbUid)||window.sbUid;
+  const tot=+d.totale;
+  const oggi=segScoOggi();
+  const data=(/^\d{4}-\d{2}-\d{2}$/.test(d.data||"")&&d.data<=oggi)?d.data:oggi;
+  const forn=segLetCorto(d.fornitore,50);
+  const cosa=String(d.cosa||"").trim()||"Materiale";
+  let lav=[], prop={id:null,perche:""};
+  try{ lav=await segScoLavori(uid); prop=await segScoProponi(uid,lav,data); }catch(e){ segScoSt((e&&e.message)||"Riprova.",true); return; }
+  const fo=await segScoFornitore(uid,d.fornitore,d.partita_iva);
+  segSco={d:d,blob:blob,tipo:tipo,uid:uid,importo:(isFinite(tot)&&tot>0)?Math.round(tot*100)/100:null,data:data,
+    descr:(cosa+(forn?" — "+forn:"")).slice(0,300),forn:forn,fornId:fo?fo.id:null,
+    merce:typeof acqPulisci==="function"?acqPulisci(d.righe):[],lavori:lav,lavId:prop.id,perche:prop.perche,
+    fatto:null,doppia:false,mail:null};
+  /* la stessa spesa due volte e' una spesa doppia (e una email doppia alla commercialista) */
+  if(segSco.importo!=null){
+    try{
+      const r=await sb.from("gest_spese").select("id").eq("user_id",uid).is("eliminato_il",null).eq("data",data).eq("importo",segSco.importo).limit(1);
+      segSco.doppia=!!(r&&!r.error&&r.data&&r.data.length);
+    }catch(e){}
+  }
+  if(segSco.importo!=null&&segSco.lavId&&!segSco.doppia)await segScoSegna();
+  else segScoMostra();
+};
+
+/* segna davvero: spesa, foto, merce, poi la email alla commercialista */
+async function segScoSegna(){
+  const S=segSco; if(!S||S.fatto)return;
+  const uid=S.uid;
+  const f={spesaId:null,fotoId:null,fotoPath:null,acq:[]};
+  const riga={user_id:uid,lavoro_id:S.lavId,descrizione:S.descr,importo:S.importo,data:S.data};
+  if(S.fornId)riga.fornitore_id=S.fornId;
+  const r=await sb.from("gest_spese").insert(riga).select("id");
+  if(!r||r.error||!r.data||!r.data.length){ if(typeof toast==="function")toast("⚠️ Spesa non segnata: "+((r&&r.error&&r.error.message)||"riprova")); segScoMostra(); return; }
+  f.spesaId=r.data[0].id; S.fatto=f;
+  /* la foto fra i documenti del lavoro (come gestParlaFoto) */
+  try{
+    const est=S.tipo==="application/pdf"?"pdf":"jpg";
+    const nome=("scontrino-"+(S.forn||"spesa").replace(/[^a-zA-Z0-9]+/g,"-").slice(0,30)+"-"+S.data+"."+est);
+    const path=uid+"/"+S.lavId+"/doc/"+Date.now()+"_"+nome;
+    const up=await sb.storage.from("gestionale-foto").upload(path,S.blob,{contentType:S.tipo});
+    if(!up.error){
+      const ins=await sb.from("gest_foto").insert({user_id:uid,lavoro_id:S.lavId,tipo:"documento",operatore:"Capo",storage_path:path,nome_file:nome}).select("id");
+      if(ins.error||!ins.data||!ins.data.length){ if(typeof _fileOrfano==="function")await _fileOrfano("gestionale-foto",path); }
+      else{ f.fotoId=ins.data[0].id; f.fotoPath=path; }
+    }
+  }catch(e){}
+  /* la merce negli Acquisti del mese */
+  if(S.merce.length){
+    try{
+      const mid=typeof curMestiere==="function"?curMestiere():null;
+      const righe=S.merce.map(m=>({user_id:uid,mestiere_id:mid,fattura_id:null,fornitore_id:S.fornId||null,lavoro_id:S.lavId,
+        data:S.data,descrizione:m.nome,quantita:m.quantita,unita:m.unita||null,prezzo_unitario:m.prezzo_unitario,importo:m.importo}));
+      const a=await sb.from("gest_acquisti").insert(righe).select("id");
+      if(a&&!a.error&&a.data)f.acq=a.data.map(x=>x.id);
+    }catch(e){}
+  }
+  S.mail=await segScoManda(S);
+  /* il server scrive il diario quando decide (mandata, manca email, tetti); se non ha risposto lo scrive la pagina */
+  if(!S.mail.ok&&["senza_email","impresa","sito","quota","spenta"].indexOf(S.mail.codice)<0){
+    try{ await sb.from("gest_segretaria_diario").insert({user_id:uid,automatismo:"scontrino",testo:("Spesa di "+segLetEuro(S.importo)+(S.forn?" da "+S.forn:"")+" segnata. Alla commercialista non è partita: "+(S.mail.error||"riprova")).slice(0,300),link_tipo:"spesa",link_id:String(f.spesaId)}); }catch(e){}
+  }
+  try{ if(typeof rinfresca==="function")rinfresca("lavori","giornate","riepilogo","fornitori"); }catch(e){}
+  segScoMostra();
+  const s=document.getElementById("segretaria"); if(s&&s.classList.contains("active"))renderSegretaria();
+}
+
+/* alla commercialista: la foto nel deposito privato, poi il server la manda e scrive il diario */
+async function segScoManda(S){
+  try{
+    const ss=await sb.auth.getSession(), tk=ss&&ss.data&&ss.data.session&&ss.data.session.access_token;
+    const ac=await sb.from("gest_azienda").select("comm_email").eq("user_id",S.uid).maybeSingle();
+    const em=String(ac&&ac.data&&ac.data.comm_email||"").trim();
+    const ok=/^[^\s@<>,;"]+@[^\s@<>,;"]+\.[a-z]{2,}$/i.test(em);
+    let percorso="";
+    if(ok){
+      percorso=S.uid+"/email-documenti/seg-sco-"+S.fatto.spesaId+"-"+Date.now()+"."+(S.tipo==="application/pdf"?"pdf":S.tipo==="image/png"?"png":S.tipo==="image/webp"?"webp":"jpg");
+      const up=await sb.storage.from("gestionale-foto").upload(percorso,S.blob,{contentType:S.tipo,upsert:false});
+      if(up.error)return {ok:false,error:"non sono riuscita a caricare la foto"};
+    }
+    const rr=await fetch("/.netlify/functions/segretaria-scontrino",{method:"POST",
+      headers:{"Content-Type":"application/json","Authorization":"Bearer "+(tk||"")},
+      body:JSON.stringify({spesa_id:S.fatto.spesaId,percorso:percorso})});
+    return await rr.json().catch(()=>({ok:false,error:"risposta non valida"}));
+  }catch(e){ return {ok:false,error:"rete assente"}; }
+}
+
+function segScoMostra(){
+  const S=segSco; if(!S)return;
+  const L=segScoLav(), Lm=L.charAt(0).toUpperCase()+L.slice(1);
+  const lavSel=S.lavori.find(l=>String(l.id)===String(S.lavId));
+  const altri=S.lavori.filter(l=>String(l.id)!==String(S.lavId));
+  const righe='<div class="seg-let-tre">'
+    + '<div class="seg-let-r"><span>Quanto</span>'+(S.importo!=null?'<b class="seg-sco-eur">'+segLetEuro(S.importo)+'</b>'
+        :'<div class="seg-sco-imp"><input type="text" inputmode="decimal" id="seg-sco-imp" placeholder="es. 45,30" aria-label="Quanto hai speso"><span>€</span></div>')+'</div>'
+    + '<div class="seg-let-r"><span>Da chi</span><b>'+esc(S.forn||"Non si legge")+'</b></div>'
+    + '<div class="seg-let-r"><span>Cosa</span><b>'+esc(String(S.d.cosa||"Materiale"))+'</b></div>'
+    + '<div class="seg-let-r"><span>Giorno</span><b>'+esc(S.data===segScoOggi()?"Oggi":segScoGiorno(S.data))+'</b></div>'
+    + '</div>';
+  /* il lavoro: quello proposto grande, gli altri a un tocco */
+  let lavH='<div class="sh-b seg-sco-lav"><div class="sh-tit">Su quale '+L+'</div>';
+  if(lavSel){
+    lavH+='<div class="seg-sco-scelto"><span class="seg-sco-ok">✔</span><b>'+esc(segScoNomeLav(lavSel))+'</b></div>'
+      + (S.perche?'<div class="seg-sco-perche">'+esc(S.perche)+'</div>':'');
+  }else{
+    lavH+='<div class="seg-manca"><span>'+(S.lavori.length?'Tocca il '+L+' giusto.':'Non hai '+L+' aperti: scrivi il nome e lo creo io.')+'</span></div>';
+  }
+  if(altri.length){
+    lavH+='<div class="seg-sco-altri-t">'+(lavSel?'Non è questo? Tocca quello giusto:':'I tuoi '+L+' aperti:')+'</div><div class="seg-sco-chips">'
+      + altri.slice(0,6).map(l=>'<button type="button" class="seg-sco-chip" data-seg-sco-lav="'+esc(String(l.id))+'">'+esc(segScoNomeLav(l))+'</button>').join("")+'</div>';
+    if(altri.length>6)lavH+='<select class="seg-sco-sel" data-seg-sco-sel aria-label="Altri '+L+'"><option value="">Altri '+L+' ('+(altri.length-6)+')…</option>'
+      + altri.slice(6).map(l=>'<option value="'+esc(String(l.id))+'">'+esc(segScoNomeLav(l))+'</option>').join("")+'</select>';
+  }
+  if(!S.lavori.length&&!S.fatto)lavH+='<input type="text" id="seg-sco-nuovo" class="seg-sco-nuovo" placeholder="Nome del '+L+'" aria-label="Nome del '+L+'">';
+  lavH+='</div>';
+  /* cosa ha fatto Emilia: solo le cose fatte davvero */
+  const ok=t=>'<li class="ok"><span class="seg-let-v">✔</span><span>'+t+'</span></li>';
+  const no=t=>'<li class="no"><span class="seg-let-v">!</span><span>'+t+'</span></li>';
+  let destra, titolo;
+  if(S.fatto){
+    const f=S.fatto, m=S.mail||{};
+    let fatti=ok("Ho segnato la spesa di <b>"+segLetEuro(S.importo)+"</b> sul "+L+" <b>«"+esc(segScoNomeLav(lavSel))+"»</b>.");
+    fatti+=f.fotoId?ok("Ho messo la foto fra i documenti del "+L+"."):no("La foto non sono riuscita a salvarla.");
+    if(f.acq.length)fatti+=ok("Ho messo la merce ("+f.acq.length+(f.acq.length===1?" riga":" righe")+") negli Acquisti del mese.");
+    if(m.ok&&!m.gia)fatti+=ok("L'ho mandata alla commercialista (<b>"+esc(m.a||"")+"</b>).");
+    else if(m.gia)fatti+=ok("Alla commercialista era già stata mandata.");
+    else if(m.codice==="senza_email")fatti+=no("Non l'ho mandata alla commercialista: manca la sua email.")+'<li class="seg-let-data"><button type="button" class="seg-scrivi" data-action="commercialista">Scrivi la sua email</button></li>';
+    else if(m.codice!=="spenta")fatti+=no("Alla commercialista non è partita: "+esc(m.error||"riprova più tardi")+".");
+    titolo='<span class="seg-let-h">Emilia ha segnato la spesa</span>';
+    destra='<div class="sh-b seg-let-fatto"><div class="sh-tit">Cosa ho già fatto io</div><ul class="seg-let-ul">'+fatti+'</ul>'
+      + '<button type="button" class="seg-link" data-seg-sco-annulla>Annulla quello che ho fatto</button>'
+      + '<p class="sh-nota">Letto dall\'AI: controlla l\'importo sullo scontrino.</p></div>';
+  }else{
+    const motivo=S.doppia?'Ho già una spesa di <b>'+segLetEuro(S.importo)+'</b> del '+esc(segScoGiorno(S.data))+'. Forse l\'hai già fotografato: non ho fatto niente.'
+      : S.importo==null?'Non leggo il totale: scrivilo tu.' : 'Dimmi su quale '+L+' va.';
+    titolo='<span class="seg-let-h">Emilia ha letto lo scontrino</span>';
+    destra='<div class="sh-b seg-let-fatto"><div class="sh-tit">Prima di segnarla</div><ul class="seg-let-ul">'+no(motivo)+'</ul>'
+      + '</div>';
+  }
+  openSheetGrande(titolo,
+    '<div class="sh-cols"><div class="sh-col"><div class="sh-b"><div class="sh-tit">Cosa dice</div>'+righe+'</div>'+lavH+'</div>'
+    + '<div class="sh-col">'+destra+'</div></div>',
+    S.fatto?'<button class="btn-primary" data-action="close">Ho capito</button>'
+      :'<button class="btn b-cancel" data-action="close">Annulla</button><button type="button" class="btn-primary" data-seg-sco-vai>'+(S.doppia?'Segna lo stesso':'Segna la spesa')+'</button>');
+}
+
+/* un tocco su un altro lavoro: prima di segnare cambia la scelta, dopo sposta spesa, foto e merce */
+async function segScoCambia(id){
+  const S=segSco; if(!S||!id)return;
+  if(!S.fatto){ S.lavId=id; S.perche=""; segScoMostra(); return; }
+  const f=S.fatto;
+  const r=await sb.from("gest_spese").update({lavoro_id:id}).eq("id",f.spesaId).eq("user_id",S.uid).select("id");
+  if(!r||r.error||!r.data||!r.data.length){ if(typeof toast==="function")toast("⚠️ Non sono riuscita a spostarla. Riprova."); return; }
+  try{ if(f.fotoId)await sb.from("gest_foto").update({lavoro_id:id}).eq("id",f.fotoId).eq("user_id",S.uid).select("id"); }catch(e){}
+  try{ if(f.acq.length)await sb.from("gest_acquisti").update({lavoro_id:id}).in("id",f.acq).eq("user_id",S.uid).select("id"); }catch(e){}
+  S.lavId=id; S.perche="";
+  const nome=segScoNomeLav(S.lavori.find(l=>String(l.id)===String(id)));
+  try{ await sb.from("gest_segretaria_diario").insert({user_id:S.uid,automatismo:"scontrino",testo:("Spesa di "+segLetEuro(S.importo)+" spostata su «"+nome+"»").slice(0,300),link_tipo:"spesa",link_id:String(f.spesaId)}); }catch(e){}
+  try{ if(typeof rinfresca==="function")rinfresca("lavori","riepilogo"); }catch(e){}
+  segScoMostra();
+  if(typeof toast==="function")toast("Spostata su «"+nome+"» ✔");
+  const s=document.getElementById("segretaria"); if(s&&s.classList.contains("active"))renderSegretaria();
+}
+
+/* «Segna la spesa» quando mancava l'importo o il lavoro (o era doppia) */
+async function segScoVai(btn){
+  const S=segSco; if(!S||S.fatto)return;
+  if(S.importo==null){
+    const inp=document.getElementById("seg-sco-imp");
+    const n=parseFloat(String(inp&&inp.value||"").replace(/[^\d,.-]/g,"").replace(/\.(?=\d{3}(\D|$))/g,"").replace(",","."));
+    if(!(isFinite(n)&&n>0)){ if(typeof campoManca==="function")campoManca(inp,"Scrivi quanto hai speso, per esempio 45,30."); return; }
+    S.importo=Math.round(n*100)/100;
+  }
+  if(!S.lavId){
+    const nu=document.getElementById("seg-sco-nuovo"), v=nu&&nu.value.trim();
+    if(!v){ if(nu&&typeof campoManca==="function")campoManca(nu,"Scrivi il nome del "+segScoLav()+"."); else if(typeof toast==="function")toast("Tocca il "+segScoLav()+" giusto."); return; }
+    const mid=typeof curMestiere==="function"?curMestiere():null;
+    const r=await sb.from("gest_lavori").insert({user_id:S.uid,mestiere_id:mid,descrizione:v.slice(0,120),stato:"in_corso",data_prevista:S.data}).select("id,descrizione,dove,stato,mestiere_id");
+    if(!r||r.error||!r.data||!r.data.length){ if(typeof toast==="function")toast("Non riesco a creare il "+segScoLav()+". Riprova."); return; }
+    S.lavori.unshift(r.data[0]); S.lavId=r.data[0].id;
+  }
+  if(btn){btn.disabled=true;btn.textContent="Segno…";}
+  await segScoSegna();
+}
+
+/* «Annulla»: via spesa, foto e merce (col Cestino attivo ci finiscono dentro) */
+async function segScoAnnulla(){
+  const S=segSco; if(!S||!S.fatto)return;
+  const m=S.mail||{};
+  const testo="Tolgo la spesa di "+segLetEuro(S.importo)+", la foto e la merce."+(m.ok?" La email alla commercialista è già partita: dille tu di non contarla.":"");
+  if(!(await tiChiedi(testo,{titolo:"Annullo quello che ho fatto?",si:"Sì, annulla",no:"No",rosso:true})))return;
+  const f=S.fatto;
+  const x=await sb.from("gest_spese").delete().eq("id",f.spesaId).eq("user_id",S.uid).select("id");
+  if(x.error||!x.data||!x.data.length){ if(typeof toast==="function")toast("Non sono riuscita ad annullare. Riprova."); return; }
+  try{ if(f.fotoId)await sb.from("gest_foto").delete().eq("id",f.fotoId).eq("user_id",S.uid).select("id"); }catch(e){}
+  try{ if(f.fotoPath&&!(window.cestinoAttivo&&window.cestinoAttivo()))await sb.storage.from("gestionale-foto").remove([f.fotoPath]); }catch(e){}
+  try{ if(f.acq.length)await sb.from("gest_acquisti").delete().in("id",f.acq).eq("user_id",S.uid).select("id"); }catch(e){}
+  try{ await sb.from("gest_segretaria_diario").insert({user_id:S.uid,automatismo:"scontrino",testo:("Annullato: spesa di "+segLetEuro(S.importo)+(S.forn?" ("+S.forn+")":"")+" tolta"+(m.ok?". Avvisa la commercialista di non contarla":"")).slice(0,300)}); }catch(e){}
+  segSco=null;
+  if(typeof closeSheet==="function")closeSheet();
+  try{ if(typeof rinfresca==="function")rinfresca("lavori","riepilogo","fornitori"); }catch(e){}
+  const s=document.getElementById("segretaria"); if(s&&s.classList.contains("active"))renderSegretaria();
+  if(typeof toast==="function")toast("Annullato ✔");
+}
+
+document.addEventListener("change",e=>{
+  const t=e.target; if(!t||!t.matches)return;
+  if(t.matches("input[data-seg-scontrino]")){ const f=t.files&&t.files[0]; t.value=""; if(f)segScontrino(f); return; }
+  if(t.matches("select[data-seg-sco-sel]")&&t.value)segScoCambia(t.value);
+});
+document.addEventListener("click",e=>{
+  const c=e.target.closest&&e.target.closest("[data-seg-sco-lav]");
+  if(c){e.preventDefault();segScoCambia(c.getAttribute("data-seg-sco-lav"));return;}
+  const v=e.target.closest&&e.target.closest("[data-seg-sco-vai]");
+  if(v){e.preventDefault();segScoVai(v);return;}
+  const a=e.target.closest&&e.target.closest("[data-seg-sco-annulla]");
+  if(a){e.preventDefault();segScoAnnulla();}
 });
