@@ -47,6 +47,11 @@
    sotto non devono scontrarsi con quelli degli altri file del gestionale,
    che vivono tutti nella stessa pagina. Fuori esce una cosa sola:
    window.gestCapitolato (serve ai banchi di prova).
+
+   ⛔ 13 dic 2026 — ARRIVA AL PRIMO USO: non si scarica più all'apertura del
+   gestionale. Lo scarica js/gest-comune.js (PEZZI["capitolato"]) quando si
+   apre la voce «Capitolato» o al primo clic su «📋 Capitolato» (il «ponte»).
+   Chi lo usa da fuori: prima await caricaPezzo("capitolato").
    ============================================================ */
 (function(){
   "use strict";

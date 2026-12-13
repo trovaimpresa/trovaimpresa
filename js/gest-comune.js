@@ -861,6 +861,16 @@
           "renderPrezzario","prezzoForm","savePrezzo","delPrezzo","pzApriFile",
           "pzAnnullaImport","pzEsegui","computoAPreventivo","computoAParcella"],
       sezioni:["computi","sal","prezzario"]
+    },
+    /* 13 dic 2026 — il capitolato. Nessuno usa i suoi pezzi SUBITO: fuori
+       escono solo renderCapitolati (voce «Capitolato» del menu) e
+       window.gestCapitolato (lo usano i banchi, dopo caricaPezzo). Il pulsante
+       «📋 Capitolato» (Preventivi, Computo, Chat con AI) lo regge il «ponte»
+       qui sotto: al primo clic scarica il file e apre il capitolato. */
+    "capitolato":{
+      src:"/js/gest-capitolato.js?v=13dic-lazy4",
+      fn:["renderCapitolati"],
+      sezioni:["capitolati"]
     }
   };
   var promesse={};
@@ -905,6 +915,25 @@
         return vera.apply(this,arguments);
       };
       window[n]=segnaposto;
+    });
+  });
+
+  /* IL PONTE DEL CAPITOLATO — il pulsante «📋 Capitolato» (data-action
+     «prev-capitolato») lo ascolta gest-capitolato.js. Finché il file non è
+     arrivato lo prende questo: scarica il file e apre il capitolato.
+     Dopo, se ne occupa solo il file (qui si esce subito). Se si clicca due
+     volte mentre scarica, si apre una volta sola: l'ultimo cliccato. */
+  var capAspetta=null;
+  document.addEventListener("click",function(e){
+    var t=e.target&&e.target.closest?e.target.closest('[data-action="prev-capitolato"]'):null;
+    if(!t||PEZZI.capitolato.pronto) return;
+    var prima=capAspetta!==null;
+    capAspetta=t.dataset.id;
+    if(prima) return;
+    caricaPezzo("capitolato").then(function(ok){
+      var id=capAspetta; capAspetta=null;
+      if(ok&&window.gestCapitolato&&typeof window.gestCapitolato.apri==="function") return window.gestCapitolato.apri(id);
+      if(typeof toast==="function") toast("⚠️ Il capitolato non si è caricato: controlla la linea e riprova.");
     });
   });
 

@@ -172,6 +172,7 @@ const ID = n => "00000000-0000-4000-8000-" + String(n).padStart(12, "0");
       await P.apri(page, "preventivi"); await B.aspetta(page, 1200);
       const n4 = await page.evaluate(() => window.__pdfFatti || 0);
       await page.evaluate(async (pid) => {
+        if (window.caricaPezzo) await caricaPezzo("capitolato"); /* 13 dic: arriva al primo uso */
         await gestCapitolato.apri(pid); await new Promise(r => setTimeout(r, 1500));
         document.querySelector('[data-action="cap-voce-add"]').click(); await new Promise(r => setTimeout(r, 100));
         document.querySelectorAll("#cp-voci .cap-voce").forEach((v, i) => { v.querySelector(".cp-v-tit").value = "Lavorazione numero " + (i + 1);
