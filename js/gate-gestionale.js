@@ -509,7 +509,11 @@
      Spento = il cancello fa quello di sempre. Acceso = entra anche chi e'
      iscritto senza piano, e chi non paga passa dal profilo minimo. */
   var BASE_APERTA = (window.GESTIONALE_BASE_APERTO === true);
-  var PROFILO_MINIMO_ATTIVO = BASE_APERTA;
+  /* ⛔ 13 dic 2026 — SPENTO: al suo posto js/profilo-gestionale.js (si entra,
+     si guarda, non si scrive finche' profilo_mio() non dice «sbloccato»).
+     Le voci sono quelle della fascia blu dei pannelli, non piu' queste 7.
+     ?profilo=prova mostra ancora la vecchia schermata (solo anteprima). */
+  var PROFILO_MINIMO_ATTIVO = false;
   var DESCR_MIN = 100;           /* caratteri minimi della descrizione */
   var DESCR_MAX_FREE = 200;      /* il piano Free non ne accetta di piu' (vedi modifica-profilo.html) */
   var COLONNE_PROFILO = 'nome_attivita, nome, mestiere, mestieri, citta, telefono, descrizione, logo_url, email_confermata, piano, premium_scadenza, premium_pagato, vetrina_attiva';

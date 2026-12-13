@@ -210,6 +210,8 @@ exports.handler = async function(event) {
         frase: 'la FRASE sotto il nome dell\'impresa, in alto nella prima pagina del sito: UNA frase sola, massimo 100 caratteri, che dica cosa fa l\'impresa e dove.',
         chi: 'il testo «Chi siamo» del sito: 2-4 frasi brevi, massimo 550 caratteri, su come lavora l\'impresa.',
         t: 'la descrizione del lavoro «' + t(d.lavoro, 60) + '» sulla sua pagina del sito: 2-4 frasi brevi, fra 120 e 450 caratteri, che spieghino al cliente cosa facciamo in quel lavoro.',
+        /* 13 dic 2026 — «Emilia la scrive per te» nella fascia «completa il profilo» dei pannelli */
+        descr: 'la DESCRIZIONE dell\'impresa sulla sua scheda pubblica di TrovaImpresa: 3-5 frasi brevi, fra 200 e 480 caratteri, che dicano cosa fa l\'impresa, in che zona lavora e come lavora con i clienti.',
         v: 'l\'elenco «Cosa comprende» del lavoro «' + t(d.lavoro, 60) + '»: da 3 a 6 voci, UNA PER RIGA, ognuna massimo 60 caratteri, senza trattini, numeri o punti all\'inizio.'
       };
       const campo = CAMPI[d.campo] ? d.campo : null;
