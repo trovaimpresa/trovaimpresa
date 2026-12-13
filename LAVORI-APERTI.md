@@ -13,6 +13,13 @@ Ultimo aggiornamento: 6 dic 2026 sera (Sito Star funzione 4, statistiche) · pri
 - **A gennaio 2027**: togliere «il bonus se paghi entro il 31 dicembre» dalla description dell'impianto elettrico.
 - 8 dic: guida cappotto (pos →15←) ritoccata SENZA prezzi nuovi (Alex non ha prezzi suoi del cappotto: i prezzi restano quelli che c'erano): data dicembre 2026, interno →40–80← ovunque, detrazioni coi numeri (50/36, esempio, tetto 2027 →96.000←), +3 domande (100 mq, durata, detrazione 2027) anche nel JSON-LD. **A gennaio 2027**: ricontrollare le detrazioni 2027 con la legge di bilancio definitiva e correggere riquadro e domanda.
 
+## 🗂️ LA TUA SEGRETARIA (Emilia fa le carte) — 13 dic 2026
+- Contenitore FATTO (anteprima approvata, «In arrivo» visibili): voce «La tua segretaria» in vista sotto Riepilogo (`js/gest-menu-corto.js` PRINCIPALI), sezione `#segretaria`, `js/gest-segretaria.js` (elenco `SEG_AUTO`, interruttori, diario «Cosa ha fatto Emilia», ultimi in cima), `css/segretaria.css`. Vale per impresa, artigiano e studio (stesso `gestionale-app.html`). Tabelle `gest_segretaria` + `gest_segretaria_diario`: `sql/2026-12-13-segretaria.sql` (vedi stato in fondo alla voce).
+- Regola di fondo di Alex: parte da una cosa che si tocca (foto, scontrino, pulsante «finito»), mai da un modulo; parole semplici e concrete (quanto, entro quando); alla fine Emilia dice sempre cosa ha fatto. Frase: «Tu sai fare il tuo lavoro. Le carte le fa Emilia.»
+- Per accendere un automatismo: `pronto:true` in `SEG_AUTO` + il lavoro vero legge `gest_segretaria.acceso` e scrive una riga nel diario.
+- Prossimi (uno per chat): n. 1 «il cliente paga» (copiare da `gestionale-sito.js`/`manda-lucia.js`) o n. 4 «foto di una lettera». POS guidato non c'è ancora nel repo.
+- Stato sql: DA ESEGUIRE (il permesso per il database è stato bloccato il 13 dic).
+
 ## 👩 EMILIA, l'assistente AI ovunque (11 dic 2026)
 - Piano approvato da Alex: 1 gestionale ✅ · 2 «Casella di Emilia» nel pannello admin + Claude la legge ogni mattina (attività programmata) + avviso · 3 pannelli Impresa/Artigiano/Professionisti · 4 sito (la nuvoletta `js/assistente-trovaimpresa.js` diventa Emilia) · 5 Star (MAI prezzi, aiuta a scrivere la richiesta, tetto di messaggi per sito) · 6 Giornate (app operaio). Nomi di Alex: «sito» = trovaimpresa.com, «Star» = i siti delle imprese.
 - Pezzo 1 ONLINE (→e5b6c73←, collaudato dal vivo 1920 e 375, messaggio di prova cancellato): menu «Emilia», faccia «E» (`#chat .em-*` in `css/gestionale.css`, faccina delle bolle con `::before`), `[assistenza]` → «Sì, mandalo all'assistenza» scrive in `supporto_messaggi` (origine gestionale, testo «Da Emilia — …») + `supporto-avviso`; se fallisce torna alla strada vecchia. Prompt: «Ti chiami Emilia», parla al femminile.

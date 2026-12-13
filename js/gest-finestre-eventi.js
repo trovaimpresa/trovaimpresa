@@ -32,7 +32,7 @@
     report:_rt("renderReport"), galleria:_rt("renderGalleria"), mappa:_rt("renderMappa"),
     richieste:_rt("renderRichieste"), dalsito:_rt("renderDalSito"), fornitori:_rt("renderFornitori"),
     assistenza:_rt("renderAssistenza"),
-    promemoria:_rt("renderPromemoria"), giornate:_rt("renderGiornate"), fisco:_rt("renderFisco")
+    promemoria:_rt("renderPromemoria"), giornate:_rt("renderGiornate"), fisco:_rt("renderFisco"), segretaria:_rt("renderSegretaria")
   };
   /* l'avviso in cima: si vede subito, senza aspettare che clicchi la scheda
      rotta. Scritto con il DOM nudo apposta — se manca un pezzo non e' il
@@ -1322,7 +1322,7 @@
          ridisegnano sempre: lavori/agenda cambiano forma con la larghezza
          dello schermo, mappa e richieste si disegnano solo quando le apri. */
       const tb=b.dataset.tab;
-      const SEMPRE=["lavori","agenda","mappa","richieste","dalsito","mezzi","attrezzature","assistenza","fisco","squadra","documenti"]; /* 28 nov 2026 (sessione 9): squadra sempre — la scheda dice «Pratiche (N)» e «🔧 Ha: …», che cambiano salvando una pratica o uno strumento */ /* fisco: i soldi da incassare cambiano da Fatture, va sempre riletto */
+      const SEMPRE=["lavori","agenda","mappa","richieste","dalsito","mezzi","attrezzature","assistenza","fisco","squadra","documenti","segretaria"]; /* 28 nov 2026 (sessione 9): squadra sempre — la scheda dice «Pratiche (N)» e «🔧 Ha: …», che cambiano salvando una pratica o uno strumento */ /* fisco: i soldi da incassare cambiano da Fatture, va sempre riletto */
       if(_tabSporchi.has(tb)||SEMPRE.includes(tb)){
         _tabSporchi.delete(tb);
         const fn=RENDER_TAB[tb];if(fn)fn();
