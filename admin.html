@@ -4223,7 +4223,8 @@ const AR_ICONE = {
   'Facebook':'📘', 'Instagram':'📸', 'Google':'🔍', 'LinkedIn':'💼', 'Threads':'🧵',
   'Altri motori di ricerca':'🔎', 'Diretto o sconosciuto':'✉️',
   'Giro dentro il sito':'🔁', 'Altro':'•',
-  'ChatGPT e altre AI':'🤖', 'Google Ads (a pagamento)':'💰'
+  'ChatGPT e altre AI':'🤖', 'Google Ads (a pagamento)':'💰',
+  'App Claude':'🤖', 'App ChatGPT':'🤖'   /* 13 dic: il ponte (netlify/functions/mcp.mjs) */
 };
 
 /* ===== 11 dic 2026 — DOWNLOAD DELLE APP =====
@@ -4361,7 +4362,7 @@ function disegnaArrivi(righe, dichiarate, iscrizioni){
                       .reduce(function(t,r){ return t + (+r.persone_30gg || 0); }, 0);
   /* 31 ott 2026: ChatGPT e le altre AI (Meta AI, Perplexity, Gemini...) prima
      finivano in «Diretto o sconosciuto». Adesso sono un canale loro. */
-  const ai = fonti.filter(function(r){ return r.canale === 'ChatGPT e altre AI'; })
+  const ai = fonti.filter(function(r){ return ['ChatGPT e altre AI','App Claude','App ChatGPT'].indexOf(r.canale) >= 0; })
                   .reduce(function(t,r){ return t + (+r.persone_30gg || 0); }, 0);
   const iscr30 = (iscrizioni || []).reduce(function(t,r){ return t + (+r.iscrizioni_30gg || 0); }, 0);
 
