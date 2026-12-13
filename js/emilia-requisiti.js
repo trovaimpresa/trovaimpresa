@@ -1,5 +1,5 @@
 /* =====================================================================
-   12 dic 2026 — riquadro «Vuoi essere consigliata da Emilia?» nei pannelli
+   12 dic 2026 — riquadro «Emilia può consigliarti ai clienti» (13 dic: titolo neutro, scelto da Alex) nei pannelli
    Impresa, Artigiano, Professionisti (subito sopra «Che voto ha la tua impresa?»).
    I requisiti li decide il database: emilia_miei_requisiti() in
    sql/2026-12-12-emilia-consiglia.sql (UN posto, lo usa anche Emilia per
@@ -29,7 +29,7 @@
     var n = (r.piva ? 1 : 0) + (r.foto ? 1 : 0) + (prof ? 1 : 0) + (r.sito ? 1 : 0);
     var fotoN = +r.foto_n || 0;
     var h = '<div class="emr-testa"><div class="emr-sx"><div class="emr-faccia" aria-hidden="true"></div>' +
-      '<div><div class="emr-tit">' + (n === 4 ? '<span>Emilia</span> ti consiglia ai clienti' : 'Vuoi essere consigliata da <span>Emilia</span>?') + '</div>' +
+      '<div><div class="emr-tit">' + (n === 4 ? '<span>Emilia</span> ti consiglia ai clienti' : '<span>Emilia</span> può consigliarti ai clienti') + '</div>' +
       '<div class="emr-sub">' + (n === 4 ? 'Hai tutto in ordine: Emilia ti consiglia ai clienti della tua zona. Gratis.' : 'Emilia consiglia ai clienti della tua zona solo le imprese con tutto in ordine. Gratis.') + '</div></div></div>' +
       '<div class="emr-conto"><div class="emr-num">' + n + ' <small>su 4</small></div><div class="emr-barra"><i style="width:' + (n * 25) + '%"></i></div></div></div>';
     h += riga(r.piva, 'Partita IVA', r.piva ? esc(r.piva_testo) : (r.piva_testo ? 'Da controllare: deve avere 11 cifre' : 'Manca la partita IVA'), 'Scrivi la partita IVA', 'profilo');
