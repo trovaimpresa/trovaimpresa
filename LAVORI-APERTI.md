@@ -18,7 +18,7 @@ Ultimo aggiornamento: 6 dic 2026 sera (Sito Star funzione 4, statistiche) · pri
 - Regola di fondo di Alex: parte da una cosa che si tocca (foto, scontrino, pulsante «finito»), mai da un modulo; parole semplici e concrete (quanto, entro quando); alla fine Emilia dice sempre cosa ha fatto. Frase: «Tu sai fare il tuo lavoro. Le carte le fa Emilia.»
 - Per accendere un automatismo: `pronto:true` in `SEG_AUTO` + il lavoro vero legge `gest_segretaria.acceso` e scrive una riga nel diario.
 - Prossimi (uno per chat): n. 1 «il cliente paga» (copiare da `gestionale-sito.js`/`manda-lucia.js`) o n. 4 «foto di una lettera». POS guidato non c'è ancora nel repo.
-- Stato sql: DA ESEGUIRE (il permesso per il database è stato bloccato il 13 dic).
+- Stato sql: ESEGUITO il 13 dic (migrazione `segretaria_13dic2026`).
 
 ## 👩 EMILIA, l'assistente AI ovunque (11 dic 2026)
 - Piano approvato da Alex: 1 gestionale ✅ · 2 «Casella di Emilia» nel pannello admin + Claude la legge ogni mattina (attività programmata) + avviso · 3 pannelli Impresa/Artigiano/Professionisti · 4 sito (la nuvoletta `js/assistente-trovaimpresa.js` diventa Emilia) · 5 Star (MAI prezzi, aiuta a scrivere la richiesta, tetto di messaggi per sito) · 6 Giornate (app operaio). Nomi di Alex: «sito» = trovaimpresa.com, «Star» = i siti delle imprese.
