@@ -54,11 +54,12 @@ as $$
     -- con 6 cose su 7 (86%). Emilia e le AI consigliano solo al 100% (emilia_requisiti_ok).
     'soglia', 6,
     -- 13 dic 2026 ore 11:21, Alex: «per chi è già registrato poi ci pensiamo» →
-    -- chi si è iscritto PRIMA del 13 dic 10:30 UTC non viene fermato (per ora).
+    -- (11:21 era «solo le nuove»; dalle 11:58 vale per tutte: `nuova` resta solo come informazione)
     'nuova', i.created_at >= timestamptz '2026-12-13 10:30:00+00',
     'sbloccato', v.fatte >= 6 or public.emilia_requisiti_ok(r.j) or coalesce(i.is_test,false)
-                 or coalesce(i.profilo_grazia_fino > now(), false)
-                 or i.created_at < timestamptz '2026-12-13 10:30:00+00',
+                 or coalesce(i.profilo_grazia_fino > now(), false),
+    -- (11:58, Alex: «per chi non ha completato il profilo da adesso in poi gli appare
+    --  la stessa pagina» → tolta la regola «solo imprese nuove»: vale per TUTTE)
     'tipo', i.tipo,
     -- chi è entrato dalla porta del gestionale (scheda pubblica spenta): il
     -- gestionale non si chiude (deciso il 14 nov: per lui bastano nome ed email)
