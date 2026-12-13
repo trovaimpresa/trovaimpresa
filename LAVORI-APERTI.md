@@ -16,7 +16,8 @@ Ultimo aggiornamento: 6 dic 2026 sera (Sito Star funzione 4, statistiche) · pri
 ## 🔌 APP DI TROVAIMPRESA DENTRO CLAUDE E CHATGPT (13 dic 2026)
 - ONLINE (→5d47f11←, collaudato dal vivo e come connettore personalizzato nel Claude di Alex): `netlify/functions/mcp.mjs` (indirizzi `/mcp/claude`, `/mcp/chatgpt`, `/mcp`), attrezzi `cerca_imprese` e `scheda_impresa`, solo lettura, niente login. DB `sql/2026-12-13-app-ai.sql` ESEGUITO (`ai_app_imprese`, `ai_app_scheda`, `ai_app_uso`, canali «App Claude»/«App ChatGPT», `emilia_consigliate` ora legge `imprese_pubbliche`). Privacy `#app-ai`. Testi e prove in `docs/app-ai-directory.md`. Banco `/home/claude/banco-mcp/banco.mjs` 35/35.
 - 13 dic: pagina `/app-ai` (documentazione) e riga del prezzo con le parentesi online; icona = `img/app/trovaimpresa-512.png`; Business Hub ChatGPT già verificato (TXT non serve più); lista ChatGPT in `docs/app-ai-directory.md`. Banco ricreato `/home/claude/banco-mcp/banco.mjs` 39/39, 6 sabotaggi accusati.
-- RESTA: (1) invio alla directory Anthropic (claude.ai/directory/manage) con i testi pronti · (2) ChatGPT: le app NON sono attive in Europa (13 dic) → si prepara, si invia quando apre (verifica identità, file `/.well-known/openai-apps-challenge`, video, 5+3 prove).
+- 13 dic 10:30: INVIATO alla directory di Anthropic (claude.ai/directory/manage → Invii), connettore senza login, categorie Commerce & Shopping + Other, contatto info@trovaimpresa.com. Revisione: «alcune settimane». Se scrivono, rispondere da info@.
+- RESTA: (1) aspettare la risposta di Anthropic · (2) ChatGPT: le app NON sono attive in Europa (13 dic) → si prepara, si invia quando apre (verifica identità, file `/.well-known/openai-apps-challenge`, video, 5+3 prove).
 - Solo →25← imprese su →292← hanno i 4 requisiti: in molte zone il ponte non mostra nomi. Occasione: spingere le imprese a completare il profilo.
 
 ## 🗂️ LA TUA SEGRETARIA (Emilia fa le carte) — 13 dic 2026
