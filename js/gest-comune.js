@@ -943,6 +943,25 @@
       prima:["computo","computo-pdf"],
       fn:[],
       sezioni:["computi"]
+    },
+    /* 13 dic 2026 — le fatture (elenco, modulo, salvataggio, PDF, file per
+       lo SDI). Quello che serve SUBITO ad altri file (i conti per il
+       Riepilogo, il regime forfettario per i preventivi, fattCache,
+       fattAzienda...) sta in js/gest-fatture-conti.js, sempre caricato.
+       In «fn» solo funzioni chiamate al clic o con await (dispatcher di
+       gest-finestre-eventi.js, ricerca, chat, ricevute di pagamento, SAL,
+       «Manda al cliente», SDI). Restano fuori, apposta, quelle che
+       restituiscono SUBITO un valore (fattRigaHtml, fattTotaleLive,
+       fattXmlControllo, fattXmlCostruisci): si usano solo da una fattura
+       già aperta, cioè a file già arrivato. */
+    "fatture":{
+      src:"/js/gest-fatture.js?v=13dic-fatt",
+      fn:["renderFatture","fattForm","saveFattura","fattCambiaStato","eliminaFattura",
+          "fattNuovaScegli","fattDaLavoriScegli","fattDaLavoriConferma",
+          "fattDaPreventivoScegli","fattDaPreventivoConferma","fattDaPreventivoId","fattDaUnLavoro",
+          "fattNotaCredito","fattDuplica","fattAcconto","fattBuchiOk",
+          "fatturaPdf","fatturaXml","chatSegnaPagata","fattAperteDi"],
+      sezioni:["fatture"]
     }
   };
   var promesse={};

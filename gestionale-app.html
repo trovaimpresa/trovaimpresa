@@ -744,6 +744,8 @@ try{if(/TrovaImpresaApp/i.test(navigator.userAgent)){
      fette stanno per conto loro, in /js/:
 
        gest-fatture.js       le fatture, il loro PDF, l'XML per lo SDI
+                             (dal 13 dic arriva al primo uso; i conti che
+                             servono sempre stanno in gest-fatture-conti.js)
        gest-computo.js       il computo, le misure, il quadro economico,
                              la variante, il cronoprogramma, l'analisi prezzi
                              (dal 13 dic arriva al primo uso: gest-comune.js)
@@ -768,7 +770,9 @@ try{if(/TrovaImpresaApp/i.test(navigator.userAgent)){
      ============================================================ -->
 <script src="/js/centesimi.js"></script>
 <script src="/js/gest-paese.js?v=15nov7"></script>
-<script src="/js/gest-fatture.js?v=2dic-regole"></script>
+<!-- 13 dic 2026 — le fatture arrivano al primo uso (pezzo «fatture» in js/gest-comune.js).
+     Qui resta solo la metà che serve subito ad altri file: i conti, il regime, le variabili. -->
+<script src="/js/gest-fatture-conti.js?v=13dic-fatt"></script>
 <script src="/js/gest-fattura-manda.js?v=25nov-mail"></script>
 <script src="/js/dati-fattura-modulo.js?v=1"></script>
 <script src="/js/gest-sdi.js"></script>
@@ -778,7 +782,7 @@ try{if(/TrovaImpresaApp/i.test(navigator.userAgent)){
 <!-- 13 dic 2026 — anche gest-computo.js arriva al primo uso. Qui al suo posto
      js/gest-comune.js: il caricatore e i pezzi del computo che servono sempre
      (deve stare PRIMA di gest-sal-prezzario.js, che li usa). -->
-<script src="/js/gest-comune.js?v=13dic-lazy7"></script>
+<script src="/js/gest-comune.js?v=13dic-lazy8"></script>
 <!-- 13 dic 2026 — anche gest-sal-prezzario.js arriva al primo uso (caricatore in
      js/gest-comune.js; quello che serve sempre sta in cima a gest-comune.js). -->
 <!-- 13 dic 2026 — gest-computo-pdf.js non si scarica più all'apertura: arriva al primo uso

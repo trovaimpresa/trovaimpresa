@@ -141,7 +141,7 @@ formazione, legge con fatica → risposte corte, passi numerati, numeri tra →�
 - **`js/`** (~→220← file): il gestionale ne carica tanti. L'elenco vero:
   `grep -o '<script[^>]*src="/js/[a-z0-9-]*\.js"' gestionale-app.html`.
   Pezzi chiave: `ti-finestra.js` (caricato per primo) · `gest-chat.js` (chat AI) ·
-  `ai-integrazione.js` (`AI.*`) · `gest-computo*.js` · `gest-fatture.js` ·
+  `ai-integrazione.js` (`AI.*`) · `gest-computo*.js` · `gest-fatture.js` (al primo uso; i conti sempre carichi in `gest-fatture-conti.js`) ·
   `gest-giornate.js` (`giorGruppi`: cos'è una giornata, in un posto solo) ·
   `gest-riepilogo.js` · `gest-assistente.js` · `gest-voce.js`/`gest-parla.js` ·
   `gest-ai-moduli.js` (caselle rosse/verdi) · `gate-gestionale.js` (cancello).
