@@ -286,6 +286,15 @@
     const mio = ++fpGiro;
     fpDisegnaNav();
     fpAdesso(mio);
+    /* 13 dic 2026 — i conti delle tasse (gest-fisco-tasse.js) arrivano al primo
+       uso (pezzo «fisco-tasse» in js/gest-comune.js). «Quanto ti resta» e
+       «Chiedi all'AI» li usano subito (ftAnno, ftStima...): prima si aspetta il file. */
+    if ((fpSezione === "vivere" || fpSezione === "ai") && typeof pezzoPronto === "function" && !pezzoPronto("fisco-tasse")) {
+      box.innerHTML = '<div class="fp-carica">Un attimo…</div>';
+      const ok = await caricaPezzo("fisco-tasse");
+      if (mio !== fpGiro) return;
+      if (!ok) { box.innerHTML = nonLettaHTML("i conti delle tasse", "fisco"); return; }
+    }
     if (fpSezione === "tasse" && typeof fiscoTasse === "function") { fiscoTasse(box, mio); return; }
     if (fpSezione === "vivere" && typeof fiscoVivere === "function") { fiscoVivere(box, mio); return; }
     if (fpSezione === "ai" && typeof fiscoAI === "function") { fiscoAI(box, mio); return; }

@@ -782,7 +782,7 @@ try{if(/TrovaImpresaApp/i.test(navigator.userAgent)){
 <!-- 13 dic 2026 — anche gest-computo.js arriva al primo uso. Qui al suo posto
      js/gest-comune.js: il caricatore e i pezzi del computo che servono sempre
      (deve stare PRIMA di gest-sal-prezzario.js, che li usa). -->
-<script src="/js/gest-comune.js?v=c4ec42f5b5"></script>
+<script src="/js/gest-comune.js?v=7fe1693191"></script>
 <!-- 13 dic 2026 — anche gest-sal-prezzario.js arriva al primo uso (caricatore in
      js/gest-comune.js; quello che serve sempre sta in cima a gest-comune.js). -->
 <!-- 13 dic 2026 — gest-computo-pdf.js non si scarica più all'apertura: arriva al primo uso
@@ -817,8 +817,9 @@ try{if(/TrovaImpresaApp/i.test(navigator.userAgent)){
 <script src="/js/gest-acquisti.js?v=393b61b7fd"></script>
 <script src="/js/gest-bolle-fatture.js?v=3678b06551"></script>
 <script src="/js/gest-parla.js?v=91c0165b39"></script>
-<script src="/js/gest-fisco.js?v=9988776274"></script>
-<script src="/js/gest-fisco-tasse.js?v=df7a1319e0"></script>
+<script src="/js/gest-fisco.js?v=ebc6ea2361"></script>
+<!-- 13 dic 2026 — gest-fisco-tasse.js (i conti delle tasse) arriva al primo uso: si scarica
+     quando si apre «Contabilità» (pezzo «fisco-tasse» in js/gest-comune.js). -->
 <script src="/js/gest-fisco-confronto.js?v=77d57c2e23"></script>
 <script src="/js/gest-fisco-vivere.js?v=d81e10329b"></script>
 <script src="/js/gest-fisco-ai.js?v=55e9836259"></script>

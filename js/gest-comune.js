@@ -1094,6 +1094,18 @@
           "galCarica","galCaricaLavori","galUploadForm","galDelFoto","galDelVideo","galPdfPratica",
           "mpApri","mpStrada","mpApriGiro"],
       sezioni:["galleria","mappa"]
+    },
+    /* 13 dic 2026 — i conti delle tasse di «Contabilità». Li usano solo i
+       file della Contabilità (gest-fisco.js, -confronto, -vivere, -ai) e
+       solo da dentro la Contabilità: nessuno li usa all'apertura. In «fn»
+       le tre async che gest-fisco.js chiama da fuori (con await). Le altre
+       (ftAnno, ftStima, ftScadenze...) sono sincrone: «Quanto ti resta» e
+       «Chiedi all'AI» aspettano il file in renderFisco() prima di usarle.
+       gestionale-sito.html non carica questo file: lì resta caricato normale. */
+    "fisco-tasse":{
+      src:"/js/gest-fisco-tasse.js?v=df7a1319e0",
+      fn:["fiscoTasse","ftCarica","ftNolFatture"],
+      sezioni:["fisco"]
     }
   };
   var promesse={};
