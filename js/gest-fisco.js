@@ -363,7 +363,12 @@
     const n = $("#fisco-nav"); if (!n) return;
     const V = [["pagare", "euro", "Farsi pagare"], ["tasse", "doc", "Le tue tasse"], ["vivere", "salvagente", "Quanto ti resta"], ["ai", "scintilla", "Chiedi all'AI"]];
     n.innerHTML = V.map(v => `<button class="fp-chip${fpSezione === v[0] ? " on" : ""}" data-action="fp-sez" data-v="${v[0]}">${fpIc(v[1])}<span>${v[2]}</span></button>`).join("");
+    /* 13 dic 2026 — le schede sono anche linguette di «Emilia: soldi e carte» (js/gest-studio-unite.js) */
+    try { if (typeof window.stUnisci === "function") window.stUnisci(); } catch (_) {}
   }
+  /* 13 dic 2026 — la linguetta di «Emilia: soldi e carte» sceglie la scheda prima di aprire #fisco */
+  window.fpVai = function (v) { if (["pagare", "tasse", "vivere", "ai"].indexOf(v) >= 0) fpSezione = v; };
+  window.fpSezioneOra = function () { return fpSezione; };
   function fpPresto(k) {
     const T = {
       tasse: ["Le tue tasse", "Il tuo profilo (forfettario, ordinario, SNC, SRL, professionista), le scadenze con gli importi, il salvadanaio per non farti trovare scoperto e le lettere dell'Agenzia spiegate semplici."],

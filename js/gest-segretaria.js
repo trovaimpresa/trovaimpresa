@@ -96,11 +96,13 @@ function segDisegna(){
   const diario=ko?ko:segDiario.length
     ? segDiario.map(d=>'<div class="seg-riga"><span class="seg-data">'+segData(d.creato)+'</span><span>'+esc(d.testo)+'</span></div>').join("")
     : '<div class="seg-vuoto">Ancora niente.</div>';
+  /* 13 dic 2026 — dentro «Emilia: soldi e carte» la testa viola la mette js/gest-studio-unite.js (una sola per tutte le linguette) */
+  const conTesta=!document.querySelector("#segretaria > .em-testa");
   box.innerHTML=''
-    + '<div class="seg-testa"><div class="seg-faccia"></div>'
+    + (conTesta?'<div class="seg-testa"><div class="seg-faccia"></div>'
     +   '<div class="seg-tit"><h2>La tua segretaria <em>Emilia</em></h2><p>Accendi una volta, poi le carte le fa lei.</p></div>'
     +   (cr.trim()?'<a class="seg-cred" href="/ricarica-crediti.html">Crediti: '+esc(cr.trim())+'</a>':'')
-    + '</div>'
+    + '</div>':'')
     + '<div class="seg-lista">'+SEG_AUTO.map(segCard).join("")+'</div>'
     + '<div class="seg-diario"><h3>Cosa ha fatto Emilia</h3>'+diario+'</div>'
     + '<p class="seg-onesto">Emilia prepara, tu firmi. Non entra con lo SPID nei siti di INPS e INAIL.</p>';

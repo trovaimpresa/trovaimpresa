@@ -34,7 +34,9 @@
      vista: e' stato deciso la mattina stessa («chiuso in Altre voci non lo
      trovava nessuno»). Giornate e Tasse e fisco scendono nei loro gruppi. */
   /* 13 dic 2026 — «La tua segretaria» in vista subito sotto il Riepilogo (anteprima approvata da Alex) */
-  var PRINCIPALI = ["riepilogo", "segretaria", "preventivi", "capitolati", "computi", "lavori", "fatture", "clienti", "calendario"];   /* in ordine di partenza */
+  /* 13 dic 2026 (schema approvato da Alex) — Computo e Capitolato stanno dentro «Preventivi» (linguette,
+     js/gest-studio-unite.js); «La tua segretaria» diventa «Emilia: soldi e carte» con dentro la Contabilità */
+  var PRINCIPALI = ["riepilogo", "segretaria", "preventivi", "lavori", "fatture", "clienti", "calendario"];   /* in ordine di partenza */
   var FISSE = ["richieste", "assistenza"];      /* vanno in fondo, sotto «Aiuto» */
   /* 6 nov 2026 — i gruppi dentro «Altre N voci». Una voce che non sta in
      nessun gruppo finisce in fondo, sotto «Altro»: non sparisce mai. */
@@ -233,7 +235,7 @@
       /* la sezione aperta sta qui dentro? allora si apre — ma SOLO quando si
          cambia sezione. Prima si riapriva a ogni giro (bastava che il menu
          cambiasse una classe) e chiuderlo a mano non funzionava piu'. */
-      var att = box.querySelector("button[data-tab].active");
+      var att = box.querySelector("button[data-tab].active:not(.st-dentro)");   /* 13 dic 2026: una voce che sta dentro un'altra (linguetta) non apre «Tutto il resto» */
       var chiave = att ? att.dataset.tab : "";
       if (chiave !== ultimaAttiva) {
         ultimaAttiva = chiave;

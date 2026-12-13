@@ -229,11 +229,13 @@ formazione, legge con fatica → risposte corte, passi numerati, numeri tra →�
 
 ## 7. Mappe «chi parla con chi» (corte — intere in `docs/storia/mappe-chi-parla-con-chi.md`)
 
-**Imprese e artigiani** (menu: Assistente · Chat con AI · Richieste dal sito ·
-Lavori · Preventivi · Fatture · Calendario · Squadra e agenda · Mezzi e
-attrezzature · Computo da prezzare · Acconti (SAL) · Prezzario · Scadenze e
-promemoria · Giornate · Contabilità (era Tasse e fisco) · Carte · Clienti · Fornitori · Report ·
-Galleria · Mappa · Cestino)
+**Imprese e artigiani** (menu: Assistente · **Emilia: soldi e carte** (linguette
+Fa da sola · Farsi pagare · Le tue tasse · Quanto ti resta · Chiedi all'AI = ex
+Segretaria + Contabilità) · **Preventivi** (linguette Preventivi · Richieste dal sito ·
+Computo · Capitolato) · **Lavori** (linguette Lavori · Acconti) · Fatture · Clienti ·
+Calendario · Chat con AI · Squadra e agenda · Mezzi e attrezzature · Prezzario ·
+Scadenze e promemoria · Giornate · Carte · Fornitori · Report · Galleria · Mappa · Cestino.
+Gruppi di linguette in `js/gest-studio-unite.js` (`gruppi()`, 13 dic 2026))
 - Il **Lavoro** è il centro: cliente, preventivo («Accettato → crea lavoro»),
   fattura (voci del preventivo, acconti a dedurre), computo e acconti, giornate
   e ore (margine), fornitori, mezzi, carte, acquisti, galleria, mappa.
@@ -245,11 +247,11 @@ Galleria · Mappa · Cestino)
   Scadenzario, Calendario, email del mattino.
 - Tasse conta solo le fatture **pagate** di tutti i reparti (voluto).
 - Chat con AI legge e apre tutto, non scrive. Cestino unico per tutte le voci.
-- Aperti: dal Lavoro non si vede il Computo (✗); da proporre «Richieste dentro
-  Preventivi» e «Acconti dentro Computo» (come allo studio).
+- Aperti: dal Lavoro non si vede il Computo (✗).
 
-**Studio tecnico** (25 voci; unite con le linguette: «Collaboratori e agenda»,
-«Computo e SAL», «Preventivi e richieste», «Scadenze e promemoria»)
+**Studio tecnico** (unite con le linguette: «Collaboratori e agenda»,
+«Preventivi» (con Computo e Capitolato), «Pratiche» (con SAL), «Emilia: soldi e carte»,
+«Scadenze e promemoria»)
 - La **Pratica** è il centro: cliente, preventivo/parcella, computo e SAL,
   fattura (con cassa, spese della pratica), scadenze di legge, sopralluoghi,
   collaboratori, galleria, mappa.
