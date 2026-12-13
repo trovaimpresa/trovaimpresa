@@ -1,12 +1,13 @@
 -- ============================================================
 -- 13 dic 2026 — «COMPLETA IL PROFILO»: UN CONTATORE SOLO, UN CANCELLO SOLO
--- Deciso da Alex il 13 dic:
+-- Deciso da Alex il 13 dic (rivisto alle 11:21: schermata «Compila il tuo profilo»
+-- all'ingresso del pannello, SOLO per le imprese nuove; soglia 6 su 7):
 --  · il cancello sono i requisiti di Emilia (emilia_requisiti), niente
 --    percentuale a pesi: 100% = sbloccato = consigliato dalle AI;
 --  · «un sito»: vale la scheda TrovaImpresa → il sito non si chiede più
 --    (emilia_requisiti_ok non lo guarda); restano 7 voci: P.IVA, 3 foto,
 --    logo, descrizione >= 150, telefono, città, mestiere;
---  · sotto il 100%: niente gestionale (si guarda ma non si usa), Forum,
+--  · sotto l'86% (6 su 7): niente gestionale (si guarda ma non si usa), Forum,
 --    Subappalti, pubblicità, Sito Star; restano visibili ai clienti ma in fondo;
 --  · chi usava già il gestionale: 14 giorni di grazia (profilo_grazia_fino);
 --  · mai bloccati: imprese di prova (is_test, compreso l'account del fondatore).
@@ -49,8 +50,15 @@ as $$
     'completo', public.emilia_requisiti_ok(r.j),
     'esente', coalesce(i.is_test,false),
     'grazia_fino', case when i.profilo_grazia_fino > now() then i.profilo_grazia_fino end,
-    'sbloccato', public.emilia_requisiti_ok(r.j) or coalesce(i.is_test,false)
-                 or coalesce(i.profilo_grazia_fino > now(), false),
+    -- 13 dic 2026, Alex: «se non arriviamo al 100 arriviamo al 80 90» → si sblocca
+    -- con 6 cose su 7 (86%). Emilia e le AI consigliano solo al 100% (emilia_requisiti_ok).
+    'soglia', 6,
+    -- 13 dic 2026 ore 11:21, Alex: «per chi è già registrato poi ci pensiamo» →
+    -- chi si è iscritto PRIMA del 13 dic 10:30 UTC non viene fermato (per ora).
+    'nuova', i.created_at >= timestamptz '2026-12-13 10:30:00+00',
+    'sbloccato', v.fatte >= 6 or public.emilia_requisiti_ok(r.j) or coalesce(i.is_test,false)
+                 or coalesce(i.profilo_grazia_fino > now(), false)
+                 or i.created_at < timestamptz '2026-12-13 10:30:00+00',
     'tipo', i.tipo,
     -- chi è entrato dalla porta del gestionale (scheda pubblica spenta): il
     -- gestionale non si chiude (deciso il 14 nov: per lui bastano nome ed email)
