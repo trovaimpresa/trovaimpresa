@@ -1342,6 +1342,8 @@
     if(_nuovoNum!=null){f.numero=_nuovoNum;f.anno=patch.anno;if(patch.regime_fiscale)f.regime_fiscale=patch.regime_fiscale;}
     await fattSincronizzaLavori(id,v);
     rinfresca("fatture","riepilogo","lavori");
+    /* 13 dic 2026 — la segretaria (n. 1): se accesa, Emilia la manda al commercialista */
+    if(v==="pagata"&&typeof window.segPagata==="function")window.segPagata(id);
     if(v==="pagata"&&typeof window.tiSpunta==="function")window.tiSpunta("Fattura pagata");
     else if(v==="emessa"&&typeof window.tiSpunta==="function")window.tiSpunta("Fattura emessa",{sotto:"Numero "+f.numero+"/"+fattAnno(f)});
     else toast(v==="emessa"?("Fattura n. "+f.numero+"/"+fattAnno(f)+" emessa ✔"):(v==="pagata"?"Segnata pagata ✔":"Aggiornata"));

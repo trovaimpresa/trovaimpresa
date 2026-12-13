@@ -28,23 +28,28 @@
    il secondo file).
    ============================================================ */
 const SEG_AUTO=[
-  {id:"pagato",   ico:"💶", quando:"Quando il cliente paga",               fa:"Fattura alla commercialista e segnata «pagata»", costo:"Gratis",          gratis:true,  pronto:false},
+  {id:"pagato",   ico:"💶", quando:"Quando il cliente paga",               fa:"Fattura alla commercialista e segnata «pagata»", costo:"Gratis",          gratis:true,  pronto:true},
   {id:"scontrino",ico:"🧾", quando:"Foto dello scontrino o della fattura", fa:"Spesa segnata sul lavoro giusto e mandata alla commercialista", costo:"1 credito a foto", gratis:false, pronto:false},
   {id:"finito",   ico:"✅", quando:"Quando un lavoro è finito",            fa:"Fattura pronta da firmare e richiesta di recensione", costo:"1-2 crediti", gratis:false, pronto:false},
   {id:"lettera",  ico:"✉️", quando:"Foto di una lettera (INPS, PEC, multa)", fa:"Ti spiega cosa vogliono e segna la scadenza", costo:"1 credito a foto", gratis:false, pronto:false},
   {id:"cantiere", ico:"🏗️", quando:"Quando apri un cantiere",             fa:"Pacchetto pronto: DURC, visura, patente a crediti, POS, assicurazione", costo:"Gratis", gratis:true, pronto:false},
   {id:"mese",     ico:"📅", quando:"A fine mese",                          fa:"Riassunto alla commercialista: entrate, spese, tasse in arrivo", costo:"Gratis", gratis:true, pronto:false}
 ];
-let segStato={}, segDiario=[], segKo=false;
+let segStato={}, segDiario=[], segKo=false, segComm=null;
 
 function segData(s){
   try{return new Date(s).toLocaleDateString("it-IT",{day:"numeric",month:"short"}).replace(".","");}catch(e){return "";}
 }
 
 async function segCarica(){
-  segStato={}; segDiario=[]; segKo=false;
+  segStato={}; segDiario=[]; segKo=false; segComm=null;
   if(typeof sb==="undefined"||!sb)return;
   const uid=(typeof sbUid!=="undefined"&&sbUid)||window.sbUid; if(!uid)return;
+  /* n. 1 «pagato»: a chi va (l'email del commercialista in Dati azienda → Commercialista) */
+  try{
+    const r=await sb.from("gest_azienda").select("comm_email").eq("user_id",uid).maybeSingle();
+    if(r&&!r.error)segComm=String(r.data&&r.data.comm_email||"").trim();
+  }catch(e){}
   try{
     const r=await sb.from("gest_segretaria").select("automatismo,acceso,acceso_il").eq("user_id",uid);
     if(!r||r.error)segKo=true;
@@ -68,8 +73,17 @@ function segCard(a){
     +   '<div class="seg-cosa"><div class="seg-quando">'+esc(a.quando)+'</div><div class="seg-fa">'+esc(a.fa)+'</div></div>'
     +   destra+'</div>'
     + '<div class="seg-r2"><span class="seg-tag '+(a.gratis?'seg-gratis':'seg-costa')+'">'+esc(a.costo)+'</span></div>'
+    + (on&&a.id==="pagato"&&segComm!==null?segAChi():'')
     + (on&&ultima?'<div class="seg-ultima">Ultima cosa: <b>'+segData(ultima.creato)+'</b> — '+esc(ultima.testo)+'</div>':'')
     + '</div>';
+}
+
+/* n. 1 «pagato»: dice a chi va, o che manca l'email (rosso = c'e' da fare) */
+function segAChi(){
+  const ok=/^[^\s@<>,;"]+@[^\s@<>,;"]+\.[a-z]{2,}$/i.test(segComm||"");
+  return ok
+    ? '<div class="seg-achi">Va a: <b>'+esc(segComm)+'</b> <button type="button" class="seg-link" data-action="commercialista">Cambia</button></div>'
+    : '<div class="seg-manca"><span>Manca l\'email della commercialista: per ora non parte niente.</span> <button type="button" class="seg-scrivi" data-action="commercialista">Scrivila</button></div>';
 }
 
 function segDisegna(){
@@ -115,3 +129,53 @@ document.addEventListener("click",e=>{
   const b=e.target.closest&&e.target.closest("[data-seg-sw]");
   if(b){e.preventDefault();segInterruttore(b.getAttribute("data-seg-sw"));}
 });
+
+/* ============================================================
+   AUTOMATISMO N. 1 — «QUANDO IL CLIENTE PAGA» (13 dic 2026)
+   La chiama fattCambiaStato (js/gest-fatture.js) e fpPagato
+   (js/gest-fisco.js) DOPO che la fattura e' stata salvata «pagata».
+   Se l'interruttore e' acceso: lo STESSO PDF di «Crea il PDF», nel
+   deposito privato, poi netlify/functions/segretaria-pagata.js lo manda
+   al commercialista (gest_azienda.comm_email, letto dal server) e scrive
+   la riga nel diario. Copiato da fmMailManda (js/gest-fattura-manda.js).
+   Non blocca niente: se va storto, la fattura resta pagata lo stesso.
+   ============================================================ */
+window.segPagata=async function(id){
+  try{
+    if(typeof sb==="undefined"||!sb)return null;
+    const uid=(typeof sbUid!=="undefined"&&sbUid)||window.sbUid; if(!uid)return null;
+    const r=await sb.from("gest_segretaria").select("acceso").eq("user_id",uid).eq("automatismo","pagato").maybeSingle();
+    if(!r||r.error||!r.data||!r.data.acceso)return null;
+    const avvisa=t=>{ if(typeof toast==="function")toast(t); };
+    const dopo=()=>{ const s=document.getElementById("segretaria"); if(s&&s.classList.contains("active"))renderSegretaria(); };
+    /* la fattura in memoria: appena segnata pagata nel database, ma l'oggetto
+       in memoria puo' dire ancora «emessa» (il PDF scriverebbe DA SALDARE) */
+    let f=(typeof fattCache!=="undefined"?fattCache:[]).find(x=>String(x.id)===String(id));
+    if(!f&&typeof renderFatture==="function"){ await renderFatture(); f=fattCache.find(x=>String(x.id)===String(id)); }
+    if(!f)return null;
+    if(f.stato!=="pagata"){ f.stato="pagata"; if(!f.data_pagata)f.data_pagata=(typeof todayStr==="function"?todayStr():new Date().toISOString().slice(0,10)); }
+    const ss=await sb.auth.getSession(), tk=ss&&ss.data&&ss.data.session&&ss.data.session.access_token;
+    const chiama=async body=>{
+      const rr=await fetch("/.netlify/functions/segretaria-pagata",{method:"POST",
+        headers:{"Content-Type":"application/json","Authorization":"Bearer "+(tk||"")},body:JSON.stringify(body)});
+      return await rr.json().catch(()=>({}));
+    };
+    /* senza email non serve fare il PDF: il server scrive solo la riga nel diario */
+    const ac=await sb.from("gest_azienda").select("comm_email").eq("user_id",uid).maybeSingle();
+    const em=String(ac&&ac.data&&ac.data.comm_email||"").trim();
+    if(!/^[^\s@<>,;"]+@[^\s@<>,;"]+\.[a-z]{2,}$/i.test(em)){
+      const j=await chiama({fattura_id:id,percorso:""});
+      if(j.codice==="senza_email")avvisa("Emilia non l'ha mandata: manca l'email della commercialista");
+      dopo(); return j;
+    }
+    const pdf=await fatturaPdf(id,{blob:true});
+    if(!pdf||!pdf.blob){ avvisa("Emilia non è riuscita a fare il PDF"); return null; }
+    const percorso=uid+"/email-documenti/seg-"+id+"-"+Date.now()+".pdf";
+    const up=await sb.storage.from("gestionale-foto").upload(percorso,pdf.blob,{contentType:"application/pdf",upsert:false});
+    if(up.error){ avvisa("Emilia non è riuscita a mandarla: riprova da «Manda al cliente»"); return null; }
+    const j=await chiama({fattura_id:id,percorso:percorso});
+    if(j.ok&&!j.gia)avvisa("Emilia l'ha mandata alla commercialista ✔");
+    else if(!j.ok&&j.codice!=="spenta")avvisa("Emilia non l'ha mandata: "+(j.error||"riprova fra poco"));
+    dopo(); return j;
+  }catch(e){ return null; }
+};

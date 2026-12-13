@@ -1073,7 +1073,7 @@
        fattXmlControllo, fattXmlCostruisci): si usano solo da una fattura
        già aperta, cioè a file già arrivato. */
     "fatture":{
-      src:"/js/gest-fatture.js?v=3b87b3bb05",
+      src:"/js/gest-fatture.js?v=412d3df0be",
       fn:["renderFatture","fattForm","saveFattura","fattCambiaStato","eliminaFattura",
           "fattNuovaScegli","fattDaLavoriScegli","fattDaLavoriConferma",
           "fattDaPreventivoScegli","fattDaPreventivoConferma","fattDaPreventivoId","fattDaUnLavoro",

@@ -717,6 +717,8 @@
     } catch (e) { toast("Attenzione: i lavori collegati alla fattura non si sono aggiornati"); }
     closeSheet();
     toast("Pagata ✔ Bravo, uno in meno!");
+    /* 13 dic 2026 — la segretaria (n. 1): se accesa, Emilia la manda al commercialista */
+    if (typeof window.segPagata === "function") window.segPagata(id);
     if (typeof rinfresca === "function") rinfresca("fatture", "riepilogo", "lavori");
     renderFisco();
   }

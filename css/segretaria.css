@@ -49,3 +49,11 @@
  .seg-fa{font-size:18px}
  .seg-data{flex-basis:70px}
 }
+/* n. 1 «pagato»: a chi va / manca l'email */
+.seg-achi{font-size:16px;color:#3b1650}
+.seg-achi b{color:#6d2e8f;word-break:break-all}
+.seg-link{background:none;border:0;color:#6d2e8f;text-decoration:underline;font-size:15px;font-weight:700;cursor:pointer;padding:4px 6px;min-height:36px}
+.seg-manca{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fdecec;border:1px solid #f3c2c2;color:#9b1c1c;border-radius:10px;padding:10px 12px;font-size:16px;font-weight:600}
+.seg-manca span{flex:1 1 200px}
+.seg-scrivi{background:#b42318;color:#fff;border:0;border-radius:10px;font-weight:700;font-size:16px;padding:8px 16px;min-height:44px;cursor:pointer}
+
