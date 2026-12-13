@@ -930,6 +930,19 @@
       src:"/js/gest-pos.js?v=13dic-pos",
       fn:["posApri"],
       sezioni:["lavori","lavoro-foto"]
+    },
+    /* 13 dic 2026 — il computo con Emilia (lavorazioni e prezzi proposti
+       dalla chat). Fuori escono solo due cose, e tutte e due hanno il loro
+       «ponte» più giù: window.gestComputoDaAI (la chiama la chat, e USA
+       SUBITO il sì/no che restituisce) e i pulsanti «Aggiungi con Emilia» /
+       «Metti i prezzi con Emilia» (data-action comp-ai e comp-ai-prezzi,
+       disegnati da gest-computo.js). Per questo «fn» è vuoto.
+       Usa le funzioni del computo e _compScriviVoci: arrivano prima. */
+    "computo-ai":{
+      src:"/js/gest-computo-ai.js?v=13dic-cai",
+      prima:["computo","computo-pdf"],
+      fn:[],
+      sezioni:["computi"]
     }
   };
   var promesse={};
@@ -993,6 +1006,46 @@
       var id=capAspetta; capAspetta=null;
       if(ok&&window.gestCapitolato&&typeof window.gestCapitolato.apri==="function") return window.gestCapitolato.apri(id);
       if(typeof toast==="function") toast("⚠️ Il capitolato non si è caricato: controlla la linea e riprova.");
+    });
+  });
+
+  /* I PONTI DEL COMPUTO CON EMILIA (gest-computo-ai.js)
+     1. window.gestComputoDaAI — la chat la chiama e usa SUBITO il sì/no
+        (se è sì, non rimette il cursore nella casella). Un segnaposto
+        normale darebbe una promessa, cioè sempre «sì». Qui il sì/no si
+        decide subito con le stesse regole del file, poi si scarica il file
+        e si passa la palla alla funzione vera (che rifà i suoi controlli).
+        Quando il file arriva, la sua funzione prende il posto di questa. */
+  if(typeof window.gestComputoDaAI!=="function"){
+    var caiPonte=function(campi,id){
+      if(!campi) return false;
+      var ok=(Array.isArray(campi.prezzi)&&campi.prezzi.length)?!!id
+            :(Array.isArray(campi.voci)&&campi.voci.length>0);
+      caricaPezzo("computo-ai").then(function(arrivato){
+        var vera=window.gestComputoDaAI;
+        if(arrivato&&typeof vera==="function"&&vera!==caiPonte) return vera(campi,id);
+        if(ok&&typeof toast==="function") toast("⚠️ Il computo con Emilia non si è caricato: controlla la linea e riprova.");
+      });
+      return ok;
+    };
+    window.gestComputoDaAI=caiPonte;
+  }
+  /* 2. i pulsanti «Aggiungi con Emilia» e «Metti i prezzi con Emilia».
+        Finché il file non c'è li prende questo: scarica il file e ripreme
+        lo stesso pulsante, che a quel punto lo sente il file. Due clic
+        mentre scarica: vale l'ultimo. Dopo, qui si esce subito. */
+  var caiAspetta=null;
+  document.addEventListener("click",function(e){
+    var t=e.target&&e.target.closest?e.target.closest('[data-action="comp-ai"],[data-action="comp-ai-prezzi"]'):null;
+    if(!t||PEZZI["computo-ai"].pronto) return;
+    var prima=caiAspetta!==null;
+    caiAspetta=t;
+    if(prima) return;
+    caricaPezzo("computo-ai").then(function(ok){
+      var b=caiAspetta; caiAspetta=null;
+      if(!ok){ if(typeof toast==="function") toast("⚠️ Il computo con Emilia non si è caricato: controlla la linea e riprova."); return; }
+      if(!b.isConnected) b=document.querySelector('[data-action="'+b.dataset.action+'"]');
+      if(b) b.click();
     });
   });
 
