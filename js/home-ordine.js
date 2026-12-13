@@ -205,6 +205,12 @@
     var gest = $('#sec-dashboard .gest-c');
     var giornata = $('#sec-dashboard .ti-giornata');
     if (gest && gest.parentNode !== z1) z1.appendChild(gest);
+    /* 13 dic 2026 — «Le tue scadenze» (pan-scad) sta in OGGI, subito sotto il gestionale */
+    var pscad = document.getElementById('pan-scad');
+    if (pscad) {
+      if (gest && gest.parentNode === z1) { if (gest.nextElementSibling !== pscad) z1.insertBefore(pscad, gest.nextSibling); }
+      else if (pscad.parentNode !== z1) z1.appendChild(pscad);
+    }
     /* la giornata fuori dal gestionale: riquadro suo, subito dopo */
     if (giornata && z1.nextSibling !== giornata) tutto.insertBefore(giornata, z1.nextSibling);
 

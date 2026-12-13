@@ -4699,7 +4699,7 @@ else iconizza();
 <script src="/js/forum-card.js?v=2"></script>
 <script src="/js/lavoro-card.js?v=1"></script>
 <script src="/js/chiedi-recensione.js" defer></script>
-<script src="/js/home-ordine.js?v=4" defer></script>
+<script src="/js/home-ordine.js?v=5" defer></script>
 <script src="/js/note-agenda.js?v=2" defer></script>
 <script src="/js/app-invito.js" defer></script>
 <script src="/js/visti-facebook.js?v=2" defer></script>
@@ -4728,7 +4728,15 @@ else iconizza();
       .eq('user_id',u.id).is('eliminato_il',null).neq('stato','fatta')
       .order('data_scadenza',{ascending:true}).limit(3);
     if(q.error)return;
-    var L=q.data||[],lista=document.getElementById('pan-scad-lista'),btn=document.getElementById('pan-scad-btn');
+    /* anche le scadenze delle persone della Squadra (visita medica, formazione,
+       documento, permesso): nel gestionale si leggono dalla scheda persona */
+    var P=[];
+    try{
+      var qo=await sb.from('gest_operatori').select('nome,visita_medica_scadenza,formazione_scadenza,documento_scadenza,permesso_scadenza').eq('user_id',u.id);
+      var T=[['visita_medica_scadenza','Visita medica'],['formazione_scadenza','Formazione sicurezza'],['documento_scadenza',"Documento d'identit\u00e0"],['permesso_scadenza','Permesso di soggiorno']];
+      (qo.data||[]).forEach(function(o){T.forEach(function(t){if(o[t[0]])P.push({titolo:t[1]+(o.nome?' \u2014 '+o.nome:''),data_scadenza:o[t[0]]});});});
+    }catch(e){}
+    var L=(q.data||[]).concat(P).sort(function(a,b){return String(a.data_scadenza).localeCompare(String(b.data_scadenza));}).slice(0,3),lista=document.getElementById('pan-scad-lista'),btn=document.getElementById('pan-scad-btn');
     if(!L.length){
       lista.innerHTML='<div style="background:#f4f7fb;border-radius:12px;padding:16px 18px;font-size:18px;color:#0a2a4d;line-height:1.5"><b>Patente a crediti, DURC, assicurazione, visite mediche, corsi di sicurezza.</b><br>Segna le date: ti avvisiamo prima che scadano.</div>';
       btn.textContent='Aggiungi le 5 scadenze →';
