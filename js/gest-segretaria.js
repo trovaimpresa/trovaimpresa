@@ -33,7 +33,7 @@ const SEG_AUTO=[
   {id:"finito",   ico:"✅", quando:"Quando un lavoro è finito",            fa:"Fattura pronta da firmare e richiesta di recensione", costo:"Gratis",       gratis:true,  pronto:true},
   {id:"lettera",  ico:"✉️", quando:"Foto di una lettera (INPS, PEC, multa)", fa:"Ti spiega cosa vogliono e segna la scadenza", costo:"1 credito a foto", gratis:false, pronto:true},
   {id:"cantiere", ico:"🏗️", quando:"Quando apri un cantiere",             fa:"Pacchetto pronto: DURC, visura, patente a crediti, POS, assicurazione", costo:"Gratis", gratis:true, pronto:true},
-  {id:"mese",     ico:"📅", quando:"A fine mese",                          fa:"Riassunto alla commercialista: entrate, spese, tasse in arrivo", costo:"Gratis", gratis:true, pronto:false}
+  {id:"mese",     ico:"📅", quando:"A fine mese",                          fa:"Riassunto alla commercialista: entrate, spese, tasse in arrivo", costo:"Gratis", gratis:true, pronto:true}
 ];
 let segStato={}, segDiario=[], segKo=false, segComm=null;
 
@@ -56,7 +56,7 @@ async function segCarica(){
     (r&&r.data||[]).forEach(x=>{segStato[x.automatismo]=x;});
   }catch(e){segKo=true;}
   try{
-    const r=await sb.from("gest_segretaria_diario").select("id,automatismo,testo,creato").eq("user_id",uid).order("creato",{ascending:false}).limit(30);
+    const r=await sb.from("gest_segretaria_diario").select("id,automatismo,testo,creato,link_id").eq("user_id",uid).order("creato",{ascending:false}).limit(30);
     if(!r||r.error)segKo=true;
     segDiario=r&&r.data||[];
   }catch(e){segKo=true;}
@@ -74,7 +74,8 @@ function segCard(a){
     +   destra+'</div>'
     + '<div class="seg-r2"><span class="seg-tag '+(a.gratis?'seg-gratis':'seg-costa')+'">'+esc(a.costo)+'</span></div>'
     + (on&&a.id==="scontrino"?segScoBottoni():'')
-    + (on&&(a.id==="pagato"||a.id==="scontrino")&&segComm!==null?segAChi():'')
+    + (on&&a.id==="mese"?segMeseBottone():'')
+    + (on&&(a.id==="pagato"||a.id==="scontrino"||a.id==="mese")&&segComm!==null?segAChi():'')
     + (on&&a.id==="lettera"?segLetBottoni():'')
     + (on&&ultima?'<div class="seg-ultima">Ultima cosa: <b>'+segData(ultima.creato)+'</b> — '+esc(ultima.testo)+'</div>':'')
     + '</div>';
@@ -530,7 +531,7 @@ async function segScoSegna(){
     const path=uid+"/"+S.lavId+"/doc/"+Date.now()+"_"+nome;
     const up=await sb.storage.from("gestionale-foto").upload(path,S.blob,{contentType:S.tipo});
     if(!up.error){
-      const ins=await sb.from("gest_foto").insert({user_id:uid,lavoro_id:S.lavId,tipo:"documento",operatore:"Capo",storage_path:path,nome_file:nome}).select("id");
+      const ins=await sb.from("gest_foto").insert({user_id:uid,lavoro_id:S.lavId,spesa_id:f.spesaId,tipo:"documento",operatore:"Capo",storage_path:path,nome_file:nome}).select("id");
       if(ins.error||!ins.data||!ins.data.length){ if(typeof _fileOrfano==="function")await _fileOrfano("gestionale-foto",path); }
       else{ f.fotoId=ins.data[0].id; f.fotoPath=path; }
     }
@@ -1038,3 +1039,133 @@ document.addEventListener("click",e=>{
   const m=e.target.closest&&e.target.closest("[data-seg-can-manda]");
   if(m){e.preventDefault();segCanManda(m.getAttribute("data-seg-can-manda"),m);}
 });
+
+
+/* ============================================================
+   AUTOMATISMO N. 6 — «A FINE MESE» (13 dic 2026, foto approvate da
+   Alex). GRATIS: l'AI non lavora.
+   Parte DA SOLO: dal 1° del mese, la prima volta che l'impresa apre il
+   gestionale con l'interruttore «mese» acceso (segMeseVedetta), oppure dal
+   pulsante «Manda adesso il riassunto di …» nella card. Una volta sola per
+   mese (lo controlla il server col diario, link_id 'AAAA-MM').
+   - entrate e spese del mese le legge il SERVER dal database
+     (netlify/functions/segretaria-mese.js, stesse fonti di «Le tue tasse»);
+   - le tasse in arrivo le calcola QUI la pagina con i conti di «Le tue
+     tasse» (ftCarica, ftStimaAnno, ftScadenze di js/gest-fisco-tasse.js):
+     la formula sta in un posto solo, il server non la rifà.
+   Poi la finestra «Emilia ha mandato il riassunto del mese».
+   Le foto delle spese: gest_foto.spesa_id (lo scrive anche lo scontrino, n. 2).
+   ============================================================ */
+const SEG_MESI=["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
+let segMeseOcc=false;
+function segMeseOggi(){ return typeof todayStr==="function"?todayStr():new Date().toLocaleDateString("sv-SE",{timeZone:"Europe/Rome"}); }
+function segMeseScorso(oggi){ oggi=oggi||segMeseOggi(); const y=+oggi.slice(0,4), m=+oggi.slice(5,7); return m===1?(y-1)+"-12":y+"-"+String(m-1).padStart(2,"0"); }
+function segMeseIl(ds,pre){ const g=segScoGiorno(ds); const ap=/^(8|11) /.test(g); return pre==="del"?(ap?"dell'":"del ")+g:(ap?"l'":"il ")+g; }
+function segMeseNome(mese){ return SEG_MESI[+mese.slice(5,7)-1]||""; }
+function segMeseFatto(mese){ return segDiario.some(d=>d.automatismo==="mese"&&String(d.link_id||"")===mese&&/alla commercialista \(/.test(d.testo||"")); }
+function segMeseBottone(){
+  const mese=segMeseScorso();
+  if(segMeseFatto(mese))return '';
+  return '<div class="seg-let seg-mese-b"><button type="button" class="seg-let-btn seg-let-btn--pieno" data-seg-mese><span class="seg-let-ic">📅</span><span>Manda adesso il riassunto di '+esc(segMeseNome(mese))+'</span></button></div>';
+}
+/* le tasse in arrivo: i conti di «Le tue tasse», tali e quali */
+async function segMeseTasse(){
+  try{
+    if(typeof pezzoPronto==="function"&&!pezzoPronto("fisco-tasse")){ const ok=await caricaPezzo("fisco-tasse"); if(!ok)return {tasse:[],senza:false}; }
+    if(typeof ftCarica!=="function"||typeof ftScadenze!=="function"||typeof ftStimaAnno!=="function")return {tasse:[],senza:false};
+    const R=await ftCarica();
+    if(!R||!R.profilo)return {tasse:[],senza:true};
+    const st=ftStimaAnno(R.profilo,R.dati.incassi,R.dati.spese,R.dati.cap);
+    const oggi=segMeseOggi(), d=new Date(oggi+"T12:00:00Z"); d.setUTCDate(d.getUTCDate()+92);
+    const fino=d.toISOString().slice(0,10);
+    const L=ftScadenze(R.profilo,st,R.dati,true).filter(x=>x.d>=oggi&&x.d<=fino)
+      .map(x=>({d:x.d,cosa:x.cosa,imp:x.imp!=null&&isFinite(+x.imp)?Math.round(+x.imp*100)/100:null}));
+    return {tasse:L.slice(0,10),senza:false};
+  }catch(e){ return {tasse:[],senza:false}; }
+}
+/* manuale = toccato il pulsante (mostra anche gli errori); se no parte da sola */
+async function segMese(manuale,btn){
+  if(segMeseOcc)return;
+  const uid=(typeof sbUid!=="undefined"&&sbUid)||window.sbUid; if(!uid||typeof sb==="undefined"||!sb)return;
+  const mese=segMeseScorso(), chiave="ti_seg_mese_"+uid+"_"+mese;
+  if(!manuale){ try{ if(localStorage.getItem(chiave))return; }catch(e){} }
+  segMeseOcc=true;
+  if(btn){btn.disabled=true;btn.dataset.t=btn.innerHTML;btn.innerHTML="<span>Un attimo, faccio i conti…</span>";}
+  let j={};
+  try{
+    if(!manuale){
+      const sw=await sb.from("gest_segretaria").select("acceso").eq("user_id",uid).eq("automatismo","mese").maybeSingle();
+      if(!sw||sw.error||!sw.data||!sw.data.acceso)return;
+      const g=await sb.from("gest_segretaria_diario").select("id,testo").eq("user_id",uid).eq("automatismo","mese").eq("link_id",mese).limit(5);
+      if(g&&!g.error&&(g.data||[]).length){ try{localStorage.setItem(chiave,"1");}catch(e){} return; }
+    }
+    const T=await segMeseTasse();
+    const ss=await sb.auth.getSession(), tk=ss&&ss.data&&ss.data.session&&ss.data.session.access_token;
+    const rr=await fetch("/.netlify/functions/segretaria-mese",{method:"POST",
+      headers:{"Content-Type":"application/json","Authorization":"Bearer "+(tk||"")},
+      body:JSON.stringify({mese:mese,tasse:T.tasse,senza_profilo:T.senza})});
+    j=await rr.json().catch(()=>({}));
+  }catch(e){ j={error:"rete assente"}; }
+  finally{
+    segMeseOcc=false;
+    if(btn){btn.disabled=false;btn.innerHTML=btn.dataset.t||btn.innerHTML;}
+  }
+  /* fatto, gia' fatto, senza email o mese vuoto: non riprovare a ogni apertura */
+  if(j.ok||["senza_email","vuoto"].indexOf(j.codice)>=0){ try{localStorage.setItem(chiave,"1");}catch(e){} }
+  const nome=segMeseNome(mese);
+  const avvisa=t=>{ if(typeof toast==="function")toast(t); };
+  if(j.ok&&!j.gia)segMeseMostra(j);
+  else if(manuale){
+    if(j.gia)avvisa("Il riassunto di "+nome+" l'avevo già mandato");
+    else if(j.codice==="senza_email")avvisa("Manca l'email della commercialista: scrivila e riprova");
+    else if(j.codice==="vuoto")avvisa("A "+nome+" nessuna fattura pagata e nessuna spesa: non ho scritto alla commercialista");
+    else if(j.codice==="spenta")avvisa("La segretaria «A fine mese» è spenta");
+    else avvisa("Emilia non l'ha mandato: "+(j.error||"riprova fra poco"));
+  }
+  const s=document.getElementById("segretaria"); if(s&&s.classList.contains("active"))renderSegretaria();
+  return j;
+}
+window.segMese=segMese;
+function segMeseMostra(j){
+  const mese=j.mese||segMeseScorso(), nome=segMeseNome(mese), Nome=nome.charAt(0).toUpperCase()+nome.slice(1);
+  const E=j.entrate||{n:0,tot:0}, S=j.spese||{n:0,tot:0,conFoto:0,senza:[],senzaN:0}, TS=j.tasse||[];
+  const plur=(n,uno,tanti)=>n+" "+(n===1?uno:tanti);
+  const ok=t=>'<li class="ok"><span class="seg-let-v">✔</span><span>'+t+'</span></li>';
+  const no=t=>'<li class="no"><span class="seg-let-v">!</span><span>'+t+'</span></li>';
+  const tas=TS.length
+    ? '<ul class="seg-mese-tas">'+TS.map(t=>'<li><span><small>Entro '+esc(segMeseIl(t.d))+'</small>'+esc(t.cosa)+'</span><b>'+(t.imp!=null?segLetEuro(t.imp):"—")+'</b></li>').join("")+'</ul>'
+    : '<div class="seg-mese-sub">Nessuna nei prossimi 3 mesi</div>';
+  const sx='<div class="sh-b"><div class="sh-tit">'+esc(Nome+" "+mese.slice(0,4))+'</div><div class="seg-mese-num">'
+    +'<div class="seg-mese-box"><h4>💶 Entrate</h4><div class="seg-mese-tot">'+segLetEuro(E.tot)+'</div><div class="seg-mese-sub">'+plur(E.n,"fattura pagata","fatture pagate")+'</div></div>'
+    +'<div class="seg-mese-box"><h4>🧾 Spese</h4><div class="seg-mese-tot">'+segLetEuro(S.tot)+'</div><div class="seg-mese-sub">'+plur(S.n,"spesa","spese")+(S.n?", "+S.conFoto+" con la foto":"")+'</div></div>'
+    +'<div class="seg-mese-box"><h4>📅 Tasse in arrivo</h4>'+tas+'</div></div></div>';
+  let fatti=ok("Ho mandato il riassunto di "+esc(nome)+" a <b>"+esc(j.a||"")+"</b>.");
+  fatti+=ok("Dentro ci sono <b>"+plur(E.n,"fattura pagata","fatture pagate")+"</b>, <b>"+plur(S.n,"spesa","spese")+"</b>"+(S.conFoto?" con le foto":"")
+    +(TS.length?" e le <b>tasse dei prossimi 3 mesi</b> con la data":"")+".");
+  if(S.senzaN){
+    const el=(S.senza||[]).map(s=>esc(s.cosa)+" "+esc(segMeseIl(s.data,"del"))+" ("+segLetEuro(s.importo)+")");
+    const lista=el.length<2?el.join(""):el.slice(0,-1).join(", ")+" e "+el[el.length-1];
+    fatti+=no("<b>"+plur(S.senzaN,"spesa","spese")+"</b> non "+(S.senzaN===1?"ha":"hanno")+" la foto: "+lista+(S.senzaN>el.length?" e altre":"")+". Lo scontrino di carta dallo alla commercialista.");
+  }
+  const ora=segMeseOggi();
+  fatti+=ok("Il riassunto di "+esc(segMeseNome(ora.slice(0,7)))+" lo mando da sola dal 1° "+esc(SEG_MESI[(+ora.slice(5,7))%12])+", la prima volta che apri il gestionale.");
+  openSheetGrande('<span class="seg-let-h">Emilia ha mandato il riassunto del mese</span><span class="fi-urg verde">Mandato</span>',
+    '<div class="seg-fin seg-mese"><div class="sh-cols"><div class="sh-col">'+sx+'</div>'
+    +'<div class="sh-col"><div class="sh-b seg-let-fatto"><div class="sh-tit">Cosa ho già fatto io</div><ul class="seg-let-ul">'+fatti+'</ul></div></div></div></div>',
+    '<button class="btn" data-action="close">Ho capito</button>');
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest&&e.target.closest("[data-seg-mese]");
+  if(b){e.preventDefault();segMese(true,b);}
+});
+/* la vedetta: appena c'e' l'utente (sbUid arriva DOPO l'avvio), una volta */
+(function segMeseVedetta(){
+  let n=0;
+  const giro=()=>{
+    if(window.TI_GIRO)return;
+    const uid=(typeof sbUid!=="undefined"&&sbUid)||window.sbUid;
+    if(uid&&typeof sb!=="undefined"&&sb){ setTimeout(()=>segMese(false),2500); return; }
+    if(++n<60)setTimeout(giro,2000);
+  };
+  setTimeout(giro,1500);
+})();

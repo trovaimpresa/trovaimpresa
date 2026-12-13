@@ -127,3 +127,14 @@ body.seg-fin-occ #overlay{visibility:hidden}
 .seg-can-man{display:flex;gap:12px;flex-wrap:wrap;margin-top:6px;align-items:stretch}
 .seg-can-man .btn-primary,.seg-can-man .seg-fin-wa{min-height:52px;font-size:18px;padding:10px 22px;margin-top:0;border:0;cursor:pointer}
 @media (max-width:760px){ .seg-can-r{flex-wrap:wrap} .seg-can-b{width:100%} .seg-can-man .btn-primary,.seg-can-man .seg-fin-wa{width:100%} }
+/* n. 6 «A fine mese» (13 dic 2026) */
+.seg-mese-b{display:flex;margin:14px 0 4px}
+.seg-mese-num{display:flex;flex-direction:column;gap:14px}
+.seg-mese-box{border:1px solid #e4d3f1;border-radius:14px;padding:14px 16px;background:#fff}
+.seg-mese-box h4{margin:0 0 4px;font-size:15px;font-weight:800;color:#7a6a85;text-transform:uppercase;letter-spacing:.4px}
+.seg-mese-tot{font-size:30px;font-weight:800;color:#1b1b1f;line-height:1.2}
+.seg-mese-sub{font-size:16px;color:#5b5163;margin-top:2px}
+.seg-mese-tas{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
+.seg-mese-tas li{display:flex;justify-content:space-between;gap:12px;font-size:17px;line-height:1.35}
+.seg-mese-tas li b{white-space:nowrap}
+.seg-mese-tas li span small{display:block;font-size:15px;color:#7a6a85;font-weight:700}
