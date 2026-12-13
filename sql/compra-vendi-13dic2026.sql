@@ -86,3 +86,7 @@ create policy "compra-vendi scrive il proprio" on storage.objects for insert to 
 drop policy if exists "compra-vendi cancella il proprio" on storage.objects;
 create policy "compra-vendi cancella il proprio" on storage.objects for delete to authenticated
   using (bucket_id = 'compra-vendi' and (storage.foldername(name))[1] = auth.uid()::text);
+-- per togliere una foto serve anche poterla leggere (aggiunta il 13 dic dopo il collaudo dal vivo)
+drop policy if exists "compra-vendi legge il proprio" on storage.objects;
+create policy "compra-vendi legge il proprio" on storage.objects for select to authenticated
+  using (bucket_id = 'compra-vendi' and (storage.foldername(name))[1] = auth.uid()::text);

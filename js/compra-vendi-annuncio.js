@@ -11,12 +11,17 @@
 
   function $(s) { return document.querySelector(s); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+  /* 1500 → «1.500», 1500.5 → «1.500,50» (toLocaleString in italiano non mette il punto sotto i 10.000) */
+  function euroIt(n) {
+    n = Number(n); var t = Math.round(n * 100) % 100 ? n.toFixed(2) : n.toFixed(0);
+    var p = t.split('.'); return p[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.') + (p[1] ? ',' + p[1] : '');
+  }
   function oggi() { return new Date().toISOString().slice(0, 10); }
   function fotoBuona(u) { return typeof u === 'string' && u.indexOf(SB_URL + '/storage/v1/object/public/compra-vendi/') === 0; }
   function prezzo(m) {
     if (m.tipo === 'regalo') return 'Gratis';
     if (m.prezzo == null) return 'Prezzo da concordare';
-    return Number(m.prezzo).toLocaleString('it-IT', { maximumFractionDigits: 2 }) + ' €' + (m.prezzo_unita && m.prezzo_unita !== 'totale' ? ' ' + m.prezzo_unita : '');
+    return euroIt(m.prezzo) + ' €' + (m.prezzo_unita && m.prezzo_unita !== 'totale' ? ' ' + m.prezzo_unita : '');
   }
   function fa(iso) {
     var s = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);

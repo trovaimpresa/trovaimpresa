@@ -85,6 +85,11 @@
   }
   function iniziale(n) { return esc(String(n || '?').trim().charAt(0).toUpperCase() || '?'); }
   function pulisci(t) { return String(t || '').replace(/[,()*%\\"'.:;<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60); }
+  /* 1500 → «1.500», 1500.5 → «1.500,50» (toLocaleString in italiano non mette il punto sotto i 10.000) */
+  function euroIt(n) {
+    n = Number(n); var t = Math.round(n * 100) % 100 ? n.toFixed(2) : n.toFixed(0);
+    var p = t.split('.'); return p[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.') + (p[1] ? ',' + p[1] : '');
+  }
   function oggi() { return new Date().toISOString().slice(0, 10); }
 
   /* ---------- un annuncio, qualunque sia ---------- */
@@ -144,7 +149,7 @@
   function prezzoMat(m) {
     if (m.tipo === 'regalo') return 'Gratis';
     if (m.prezzo == null || m.prezzo === '') return 'Prezzo da concordare';
-    var n = Number(m.prezzo).toLocaleString('it-IT', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+    var n = euroIt(m.prezzo);
     return n + ' €' + (m.prezzo_unita && m.prezzo_unita !== 'totale' ? ' ' + m.prezzo_unita : '');
   }
   function htmlMat(x) {
