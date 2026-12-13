@@ -10,6 +10,8 @@
 //                                gentile e professionale
 //   5. spiega_lettera          — (27 set) la foto di una lettera del Fisco
 //                                spiegata semplice — js/gest-fisco-ai.js
+//                                (13 dic: + "titolo" e "vuole", corti, per
+//                                la segretaria n. 4 in js/gest-segretaria.js)
 //   6. domanda_fisco           — (27 set) le domande su tasse e soldi
 //      Le regole 2026 sono nella costante REGOLE: quando cambiano, si
 //      cambiano li' (e in js/gest-fisco-tasse.js).
@@ -153,17 +155,19 @@ REGOLE:
 Oggi e' {{OGGI}} (formato AAAA-MM-GG).
 
 Rispondi SOLO con questo JSON, senza testo attorno:
-{"leggibile":true,"chi":"","cosa":"","in_breve":"","importo":null,"scadenza":"","urgenza":"media","cosa_fare":[],"rate":"","attenzione":""}
+{"leggibile":true,"chi":"","titolo":"","cosa":"","vuole":"","in_breve":"","importo":null,"scadenza":"","urgenza":"media","cosa_fare":[],"rate":"","attenzione":""}
 
 - "chi": chi la manda, in parole semplici (es. "Agenzia delle Entrate", "INPS", "Agenzia Entrate-Riscossione (l'ex Equitalia)").
+- "titolo": il nome corto della lettera, da 2 a 5 parole, come lo direbbe un artigiano (es. "Multa per sosta vietata", "Avviso bonario IVA 2024", "Richiesta documenti INPS"). Niente numeri di protocollo, niente articoli di legge.
+- "vuole": UNA frase corta, al massimo 15 parole, su cosa ti chiedono di fare (es. "Pagare la multa per il furgone in divieto di sosta", "Mandare il contratto dell'operaio assunto a settembre"). Senza importo e senza data: quelli stanno nei loro campi.
 - "cosa": che tipo di lettera e' (es. "Avviso bonario: una tassa risulta pagata meno del dovuto", "Cartella di pagamento", "Sollecito di pagamento", "Richiesta di documenti").
 - "in_breve": 2-3 frasi semplici su cosa ti chiedono e perche'.
 - "importo": il totale da pagare scritto nella lettera, numero col punto per i decimali (es. 1234.5). Se non c'e' o non si legge bene: null.
 - "scadenza": la data entro cui fare qualcosa, AAAA-MM-GG, SOLO se e' scritta o si calcola con certezza dalla data della notifica scritta nella lettera. Altrimenti stringa vuota.
 - "urgenza": "alta" se scade entro 30 giorni o parla di pignoramento, fermo, ipoteca; "media" se c'e' una scadenza piu' lontana; "bassa" se e' solo informativa.
-- "cosa_fare": da 2 a 5 passi concreti in ordine, ognuno una frase corta (es. "Controlla sul cassetto fiscale se l'hai gia' pagata", "Porta la lettera al commercialista entro questa settimana").
+- "cosa_fare": da 2 a 5 passi concreti in ordine, ognuno una frase corta, senza "segna la scadenza in agenda" (lo fa gia' il gestionale) (es. "Controlla sul cassetto fiscale se l'hai gia' pagata", "Porta la lettera al commercialista entro questa settimana").
 - "rate": se si puo' pagare a rate, come (usa le regole qui sotto). Altrimenti stringa vuota.
-- "attenzione": una cosa importante da non sbagliare (es. "Se non fai niente entro 60 giorni diventa una cartella e costa di piu'"). Stringa vuota se non serve.
+- "attenzione": UNA cosa importante da non sbagliare, una frase sola di al massimo 25 parole (es. "Se non fai niente entro 60 giorni diventa una cartella e costa di piu'"). Stringa vuota se non serve.
 - Se l'immagine non e' una lettera o non si legge: {"leggibile":false}.
 - NON INVENTARE numeri, date o nomi. MAI consigliare di ignorare la lettera o di non pagare: se sembra sbagliata, di' di portarla subito al commercialista, che puo' chiedere la correzione.
 

@@ -213,6 +213,12 @@ function segLetFra(ds){
   const g=Math.round((new Date(ds+"T12:00:00")-new Date(oggi+"T12:00:00"))/864e5);
   return {g:g, t:g<0?"già passata da "+(-g)+(g===-1?" giorno":" giorni"):g===0?"oggi":g===1?"domani":"fra "+g+" giorni"};
 }
+/* nomi corti: via quello che sta fra parentesi o dopo la virgola («Comune di X, Corpo di Polizia…» → «Comune di X») */
+function segLetCorto(t,max){
+  let x=String(t||"").replace(/\s*\([^)]*\)?/g,"").split(/[,;:]/)[0].replace(/\s+/g," ").trim();
+  if(x.length>max){ x=x.slice(0,max); const sp=x.lastIndexOf(" "); if(sp>max*0.6)x=x.slice(0,sp); x=x.replace(/[\s,.\-—]+$/,"")+"…"; }
+  return x;
+}
 function segLetEuro(n){ return (Math.round((+n||0)*100)/100).toLocaleString("it-IT",{minimumFractionDigits:2,maximumFractionDigits:2})+" €"; }
 /* gli avvisi che arriveranno DAVVERO (come le scadenze dei lavori): 30, 7, 1 giorno prima */
 function segLetAvvisi(g){
@@ -259,7 +265,7 @@ async function segLettera(file){
 /* Emilia fa le carte: lettera nei Documenti, scadenza, riga nel diario */
 window.segLetteraFatta=async function(d,blob,tipo){
   const uid=(typeof sbUid!=="undefined"&&sbUid)||window.sbUid;
-  const chi=String(d.chi||"").trim(), cosa=String(d.cosa||"Lettera").trim();
+  const chi=segLetCorto(d.chi,40), cosa=segLetCorto(d.titolo||d.cosa||"Lettera",50);
   const imp=(d.importo!=null&&isFinite(+d.importo)&&+d.importo>0)?+d.importo:null;
   const data=/^\d{4}-\d{2}-\d{2}$/.test(d.scadenza||"")?d.scadenza:"";
   const fra=data?segLetFra(data):null;
@@ -293,6 +299,8 @@ window.segLetteraFatta=async function(d,blob,tipo){
 
 function segLetMostra(d,fatto){
   const chi=String(d.chi||"").trim(), cosa=String(d.cosa||"").trim();
+  /* «vuole» e' la frase corta (13 dic, ai-cantiere); le lettere lette prima non ce l'hanno */
+  const vuole=String(d.vuole||"").trim()||String(d.in_breve||"").trim()||cosa;
   const imp=(d.importo!=null&&isFinite(+d.importo)&&+d.importo>0)?+d.importo:null;
   const data=/^\d{4}-\d{2}-\d{2}$/.test(d.scadenza||"")?d.scadenza:"";
   const fra=data?segLetFra(data):null;
@@ -300,8 +308,8 @@ function segLetMostra(d,fatto){
   const fare=(Array.isArray(d.cosa_fare)?d.cosa_fare:[]).filter(Boolean).slice(0,3);
   const quanto=(imp!=null?"<b>"+segLetEuro(imp)+"</b>":"")+(data?(imp!=null?" entro il ":"Entro il ")+"<b>"+esc(segLetGiorno(data))+"</b> <span class=\"seg-let-fra"+(fra.g<=7?" vicino":"")+"\">("+fra.t+")</span>":"");
   const righe='<div class="seg-let-tre">'
-    + '<div class="seg-let-r"><span>Chi scrive</span><b>'+esc(chi||"Non si legge")+'</b></div>'
-    + '<div class="seg-let-r"><span>Cosa vuole</span><b>'+esc(d.in_breve||cosa||"—")+'</b></div>'
+    + '<div class="seg-let-r"><span>Chi scrive</span><b>'+esc(segLetCorto(chi,70)||"Non si legge")+'</b></div>'
+    + '<div class="seg-let-r"><span>Cosa vuole</span><b>'+esc(vuole||"—")+'</b></div>'
     + '<div class="seg-let-r"><span>Quanto e quando</span><div>'+(quanto||"Sulla lettera non c'è né un importo né una data.")+'</div></div>'
     + '</div>';
   const fareH=fare.length?'<div class="seg-let-tit">Cosa fare</div><ol class="seg-let-ol">'+fare.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ol>':"";
