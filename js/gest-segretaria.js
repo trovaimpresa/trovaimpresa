@@ -1060,7 +1060,7 @@ const SEG_MESI=["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio"
 let segMeseOcc=false;
 function segMeseOggi(){ return typeof todayStr==="function"?todayStr():new Date().toLocaleDateString("sv-SE",{timeZone:"Europe/Rome"}); }
 function segMeseScorso(oggi){ oggi=oggi||segMeseOggi(); const y=+oggi.slice(0,4), m=+oggi.slice(5,7); return m===1?(y-1)+"-12":y+"-"+String(m-1).padStart(2,"0"); }
-function segMeseIl(ds,pre){ const g=segScoGiorno(ds); const ap=/^(8|11) /.test(g); return pre==="del"?(ap?"dell'":"del ")+g:(ap?"l'":"il ")+g; }
+function segMeseIl(ds,pre){ const g=segScoGiorno(ds).replace(/^1 /,"1° "); const ap=/^(8|11) /.test(g); return pre==="del"?(ap?"dell'":"del ")+g:(ap?"l'":"il ")+g; }
 function segMeseNome(mese){ return SEG_MESI[+mese.slice(5,7)-1]||""; }
 function segMeseFatto(mese){ return segDiario.some(d=>d.automatismo==="mese"&&String(d.link_id||"")===mese&&/alla commercialista \(/.test(d.testo||"")); }
 function segMeseBottone(){
@@ -1158,14 +1158,17 @@ document.addEventListener("click",e=>{
   const b=e.target.closest&&e.target.closest("[data-seg-mese]");
   if(b){e.preventDefault();segMese(true,b);}
 });
-/* la vedetta: appena c'e' l'utente (sbUid arriva DOPO l'avvio), una volta */
+/* la vedetta: appena c'e' l'utente (sbUid arriva DOPO l'avvio) ED e' dentro
+   un reparto (cur): sulla pagina dei reparti la finestra finiva sopra
+   la scelta del reparto (trovato nel collaudo dal vivo del 13 dic). Una volta. */
 (function segMeseVedetta(){
   let n=0;
   const giro=()=>{
     if(window.TI_GIRO)return;
     const uid=(typeof sbUid!=="undefined"&&sbUid)||window.sbUid;
-    if(uid&&typeof sb!=="undefined"&&sb){ setTimeout(()=>segMese(false),2500); return; }
-    if(++n<60)setTimeout(giro,2000);
+    const dentro=typeof cur!=="undefined"&&!!cur&&!!document.querySelector("section.active");
+    if(uid&&dentro&&typeof sb!=="undefined"&&sb){ setTimeout(()=>segMese(false),2500); return; }
+    if(++n<900)setTimeout(giro,2000);
   };
   setTimeout(giro,1500);
 })();

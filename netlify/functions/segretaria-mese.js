@@ -55,7 +55,7 @@ const c2 = n => Math.round((+n || 0) * 100) / 100;
 const somma = a => Math.round(a.reduce((s, x) => s + Math.round(c2(x.importo) * 100), 0)) / 100;
 function giorno(s, conAnno) {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(T(s)); if (!m) return '';
-  return (+m[3]) + ' ' + MESI[+m[2] - 1] + (conAnno ? ' ' + m[1] : '');
+  return (+m[3] === 1 ? '1°' : +m[3]) + ' ' + MESI[+m[2] - 1] + (conAnno ? ' ' + m[1] : '');
 }
 /* «il 4 novembre» ma «l'8 novembre», «l'11 novembre» */
 function ilGiorno(s, conAnno) { const g = giorno(s, conAnno); return (/^(8|11) /.test(g) ? 'l\'' : 'il ') + g; }
