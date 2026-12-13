@@ -35,6 +35,8 @@
   var ultimo = null;   // { token, topic }
   async function topic() {
     try { var a = C.Plugins.App; if (a && a.getInfo) { var i = await a.getInfo(); if (i && i.id) return i.id; } } catch (e) {}
+    /* 13 dic 2026: l'app dell'operaio e' «Giornate di cantiere», non il gestionale */
+    if (/gestionale-operatore/i.test(location.pathname)) return 'com.trovaimpresa.giornate';
     return /gestionale/i.test(location.pathname) ? 'com.trovaimpresa.gestionale' : 'com.trovaimpresa.app';
   }
   async function permesso() {

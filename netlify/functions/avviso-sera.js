@@ -56,6 +56,9 @@ exports.handler = async (event) => {
       /* 8 nov 2026: chi si iscrive puo' dire subito cosa vuole (sera, mattina,
          richieste). Se non lo dice, resta come prima: solo la sera. */
       for (const c of ['sera', 'mattina', 'richieste']) if (typeof b[c] === 'boolean') riga[c] = b[c];
+      /* 13 dic 2026: l'app dell'operaio (Giornate di cantiere) dice chi e':
+         l'avviso della sera apre la sua pagina e guarda le SUE giornate */
+      if (b.pagina === 'operaio') riga.pagina = 'operaio';
       const r = await sb.from('gest_avvisi_sera').upsert(riga, { onConflict: 'endpoint' }).select('id');
       if (r.error) return no(500, 'Non salvato: ' + r.error.message);
       return ok({ ok: true, ora });

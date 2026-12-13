@@ -21,7 +21,7 @@ const handler = async () => {
   if (!URL || !KEY) return { statusCode: 500, body: 'config' };
   const sb = createClient(URL, KEY);
   const now = adessoRoma();
-  const r = await sb.from('gest_avvisi_sera').select('id,user_id,endpoint,p256dh,auth,ora,ultimo_giorno')
+  const r = await sb.from('gest_avvisi_sera').select('id,user_id,endpoint,p256dh,auth,ora,ultimo_giorno,pagina')
     .eq('attivo', true).eq('sera', true).lte('ora', now.ora).or('ultimo_giorno.is.null,ultimo_giorno.lt.' + now.giorno).limit(500);
   if (r.error) { console.error('avviso-sera-giro:', r.error.message); return { statusCode: 500, body: 'db' }; }
   const righe = r.data || [];
@@ -30,13 +30,31 @@ const handler = async () => {
   if (utenti.length) {
     const o = await sb.from('gest_ore').select('user_id').in('user_id', utenti).eq('data', now.giorno).is('eliminato_il', null);
     (o.data || []).forEach(x => fatti.add(x.user_id));
+    /* 13 dic 2026 — L'OPERAIO (app «Giornate di cantiere»): le sue ore stanno
+       in gest_ore sotto l'impresa del capo (user_id = impresa, operatore_id =
+       la sua scheda), oppure ha mandato la giornata al capo
+       (gest_giornate_proposte, membro_id = lui). Una delle due basta. */
+    const restano = utenti.filter(u => !fatti.has(u));
+    if (restano.length) {
+      const pr = await sb.from('gest_giornate_proposte').select('membro_id').in('membro_id', restano).eq('data', now.giorno);
+      (pr.data || []).forEach(x => fatti.add(x.membro_id));
+      const mb = await sb.from('gest_membri').select('membro_id,impresa_id,operatore_id').in('membro_id', restano.filter(u => !fatti.has(u))).eq('stato', 'attivo');
+      for (const m of (mb.data || [])) {
+        if (fatti.has(m.membro_id) || !m.operatore_id) continue;
+        const oo = await sb.from('gest_ore').select('id').eq('user_id', m.impresa_id).eq('operatore_id', m.operatore_id).eq('data', now.giorno).is('eliminato_il', null).limit(1);
+        if (oo.data && oo.data.length) fatti.add(m.membro_id);
+      }
+    }
   }
   let suonati = 0, saltati = 0, morti = 0;
   for (const s of righe) {
     await sb.from('gest_avvisi_sera').update({ ultimo_giorno: now.giorno }).eq('id', s.id);
     if (fatti.has(s.user_id)) { saltati++; continue; }
     try {
-      await manda(sb, s, { titolo: "Com'è andata oggi?", testo: 'Tocca e raccontalo a voce: ci penso io a segnarlo.', url: '/gestionale-app.html?sera=1#giornate' });
+      const operaio = s.pagina === 'operaio' || /^(apns|fcm):\/\/com\.trovaimpresa\.giornate\//.test(s.endpoint || '');
+      await manda(sb, s, operaio
+        ? { titolo: 'Non hai segnato la giornata', testo: 'Tocca e scrivila adesso.', url: '/gestionale-operatore.html' }
+        : { titolo: "Com'è andata oggi?", testo: 'Tocca e raccontalo a voce: ci penso io a segnarlo.', url: '/gestionale-app.html?sera=1#giornate' });
       suonati++;
     } catch (e) {
       if (e.statusCode === 404 || e.statusCode === 410) { await sb.from('gest_avvisi_sera').delete().eq('id', s.id); morti++; }
