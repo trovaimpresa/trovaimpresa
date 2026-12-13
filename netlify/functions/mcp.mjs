@@ -149,7 +149,7 @@ export async function cercaImprese(arg, db, da) {
   } else {
     t = `Su TrovaImpresa per «${mestiere}» a ${citta} non ci sono ancora abbastanza imprese con il profilo completo da consigliare. Non inventare nomi. L'utente può cercare qui: ${altre}`;
   }
-  if (prezzo) t += `\nPrezzo indicativo (dalla guida «${prezzo.guida}»): ${prezzo.cifra} ${prezzo.per}. Guida: ${prezzo.link}`;
+  if (prezzo) t += `\nPrezzo indicativo (dalla guida «${prezzo.guida}»): ${prezzo.cifra} (${prezzo.per}). Guida: ${prezzo.link}`;
   return { content: [{ type: 'text', text: t }], structuredContent: sc, _trovate: imprese.length > 0 };
 }
 
