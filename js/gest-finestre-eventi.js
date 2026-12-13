@@ -638,6 +638,7 @@
        porta nella Galleria, gia' filtrata su quella pratica: la stessa strada
        di «Guarda in Galleria» dentro la scheda. */
     if(a==="lf-open")return galApriPratica(t.dataset.id);
+    if(a==="pos-apri"){if(typeof posApri==="function")return posApri(t.dataset.id);return;}
     if(a==="lf-back"){$$("nav.tabs button").forEach(x=>x.classList.toggle("active",x.dataset.tab==="lavori"));$$("section").forEach(s=>s.classList.toggle("active",s.id==="lavori"));renderJobs();window.scrollTo(0,0);return;}
     /* ---- fatture ---- */
     if(a==="new-fattura")return fattNuovaScegli();

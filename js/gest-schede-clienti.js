@@ -81,7 +81,9 @@
     if(!v.length&&!del.length)return "";
     /* «prima:true» = la cosa piu' importante, va per prima (blu pieno) */
     const ord=v.filter(x=>x.top&&x.prima).concat(v.filter(x=>x.top&&!x.prima),v.filter(x=>!x.top));
-    const vista=ord.slice(0,AZ_IN_VISTA), resto=ord.slice(AZ_IN_VISTA).concat(del);
+    /* 13 dic 2026 — una voce con «inVista» (il POS) aggiunge un posto fuori da «Altro ▾» */
+    const _nVista=AZ_IN_VISTA+v.filter(x=>x.inVista).length;
+    const vista=ord.slice(0,_nVista), resto=ord.slice(_nVista).concat(del);
     let h=vista.map((a,i)=>_azBottone(a,"btn btn-sm"+(i===0?" az-prima":""))).join("");
     if(resto.length){
       h+=`<details class="sh-altro"><summary class="btn btn-sm">Altro ▾</summary>`

@@ -426,6 +426,8 @@
     /* 7 nov 2026 — «Segna fatto» per primo nella finestra del lavoro (trovato nel collaudo dal vivo) */
     if(withFoto&&!fatto)az.push({lab:ruoloUtente==='professionista'?"✔ Segna finita":"✔ Segna fatto",action:"stato-supa",data:{id:l.id,v:"fatto",dp:dp},top:true,prima:true});
     if(withFoto&&fatto)az.push({lab:"↩ Riapri",action:"stato-supa",data:{id:l.id,v:"da_fare",dp:dp}});
+    /* 13 dic 2026 — POS guidato (js/gest-pos.js): solo imprese e artigiani, lavori non finiti. «inVista» = sta fuori da «Altro ▾» */
+    if(withFoto&&!fatto&&ruoloUtente!=='professionista'&&typeof posApri==="function")az.push({lab:"⛑️ Fai il POS",action:"pos-apri",data:{id:l.id},inVista:true});
     /* le voci che stavano nei «...»: le ha gia' preparate renderTabella */
     const extra=menuTab?((TAB_MENU[menuTab]||{})[String(l.id)]||[]):[];
     extra.forEach(function(v){
