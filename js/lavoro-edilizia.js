@@ -2,6 +2,8 @@
    Una pagina sola (lavoro-edilizia.html) con dentro, insieme:
      · le offerte di lavoro   (tabella offerte_lavoro, attiva = true e non scadute)
      · i subappalti           (tabella subappalti, attivo = true): «cerco» e «offro»
+     · Compra e vendi (13 dic 2026, tabella materiali_annunci): vendo / regalo / noleggio di
+       materiali e attrezzature tra imprese. Il modulo per pubblicare sta in js/compra-vendi.js
    Stessa forma del Forum Edilizia (classi f-* di css/forum.css).
    Si legge e basta: per pubblicare si va sui moduli che ci sono gia'
    (offerte-registrazione.html, subappalto.html), che mandano il link per gestire.
@@ -60,10 +62,13 @@
 
   var COL_OFF = 'id,titolo,nome_azienda,tipo_offerta,tipo_contratto,descrizione,citta,provincia,stipendio,orario,mestiere,data_pubblicazione,data_scadenza_annuncio';
   var COL_SUB = 'id,tipo,nome_impresa,descrizione,lavoro,citta,regione,mestiere,categoria,created_at';
+  /* 13 dic 2026: la terza porta, «Compra e vendi» (tabella materiali_annunci). Gli scaduti non si vedono */
+  var COL_MAT = 'id,tipo,genere,titolo,descrizione,prezzo,prezzo_unita,citta,regione,nome_impresa,foto,created_at,scade_il';
+  var TIPI_MAT = { vendo: 'Vendo', regalo: 'Regalo', noleggio: 'Noleggio' };
   var PER_PAGINA = 15;
 
   /* 25 ott 2026: due sezioni separate — «lavoro» (offerte di lavoro) e «sub» (subappalti, con dentro cerco/offro) */
-  var stato = { sezione: '', tipo: '', contratto: '', orario: '', mestiere: '', q: '', regione: '', tutti: [], mostrati: 0 };
+  var stato = { sezione: '', tipo: '', tipoMat: '', contratto: '', orario: '', mestiere: '', q: '', regione: '', tutti: [], mostrati: 0 };
 
   function $(s, r) { return (r || document).querySelector(s); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
@@ -110,6 +115,53 @@
     };
   }
 
+  function normaMat(m) {
+    return {
+      genere: 'mat', tipoMat: m.tipo, id: m.id, quando: m.created_at,
+      nome: m.nome_impresa || 'Impresa', titolo: m.titolo || 'Materiale', testo: m.descrizione || '',
+      citta: m.citta || m.regione || '', regione: m.regione || '',
+      etichetta: TIPI_MAT[m.tipo] || 'Vendo', chip: m.genere === 'attrezzatura' ? 'Attrezzatura' : 'Materiale',
+      dettagli: [], foto: fotoBuona(m.foto && m.foto[0]), prezzo: prezzoMat(m),
+      url: '/compra-vendi-annuncio?id=' + encodeURIComponent(m.id),
+      cerca: [m.titolo, m.descrizione, m.citta, m.regione, m.nome_impresa, m.genere].join(' ').toLowerCase()
+    };
+  }
+  /* solo foto del nostro deposito: un indirizzo scritto a mano nel database non finisce nella pagina */
+  function fotoBuona(u) { return typeof u === 'string' && u.indexOf(SB_URL + '/storage/v1/object/public/compra-vendi/') === 0 ? u : ''; }
+  window.tiRicaricaAnnunci = function () { return carica(); };
+  window.tiSbLavoro = sb;
+  /* la regione di una citta' scritta a mano (per Compra e vendi): capoluogo o nome della regione */
+  window.tiRegioneDi = function (citta) {
+    var z = senzaAccenti(citta);
+    if (!z) return '';
+    return Object.keys(REGIONI).filter(function (r) {
+      var R = REGIONI[r];
+      return R.p.some(function (p) { return z.indexOf(p) > -1; }) ||
+        R.c.some(function (c) { return senzaAccenti(c) === z.trim(); });
+    })[0] || '';
+  };
+  /* «Gratis», «350 €», «40 € al giorno», «Prezzo da concordare» */
+  function prezzoMat(m) {
+    if (m.tipo === 'regalo') return 'Gratis';
+    if (m.prezzo == null || m.prezzo === '') return 'Prezzo da concordare';
+    var n = Number(m.prezzo).toLocaleString('it-IT', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+    return n + ' €' + (m.prezzo_unita && m.prezzo_unita !== 'totale' ? ' ' + m.prezzo_unita : '');
+  }
+  function htmlMat(x) {
+    var nome = nomePulito(x.nome), zona = zonaPulita(x.citta);
+    return '<article class="f-post le-post le-mat">' +
+      '<a class="le-mat-foto" href="' + x.url + '">' + (x.foto ? '<img src="' + esc(x.foto) + '" alt="" loading="lazy">' : '<span>Senza foto</span>') + '</a>' +
+      '<div class="le-mat-dx">' +
+      '<div class="f-ph"><div class="f-av">' + iniziale(nome) + '</div><b>' + esc(nome) + '</b> · ' + esc(fa(x.quando)) +
+      (zona ? ' · <span class="le-zona">' + ICO_ZONA + esc(zona) + '</span>' : '') +
+      ' <span class="f-chip le-et-' + esc(x.tipoMat) + '">' + esc(x.etichetta) + '</span> <span class="f-chip">' + esc(x.chip) + '</span></div>' +
+      '<h2><a href="' + x.url + '">' + esc(x.titolo) + '</a></h2>' +
+      '<div class="le-prezzo' + (x.tipoMat === 'regalo' ? ' gratis' : '') + '">' + esc(x.prezzo) + '</div>' +
+      (x.testo ? '<div class="f-tx">' + nl2br(corto(x.testo, 160)) + '</div>' : '') +
+      '<div class="f-az"><a class="f-b le-apri" href="' + x.url + '">Vedi le foto e i contatti →</a></div>' +
+      '</div></article>';
+  }
+
   /* il testo sotto il titolo, senza ripetere il titolo (nei subappalti il titolo e' la prima riga del testo) */
   function resto(x) {
     var t = String(x.testo || '').trim();
@@ -152,12 +204,14 @@
     var parole = stato.mestiere ? (PAROLE[stato.mestiere] || []).concat([stato.mestiere.toLowerCase()]) : null;
     var q = stato.q.toLowerCase().split(' ').filter(Boolean);
     return stato.tutti.filter(function (x) {
-      if (stato.sezione === 'lavoro' ? x.genere !== 'offerta' : x.genere === 'offerta') return false;
+      if (stato.sezione === 'mat') { if (x.genere !== 'mat') return false; if (stato.tipoMat && x.tipoMat !== stato.tipoMat) return false; }
+      else if (x.genere === 'mat') return false;
+      if (stato.sezione === 'lavoro' ? x.genere !== 'offerta' : (stato.sezione === 'sub' && x.genere === 'offerta')) return false;
       if (stato.sezione === 'sub' && stato.tipo && x.genere !== stato.tipo) return false;
       if (stato.sezione === 'lavoro' && stato.contratto && x.contratto !== stato.contratto) return false;
       if (stato.sezione === 'lavoro' && stato.orario && x.orario !== stato.orario) return false;
       if (stato.regione && !inRegione(x, stato.regione)) return false;
-      if (parole && stato.mestiere !== 'Altro' && !parole.some(function (p) { return x.cerca.indexOf(p) > -1; })) return false;
+      if (parole && x.genere !== 'mat' && stato.mestiere !== 'Altro' && !parole.some(function (p) { return x.cerca.indexOf(p) > -1; })) return false;
       if (q.length && !q.every(function (p) { return x.cerca.indexOf(p) > -1; })) return false;
       return true;
     });
@@ -169,15 +223,16 @@
     if (!aggiungi) stato.mostrati = 0;
     var da = stato.mostrati, a = Math.min(lista.length, da + PER_PAGINA);
     if (!lista.length) {
-      var lav = stato.sezione === 'lavoro', filtri = stato.q || stato.mestiere || stato.tipo || stato.regione || stato.contratto || stato.orario;
-      box.innerHTML = '<div class="f-vuoto"><b>' + (filtri ? 'Nessun annuncio trovato con questi filtri.' : (lav ? 'Ancora nessuna offerta di lavoro.' : 'Ancora nessun subappalto.')) + '</b><br>' +
+      var lav = stato.sezione === 'lavoro', mat = stato.sezione === 'mat', filtri = stato.q || stato.mestiere || stato.tipo || stato.regione || stato.contratto || stato.orario;
+      box.innerHTML = '<div class="f-vuoto"><b>' + (filtri ? 'Nessun annuncio trovato con questi filtri.' : mat ? 'Ancora nessun annuncio di materiali o attrezzature.' : (lav ? 'Ancora nessuna offerta di lavoro.' : 'Ancora nessun subappalto.')) + '</b><br>' +
+        (mat ? 'Pubblica tu il primo: è gratis per le imprese iscritte.</div>' :
         'Pubblica tu il primo: è gratis e non serve registrarsi.<br><br>' +
         (lav ? '<a href="/offerte-registrazione.html" style="color:#0a2a4d;font-weight:800">Pubblica un\'offerta di lavoro</a>'
-             : '<a href="/subappalto.html" style="color:#0a2a4d;font-weight:800">Pubblica un subappalto</a>') + '</div>';
+             : '<a href="/subappalto.html" style="color:#0a2a4d;font-weight:800">Pubblica un subappalto</a>') + '</div>');
       altro.style.display = 'none';
       return;
     }
-    var html = lista.slice(da, a).map(htmlAnnuncio).join('');
+    var html = lista.slice(da, a).map(function (x) { return x.genere === 'mat' ? htmlMat(x) : htmlAnnuncio(x); }).join('');
     if (aggiungi) box.insertAdjacentHTML('beforeend', html); else { box.innerHTML = html; box.scrollTop = 0; }
     stato.mostrati = a;
     altro.style.display = a < lista.length ? '' : 'none';
@@ -191,13 +246,16 @@
       .order('data_pubblicazione', { ascending: false }).limit(300);
     var q2 = sb.from('subappalti').select(COL_SUB).eq('attivo', true)
       .order('created_at', { ascending: false }).limit(300);
-    return Promise.all([q1, q2]).then(function (r) {
+    var q3 = sb.from('materiali_annunci').select(COL_MAT).eq('attivo', true).gte('scade_il', oggi())
+      .order('created_at', { ascending: false }).limit(300);
+    return Promise.all([q1, q2, q3]).then(function (r) {
       if (r[0].error && r[1].error) throw r[0].error;
       var off = (r[0].data || []).map(normaOfferta);
       var sub = (r[1].data || []).map(normaSub);
+      var mat = (r[2] && r[2].data || []).map(normaMat);
       /* lo stesso annuncio pubblicato piu' volte (succede: doppio clic, pagina ricaricata) si vede una volta sola */
       var visti = {};
-      stato.tutti = off.concat(sub).sort(function (a, b) { return new Date(b.quando) - new Date(a.quando); })
+      stato.tutti = off.concat(sub, mat).sort(function (a, b) { return new Date(b.quando) - new Date(a.quando); })
         .filter(function (x) {
           var k = x.genere + '|' + x.nome.toLowerCase().trim() + '|' + String(x.testo).toLowerCase().replace(/\s+/g, ' ').trim();
           if (visti[k]) return false; visti[k] = 1; return true;
@@ -214,8 +272,16 @@
   /* quanti per ogni tipo, scritto sui pulsanti */
   function contaTipi() {
     var base = stato.regione ? stato.tutti.filter(function (x) { return inRegione(x, stato.regione); }) : stato.tutti;
-    var n = { '': 0, offerta: 0, cerca: 0, offre: 0 };
-    base.forEach(function (x) { n[x.genere]++; });
+    var n = { '': 0, offerta: 0, cerca: 0, offre: 0, mat: 0 }, nm = { '': 0, vendo: 0, regalo: 0, noleggio: 0 };
+    base.forEach(function (x) { n[x.genere]++; if (x.genere === 'mat') { nm[x.tipoMat] = (nm[x.tipoMat] || 0) + 1; nm['']++; } });
+    document.querySelectorAll('#le-tipi-mat button').forEach(function (b) {
+      var t = b.getAttribute('data-tm') || '';
+      if (!b.getAttribute('data-nome')) b.setAttribute('data-nome', b.textContent);
+      b.textContent = b.getAttribute('data-nome') + ' (' + (nm[t] || 0) + ')';
+    });
+    var nmat = $('#le-n-mat'); if (nmat) nmat.textContent = n.mat;
+    $('#le-tipi-mat').hidden = stato.sezione !== 'mat';
+    var cm = $('#le-comp-mat'); if (cm) cm.hidden = stato.sezione !== 'mat';
     n[''] = n.cerca + n.offre;
     document.querySelectorAll('#le-tipi button').forEach(function (b) {
       var t = b.getAttribute('data-tipo') || '';
@@ -245,7 +311,7 @@
     var qs = new URLSearchParams(location.search);
     var mm = qs.get('m'); if (mm && MESTIERI.indexOf(mm) > -1) stato.mestiere = mm;
     var rr = qs.get('r'); if (rr && REGIONI[rr]) stato.regione = rr;
-    var ss = qs.get('s'); if (ss === 'lavoro' || ss === 'sub') stato.sezione = ss;
+    var ss = qs.get('s'); if (ss === 'lavoro' || ss === 'sub' || ss === 'mat') stato.sezione = ss;
     var tt = qs.get('t');
     if (tt === 'offerta') stato.sezione = 'lavoro';
     else if (tt === 'cerca' || tt === 'offre') { stato.sezione = 'sub'; stato.tipo = tt; }
@@ -262,11 +328,19 @@
       stato.tipo = b.getAttribute('data-tipo') || '';
       disegna(false);
     });
+    var tmat = $('#le-tipi-mat');
+    tmat.addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-tm]'); if (!b) return;
+      tmat.querySelectorAll('button').forEach(function (x) { x.classList.remove('on'); }); b.classList.add('on');
+      stato.tipoMat = b.getAttribute('data-tm') || '';
+      disegna(false);
+    });
     $('#le-carica').addEventListener('click', function () { disegna(true); });
     /* i due bottoni grandi: Offerte di lavoro / Subappalti */
     $('#le-sez').addEventListener('click', function (e) {
       var b = e.target.closest('button[data-sez]'); if (!b) return;
-      stato.sezione = b.getAttribute('data-sez'); stato.tipo = '';
+      stato.sezione = b.getAttribute('data-sez'); stato.tipo = ''; stato.tipoMat = '';
+      tmat.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', !x.getAttribute('data-tm')); });
       tipi.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', !x.getAttribute('data-tipo')); });
       var u = new URL(location.href); u.searchParams.set('s', stato.sezione); u.searchParams.delete('t');
       history.replaceState(null, '', u.pathname + u.search);

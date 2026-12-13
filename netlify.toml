@@ -524,6 +524,12 @@
   to = "/.netlify/functions/sitemap-subappalti"
   status = 200
 
+# 13 dic 2026 — Sitemap degli annunci di «Compra e vendi» (materiali e attrezzature tra imprese)
+[[redirects]]
+  from = "/sitemap-compra-vendi.xml"
+  to = "/.netlify/functions/sitemap-compra-vendi"
+  status = 200
+
 # La bacheca candidature cambia indirizzo per essere coerente con /offerte-lavoro
 [[redirects]]
   from = "/ricerca-candidati"

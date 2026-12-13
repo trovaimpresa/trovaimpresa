@@ -381,7 +381,7 @@ window.tiTornaPubblicita = function () {
                        l'email rimandata deve riportarmi al gestionale, non al pannello. */
                     + (function () {
                         try { var rr = new URLSearchParams(window.location.search).get('redirect');
-                                     return (rr === 'gestionale' || rr === 'forum') ? '?redirect=' + rr : ''; }
+                                     return (rr === 'gestionale' || rr === 'forum' || rr === 'compra-vendi') ? '?redirect=' + rr : ''; }
                         catch (e) { return ''; }
                       })() }
         });
@@ -476,6 +476,7 @@ window.tiTornaPubblicita = function () {
              quello che era venuto a prendere. */
           if (redirect === 'gestionale') window.location.href = 'gestionale-app.html';
           else if (redirect === 'forum') window.location.href = 'forum.html';
+          else if (redirect === 'compra-vendi') window.location.href = '/lavoro-edilizia?s=mat#annunci'; /* 13 dic 2026 */
           else if (redirect === 'premium') window.location.href = 'prezzi.html?piano=premium';
           else if (redirect === 'pubblicita') window.location.href = window.tiTornaPubblicita() || '/pubblicita.html';
           else {
@@ -522,6 +523,7 @@ window.tiTornaPubblicita = function () {
              quello che era venuto a prendere. */
           if (redirect === 'gestionale') window.location.href = 'gestionale-app.html';
           else if (redirect === 'forum') window.location.href = 'forum.html';
+          else if (redirect === 'compra-vendi') window.location.href = '/lavoro-edilizia?s=mat#annunci'; /* 13 dic 2026 */
           else if (redirect === 'premium') window.location.href = 'prezzi.html?piano=premium';
           else if (redirect === 'pubblicita') window.location.href = window.tiTornaPubblicita() || '/pubblicita.html';
         else window.location.href = pannelloUtente;

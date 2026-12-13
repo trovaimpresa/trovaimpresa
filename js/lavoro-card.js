@@ -50,9 +50,9 @@
       '</style><div class="lx"><div class="lx-top"><div class="lx-logo"><img src="/img/trovaimpresa-lavoro-edilizia-logo-bianco.svg" alt="TrovaImpresa Lavoro Edilizia"></div>' +
       '<div class="lx-t"><h3>Lavoro Edilizia' +
       (nuovi ? '<span class="lx-b">' + nuovi + (nuovi === 1 ? ' nuovo' : ' nuovi') + '</span>' : '') + '</h3>' +
-      '<div class="lx-s">Offerte di lavoro e subappalti: prima quelli della tua regione</div></div></div>' +
+      '<div class="lx-s">Offerte di lavoro, subappalti e Compra e vendi: prima quelli della tua regione</div></div></div>' +
       (righe ? '<div class="lx-lista">' + righe + '</div>' : '<div class="lx-vuoto">Per ora nessun annuncio. Quando ne arriva uno, lo vedi qui.</div>') +
-      '<a class="lx-tutto" data-lx href="/lavoro-edilizia">Vai a Lavoro Edilizia →</a></div>';
+      '<a class="lx-tutto" data-lx href="/lavoro-edilizia">Vai a Lavoro Edilizia →</a> <a class="lx-tutto" data-lx href="/lavoro-edilizia?s=mat#annunci">Vendi o noleggia materiali e attrezzi</a></div>';
     box.addEventListener('click', function (e) {
       if (e.target.closest('[data-lx]')) { try { localStorage.setItem(chiave, String(Date.now())); } catch (x) {} }
     });
@@ -66,7 +66,10 @@
         sb.from('offerte_lavoro').select('id,titolo,nome_azienda,citta,provincia,regione,mestiere,data_pubblicazione,created_at').eq('attiva', true)
           .or('data_scadenza_annuncio.is.null,data_scadenza_annuncio.gte.' + oggi()).order('data_pubblicazione', { ascending: false }).limit(40),
         sb.from('subappalti').select('id,tipo,nome_impresa,lavoro,descrizione,citta,regione,mestiere,created_at').eq('attivo', true)
-          .order('created_at', { ascending: false }).limit(40)
+          .order('created_at', { ascending: false }).limit(40),
+        /* 13 dic 2026: anche gli annunci di Compra e vendi */
+        sb.from('materiali_annunci').select('id,tipo,titolo,nome_impresa,citta,regione,created_at').eq('attivo', true)
+          .gte('scade_il', oggi()).order('created_at', { ascending: false }).limit(40)
       ]).then(function (x) {
         var off = (x[0].data || []).map(function (o) {
           return { chi: o.nome_azienda || 'Un\'impresa', cosa: 'cerca personale', sigla: 'LAV', titolo: o.titolo || 'Offerta di lavoro',
@@ -79,10 +82,16 @@
             titolo: String(a.lavoro || a.descrizione || 'Subappalto').split('\n')[0], dove: a.citta || a.regione, regione: a.regione, mestiere: a.mestiere, quando: a.created_at,
             url: '/subappalto-annuncio.html?id=' + encodeURIComponent(a.id) };
         });
+        var COSA = { vendo: 'vende', regalo: 'regala', noleggio: 'dà a noleggio' };
+        var mat = ((x[2] && x[2].data) || []).map(function (m) {
+          return { chi: m.nome_impresa || 'Un\'impresa', cosa: COSA[m.tipo] || 'vende', sigla: 'C/V', titolo: m.titolo,
+            dove: m.citta || m.regione, regione: m.regione, mestiere: '', quando: m.created_at,
+            url: '/compra-vendi-annuncio?id=' + encodeURIComponent(m.id) };
+        });
         var mia = norm(imp.regione);
         var vicino = function (v) { return mia && norm(v.regione + ' ' + v.dove).indexOf(mia) !== -1 ? 1 : 0; };
         var visti = {};
-        var tutti = off.concat(sub).filter(function (v) {
+        var tutti = off.concat(sub, mat).filter(function (v) {
           var k = norm(v.chi + '|' + v.titolo); if (visti[k]) return false; visti[k] = 1; return true;
         }).sort(function (a, b) { return (vicino(b) - vicino(a)) || (new Date(b.quando) - new Date(a.quando)); }).slice(0, 30);
         disegna(imp, tutti);
