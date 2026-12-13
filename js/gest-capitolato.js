@@ -674,7 +674,7 @@
       /* la riga dell'AI: stessa faccia di quella del preventivo */
       +'<div class="ai-riga" id="cp-ai">'
       +'<button type="button" class="ai-riga-apri" id="cp-ai-apri" aria-expanded="false" aria-controls="cp-ai-giu">'
-      +'<span class="ai-riga-mk">AI</span><span class="ai-riga-t">Descrivi il lavoro a parole e ti scrivo il capitolato</span><span class="ai-riga-c">1 credito</span></button>'
+      +'<span class="ai-riga-mk">Emilia</span><span class="ai-riga-t">Descrivi il lavoro a parole e ti scrivo il capitolato</span><span class="ai-riga-c">1 credito</span></button>'
       +'<div class="ai-riga-giu" id="cp-ai-giu" hidden>'
       +'<label class="ai-riga-lab" for="cp-ai-in">Scrivi come lo racconteresti al telefono</label>'
       +'<textarea id="cp-ai-in" rows="3" placeholder="'+esc(esempio)+'"></textarea>'
@@ -683,7 +683,7 @@
       /* il controllo dell'AI */
       +'<div class="ai-riga" id="cp-ctr-riga">'
       +'<button type="button" class="ai-riga-apri" id="cp-ctr-go" data-action="cap-ctr">'
-      +'<span class="ai-riga-mk">AI</span><span class="ai-riga-t">Controlla cosa manca o può far discutere</span><span class="ai-riga-c">1 credito</span></button></div>'
+      +'<span class="ai-riga-mk">Emilia</span><span class="ai-riga-t">Controlla cosa manca o può far discutere</span><span class="ai-riga-c">1 credito</span></button></div>'
       +'<div class="cap-ctr" id="cp-ctr" role="status" hidden></div>'
       +'<div class="sh-cols"><div class="sh-col">'
       +'<div class="sh-b"><div class="sh-tit">Che capitolato è</div>'

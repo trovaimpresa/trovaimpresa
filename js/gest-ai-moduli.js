@@ -397,7 +397,7 @@
     const proPrev = ruoloUtente==='professionista' && tipo==='preventivo';
     return '<div class="ai-riga" id="ai-riga">'
       + '<button type="button" class="ai-riga-apri" id="ai-riga-apri" aria-expanded="false" aria-controls="ai-riga-giu">'
-      +   '<span class="ai-riga-mk">AI</span>'
+      +   '<span class="ai-riga-mk">Emilia</span>'
       +   '<span class="ai-riga-t">' + (pro ? 'Scrivi la pratica a parole e te la riempio io' : m.titolo) + '</span>'
       +   '<span class="ai-riga-c">1 credito</span>'
       + '</button>'
