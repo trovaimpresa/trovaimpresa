@@ -113,3 +113,17 @@ body.seg-fin-occ #overlay{visibility:hidden}
 .seg-fin-azioni{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px}
 .seg-fin-azioni .btn-primary{min-height:52px;font-size:18px;padding:10px 22px}
 @media (max-width:760px){ .seg-fin .sh-cols{display:flex;flex-direction:column} .seg-fin .sh-col:last-child{order:-1} .seg-fin-azioni .btn-primary,.seg-fin-wa{width:100%} }
+/* 13 dic 2026 — n. 5 «Quando apri un cantiere»: il pacchetto delle carte */
+.seg-can-dove{margin-bottom:8px}
+.seg-can-r{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #eee}
+.seg-can-r:last-child{border-bottom:0}
+.seg-can-n{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;font-size:18px;line-height:1.3}
+.seg-can-n span{font-size:16px;color:#4d4d55}
+.seg-can-r.no .seg-can-n span{color:#9b1c1c;font-weight:700}
+.seg-can-r.da .seg-can-n span{color:#8a5300;font-weight:700}
+.seg-can-v{flex:none;width:30px;height:30px;border-radius:50%;background:#e7f6ec;color:#1d6b3a;display:flex;align-items:center;justify-content:center;font-weight:800}
+.seg-can-b{flex:none;min-height:46px;font-size:16px;white-space:nowrap}
+.seg-can-tit2{margin-top:16px}
+.seg-can-man{display:flex;gap:12px;flex-wrap:wrap;margin-top:6px;align-items:stretch}
+.seg-can-man .btn-primary,.seg-can-man .seg-fin-wa{min-height:52px;font-size:18px;padding:10px 22px;margin-top:0;border:0;cursor:pointer}
+@media (max-width:760px){ .seg-can-r{flex-wrap:wrap} .seg-can-b{width:100%} .seg-can-man .btn-primary,.seg-can-man .seg-fin-wa{width:100%} }

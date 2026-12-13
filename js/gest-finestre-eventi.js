@@ -783,6 +783,9 @@
          «Quando un lavoro è finito» è acceso, Emilia prepara la fattura in bozza e
          chiede la recensione. Spento, o noleggio (non ha la segretaria): non fa niente. */
       if(v==="fatto"&&typeof window.segFinito==="function")window.segFinito(id);
+      /* 13 dic 2026 — la segretaria n. 5 (js/gest-segretaria.js): «▶ Inizio i lavori» con
+         l'interruttore «Quando apri un cantiere» acceso → il pacchetto delle carte. */
+      if(v==="in_corso"&&!_proSt&&typeof window.segCantiere==="function")window.segCantiere(id);
       return;
     }
     /* Dal lavoro: prima questo pulsante scriveva a mano "fatturato" sul lavoro,

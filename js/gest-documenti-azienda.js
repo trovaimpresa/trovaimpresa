@@ -183,6 +183,8 @@ async function docAzSalva(id){
     closeSheet();renderDocumenti();
     try{ renderScadenze(); rinfresca("calendario","riepilogo","scadenzario"); }catch(e){}
     toast(msgScad?("Documento salvato, "+msgScad):"Documento salvato ✔");
+    /* 13 dic 2026 — arrivato dal pacchetto del cantiere (segretaria n. 5): Emilia lo riapre */
+    if(window.segCanTorna&&typeof window.segCanDopoDoc==="function")window.segCanDopoDoc();
   }finally{
     if(btn){btn.disabled=false;btn.textContent="Salva";}
   }

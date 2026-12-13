@@ -32,7 +32,7 @@ const SEG_AUTO=[
   {id:"scontrino",ico:"🧾", quando:"Foto dello scontrino o della fattura", fa:"Spesa segnata sul lavoro giusto e mandata alla commercialista", costo:"1 credito a foto", gratis:false, pronto:true},
   {id:"finito",   ico:"✅", quando:"Quando un lavoro è finito",            fa:"Fattura pronta da firmare e richiesta di recensione", costo:"Gratis",       gratis:true,  pronto:true},
   {id:"lettera",  ico:"✉️", quando:"Foto di una lettera (INPS, PEC, multa)", fa:"Ti spiega cosa vogliono e segna la scadenza", costo:"1 credito a foto", gratis:false, pronto:true},
-  {id:"cantiere", ico:"🏗️", quando:"Quando apri un cantiere",             fa:"Pacchetto pronto: DURC, visura, patente a crediti, POS, assicurazione", costo:"Gratis", gratis:true, pronto:false},
+  {id:"cantiere", ico:"🏗️", quando:"Quando apri un cantiere",             fa:"Pacchetto pronto: DURC, visura, patente a crediti, POS, assicurazione", costo:"Gratis", gratis:true, pronto:true},
   {id:"mese",     ico:"📅", quando:"A fine mese",                          fa:"Riassunto alla commercialista: entrate, spese, tasse in arrivo", costo:"Gratis", gratis:true, pronto:false}
 ];
 let segStato={}, segDiario=[], segKo=false, segComm=null;
@@ -103,7 +103,7 @@ function segDisegna(){
     +   '<div class="seg-tit"><h2>La tua segretaria <em>Emilia</em></h2><p>Accendi una volta, poi le carte le fa lei.</p></div>'
     +   (cr.trim()?'<a class="seg-cred" href="/ricarica-crediti.html">Crediti: '+esc(cr.trim())+'</a>':'')
     + '</div>':'')
-    + '<div class="seg-lista">'+SEG_AUTO.map(segCard).join("")+'</div>'
+    + '<div class="seg-lista">'+SEG_AUTO.filter(a=>!(a.id==="cantiere"&&segScoStudio())).map(segCard).join("")+'</div>'
     + '<div class="seg-diario"><h3>Cosa ha fatto Emilia</h3>'+diario+'</div>'
     + '<p class="seg-onesto">Emilia prepara, tu firmi. Non entra con lo SPID nei siti di INPS e INAIL.</p>';
 }
@@ -857,4 +857,184 @@ function segFinMostra(R){
 document.addEventListener("click",e=>{
   const a=e.target.closest&&e.target.closest("[data-seg-fin-apri]");
   if(a&&typeof window.fattDaUnLavoro==="function"){e.preventDefault();window.fattDaUnLavoro(a.getAttribute("data-seg-fin-apri"));}
+});
+
+/* ============================================================
+   AUTOMATISMO N. 5 — «QUANDO APRI UN CANTIERE» (13 dic 2026, foto
+   approvate da Alex). GRATIS: l'AI non lavora.
+   Si TOCCA: «▶ Inizio i lavori» sul Lavoro (stato-supa → in_corso, in
+   js/gest-finestre-eventi.js). Se l'interruttore «cantiere» e' acceso,
+   Emilia apre «Il pacchetto del cantiere»:
+   - le carte che l'impresa ha gia' nei Documenti dell'azienda (gest_foto
+     tipo doc_azienda: DURC, Visura camerale, Assicurazione) e la patente a
+     crediti di Dati azienda (pat_numero, pat_crediti): a posto o da rifare;
+   - quello che manca o e' scaduto: «Fotografa» → il modulo dei Documenti
+     con la categoria gia' scelta; salvato, il pacchetto si riapre;
+   - il POS: «Fai il POS» (js/gest-pos.js), che si compila da solo;
+   - «Mandalo al cliente»: netlify/functions/segretaria-cantiere.js crea i
+     link (30 giorni) e manda l'email, o li da' per WhatsApp; riga nel diario.
+   ⛔ La regola delle carte sta in segCanCarte: COPIA identica nel server
+      (segretaria-cantiere.js). Se cambi qui, cambia la'.
+   Allo studio tecnico niente cantiere (il POS e le carte le porta l'impresa).
+   ============================================================ */
+const SEG_CAN_TIPI=[
+  {k:"durc",cat:"DURC",nome:"DURC"},
+  {k:"visura",cat:"Visura camerale",nome:"Visura camerale"},
+  {k:"assic",cat:"Assicurazione",nome:"Assicurazione RC"}
+];
+/* docs = righe gest_foto (doc_azienda), az = gest_azienda, oggi = "AAAA-MM-GG".
+   Esce una riga per carta: {k, nome, ok, stato, doc} (doc = la riga usata). */
+function segCanCarte(docs,az,oggi){
+  const giorni=(a,b)=>Math.round((Date.parse(b+"T12:00:00Z")-Date.parse(String(a).slice(0,10)+"T12:00:00Z"))/864e5);
+  const dIt=s=>{const p=String(s||"").slice(0,10).split("-");const M=["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];return p.length===3?(+p[2])+" "+M[(+p[1])-1]+(p[0]!==String(oggi).slice(0,4)?" "+p[0]:""):"";};
+  const out=[];
+  SEG_CAN_TIPI.forEach(t=>{
+    const m=t.k==="durc";   /* il DURC e' maschile, visura e assicurazione femminili */
+    const d=(docs||[]).filter(x=>x&&!x.eliminato_il&&String(x.categoria||"")===t.cat)
+      .sort((a,b)=>String(b.created_at||"").localeCompare(String(a.created_at||"")))[0];
+    const r={k:t.k,nome:t.nome,ok:false,stato:"",fai:"",doc:d||null};
+    if(!d){r.stato="Non è nei tuoi Documenti";r.fai="non è nei tuoi Documenti, "+(m?"fotografalo":"fotografala");out.push(r);return;}
+    const car=String(d.created_at||"").slice(0,10);
+    if(t.k==="visura"){
+      if(car&&giorni(car,oggi)>183){r.stato="Del "+dIt(car)+", più di 6 mesi";r.fai="ha più di 6 mesi, rifalla";}
+      else{r.ok=true;r.stato=car?"Del "+dIt(car):"Nei tuoi Documenti";}
+    }else if(d.scadenza){
+      if(String(d.scadenza)<oggi){r.stato=(m?"Scaduto":"Scaduta")+" il "+dIt(d.scadenza);r.fai="è "+(m?"scaduto":"scaduta")+" il "+dIt(d.scadenza)+", fotografa "+(m?"quello nuovo":"quella nuova");}
+      else{r.ok=true;r.stato=(m?"Valido":"Valida")+" fino al "+dIt(d.scadenza);}
+    }else if(m&&car&&giorni(car,oggi)>120){
+      r.stato="Del "+dIt(car)+", più di 120 giorni";r.fai="ha più di 120 giorni, rifallo";
+    }else{r.ok=true;r.stato=(m?"Caricato":"Caricata")+(car?" il "+dIt(car):"");}
+    out.push(r);
+  });
+  const pn=String(az&&az.pat_numero||"").trim(), pc=az&&az.pat_crediti!=null&&az.pat_crediti!==""?+az.pat_crediti:null;
+  const p={k:"patente",nome:"Patente a crediti",ok:false,stato:"",fai:"",doc:null};
+  if(!pn){p.stato="Manca il numero";p.fai="manca il numero, scrivilo in Dati azienda";}
+  else if(pc!=null&&pc<15){p.stato="N. "+pn+" — "+pc+" crediti, sotto 15";p.fai="hai "+pc+" crediti, sotto 15 non puoi entrare in cantiere";}
+  else{p.ok=true;p.stato="N. "+pn+(pc!=null?" — "+pc+" crediti":"");}
+  out.splice(2,0,p);
+  return out;
+}
+let segCanLav=null;
+
+window.segCantiere=async function(id){
+  try{
+    if(typeof sb==="undefined"||!sb||segScoStudio())return null;
+    const uid=(typeof sbUid!=="undefined"&&sbUid)||window.sbUid; if(!uid)return null;
+    const r=await sb.from("gest_segretaria").select("acceso").eq("user_id",uid).eq("automatismo","cantiere").maybeSingle();
+    if(!r||r.error||!r.data||!r.data.acceso)return null;
+    return await segCanApri(id,true);
+  }catch(e){ return null; }
+};
+
+async function segCanApri(id,primaVolta){
+  const uid=(typeof sbUid!=="undefined"&&sbUid)||window.sbUid;
+  const [rl,rd,ra]=await Promise.all([
+    sb.from("gest_lavori").select("id,descrizione,dove,cliente_id").eq("id",id).eq("user_id",uid).maybeSingle(),
+    sb.from("gest_foto").select("id,nome_file,categoria,scadenza,created_at,storage_path").eq("user_id",uid).eq("tipo","doc_azienda").order("created_at",{ascending:false}),
+    sb.from("gest_azienda").select("pat_numero,pat_crediti").eq("user_id",uid).maybeSingle()
+  ]);
+  const l=rl&&rl.data; if(!l)return null;
+  let cli={};
+  if(l.cliente_id){const rc=await sb.from("gest_clienti").select("nome,email,telefono").eq("id",l.cliente_id).eq("user_id",uid).maybeSingle();cli=(rc&&rc.data)||{};}
+  const oggi=typeof todayStr==="function"?todayStr():new Date().toISOString().slice(0,10);
+  const carte=segCanCarte((rd&&rd.data)||[],(ra&&ra.data)||{},oggi);
+  let pos=false; try{pos=!!localStorage.getItem("ti_pos_"+String(uid)+"_"+String(id));}catch(e){}
+  segCanLav={id:String(id),l:l,cli:cli,carte:carte,pos:pos};
+  if(primaVolta){
+    const nomeLav=String(l.descrizione||l.dove||"Cantiere").trim().slice(0,70);
+    const ok=carte.filter(c=>c.ok).map(c=>c.k==="patente"?"patente":c.k==="visura"?"visura":c.k==="assic"?"assicurazione":"DURC");
+    const no=carte.filter(c=>!c.ok).map(c=>c.k==="patente"?"patente":c.k==="visura"?"visura":c.k==="assic"?"assicurazione":"DURC");
+    const testo="Cantiere «"+nomeLav+"» aperto: "+(ok.length?ok.join(", ")+" a posto":"nessuna carta a posto")+(no.length?"; da sistemare: "+no.join(", "):"")+". POS pronto da controllare.";
+    try{ await sb.from("gest_segretaria_diario").insert({user_id:uid,automatismo:"cantiere",testo:testo.slice(0,300),link_tipo:"lavoro",link_id:String(id)}); }catch(e){}
+    const s=document.getElementById("segretaria"); if(s&&s.classList.contains("active"))renderSegretaria();
+  }
+  segCanMostra();
+  return segCanLav;
+}
+
+function segCanMostra(){
+  const P=segCanLav; if(!P)return;
+  const l=P.l, cli=P.cli||{};
+  const nomeLav=String(l.descrizione||"").trim()||"Cantiere";
+  const manca=P.carte.filter(c=>!c.ok);
+  const riga=c=>'<div class="seg-can-r '+(c.ok?'ok':'no')+'"><div class="seg-can-n"><b>'+esc(c.nome)+'</b><span>'+esc(c.stato)+'</span></div>'
+    +(c.ok?'<span class="seg-can-v" aria-label="A posto">✔</span>'
+      :c.k==="patente"?'<button type="button" class="btn seg-can-b" data-action="rie-azienda">✏️ Scrivila</button>'
+      :'<button type="button" class="btn seg-can-b" data-seg-can-foto="'+esc(c.k)+'">📷 Fotografa'+(c.k==="durc"?(c.doc?' il nuovo':'lo'):(c.doc?' la nuova':'la'))+'</button>')+'</div>';
+  const posR='<div class="seg-can-r da"><div class="seg-can-n"><b>POS del cantiere</b><span>'+(P.pos?'Iniziato: finiscilo e firmalo':'Già compilato: controllalo e firmalo')+'</span></div>'
+    +'<button type="button" class="btn seg-can-b" data-action="pos-apri" data-id="'+esc(P.id)+'">⛑️ Apri il POS</button></div>';
+  const sx='<div class="sh-b"><div class="sh-tit">Le carte del cantiere</div>'
+    +'<div class="seg-let-r seg-can-dove"><span>Cantiere</span><b>'+esc(nomeLav+(l.dove?" — "+l.dove:""))+'</b></div>'
+    +P.carte.map(riga).join("")+posR+'</div>';
+  const nomi=a=>a.map(c=>c.k==="patente"?"patente":c.k==="visura"?"visura":c.k==="assic"?"assicurazione":"DURC");
+  const okN=nomi(P.carte.filter(c=>c.ok));
+  const ok=t=>'<li class="ok"><span class="seg-let-v">✔</span><span>'+t+'</span></li>';
+  const no=t=>'<li class="no"><span class="seg-let-v">!</span><span>'+t+'</span></li>';
+  const lista=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" e "+a[a.length-1];
+  let fatti=okN.length?ok("Ho preso dai tuoi Documenti <b>"+esc(lista(okN))+"</b>: "+(okN.length>1?"sono":"è")+" a posto."):"";
+  fatti+=ok("Il <b>POS</b> si compila da solo con impresa, cantiere, squadra e mezzi. Controllalo e firmalo.");
+  manca.forEach(c=>{
+    const n="<b>"+esc(c.k==="assic"?"Assicurazione":c.k==="visura"?"Visura":c.nome)+"</b>";
+    fatti+=no(n+": "+esc(c.fai)+".");
+  });
+  const daMandare=P.carte.some(c=>c.ok);
+  const emOk=/^[^\s@<>,;"]+@[^\s@<>,;"]+\.[a-z]{2,}$/i.test(String(cli.email||"").trim());
+  const manda=daMandare
+    ? '<div class="sh-tit seg-can-tit2">Manda le carte al cliente</div>'
+      +'<div class="seg-can-man">'+(emOk?'<button type="button" class="btn-primary" data-seg-can-manda="email">✉️ Per email</button>':'')
+      +'<button type="button" class="seg-fin-wa" data-seg-can-manda="wa">WhatsApp</button></div>'
+      +'<p class="seg-fin-nota">'+(emOk?'Gli arriva un link per ogni carta a posto, vale 30 giorni.':(cli.nome?esc(cli.nome):'Il cliente')+' non ha l\'email: mandale su WhatsApp. I link valgono 30 giorni.')+'</p>'
+    : '';
+  openSheetGrande('<span class="seg-let-h">Emilia ha preparato il cantiere</span>'
+    +(manca.length?'<span class="fi-urg giallo">'+(manca.length===1?"Manca 1 carta":"Mancano "+manca.length+" carte")+'</span>':'<span class="fi-urg verde">Carte a posto</span>'),
+    '<div class="seg-fin seg-can"><div class="sh-cols"><div class="sh-col">'+sx+'</div>'
+    +'<div class="sh-col"><div class="sh-b seg-let-fatto"><div class="sh-tit">Cosa ho già fatto io</div><ul class="seg-let-ul">'+fatti+'</ul>'+manda+'</div></div></div></div>',
+    '<button class="btn" data-action="close">Dopo</button>');
+}
+
+/* «Fotografa»: il modulo dei Documenti con categoria e nome gia' scritti.
+   Salvato (docAzSalva), Emilia riapre il pacchetto aggiornato. */
+function segCanFoto(k){
+  const t=SEG_CAN_TIPI.find(x=>x.k===k); if(!t||!segCanLav||typeof window.docAzAzione!=="function")return;
+  window.segCanTorna=segCanLav.id;
+  window.docAzAzione("new-docaz");
+  const c=document.getElementById("da-cat"), n=document.getElementById("da-nome"), f=document.getElementById("da-file");
+  if(c)c.value=t.cat; if(n&&!n.value)n.value=t.nome;
+  if(c)c.dispatchEvent(new Event("change"));
+  if(f&&k!=="visura")f.setAttribute("accept",".pdf,image/*");
+}
+window.segCanDopoDoc=function(){
+  const id=window.segCanTorna; window.segCanTorna=null;
+  if(id&&typeof sb!=="undefined"&&sb)setTimeout(()=>{segCanApri(id,false);},300);
+};
+
+async function segCanManda(via,btn){
+  const P=segCanLav; if(!P)return;
+  if(btn){btn.disabled=true;btn.dataset.t=btn.textContent;btn.textContent="Un attimo…";}
+  let j={};
+  try{
+    const ss=await sb.auth.getSession(), tk=ss&&ss.data&&ss.data.session&&ss.data.session.access_token;
+    const rr=await fetch("/.netlify/functions/segretaria-cantiere",{method:"POST",
+      headers:{"Content-Type":"application/json","Authorization":"Bearer "+(tk||"")},
+      body:JSON.stringify({lavoro_id:P.id,via:via})});
+    j=await rr.json().catch(()=>({}));
+  }catch(e){ j={}; }
+  finally{ if(btn){btn.disabled=false;btn.textContent=btn.dataset.t||btn.textContent;} }
+  const avvisa=t=>{ if(typeof toast==="function")toast(t); };
+  if(j.codice==="spenta"){avvisa("La segretaria «Quando apri un cantiere» è spenta");return j;}
+  if(!j.ok){avvisa("Emilia non le ha mandate: "+(j.error||"riprova fra poco"));return j;}
+  if(via==="wa"){
+    let n=String(P.cli&&P.cli.telefono||"").replace(/[^\d+]/g,"").replace(/^\+/,"").replace(/^00/,"");
+    if(/^3\d{8,9}$/.test(n))n="39"+n;
+    window.open("https://wa.me/"+(/^\d{10,15}$/.test(n)?n:"")+"?text="+encodeURIComponent(j.testo||""),"_blank");
+    avvisa("Messaggio pronto su WhatsApp: premi invia");
+  }else avvisa("Emilia le ha mandate a "+(j.a||"il cliente")+" ✔");
+  const s=document.getElementById("segretaria"); if(s&&s.classList.contains("active"))renderSegretaria();
+  return j;
+}
+document.addEventListener("click",e=>{
+  const f=e.target.closest&&e.target.closest("[data-seg-can-foto]");
+  if(f){e.preventDefault();segCanFoto(f.getAttribute("data-seg-can-foto"));return;}
+  const m=e.target.closest&&e.target.closest("[data-seg-can-manda]");
+  if(m){e.preventDefault();segCanManda(m.getAttribute("data-seg-can-manda"),m);}
 });
