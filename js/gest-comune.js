@@ -696,6 +696,112 @@
   let ppFontiDb=null;
 
 /* ============================================================
+     I PEZZI DEL SAL E DEL PREZZARIO CHE SERVONO SEMPRE — 13 dicembre 2026
+     ============================================================
+     Da oggi anche gest-sal-prezzario.js arriva al primo uso. Questi
+     pochi li usano altri file SUBITO (Riepilogo e scadenze dello
+     studio per i conti del SAL; l'importazione del computo per i
+     numeri delle celle Excel): stanno qui, sempre caricati.
+     Taglio puro: il testo è lo stesso di prima.
+     ============================================================ */
+  /* I conti di un SAL, partendo dalla riga della vista gest_sal_totali.
+     Il ribasso lo applica compRiepilogoDa, qui non si tocca. */
+  function salConti(t,comp){
+    const c2=n=>Math.round((+n||0)*100)/100;
+    if(!t)t={};
+    const oggi = compRiepilogoDa(t.maturato, t.oneri_sicurezza, t.importo_manodopera, comp);
+    const prima= compRiepilogoDa(t.maturato_precedente, t.oneri_sicurezza_precedenti, t.manodopera_precedente, comp);
+    const lordo = c2(oggi.netto - prima.netto);
+    let perc = +t.ritenuta_perc||0;
+    if(!isFinite(perc)||perc<0)perc=0;
+    if(perc>100)perc=100;
+    const ritenuta = c2(lordo * perc / 100);
+    return { maturato:oggi.netto, precedente:prima.netto, lordo:lordo,
+             perc:perc, ritenuta:ritenuta, netto:c2(lordo-ritenuta) };
+  }
+
+  /* ⛔ 18 nov 2026 (collaudo SAL) — prima cambiava solo la PRIMA virgola in
+     punto: «1.200,5» diventava «1.200.5» e parseFloat leggeva 1,2. Un acconto
+     da 1.200 metri usciva da 22 €. Adesso passa dalla regola unica
+     _numeroIt (js/gest-computo.js): l'ultimo fra virgola e punto e' quello
+     dei decimali. La usa anche gest-computo-pdf.js (quantita' e prezzi). */
+  function _numDa(v){
+    const n=(typeof _numeroIt==="function")?_numeroIt(v)
+      :parseFloat(String(v==null?"":v).trim().replace(/\s/g,"").replace(",","."));
+    return (n!=null&&isFinite(n))?n:0;
+  }
+
+  /* 11 agosto 2026 — un tempo qui c'era una regola a parte, e sbagliava il
+     caso piu' comune dei file delle Regioni: "1.250" senza virgola diventava
+     1,25. Adesso si usa la STESSA regola dei moduli (_numeroIt): una sola, in
+     un posto solo. Due copie della stessa regola si disallineano. */
+  function _pzNum(v){
+    if(v==null)return null;
+    if(typeof v==="number")return isFinite(v)?v:null;
+    return _numeroIt(v);
+  }
+  /* ⛔ 16 nov 2026 — LE CELLE NUMERICHE DI UN EXCEL VERO SI LEGGONO «CRUDE».
+     Il file si legge come TESTO (cosi' i codici restano «1.10» e non 1,1), ma
+     una cella che in Excel e' un NUMERO arriva scritta all'inglese: 12,345 m²
+     diventa il testo «12.345», che la regola italiana legge dodicimila. Una
+     quantita' o un prezzo con tre decimali entrava mille volte piu' grande
+     (provato: 12,345 m² → 12.345; 22,125 € → 22.125 €).
+     Per i file Excel veri (.xlsx/.xls, non i CSV: li' il numero «crudo» lo
+     indovina la libreria e sbaglia la virgola) si rilegge il foglio coi
+     valori veri, e per quantita', prezzo e manodopera si prende quello. */
+  function _pzCrude(ws,u8){
+    const eExcel=u8&&((u8[0]===0x50&&u8[1]===0x4B)||(u8[0]===0xD0&&u8[1]===0xCF));
+    if(!eExcel)return null;
+    try{ return XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:""}); }catch(e){ return null; }
+  }
+  function _pzNumCella(crude,i,c,testo){
+    const v=(crude&&crude[i])?crude[i][c]:null;
+    if(typeof v==="number"&&isFinite(v)){
+      /* una percentuale («23,46%») in Excel vale 0,2346: si riporta a 23,46 */
+      if(String(testo==null?"":testo).indexOf("%")>=0)return Math.round(v*100*1e6)/1e6;
+      return v;
+    }
+    return _pzNum(testo);
+  }
+
+  /* 11 agosto 2026 — L'ORDINE DI QUESTI CONTROLLI CONTA, ED ERA SBAGLIATO.
+     L'unita' di misura veniva cercata PRIMA del prezzo, e cercava la parola
+     "unit": cosi' la colonna «Prezzo unitario» finiva presa per la colonna
+     dell'unita' di misura, il prezzo non si trovava piu' e si importava un
+     prezzario intero con TUTTI I PREZZI A ZERO. Ed e' la dicitura piu' comune
+     nei prezzari regionali.
+     Adesso: prima la manodopera (che dice "incidenza", non "prezzo"), poi il
+     prezzo; e l'unita' di misura si rifiuta di riconoscere un'intestazione
+     che parla di soldi.
+     Aggiunto anche «Cod.» abbreviato: prima si cercava "codic" con cinque
+     lettere e un'intestazione «Cod.» restava senza colonna. */
+  function _pzCol(intest){
+    const C={};
+    /* 12 agosto 2026 (sera) — l'elenco delle parole che vogliono dire "soldi"
+       era corto: i prezzari regionali scrivono anche «€», «€/U.M.», «EUR»,
+       «P.U.», «Prezzo unitario in euro», «Elenco prezzi». Se nessuna veniva
+       riconosciuta, la colonna del prezzo non si trovava e TUTTE le voci
+       entravano a 0,00 € senza un messaggio (piu' sotto adesso c'e' anche il
+       controllo finale che se ne accorge comunque). */
+    const soldi=/prezzo|importo|costo|euro|valore|€|\beur\b|^p\.?\s?u\.?$|unitar|tariffa unitaria|elenco prezzi/;
+    intest.forEach((t,i)=>{
+      const x=_ppPiatto(String(t||"")).trim();
+      if(C.descrizione==null&&/descriz|lavoraz|denominaz|oggetto/.test(x))C.descrizione=i;
+      else if(C.codice==null&&/^cod\b|^cod\.|codic|tariff|articol|^art\b|^art\.|n\.?\s?art|^voce\b/.test(x))C.codice=i;
+      else if(C.mano==null&&/manodoper|incidenz|^mano\b/.test(x))C.mano=i;
+      else if(C.prezzo==null&&soldi.test(x))C.prezzo=i;
+      else if(C.unita==null&&!soldi.test(x)&&/^u\.?\s?m\.?$|^unita|unita di misura|^misura$|^um$/.test(x))C.unita=i;
+      else if(C.categoria==null&&/categor|capitol|gruppo|famigl/.test(x))C.categoria=i;
+      /* ⚠️ 18 agosto 2026 — la quantita' serve solo all'importazione dentro un
+         COMPUTO (il prezzario non ce l'ha, e infatti la ignora). Sta in fondo
+         all'elenco apposta: «quantita» non deve rubare la colonna a nessuno,
+         e soprattutto non deve farsi confondere con i soldi. */
+      else if(C.quantita==null&&!soldi.test(x)&&/quantit|^q\.?ta\.?$|^qta$|^somman/.test(x))C.quantita=i;
+    });
+    return C;
+  }
+
+/* ============================================================
    I PEZZI CHE ARRIVANO AL PRIMO USO — 13 dicembre 2026
    ============================================================
    Il gestionale scaricava ~100 file js a ogni apertura, anche quelli
@@ -741,6 +847,19 @@
       prima:["computo"],
       fn:["compImporta","compImportaPdf","_compScriviVoci","compPdfMetti","compPrezziDaPrezzario",
           "computoListaGara","computoPdf","cronoPdf","variantePdf","analisiPdf"],
+      sezioni:["computi","sal","prezzario"]
+    },
+    /* 13 dic 2026 — gli acconti (SAL) e il prezzario. Le sue funzioni che
+       servono SUBITO ad altri (salConti, _numDa, _pzNum, _pzCrude,
+       _pzNumCella, _pzCol) stanno in cima a questo file. Si scarica anche
+       con la sezione Computo: dentro il computo c'è la pagina degli acconti. */
+    "sal-prezzario":{
+      src:"/js/gest-sal-prezzario.js?v=13dic-lazy3",
+      fn:["renderSalList","renderSalTutti","salNuovo","salApriComputo","salApriDaElenco",
+          "salDaPratica","salTorna","salForm","salSalva","salElimina","salAFattura",
+          "salFatturaCon","salPdf","salCertificatoPdf",
+          "renderPrezzario","prezzoForm","savePrezzo","delPrezzo","pzApriFile",
+          "pzAnnullaImport","pzEsegui","computoAPreventivo","computoAParcella"],
       sezioni:["computi","sal","prezzario"]
     }
   };

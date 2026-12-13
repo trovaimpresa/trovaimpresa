@@ -99,6 +99,9 @@
            linguetta non si scarica. Il numero compare quando il pezzo arriva
            (si apre Computo o SAL): vedi «pezzo-pronto» qui sotto. */
         if(t==="computi"&&typeof pezzoPronto==="function"&&!pezzoPronto("computo"))return;
+        /* 13 dic 2026 — lo stesso per gli acconti (SAL): gest-sal-prezzario.js
+           arriva al primo uso, il numero compare quando arriva. */
+        if(t==="sal"&&typeof pezzoPronto==="function"&&!pezzoPronto("sal-prezzario"))return;
         window._stCarico=window._stCarico||{};
         if(window._stCarico[t]===mid())return;
         window._stCarico[t]=mid();
@@ -118,7 +121,7 @@
   if(!window.__stAscolto){
     window.__stAscolto=1;
     document.addEventListener("pezzo-pronto",function(e){
-      if(e.detail==="computo"){try{stUnisci();}catch(_){}}
+      if(e.detail==="computo"||e.detail==="sal-prezzario"){try{stUnisci();}catch(_){}}
     });
     document.addEventListener("click",function(e){
       var b=e.target.closest&&e.target.closest("[data-st]");if(!b||b.classList.contains("on"))return;
