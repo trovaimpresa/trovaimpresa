@@ -1,0 +1,302 @@
+# =====================================================================
+# FILE SCRITTO DA tools/versioni-js.js — NON TOCCARE A MANO
+# Cache di un anno SOLO per i file del gestionale chiamati con ?v=<impronta>.
+# Perche' e come: leggi l'inizio di tools/versioni-js.js.
+# =====================================================================
+
+/js/ai-integrazione.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/aiuti.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/app-tocco-avviso.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/centesimi.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/cestino.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/chat-gest.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/chat-squadra.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/correggi-giornata.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/ctr-regole.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/dati-fattura-modulo.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/decreto-parametri.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/doc-nome-file.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/emilia-caselle.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/euro-casella.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/fondatore.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/foto-upload.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/gate-gestionale.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/gest-acquisti.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/gest-ai-cantiere.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/gest-ai-moduli.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/gest-altro.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/gest-anche-pro.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/gest-assistente.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/gest-avvio.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/gest-avvisi-telefono.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/gest-azienda.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/gest-base.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/gest-bolle-fatture.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/gest-bordo-blu.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/gest-capitolato.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/gest-capo-tel.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/gest-carte-documenti.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/gest-cestino.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/gest-chat.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/gest-commercialista.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/gest-computo-ai.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/gest-computo-pdf.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/gest-computo.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/gest-comune.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/gest-decreto.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/gest-dettato.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/gest-documenti-azienda.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/gest-documenti-pdf.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/gest-elimina-reparto.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/gest-fattura-manda.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/gest-fatture-conti.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/gest-fatture.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/gest-finestre-eventi.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/gest-fisco-ai.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/gest-fisco-confronto.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/gest-fisco-tasse.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/gest-fisco-vivere.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/gest-fisco.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/gest-fornitori.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/gest-galleria-mappa.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/gest-giornata-completa.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/gest-giornate-extra.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/gest-giornate.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/gest-icone.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/gest-ingresso.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/gest-invia-cliente.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/gest-logo.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/gest-menu-corto.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/gest-mezzi.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/gest-ore-spese.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/gest-paese.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/gest-parla.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/gest-pos.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/gest-prev-controllo.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/gest-preventivi.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/gest-primi-passi.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/gest-promemoria.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/gest-rapportino-firma.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/gest-reparti.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/gest-report.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/gest-ricerca.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/gest-ricevute-pagamento.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/gest-ricevute.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/gest-richieste-chat.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/gest-riepilogo-schede.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/gest-riepilogo.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/gest-sal-prezzario.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/gest-scadenze-pratiche.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/gest-schede-clienti.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/gest-sdi.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/gest-segretaria.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/gest-squadra-giornate.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/gest-squadra.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/gest-studio-unite.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/gest-torna-noleggio.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/gest-tutorial.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/gest-voce.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/gestionale-base.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/invito-g2.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/mappa-indirizzo.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/preventivo-gratis-ponte.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/profilo-gestionale.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/ti-calendario.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/ti-finestra.js
+  Cache-Control: public, max-age=31536000, immutable

@@ -871,7 +871,7 @@
      (gest-computo-pdf.js usa le funzioni di gest-computo.js) */
   var PEZZI={
     "computo":{
-      src:"/js/gest-computo.js?v=13dic-lazy2",
+      src:"/js/gest-computo.js?v=c41e637006",
       fn:["renderComputi","computoForm","compGeometraApri","compSelTocca","compSelSposta",
           "qeAggiorna","cronoFuoriMetti","cronoSalva","renderCompVoci","compVoceSposta",
           "compCapRinomina","compCapSalva","compCapDel","compVoceDel","compVoceForm",
@@ -881,7 +881,7 @@
       sezioni:["computi","sal","prezzario"]
     },
     "computo-pdf":{
-      src:"/js/gest-computo-pdf.js?v=13dic-lazy",
+      src:"/js/gest-computo-pdf.js?v=4b4753de8e",
       prima:["computo"],
       fn:["compImporta","compImportaPdf","_compScriviVoci","compPdfMetti","compPrezziDaPrezzario",
           "computoListaGara","computoPdf","cronoPdf","variantePdf","analisiPdf"],
@@ -892,7 +892,7 @@
        _pzNumCella, _pzCol) stanno in cima a questo file. Si scarica anche
        con la sezione Computo: dentro il computo c'è la pagina degli acconti. */
     "sal-prezzario":{
-      src:"/js/gest-sal-prezzario.js?v=13dic-lazy3",
+      src:"/js/gest-sal-prezzario.js?v=e4d024e0ac",
       fn:["renderSalList","renderSalTutti","salNuovo","salApriComputo","salApriDaElenco",
           "salDaPratica","salTorna","salForm","salSalva","salElimina","salAFattura",
           "salFatturaCon","salPdf","salCertificatoPdf",
@@ -906,7 +906,7 @@
        «📋 Capitolato» (Preventivi, Computo, Chat con AI) lo regge il «ponte»
        qui sotto: al primo clic scarica il file e apre il capitolato. */
     "capitolato":{
-      src:"/js/gest-capitolato.js?v=13dic-lazy4",
+      src:"/js/gest-capitolato.js?v=e8266d988e",
       fn:["renderCapitolati"],
       sezioni:["capitolati"]
     },
@@ -916,7 +916,7 @@
        gest-preventivi.js, gest-invia-cliente.js). Quello che serve SUBITO
        (nomeFileCliente, ORD_PAGAMENTI, ORD_PAG_TESTO) sta più su, qui. */
     "documenti-pdf":{
-      src:"/js/gest-documenti-pdf.js?v=13dic-lazy5",
+      src:"/js/gest-documenti-pdf.js?v=3c1c886453",
       fn:["prevPdf","incaricoForm","incaricoPdf","ordineForm","ordinePdf","verbaleForm","verbalePdf"],
       sezioni:["preventivi"]
     },
@@ -927,7 +927,7 @@
        click) lavorano solo a POS aperto: nessun ponte. Si scarica in
        silenzio quando si apre Lavori o la pagina del lavoro. */
     "pos":{
-      src:"/js/gest-pos.js?v=13dic-pos",
+      src:"/js/gest-pos.js?v=9b5602d2ba",
       fn:["posApri"],
       sezioni:["lavori","lavoro-foto"]
     },
@@ -939,7 +939,7 @@
        disegnati da gest-computo.js). Per questo «fn» è vuoto.
        Usa le funzioni del computo e _compScriviVoci: arrivano prima. */
     "computo-ai":{
-      src:"/js/gest-computo-ai.js?v=13dic-cai",
+      src:"/js/gest-computo-ai.js?v=5a285e2978",
       prima:["computo","computo-pdf"],
       fn:[],
       sezioni:["computi"]
@@ -955,7 +955,7 @@
        fattXmlControllo, fattXmlCostruisci): si usano solo da una fattura
        già aperta, cioè a file già arrivato. */
     "fatture":{
-      src:"/js/gest-fatture.js?v=13dic-fatt",
+      src:"/js/gest-fatture.js?v=3b87b3bb05",
       fn:["renderFatture","fattForm","saveFattura","fattCambiaStato","eliminaFattura",
           "fattNuovaScegli","fattDaLavoriScegli","fattDaLavoriConferma",
           "fattDaPreventivoScegli","fattDaPreventivoConferma","fattDaPreventivoId","fattDaUnLavoro",

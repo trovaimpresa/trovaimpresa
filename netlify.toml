@@ -28,7 +28,13 @@
   # esistevano. Cosa controlla e perche' e' scritto in tools/controllo-push.js.
   # Per spegnerlo in fretta, se un giorno dovesse dare fastidio: mettere un
   # cancelletto davanti alla riga qui sotto.
-  command = "node tools/controllo-push.js && (node tools/indexnow-lista.js || true)"
+  # ===== 13 dicembre 2026 — LA CACHE LUNGA DEI FILE DEL GESTIONALE =====
+  # Prima di tutto tools/versioni-js.js mette a ogni file del gestionale il
+  # ?v=<impronta del contenuto> e scrive _headers (cache di un anno SOLO per
+  # quei file). Se qualcuno cambia un file e si scorda di lanciarlo, lo fa
+  # Netlify qui: il telefono non resta mai con un file vecchio.
+  # Se si ferma (esce con 1), la pubblicazione si ferma e il sito resta com'era.
+  command = "node tools/versioni-js.js && node tools/controllo-push.js && (node tools/indexnow-lista.js || true)"
   # ===== 6 novembre 2026 — IL CAMPANELLO AUTOMATICO PER BING =====
   # Dopo il controllo, tools/indexnow-lista.js scrive quali pagine sono
   # cambiate; a pubblicazione online netlify/functions/deploy-succeeded.js
