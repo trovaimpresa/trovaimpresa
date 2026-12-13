@@ -124,7 +124,8 @@ exports.handler = async function (event) {
     .eq('user_id', user.id).order('created_at', { ascending: true }).limit(1);
   const imp = imps && imps[0];
   const { data: az } = await db.from('gest_azienda').select('nome,email').eq('user_id', user.id).maybeSingle();
-  const nomeImpresa = pulito((imp && (imp.nome_attivita || imp.nome)) || (az && az.nome), 80);
+  // il nome che il cliente legge in fattura (Dati azienda), come segretaria-pagata.js; se manca, quello della scheda
+  const nomeImpresa = pulito((az && az.nome) || (imp && (imp.nome_attivita || imp.nome)), 80);
   const impresa = imp ? { id: imp.id, nome: nomeImpresa } : null;
 
   // ---- la fattura (se c'e') e' sua? il totale dalla vista ----

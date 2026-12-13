@@ -749,18 +749,22 @@ async function segFinBozza(uid,lavId){
   if(typeof window.fattDaUnLavoro!=="function"||typeof window.saveFattura!=="function")return null;
   document.body.classList.add("seg-fin-occ");
   try{
+    /* la finestra chiusa tiene ancora dentro la fattura di prima (closeSheet
+       toglie solo «open»): il suo «Salva» si segna, se no si scambia per quello
+       nuovo (collaudo dal vivo del 13 dic 2026) */
+    document.querySelectorAll('#sheet [data-action="save-fatt"]').forEach(b=>b.setAttribute("data-seg-vecchio","1"));
     await window.fattDaUnLavoro(lavId);
     const btn=await segFinAspetta(()=>{
-      const b=document.querySelector('#sheet [data-action="save-fatt"]');
-      return b&&document.querySelector("#sheet #fatt-righe [data-riga]")?b:null;
+      const b=document.querySelector('#sheet [data-action="save-fatt"]:not([data-seg-vecchio])');
+      return b&&document.getElementById("overlay").classList.contains("open")&&document.querySelector("#sheet #fatt-righe [data-riga]")?b:null;
     },8000);
     if(!btn||btn.getAttribute("data-id"))return null;     /* non si e' aperta, o era gia' una fattura vecchia */
     await window.saveFattura(null);
-    await segFinAspetta(()=>!document.querySelector('#sheet [data-action="save-fatt"]'),3000);
+    await segFinAspetta(()=>!document.getElementById("overlay").classList.contains("open")||!document.querySelector('#sheet [data-action="save-fatt"]:not([data-seg-vecchio])'),3000);
     return await segFinFatturaDi(uid,lavId);
   }catch(e){ return null; }
   finally{
-    if(document.querySelector('#sheet [data-action="save-fatt"]')&&typeof closeSheet==="function")closeSheet();
+    if(document.getElementById("overlay").classList.contains("open")&&document.querySelector('#sheet [data-action="save-fatt"]:not([data-seg-vecchio])')&&typeof closeSheet==="function")closeSheet();
     document.body.classList.remove("seg-fin-occ");
   }
 }
