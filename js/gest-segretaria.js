@@ -31,7 +31,7 @@ const SEG_AUTO=[
   {id:"pagato",   ico:"💶", quando:"Quando il cliente paga",               fa:"Fattura alla commercialista e segnata «pagata»", costo:"Gratis",          gratis:true,  pronto:true},
   {id:"scontrino",ico:"🧾", quando:"Foto dello scontrino o della fattura", fa:"Spesa segnata sul lavoro giusto e mandata alla commercialista", costo:"1 credito a foto", gratis:false, pronto:false},
   {id:"finito",   ico:"✅", quando:"Quando un lavoro è finito",            fa:"Fattura pronta da firmare e richiesta di recensione", costo:"1-2 crediti", gratis:false, pronto:false},
-  {id:"lettera",  ico:"✉️", quando:"Foto di una lettera (INPS, PEC, multa)", fa:"Ti spiega cosa vogliono e segna la scadenza", costo:"1 credito a foto", gratis:false, pronto:false},
+  {id:"lettera",  ico:"✉️", quando:"Foto di una lettera (INPS, PEC, multa)", fa:"Ti spiega cosa vogliono e segna la scadenza", costo:"1 credito a foto", gratis:false, pronto:true},
   {id:"cantiere", ico:"🏗️", quando:"Quando apri un cantiere",             fa:"Pacchetto pronto: DURC, visura, patente a crediti, POS, assicurazione", costo:"Gratis", gratis:true, pronto:false},
   {id:"mese",     ico:"📅", quando:"A fine mese",                          fa:"Riassunto alla commercialista: entrate, spese, tasse in arrivo", costo:"Gratis", gratis:true, pronto:false}
 ];
@@ -74,6 +74,7 @@ function segCard(a){
     +   destra+'</div>'
     + '<div class="seg-r2"><span class="seg-tag '+(a.gratis?'seg-gratis':'seg-costa')+'">'+esc(a.costo)+'</span></div>'
     + (on&&a.id==="pagato"&&segComm!==null?segAChi():'')
+    + (on&&a.id==="lettera"?segLetBottoni():'')
     + (on&&ultima?'<div class="seg-ultima">Ultima cosa: <b>'+segData(ultima.creato)+'</b> — '+esc(ultima.testo)+'</div>':'')
     + '</div>';
 }
@@ -179,3 +180,192 @@ window.segPagata=async function(id){
     dopo(); return j;
   }catch(e){ return null; }
 };
+
+/* ============================================================
+   AUTOMATISMO N. 4 — «FOTO DI UNA LETTERA» (13 dic 2026)
+   Si TOCCA: «Fotografa la lettera» nella card (o «Lettera» nel pulsante
+   ✨ AI, rieFotoLettera in js/gest-riepilogo.js, se l'interruttore e' acceso).
+   ⛔ Niente di nuovo sul server: la legge «spiega_lettera» di ai-cantiere
+      (la stessa di Contabilita', Haiku 5.5, 1 credito, rimborso se sbaglia).
+   ⛔ Niente tabella nuova: la lettera va nei Documenti dell'azienda
+      (gest_foto tipo doc_azienda, categoria «Lettere e multe», cartella
+      <utente>/documenti/ chiusa ai collaboratori) e la scadenza e' una riga
+      di gest_scadenze con documento_id (docAzScadenza in
+      js/gest-documenti-azienda.js): cosi' compare da sola in Scadenze,
+      Calendario ed email del mattino (30, 7 e 1 giorno prima).
+   ⛔ L'AI legge e basta: a scrivere e' la pagina, solo perche' l'utente ha
+      ACCESO l'interruttore. Dopo, «Annulla» toglie lettera e scadenza.
+   ============================================================ */
+let segLetOcc=false;
+const SEG_LET_CAT="Lettere e multe";
+function segLetBottoni(){
+  return '<div class="seg-let">'
+    + '<label class="seg-let-btn seg-let-btn--pieno"><span class="seg-let-ic">📷</span><span>Fotografa la lettera</span>'
+    +   '<input type="file" accept="image/*" capture="environment" data-seg-lettera hidden></label>'
+    + '<label class="seg-let-btn"><span>Scegli foto o PDF</span>'
+    +   '<input type="file" accept="image/*,application/pdf" data-seg-lettera hidden></label>'
+    + '</div><div class="seg-let-st" id="seg-let-st" aria-live="polite"></div>';
+}
+function segLetSt(t,err){ const st=document.getElementById("seg-let-st"); if(!st){ if(t&&typeof toast==="function")toast(t); return; } st.className="seg-let-st"+(err?" err":""); st.textContent=t||""; }
+function segLetGiorno(ds){ try{return new Date(ds+"T12:00:00").toLocaleDateString("it-IT",{day:"numeric",month:"long",year:(ds.slice(0,4)===String(new Date().getFullYear())?undefined:"numeric")});}catch(e){return ds;} }
+function segLetFra(ds){
+  const oggi=typeof todayStr==="function"?todayStr():new Date().toISOString().slice(0,10);
+  const g=Math.round((new Date(ds+"T12:00:00")-new Date(oggi+"T12:00:00"))/864e5);
+  return {g:g, t:g<0?"già passata da "+(-g)+(g===-1?" giorno":" giorni"):g===0?"oggi":g===1?"domani":"fra "+g+" giorni"};
+}
+function segLetEuro(n){ return (Math.round((+n||0)*100)/100).toLocaleString("it-IT",{minimumFractionDigits:2,maximumFractionDigits:2})+" €"; }
+/* gli avvisi che arriveranno DAVVERO (come le scadenze dei lavori): 30, 7, 1 giorno prima */
+function segLetAvvisi(g){
+  const a=[[30,"30 giorni prima"],[7,"7 giorni prima"],[1,"il giorno prima"]].filter(x=>g>=x[0]).map(x=>x[1]);
+  return a.length?(a.length===1?a[0]:a.slice(0,-1).join(", ")+" e "+a[a.length-1]):"";
+}
+async function segLetAccesa(){
+  try{
+    const uid=(typeof sbUid!=="undefined"&&sbUid)||window.sbUid; if(!uid||typeof sb==="undefined"||!sb)return false;
+    const r=await sb.from("gest_segretaria").select("acceso").eq("user_id",uid).eq("automatismo","lettera").maybeSingle();
+    return !!(r&&!r.error&&r.data&&r.data.acceso);
+  }catch(e){return false;}
+}
+window.segLetAccesa=segLetAccesa;
+
+/* la foto → la lettura (stessa cura di rieFotoLettera: 1800 px, niente HEIC) */
+async function segLettera(file){
+  if(!file||segLetOcc)return;
+  if(!window.AI||typeof window.AI.cantiere!=="function"||typeof _aicBase64!=="function"){segLetSt("L'assistente non si è caricato: ricarica la pagina (F5).",true);return;}
+  let blob=file, tipo=file.type||"";
+  if(tipo!=="application/pdf"){
+    const p=typeof preparaFileUpload==="function"?await preparaFileUpload(file,{lato:1800,qualita:0.85}):{file:file};
+    if(p.errore){segLetSt(p.errore,true);return;}
+    blob=p.file; tipo=(p.compressa||!file.type)?"image/jpeg":file.type;
+    if(["image/jpeg","image/png","image/webp"].indexOf(tipo)<0){
+      if(/heic|heif/i.test(file.type||file.name||"")){segLetSt("Questa foto è in un formato che non riesco a leggere (HEIC). Fai una foto nuova dal pulsante.",true);return;}
+      tipo="image/jpeg";
+    }
+  }
+  if(blob.size>5*1024*1024){segLetSt("Il file è troppo grande: massimo 5 MB. Fotografa solo la prima pagina.",true);return;}
+  segLetOcc=true; segLetSt("Emilia sta leggendo la lettera… (10 secondi)");
+  let d=null;
+  try{
+    const dati=await _aicBase64(blob);
+    d=await window.AI.cantiere("spiega_lettera","Spiegami questa lettera in parole semplici.",{tipo:tipo,dati:dati},true);
+  }catch(e){ segLetOcc=false; segLetSt((e&&e.message)||"Non ci sono riuscita. Riprova fra un attimo.",true); return; }
+  segLetOcc=false;
+  if(!d){segLetSt("");return;}   /* crediti finiti: la finestra l'ha gia' mostrata l'AI */
+  if(d.leggibile===false){segLetSt("Non riesco a leggerla: la foto è sfocata o non è una lettera. Rifalla dritta, con più luce, e che si veda tutta la prima pagina.",true);return;}
+  segLetSt("");
+  await segLetteraFatta(d,blob,tipo);
+}
+
+/* Emilia fa le carte: lettera nei Documenti, scadenza, riga nel diario */
+window.segLetteraFatta=async function(d,blob,tipo){
+  const uid=(typeof sbUid!=="undefined"&&sbUid)||window.sbUid;
+  const chi=String(d.chi||"").trim(), cosa=String(d.cosa||"Lettera").trim();
+  const imp=(d.importo!=null&&isFinite(+d.importo)&&+d.importo>0)?+d.importo:null;
+  const data=/^\d{4}-\d{2}-\d{2}$/.test(d.scadenza||"")?d.scadenza:"";
+  const fra=data?segLetFra(data):null;
+  const nome=(cosa+(chi?" — "+chi:"")+(imp!=null?" ("+segLetEuro(imp)+")":"")).slice(0,120);
+  const fatto={docId:null,path:null,scad:false,nome:nome};
+  /* 1) la lettera nei Documenti */
+  try{
+    const est=tipo==="application/pdf"?"pdf":"jpg";
+    const path=uid+"/documenti/"+Date.now()+"_lettera."+est;
+    const up=await sb.storage.from("gestionale-foto").upload(path,blob,{contentType:tipo});
+    if(!up.error){
+      const ins=await sb.from("gest_foto").insert({user_id:uid,tipo:"doc_azienda",operatore:"Capo",storage_path:path,
+        nome_file:nome,categoria:SEG_LET_CAT,scadenza:(data&&fra.g>=0)?data:null}).select("id");
+      if(ins.error||!ins.data||!ins.data.length){ if(typeof _fileOrfano==="function")await _fileOrfano("gestionale-foto",path); }
+      else{ fatto.docId=ins.data[0].id; fatto.path=path; }
+    }
+  }catch(e){}
+  /* 2) la scadenza (solo se c'e' una data e non e' gia' passata) */
+  if(fatto.docId&&data&&fra.g>=0&&typeof docAzScadenza==="function"){
+    try{ fatto.scad=!(await docAzScadenza(fatto.docId,nome,SEG_LET_CAT,data)); }catch(e){}
+  }
+  /* 3) la riga nel diario: cosa ha fatto Emilia, in parole semplici */
+  const pezzi=["Lettera"+(chi?" di "+chi:"")+(imp!=null?": "+segLetEuro(imp):"")+(data?" entro il "+segLetGiorno(data):"")];
+  pezzi.push(fatto.docId?"messa nei Documenti":"non salvata");
+  if(fatto.scad)pezzi.push("scadenza segnata");
+  try{ await sb.from("gest_segretaria_diario").insert({user_id:uid,automatismo:"lettera",testo:pezzi.join(", ").slice(0,300),link_tipo:"documento",link_id:fatto.docId?String(fatto.docId):null}); }catch(e){}
+  try{ if(typeof rinfresca==="function")rinfresca("documenti","scadenzario","calendario","riepilogo"); }catch(e){}
+  segLetMostra(d,fatto);
+  const s=document.getElementById("segretaria"); if(s&&s.classList.contains("active"))renderSegretaria();
+};
+
+function segLetMostra(d,fatto){
+  const chi=String(d.chi||"").trim(), cosa=String(d.cosa||"").trim();
+  const imp=(d.importo!=null&&isFinite(+d.importo)&&+d.importo>0)?+d.importo:null;
+  const data=/^\d{4}-\d{2}-\d{2}$/.test(d.scadenza||"")?d.scadenza:"";
+  const fra=data?segLetFra(data):null;
+  const urg=d.urgenza==="alta"?["rosso","Urgente"]:d.urgenza==="bassa"?["verde","Non urgente"]:["giallo","Da sistemare"];
+  const fare=(Array.isArray(d.cosa_fare)?d.cosa_fare:[]).filter(Boolean).slice(0,3);
+  const quanto=(imp!=null?"<b>"+segLetEuro(imp)+"</b>":"")+(data?(imp!=null?" entro il ":"Entro il ")+"<b>"+esc(segLetGiorno(data))+"</b> <span class=\"seg-let-fra"+(fra.g<=7?" vicino":"")+"\">("+fra.t+")</span>":"");
+  const righe='<div class="seg-let-tre">'
+    + '<div class="seg-let-r"><span>Chi scrive</span><b>'+esc(chi||"Non si legge")+'</b></div>'
+    + '<div class="seg-let-r"><span>Cosa vuole</span><b>'+esc(d.in_breve||cosa||"—")+'</b></div>'
+    + '<div class="seg-let-r"><span>Quanto e quando</span><div>'+(quanto||"Sulla lettera non c'è né un importo né una data.")+'</div></div>'
+    + '</div>';
+  const fareH=fare.length?'<div class="seg-let-tit">Cosa fare</div><ol class="seg-let-ol">'+fare.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ol>':"";
+  const att=d.attenzione?'<div class="seg-let-att"><b>Attenzione</b> '+esc(d.attenzione)+'</div>':"";
+  /* cosa ha fatto Emilia: solo le cose fatte davvero */
+  const ok=t=>'<li class="ok"><span class="seg-let-v">✔</span><span>'+t+'</span></li>';
+  const no=t=>'<li class="no"><span class="seg-let-v">!</span><span>'+t+'</span></li>';
+  let fatti="";
+  fatti+=fatto.docId?ok("Ho messo la lettera nei <b>Documenti</b>, sotto «"+SEG_LET_CAT+"».")
+                   :no("Non sono riuscita a salvare la lettera. Riprova fra poco.");
+  if(fatto.scad){
+    const av=segLetAvvisi(fra.g);
+    fatti+=ok("Ho segnato la scadenza del <b>"+esc(segLetGiorno(data))+"</b> nelle Scadenze e nel Calendario."+(av?" Te la ricordo per email "+av+".":""));
+  }else if(data&&fra.g<0){
+    fatti+=no("La data scritta è già passata: la scadenza non l'ho segnata. Portala subito alla commercialista.");
+  }else if(fatto.docId&&!data){
+    fatti+=no("Sulla lettera non c'è una data: la scadenza non l'ho segnata.")
+      + '<li class="seg-let-data"><input type="date" id="seg-let-d" aria-label="Quando scade"><button type="button" class="btn-primary" data-seg-let-data="'+esc(String(fatto.docId))+'">Segna questa data</button></li>';
+  }
+  const titolo='<span class="seg-let-h">Emilia ha letto la lettera</span><span class="fi-urg '+urg[0]+'">'+urg[1]+'</span>';
+  openSheetGrande(titolo,
+    '<div class="sh-cols"><div class="sh-col"><div class="sh-b"><div class="sh-tit">Cosa dice</div>'+righe+fareH+att+'</div></div>'
+    + '<div class="sh-col"><div class="sh-b seg-let-fatto"><div class="sh-tit">Cosa ho già fatto io</div><ul class="seg-let-ul">'+fatti+'</ul>'
+    + (fatto.docId?'<button type="button" class="seg-link" data-seg-let-annulla="'+esc(String(fatto.docId))+'">Annulla quello che ho fatto</button>':'')
+    + '<p class="sh-nota">Letta dall\'AI: controlla importo e date sulla lettera. Se ti sembra sbagliata, portala alla commercialista.</p></div></div></div>',
+    '<button class="btn-primary" data-action="close">Ho capito</button>');
+  window._segLetUltima={d:d,fatto:fatto};
+}
+
+/* «Segna questa data» quando sulla lettera non c'era */
+async function segLetSegna(docId){
+  const inp=document.getElementById("seg-let-d"), v=inp&&inp.value;
+  if(!v){ if(typeof campoManca==="function")campoManca(inp,"Scegli il giorno in cui scade."); return; }
+  const u=window._segLetUltima; const nome=(u&&u.fatto&&u.fatto.nome)||"Lettera";
+  const err=await docAzScadenza(docId,nome,SEG_LET_CAT,v);
+  if(err){ if(typeof toast==="function")toast("Non salvata: "+err); return; }
+  try{ await sb.from("gest_foto").update({scadenza:v}).eq("id",docId).eq("user_id",sbUid).select("id"); }catch(e){}
+  if(u){ u.d=Object.assign({},u.d,{scadenza:v}); u.fatto.scad=true; segLetMostra(u.d,u.fatto); }
+  try{ if(typeof rinfresca==="function")rinfresca("documenti","scadenzario","calendario","riepilogo"); }catch(e){}
+  if(typeof toast==="function")toast("Scadenza segnata ✔");
+}
+
+/* «Annulla»: via la lettera e la sua scadenza (col Cestino attivo ci finiscono dentro) */
+async function segLetAnnulla(docId){
+  if(!(await tiChiedi("Tolgo la lettera dai Documenti e la sua scadenza.",{titolo:"Annullo quello che ho fatto?",si:"Sì, annulla",no:"No",rosso:true})))return;
+  const u=window._segLetUltima||{}; const path=u.fatto&&u.fatto.path;
+  try{ await sb.from("gest_scadenze").delete().eq("documento_id",docId).eq("user_id",sbUid); }catch(e){}
+  const x=await sb.from("gest_foto").delete().eq("id",docId).eq("user_id",sbUid).select("id");
+  if(x.error||!x.data||!x.data.length){ if(typeof toast==="function")toast("Non sono riuscita ad annullare. Riprova."); return; }
+  if(path&&!(window.cestinoAttivo&&window.cestinoAttivo()))await sb.storage.from("gestionale-foto").remove([path]);
+  try{ await sb.from("gest_segretaria_diario").insert({user_id:sbUid,automatismo:"lettera",testo:"Annullato: «"+String(u.fatto&&u.fatto.nome||"lettera").slice(0,120)+"» tolta dai Documenti e dalle Scadenze"}); }catch(e){}
+  if(typeof closeSheet==="function")closeSheet();
+  try{ if(typeof rinfresca==="function")rinfresca("documenti","scadenzario","calendario","riepilogo"); }catch(e){}
+  const s=document.getElementById("segretaria"); if(s&&s.classList.contains("active"))renderSegretaria();
+  if(typeof toast==="function")toast("Annullato ✔");
+}
+
+document.addEventListener("change",e=>{
+  const t=e.target; if(!t||!t.matches||!t.matches("input[data-seg-lettera]"))return;
+  const f=t.files&&t.files[0]; t.value=""; if(f)segLettera(f);
+});
+document.addEventListener("click",e=>{
+  const a=e.target.closest&&e.target.closest("[data-seg-let-annulla]");
+  if(a){e.preventDefault();segLetAnnulla(a.getAttribute("data-seg-let-annulla"));return;}
+  const b=e.target.closest&&e.target.closest("[data-seg-let-data]");
+  if(b){e.preventDefault();segLetSegna(b.getAttribute("data-seg-let-data"));}
+});

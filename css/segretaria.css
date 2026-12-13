@@ -57,3 +57,34 @@
 .seg-manca span{flex:1 1 200px}
 .seg-scrivi{background:#b42318;color:#fff;border:0;border-radius:10px;font-weight:700;font-size:16px;padding:8px 16px;min-height:44px;cursor:pointer}
 
+/* n. 4 «lettera»: i due pulsanti nella card e la finestra con le 3 righe */
+.seg-let{display:flex;gap:10px;flex-wrap:wrap}
+.seg-let-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:10px 18px;border-radius:12px;border:2px solid #6d2e8f;color:#6d2e8f;background:#fff;font-weight:700;font-size:17px;cursor:pointer;flex:1 1 200px}
+.seg-let-btn--pieno{background:#6d2e8f;color:#fff;flex:2 1 240px;font-size:19px}
+.seg-let-ic{font-size:24px}
+.seg-let-st{font-size:16px;color:#6d2e8f;font-weight:600}
+.seg-let-st:empty{display:none}
+.seg-let-st.err{color:#9b1c1c}
+.seg-let-h{font-size:inherit}
+.seg-let-tre{display:flex;flex-direction:column;gap:12px}
+.seg-let-r{display:flex;flex-direction:column;gap:2px;font-size:19px;line-height:1.35;color:#1b1b1f}
+.seg-let-r>span{font-size:14px;font-weight:700;color:#7a6a85;text-transform:uppercase;letter-spacing:.4px}
+.seg-let-r b{font-weight:700}
+.seg-let-fra{color:#5a4566;font-weight:600}
+.seg-let-fra.vicino{color:#9b1c1c}
+.seg-let-tit{margin:16px 0 4px;font-size:16px;font-weight:800;color:#3b1650}
+.seg-let-ol{margin:0;padding-left:22px;font-size:17px;line-height:1.45}
+.seg-let-att{margin-top:12px;background:#fdecec;border:1px solid #f3c2c2;color:#7a1414;border-radius:10px;padding:10px 12px;font-size:16px}
+.seg-let-att b{color:#9b1c1c;margin-right:4px}
+.seg-let-ul{list-style:none;margin:0 0 10px;padding:0;display:flex;flex-direction:column;gap:12px}
+.seg-let-ul li{display:flex;gap:10px;align-items:flex-start;font-size:17px;line-height:1.4}
+.seg-let-v{flex:0 0 28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:15px}
+.seg-let-ul li.ok .seg-let-v{background:#e7f6ec;color:#1d6b3a}
+.seg-let-ul li.no .seg-let-v{background:#fdecec;color:#9b1c1c}
+.seg-let-ul li.seg-let-data{flex-wrap:wrap;padding-left:38px}
+.seg-let-ul li.seg-let-data input{min-height:46px;font-size:17px;padding:6px 10px;border:1px solid #cfc6d6;border-radius:10px}
+.seg-let-fatto{background:#f6effb;border-color:#e4d3f1}
+.sh-head .fi-urg,.seg-let-h+.fi-urg{font-size:15px;margin-left:10px;vertical-align:middle}
+.seg-let-v{font-size:18px}
+.seg-let-ul li.seg-let-data .btn-primary{min-height:46px;font-size:17px;padding:8px 18px}
+.seg-let-fatto .seg-link{display:inline-block;margin:0 0 6px -6px}

@@ -106,6 +106,8 @@
     }catch(e){toast((e&&e.message)||"Non ci sono riuscito. Riprova fra un attimo.");return;}
     if(!d)return;   /* crediti finiti: la finestra l'ha già mostrata l'AI */
     if(d.leggibile===false){toast("Non riesco a leggerla: la foto è sfocata o non è una lettera. Rifalla dritta, con più luce.");return;}
+    /* 13 dic 2026 — segretaria n. 4 accesa: Emilia la mette nei Documenti e segna la scadenza (js/gest-segretaria.js) */
+    if(typeof window.segLetAccesa==="function"&&typeof window.segLetteraFatta==="function"&&await window.segLetAccesa()){await window.segLetteraFatta(d,blob,tipo);return;}
     openSheetGrande("La tua lettera, spiegata",'<div class="sh-b">'+fiLetteraHtml(d)+'</div>',
       '<button class="btn b-cancel" data-action="close">Chiudi</button>');
   }
