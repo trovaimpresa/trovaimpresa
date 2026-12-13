@@ -95,7 +95,9 @@
     '#ti-completa.tpc-lampo{animation:tpcLampo .9s ease 2}',
     '@keyframes tpcLampo{50%{box-shadow:0 0 0 6px #ffb300}}',
     '@media(max-width:600px){#ti-completa{padding:16px 14px 18px}#ti-completa .ti-titolo{font-size:19px}',
-    '#ti-completa .ti-cta{width:100%;text-align:center;box-sizing:border-box}#tpc-descr .tpc-d-bott button{flex:1 1 100%}}'
+    '#ti-completa .ti-cta{width:100%;text-align:center;box-sizing:border-box}#tpc-descr .tpc-d-bott button{flex:1 1 100%}',
+    /* sul telefono la pastiglia lunga va a capo (prima veniva tagliata a destra) */
+    '#ti-completa .ti-chip{white-space:normal;text-align:left;max-width:100%}}'
   ].join('');
 
   var _sb = null, _stato = null, _uid = null, _ultima = 0, _lucchi = null;
