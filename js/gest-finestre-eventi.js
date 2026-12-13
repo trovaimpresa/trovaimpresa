@@ -16,7 +16,14 @@
   var _pezziMancanti=[];
   function _rt(nome){
     var f=window[nome];
-    if(typeof f==="function")return f;
+    /* 13 dic 2026 — il nome si cerca AL CLIC, non solo all'apertura:
+       i pezzi che arrivano al primo uso (js/gest-comune.js) mettono al
+       posto della funzione vera un segnaposto, che poi viene sostituito.
+       Se all'apertura qui restasse in mano il segnaposto, funzionerebbe lo
+       stesso; ma cercarla al clic è più semplice e non dipende da quello. */
+    if(typeof f==="function")return function(){
+      var g=window[nome]; return (typeof g==="function"?g:f).apply(this,arguments);
+    };
     _pezziMancanti.push(nome);
     return function(){
       if(typeof toast==="function")

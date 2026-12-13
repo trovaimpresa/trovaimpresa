@@ -128,6 +128,573 @@
     return UM_SCHERMO[_uniPiatta(t)]||t;
   }
 
+  /* ============================================================
+     I PEZZI DEL COMPUTO CHE SERVONO SEMPRE — 13 dicembre 2026
+     ============================================================
+     Da oggi anche gest-computo.js arriva al primo uso. Ma una parte
+     di quel file la usano tanti altri (preventivi, fatture, SAL,
+     Cestino, Riepilogo, ricerca, voce, Chat con AI) e subito, senza
+     aspettare: i numeri scritti all'italiana (_numIt, _numTesto...),
+     le percentuali, l'elenco delle unità di misura, la ricerca nel
+     prezzario, i riepiloghi del computo, le variabili che tengono il
+     computo aperto, il menu «Altro» (lo usa anche il Capitolato).
+     Quelli stanno qui sotto, sempre caricati.
+
+     ⛔ TAGLIO PURO: copiati da gest-computo.js senza cambiare un
+        carattere, nello stesso ordine. Là al loro posto c'è una riga
+        «[13 dic 2026 → js/gest-comune.js]».
+     ⛔ Niente doppioni: un let/const con lo stesso nome in due file fa
+        saltare il secondo file intero.
+     ============================================================ */
+  let compCache=[], compTot={}, compCli={}, compFiltro="tutti", compTabellaOk=true;
+  /* ⛔ 22 agosto 2026 — DOVE SI MANDA CHI LEGGE QUESTO MESSAGGIO.
+     La stessa frase stava scritta a mano in DODICI punti dentro cinque file,
+     e diceva tutta la stessa cosa: «esegui sql/gest-computo-metrico.sql».
+     Da ieri quel file ha una guardia: su un database dove le viste nuove ci
+     sono gia' si RIFIUTA di partire, e fa bene (rilanciandolo i prezzi
+     costruiti con l'analisi tornerebbero indietro in silenzio). Quindi chi
+     legge va mandato anche sull'altro file, se no sbatte contro un muro.
+     ⛔ Una frase che sta in dodici posti non si sistema a meta': adesso sta
+     qui, e i dodici punti la vengono a prendere. */
+  const COMP_SQL_TESTO="esegui sql/gest-computo-metrico.sql su Supabase (SQL Editor -> Run) e ricarica la pagina. Se ti risponde «FERMO QUI», esegui invece sql/gest-analisi-prezzi.sql.";
+  const COMP_SQL_HTML ="esegui <b>sql/gest-computo-metrico.sql</b> su Supabase (SQL Editor &rarr; Run) e ricarica la pagina. Se ti risponde &laquo;FERMO QUI&raquo;, esegui invece <b>sql/gest-analisi-prezzi.sql</b>.";
+  /* ⚠️ niente «window.COMP_SQL_TESTO = ...»: questo file non e' chiuso
+     dentro niente, quindi un const scritto qui lo vedono gia' tutti gli
+     altri script della pagina. L'avevo aggiunto, e il sabotaggio che lo
+     toglieva restava muto: erano due righe che non facevano niente. */
+
+  /* la tabella non c'e' ancora: lo si dice, invece di restare a girare */
+  function _compManca(err){
+    const m=(err&&(err.message||err.details||""))||"";
+    /* ⛔ 4 settembre 2026 — NON OGNI ERRORE CHE NOMINA «gest_comput» E' UNA
+       TABELLA CHE MANCA. Un salvataggio rifiutato per una chiave esterna
+       («violates foreign key constraint "gest_computi_mestiere_id_fkey"»)
+       nomina la tabella nel nome del vincolo, e qui diventava «esegui
+       sql/gest-computo-metrico.sql»: Alessio avrebbe rieseguito una
+       migrazione gia' fatta, e il difetto vero (un reparto che non esiste
+       piu') restava invisibile. Un vincolo violato e' un errore SUI DATI,
+       non sullo schema: si dice com'e'. */
+    const codice=String((err&&err.code)||"");
+    if(/violates|foreign key|duplicate key|null value|check constraint/i.test(m)
+       || /^235\d\d$/.test(codice)) return false;
+    return /gest_comput|gest_prezzi_propri/i.test(m) || /schema cache|does not exist|relation/i.test(m);
+  }
+  /* le azioni del computo: le stesse nel menu "..." e sui pulsanti della scheda */
+  /* 16 nov 2026 — LE PAROLE SEMPLICI del computo, solo per impresa e
+     artigiano (lista «prima → dopo» approvata da Alessio). Lo studio tecnico
+     tiene le sue. Sui fogli stampati restano le parole ufficiali.
+       Ribasso → Sconto · Acconti (SAL) → Acconti a lavoro fatto ·
+       Cronoprogramma → Calendario dei lavori · Crea la variante → Fai una
+       copia per le modifiche · Scarica l'analisi dei prezzi → Scarica come
+       è fatto ogni prezzo · Lista da far prezzare → Foglio senza prezzi ·
+       Lavori pubblici → Gara pubblica */
+  function _cpar(studio,semplice){ return ruoloUtente==='professionista'?studio:semplice; }
+  function compVoci(c){
+    return [{lab:"✏ Apri il computo",action:"edit-computo",data:{id:c.id}},
+            /* ⚠️ 22 agosto 2026 — QUI C'ERA SCRITTO SOLO «Scarica il PDF».
+               Con l'analisi dei prezzi qui sotto sarebbero diventati due
+               pulsanti che non dicono cosa scaricano, sulla stessa fila.
+               E' l'inciampo del 21 agosto, quando ce n'erano tre tutti
+               chiamati «Scarica il PDF»: il nome di un pulsante si guarda
+               sulla schermata intera, non da solo. */
+            /* ⚠️ 29 agosto 2026 — anche questo nome lo deve chiedere a _cm():
+               a un'impresa edile e a un artigiano quel foglio si chiama
+               «computo da prezzare». Era l'undicesimo posto. */
+            {lab:"📄 Scarica il "+(typeof _cm==="function"?_cm('uno'):"computo metrico"),action:"comp-pdf",data:{id:c.id}}]
+           /* ⚠️ 20 agosto 2026 — LA LISTA C'E' ANCHE SUI LAVORI PRIVATI.
+              Fino a ieri compariva solo sui «Lavori pubblici», con la nota che
+              su un privato «non serve a niente». Non era vero, e l'ha detto
+              Alessio: e' il foglio con le due colonne dei prezzi VUOTE, quello
+              che si manda a un subappaltatore per farsi fare i prezzi da lui.
+              E' lo stesso documento che il geometra manda all'impresa.
+              Cambia solo il nome: in una gara si chiama cosi', fra privati no. */
+           .concat([{lab:(c.tipo==="pubblico"?"🏛 Lista per la gara":_cpar("📋 Lista da far prezzare","📋 Foglio senza prezzi")),
+                     action:"comp-gara",data:{id:c.id}}])
+           /* 22 agosto 2026 — l'analisi dei prezzi: il foglio che in una gara
+              si consegna quando una lavorazione non sta nel prezzario. Sta in
+              fila con gli altri documenti del computo perche' e' un documento
+              del computo, non di una lavorazione: l'allegato e' uno solo, con
+              dentro tutte le lavorazioni col prezzo costruito. */
+           .concat([{lab:_cpar("🧮 Scarica l'analisi dei prezzi","🧮 Scarica come è fatto ogni prezzo"),action:"comp-analisi",data:{id:c.id}}])
+           .concat([
+            /* 16 agosto 2026 — «Crea il preventivo» stava solo in fondo alla
+               finestra. Adesso che le azioni del documento stanno in alto,
+               sta in fila con le altre, se no era l'unica rimasta sotto. */
+            {lab:(ruoloUtente==='professionista'?"→ Fai la parcella su questo computo":"→ Crea il preventivo"),action:"comp-prev",data:{id:c.id}},
+            {lab:"⧉ Duplica",action:"comp-dup",data:{id:c.id}}])
+           /* 20 agosto 2026 — LA VARIANTE. E' una copia, ma che si RICORDA
+              da dove viene: cosi' puo' dire cosa e' cambiato.
+              ⛔ Su una variante non si offre di rifarne un'altra: una
+              variante della variante non e' piu' un confronto, e' una
+              catena in cui non si capisce piu' rispetto a cosa. */
+           .concat(c.variante_di?[]:[{lab:_cpar("± Crea la variante","± Fai una copia per le modifiche"),action:"comp-variante",data:{id:c.id}}])
+           .concat([{lab:"🗑 Elimina",action:"del-computo",data:{id:c.id},del:true}]);
+  }
+  /* il menu «Altro» si apre e si chiude da qui: un clic sul tasto lo apre,
+     qualunque altro clic (anche su una voce del menu) lo chiude */
+  document.addEventListener("click",function(e){
+    const b=e.target&&e.target.closest?e.target.closest(".co-altro-b"):null;
+    document.querySelectorAll(".co-altro.aperto").forEach(function(m){
+      if(!b||m!==b.parentElement){ m.classList.remove("aperto"); const t=m.querySelector(".co-altro-b"); if(t)t.setAttribute("aria-expanded","false"); }
+    });
+    if(b){ const m=b.parentElement; const on=m.classList.toggle("aperto"); b.setAttribute("aria-expanded",on?"true":"false"); }
+  });
+  document.addEventListener("keydown",function(e){
+    if(e.key!=="Escape")return;
+    const m=document.querySelector(".co-altro.aperto");
+    if(m){ m.classList.remove("aperto"); e.stopPropagation(); }
+  },true);
+  /* ============================================================
+     LE LAVORAZIONI E LE LORO MISURE
+     ============================================================
+     Il computo e' fatto a quattro livelli e le schermate sono DUE, non una:
+
+       scheda del COMPUTO      -> l'elenco delle lavorazioni, in sola lettura,
+                                  coi subtotali per capitolo
+       scheda della LAVORAZIONE -> la voce (codice, descrizione, unita', prezzo)
+                                  e sotto le sue MISURE
+
+     Perche' due e non una: una sola schermata con tre livelli di modifica
+     dentro diventa illeggibile, sul telefono impossibile. Cosi' si fa una
+     cosa per volta, e il pulsante "Torna al computo" riporta indietro.
+
+     LA QUANTITA' NON SI SCRIVE MAI. La somma delle misure la fa il database
+     (vista gest_computo_voci_calc). Qui si legge e si mostra.
+     ============================================================ */
+  let compVociCompId=null, compCapCache=[], compVociCache=[], compMisCache=[], compVoceId=null, compCapNuovo=false;
+  /* quale capitolo si sta rinominando in questo momento (null = nessuno) */
+  let compCapEdit=null;
+  /* 16 nov 2026 — SPOSTARE PIU' LAVORAZIONI INSIEME IN UN CAPITOLO.
+     Prima si apriva una lavorazione alla volta e si sceglieva il capitolo dalla
+     tendina: su un computo importato da ottanta righe era un pomeriggio.
+     «Sposta più lavorazioni» accende le caselle: tocchi le righe, scegli il
+     capitolo, «Sposta». Le frecce e la × in quel momento non ci sono: cosi' un
+     tocco sbagliato non cancella e non riordina niente. */
+  let compSelModo=false;
+  const compSel=new Set();
+  /* ===== 11 agosto 2026 — COME SI LEGGE UN NUMERO SCRITTO A MANO =====
+     Prima qui c'era una riga sola: cambia la virgola in punto e leggi. Con
+     "3,20" funzionava. Con un PREZZO no, e questa funzione i prezzi li legge
+     davvero (prezzo unitario della lavorazione e prezzo del prezzario):
+
+        scrivi 1.250,00  ->  diventava 1,25
+        scrivi 1 250,00  ->  diventava 1
+
+     Un computo da 12.500 euro usciva da 12,50, e non se ne accorgeva nessuno
+     finche' non lo guardava il cliente.
+
+     LA REGOLA, in una riga: l'ULTIMO fra virgola e punto e' quello dei
+     decimali, tutti gli altri sono separatori delle migliaia.
+
+       1.250,00  -> l'ultimo e' la virgola -> 1250
+       1,250.00  -> l'ultimo e' il punto   -> 1250   (file in inglese)
+       3,20      -> una virgola sola       -> 3,20
+       3.20      -> un punto solo, 2 cifre -> 3,20
+       1.250     -> un punto solo, 3 cifre -> 1250   (migliaia)
+       0.500     -> comincia per zero      -> 0,50   (mai migliaia dopo lo 0)
+
+     Sta in un posto solo apposta: la usano sia i moduli (_numIt) sia
+     l'importazione del prezzario (_pzNum). Due copie della stessa regola si
+     disallineano, ed e' li' che si nascondono i difetti. */
+  function _numeroIt(testo){
+    /* via euro, spazi normali, spazi insecabili e apostrofi delle migliaia */
+    let t=String(testo==null?"":testo).replace(/[€\s '’]/g,"").trim();
+    if(t==="")return null;
+    const vir=t.lastIndexOf(","), pun=t.lastIndexOf(".");
+    if(vir>=0&&pun>=0){
+      if(vir>pun) t=t.replace(/\./g,"").replace(/,/g,".");   /* italiano */
+      else        t=t.replace(/,/g,"");                      /* inglese  */
+    }else if(vir>=0){
+      /* piu' virgole e nessun punto = migliaia all'inglese (1,250,000) */
+      t=((t.split(",").length-1)>1) ? t.replace(/,/g,"") : t.replace(",",".");
+    }else if(pun>=0){
+      const punti=t.split(".").length-1;
+      const dopo=t.length-pun-1;
+      /* prima dell'ultimo punto: se comincia per zero non sono migliaia
+         (0.500 e' mezzo metro, non cinquecento) */
+      const prima=t.slice(0,pun).replace(/\./g,"");
+      const zeroDavanti=prima==="0"||prima==="-0"||/^-?0/.test(prima);
+      if(punti>1||(dopo===3&&!zeroDavanti)) t=t.replace(/\./g,"");
+    }
+    const n=parseFloat(t);
+    return isFinite(n)?n:null;
+  }
+  /* come _numIt ma per un campo dentro una riga (quantita' e prezzo delle
+     voci di fattura e preventivo): stessa regola italiana, 2,5 = 2.5 */
+  function _numRiga(riga,cls,seVuoto){
+    const el=riga&&riga.querySelector(cls);
+    const n=_numeroIt((el&&el.value)||"");
+    return (n==null||!isFinite(n))?(seVuoto||0):n;
+  }
+  /* i numeri si scrivono come in cantiere: 3,20 va bene come 3.20 */
+  function _numIt(sel){
+    return _numeroIt(($(sel)&&$(sel).value)||"");
+  }
+  /* ===== 12 agosto 2026 (sera) — I NUMERI CON LA VIRGOLA =====
+     Dieci caselle importanti erano type="number": sconto, bollo, spese e
+     ritenuta della fattura, importo e ore del lavoro, spese del preventivo,
+     importo del movimento carta, euro e litri del rifornimento.
+     Su tastiera italiana si scrive «12,5»: una casella type=number con la
+     virgola dentro non restituisce NIENTE, e quel numero spariva senza un
+     messaggio — uno sconto di 12,50 € diventava zero e la fattura usciva
+     sbagliata, senza che nessuno se ne accorgesse.
+     Adesso sono caselle di testo col tastierino numerico (inputmode="decimal")
+     lette da _numIt, e il numero torna scritto con la virgola, come lo ha
+     scritto lui. _numTesto e' quello che lo rimette nella casella. */
+  function _numTesto(v){
+    if(v==null||v==="")return "";
+    const n=+v;
+    if(!isFinite(n))return "";
+    /* 13 agosto 2026 — via la CODA della virgola mobile, non i decimali veri.
+       Prima usciva il numero cosi' com'era e una somma si portava dietro la
+       coda: 0,1 + 0,2 finiva nella casella come "0,30000000000000004", con la
+       riga sotto che diceva "0,3 h". Diciotto cifre in una casella, e due
+       numeri diversi per la stessa cosa nella stessa schermata.
+       ⚠️ Il primo tentativo arrotondava al CENTESIMO, e quello era peggio del
+       male: le quantita' sono numeric(12,3) (metri quadri, metri cubi, ore),
+       quindi 12,345 diventava 12,35 solo ad APRIRE la fattura, e risalvando si
+       fissava — su 100 € a unita' sono 50 centesimi di documento cambiati
+       senza toccare niente. Sei decimali tolgono la coda binaria e non
+       toccano nessun dato vero: le colonne piu' fini che abbiamo sono a
+       quattro (i prezzi dei prezzari). */
+    return String(Math.round(n*1e6)/1e6).replace(".",",");
+  }
+  /* un PREZZO si scrive sempre con ALMENO due decimali: 18,50 e non 18,5.
+     _misTesto taglia gli zeri in coda — giusto per una misura, sbagliato qui.
+     13 agosto 2026 — ma "almeno due", non "esattamente due": questa funzione
+     riempie anche le caselle del Computo e del Prezzario, dove la colonna e'
+     numeric(14,4) perche' i prezzari regionali i quattro decimali li usano.
+     Con toFixed(2) bastava aprire una voce da 12,3456 e risalvarla per
+     ritrovarsela a 12,35, senza aver toccato niente. */
+  function _prezzoTesto(v){
+    const n=Math.round((+v||0)*1e4)/1e4;
+    let t=n.toFixed(4);
+    while(t.endsWith("0")&&t.charAt(t.length-3)!==".")t=t.slice(0,-1);
+    return t.replace(".",",");
+  }
+  /* ⚠️ UN PREZZO SI SCRIVE CON DUE DECIMALI — 14 agosto 2026 (notte).
+     Le caselle del prezzo di riga (fatture e preventivi) usavano _numTesto,
+     che taglia gli zeri in coda: un prezzo di 18,50 € si rileggeva «18,5».
+     Sbagliato non e' il conto — il numero e' lo stesso — ma quello che si
+     legge: su un documento che va al cliente un prezzo si scrive sempre con
+     i centesimi, come su qualsiasi listino di questo mondo.
+     _prezzoTesto esiste dal 13 agosto apposta («almeno due decimali, ma non
+     esattamente due, che i prezzari regionali ne usano quattro»): qui non
+     veniva usata. E' la stessa storia del «1,00 parti» del Computo, al
+     contrario: la funzione giusta c'e', e nel posto sbagliato se ne usa
+     un'altra.
+     Il campo vuoto resta vuoto: «0,00» in una riga nuova sarebbe rumore. */
+  function _prezzoCasella(v){
+    return (v==null||v==="")?"":_prezzoTesto(v);
+  }
+  /* le misure si rileggono con la virgola e SEMPRE con due decimali: in un
+     computo si scrive 3,20 e non 3,2, come su carta. Il terzo decimale compare
+     solo se serve davvero (1,255), perche' in cantiere si misura al millimetro.
+     Prima tagliava tutti gli zeri in coda e usciva "lung. 3,2". */
+  function _misTesto(v){
+    /* 13 agosto 2026 — il minimo restano DUE decimali (3,20 e non 3,2), ma il
+       massimo non e' piu' tre: questa funzione riempie anche la casella della
+       quantita' di una voce di computo, e gest_computo_voci.quantita e'
+       numeric(16,5) — la colonna piu' fine di tutto il gestionale. Con tre
+       decimali fissi bastava aprire una voce da 0,44825 e risalvarla per
+       ritrovarsela a 0,448, senza aver toccato niente. */
+    const n=Math.round((+v||0)*1e5)/1e5;
+    let s=n.toFixed(5);
+    while(s.endsWith("0")&&s.charAt(s.length-3)!==".")s=s.slice(0,-1);
+    return s.replace(".",",");
+  }
+  /* La stessa misura, ma per le scritte che si LEGGONO e basta: tre decimali,
+     come si e' sempre visto. _misTesto ne tiene cinque perche' riempie anche la
+     casella della quantita' a corpo, dove i cinque servono per non perdere
+     niente riaprendo; ma nell'elenco delle misure il valore lo calcola il
+     database e nessuno lo riscrive, quindi le cifre in piu' sono solo rumore su
+     una schermata fatta per leggersi a colpo d'occhio — e la regola e' meno
+     confusione, non piu' precisione. */
+  function _misLetta(v){
+    /* identica alla _misTesto di prima, virgola per virgola: queste tre scritte
+       devono restare ESATTAMENTE come si sono sempre lette. Niente Math.round
+       davanti: cambierebbe i mezzi millimetri (6,7725 diventava 6,772 e non
+       6,773), e qui non sto correggendo niente, sto solo non cambiando. */
+    const n=+v||0;
+    let s=n.toFixed(3);
+    if(s.charAt(s.length-1)==="0")s=s.slice(0,-1);
+    /* 16 nov 2026 — col punto delle migliaia: si leggeva «1210,50 m²» accanto
+       a un prezzo scritto «1.210,50 €». Solo qui, che e' una scritta da
+       leggere: nelle caselle (_misTesto) il punto non ci va. */
+    const parti=s.split(".");
+    parti[0]=parti[0].replace(/\B(?=(\d{3})+(?!\d))/g,".");
+    return parti.join(",");
+  }
+  const UNITA=["m","m²","m³","kg","q","t","cad","n.","corpo","ora","giorno","l"];
+  /* ⚠️ IL RIEMPIMENTO AUTOMATICO DI CHROME VA SPENTO SUL COMPUTO. 10 agosto 2026.
+     Difetto vero, visto dal vivo: scrivendo "porta" nella descrizione della
+     misura, Chrome proponeva la tendina grigia e — cliccandola — riempiva DA
+     SOLO anche lunghezza e altezza con i valori di una misura di settimane
+     prima. Risultato: una porta alta 2,70 invece di 2,10, e un computo
+     sbagliato senza un solo messaggio d'errore. E' successo tre volte di fila.
+     Su un preventivo un valore di troppo si vede; su un computo metrico no,
+     perche' i numeri sono tutti plausibili.
+
+     Non basta autocomplete="off": Chrome lo ignora quando riconosce il campo
+     dal nome o dall'id. Per questo ogni campo prende anche un NOME A CASO a
+     ogni disegno: cosi' non somiglia a niente che Chrome abbia in memoria e
+     non ha niente da proporre. */
+  function _noAuto(){
+    return ' autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"'
+      +' name="n'+Math.random().toString(36).slice(2,10)+'"';
+  }
+  /* una percentuale si scrive corta: 10 e non 10,000; 10,5 resta 10,5 */
+  function _pct(n){
+    const s=(+n||0).toFixed(3).replace(/0+$/,"").replace(/\.$/,"");
+    return s.replace(".",",");
+  }
+  /* ============================================================
+     IL RIEPILOGO DEI SOLDI — UNA FORMULA SOLA, IN TRE POSTI
+     ============================================================
+     L'elenco dei computi, la scheda del computo e il PDF devono dire lo stesso
+     numero. Prima il RIBASSO non lo applicava nessuno dei tre: lo scrivevi nel
+     modulo, si salvava, e non succedeva niente — il totale restava quello pieno.
+     Su una gara e' la differenza fra vincere e non vincere, e a schermo non si
+     vedeva niente di strano.
+
+     Adesso il conto sta SOLO qui dentro. Chi ha bisogno di un totale chiama
+     questa: non si riscrive la formula da nessun'altra parte. E' la stessa
+     lezione delle fatture, dove la stessa formula in tre posti dava tre numeri.
+
+     Gli ONERI DELLA SICUREZZA non sono soggetti a ribasso: e' la regola delle
+     gare pubbliche. Si tolgono dal totale, il ribasso si applica sul resto, poi
+     si rimettono. Sui lavori privati sono zero e la formula torna a essere il
+     semplice sconto sul totale. */
+  function compRiepilogoDa(lordo,sicurezza,manodopera,comp){
+    const c2=n=>Math.round((+n||0)*100)/100;
+    const L=c2(lordo);
+    /* ⚠️ GLI ONERI FANTASMA — 14 agosto 2026.
+       I due campi di gara (costo del personale e oneri della sicurezza) si
+       vedono SOLO sui computi «Lavori pubblici». Se poi il computo torna
+       «privato», spariscono dal modulo ma restano scritti nelle voci —
+       compVoceSalva li lascia apposta, per non azzerare il lavoro fatto.
+       Qui pero' venivano sommati lo stesso, e lo sconto finiva calcolato su
+       (totale − oneri) invece che sul totale.
+       Riprodotto nel browser: computo privato da 100.000 con 5.000 di oneri
+       rimasti e sconto 20% → il gestionale scriveva 81.000 invece di 80.000.
+       Mille euro di differenza, e nella schermata non c'era nessun numero
+       che li spiegasse: il campo che li causa non si vede piu'.
+       «Non soggetti a ribasso» e' una regola delle GARE PUBBLICHE. Su un
+       lavoro privato quei numeri non contano, punto. */
+    const pubblico=!!(comp&&comp.tipo==="pubblico");
+    let S=pubblico?c2(sicurezza):0;
+    /* e non possono essere piu' del totale: con oneri piu' grandi del lordo
+       la parte ribassabile diventava negativa e lo sconto FACEVA SALIRE il
+       conto (100 di lavori con 500 di oneri e sconto 10% → netto 140). */
+    if(S>L)S=L;
+    if(S<0)S=0;
+    const MO=pubblico?c2(manodopera):0;
+    /* lo sconto sta fra 0 e 100: sopra il 100 il totale andava sotto zero
+       (sconto 150% su 1.000 → −500 €, cioe' i soldi li dai tu al cliente),
+       sotto zero era un aumento travestito da sconto (−10% → 1.100 €).
+       Il paracadute sta qui perche' i numeri storti possono essere gia'
+       scritti nel database; al salvataggio c'e' anche l'avviso. */
+    let perc=(comp&&comp.ribasso_perc!=null&&comp.ribasso_perc!=="")?(+comp.ribasso_perc||0):0;
+    if(!isFinite(perc))perc=0;
+    if(perc<0)perc=0;
+    if(perc>100)perc=100;
+    const soggetto=c2(L-S);
+    const ribasso=c2(soggetto*perc/100);
+    return {lordo:L, perc:perc, ribasso:ribasso, netto:c2(soggetto-ribasso+S),
+            sicurezza:S, manodopera:MO};
+  }
+  /* la stessa cosa partendo dalle voci gia' calcolate (vista gest_computo_voci_calc) */
+  /* ⚠️ 6 set 2026 — I COSTI DELLA SICUREZZA ARRIVANO DA DUE STRADE.
+     1. la VECCHIA: la casella «oneri della sicurezza» dentro ogni lavorazione.
+        Resta viva per i computi gia' scritti — toglierla farebbe sparire una
+        cifra senza dirlo a nessuno.
+     2. la NUOVA, quella giusta: un CAPITOLO marcato «costi della sicurezza»,
+        con dentro le voci vere della Parte S del prezzario (recinzione al m²,
+        ponteggio cad, mensa al mese). E' cosi' che si fa in una gara: i costi
+        della sicurezza sono un computo a parte, non un pezzetto spalmato
+        dentro l'intonaco.
+     Le due strade si SOMMANO, e il totale non si ribassa (ci pensa
+     compRiepilogoDa). La stessa somma sta anche nella vista
+     gest_computo_totali, che serve l'elenco e il PDF: se una delle due
+     cambia, cambiano tutte e due — sql/capitolo-costi-sicurezza.sql. */
+  function compRiepilogo(voci,comp,caps){
+    const V=voci||[];
+    const CAPS=caps||compCapCache||[];
+    const capSic={};
+    CAPS.forEach(function(c){ if(c&&c.sicurezza)capSic[String(c.id)]=true; });
+    const inSic=function(v){ return !!(v&&v.capitolo_id&&capSic[String(v.capitolo_id)]); };
+    return compRiepilogoDa(
+      V.reduce((s,v)=>s+(+v.importo||0),0),
+      V.reduce((s,v)=>s+(+v.oneri_sicurezza||0)+(inSic(v)?(+v.importo||0):0),0),
+      V.reduce((s,v)=>s+(+v.importo||0)*(+v.incidenza_manodopera||0)/100,0),
+      comp);
+  }
+  /* \u26d4 18 settembre 2026 \u2014 IL RIBASSO SI GUARDA INSIEME ALLA CIFRA CHE CAMBIA.
+     Questa pagina si chiama \u00abRibasso e totale\u00bb e il totale non c'era: si
+     scriveva la percentuale e per sapere quanto veniva bisognava salvare,
+     uscire e guardarlo nell'elenco. Chi deve decidere quanto ribassare
+     decideva al buio \u2014 ed \u00e8 l'unico numero che gli serve.
+     \u26a0\ufe0f IL CONTO NON \u00c8 NUOVO e non se ne fa uno secondo: \u00e8 lo stesso
+        compRiepilogo che scrive il fondo delle Lavorazioni, letto da
+        qeBaseA() che prende il ribasso APPENA SCRITTO e non quello salvato.
+        Un conto solo, due schermi: se cambia la regola, cambiano tutti e due.
+     \u26a0\ufe0f Le classi qe-a/qe-r sono quelle del quadro economico: stessa
+        grafica, nessun colore scritto a mano. */
+  function compRibConto(){
+    const box=$("#co-rib-conto"); if(!box)return;
+    let r=null; try{ r=qeBaseA(); }catch(e){ r=null; }
+    if(!r){ box.innerHTML=""; return; }
+    /* 16 nov 2026 \u2014 nei lavori pubblici i costi della sicurezza non si
+       ribassano: qui si leggeva \u00abTotale 4.096,03 \u00b7 Ribasso 10% \u2212 374,60\u00bb e
+       con la calcolatrice il 10% non tornava (350 \u20ac erano sicurezza). Adesso
+       le righe sono le stesse del fondo delle Lavorazioni: i lavori, la
+       sicurezza che non si ribassa, lo sconto sui soli lavori, il totale. */
+    const _s=r.sicurezza||0, _l=Math.round((r.lordo-_s)*100)/100;
+    box.innerHTML='<div class="qe-a">'
+      +'<div class="qe-r"><span>Totale dei lavori</span><b>'+eur2(_s?_l:r.lordo)+'</b></div>'
+      +(_s?'<div class="qe-r"><span>Costi della sicurezza, non soggetti a ribasso</span><b>'+eur2(_s)+'</b></div>':'')
+      +(r.perc?'<div class="qe-r"><span>'+_cpar('Ribasso','Sconto')+' '+esc(_numTesto(r.perc))+'%'+(_s?' (solo sui lavori)':'')+'</span><b>\u2212 '+eur2(r.ribasso)+'</b></div>':'')
+      +'<div class="qe-r qe-r--tot"><span>Totale del computo</span><b>'+eur2(r.netto)+'</b></div>'
+      +(r.manodopera?'<div class="qe-r qe-r--dicui"><span>di cui costo del personale</span><b>'+eur2(r.manodopera)+'</b></div>':'')
+      +'</div>';
+  }
+  /* il Totale A si legge SEMPRE dal modulo aperto, non dalla riga salvata: il
+     ribasso lo puoi aver appena scritto e non ancora salvato, e un quadro
+     economico che si basa sul numero di ieri è peggio di uno vuoto. */
+  function qeBaseA(){
+    const e=$("#co-rib");
+    let rib=null;
+    if(e){const n=_numeroIt(e.value); rib=(n==null||!isFinite(n))?null:n;}
+    const mie=(String(compVociCompId||"")===String(ctrComputoId||""))?(compVociCache||[]):[];
+    return compRiepilogo(mie,{tipo:segVal("co-tipo")||"privato", ribasso_perc:rib});
+  }
+  function qeLetto(){
+    const out=[];
+    $$("#co-qe-righe [data-qe]").forEach(function(d){
+      const el=d.querySelector(".qe-d");
+      const desc=el?el.value.trim():"";
+      if(!desc)return;
+      const leggi=function(cls){
+        const x=d.querySelector(cls);
+        const n=_numeroIt((x&&x.value)||"");
+        return (n==null||!isFinite(n))?null:n;
+      };
+      const p=leggi(".qe-p");
+      out.push({d:desc, e:(p!=null)?null:leggi(".qe-e"), p:p});
+    });
+    return out;
+  }
+  /* ============================================================
+     20 agosto 2026 — LA BARRA DEL COMPUTO: cambiare pagina
+     ============================================================
+     compPag(n)          -> mostra la pagina n (tutti i suoi blocchi)
+     compNavAggiorna(q)  -> con q lavorazioni decide quali voci sono accese
+
+     ⛔ NON si ridisegna niente: si accende e si spegne la classe "on".
+        Le caselle del modulo devono restare nel documento anche mentre
+        guardi un'altra pagina, se no saveComputo le legge vuote e ti
+        cancella quello che non hai davanti (titolo, ribasso, note...).
+
+     Una voce spenta NON e' muta: dice perche' e' spenta (data-perche).
+     Un pulsante che non fa niente e non spiega e' peggio di un pulsante
+     che non c'e'. */
+  function compPag(n,forza){
+    const nav=$("#co-nav"); if(!nav)return;
+    const b=nav.querySelector('.conav-v[data-p="'+n+'"]');
+    if(!b)return;
+    if(!forza&&b.classList.contains("spento")){
+      toast(b.dataset.perche||"Prima serve salvare il computo.");
+      return;
+    }
+    $$("#co-nav .conav-v").forEach(function(x){x.classList.toggle("on",x===b);});
+    $$(".copag").forEach(function(x){x.classList.toggle("on",String(x.dataset.p)===String(n));});
+    /* il conto del ribasso si riscrive ogni volta che si entra nella sua
+       pagina: le lavorazioni possono essere cambiate mentre eri altrove */
+    if(String(n)==="3"){ try{ compRibConto(); }catch(e){} }
+    /* si torna in cima: cambiando voce restando a meta' pagina sembra che
+       non sia successo niente */
+    const corpo=document.querySelector("#sheet .sh-body");
+    if(corpo)corpo.scrollTop=0;
+    /* 11 nov 2026 — collaudo 3.7: sul telefono la fila dei passi scorre di
+       lato e restava ferma all'inizio: al passo 6 non si vedeva dove eri.
+       Adesso il passo aperto si mette al centro della fila. */
+    try{ nav.scrollLeft=Math.max(0,b.offsetLeft-(nav.clientWidth-b.offsetWidth)/2); }catch(e){}
+  }
+  /* ---- il prezzario personale (tabella gest_prezzi_propri) ---- */
+  /* ⚠️ LA RICERCA NON PUO' ESSERE "LETTERA PER LETTERA". 10 agosto 2026.
+     Prima il filtro era un ilike sul testo esatto. Provandolo dal vivo: la voce
+     salvata si chiamava "demolizione di tramezz-I", si e' cercato "tramezz-O" e
+     non usciva niente — con la voce li' dentro. In cantiere nessuno si ricorda
+     se l'aveva scritta al singolare o al plurale, e un prezzario che non trova
+     quello che ci hai messo dentro e' peggio che non averlo.
+
+     Adesso: le voci si tirano giu' una volta sola quando si apre la scheda e si
+     filtrano QUI. Ogni parola cercata viene ridotta alla RADICE (via la vocale
+     finale: tramezzo/tramezzi -> "tramezz", intonaco/intonaci -> "intonac") e
+     si tolgono gli accenti. Le parole possono stare in qualsiasi ordine.
+
+     IL LIMITE: si tengono in memoria le 500 voci piu' usate. Se il prezzario
+     fosse piu' grande, per le altre si va a chiedere al database. Meglio dirlo
+     che far finta che il limite non ci sia. */
+  let ppCache=[], ppTutte=[], ppTimer=null, ppTetto=false, ppFonteScelta=null, ppGiro=0;
+  function _ppPiatto(t){
+    return String(t||"").toLowerCase()
+      .replace(/[àáâä]/g,"a").replace(/[èéêë]/g,"e").replace(/[ìíîï]/g,"i")
+      .replace(/[òóôö]/g,"o").replace(/[ùúûü]/g,"u");
+  }
+  /* la radice: via la vocale finale, ma solo da parole abbastanza lunghe.
+     "muro"->"mur", "tramezzi"->"tramezz", ma "m2" e "kg" restano interi */
+  function _ppRadice(w){ return (w.length>=4 && /[aeio]$/.test(w)) ? w.slice(0,-1) : w; }
+  function _ppFiltra(elenco,q){
+    const parole=_ppPiatto(q).split(/[^a-z0-9.]+/).filter(Boolean).map(_ppRadice);
+    if(!parole.length)return elenco.slice();
+    return elenco.filter(x=>{
+      const testo=_ppPiatto((x.codice||"")+" "+(x.descrizione||"")+" "+(x.categoria||""));
+      return parole.every(p=>testo.indexOf(p)>=0);
+    });
+  }
+  /* ============================================================
+     ⛔ 24 nov 2026 — collaudo del Prezzario (studio): I PREZZI TUOI
+     SPARIVANO SOTTO LA TARIFFA REGIONALE.
+     ============================================================
+     Trovato dal vivo: un geometra scrive i suoi onorari (APE 250 € a corpo,
+     CILA 1.200 €, rilievo 400 € al giorno) e nel preventivo, cercando «APE»,
+     «CILA» o «rilievo», uscivano 8 voci della Tariffa del Lazio (piezometri,
+     apparecchi cilindrici…) e i suoi NO. E nella voce Prezzario la sua
+     «demolizione di tramezzi» stava alla posizione 109 di «demolizione»:
+     la tariffa e' arrivata dopo, quindi e' piu' «nuova» e passava davanti.
+     Adesso: le voci TUE (fonte «mio», o vuota come prima del 18 nov) si
+     cercano a parte e stanno in cima; poi quelle dove la parola cercata e'
+     una parola intera («APE», non «cAPEzzale»); poi il resto, come prima. */
+  function _ppMia(x){ return !!x&&(!x.fonte||x.fonte==="mio"); }
+  /* mette in fila: prima le tue, poi la parola intera, poi il resto (ordine di prima) */
+  function _ppMieiPrima(L,q){
+    const parole=_ppPiatto(q||"").split(/[^a-z0-9]+/).filter(w=>w.length>=2);
+    const intera=x=>{
+      if(!parole.length)return 0;
+      const t=" "+_ppPiatto((x.codice||"")+" "+(x.descrizione||"")+" "+(x.categoria||"")).replace(/[^a-z0-9]+/g," ")+" ";
+      /* corta (APE, CILA, DL): parola intera; lunga: l'inizio della parola
+         senza la vocale finale (rilievo / rilievi) */
+      return parole.every(p=>p.length<5?t.indexOf(" "+p+" ")>=0:t.indexOf(" "+_ppRadice(p))>=0)?0:1;
+    };
+    return (L||[]).map((x,i)=>[x,_ppMia(x)?0:1,intera(x),i])
+      .sort((a,b)=>(a[1]-b[1])||(a[2]-b[2])||(a[3]-b[3])).map(z=>z[0]);
+  }
+  /* unione senza doppioni: prima A, poi quello di B che manca */
+  function _ppUnisci(A,B){
+    const ids=new Set(), out=[];
+    (A||[]).concat(B||[]).forEach(function(x){ const k=String(x.id); if(!ids.has(k)){ids.add(k);out.push(x);} });
+    return out;
+  }
+  /* ⛔ 18 nov 2026 — LE TARIFFE SI CHIEDONO AL DATABASE, NON ALLA MEMORIA.
+     ppFonti() le prende dalle 500 voci piu' usate: una tariffa appena
+     importata (tutte le voci usate 0 volte) non c'era, e nella tendina
+     «Prezzario» del computo non si poteva scegliere. Provato dal vivo.
+     Supabase non ha il «distinct»: si chiede UNA voce di una tariffa che
+     non si conosce ancora, finche' non ne resta nessuna (le tariffe sono
+     poche: una richiesta per tariffa). */
+  let ppFontiDb=null;
+
 /* ============================================================
    I PEZZI CHE ARRIVANO AL PRIMO USO — 13 dicembre 2026
    ============================================================
@@ -156,9 +723,22 @@
       se no il telefono tiene la copia vecchia.
    ============================================================ */
 (function(){
+  /* «prima»: i pezzi che devono essere arrivati PRIMA di questo
+     (gest-computo-pdf.js usa le funzioni di gest-computo.js) */
   var PEZZI={
+    "computo":{
+      src:"/js/gest-computo.js?v=13dic-lazy2",
+      fn:["renderComputi","computoForm","compGeometraApri","compSelTocca","compSelSposta",
+          "qeAggiorna","cronoFuoriMetti","cronoSalva","renderCompVoci","compVoceSposta",
+          "compCapRinomina","compCapSalva","compCapDel","compVoceDel","compVoceForm",
+          "_ppCercaDb","_ppCercaMiei","ppCaricaFonti","ppCarica","ppCerca","ppUsa","ppDel","ppSalva",
+          "compMisAdd","compMisEdit","compMisAnnulla","compMisDel",
+          "anAdd","anEdit","anAnnulla","anDel","compVoceSalva","compTornaAlComputo"],
+      sezioni:["computi","sal","prezzario"]
+    },
     "computo-pdf":{
       src:"/js/gest-computo-pdf.js?v=13dic-lazy",
+      prima:["computo"],
       fn:["compImporta","compImportaPdf","_compScriviVoci","compPdfMetti","compPrezziDaPrezzario",
           "computoListaGara","computoPdf","cronoPdf","variantePdf","analisiPdf"],
       sezioni:["computi","sal","prezzario"]
@@ -169,17 +749,29 @@
     var P=PEZZI[nome]; if(!P) return Promise.resolve(false);
     if(P.pronto) return Promise.resolve(true);
     if(promesse[nome]) return promesse[nome];
-    promesse[nome]=new Promise(function(risolvi){
-      var s=document.createElement("script");
-      s.src=P.src;
-      s.onload=function(){ P.pronto=true; risolvi(true); };
-      /* senza linea: si riprova al clic dopo */
-      s.onerror=function(){ s.remove(); delete promesse[nome]; risolvi(false); };
-      document.head.appendChild(s);
+    var prima=(P.prima||[]).map(caricaPezzo);
+    promesse[nome]=Promise.all(prima).then(function(esiti){
+      /* se non è arrivato il pezzo di cui ha bisogno, questo non si carica:
+         le sue funzioni chiamerebbero cose che non ci sono */
+      if(esiti.indexOf(false)>=0){ delete promesse[nome]; return false; }
+      return new Promise(function(risolvi){
+        var s=document.createElement("script");
+        s.src=P.src;
+        s.onload=function(){
+          P.pronto=true; risolvi(true);
+          /* chi aspetta questo pezzo (es. i numeri sulle linguette «Computo e SAL») */
+          try{ document.dispatchEvent(new CustomEvent("pezzo-pronto",{detail:nome})); }catch(e){}
+        };
+        /* senza linea: si riprova al clic dopo */
+        s.onerror=function(){ s.remove(); delete promesse[nome]; risolvi(false); };
+        document.head.appendChild(s);
+      });
     });
     return promesse[nome];
   }
   window.caricaPezzo=caricaPezzo;
+  /* il pezzo è già arrivato? (senza scaricarlo) */
+  window.pezzoPronto=function(nome){ return !!(PEZZI[nome]&&PEZZI[nome].pronto); };
 
   Object.keys(PEZZI).forEach(function(nome){
     PEZZI[nome].fn.forEach(function(n){

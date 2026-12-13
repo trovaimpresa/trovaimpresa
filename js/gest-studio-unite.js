@@ -95,6 +95,10 @@
       /* il numero dell'altra linguetta: se non è ancora letto si legge una volta, in silenzio */
       if(uni)[c.a,c.b].forEach(function(t){
         if(letto(t))return;
+        /* 13 dic 2026 — il computo arriva al primo uso: per un numero su una
+           linguetta non si scarica. Il numero compare quando il pezzo arriva
+           (si apre Computo o SAL): vedi «pezzo-pronto» qui sotto. */
+        if(t==="computi"&&typeof pezzoPronto==="function"&&!pezzoPronto("computo"))return;
         window._stCarico=window._stCarico||{};
         if(window._stCarico[t]===mid())return;
         window._stCarico[t]=mid();
@@ -113,6 +117,9 @@
   window.stSegnaLetto=function(t){window._stLetti=window._stLetti||{};window._stLetti[t]=mid();try{stUnisci();}catch(e){}};
   if(!window.__stAscolto){
     window.__stAscolto=1;
+    document.addEventListener("pezzo-pronto",function(e){
+      if(e.detail==="computo"){try{stUnisci();}catch(_){}}
+    });
     document.addEventListener("click",function(e){
       var b=e.target.closest&&e.target.closest("[data-st]");if(!b||b.classList.contains("on"))return;
       var v=document.querySelector('nav.tabs button[data-tab="'+b.getAttribute("data-st")+'"]');
