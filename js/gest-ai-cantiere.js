@@ -234,7 +234,7 @@ function _ffMetti(id,val){
   el.value=String(val);
   el.dispatchEvent(new Event("input",{bubbles:true}));
   el.dispatchEvent(new Event("change",{bubbles:true}));
-  el.classList.add("ai-pieno");setTimeout(()=>el.classList.remove("ai-pieno"),2600);
+  el.classList.add("ai-pieno");window.emiliaSegna&&window.emiliaSegna(el);setTimeout(()=>el.classList.remove("ai-pieno"),2600);
   return true;
 }
 function _ffTrovaFornitore(nome,piva){
@@ -268,7 +268,7 @@ function ffRiempi(d,st){
   const nuovo=document.getElementById("ff-foto-nuovo");
   if(f&&sel){
     sel.value=String(f.id);sel.dispatchEvent(new Event("change",{bubbles:true}));
-    sel.classList.add("ai-pieno");setTimeout(()=>sel.classList.remove("ai-pieno"),2600);
+    sel.classList.add("ai-pieno");window.emiliaSegna&&window.emiliaSegna(sel);setTimeout(()=>sel.classList.remove("ai-pieno"),2600);
     messi.unshift("fornitore");
   }else if(d.fornitore&&nuovo){
     /* ⛔ la tendina NON deve restare sul primo fornitore dell'elenco: si
@@ -319,7 +319,7 @@ async function ffFotoAggiungiForn(btn){
     const vuota=sel.querySelector('option[value=""]');if(vuota)vuota.remove();
     const o=document.createElement("option");o.value=f.id;o.textContent=f.nome;sel.appendChild(o);
     sel.value=String(f.id);sel.dispatchEvent(new Event("change",{bubbles:true}));
-    sel.classList.add("ai-pieno");setTimeout(()=>sel.classList.remove("ai-pieno"),2600);
+    sel.classList.add("ai-pieno");window.emiliaSegna&&window.emiliaSegna(sel);setTimeout(()=>sel.classList.remove("ai-pieno"),2600);
   }
   const box=document.getElementById("ff-foto-nuovo");
   if(box){box.innerHTML="<b>"+esc(f.nome)+"</b> aggiunto ai tuoi fornitori ✔";}
@@ -350,7 +350,7 @@ async function ffFotoAllega(fornitore_id){
    ===================================================================== */
 function aiScriviMeglioHTML(pre){
   return '<div class="aic-fila aic-fila--sotto">'
-    +'<button type="button" class="aic-btn" id="'+pre+'-meglio">'+_AIC_SVG.penna+'<span>Scrivilo meglio</span><small>1 credito</small></button>'
+    +'<button type="button" class="aic-btn emilia-btn" id="'+pre+'-meglio"><span>Scrivilo meglio</span><small>1 credito</small></button>'
     +aiMicHTML(pre+'-mic')
     +'<button type="button" class="aic-link" id="'+pre+'-torna" hidden>↩ Torna com\'era</button>'
     +'</div><div class="aic-st" id="'+pre+'-st" aria-live="polite"></div>';
@@ -372,7 +372,7 @@ function aiScriviMeglioVia(pre,ta){
       if(r){
         prima=ta.value;ta.value=r.trim();
         ta.dispatchEvent(new Event("input",{bubbles:true}));
-        ta.classList.add("ai-pieno");setTimeout(()=>ta.classList.remove("ai-pieno"),2600);
+        ta.classList.add("ai-pieno");window.emiliaSegna&&window.emiliaSegna(ta);setTimeout(()=>ta.classList.remove("ai-pieno"),2600);
         if(torna)torna.hidden=false;
         _aicSt(st,"Fatto. Rileggilo: se qualcosa non va, correggilo o torna com'era.","ok");
       }
@@ -440,7 +440,7 @@ async function rcApri(id){
     +  '<div class="field"><label for="rc-agg">Due righe tue (facoltativo)</label>'
     +  '<textarea id="rc-agg" rows="3" placeholder="Es. la settimana prossima montiamo i sanitari, martedì serve che ci sia qualcuno in casa"></textarea></div>'
     +  '<div class="aic-fila">'
-    +    '<button type="button" class="aic-btn aic-btn--pieno" id="rc-scrivi">'+_AIC_SVG.penna+'<span>Scrivi il messaggio</span><small>1 credito</small></button>'
+    +    '<button type="button" class="aic-btn aic-btn--pieno emilia-btn" id="rc-scrivi"><span>Scrivi il messaggio</span><small>1 credito</small></button>'
     +    aiMicHTML("rc-agg-mic")
     +  '</div>'
     +  '<div class="aic-st" id="rc-agg-st" aria-live="polite"></div>'
@@ -520,7 +520,7 @@ async function rcScrivi(){
       if(rcChi){const n=rcChi.trim().split(/\s+/)[0];r=r.replace(/^Buongiorno,?/i,"Buongiorno "+n.charAt(0).toUpperCase()+n.slice(1)+",");}
       const ta=document.getElementById("rc-testo");
       ta.value=r;ta.dispatchEvent(new Event("input",{bubbles:true}));
-      ta.classList.add("ai-pieno");setTimeout(()=>ta.classList.remove("ai-pieno"),2600);
+      ta.classList.add("ai-pieno");window.emiliaSegna&&window.emiliaSegna(ta);setTimeout(()=>ta.classList.remove("ai-pieno"),2600);
       _aicSt(st,"Scritto. Rileggilo nel riquadro «Il messaggio», cambialo se serve, poi mandalo.","ok");
       /* sul telefono il messaggio sta sotto: ci si porta da soli */
       if(window.matchMedia&&window.matchMedia("(max-width:880px)").matches){try{ta.scrollIntoView({behavior:"smooth",block:"center"});}catch(e){}}

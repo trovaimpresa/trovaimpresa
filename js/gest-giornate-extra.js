@@ -448,7 +448,7 @@ function gxResoconto(g) {
       ? '<p class="gx-vuoto">' + (manca ? "Il lavoro svolto non si può ancora salvare: manca un aggiornamento del database. Il PDF esce lo stesso, con le foto." : "Questa giornata è stata segnata nel modo vecchio: il lavoro svolto non si può salvare. Il PDF esce lo stesso, con le foto.") + '</p>'
       : '<div class="field"><label for="gx-dida">Lavoro svolto (lo legge il cliente)</label>'
         + '<textarea id="gx-dida" rows="4" placeholder="' + (pro ? 'Es. Sopralluogo con rilievo delle misure dell\'appartamento per la CILA.' : 'Es. Rimosse le vecchie piastrelle e posate le nuove in gres nel bagno.') + '">' + esc(g.didascalia || "") + '</textarea></div>'
-        + '<div class="gx-dida-ai"><button type="button" class="btn" data-gx="dida-ai" data-k="' + k + '">Scrivilo con l\'AI · 1 credito</button><span>guarda le foto e le note della giornata</span></div>')
+        + '<div class="gx-dida-ai"><button type="button" class="btn emilia-btn" data-gx="dida-ai" data-k="' + k + '">Scrivilo con Emilia · 1 credito</button><span>guarda le foto e le note della giornata</span></div>')
     + '<div class="gx-dida-foto">' + GX_IC.foto + '<span>' + esc(fotoTxt) + '</span> <button type="button" class="gx-link blu" data-gx="vedi-foto" data-k="' + k + '">Aggiungi o guarda le foto</button></div>'
     + '<p class="gx-dida-nota">' + (pro ? 'Nel PDF non ci sono i nomi dei collaboratori, le ore, le spese, le note e l\'indirizzo.' : 'Nel PDF non ci sono i nomi degli operai, le ore, le spese, le note e l\'indirizzo.') + '</p>'
     + '</div>',

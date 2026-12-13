@@ -1305,7 +1305,7 @@
     var az = mod.querySelector('.az');
     if (az) {
       var h = '<button type="button" class="btn b2 ctr-tasto">Controlla che sia giusto</button>'
-        + (cfg.ai ? '<button type="button" class="btn b2 ctr-tasto-ai"><span class="ctr-ai-lungo">✨ Fai controllare anche all\'AI · 1 credito</span><span class="ctr-ai-corto">✨ Controllo AI · 1 credito</span></button>' : '');
+        + (cfg.ai ? '<button type="button" class="btn b2 ctr-tasto-ai emilia-btn"><span class="ctr-ai-lungo">Fai controllare anche a Emilia · 1 credito</span><span class="ctr-ai-corto">Controllo di Emilia · 1 credito</span></button>' : '');
       az.insertAdjacentHTML('afterbegin', h);
       az.querySelector('.ctr-tasto').onclick = function () { ctrGuardaTutto(m); };
       var bai = az.querySelector('.ctr-tasto-ai'); if (bai) bai.onclick = function () { ctrAi(m, bai); };

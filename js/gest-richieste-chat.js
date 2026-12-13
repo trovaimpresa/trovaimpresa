@@ -150,7 +150,7 @@
         <div class="sh-tit">\u2728 Risposta pronta</div>
         <div id="ds-risp-box">
           <p style="margin:0 0 10px;font-size:16px">L'AI scrive la risposta al cliente con i tuoi ${(typeof ruoloUtente!=="undefined"&&ruoloUtente==="professionista")?"onorari":"prezzi"}. Tu la leggi e la modifichi. Costa 1 credito.</p>
-          <button class="btn-primary" type="button" id="ds-risp-go">Scrivi la risposta</button>
+          <button class="btn-primary emilia-btn" type="button" id="ds-risp-go">Scrivi la risposta</button>
         </div>
         </div>
         </div></div>`,
@@ -311,7 +311,7 @@
         +(tel?'<button class="btn-primary" type="button" id="ds-risp-wa" style="background:#1fa855;border-color:#1fa855;min-height:44px">WhatsApp</button>':"")
         +(c.email?'<button class="btn" type="button" id="ds-risp-em">Email</button>':"")
         +'<button class="btn" type="button" id="ds-risp-cp">Copia</button>'
-        +'<button class="btn" type="button" id="ds-risp-ri">\u21bb Riscrivi (1 credito)</button></div>'
+        +'<button class="btn emilia-btn" type="button" id="ds-risp-ri">\u21bb Riscrivi (1 credito)</button></div>'
         +(!tel&&!c.email?'<p style="margin:8px 0 0;font-size:15px">'+(c.telefono?"Il numero del cliente \u00e8 un fisso, senza WhatsApp: usa Copia.":"Il cliente non ha lasciato email n\u00e9 telefono: usa Copia.")+'</p>':"");
       const T=()=>$("#ds-risp-txt").value;
       /* 24 nov 2026 (giro dello studio) — risposto dal gestionale = «Risposto»

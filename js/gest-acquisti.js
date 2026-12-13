@@ -123,7 +123,7 @@ function acqBoxMetti(righe, daAI) {
   const box = document.getElementById("acq-righe"); if (!box) return 0;
   box.innerHTML = (righe || []).map(acqRigaHTML).join("");
   acqTesta();
-  if (daAI) box.querySelectorAll("input").forEach(function (el) { el.classList.add("ai-pieno"); setTimeout(function () { el.classList.remove("ai-pieno"); }, 2600); });
+  if (daAI) box.querySelectorAll("input").forEach(function (el) { el.classList.add("ai-pieno"); window.emiliaSegna && window.emiliaSegna(el); setTimeout(function () { el.classList.remove("ai-pieno"); }, 2600); });
   return (righe || []).length;
 }
 function acqTesta() {
@@ -223,7 +223,7 @@ function acqCorpoHTML(errore) {
   if (errore) return testa + '<div class="rie-errore"><b>' + esc(errore) + '</b></div>';
   if (!acqRighe.length) return testa + '<div class="acq-vuoto"><b>In questo mese non c\'è niente.</b>'
     + 'Fotografa una fattura o una bolla: la merce la leggo io e la trovi qui.'
-    + '<button type="button" class="btn-primary" data-acq="nuova">Fotografa una fattura o una bolla</button></div>';
+    + '<button type="button" class="btn-primary emilia-btn" data-acq="nuova">Fotografa una fattura o una bolla</button></div>';
   const somma = acqSomma(acqRighe);
   const tot = acqRighe.reduce(function (s, r) { return s + (+r.importo || 0); }, 0);
   const docs = new Set(acqRighe.map(function (r) { return r.fattura_id || (r.fornitore_id + "|" + r.data); })).size;

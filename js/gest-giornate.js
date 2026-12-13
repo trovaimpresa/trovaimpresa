@@ -581,7 +581,7 @@ function giorDisegna(msg){
   h+=`<div class="gb"><h4>Racconta la giornata</h4>
     ${!giorProp&&window.tiCal?giorCalHTML():""}
     <textarea id="gior-voce" placeholder="${_gP("«Oggi io, Wahid e Luis a Campoloniano, rifatto il tetto»","«Oggi io e Giulia sopralluogo per la CILA Rossi, poi visure al catasto»")}">${esc(giorVoce)}</textarea>
-    <button type="button" class="gbig" data-gior="compila" ${giorOccupato?"disabled":""}>${giorOccupato?"Ci penso…":"Compila la giornata"}</button>
+    <button type="button" class="gbig emilia-btn" data-gior="compila" ${giorOccupato?"disabled":""}>${giorOccupato?"Ci penso…":"Compila la giornata"}</button>
     <div class="gmsg ${msg&&msg.k||""}" id="gior-msg">${esc(msg&&msg.t||"")}</div>
     ${!giorProp&&giorUltima?giorIeriHTML():""}
     ${giorProp?"":'<button type="button" class="glink" data-gior="mano" style="align-self:flex-start">Oppure scrivila a mano</button>'}

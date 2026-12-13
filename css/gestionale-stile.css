@@ -412,3 +412,36 @@ body .wrap section .tab-tot.tab-tot-conta span{color:#334155 !important;font-siz
 @media (max-width:880px){
 .sheet--grande .sh-foot > button:not(#t){white-space:normal !important;height:auto !important;line-height:1.2 !important;padding-top:8px !important;padding-bottom:8px !important;overflow-wrap:anywhere}
 }
+
+/* ✦ 13 dic 2026 — EMILIA, UN SOLO STILE (approvato da Alex con le foto).
+   Dove lavora l'intelligenza: pulsanti lilla→prugna con la stellina,
+   caselle scritte da Emilia in lilla chiaro con «✦ scritto da Emilia»
+   (le mette e le toglie js/emilia-caselle.js). Sta qui e non in
+   gestionale.css perche' questo foglio lo caricano TUTTI i gestionali,
+   anche l'app operaio. I selettori con #appview/#giornate battono le
+   vecchie regole !important dei pulsanti AI. */
+.emilia-btn,#appview .emilia-btn,#appview .sec-head .btn.emilia-btn,#giornate .emilia-btn,.wrap section .emilia-btn,.sheet .emilia-btn{
+  display:inline-flex!important;align-items:center;justify-content:center;gap:9px;
+  background:linear-gradient(135deg,#b57edc,#6d2e8f)!important;color:#fff!important;
+  border:0!important;border-radius:12px!important;font-weight:700!important;
+  box-shadow:0 4px 14px rgba(109,46,143,.28)!important;cursor:pointer}
+.emilia-btn[hidden],#appview .emilia-btn[hidden]{display:none!important}
+.emilia-btn::before{content:"\2726";font-size:1.15em;line-height:1;flex:0 0 auto}
+.emilia-btn *,#appview .sec-head .btn.emilia-btn *{color:#fff!important}
+.emilia-btn svg,#appview .sec-head .btn.emilia-btn svg{stroke:#fff!important}
+.emilia-btn small,.emilia-btn em{color:#fff!important;background:transparent!important;opacity:.92}
+.emilia-btn:hover,#appview .emilia-btn:hover{background:linear-gradient(135deg,#a56bcf,#5c2479)!important}
+.emilia-btn:disabled,#appview .emilia-btn:disabled{opacity:.6!important;cursor:default}
+.emilia-btn.emilia-fab{border-radius:40px!important;padding:12px 26px!important}
+.emilia-btn.emilia-fab b{font-family:'Emilia Script',cursive;font-size:30px;font-weight:700;line-height:1}
+/* la scheda «Scrivilo con Emilia» del capitolato e' una scelta, non un pulsante */
+.cap-via-b.ai{border-color:#b57edc!important;background:#f6effb!important}
+.cap-via-b.ai em{background:linear-gradient(135deg,#b57edc,#6d2e8f)!important;color:#fff!important}
+.cap-via-b.ai b::before{content:"\2726 ";color:#6d2e8f}
+/* caselle scritte da Emilia */
+input.emilia-scritto,textarea.emilia-scritto,select.emilia-scritto,
+#appview input.emilia-scritto,#appview textarea.emilia-scritto,#appview select.emilia-scritto,
+.sheet input.emilia-scritto,.sheet textarea.emilia-scritto,.sheet select.emilia-scritto{
+  background:#f6effb!important;border-color:#b57edc!important;color:#6d2e8f!important}
+.emilia-tag{display:block;margin-top:5px;font-size:15px;font-weight:700;color:#6d2e8f;line-height:1.3}
+.asst-nota.emilia-avviso{font-size:15px!important;color:#4b5563}

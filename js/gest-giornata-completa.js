@@ -47,7 +47,7 @@ function gpcExtraHTML(p) {
       + x.bolle.map((f, i) => '<div class="gpc-bolla">'
         + (/pdf/i.test(f.tipo || f.nome || "") ? '<a class="gpc-pdf" data-gpc-path="' + esc(f.path) + '" target="_blank" rel="noopener">PDF</a>'
           : '<a class="gpc-img" data-gpc-path="' + esc(f.path) + '" target="_blank" rel="noopener"><img alt="" data-gpc-img="' + esc(f.path) + '"></a>')
-        + '<button type="button" class="gpc-leggi" data-gpc="leggi" data-id="' + esc(p.id) + '" data-i="' + i + '">Leggi la bolla</button></div>').join("")
+        + '<button type="button" class="gpc-leggi emilia-btn" data-gpc="leggi" data-id="' + esc(p.id) + '" data-i="' + i + '">Leggi la bolla</button></div>').join("")
       + '<div class="gnota">«Leggi la bolla» apre il modulo di sempre e l\'AI scrive fornitore e merce (1 credito). Se non la leggi, con «Approva» resta comunque fra le foto di quel giorno.</div>';
   }
   h += '</div>';

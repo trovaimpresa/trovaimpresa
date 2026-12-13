@@ -669,7 +669,7 @@
       +'<div class="cap-via" id="cp-via" hidden><h4>Come vuoi cominciare?</h4><p>Scegli uno dei tre: poi cambi quello che serve.</p><div class="cap-via-tre">'
       +(nVoci?'<button type="button" class="cap-via-b" data-action="cap-voci-prev"><em>Gratis</em><b>Prendi le voci dal preventivo</b><span>'+nVoci+(nVoci===1?' lavorazione del preventivo diventa una voce':' lavorazioni del preventivo diventano le voci')+' del capitolato.</span></button>':'')
       +'<button type="button" class="cap-via-b" data-action="cap-via-mod"><em>Gratis</em><b>Parti da un modello</b><span>Bagno, tetto, facciata, impianti\u2026 '+Object.keys(MODELLI).length+' modelli gi\u00e0 scritti.</span></button>'
-      +'<button type="button" class="cap-via-b ai" data-action="cap-via-ai"><em>1 credito</em><b>Scrivilo con l\'AI</b><span>Racconti il lavoro a parole e il capitolato si scrive da solo.</span></button>'
+      +'<button type="button" class="cap-via-b ai" data-action="cap-via-ai"><em>1 credito</em><b>Scrivilo con Emilia</b><span>Racconti il lavoro a parole e il capitolato si scrive da solo.</span></button>'
       +'</div></div>'
       /* la riga dell'AI: stessa faccia di quella del preventivo */
       +'<div class="ai-riga" id="cp-ai">'
@@ -678,7 +678,7 @@
       +'<div class="ai-riga-giu" id="cp-ai-giu" hidden>'
       +'<label class="ai-riga-lab" for="cp-ai-in">Scrivi come lo racconteresti al telefono</label>'
       +'<textarea id="cp-ai-in" rows="3" placeholder="'+esc(esempio)+'"></textarea>'
-      +'<div class="ai-riga-az"><button type="button" class="ai-riga-go" id="cp-ai-go" data-action="cap-ai">Scrivi il capitolato</button>'
+      +'<div class="ai-riga-az"><button type="button" class="ai-riga-go emilia-btn" id="cp-ai-go" data-action="cap-ai">Scrivi il capitolato</button>'
       +'<div class="ai-riga-st" id="cp-ai-st" role="status"></div></div></div></div>'
       /* il controllo dell'AI */
       +'<div class="ai-riga" id="cp-ctr-riga">'
@@ -778,7 +778,7 @@
     if(tutti){ tutti.textContent="Scarica il PDF di tutti"; menu.appendChild(tutti); }
     menu.insertAdjacentHTML("beforeend","<hr>");
     ctr.forEach(function(b){ menu.appendChild(b); });
-    menu.insertAdjacentHTML("beforeend",'<button type="button" data-action="cap-ctr">Controlla cosa manca con l\'AI \u00b7 1 credito</button>');
+    menu.insertAdjacentHTML("beforeend",'<button type="button" data-action="cap-ctr">Controlla cosa manca con Emilia \u00b7 1 credito</button>');
     head.appendChild(az);
     foot.classList.add("co-foot");
   }

@@ -20,7 +20,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/gestionale.css?v=2dic-cont">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@600&family=IBM+Plex+Sans:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="/css/gestionale-stile.css?v=47">
+<link rel="stylesheet" href="/css/gestionale-stile.css?v=48">
 <link rel="stylesheet" href="/css/app-iphone.css?v=29nov-o">
 <script>
 /* 29 nov 2026 — solo dentro l'app iPhone: classe per il menu di lato e via le uscite. */
@@ -381,7 +381,7 @@ try{if(/TrovaImpresaApp/i.test(navigator.userAgent)){
         <div class="lav-head-act">
           <!-- 6 nov 2026: la ricerca di Lavori e' nascosta (ok di Alex): ne resta una sola, quella in alto che cerca dappertutto. La casella resta nel codice perche' la leggono altri file. -->
           <input type="text" id="f-search" class="lav-search" hidden style="display:none" placeholder="Cerca cliente, indirizzo, lavoro" autocomplete="off" spellcheck="false">
-          <button class="btn" title="Scrivi a parole, compilo io il modulo" onclick="window.AI&&window.AI.compilaLavoro&&window.AI.compilaLavoro()">&#10024; Compila con AI</button>
+          <button class="btn emilia-btn" title="Scrivi a parole, Emilia compila il modulo" onclick="window.AI&&window.AI.compilaLavoro&&window.AI.compilaLavoro()">Compila con Emilia</button>
           <button class="btn-primary" data-action="new-job">+ Nuovo lavoro</button>
         </div>
       </div>
@@ -447,7 +447,7 @@ try{if(/TrovaImpresaApp/i.test(navigator.userAgent)){
       <div class="sec-head"><h2>Clienti</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><!-- 7 nov 2026 — collaudo della semplicita' (ok di Alex): un solo pulsante.
            Prima erano tre («+ Privato», «+ Azienda», «+ Condominio»), ma il tipo si
            sceglie gia' dentro il modulo (#c-tipo-box): facevano la stessa cosa. -->
-      <button class="btn add" data-action="new-cli" data-tipo="privato" title="Privato, azienda o condominio: lo scegli dentro">+ Nuovo cliente</button><button class="btn btn-ai" title="Scrivi a parole, compilo io il modulo" onclick="window.AI&&window.AI.compilaCliente&&window.AI.compilaCliente()"><svg class="ti-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg> Compila con AI</button></div></div>
+      <button class="btn add" data-action="new-cli" data-tipo="privato" title="Privato, azienda o condominio: lo scegli dentro">+ Nuovo cliente</button><button class="btn emilia-btn" title="Scrivi a parole, Emilia compila il modulo" onclick="window.AI&&window.AI.compilaCliente&&window.AI.compilaCliente()">Compila con Emilia</button></div></div>
       <input type="text" id="cli-search" class="lav-search" hidden style="display:none" placeholder="Cerca nome, indirizzo, referente" style="margin-bottom:14px" autocomplete="off" spellcheck="false">
       <div class="grid" id="cli-list"></div>
       <input type="file" id="cli-doc-file" multiple style="display:none">
@@ -512,7 +512,7 @@ try{if(/TrovaImpresaApp/i.test(navigator.userAgent)){
 
     <section id="fornitori">
       <div class="sec-head"><h2>Fornitori</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><!-- 7 nov 2026 — un solo pulsante principale (blu): «+ Fattura da pagare» -->
-        <button class="btn btn-ai" data-action="new-forn">+ Nuovo fornitore</button><button class="btn btn-ai" data-action="new-fattf">📷 Fotografa una fattura</button><button class="btn" data-acq="mese">Acquisti del mese</button><button class="btn add" data-action="new-fattf">+ Fattura da pagare</button></div></div>
+        <button class="btn" data-action="new-forn">+ Nuovo fornitore</button><button class="btn emilia-btn" data-action="new-fattf">Fotografa una fattura</button><button class="btn" data-acq="mese">Acquisti del mese</button><button class="btn add" data-action="new-fattf">+ Fattura da pagare</button></div></div>
       <div id="fattf-riass"></div>
       <div class="grid" id="forn-list"></div>
       <h3 id="fattf-tit" style="margin:24px 0 12px;font-size:19px;display:none">Fatture da pagare</h3>
@@ -622,7 +622,7 @@ try{if(/TrovaImpresaApp/i.test(navigator.userAgent)){
     </section>
 
     <section id="preventivi">
-      <div class="sec-head"><h2>Preventivi</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn add" data-action="new-prev">+ Nuovo preventivo</button><button class="btn btn-ai" title="Descrivi il lavoro a parole, ti preparo le voci di costo" data-action="new-prev-ai"><svg class="ti-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg> Genera con AI</button></div></div>
+      <div class="sec-head"><h2>Preventivi</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn add" data-action="new-prev">+ Nuovo preventivo</button><button class="btn emilia-btn" title="Descrivi il lavoro a parole, Emilia prepara le voci di costo" data-action="new-prev-ai">Genera con Emilia</button></div></div>
       <div class="gal-intro">Puoi scriverlo a mano, dettarlo all'AI, o farlo nascere da un <b>computo metrico</b> già fatto.</div>
       <div class="viste" id="prev-viste"></div>
       <div id="prev-list" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px"></div>
@@ -727,6 +727,7 @@ try{if(/TrovaImpresaApp/i.test(navigator.userAgent)){
      Su un telefono in cantiere sono 1,2MB in meno da scaricare per aprire l'app. -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/js/ti-finestra.js?v=11nov9"></script>
+<script src="/js/emilia-caselle.js?v=13dic"></script>
 <script src="/js/cestino.js"></script>
 <script src="/js/foto-upload.js?v=14nov1"></script>
 <script src="/js/gest-logo.js"></script>
@@ -766,15 +767,15 @@ try{if(/TrovaImpresaApp/i.test(navigator.userAgent)){
 <script src="/js/gest-ricevute.js?v=1dic"></script>
 <!-- 10 nov 2026 — le ricevute di pagamento (documento NON fiscale), chieste da Spazio Giardino -->
 <script src="/js/gest-ricevute-pagamento.js?v=17nov1"></script>
-<script src="/js/gest-computo.js?v=28nov-s11"></script>
+<script src="/js/gest-computo.js?v=13dic"></script>
 <script src="/js/gest-sal-prezzario.js?v=28nov-s11"></script>
 <script src="/js/gest-computo-pdf.js?v=27nov-soldi"></script>
 <script src="/js/gest-computo-ai.js?v=16nov3"></script>
 <script src="/js/gest-documenti-pdf.js?v=27nov-s7"></script>
-<script src="/js/gest-capitolato.js?v=29nov1"></script>
+<script src="/js/gest-capitolato.js?v=13dic"></script>
 <script src="/js/gest-galleria-mappa.js?v=28nov-ft"></script>
 <script src="/js/gest-report.js?v=28nov-sq"></script>
-<script src="/js/gest-riepilogo.js?v=28nov-sq"></script>
+<script src="/js/gest-riepilogo.js?v=13dic"></script>
 <script src="/js/gest-squadra.js?v=11dic-app3"></script>
 <script src="/js/gest-studio-unite.js?v=25nov-unite"></script>
 <script src="/js/gest-squadra-giornate.js?v=27nov-s6b"></script>
@@ -789,20 +790,20 @@ try{if(/TrovaImpresaApp/i.test(navigator.userAgent)){
 <script src="/js/gest-avvisi-telefono.js?v=12dic-tocco"></script>
 <script src="/js/gest-promemoria.js?v=24nov-sp2"></script>
 <script src="/js/ti-calendario.js?v=12dic"></script>
-<script src="/js/gest-giornate.js?v=12dic-cal"></script>
-<script src="/js/gest-giornata-completa.js?v=1"></script>
-<script src="/js/gest-giornate-extra.js?v=24nov-gio2"></script>
-<script src="/js/gest-acquisti.js?v=11nov1"></script>
+<script src="/js/gest-giornate.js?v=13dic"></script>
+<script src="/js/gest-giornata-completa.js?v=13dic"></script>
+<script src="/js/gest-giornate-extra.js?v=13dic"></script>
+<script src="/js/gest-acquisti.js?v=13dic"></script>
 <script src="/js/gest-bolle-fatture.js?v=11nov10"></script>
 <script src="/js/gest-parla.js?v=26nov-mz"></script>
 <script src="/js/gest-fisco.js?v=2dic-cont"></script>
 <script src="/js/gest-fisco-tasse.js?v=5dic-incasso"></script>
 <script src="/js/gest-fisco-confronto.js?v=2dic-cont"></script>
 <script src="/js/gest-fisco-vivere.js?v=5dic-incasso"></script>
-<script src="/js/gest-fisco-ai.js?v=5dic-incasso"></script>
+<script src="/js/gest-fisco-ai.js?v=13dic"></script>
 <script src="/js/gest-fornitori.js?v=27nov-s5"></script>
 <script src="/js/gest-mezzi.js?v=28nov-sq"></script>
-<script src="/js/gest-ai-cantiere.js?v=26nov-sc"></script>
+<script src="/js/gest-ai-cantiere.js?v=13dic"></script>
 <script src="/js/gest-invia-cliente.js?v=27nov-s7"></script>
 <!-- il punto delle migliaia nelle caselle in euro: basta `data-euro` sulla casella -->
 <script src="/js/euro-casella.js"></script>
@@ -815,13 +816,13 @@ try{if(/TrovaImpresaApp/i.test(navigator.userAgent)){
 <script src="/js/gest-reparti.js?v=28nov-s10b"></script>
 <script src="/js/gest-ingresso.js?v=28nov-s9"></script>
 <script src="/js/ctr-regole.js?v=2dic-regole"></script>
-<script src="/js/gest-ai-moduli.js?v=2dic-regole"></script>
+<script src="/js/gest-ai-moduli.js?v=13dic"></script>
 <script src="/js/gest-riepilogo-schede.js?v=28nov-s11"></script>
 <script src="/js/gest-schede-clienti.js?v=6dic-sopr"></script>
 <script src="/js/gest-carte-documenti.js?v=28nov-s8"></script>
 <script src="/js/doc-nome-file.js?v=1dic"></script>
 <script src="/js/gest-documenti-azienda.js?v=1dic-doc3"></script>
-<script src="/js/gest-richieste-chat.js?v=6dic-sopr"></script>
+<script src="/js/gest-richieste-chat.js?v=13dic"></script>
 <script src="/js/gest-scadenze-pratiche.js?v=28nov-sq"></script>
 <script src="/js/gest-commercialista.js?v=26nov-cli"></script>
 <script src="/js/gest-elimina-reparto.js?v=28nov-sq"></script>
@@ -842,8 +843,8 @@ try{if(/TrovaImpresaApp/i.test(navigator.userAgent)){
 <script>window.GATE_PAGINA='gestionale-app';</script>
 <script src="/js/gestionale-base.js"></script>
 <script src="/js/gate-gestionale.js?v=14nov1"></script>
-<script src="/js/gest-chat.js?v=28nov-s11"></script>
-<script src="/js/ai-integrazione.js?v=26nov-prom"></script>
+<script src="/js/gest-chat.js?v=13dic"></script>
+<script src="/js/ai-integrazione.js?v=13dic"></script>
 <script src="/js/fondatore.js?v=26nov-f"></script>
 <script src="/js/aiuti.js?v=28nov-s10"></script>
 <script src="/js/gest-icone.js?v=6nov2"></script>

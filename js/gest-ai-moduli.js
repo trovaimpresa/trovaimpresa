@@ -132,7 +132,7 @@
               "Gli chiedi come si fa una cosa e te lo spiega, con le parole del gestionale.",
               "In alto a destra dentro un reparto — oppure da qui:",
               "gratis, "+aiuto+" domande rimaste questo mese",
-              '<button type="button" class="ai-str-b" id="ai-str-aiuto">Chiedi all\'assistente</button>')
+              '<button type="button" class="ai-str-b emilia-btn" id="ai-str-aiuto">Chiedi a Emilia</button>')
       + '</ul>';
 
     const ba = giu.querySelector("#ai-str-aiuto");
@@ -426,7 +426,7 @@
                   + aiPzSceltaHTML())
             : '')
       +   '<div class="ai-riga-az">'
-      +     '<button type="button" class="ai-riga-go" id="ai-riga-go">Riempi le caselle</button>'
+      +     '<button type="button" class="ai-riga-go emilia-btn" id="ai-riga-go">Riempi le caselle</button>'
       /* 26 set 2026 — «Parla»: in cantiere si parla, non si scrive
          (js/gest-ai-cantiere.js). Nasce nascosto: compare solo dove il
          browser sa ascoltare. */
@@ -434,7 +434,7 @@
       /* ⛔ 7 nov 2026 — solo allo studio: la FOTO di un documento (ricevuta
          di deposito, visura catastale, lettera del Comune) riempie la
          pratica. Stessa riga, stesso credito, stesse caselle. */
-      +     (pro?'<button type="button" class="ai-riga-go ai-riga-doc" id="ai-riga-doc">📷 Leggi un documento</button>'
+      +     (pro?'<button type="button" class="ai-riga-go ai-riga-doc emilia-btn" id="ai-riga-doc">Leggi un documento</button>'
               +'<input type="file" id="ai-riga-file" accept="image/*,application/pdf" hidden>':'')
       +     '<span class="ai-riga-st" id="ai-riga-st"></span>'
       +   '</div>'
@@ -504,6 +504,7 @@
   function _aiIllumina(el){
     if(!el) return;
     el.classList.add("ai-pieno");
+    if(window.emiliaSegna) window.emiliaSegna(el);
     setTimeout(()=>el.classList.remove("ai-pieno"),2600);
   }
 
@@ -1929,10 +1930,10 @@
             usi mai. Il credito lo protegge il fatto che il tasto va
             PREMUTO, non il fatto che sia invisibile. */
          + (CTR_AI_SEZIONI.indexOf(tipo)>=0
-            ? '<button type="button" class="btn ctr-tasto-ai" data-action="ctr-ai" data-ctr="'+tipo+'">'
+            ? '<button type="button" class="btn ctr-tasto-ai emilia-btn" data-action="ctr-ai" data-ctr="'+tipo+'">'
               /* 7 nov 2026 — sul telefono la scritta lunga andava su tre righe:
                  li' si legge la corta (CSS in gestionale-stile.css) */
-              + '<span class="ctr-ai-lungo">'+ctrAiLabel()+'</span><span class="ctr-ai-corto">✨ Controllo AI · 1 credito</span></button>'
+              + '<span class="ctr-ai-lungo">'+ctrAiLabel()+'</span><span class="ctr-ai-corto">Controllo di Emilia · 1 credito</span></button>'
             : "");
   }
 
@@ -1966,7 +1967,7 @@
   const CTR_AI_SEZIONI=["preventivo","fattura","computo"];
   /* la scritta del tasto sta in un posto solo: dopo una lettura il tasto
      torna com'era, e non si ritrova scritto due modi diversi */
-  function ctrAiLabel(){ return ruoloUtente==='professionista' ? "✨ Falla leggere anche all'AI · 1 credito" : "✨ Fai controllare anche all'intelligenza artificiale · 1 credito"; }
+  function ctrAiLabel(){ return ruoloUtente==='professionista' ? "Falla leggere anche a Emilia · 1 credito" : "Fai controllare anche a Emilia · 1 credito"; }
   const CTR_AI_MAX=40;      /* quante voci si mandano al massimo */
   const CTR_AI_QUANTE=6;    /* quante segnalazioni si mostrano */
   let ctrAiInCorso=false;
@@ -2061,7 +2062,7 @@
         +'<div class="ctr-ai-sub">'+esc((e&&e.message)||"Riprova fra un attimo.")+'</div>');
     }finally{
       ctrAiInCorso=false;
-      if(tasto){ tasto.disabled=false; tasto.innerHTML='<span class="ctr-ai-lungo">'+ctrAiLabel()+'</span><span class="ctr-ai-corto">✨ Controllo AI · 1 credito</span>'; }
+      if(tasto){ tasto.disabled=false; tasto.innerHTML='<span class="ctr-ai-lungo">'+ctrAiLabel()+'</span><span class="ctr-ai-corto">Controllo di Emilia · 1 credito</span>'; }
     }
   }
   function ctrAiRiquadroVia(){

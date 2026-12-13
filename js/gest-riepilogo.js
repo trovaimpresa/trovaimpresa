@@ -145,7 +145,7 @@
       +(chatOk?voce("rf-chat","💬","Chiedi alla chat","Domande, fatture, soldi")+voce("rf-oggi","🎯","Cosa faccio oggi?","L'AI guarda i tuoi dati e ti dice le 3 cose"):"")
       +voce("rf-prev","📝","Genera un preventivo","Descrivi il lavoro a voce o a testo")
       +voce("rf-foto","📷","Fotografa","Fattura del fornitore o lettera")
-      +'</div><button type="button" id="rie-fab" style="position:fixed;right:22px;bottom:22px;z-index:800;background:#7c5cff;color:#fff;border:0;border-radius:40px;padding:16px 24px;font-size:21px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.35);cursor:pointer">✨ AI</button>';
+      +'</div><button type="button" id="rie-fab" class="emilia-btn emilia-fab" aria-label="Emilia" style="position:fixed;right:22px;bottom:22px;z-index:800"><b>Emilia</b></button>';
     document.body.appendChild(box);
     const menu=document.getElementById("rie-fab-menu"), fab=document.getElementById("rie-fab");
     const chiudi=()=>{menu.style.display="none";};
@@ -794,7 +794,7 @@
           + (_dett(_p.d)?'<div style="font-size:18px;color:#586574;margin-bottom:12px">'+esc(_dett(_p.d))+'</div>':'<div style="margin-bottom:12px"></div>')
           + '<button type="button" class="btn-primary" style="font-size:19px;padding:13px 20px;margin:4px 8px 0 0" '
           +   (_p.act?'data-action="'+_p.act+'"'+(_p.mese?' data-mese="'+_p.mese+'"':''):'data-action="rie-go" data-go="'+_p.go+'"')+'>Vai a sistemare</button>'
-          + (_chatOk?'<button type="button" class="btn" id="rie-chiedi-ai" style="font-size:19px;padding:13px 20px;margin:4px 0 0">Chiedi all\'AI cosa fare oggi</button>':'')
+          + (_chatOk?'<button type="button" class="btn emilia-btn" id="rie-chiedi-ai" style="font-size:19px;padding:13px 20px;margin:4px 0 0">Chiedi a Emilia cosa fare oggi</button>':'')
           + '</div>';
         /* 6 nov 2026 — la prima cosa sta gia' grande in «Parti da qui»:
            nella lista sotto non si ripete. Prima «5 lavori in ritardo» era

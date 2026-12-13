@@ -359,7 +359,7 @@
 
         <div class="ai-fila">
           <span class="ai-crediti">Crediti: <b>${AI.stato.remaining}</b></span>
-          <button id="ai-go" class="ai-cta">Genera preventivo</button>
+          <button id="ai-go" class="ai-cta emilia-btn">Genera preventivo</button>
         </div>
 
         <div id="ai-out"></div>
@@ -438,7 +438,7 @@
 
         <div class="ai-fila">
           <span></span>
-          <button id="ai-help-go" class="ai-cta">Chiedi</button>
+          <button id="ai-help-go" class="ai-cta emilia-btn">Chiedi</button>
         </div>
 
         <div id="ai-help-out"></div>
@@ -704,7 +704,7 @@
         <h3 class="ai-tit">${titolo}</h3>
         <p class="ai-sub">Scrivi come parleresti al telefono, ci penso io a mettere le cose al posto giusto.</p>
         <textarea id="ai-comp-in" rows="4" placeholder="${placeholder}"></textarea>
-        <div class="ai-fila"><span></span><button id="ai-comp-go" class="ai-cta">Compila il modulo</button></div>
+        <div class="ai-fila"><span></span><button id="ai-comp-go" class="ai-cta emilia-btn">Compila il modulo</button></div>
         <div id="ai-comp-out"></div>
       </div>`;
     document.body.appendChild(ov);
@@ -771,6 +771,7 @@
     const v = el.type === 'number' ? numeroIt(val) : (val == null ? '' : String(val).trim());
     if (v === '') return null;
     el.value = v;
+    if (window.emiliaSegna) window.emiliaSegna(el);
     if (primoRef && !primoRef.el) primoRef.el = el;
     return el;
   }
@@ -818,6 +819,7 @@
     const giusto = cerca(val) || cerca(ripiego);
     if (giusto === null) return null;
     el.value = giusto;
+    if (window.emiliaSegna) window.emiliaSegna(el);
     return el;
   }
 

@@ -582,6 +582,7 @@
     +     '<div class="asst-nota" id="chat-allegato"></div>'
     +     '<div class="asst-nota" id="chat-voce"></div>'
     +     '<div class="asst-nota" id="chat-sotto"></div>'
+    +     '<div class="asst-nota emilia-avviso">Emilia \u00e8 un\'assistente AI: pu\u00f2 sbagliare.</div>'
     +   '</div>'
     /* ✨ 29 agosto 2026 — le chat di prima, chieste da Alessio */
     +   '<aside class="chat-archivio">'

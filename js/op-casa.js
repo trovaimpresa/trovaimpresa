@@ -287,7 +287,7 @@
         var bx = document.createElement("div"); bx.id = "oh-mg-box";
         bx.innerHTML = '<div class="oh-mg-seg"><button type="button" class="on" data-mgv="nuova">Nuova giornata</button><button type="button" data-mgv="corr">Correggi</button></div>'
           + '<div id="oh-mg-nuova"><textarea id="oh-mg-testo" placeholder="🎤 «Oggi a Campoloniano, rifatto il tetto»"></textarea>'
-          + '<button type="button" id="oh-mg-ai">Compila la giornata</button>'
+          + '<button type="button" id="oh-mg-ai" class="emilia-btn">Compila la giornata</button>'
           + '<button type="button" id="oh-mg-mano">Oppure scrivila a mano</button></div>'
           + '<div id="oh-mg-corrnota" class="oh-mg-nota" style="display:none">Qui sotto le tue giornate del mese. Quelle che aspettano il capo le correggi col pulsante «Correggi». Quelle già approvate le corregge il capo: scrivigli in Chat.</div>';
         mg.parentNode.insertBefore(bx, mg.nextSibling);

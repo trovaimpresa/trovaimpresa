@@ -107,7 +107,7 @@
             <button class="btn fi-svuota" data-action="fi-svuota" id="fi-svuota" title="Cancella la conversazione" hidden>${fpIc("cestino")} Cancella</button>
             <button class="btn" data-action="fi-lettera" title="Fotografa una lettera del Fisco, dell'INPS o della Riscossione">${fpIc("foto")} Lettera</button>
             <button class="btn aic-mic" id="fi-mic" hidden></button>
-            <button class="btn-primary" data-action="fi-manda">Chiedi</button>
+            <button class="btn-primary emilia-btn" data-action="fi-manda">Chiedi a Emilia</button>
           </div>
           <input type="file" id="fi-file" accept="image/*,application/pdf" hidden>
           <div class="aic-st" id="fi-st"></div>
