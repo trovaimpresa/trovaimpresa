@@ -14,65 +14,7 @@
      Le lettere fuori dal Latin-1 (l'euro, il meno lungo, gli apici storti)
      jsPDF con l'helvetica non le sa scrivere ed escono quadratini: per questo
      si legge "EUR" e non il simbolo, e i meno sono trattini normali. */
-  /* ============================================================
-     IL PREZZO SCRITTO IN LETTERE — 18 agosto 2026
-
-     Sulla lista di gara ogni prezzo va scritto due volte: in cifre e in
-     lettere. Se le due non combaciano, in gara vale QUELLA IN LETTERE —
-     quindi qui uno zero di troppo non e' un dettaglio grafico, e' un
-     prezzo diverso.
-
-     Si scrive come si scrive in Italia: tutto attaccato, e i centesimi
-     dopo la barra. «18,50» -> «diciotto/50». «1.234,00» -> «milleduecento-
-     trentaquattro/00».
-     ============================================================ */
-  const _LU=["zero","uno","due","tre","quattro","cinque","sei","sette","otto","nove","dieci",
-    "undici","dodici","tredici","quattordici","quindici","sedici","diciassette","diciotto","diciannove"];
-  const _LD=["","","venti","trenta","quaranta","cinquanta","sessanta","settanta","ottanta","novanta"];
-
-  function _lettereFino999(n){
-    if(n===0) return "";
-    if(n<20) return _LU[n];
-    if(n<100){
-      const d=Math.floor(n/10), u=n%10;
-      let s=_LD[d];
-      /* «ventuno», non «ventiuno»; «ventotto», non «ventiotto» */
-      if(u===1||u===8) s=s.slice(0,-1);
-      return s+(u?_LU[u]:"");
-    }
-    const c=Math.floor(n/100), r=n%100;
-    let cento=(c===1?"cento":_LU[c]+"cento");
-    const resto=_lettereFino999(r);
-    /* «centotto», non «centootto»; «centottanta», non «centoottanta».
-       La o finale di cento cade davanti a una parola che comincia per o. */
-    if(resto.charAt(0)==="o") cento=cento.slice(0,-1);
-    return cento+resto;
-  }
-  function _lettereIntero(n){
-    n=Math.floor(Math.abs(n));
-    if(n===0) return "zero";
-    if(n>=1e9) return String(n);          /* oltre il miliardo non serve a nessuno */
-    let out="";
-    const mil=Math.floor(n/1e6), mila=Math.floor((n%1e6)/1000), resto=n%1000;
-    if(mil) out+=(mil===1?"unmilione":_lettereIntero(mil)+"milioni");
-    if(mila) out+=(mila===1?"mille":_lettereIntero(mila)+"mila");
-    if(resto) out+=_lettereFino999(resto);
-    return out;
-  }
-  /* «18,50» -> «diciotto/50» — come lo scrivono i computi di gara */
-  function prezzoInLettere(v){
-    const n=Math.round((+v||0)*100);
-    const seg=n<0?"meno ":"";
-    const a=Math.abs(n);
-    const euro=Math.floor(a/100), cent=a%100;
-    return seg+_lettereIntero(euro)+"/"+String(cent).padStart(2,"0");
-  }
-  /* per il totale: «diconsi euro ...» tutto a parole, centesimi compresi */
-  function euroInLettere(v){
-    const n=Math.round((+v||0)*100), a=Math.abs(n);
-    const euro=Math.floor(a/100), cent=a%100;
-    return (n<0?"meno ":"")+_lettereIntero(euro)+"/"+String(cent).padStart(2,"0");
-  }
+  /* ⇢ spostato in js/gest-comune.js il 13 dic 2026 (serve anche quando questo file non è ancora caricato) */
 
   /* ============================================================
      LA LISTA PER LA GARA — 18 agosto 2026
@@ -117,19 +59,7 @@
         se no ti ritrovi un computo che vale zero e non sai perche'.
      ============================================================ */
   const COMP_IMP_MAX=2000;
-  function compApriFile(){
-    const f=$("#comp-file"); if(!f) return;
-    f.value="";
-    /* ⚠️ 20 agosto 2026 — due strade, una porta sola. Il geometra manda
-       l'Excel o il PDF, e chi carica non deve sapere la differenza: la
-       riconosce il gestionale dal nome del file. */
-    f.onchange=function(){
-      const file=f.files&&f.files[0]; if(!file)return;
-      if(/\.pdf$/i.test(file.name||"")) compImportaPdf(file);
-      else compImporta(file);
-    };
-    f.click();
-  }
+  /* ⇢ spostato in js/gest-comune.js il 13 dic 2026 (serve anche quando questo file non è ancora caricato) */
   /* ⛔ 16 nov 2026 — L'EXCEL ESPORTATO DA PRIMUS. Non ha una riga «Descrizione /
      Quantità / Prezzo»: ha il foglio della stampa — «Num.Ord. TARIFFA»,
      «DESIGNAZIONE DEI LAVORI», le misure riga per riga, e la quantita' sta
@@ -1068,44 +998,13 @@
         riempirebbe quattro voci su ottanta e sembrerebbe che il prezzario
         non c'entri niente. Si chiedono al database, a blocchi, per codice.
      ============================================================ */
-  let compPrzEsito="", compPrzEsitoId=null;
+  /* ⇢ spostato in js/gest-comune.js il 13 dic 2026 (serve anche quando questo file non è ancora caricato) */
   const PRZ_BLOCCO=30;      /* quanti codici per viaggio (2 filtri a testa) */
   const PRZ_TETTO=500;      /* quante righe al massimo per viaggio */
 
-  /* le unità si confrontano appiattite: «m2», «mq», «M²» sono la stessa cosa,
-     «mq/cm» e «m³» no. Nel dubbio si preferisce dire «diverse» e non riempire. */
-  function _uniPiatta(u){
-    let s=_ppPiatto(String(u==null?"":u)).replace(/\s+/g,"").replace(/\./g,"");
-    s=s.replace(/²/g,"2").replace(/³/g,"3");
-    if(s==="mq")s="m2";
-    if(s==="mc")s="m3";
-    if(s==="ml")s="m";
-    if(s==="n"||s==="nr"||s==="num"||s==="pz"||s==="pezzi"||s==="pezzo")s="cad";
-    if(s==="kilogrammi"||s==="kg")s="kg";
-    return s;
-  }
+  /* ⇢ spostato in js/gest-comune.js il 13 dic 2026 (serve anche quando questo file non è ancora caricato) */
 
-  /* ⚠️ 21 agosto 2026 — «m²» E «mq» NELLA STESSA LISTA.
-     Visto da Alessio: una lavorazione diceva «20,46 m²» e quella sotto
-     «174,06 mq». La prima scelta dalla tendina, la seconda arrivata da un
-     prezzario importato. Sono la stessa unita' scritta in due modi, e sullo
-     stesso schermo sembrano due cose diverse.
-     Sul foglio stampato era gia' a posto dal 22 agosto (_umPdf, che va
-     nell'altro verso: jSPDF il quadratino non lo sa disegnare).
-
-     ⛔ SI CAMBIA SOLO QUELLO CHE SI LEGGE, MAI QUELLO CHE C'E' NEL DATABASE.
-        La casella U.M. della scheda continua a mostrare quello che l'utente
-        (o il prezzario) ha scritto: li' si sta correggendo un dato, e un dato
-        non si riscrive alle spalle di chi lo guarda.
-     ⛔ E SOLO m2/m3. «ml» e «m» si appiattiscono tutte e due su «m», ma per
-        chi legge NON sono la stessa parola: quelle si lasciano com'erano.
-        Un'unita' che non e' in tabella si scrive come l'ha scritta lui. */
-  const UM_SCHERMO={m2:"m²",m3:"m³"};
-  function _umSchermo(u){
-    const t=String(u==null?"":u).trim();
-    if(!t)return "";
-    return UM_SCHERMO[_uniPiatta(t)]||t;
-  }
+  /* ⇢ spostato in js/gest-comune.js il 13 dic 2026 (serve anche quando questo file non è ancora caricato) */
   /* un codice buono per andare a cercare: lettere, numeri, punto, trattino,
      barra. ⚠️ La percentuale e il trattino basso, dentro un LIKE, sono JOLLY:
      un codice che li contiene pescherebbe mezzo prezzario e riempirebbe la

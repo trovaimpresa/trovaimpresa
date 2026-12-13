@@ -749,6 +749,7 @@ try{if(/TrovaImpresaApp/i.test(navigator.userAgent)){
        gest-sal-prezzario.js gli stati di avanzamento e il prezzario
        gest-computo-pdf.js   tutta la carta del computo e i file che
                              entrano ed escono
+                             (dal 13 dic arriva al primo uso: gest-comune.js)
 
      ⛔ SI CARICANO PRIMA del blocco qui sotto, e non è un dettaglio:
         l'ultima riga di quel blocco è load(), che accende il gestionale.
@@ -774,7 +775,9 @@ try{if(/TrovaImpresaApp/i.test(navigator.userAgent)){
 <script src="/js/gest-ricevute-pagamento.js?v=17nov1"></script>
 <script src="/js/gest-computo.js?v=13dic"></script>
 <script src="/js/gest-sal-prezzario.js?v=28nov-s11"></script>
-<script src="/js/gest-computo-pdf.js?v=27nov-soldi"></script>
+<!-- 13 dic 2026 — gest-computo-pdf.js non si scarica più all'apertura: arriva al primo uso
+     (il caricatore e quello che serve sempre stanno in js/gest-comune.js). -->
+<script src="/js/gest-comune.js?v=13dic-lazy"></script>
 <script src="/js/gest-computo-ai.js?v=16nov3"></script>
 <script src="/js/gest-documenti-pdf.js?v=27nov-s7"></script>
 <script src="/js/gest-capitolato.js?v=13dic2"></script>
