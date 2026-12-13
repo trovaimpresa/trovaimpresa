@@ -30,6 +30,12 @@
      I 7 punti d'ingresso, chiamati dal dispatcher della pagina:
      prevPdf · incaricoForm · incaricoPdf · ordineForm · ordinePdf ·
      verbaleForm · verbalePdf
+     ⛔ 13 dic 2026 — ARRIVA AL PRIMO USO: non si scarica più all'apertura del
+     gestionale. Lo scarica js/gest-comune.js (PEZZI["documenti-pdf"]) quando
+     si apre la voce «Preventivi» o al primo clic su uno dei 7 punti d'ingresso
+     (i segnaposto). Quello che altri usano SUBITO (nomeFileCliente,
+     ORD_PAGAMENTI, ORD_PAG_TESTO) sta in cima a js/gest-comune.js.
+     Chi lo usa da fuori senza clic: prima await caricaPezzo("documenti-pdf").
      ============================================================ */
 
   /* 13 nov 2026 (lista «MANCA», n. 8): con opz.blob il PDF NON si scarica:
@@ -37,19 +43,7 @@
      (js/gest-invia-cliente.js). Il foglio e' lo stesso identico di «Scarica PDF».
      opz.p serve quando il preventivo non e' in prevCache (aperto dal capitolato). */
 
-  /* 15 nov 2026 (sesto giro, n. 4) — il pezzo del nome del file che viene dal
-     cliente. ⛔ STESSA REGOLA in tre posti: il PDF (prevPdf, qui sotto), la
-     finestra «Invia al cliente» (mailNomeFile in js/gest-invia-cliente.js, che
-     chiama questa) e l'email (nomeFileCliente in
-     netlify/functions/invia-preventivo-email.js). Gli accenti non spariscono
-     («Niccolò» → «niccolo»), massimo 80 lettere, niente trattino in testa o in
-     coda. Se la tocchi, tocca anche quella del server: tools/banco-email-pdf.js
-     le confronta. */
-  function nomeFileCliente(nome){
-    const s=String(nome==null?"":nome).normalize("NFD").replace(/[\u0300-\u036f]/g,"")
-      .replace(/[^a-z0-9]+/gi,"-").toLowerCase().slice(0,80).replace(/^-+|-+$/g,"");
-    return s||"cliente";
-  }
+  /* [13 dic 2026 → js/gest-comune.js] nomeFileCliente */
   async function prevPdf(id,opz){
     opz=opz||{};
     if(!(await caricaJsPDF())){toast("Non riesco a scaricare il modulo PDF: controlla la connessione e riprova");return;}
@@ -709,20 +703,7 @@
   function ordLeggiMem(){ try{ return JSON.parse(localStorage.getItem(ORD_MEM)||"{}")||{}; }catch(e){ return {}; } }
   function ordScriviMem(o){ try{ localStorage.setItem(ORD_MEM,JSON.stringify(o)); }catch(e){} }
 
-  const ORD_PAGAMENTI=[
-    ["30-40-30","30% alla firma, 40% a metà lavori, 30% alla fine"],
-    ["50-50",   "50% alla firma, 50% alla fine dei lavori"],
-    ["saldo",   "Tutto alla fine dei lavori"],
-    ["sal",     "A stati di avanzamento, come da accordi"],
-    ["accordi", "Come indicato nelle condizioni particolari"]
-  ];
-  const ORD_PAG_TESTO={
-    "30-40-30":"Il corrispettivo sarà pagato per il 30% alla sottoscrizione della presente, per il 40% a metà dell'esecuzione delle opere e per il restante 30% alla fine dei lavori.",
-    "50-50":   "Il corrispettivo sarà pagato per il 50% alla sottoscrizione della presente e per il restante 50% alla fine dei lavori.",
-    "saldo":   "Il corrispettivo sarà pagato in un'unica soluzione alla fine dei lavori.",
-    "sal":     "Il corrispettivo sarà pagato per stati di avanzamento dei lavori, secondo quanto concordato fra le parti.",
-    "accordi": "Il corrispettivo sarà pagato secondo quanto indicato nelle condizioni particolari."
-  };
+  /* [13 dic 2026 → js/gest-comune.js] ORD_PAGAMENTI, ORD_PAG_TESTO */
 
   async function ordineForm(id){
     if(ruoloUtente==='professionista'){toast("Per gli studi c'è la lettera d'incarico");return;}

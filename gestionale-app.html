@@ -778,13 +778,14 @@ try{if(/TrovaImpresaApp/i.test(navigator.userAgent)){
 <!-- 13 dic 2026 — anche gest-computo.js arriva al primo uso. Qui al suo posto
      js/gest-comune.js: il caricatore e i pezzi del computo che servono sempre
      (deve stare PRIMA di gest-sal-prezzario.js, che li usa). -->
-<script src="/js/gest-comune.js?v=13dic-lazy4"></script>
+<script src="/js/gest-comune.js?v=13dic-lazy5"></script>
 <!-- 13 dic 2026 — anche gest-sal-prezzario.js arriva al primo uso (caricatore in
      js/gest-comune.js; quello che serve sempre sta in cima a gest-comune.js). -->
 <!-- 13 dic 2026 — gest-computo-pdf.js non si scarica più all'apertura: arriva al primo uso
      (il caricatore e quello che serve sempre stanno in js/gest-comune.js). -->
 <script src="/js/gest-computo-ai.js?v=16nov3"></script>
-<script src="/js/gest-documenti-pdf.js?v=27nov-s7"></script>
+<!-- 13 dic 2026 — gest-documenti-pdf.js arriva al primo uso (caricatore in
+     js/gest-comune.js; nomeFileCliente e i pagamenti dell'ordine stanno in cima a gest-comune.js). -->
 <!-- 13 dic 2026 — gest-capitolato.js arriva al primo uso (caricatore e «ponte» del
      pulsante «📋 Capitolato» in js/gest-comune.js). -->
 <script src="/js/gest-galleria-mappa.js?v=28nov-ft"></script>

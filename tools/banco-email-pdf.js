@@ -176,8 +176,9 @@ async function parteServer() {
   ok(x.code === 200 && /^Preventivo n\. 7/.test((W.resend[0] || {}).subject || ""), "la faccia vale solo per impresa e artigiano (come nel gestionale)");
   // 14. il nome del cliente nel file: stessa regola del gestionale, accenti compresi
   const src = fs.readFileSync(path.join(SITO, "js/gest-documenti-pdf.js"), "utf8");
-  const mf = src.match(/function nomeFileCliente\(nome\)\{[\s\S]*?\n  \}/);
-  ok(!!mf, "js/gest-documenti-pdf.js ha nomeFileCliente");
+  /* 13 dic 2026: nomeFileCliente sta in js/gest-comune.js (sempre caricato), il PDF arriva al primo uso */
+  const mf = fs.readFileSync(path.join(SITO, "js/gest-comune.js"), "utf8").match(/function nomeFileCliente\(nome\)\{[\s\S]*?\n  \}/);
+  ok(!!mf, "js/gest-comune.js ha nomeFileCliente");
   const delGest = mf ? new Function("return (" + mf[0] + ")")() : () => "";
   ok(/nomeFileCliente\(c\.nome\)/.test(src.slice(src.indexOf("const _nomeFile="), src.indexOf("const _nomeFile=") + 200)), "il PDF (prevPdf) fa il nome con nomeFileCliente");
   ok(/nomeFileCliente\(c\.nome\)/.test(fs.readFileSync(path.join(SITO, "js/gest-invia-cliente.js"), "utf8").split("function mailNomeFile")[1].slice(0, 300)), "la finestra (mailNomeFile) fa il nome con nomeFileCliente");

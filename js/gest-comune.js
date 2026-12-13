@@ -802,6 +802,44 @@
   }
 
 /* ============================================================
+     I PEZZI DEI DOCUMENTI PDF CHE SERVONO SEMPRE — 13 dicembre 2026
+     ============================================================
+     Da oggi anche gest-documenti-pdf.js arriva al primo uso. Questi
+     li usano altri file SUBITO: il nome del file del cliente lo chiede
+     la finestra «Invia al cliente» (gest-invia-cliente.js, mailNomeFile);
+     i pagamenti della conferma d'ordine li legge il capitolato.
+     Taglio puro: il testo è lo stesso di prima.
+     ============================================================ */
+  /* 15 nov 2026 (sesto giro, n. 4) — il pezzo del nome del file che viene dal
+     cliente. ⛔ STESSA REGOLA in tre posti: il PDF (prevPdf, qui sotto), la
+     finestra «Invia al cliente» (mailNomeFile in js/gest-invia-cliente.js, che
+     chiama questa) e l'email (nomeFileCliente in
+     netlify/functions/invia-preventivo-email.js). Gli accenti non spariscono
+     («Niccolò» → «niccolo»), massimo 80 lettere, niente trattino in testa o in
+     coda. Se la tocchi, tocca anche quella del server: tools/banco-email-pdf.js
+     le confronta. */
+  function nomeFileCliente(nome){
+    const s=String(nome==null?"":nome).normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+      .replace(/[^a-z0-9]+/gi,"-").toLowerCase().slice(0,80).replace(/^-+|-+$/g,"");
+    return s||"cliente";
+  }
+  const ORD_PAGAMENTI=[
+    ["30-40-30","30% alla firma, 40% a metà lavori, 30% alla fine"],
+    ["50-50",   "50% alla firma, 50% alla fine dei lavori"],
+    ["saldo",   "Tutto alla fine dei lavori"],
+    ["sal",     "A stati di avanzamento, come da accordi"],
+    ["accordi", "Come indicato nelle condizioni particolari"]
+  ];
+  const ORD_PAG_TESTO={
+    "30-40-30":"Il corrispettivo sarà pagato per il 30% alla sottoscrizione della presente, per il 40% a metà dell'esecuzione delle opere e per il restante 30% alla fine dei lavori.",
+    "50-50":   "Il corrispettivo sarà pagato per il 50% alla sottoscrizione della presente e per il restante 50% alla fine dei lavori.",
+    "saldo":   "Il corrispettivo sarà pagato in un'unica soluzione alla fine dei lavori.",
+    "sal":     "Il corrispettivo sarà pagato per stati di avanzamento dei lavori, secondo quanto concordato fra le parti.",
+    "accordi": "Il corrispettivo sarà pagato secondo quanto indicato nelle condizioni particolari."
+  };
+
+
+/* ============================================================
    I PEZZI CHE ARRIVANO AL PRIMO USO — 13 dicembre 2026
    ============================================================
    Il gestionale scaricava ~100 file js a ogni apertura, anche quelli
@@ -871,6 +909,16 @@
       src:"/js/gest-capitolato.js?v=13dic-lazy4",
       fn:["renderCapitolati"],
       sezioni:["capitolati"]
+    },
+    /* 13 dic 2026 — i documenti PDF del cliente (preventivo, lettera
+       d'incarico, conferma d'ordine, verbale di sopralluogo). Sono tutte
+       funzioni async chiamate al clic (dispatcher di gest-finestre-eventi.js,
+       gest-preventivi.js, gest-invia-cliente.js). Quello che serve SUBITO
+       (nomeFileCliente, ORD_PAGAMENTI, ORD_PAG_TESTO) sta più su, qui. */
+    "documenti-pdf":{
+      src:"/js/gest-documenti-pdf.js?v=13dic-lazy5",
+      fn:["prevPdf","incaricoForm","incaricoPdf","ordineForm","ordinePdf","verbaleForm","verbalePdf"],
+      sezioni:["preventivi"]
     }
   };
   var promesse={};
