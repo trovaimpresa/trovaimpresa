@@ -14,9 +14,16 @@
      (foto, video, allegati, documenti). E' un aiuto di tutti, non della
      Galleria: e' rimasto nel nucleo della pagina.
 
-     ⚠️ Roba di qui che serve anche fuori — non cancellarla credendola
-     inutile: galNomeOp, mpFormattaKm, mpCaricaLeaflet, MP_CACHE_KEY,
-     galVideoCache.
+     ⛔ 13 dicembre 2026 — QUESTO FILE ARRIVA AL PRIMO USO (pezzo
+     «galleria-mappa» in js/gest-comune.js): appena si apre Galleria o
+     Mappa, o al primo clic su una sua funzione. Quello che serve SUBITO ad
+     altri file e' stato spostato, identico, in cima a js/gest-comune.js
+     (sempre caricato): _galPro, galNomeOp, galFirma (le foto del lavoro),
+     galChiudiVedi e il tasto Esc della foto grande (anche le foto del
+     lavoro), MP_CACHE_KEY, mpCache, mpVista, mpLayer, mpLeggiCache,
+     mpSalvaCache, mpChiave, mpKmDi, mpKmTesto, mpKmDaCercare, mpFormattaKm.
+     ⛔ Non ridichiararli qui: due «const»/«let» con lo stesso nome = questo
+     file salta intero.
 
      ⚠️ FILE APERTO (niente IIFE), come gli altri gest-*.js: vive nello
      stesso spazio della pagina, quindi vede sb, sbUid, esc, toast, $ e
@@ -45,7 +52,6 @@
      dice. Allo studio le foto sono quelle del sopralluogo (prima dei lavori)
      e quelle a fine lavori; chi carica e' «Io», non «Capo».
      Tutto in un posto solo: _galPro() e _galParola(). */
-  function _galPro(){return ruoloUtente==='professionista';}
   function _galTag(q){return q==="prima"?"Prima":(_galPro()?"Fine lavori":"Finito");}
   function galParole(){
     const pro=_galPro();
@@ -78,18 +84,6 @@
      Ogni sezione fa il suo mestiere: le foto e i video sono mestiere di qui.
      ============================================ */
 
-  /* 19 nov 2026 — la foto a tutto schermo si chiude anche col tasto Esc.
-     «capture» e stop: se la foto e' stata aperta da dentro un lavoro, Esc
-     chiude la foto e basta, non anche la finestra del lavoro sotto. */
-  document.addEventListener("keydown",function(e){
-    const lb=document.getElementById("lightbox");
-    if(!lb||!lb.classList.contains("open"))return;
-    if(e.key==="Escape"){e.preventDefault();e.stopPropagation();galChiudiVedi();return;}
-    /* le frecce della tastiera: foto prima / dopo, solo se aperta dalla Galleria */
-    if(lb.classList.contains("lb-gal")&&(e.key==="ArrowLeft"||e.key==="ArrowRight")){
-      e.preventDefault();e.stopPropagation();galSposta(e.key==="ArrowLeft"?-1:1);
-    }
-  },true);
 
   /* ===== 19 nov 2026 — LA FOTO GRANDE: SCARICA, CHIUDI, FRECCE (sì di Alex) =====
      Prima la foto a tutto schermo era solo l'immagine: niente pulsanti, per
@@ -143,13 +137,6 @@
       lb.insertAdjacentHTML("beforeend",'<video class="lb-x lb-video" data-action="gal-nulla" controls playsinline preload="metadata" src="'+esc(galVideoCache[id])+'"></video>');
     }
   }
-  function galChiudiVedi(){
-    const lb=$("#lightbox");if(!lb)return;
-    lb.querySelectorAll("video").forEach(v=>{try{v.pause();}catch(e){}});
-    lb.querySelectorAll(".lb-x").forEach(e=>e.remove());
-    const img=$("#lb-img");if(img)img.style.display="";
-    lb.classList.remove("open","lb-gal");
-  }
   /* Scarica: un indirizzo firmato col nome del file, cosi' il telefono e il
      computer lo salvano invece di aprirlo (vale anche su iPhone). */
   async function galScarica(){
@@ -184,23 +171,6 @@
   let galRigheFoto={};    /* id -> riga: serve per eliminare (storage_path) */
   let galRigheVideo={};
 
-  /* ===== 12 agosto 2026 (sera) — IL NOME DI CHI HA FATTO LA FOTO =====
-     Questa funzione leggeva db().dipendenti: l'archivio LOCALE del primo
-     gestionale, quello che sta nel browser. Da quando la squadra vive su
-     Supabase quell'elenco resta vuoto per sempre, quindi il nome non usciva
-     mai — e al suo posto veniva stampato l'ID della persona, cioe' una
-     striscia di lettere e numeri sopra la miniatura e dentro la tendina
-     «chi l'ha caricata».
-     Adesso legge la squadra vera (dipCache, da gest_operatori) e, se proprio
-     non trova il nome, NON stampa un codice: non stampa niente. */
-  const galNomiOp={};      /* riserva: id -> nome, letta una volta dal database */
-  function galNomeOp(v){
-    if(!v)return "";
-    if(v==="Capo")return _galPro()?"Io":"Capo";
-    const d=(dipCache||[]).find(x=>String(x.id)===String(v));
-    if(d&&d.nome)return d.nome;
-    return galNomiOp[String(v)]||"";
-  }
 
   async function renderGalleria(){
     if(!cur)return;
@@ -360,30 +330,6 @@
      Adesso risponde: `true` se il file e' stato tolto davvero. Chi chiama puo'
      dirlo, o almeno contarlo. */
 
-  const galFirmaTs={};
-  const GAL_FIRMA_MS=50*60*1000;
-  async function galFirma(bucket,righe,cache){
-    if(!sb||!righe||!righe.length)return;
-    const ora=Date.now();
-    const daFare=righe.filter(function(r){
-      return !(cache[r.id]&&(ora-(galFirmaTs[r.id]||0)<GAL_FIRMA_MS));
-    });
-    if(!daFare.length)return;
-    try{
-      const {data,error}=await sb.storage.from(bucket)
-        .createSignedUrls(daFare.map(r=>r.storage_path),3600);
-      if(error||!data)return;
-      /* le risposte tornano nello stesso ordine delle richieste; il path e' il
-         controllo di sicurezza, cosi' non si attacca l'indirizzo alla foto
-         sbagliata se un giorno l'ordine cambiasse */
-      data.forEach(function(x,i){
-        const r=daFare[i];
-        if(!x||!r||x.error||!x.signedUrl)return;
-        if(x.path&&String(x.path)!==String(r.storage_path))return;
-        cache[r.id]=x.signedUrl; galFirmaTs[r.id]=ora;
-      });
-    }catch(e){}
-  }
 
   /* ================= MAPPA =================
      Dove sono i cantieri e quanto distano dall'azienda.
@@ -396,14 +342,8 @@
      da parte sul computer, così un indirizzo già cercato non si ricerca mai più.
      ========================================= */
 
-  /* 12 agosto 2026 (sera) — da v2 a v3: la memoria vecchia va buttata.
-     Dentro ci sono i punti calcolati con mezzo indirizzo (senza CAP e comune) e
-     gli indirizzi segnati "non trovato" per colpa di un errore 429 del servizio
-     mappe. Tenerla vorrebbe dire correggere il codice e continuare a leggere i
-     numeri sbagliati di ieri. Cambiando nome si riparte puliti: la prima
-     apertura della Mappa ci mette qualche secondo in piu', una volta sola. */
-  const MP_CACHE_KEY="ti_mappa_cache_v3";
-  let mpCache=null, mpVista="aperti", mpMappa=null, mpLayer=null, mpInCorso=false;
+  /* mpCache, mpVista e mpLayer stanno in js/gest-comune.js (sempre caricato): li usano anche il Riepilogo e il cambio di reparto */
+  let mpMappa=null, mpInCorso=false;
   /* 19 nov 2026 (collaudo Mappa) — mpGuasto: il servizio della carta non
      risponde (rete caduta, troppe richieste). Prima un guasto e un indirizzo
      sbagliato davano lo STESSO messaggio: «Non trovo l'indirizzo del tuo
@@ -423,33 +363,6 @@
     if(e.target&&e.target.id==="mp-chi"){mpChi=e.target.value||"";renderMappa();}
   });
 
-  function mpLeggiCache(){
-    if(mpCache)return mpCache;
-    try{mpCache=JSON.parse(localStorage.getItem(MP_CACHE_KEY)||"{}");}catch(e){mpCache={};}
-    if(!mpCache.punti)mpCache.punti={};
-    return mpCache;
-  }
-  function mpSalvaCache(){try{localStorage.setItem(MP_CACHE_KEY,JSON.stringify(mpCache));}catch(e){}}
-  function mpChiave(s){return String(s||"").toLowerCase().replace(/\s+/g," ").trim();}
-  /* 25 nov 2026 (Tappa 3 n. 4) — i km dall'ufficio di una pratica/lavoro, per
-     l'Agenda e le Pratiche: quelli salvati nella riga (dove_km) o, se mancano,
-     quelli che la Mappa ha già calcolato su questo telefono. null = non si sa. */
-  window.mpKmDi=function(l){
-    try{
-      if(!l||!String(l.dove||"").trim())return null;
-      if(l.dove_km!=null&&l.dove_km!=="")return +l.dove_km;
-      const C=mpLeggiCache(), k=C.km&&C.km[mpChiave(String(l.dove).trim())];
-      return (k!=null)?+k:null;
-    }catch(e){return null;}
-  };
-  window.mpKmTesto=function(km){return km==null?"":mpFormattaKm(km);};
-  /* true = ha l'indirizzo, niente km, e la Mappa non l'ha mai cercato */
-  window.mpKmDaCercare=function(l){
-    try{
-      if(!l||!String(l.dove||"").trim()||mpKmDi(l)!=null)return false;
-      const C=mpLeggiCache(); return !(C.provati&&C.provati[mpChiave(String(l.dove).trim())]);
-    }catch(e){return false;}
-  };
   const mpAspetta=ms=>new Promise(r=>setTimeout(r,ms));
 
   /* carica Leaflet solo la prima volta che apri la Mappa */
@@ -625,10 +538,6 @@
     return Math.max(180,Math.min(300,w-90));
   }
 
-  function mpFormattaKm(km){
-    if(km==null)return "—";
-    return (km<10?(Math.round(km*10)/10).toString().replace(".",","):Math.round(km))+" km";
-  }
 
 
   /* ===== 25 novembre 2026 — IL GIRO DEI SOPRALLUOGHI (sì di Alex, foto approvata) =====

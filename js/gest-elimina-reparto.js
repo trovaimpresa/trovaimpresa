@@ -496,7 +496,7 @@
       try{await window.storage.set("gfoto_"+id,dataURL);}catch(e){toast("Foto troppo grande, non salvata");continue;}
       fotoCache[id]=dataURL;editing.foto.push({id,tipo,operatore:operatore||"",ts:Date.now()});n++;
     }
-    syncEditingToJob();await save();renderFotoBlocks();renderGalleria();
+    syncEditingToJob();await save();renderFotoBlocks();if(window.pezzoPronto&&pezzoPronto("galleria-mappa"))renderGalleria(); /* 13 dic: la Galleria si ridisegna solo se è già arrivata (se no la disegna fresca chi la apre) */
     if(n)toast(n+" foto aggiunte 📷");
   }
   /* ---- FOTO DEL MODULO: locali (non ancora salvate) + quelle su Supabase ----
@@ -528,13 +528,13 @@
         if(eRm)avviso="Riga eliminata, ma il file resta nel bucket: "+eRm.message;
       }
       delete fotoSupa[id];delete fotoCache[id];
-      renderFotoBlocks();renderGalleria();toast(avviso);
+      renderFotoBlocks();if(window.pezzoPronto&&pezzoPronto("galleria-mappa"))renderGalleria(); /* 13 dic: la Galleria si ridisegna solo se è già arrivata (se no la disegna fresca chi la apre) */toast(avviso);
       return;
     }
     /* foto locale non ancora salvata: resta il vecchio percorso */
     editing.foto=editing.foto.filter(f=>f.id!==id);
     try{await window.storage.delete("gfoto_"+id);}catch(e){}
-    delete fotoCache[id];syncEditingToJob();await save();renderFotoBlocks();renderGalleria();toast("Foto eliminata");
+    delete fotoCache[id];syncEditingToJob();await save();renderFotoBlocks();if(window.pezzoPronto&&pezzoPronto("galleria-mappa"))renderGalleria(); /* 13 dic: la Galleria si ridisegna solo se è già arrivata (se no la disegna fresca chi la apre) */toast("Foto eliminata");
   }
   /* src="" = da riempire dopo (foto locale, hydrateFoto legge da IndexedDB).
      Per quelle su Supabase l'URL firmato arriva già pronto.

@@ -839,6 +839,124 @@
   };
 
 
+
+/* ============================================================
+     I PEZZI DELLA GALLERIA E DELLA MAPPA CHE SERVONO SEMPRE — 13 dicembre 2026
+     ============================================================
+     Da oggi gest-galleria-mappa.js arriva al primo uso. Questi li usano
+     altri file SUBITO: le firme delle foto e la foto grande (Esc, Chiudi)
+     la pagina del lavoro; il nome di chi ha caricato la foto il lavoro;
+     i km dall'ufficio il Riepilogo, l'Agenda e le Pratiche; mpVista e
+     mpLayer il cambio di reparto (gest-ingresso.js).
+     Taglio puro: il testo è lo stesso di prima.
+     ============================================================ */
+  function _galPro(){return ruoloUtente==='professionista';}
+
+  /* 19 nov 2026 — la foto a tutto schermo si chiude anche col tasto Esc.
+     «capture» e stop: se la foto e' stata aperta da dentro un lavoro, Esc
+     chiude la foto e basta, non anche la finestra del lavoro sotto. */
+  document.addEventListener("keydown",function(e){
+    const lb=document.getElementById("lightbox");
+    if(!lb||!lb.classList.contains("open"))return;
+    if(e.key==="Escape"){e.preventDefault();e.stopPropagation();galChiudiVedi();return;}
+    /* le frecce della tastiera: foto prima / dopo, solo se aperta dalla Galleria */
+    if(lb.classList.contains("lb-gal")&&(e.key==="ArrowLeft"||e.key==="ArrowRight")){
+      e.preventDefault();e.stopPropagation();galSposta(e.key==="ArrowLeft"?-1:1);
+    }
+  },true);
+  function galChiudiVedi(){
+    const lb=$("#lightbox");if(!lb)return;
+    lb.querySelectorAll("video").forEach(v=>{try{v.pause();}catch(e){}});
+    lb.querySelectorAll(".lb-x").forEach(e=>e.remove());
+    const img=$("#lb-img");if(img)img.style.display="";
+    lb.classList.remove("open","lb-gal");
+  }
+
+  /* ===== 12 agosto 2026 (sera) — IL NOME DI CHI HA FATTO LA FOTO =====
+     Questa funzione leggeva db().dipendenti: l'archivio LOCALE del primo
+     gestionale, quello che sta nel browser. Da quando la squadra vive su
+     Supabase quell'elenco resta vuoto per sempre, quindi il nome non usciva
+     mai — e al suo posto veniva stampato l'ID della persona, cioe' una
+     striscia di lettere e numeri sopra la miniatura e dentro la tendina
+     «chi l'ha caricata».
+     Adesso legge la squadra vera (dipCache, da gest_operatori) e, se proprio
+     non trova il nome, NON stampa un codice: non stampa niente. */
+  const galNomiOp={};      /* riserva: id -> nome, letta una volta dal database */
+  function galNomeOp(v){
+    if(!v)return "";
+    if(v==="Capo")return _galPro()?"Io":"Capo";
+    const d=(dipCache||[]).find(x=>String(x.id)===String(v));
+    if(d&&d.nome)return d.nome;
+    return galNomiOp[String(v)]||"";
+  }
+
+  const galFirmaTs={};
+  const GAL_FIRMA_MS=50*60*1000;
+  async function galFirma(bucket,righe,cache){
+    if(!sb||!righe||!righe.length)return;
+    const ora=Date.now();
+    const daFare=righe.filter(function(r){
+      return !(cache[r.id]&&(ora-(galFirmaTs[r.id]||0)<GAL_FIRMA_MS));
+    });
+    if(!daFare.length)return;
+    try{
+      const {data,error}=await sb.storage.from(bucket)
+        .createSignedUrls(daFare.map(r=>r.storage_path),3600);
+      if(error||!data)return;
+      /* le risposte tornano nello stesso ordine delle richieste; il path e' il
+         controllo di sicurezza, cosi' non si attacca l'indirizzo alla foto
+         sbagliata se un giorno l'ordine cambiasse */
+      data.forEach(function(x,i){
+        const r=daFare[i];
+        if(!x||!r||x.error||!x.signedUrl)return;
+        if(x.path&&String(x.path)!==String(r.storage_path))return;
+        cache[r.id]=x.signedUrl; galFirmaTs[r.id]=ora;
+      });
+    }catch(e){}
+  }
+
+  /* 12 agosto 2026 (sera) — da v2 a v3: la memoria vecchia va buttata.
+     Dentro ci sono i punti calcolati con mezzo indirizzo (senza CAP e comune) e
+     gli indirizzi segnati "non trovato" per colpa di un errore 429 del servizio
+     mappe. Tenerla vorrebbe dire correggere il codice e continuare a leggere i
+     numeri sbagliati di ieri. Cambiando nome si riparte puliti: la prima
+     apertura della Mappa ci mette qualche secondo in piu', una volta sola. */
+  const MP_CACHE_KEY="ti_mappa_cache_v3";
+  let mpCache=null, mpVista="aperti", mpLayer=null;
+
+  function mpLeggiCache(){
+    if(mpCache)return mpCache;
+    try{mpCache=JSON.parse(localStorage.getItem(MP_CACHE_KEY)||"{}");}catch(e){mpCache={};}
+    if(!mpCache.punti)mpCache.punti={};
+    return mpCache;
+  }
+  function mpSalvaCache(){try{localStorage.setItem(MP_CACHE_KEY,JSON.stringify(mpCache));}catch(e){}}
+  function mpChiave(s){return String(s||"").toLowerCase().replace(/\s+/g," ").trim();}
+  /* 25 nov 2026 (Tappa 3 n. 4) — i km dall'ufficio di una pratica/lavoro, per
+     l'Agenda e le Pratiche: quelli salvati nella riga (dove_km) o, se mancano,
+     quelli che la Mappa ha già calcolato su questo telefono. null = non si sa. */
+  window.mpKmDi=function(l){
+    try{
+      if(!l||!String(l.dove||"").trim())return null;
+      if(l.dove_km!=null&&l.dove_km!=="")return +l.dove_km;
+      const C=mpLeggiCache(), k=C.km&&C.km[mpChiave(String(l.dove).trim())];
+      return (k!=null)?+k:null;
+    }catch(e){return null;}
+  };
+  window.mpKmTesto=function(km){return km==null?"":mpFormattaKm(km);};
+  /* true = ha l'indirizzo, niente km, e la Mappa non l'ha mai cercato */
+  window.mpKmDaCercare=function(l){
+    try{
+      if(!l||!String(l.dove||"").trim()||mpKmDi(l)!=null)return false;
+      const C=mpLeggiCache(); return !(C.provati&&C.provati[mpChiave(String(l.dove).trim())]);
+    }catch(e){return false;}
+  };
+
+  function mpFormattaKm(km){
+    if(km==null)return "—";
+    return (km<10?(Math.round(km*10)/10).toString().replace(".",","):Math.round(km))+" km";
+  }
+
 /* ============================================================
    I PEZZI CHE ARRIVANO AL PRIMO USO — 13 dicembre 2026
    ============================================================
@@ -962,6 +1080,20 @@
           "fattNotaCredito","fattDuplica","fattAcconto","fattBuchiOk",
           "fatturaPdf","fatturaXml","chatSegnaPagata","fattAperteDi"],
       sezioni:["fatture"]
+    },
+    /* 13 dic 2026 — la Galleria e la Mappa. Quello che serve SUBITO ad
+       altri file (firme delle foto, foto grande, km dall'ufficio, nome di
+       chi ha caricato, mpVista/mpLayer) sta più su, qui. In «fn» solo
+       funzioni chiamate al clic (dispatcher di gest-finestre-eventi.js,
+       «Il giro di questo giorno» del Calendario) o il cui valore nessuno usa.
+       mpApriGiro: il Calendario guarda solo che esista. Leaflet lo scarica
+       la Mappa da sola, quando serve. */
+    "galleria-mappa":{
+      src:"/js/gest-galleria-mappa.js?v=5e8af9d2fb",
+      fn:["renderGalleria","renderMappa","galApriPratica","galVedi","galSposta","galScarica",
+          "galCarica","galCaricaLavori","galUploadForm","galDelFoto","galDelVideo","galPdfPratica",
+          "mpApri","mpStrada","mpApriGiro"],
+      sezioni:["galleria","mappa"]
     }
   };
   var promesse={};
