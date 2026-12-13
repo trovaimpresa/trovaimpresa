@@ -666,6 +666,8 @@ nav img{height:36px}
 /* 3 set 2026, Alessio: «← Torna» a sinistra come nel gestionale, e la barra resta
    incollata sotto la barra bianca mentre si scorre il modulo (prima spariva e lui
    cliccava «Torna ai risultati», uscendo dalla scheda) */
+/* 13 dic 2026: col modulo aperto la stellina di Emilia si toglie (non copre «Invia») */
+body:has(#sec-preventivo.open) #em-bolla,body:has(#sec-preventivo.open) #em-nome{display:none}
 .prev-topbar{display:flex;align-items:center;justify-content:flex-start;gap:16px;flex-wrap:wrap;margin:0 -32px 20px;padding:12px 32px;position:sticky;top:60px;background:#fff;z-index:5;border-bottom:1px solid #eef0f4}
 .prev-topbar-title{font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:700;color:#0a2a4d}
 .prev-back{color:#0066ff;font-weight:700;font-size:14px;text-decoration:none;cursor:pointer;
@@ -1466,6 +1468,18 @@ async function caricaProfilo(id){
        poi quello della persona. Chi la cambia la cambia qui. */
     const nomeDaMostrare=x=>String((x&&x.nome_attivita)||'').trim()||String((x&&x.nome)||'').trim();
     const d=data[0];window._pianoImpresa=(d.piano||'free').toLowerCase();
+    /* 13 dic 2026 — EMILIA anche sulla scheda (voluto da Alex): la stessa del Sito Star
+       (js/emilia-star.js), aiuta il cliente a scrivere la richiesta e riempie il modulo
+       «Richiedi preventivo». Niente prezzi, tetti nel server. Non per i professionisti
+       (loro hanno «Affida un incarico», un modulo diverso). */
+    if(d.tipo!=='professionista'){try{
+      var _emS=document.createElement('script');_emS.src='/js/emilia-star.js?v=4';_emS.defer=true;
+      _emS.onload=function(){try{window.emiliaStar('scheda-'+d.id,{impresa:{nome:nomeDaMostrare(d)||'l\'impresa'}},{
+        campi:{lavoro:'prev-categoria',citta:'prev-citta',fretta:'prev-urgenza',desc:'prev-descrizione',nome:'prev-nome'},
+        prima:function(){if(!document.getElementById('sec-preventivo').classList.contains('open'))showPreventivo();},
+        telefono:84});}catch(_){}};
+      document.body.appendChild(_emS);
+    }catch(_){}}
     /* ⛔ 30 agosto 2026 — IL NOME CHE VEDE IL CLIENTE.
        Questa scheda leggeva SOLO `d.nome`, mentre le pagine di ricerca e i
        pannelli leggono `nome_attivita` per primo. Risultato misurato su

@@ -18,6 +18,12 @@
 // ⛔ Il sito deve essere ACCESO: lo dice sito_pubblico() chiamato con la
 //    chiave di servizio (auth.uid() vuoto = solo siti attivi). Il sito di
 //    esempio «esempio-star» non sta nel database: ha i suoi dati qui sotto.
+// 13 dic 2026 — ANCHE SULLA SCHEDA PUBBLICA (profilo-impresa.html), voluto da Alex.
+//    Chiave «scheda-<id>»: l'impresa si legge da `imprese_pubbliche` (solo
+//    schede pubbliche, niente professionisti: loro hanno «Affida un incarico»).
+//    Stesse regole e stessi tetti, contati per scheda. Il «lavoro» si sceglie
+//    dall'elenco fisso del modulo della scheda (SCELTE_SCHEDA, uguale a
+//    #prev-categoria: se cambia lì, cambia qui).
 // =====================================================================
 import { createClient } from '@supabase/supabase-js';
 import crypto from 'node:crypto';
@@ -26,6 +32,10 @@ const MODELLO = 'claude-haiku-5-5';
 const EUR_IN = 0.092, EUR_OUT = 0.46;   // € per milione di gettoni (come ai-cliente)
 export const TETTO_MESE = 300, TETTO_GIORNO = 15;
 export const FRASE_PREZZO = 'Il prezzo non te lo so dire: lo dà l\'impresa, dopo aver capito bene il lavoro. Intanto ti aiuto a scrivere la richiesta.';
+
+export const SCELTE_SCHEDA = ['Edilizia / Muratura', 'Ristrutturazione completa', 'Cartongesso', 'Pittura e tinteggiatura', 'Pavimenti e piastrelle', 'Falegnameria', 'Serramenti / Infissi', 'Idraulica', 'Impianti elettrici', 'Climatizzazione / Caldaie', 'Fotovoltaico / Pannelli solari', 'Antennista / Allarmi', 'Coperture / Tetti', 'Cappotti termici / Isolamento', 'Fabbro / Cancelli / Recinzioni', 'Marmi e pietre', 'Vetraio', 'Tende da sole / Zanzariere', 'Giardinaggio / Esterni', 'Spurghi / Spazzacamino', 'Pulizie / Disinfestazioni', 'Sgomberi / Traslochi'];
+/* pura: «scheda-449» → 449, altrimenti null */
+export function idScheda(sito) { const m = /^scheda-(\d{1,10})$/.exec(String(sito || '')); return m ? +m[1] : null; }
 
 export const ESEMPIO = { nome: 'Rossi Ristrutturazioni', citta: 'Roma', lavori: ['Ristrutturazioni complete', 'Bagni', 'Cucine', 'Pavimenti', 'Cartongesso', 'Impianti elettrici'] };
 
@@ -40,9 +50,10 @@ export function repartoDi(sito, nome) {
 }
 export function istruzioni(imp) {
   const lavori = (imp.lavori || []).filter(Boolean);
+  const scelte = (imp.scelte || imp.lavori || []).filter(Boolean);
   const R = imp.reparto;
   const prezzoOk = R && R.prezzo ? 'a partire da ' + euro(R.prezzo) : '';
-  return `Ti chiami Emilia e parli al femminile. Sei sul sito dell'impresa «${imp.nome}»${imp.citta ? ' (' + imp.citta + ')' : ''}.
+  return `Ti chiami Emilia e parli al femminile. Sei ${imp.scheda ? 'sulla scheda TrovaImpresa' : 'sul sito'} dell'impresa «${imp.nome}»${imp.citta ? ' (' + imp.citta + ')' : ''}.
 Il tuo unico compito: aiutare un cliente a scrivere bene la sua richiesta di preventivo per questa impresa.
 
 Lavori che fa l'impresa: ${lavori.length ? lavori.join(', ') : 'non indicati'}.
@@ -63,7 +74,7 @@ oppure, quando la richiesta è pronta:
 {"testo":"","pronta":{"lavoro":"","citta":"","fretta":"","descrizione":""}}
 
 - "testo": quello che dici al cliente.
-- "lavoro": uno di questi, scritto uguale: ${lavori.length ? lavori.map(l => '"' + l + '"').join(', ') + ', ' : ''}"Altro".
+- "lavoro": uno di questi, scritto uguale: ${scelte.length ? scelte.map(l => '"' + l + '"').join(', ') + ', ' : ''}"Altro".
 - "citta": il comune dei lavori, solo se detto dal cliente.
 - "fretta": "Normale", "Entro la settimana" o "Urgente".
 - "descrizione": la richiesta scritta in prima persona dal cliente, chiara, 2-5 frasi, solo cose dette da lui. NON INVENTARE niente.`;
@@ -82,7 +93,7 @@ export function senzaIlSuoPrezzo(t, prezzo) {
   return String(t || '').replace(new RegExp('(?:a partire da|parte da|partono da|da)?\\s*(?:€\\s*)?' + cifra + '(?![\\d.,])\\s*(?:€|euro|eur\\b)?', 'gi'), ' ');
 }
 export function senzaPrezzi(r, imp) {
-  const lavori = (imp.lavori || []).concat(['Altro']);
+  const lavori = (imp.scelte || imp.lavori || []).concat(['Altro']);
   const out = { testo: String((r && r.testo) || '').trim().slice(0, 1200), pronta: null };
   const suo = imp.reparto && imp.reparto.prezzo;
   if (!out.testo || haPrezzo(senzaIlSuoPrezzo(out.testo, suo))) out.testo = FRASE_PREZZO;
@@ -129,7 +140,16 @@ export default async function (req) {
 
   // ---- chi e' l'impresa (solo siti accesi)
   let imp;
+  const idS = idScheda(sito);
   if (sito === 'esempio-star') imp = ESEMPIO;
+  else if (idS) {
+    // 13 dic 2026 — la scheda pubblica: solo imprese visibili, niente professionisti
+    let x = null;
+    try { const r = await servizio.from('imprese_pubbliche').select('*').eq('id', idS).limit(1); x = r.data && r.data[0]; } catch (_) { x = null; }
+    if (!x || x.tipo === 'professionista') return rispondi(404, { error: 'Emilia adesso non è disponibile.' });
+    const mest = [x.mestiere].concat(Array.isArray(x.mestieri) ? x.mestieri : []).map(v => String(v || '').trim()).filter(Boolean);
+    imp = { nome: String(x.nome_attivita || '').trim() || String(x.nome || '').trim() || 'l\'impresa', citta: x.citta || '', lavori: [...new Set(mest)], scelte: SCELTE_SCHEDA, scheda: true };
+  }
   else {
     // ⛔ con supabase-js 2.39.8 la chiamata NON ha .catch(): si usa try (trovato dal banco)
     let D = null;

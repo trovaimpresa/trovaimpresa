@@ -12,6 +12,10 @@
    il sito di esempio; nell'anteprima del pannello (bozza) non c'e'.
    La chiacchierata resta finché la scheda è aperta (sessionStorage), così
    passando da una pagina all'altra del sito non si perde.
+   13 dic 2026: anche sulla SCHEDA PUBBLICA (profilo-impresa.html), voluto da Alex.
+   Terzo argomento «opz»: campi = id del modulo della scheda, prima() = apre il
+   modulo prima di riempirlo, telefono = px dal fondo sul telefono (sopra la
+   barra Chiama/WhatsApp/Preventivo). Senza opz tutto resta come sul Sito Star.
    ===================================================================== */
 (function () {
   if (window.emiliaStar) return;
@@ -51,15 +55,18 @@
 
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
-  window.emiliaStar = function (sito, D) {
+  window.emiliaStar = function (sito, D, opz) {
     if (!sito || document.getElementById('em-bolla')) return;
+    opz = opz || {};
+    var C = Object.assign({ lavoro: 'm-lavoro', citta: 'm-citta', fretta: 'm-fretta', desc: 'm-desc', nome: 'm-nome' }, opz.campi || {});
     var nomeImp = (D && D.impresa && D.impresa.nome) || 'l\'impresa';
     var CHIAVE = 'emilia-star:' + sito;
     var chat = [];
     try { chat = JSON.parse(sessionStorage.getItem(CHIAVE) || '[]') || []; } catch (_) { chat = []; }
     var salva = function () { try { sessionStorage.setItem(CHIAVE, JSON.stringify(chat.slice(-30))); } catch (_) {} };
 
-    var st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
+    var st = document.createElement('style'); st.textContent = CSS +
+      (opz.telefono ? '@media(max-width:640px){#em-bolla{bottom:' + (+opz.telefono) + 'px}}' : ''); document.head.appendChild(st);
     var bolla = document.createElement('button'); bolla.id = 'em-bolla'; bolla.type = 'button'; bolla.setAttribute('aria-label', 'Apri Emilia, ti aiuta a chiedere il preventivo');
     var nome = document.createElement('button'); nome.id = 'em-nome'; nome.type = 'button'; nome.innerHTML = 'Emilia<small>ti aiuto a chiedere il preventivo</small>';
     var box = document.createElement('div'); box.id = 'em-box'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Emilia');
@@ -104,20 +111,21 @@
     }
 
     function metti(p) {
-      var sel = document.getElementById('m-lavoro');
+      if (typeof opz.prima === 'function') { try { opz.prima(); } catch (_) {} }
+      var sel = document.getElementById(C.lavoro);
       if (sel) {
         var c = Array.prototype.find.call(sel.options, function (o) { return o.text === p.lavoro; });
         sel.value = c ? c.value : 'Altro';
         sel.dispatchEvent(new Event('change', { bubbles: true }));
       }
       var put = function (id, v) { var el = document.getElementById(id); if (el && v) { el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); } };
-      put('m-citta', p.citta);
-      var fr = document.getElementById('m-fretta'); if (fr && p.fretta) fr.value = p.fretta;
-      put('m-desc', p.descrizione);
+      put(C.citta, p.citta);
+      var fr = document.getElementById(C.fretta); if (fr && p.fretta) fr.value = p.fretta;
+      put(C.desc, p.descrizione);
       chiudi();
-      var mod = document.getElementById('preventivo') || document.getElementById('modulo');
+      var mod = opz.prima ? null : (document.getElementById('preventivo') || document.getElementById('modulo'));
       if (mod) mod.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      var n = document.getElementById('m-nome');
+      var n = document.getElementById(C.nome);
       if (n && !n.value) setTimeout(function () { n.focus({ preventScroll: true }); }, 600);
     }
     msgs.addEventListener('click', function (e) {
