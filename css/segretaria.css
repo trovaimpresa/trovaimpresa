@@ -105,3 +105,11 @@
 .seg-sco-sel,.seg-sco-nuovo{margin-top:10px;width:100%;min-height:48px;font-size:17px;padding:8px 12px;border:2px solid #d8c8e4;border-radius:12px;background:#fff}
 .seg-sco-vai{width:100%;min-height:52px;font-size:19px;margin-top:6px}
 @media (max-width:760px){ .seg-sco-scelto{font-size:19px} .seg-sco-chip{flex:1 1 100%} }
+/* n. 3 «Quando un lavoro è finito» (13 dic 2026) */
+body.seg-fin-occ #overlay{visibility:hidden}
+.seg-fin-nota{font-size:16px;color:#5a4566;margin:10px 2px 0}
+.seg-fin-tot{font-size:30px;font-weight:800;color:#1b1b1f}
+.seg-fin-wa{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:10px 20px;border-radius:12px;background:#1f8f4e;color:#fff;font-size:18px;font-weight:700;text-decoration:none;margin-top:6px}
+.seg-fin-azioni{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px}
+.seg-fin-azioni .btn-primary{min-height:52px;font-size:18px;padding:10px 22px}
+@media (max-width:760px){ .seg-fin .sh-cols{display:flex;flex-direction:column} .seg-fin .sh-col:last-child{order:-1} .seg-fin-azioni .btn-primary,.seg-fin-wa{width:100%} }

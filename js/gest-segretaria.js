@@ -30,7 +30,7 @@
 const SEG_AUTO=[
   {id:"pagato",   ico:"💶", quando:"Quando il cliente paga",               fa:"Fattura alla commercialista e segnata «pagata»", costo:"Gratis",          gratis:true,  pronto:true},
   {id:"scontrino",ico:"🧾", quando:"Foto dello scontrino o della fattura", fa:"Spesa segnata sul lavoro giusto e mandata alla commercialista", costo:"1 credito a foto", gratis:false, pronto:true},
-  {id:"finito",   ico:"✅", quando:"Quando un lavoro è finito",            fa:"Fattura pronta da firmare e richiesta di recensione", costo:"1-2 crediti", gratis:false, pronto:false},
+  {id:"finito",   ico:"✅", quando:"Quando un lavoro è finito",            fa:"Fattura pronta da firmare e richiesta di recensione", costo:"Gratis",       gratis:true,  pronto:true},
   {id:"lettera",  ico:"✉️", quando:"Foto di una lettera (INPS, PEC, multa)", fa:"Ti spiega cosa vogliono e segna la scadenza", costo:"1 credito a foto", gratis:false, pronto:true},
   {id:"cantiere", ico:"🏗️", quando:"Quando apri un cantiere",             fa:"Pacchetto pronto: DURC, visura, patente a crediti, POS, assicurazione", costo:"Gratis", gratis:true, pronto:false},
   {id:"mese",     ico:"📅", quando:"A fine mese",                          fa:"Riassunto alla commercialista: entrate, spese, tasse in arrivo", costo:"Gratis", gratis:true, pronto:false}
@@ -222,7 +222,8 @@ function segLetCorto(t,max){
   if(x.length>max){ x=x.slice(0,max); const sp=x.lastIndexOf(" "); if(sp>max*0.6)x=x.slice(0,sp); x=x.replace(/[\s,.\-—]+$/,"")+"…"; }
   return x;
 }
-function segLetEuro(n){ return (Math.round((+n||0)*100)/100).toLocaleString("it-IT",{minimumFractionDigits:2,maximumFractionDigits:2})+" €"; }
+/* a mano: toLocaleString("it-IT") scrive «1464,00» senza il punto sotto i 10.000 (13 dic 2026, banco del n. 3) */
+function segLetEuro(n){ const c=Math.round(Math.abs(+n||0)*100); return ((+n||0)<0?"-":"")+String(Math.floor(c/100)).replace(/\B(?=(\d{3})+(?!\d))/g,".")+","+String(c%100).padStart(2,"0")+" €"; }
 /* gli avvisi che arriveranno DAVVERO (come le scadenze dei lavori): 30, 7, 1 giorno prima */
 function segLetAvvisi(g){
   const a=[[30,"30 giorni prima"],[7,"7 giorni prima"],[1,"il giorno prima"]].filter(x=>g>=x[0]).map(x=>x[1]);
@@ -704,4 +705,152 @@ document.addEventListener("click",e=>{
   if(v){e.preventDefault();segScoVai(v);return;}
   const a=e.target.closest&&e.target.closest("[data-seg-sco-annulla]");
   if(a){e.preventDefault();segScoAnnulla();}
+});
+
+/* ============================================================
+   AUTOMATISMO N. 3 — «QUANDO UN LAVORO È FINITO» (13 dic 2026,
+   anteprima e ok di Alex; gratis: l'AI non lavora)
+   Si TOCCA: «✔ Fatto» / «✔ Segna fatto» / «✔ Segna finita» su un lavoro
+   (dispatcher «stato-supa» in js/gest-finestre-eventi.js, che chiama
+   window.segFinito DOPO aver salvato lo stato «fatto»).
+   ⛔ Niente fattura nuova inventata: e' «Crea fattura» del lavoro
+      (fattDaUnLavoro: voci del preventivo accettato, acconti a dedurre,
+      IVA del preventivo, anche la pratica dello studio) salvata in BOZZA
+      con saveFattura. La finestra resta nascosta mentre Emilia la compila
+      (body.seg-fin-occ). Il numero lo prende solo quando l'impresa preme
+      «Emetti»: Emilia prepara, l'impresa firma.
+   ⛔ Se il lavoro sta gia' in una fattura non se ne fa un'altra; senza
+      importo e senza preventivo accettato la fattura non si fa (lo dice).
+   ⛔ La recensione: netlify/functions/segretaria-finito.js (copiata da
+      segretaria-pagata.js) manda al cliente l'email col link al modulo
+      della scheda pubblica e scrive la riga nel diario. Una volta sola per
+      lavoro. Senza email: «Chiedila su WhatsApp» col messaggio gia' scritto
+      (lo stesso testo di js/chiedi-recensione.js dei pannelli).
+   ============================================================ */
+let segFinOcc=false;
+async function segFinAccesa(){
+  try{
+    const uid=(typeof sbUid!=="undefined"&&sbUid)||window.sbUid; if(!uid||typeof sb==="undefined"||!sb)return false;
+    const r=await sb.from("gest_segretaria").select("acceso").eq("user_id",uid).eq("automatismo","finito").maybeSingle();
+    return !!(r&&!r.error&&r.data&&r.data.acceso);
+  }catch(e){return false;}
+}
+async function segFinFatturaDi(uid,lavId){
+  const r=await sb.from("gest_fattura_lavori").select("fattura_id").eq("user_id",uid).eq("lavoro_id",lavId);
+  const ids=(r&&r.data||[]).map(x=>x.fattura_id); if(!ids.length)return null;
+  const f=await sb.from("gest_fatture").select("id,numero,anno,stato").eq("user_id",uid).in("id",ids).is("eliminato_il",null).limit(1);
+  return f&&f.data&&f.data[0]||null;
+}
+function segFinAspetta(prova,ms){
+  return new Promise(ok=>{ const t0=Date.now(); (function giro(){ const x=prova(); if(x||Date.now()-t0>ms)return ok(x); setTimeout(giro,120); })(); });
+}
+/* «Crea fattura» del lavoro, compilata e salvata in bozza senza farla vedere */
+async function segFinBozza(uid,lavId){
+  if(typeof window.fattDaUnLavoro!=="function"||typeof window.saveFattura!=="function")return null;
+  document.body.classList.add("seg-fin-occ");
+  try{
+    await window.fattDaUnLavoro(lavId);
+    const btn=await segFinAspetta(()=>{
+      const b=document.querySelector('#sheet [data-action="save-fatt"]');
+      return b&&document.querySelector("#sheet #fatt-righe [data-riga]")?b:null;
+    },8000);
+    if(!btn||btn.getAttribute("data-id"))return null;     /* non si e' aperta, o era gia' una fattura vecchia */
+    await window.saveFattura(null);
+    await segFinAspetta(()=>!document.querySelector('#sheet [data-action="save-fatt"]'),3000);
+    return await segFinFatturaDi(uid,lavId);
+  }catch(e){ return null; }
+  finally{
+    if(document.querySelector('#sheet [data-action="save-fatt"]')&&typeof closeSheet==="function")closeSheet();
+    document.body.classList.remove("seg-fin-occ");
+  }
+}
+
+window.segFinito=async function(lavId){
+  if(segFinOcc)return null;
+  segFinOcc=true;     /* subito, prima di ogni await: due clic di fila = una fattura sola */
+  try{
+    if(!(await segFinAccesa()))return null;
+    const uid=(typeof sbUid!=="undefined"&&sbUid)||window.sbUid; if(!uid)return null;
+    const rl=await sb.from("gest_lavori").select("id,descrizione,dove,importo,cliente_id").eq("id",lavId).eq("user_id",uid).maybeSingle();
+    const l=rl&&rl.data; if(!l)return null;
+    if(typeof toast==="function")toast("Emilia prepara la fattura…");
+    /* 1) la fattura */
+    let fatt=await segFinFatturaDi(uid,lavId), esito="gia";
+    if(!fatt){
+      let conPrev=false;
+      if(!(+l.importo>0)){
+        try{ const p=await sb.from("gest_preventivi").select("id").eq("user_id",uid).eq("lavoro_id",lavId).eq("stato","accettato").is("eliminato_il",null).limit(1); conPrev=!!(p&&p.data&&p.data.length); }catch(e){}
+      }
+      if(+l.importo>0||conPrev){ fatt=await segFinBozza(uid,lavId); esito=fatt?"nuova":"non_riuscita"; }
+      else esito="manca_importo";
+    }
+    let acconti=0;
+    if(fatt&&esito==="nuova"){
+      try{ const rr=await sb.from("gest_fattura_righe").select("prezzo").eq("fattura_id",fatt.id); acconti=(rr&&rr.data||[]).filter(x=>+x.prezzo<0).length; }catch(e){}
+    }
+    /* 2) la recensione e la riga nel diario: il server */
+    let j={};
+    try{
+      const ss=await sb.auth.getSession(), tk=ss&&ss.data&&ss.data.session&&ss.data.session.access_token;
+      const rr=await fetch("/.netlify/functions/segretaria-finito",{method:"POST",
+        headers:{"Content-Type":"application/json","Authorization":"Bearer "+(tk||"")},
+        body:JSON.stringify({lavoro_id:lavId,fattura_id:fatt?fatt.id:"",fattura:esito})});
+      j=await rr.json().catch(()=>({}));
+    }catch(e){ j={}; }
+    if(j.codice==="spenta")return null;
+    try{ if(typeof rinfresca==="function")rinfresca("fatture","riepilogo","lavori"); }catch(e){}
+    segFinMostra({l:l,fatt:fatt,esito:esito,acconti:acconti,j:j});
+    const s=document.getElementById("segretaria"); if(s&&s.classList.contains("active"))renderSegretaria();
+    return j;
+  }finally{ segFinOcc=false; }
+};
+
+/* il messaggio per WhatsApp: lo stesso dei pannelli (js/chiedi-recensione.js) */
+function segFinMsg(imp){
+  const chi=String(imp&&imp.nome||"").trim();
+  return [chi?("Buongiorno, sono "+chi+"."):"Buongiorno,",
+    "Se si è trovato bene con il lavoro che abbiamo fatto, mi farebbe piacere una sua recensione: ci vogliono due minuti e mi aiuta molto a farmi conoscere.",
+    "Grazie!","","https://trovaimpresa.com/profilo-impresa?id="+encodeURIComponent(imp.id)+"#recensioni"].join("\n");
+}
+function segFinWa(imp,tel){
+  let n=String(tel||"").replace(/[^\d+]/g,"").replace(/^\+/,"").replace(/^00/,"");
+  if(/^3\d{8,9}$/.test(n))n="39"+n;
+  return "https://wa.me/"+(/^\d{10,15}$/.test(n)?n:"")+"?text="+encodeURIComponent(segFinMsg(imp));
+}
+
+function segFinMostra(R){
+  const l=R.l, j=R.j||{}, cli=(j.cliente&&j.cliente.nome)||"", imp=j.impresa||null;
+  const lav=segScoLav(), Lav=lav.charAt(0).toUpperCase()+lav.slice(1);
+  const nomeLav=String(l.descrizione||"").trim()||(lav==="pratica"?"Pratica":"Lavoro");
+  const ok=t=>'<li class="ok"><span class="seg-let-v">✔</span><span>'+t+'</span></li>';
+  const no=t=>'<li class="no"><span class="seg-let-v">!</span><span>'+t+'</span></li>';
+  let fatti="";
+  if(R.esito==="nuova")fatti+=ok("Ho preparato la <b>fattura in bozza</b>"+(R.acconti?" e ho tolto "+(R.acconti===1?"l'acconto che avevi":"gli acconti che avevi")+" già fatturato":"")+". Manca solo la tua firma: aprila e premi «Emetti».");
+  else if(R.esito==="gia")fatti+=ok("La fattura di "+(lav==="pratica"?"questa pratica":"questo lavoro")+" c'era già"+(R.fatt&&R.fatt.numero?" (n. "+esc(String(R.fatt.numero))+")":", in bozza")+": non ne ho fatta un'altra.");
+  else if(R.esito==="manca_importo")fatti+=no("La fattura non l'ho fatta: "+(lav==="pratica"?"la pratica":"il lavoro")+" non ha un importo. Scrivilo e premi «Crea fattura».");
+  else fatti+=no("La fattura non sono riuscita a prepararla. Falla da «Crea fattura».");
+  const rec=j.recensione||"";
+  if(rec==="email")fatti+=ok("Ho chiesto la <b>recensione</b>"+(cli?" a "+esc(cli):"")+" per email ("+esc(j.a||"")+").");
+  else if(rec==="gia")fatti+=ok("La recensione l'avevo già chiesta: non la richiedo.");
+  else if(rec==="senza_scheda")fatti+=no("La recensione non l'ho chiesta: non hai ancora la scheda su TrovaImpresa.");
+  else if(imp&&(rec==="senza_email"||rec==="impresa"||rec==="sito"||rec==="quota"||rec==="non_partita")){
+    fatti+=no((rec==="senza_email"?(cli?esc(cli):"Il cliente")+" non ha l'email":"Oggi l'email non è partita")+": la recensione chiedila tu su WhatsApp, il messaggio è già scritto.")
+      + '<li class="seg-let-data"><a class="seg-fin-wa" href="'+esc(segFinWa(imp,j.cliente&&j.cliente.telefono))+'" target="_blank" rel="noopener">Chiedila su WhatsApp</a></li>';
+  }else fatti+=no("La richiesta di recensione non è partita. Riprova fra poco.");
+  const tot=j.totale!=null&&R.fatt?'<div class="seg-let-r"><span>Da incassare</span><div class="seg-fin-tot">'+segLetEuro(j.totale)+'</div></div>':"";
+  const righe='<div class="seg-let-tre">'
+    + '<div class="seg-let-r"><span>'+Lav+'</span><b>'+esc(nomeLav+(l.dove?" — "+l.dove:""))+'</b></div>'
+    + (cli?'<div class="seg-let-r"><span>Cliente</span><b>'+esc(cli)+'</b></div>':"")
+    + tot+'</div>'
+    + (tot&&R.acconti?'<p class="seg-fin-nota">Totale della fattura, già tolto quello che avevi fatturato come acconto.</p>':"");
+  const apri=R.fatt&&!R.fatt.numero?'<div class="seg-fin-azioni"><button type="button" class="btn-primary" data-seg-fin-apri="'+esc(String(l.id))+'">Apri la fattura e firmala</button></div>'
+           :R.fatt?'<div class="seg-fin-azioni"><button type="button" class="btn-primary" data-seg-fin-apri="'+esc(String(l.id))+'">Apri la fattura</button></div>':"";
+  openSheetGrande('<span class="seg-let-h">Emilia ha chiuso '+(lav==="pratica"?"la pratica":"il lavoro")+'</span><span class="fi-urg verde">Finit'+(lav==="pratica"?"a":"o")+'</span>',
+    '<div class="seg-fin"><div class="sh-cols"><div class="sh-col"><div class="sh-b"><div class="sh-tit">'+(lav==="pratica"?"La pratica":"Il lavoro")+'</div>'+righe+'</div></div>'
+    + '<div class="sh-col"><div class="sh-b seg-let-fatto"><div class="sh-tit">Cosa ho già fatto io</div><ul class="seg-let-ul">'+fatti+'</ul>'+apri+'</div></div></div></div>',
+    '<button class="btn" data-action="close">Dopo</button>');
+}
+document.addEventListener("click",e=>{
+  const a=e.target.closest&&e.target.closest("[data-seg-fin-apri]");
+  if(a&&typeof window.fattDaUnLavoro==="function"){e.preventDefault();window.fattDaUnLavoro(a.getAttribute("data-seg-fin-apri"));}
 });

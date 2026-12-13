@@ -779,6 +779,10 @@
          calendario il pallino restava del colore vecchio. */
       rinfresca("lavori","riepilogo","agenda","calendario");
       if(v==="fatto"&&typeof window.tiSpunta==="function")window.tiSpunta(_proSt?"Pratica finita":"Lavoro finito"); else toast(_proSt?(v==="fatto"?"Pratica finita":"Pratica riaperta: «Da preparare»"):"Stato: "+(statoLabel[v]||v));
+      /* 13 dic 2026 — la segretaria n. 3 (js/gest-segretaria.js): se l'interruttore
+         «Quando un lavoro è finito» è acceso, Emilia prepara la fattura in bozza e
+         chiede la recensione. Spento, o noleggio (non ha la segretaria): non fa niente. */
+      if(v==="fatto"&&typeof window.segFinito==="function")window.segFinito(id);
       return;
     }
     /* Dal lavoro: prima questo pulsante scriveva a mano "fatturato" sul lavoro,
