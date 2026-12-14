@@ -29,6 +29,7 @@
    ============================================================ */
 const SEG_AUTO=[
   {id:"pagato",   ico:"💶", quando:"Quando il cliente paga",               fa:"Fattura alla commercialista e segnata «pagata»", costo:"Gratis",          gratis:true,  pronto:true},
+  {id:"nonpaga",  ico:"⏰", quando:"Quando il cliente non paga",           fa:"Messaggio gentile a 7 e 15 giorni, lettera di sollecito a 30", costo:"Gratis", gratis:true, pronto:true},
   {id:"scontrino",ico:"🧾", quando:"Foto dello scontrino o della fattura", fa:"Spesa segnata sul lavoro giusto e mandata alla commercialista", costo:"1 credito a foto", gratis:false, pronto:true},
   {id:"finito",   ico:"✅", quando:"Quando un lavoro è finito",            fa:"Fattura pronta da firmare e richiesta di recensione", costo:"Gratis",       gratis:true,  pronto:true},
   {id:"lettera",  ico:"✉️", quando:"Foto di una lettera (INPS, PEC, multa)", fa:"Ti spiega cosa vogliono e segna la scadenza", costo:"1 credito a foto", gratis:false, pronto:true},
@@ -77,6 +78,7 @@ function segCard(a){
     + (on&&a.id==="mese"?segMeseBottone():'')
     + (on&&(a.id==="pagato"||a.id==="scontrino"||a.id==="mese")&&segComm!==null?segAChi():'')
     + (on&&a.id==="lettera"?segLetBottoni():'')
+    + (on&&a.id==="nonpaga"?segNpBottone():'')
     + (on&&ultima?'<div class="seg-ultima">Ultima cosa: <b>'+segData(ultima.creato)+'</b> — '+esc(ultima.testo)+'</div>':'')
     + '</div>';
 }
@@ -1178,4 +1180,183 @@ document.addEventListener("click",e=>{
     if(++n<900)setTimeout(giro,2000);
   };
   setTimeout(giro,1500);
+})();
+
+
+/* ============================================================
+   AUTOMATISMO N. 7 — «QUANDO IL CLIENTE NON PAGA» (14 dic 2026,
+   idea 1 della lista scelta da Alex). GRATIS: l'AI non lavora.
+   Si TOCCA: la fattura che diventa rossa «Scaduta, non pagata».
+   ⛔ NIENTE DI NUOVO SUI SOLLECITI: e' la scala di «Farsi pagare»
+      (js/gest-fisco.js) che Emilia sale da sola:
+        - i testi sono fpTesto(f,1) e fpTesto(f,2), tali e quali;
+        - le fatture sono quelle di fpCaricaAperte (tutti i reparti, il
+          resto da incassare tolti gli acconti);
+        - ogni passo fatto e' una riga di gest_solleciti: «Farsi pagare» la
+          vede e dice «Fatto: passo 1 di 4».
+   QUANDO (segNpProssimo — COPIA nel server segretaria-nonpaga.js):
+        - scaduta da 7 giorni   → passo 1 «messaggio gentile»
+        - scaduta da 15 giorni  → passo 2 «sollecito deciso»
+        - scaduta da 30 giorni  → passo 3 «lettera»: Emilia la prepara, NON
+          la manda (si firma e si manda via PEC: «L'ho mandata» la segna)
+        - fra un passo e l'altro almeno 7 giorni; scaduta da piu' di 30
+          giorni e mai scritto → subito la lettera.
+   COME: all'ingresso nel gestionale (vedetta, come il fine mese).
+        - cliente con email → la manda il server, da solo, dalle 8 alle 20;
+        - solo telefono → messaggio gia' scritto, UN tocco su WhatsApp
+          (WhatsApp da solo non si puo': serve la piattaforma di Meta);
+        - ogni cosa una volta sola (diario, link_id «fattura:passo»).
+   ============================================================ */
+const SEG_NP_SOGLIA=[0,7,15,30];
+const SEG_NP_PAUSA=7;
+let segNpOcc=false, segNpDaMandare=[], segNpUltimi=[];
+/* f: {ritardo, passo, giorniDalPasso} → 0 (niente) | 1 | 2 | 3 */
+function segNpProssimo(f){
+  const rit=+f.ritardo||0, p=+f.passo||0, dal=f.giorniDalPasso==null?null:+f.giorniDalPasso;
+  if(rit<SEG_NP_SOGLIA[1]||p>=3)return 0;
+  if(p===0)return rit>=SEG_NP_SOGLIA[3]?3:1;
+  if(dal!=null&&dal<SEG_NP_PAUSA)return 0;
+  const n=p+1;
+  return rit>=SEG_NP_SOGLIA[n]?n:0;
+}
+function segNpBottone(){
+  const n=segNpDaMandare.length;
+  if(!n)return '';
+  return '<div class="seg-let seg-np-b"><button type="button" class="seg-let-btn seg-let-btn--pieno" data-seg-np-apri><span class="seg-let-ic">💬</span><span>'
+    + (n===1?'1 messaggio da mandare su WhatsApp':n+' messaggi da mandare su WhatsApp')+'</span></button></div>';
+}
+function segNpCli(f){ return String(f&&(f.cli&&f.cli.nome||f.cli_nome)||"il cliente").trim(); }
+function segNpWa(f,testo){
+  const n=typeof fpTel==="function"?fpTel(f.cli&&f.cli.telefono):"";
+  return "https://wa.me/"+(/^\d{10,15}$/.test(n)?n:"")+"?text="+encodeURIComponent(testo);
+}
+async function segNpAccesa(){
+  try{
+    const uid=(typeof sbUid!=="undefined"&&sbUid)||window.sbUid; if(!uid||typeof sb==="undefined"||!sb)return false;
+    const r=await sb.from("gest_segretaria").select("acceso").eq("user_id",uid).eq("automatismo","nonpaga").maybeSingle();
+    return !!(r&&!r.error&&r.data&&r.data.acceso);
+  }catch(e){return false;}
+}
+async function segNpDetti(uid){
+  try{
+    const r=await sb.from("gest_segretaria_diario").select("link_id").eq("user_id",uid).eq("automatismo","nonpaga").limit(1000);
+    if(!r||r.error)return null;
+    return (r.data||[]).map(x=>String(x.link_id||""));
+  }catch(e){ return null; }
+}
+async function segNpDiario(uid,link,testo){
+  try{
+    const q=await sb.from("gest_segretaria_diario").insert({user_id:uid,automatismo:"nonpaga",testo:String(testo).slice(0,300),link_tipo:"fattura",link_id:link}).select("id");
+    return !!(q&&!q.error&&q.data&&q.data.length);
+  }catch(e){ return false; }
+}
+function segNpRiga(f){ return "fattura "+fpNumFatt(f)+", "+segLetEuro(f.importo); }
+
+/* manuale=true: dal pulsante della card (riapre la finestra anche senza novita') */
+async function segNonPaga(manuale){
+  if(segNpOcc)return null;
+  segNpOcc=true;
+  try{
+    if(!(await segNpAccesa()))return null;
+    const uid=(typeof sbUid!=="undefined"&&sbUid)||window.sbUid; if(!uid)return null;
+    if(typeof fpCaricaAperte!=="function"||typeof fpTesto!=="function")return null;
+    const L=await fpCaricaAperte();
+    if(!L||L.errore)return null;
+    const detti=await segNpDetti(uid); if(detti===null)return null;
+    const fatti=[]; segNpDaMandare=[];
+    let tk=null;
+    for(const f of L.lista){
+      const n=segNpProssimo(f); if(!n)continue;
+      const link=String(f.id)+":"+n;
+      if(n===3){
+        if(detti.indexOf(link)<0&&await segNpDiario(uid,link,"Lettera di sollecito pronta per "+segNpCli(f)+" ("+segNpRiga(f)+"): firmala e mandala via PEC."))
+          fatti.push({f:f,n:3,esito:"lettera"});
+        continue;
+      }
+      if(!tk){ const ss=await sb.auth.getSession(); tk=ss&&ss.data&&ss.data.session&&ss.data.session.access_token; }
+      const testo=fpTesto(f,n);
+      let j={};
+      try{
+        const rr=await fetch("/.netlify/functions/segretaria-nonpaga",{method:"POST",
+          headers:{"Content-Type":"application/json","Authorization":"Bearer "+(tk||"")},
+          body:JSON.stringify({fattura_id:f.id,passo:n,testo:testo})});
+        j=await rr.json().catch(()=>({}));
+      }catch(e){ j={}; }
+      if(j.codice==="spenta")return null;
+      if(j.esito==="email"&&!j.gia)fatti.push({f:f,n:n,esito:"email",a:j.a});
+      else if(j.esito==="whatsapp"){ const x={f:f,n:n,esito:"whatsapp",testo:testo}; segNpDaMandare.push(x); if(!j.gia)fatti.push(x); }
+      else if(j.esito==="nessun_contatto"&&!j.gia)fatti.push({f:f,n:n,esito:"nessuno"});
+    }
+    const s=document.getElementById("segretaria"); if(s&&s.classList.contains("active"))renderSegretaria();
+    if(fatti.length||(manuale&&segNpDaMandare.length))segNpMostra(fatti.length?fatti:segNpDaMandare);
+    return fatti;
+  }finally{ segNpOcc=false; }
+}
+
+function segNpMostra(fatti){
+  const ok=t=>'<li class="ok"><span class="seg-let-v">✔</span><span>'+t+'</span></li>';
+  const no=t=>'<li class="no"><span class="seg-let-v">!</span><span>'+t+'</span></li>';
+  const nome={1:"il messaggio gentile",2:"il sollecito"};
+  let li="", soldi=0; const chi={};
+  fatti.forEach(x=>{
+    const f=x.f, c=esc(segNpCli(f)), sc=f.ritardo===1?"1 giorno":f.ritardo+" giorni";
+    if(!chi[f.id]){ chi[f.id]=1; soldi+=+f.importo||0; }
+    const fa="Fattura "+esc(fpNumFatt(f))+", "+segLetEuro(f.importo)+", scaduta da "+sc+".";
+    if(x.esito==="email")li+=ok("Ho mandato "+nome[x.n]+" a <b>"+c+"</b> per email ("+esc(x.a||"")+"). "+fa);
+    else if(x.esito==="whatsapp")li+=no("<b>"+c+"</b> non ha l'email: "+nome[x.n]+" è già scritto, mandalo tu su WhatsApp. "+fa)
+      + '<li class="seg-let-data"><a class="seg-np-wa" href="'+esc(segNpWa(f,x.testo))+'" target="_blank" rel="noopener" data-seg-np-wa="'+esc(String(f.id))+'" data-n="'+x.n+'">Manda su WhatsApp</a></li>';
+    else if(x.esito==="nessuno")li+=no("<b>"+c+"</b> non ha né email né telefono: scrivili nella scheda del cliente. "+fa);
+    else if(x.esito==="lettera")li+=ok("Ho preparato la <b>lettera di sollecito</b> per <b>"+c+"</b>. "+fa+" Firmala e mandala via PEC.")
+      + '<li class="seg-let-data"><button type="button" class="seg-np-lett" data-seg-np-lett="'+esc(String(f.id))+'">Apri la lettera</button></li>';
+  });
+  segNpUltimi=fatti;
+  openSheetGrande('<span class="seg-let-h">Emilia ha scritto a chi non paga</span><span class="fi-urg rosso">Scadute</span>',
+    '<div class="seg-fin"><div class="sh-cols"><div class="sh-col"><div class="sh-b"><div class="sh-tit">Ti devono ancora</div>'
+    + '<div class="seg-let-tre"><div class="seg-let-r"><span>Da incassare</span><div class="seg-fin-tot">'+segLetEuro(soldi)+'</div></div>'
+    + '<div class="seg-let-r"><span>Clienti</span><b>'+Object.keys(chi).length+'</b></div></div>'
+    + '<p class="seg-fin-nota">Quando ti pagano premi «Ha pagato»: Emilia si ferma da sola.</p></div></div>'
+    + '<div class="sh-col"><div class="sh-b seg-let-fatto"><div class="sh-tit">Cosa ho già fatto io</div><ul class="seg-let-ul">'+li+'</ul></div></div></div></div>',
+    '<button class="btn" data-action="close">Dopo</button><button class="btn-primary" data-seg-np-vai>Vedi tutte in «Farsi pagare»</button>');
+}
+document.addEventListener("click",async e=>{
+  const w=e.target.closest&&e.target.closest("[data-seg-np-wa]");
+  if(w){
+    /* il link si apre da solo (href): qui si segna il passo, come «WhatsApp» di Farsi pagare */
+    const id=w.getAttribute("data-seg-np-wa"), n=+w.getAttribute("data-n");
+    const x=segNpUltimi.find(y=>String(y.f.id)===String(id)&&y.n===n);
+    if(x&&typeof fpSegna==="function"&&await fpSegna(id,n,"whatsapp",x.testo)){
+      segNpDaMandare=segNpDaMandare.filter(y=>!(String(y.f.id)===String(id)&&y.n===n));
+      const li=w.closest("li"); if(li){ li.className="ok"; li.innerHTML='<span class="seg-let-v">✔</span><span>Mandato. Ti dico io se serve il passo dopo.</span>'; }
+      const s=document.getElementById("segretaria"); if(s&&s.classList.contains("active"))segDisegna();
+    }
+    return;
+  }
+  const l=e.target.closest&&e.target.closest("[data-seg-np-lett]");
+  if(l){
+    e.preventDefault();
+    const x=segNpUltimi.find(y=>String(y.f.id)===String(l.getAttribute("data-seg-np-lett")));
+    if(x&&typeof fpApri==="function"){ if(!fpCache.some(y=>String(y.id)===String(x.f.id)))fpCache.push(x.f); fpApri(x.f.id,3); }
+    return;
+  }
+  if(e.target.closest&&e.target.closest("[data-seg-np-vai]")){
+    e.preventDefault(); if(typeof closeSheet==="function")closeSheet();
+    if(typeof window.fpVai==="function")window.fpVai("pagare");
+    const nb=document.querySelector('nav.tabs button[data-tab="fisco"]'); if(nb)nb.click();
+    return;
+  }
+  if(e.target.closest&&e.target.closest("[data-seg-np-apri]")){ e.preventDefault(); if(segNpDaMandare.length)segNpMostra(segNpDaMandare); else segNonPaga(true); }
+});
+window.segNonPaga=segNonPaga;
+/* all'ingresso: dopo il fine mese, quando nessuna finestra e' aperta */
+(function segNpVedetta(){
+  let n=0;
+  const giro=()=>{
+    if(window.TI_GIRO)return;
+    const uid=(typeof sbUid!=="undefined"&&sbUid)||window.sbUid;
+    const dentro=typeof cur!=="undefined"&&!!cur&&!!document.querySelector("section.active");
+    const ov=document.getElementById("overlay"), libero=!ov||!ov.classList.contains("open");
+    if(uid&&dentro&&libero&&!segMeseOcc&&typeof sb!=="undefined"&&sb&&n>=2){ segNonPaga(false); return; }
+    if(++n<900)setTimeout(giro,2000);
+  };
+  setTimeout(giro,6000);
 })();
