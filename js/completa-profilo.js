@@ -18,6 +18,12 @@
    - Usa le cose della pagina: `sb`, `impresaCorrente`, preparaFileUpload,
      caricaLogoImpresa, showSectionById, doLogout.
    - Esposto: window.tiProfilo (ultimo stato) · window.tiProfiloAggiorna().
+   - 14 dic 2026 (ok di Alex sull'anteprima): LOGO AUTOMATICO. Le imprese
+     bloccate si fermavano su foto + logo. A chi non ha il logo si propone un
+     tondo blu a quadretti con le iniziali e bordo arancione: «Usa questo
+     logo» lo disegna su un canvas e lo carica con caricaLogoImpresa (stessa
+     strada del logo caricato a mano). Sotto le foto: «Vanno bene anche foto
+     fatte col telefono».
    ============================================================ */
 (function () {
   'use strict';
@@ -52,6 +58,7 @@
     '#tpi textarea{min-height:120px;line-height:1.5}',
     '#tpi textarea.tpi-lilla{border-color:#b57edc;background:#f6effb;color:#4a1d63}',
     '#tpi .tpi-btn{font:inherit;font-size:18px;font-weight:700;border:0;border-radius:10px;padding:12px 20px;cursor:pointer;color:#fff;background:#0066ff;white-space:nowrap;text-decoration:none;display:inline-block}',
+    '#tpi .tpi-btn.arancio{background:#ff8800}#tpi .tpi-logo.auto{width:110px;height:110px;flex:0 0 110px}',
     '#tpi .tpi-btn.lil{background:#6d2e8f}#tpi .tpi-btn.bianco{background:#fff;color:#0a2a4d;border:2px solid #cbd5e1}',
     '#tpi .tpi-btn:disabled{opacity:.6;cursor:wait}',
     '#tpi .tpi-fila{display:flex;gap:10px;flex-wrap:wrap;align-items:center}',
@@ -79,6 +86,48 @@
     return Math.max(0, n - (7 - soglia));
   }
   window._tpiMancano = mancano;
+
+  /* LOGO AUTOMATICO — le iniziali dal nome, senza le parole di forma
+     giuridica (srl, sas, di…). Due parole → due iniziali; una → una. */
+  var VUOTE = /^(s\.?r\.?l\.?s?|s\.?a\.?s\.?|s\.?n\.?c\.?|s\.?p\.?a\.?|srls?|sas|snc|spa|di|de|del|della|e|ed|&|il|la|lo|le|gli|i|ditta|impresa|soc|societa|società)$/i;
+  function iniziali(nome) {
+    var parole = String(nome || '').replace(/[^\p{L}\p{N}&.'’\s]/gu, ' ').split(/\s+/).filter(function (w) { return w && !VUOTE.test(w) && /[\p{L}\p{N}]/u.test(w); });
+    if (!parole.length) parole = String(nome || '').split(/\s+/).filter(function (w) { return /[\p{L}\p{N}]/u.test(w); });
+    var a = parole.slice(0, 2).map(function (w) { return (w.match(/[\p{L}\p{N}]/u) || [''])[0]; }).join('');
+    return (a || 'TI').toUpperCase();
+  }
+  window._tpiIniziali = iniziali;
+  function disegnaLogo(testo) {
+    var L = 512, cv = document.createElement('canvas'); cv.width = cv.height = L;
+    var x = cv.getContext('2d');
+    x.fillStyle = '#0a2a4d'; x.fillRect(0, 0, L, L);
+    x.strokeStyle = 'rgba(255,255,255,.09)'; x.lineWidth = 2;
+    for (var g = 0; g <= L; g += 40) { x.beginPath(); x.moveTo(g, 0); x.lineTo(g, L); x.moveTo(0, g); x.lineTo(L, g); x.stroke(); }
+    x.strokeStyle = '#ff8800'; x.lineWidth = 22; x.beginPath(); x.arc(L / 2, L / 2, L / 2 - 16, 0, Math.PI * 2); x.stroke();
+    x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.font = 'bold ' + (testo.length > 1 ? 200 : 240) + 'px "Trebuchet MS",Arial,sans-serif';
+    x.fillText(testo, L / 2, L / 2 + 12);
+    return cv;
+  }
+  var _logoAuto = null;   /* { testo, url } — si ridisegna solo se cambia il nome */
+  function logoAuto() {
+    var imp = impresa() || {}, t = iniziali(imp.nome_attivita || imp.nome);
+    if (!_logoAuto || _logoAuto.testo !== t) { try { _logoAuto = { testo: t, url: disegnaLogo(t).toDataURL('image/png') }; } catch (e) { _logoAuto = { testo: t, url: '' }; } }
+    return _logoAuto;
+  }
+  async function usaLogoAuto(b) {
+    if (typeof window.caricaLogoImpresa !== 'function') { nota('tpi-logo-n', 'Non sono riuscito a salvare il logo. Riprova.', 'err'); return; }
+    b.disabled = true; nota('tpi-logo-n', 'Salvo…');
+    try {
+      var blob = await new Promise(function (ok) { disegnaLogo(logoAuto().testo).toBlob(ok, 'image/png'); });
+      if (!blob) throw new Error('canvas');
+      var file = new File([blob], 'logo.png', { type: 'image/png' });
+      await window.caricaLogoImpresa({ target: { files: [file] } });
+      await aggiorna();
+      var s = _stato || {};
+      if (!s.logo) throw new Error('non salvato');
+    } catch (er) { b.disabled = false; nota('tpi-logo-n', 'Non sono riuscito a salvare il logo. Riprova.', 'err'); }
+  }
 
   function riga(ok, nome, dentro) {
     return '<div class="tpi-riga ' + (ok ? 'si' : 'no') + '"><div class="tpi-seg">' + (ok ? '✓' : '✗') + '</div>' +
@@ -110,13 +159,20 @@
       riga(s.telefono, 'Telefono', '<input id="tpi-tel" type="tel" inputmode="tel" placeholder="Es. 333 123 4567" value="' + esc(imp.telefono || '') + '"><div class="tpi-nota" id="tpi-tel-n"></div>') +
       riga(s.citta, 'Città', s.citta ? '<span class="tpi-val">' + esc(imp.citta || '') + '</span>' : '<a class="tpi-btn bianco" href="/modifica-profilo.html">Aggiungi la città</a>') +
       riga(s.mestiere, 'Mestiere', s.mestiere ? '<span class="tpi-val">' + esc(imp.mestiere || (imp.mestieri || [])[0] || '') + '</span>' : '<a class="tpi-btn bianco" href="/modifica-profilo.html">Scegli il mestiere</a>') +
-      riga(s.logo, 'Logo', '<div class="tpi-fila"><div class="tpi-logo"' + (imp.logo_url ? ' style="background-image:url(\'' + esc(imp.logo_url) + '\')"' : '') + '></div>' +
-        '<label class="tpi-btn bianco">' + (s.logo ? 'Cambia' : 'Carica il logo') + '<input type="file" accept="image/*" data-tpi="logo" hidden></label><span class="tpi-nota" id="tpi-logo-n"></span></div>') +
+      (s.logo
+        ? riga(true, 'Logo', '<div class="tpi-fila"><div class="tpi-logo"' + (imp.logo_url ? ' style="background-image:url(\'' + esc(imp.logo_url) + '\')"' : '') + '></div>' +
+            '<label class="tpi-btn bianco">Cambia<input type="file" accept="image/*" data-tpi="logo" hidden></label><span class="tpi-nota" id="tpi-logo-n"></span></div>')
+        : riga(false, 'Logo', '<div class="tpi-fila"><div class="tpi-logo auto"' + (logoAuto().url ? ' style="background-image:url(\'' + logoAuto().url + '\')"' : '') + '></div>' +
+            '<div><div class="tpi-val" style="font-weight:700;margin-bottom:8px">Non hai un logo? Te l\'abbiamo fatto noi con le tue iniziali.</div>' +
+            '<div class="tpi-fila"><button type="button" class="tpi-btn arancio" data-tpi="logo-auto">Usa questo logo</button>' +
+            '<label class="tpi-btn bianco">Carico il mio logo<input type="file" accept="image/*" data-tpi="logo" hidden></label></div>' +
+            '<span class="tpi-nota" id="tpi-logo-n">Puoi cambiarlo quando vuoi.</span></div></div>')) +
       riga(s.piva, 'Partita IVA', '<input id="tpi-piva" inputmode="numeric" placeholder="11 cifre" maxlength="16" value="' + esc(s.piva_testo || '') + '"><div class="tpi-nota" id="tpi-piva-n"></div>') +
       riga(s.descrizione, 'Descrizione', '<textarea id="tpi-descr" maxlength="500" data-no-dettato placeholder="Cosa fai, in che zona lavori, come lavori.">' + esc(testoDescr) + '</textarea>' +
         '<div class="tpi-fila" style="margin-top:8px"><button type="button" class="tpi-btn lil" data-tpi="emilia">&#10022; Emilia la scrive per te</button>' +
         '<button type="button" class="tpi-btn" data-tpi="salva-descr">Salva</button><span class="tpi-nota" id="tpi-descr-n"></span></div>') +
-      riga(s.foto, '3 foto dei lavori', '<div class="tpi-fila">' + slot + '<span class="tpi-nota" id="tpi-foto-n">' + (nFoto ? 'Ne hai ' + nFoto : '') + '</span></div>') +
+      riga(s.foto, '3 foto dei lavori', '<div class="tpi-fila">' + slot + '<span class="tpi-nota" id="tpi-foto-n">' + (nFoto ? 'Ne hai ' + nFoto : '') + '</span></div>' +
+        (nFoto < 3 ? '<div class="tpi-val" style="font-weight:700;margin-top:8px">Vanno bene anche foto fatte col telefono.</div>' : '')) +
       '<div class="tpi-giu"><span class="tpi-msg' + (m ? '' : ' ok') + '">' + (m ? 'Compila le caselle rosse' : 'Fatto!') + '</span>' +
       '<button type="button" class="tpi-accedi' + (m ? '' : ' on') + '" data-tpi="accedi"' + (m ? ' aria-disabled="true"' : '') + '>Accedi al sito &rarr;</button></div></div>';
     var ta = box.querySelector('#tpi-descr');
@@ -218,6 +274,7 @@
     if (a === 'esci') { if (typeof window.doLogout === 'function') window.doLogout(); else location.href = '/'; return; }
     if (a === 'richieste') { chiudi(true); if (typeof window.showSectionById === 'function') window.showSectionById('preventivi'); return; }
     if (a === 'emilia') { emilia(b); return; }
+    if (a === 'logo-auto') { usaLogoAuto(b); return; }
     if (a === 'salva-descr') {
       var ta = document.getElementById('tpi-descr'), t = ta.value.trim();
       if (t.length < DESCR_MIN) { nota('tpi-descr-n', 'Servono almeno ' + DESCR_MIN + ' lettere (ne hai ' + t.length + '). Scrivi ancora o fatti aiutare da Emilia.', 'err'); ta.focus(); return; }
