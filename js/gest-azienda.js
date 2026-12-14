@@ -267,6 +267,14 @@ const avHtml=`
         <div class="sh-nota">Si parte da 30 crediti; <b class="az-rosso">sotto 15 non si può operare in cantiere</b>. Il Riepilogo ti avvisa già sotto 20, così hai tempo di recuperarli. È dell'impresa, non del singolo dipendente. Aggiornalo tu quando cambia: non si può leggere da solo dal portale.</div>
       </div>`}
 
+      ${ruoloUtente==='professionista'?"":`
+      <div class="sh-b" id="a-dico-b">
+        <div class="sh-tit">Impianti: dichiarazione di conformità</div>
+        <div class="field"><label>Camera di Commercio e numero REA</label><input id="a-dico-rea" value="${esc(a.dico_rea||"")}" placeholder="Es. Rieti, REA RI-123456"></div>
+        <div class="field"><label>Responsabile tecnico</label><input id="a-dico-tec" value="${esc(a.dico_tecnico||"")}" placeholder="Nome e cognome"></div>
+        <div class="sh-nota">Escono nella dichiarazione che Emilia prepara quando finisci un impianto.</div>
+      </div>`}
+
       ${avHtml}
       ${window.avvTelHtml?window.avvTelHtml():""}
 
@@ -351,6 +359,11 @@ const avHtml=`
     }
     /* 16 nov 2026 — chi firma il computo (solo studio) */
     if($("#a-tecnico"))row.tecnico_firma = v("#a-tecnico")||null;
+    /* 14 dic 2026 — la dichiarazione di conformità (segretaria n. 8): solo impresa e artigiano */
+    if($("#a-dico-rea")||$("#a-dico-tec")){
+      row.dico_rea     = v("#a-dico-rea")||null;
+      row.dico_tecnico = v("#a-dico-tec")||null;
+    }
     /* riepilogo del lunedì: la casella c'e' per tutti i ruoli, quindi qui non
        serve la precauzione della patente e della polizza */
     if($("#a-rieplun"))row.riepilogo_lunedi=!!$("#a-rieplun").checked;
@@ -374,7 +387,7 @@ const avHtml=`
                "cod_fiscale","cap","citta","prov","regime_fiscale","sdi_codice","sdi_pec",
                "pol_compagnia","pol_numero","pol_massimale","pol_scadenza",
                "riepilogo_lunedi","avvisi_esclusi","avvisi_solo_lunedi","tariffa_oraria",
-               "albo_nome","albo_numero","tecnico_firma","inizio_attivita","ateco"];
+               "albo_nome","albo_numero","tecnico_firma","inizio_attivita","ateco","dico_rea","dico_tecnico"];
     const tolte=[];
     while(error){
       const c=OPZ.find(x=>!tolte.includes(x)&&(error.message||"").indexOf(x)>=0);
@@ -392,4 +405,6 @@ const avHtml=`
     }
     if(error){toast("Errore: "+error.message);return;}
     closeSheet();toast("Dati azienda salvati ✔");
+    /* 14 dic 2026 — aperto da «Scrivili» nella dichiarazione di conformità: torna lì */
+    try{ if(window.segDicoDopoAz) window.segDicoDopoAz(); }catch(e){}
   }

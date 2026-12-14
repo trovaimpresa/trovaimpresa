@@ -782,7 +782,11 @@
       /* 13 dic 2026 — la segretaria n. 3 (js/gest-segretaria.js): se l'interruttore
          «Quando un lavoro è finito» è acceso, Emilia prepara la fattura in bozza e
          chiede la recensione. Spento, o noleggio (non ha la segretaria): non fa niente. */
-      if(v==="fatto"&&typeof window.segFinito==="function")window.segFinito(id);
+      /* 14 dic 2026 — la segretaria n. 8 «Quando finisci un impianto»: dopo il n. 3,
+         se il lavoro era un impianto, la dichiarazione di conformità (js/gest-segretaria.js) */
+      if(v==="fatto"&&!_proSt){ const _f=typeof window.segFinito==="function"?window.segFinito(id):null;
+        Promise.resolve(_f).catch(()=>null).then(()=>{ if(typeof window.segConformita==="function")window.segConformita(id); }); }
+      else if(v==="fatto"&&typeof window.segFinito==="function")window.segFinito(id);
       /* 13 dic 2026 — la segretaria n. 5 (js/gest-segretaria.js): «▶ Inizio i lavori» con
          l'interruttore «Quando apri un cantiere» acceso → il pacchetto delle carte. */
       if(v==="in_corso"&&!_proSt&&typeof window.segCantiere==="function")window.segCantiere(id);

@@ -345,6 +345,7 @@
     "2026-11-13-rapportino-firma-voci.sql": "gest_rapportini.firma_cliente lavoro_voci_senza_prezzi()",
     "2026-11-13-studio-albo.sql": "gest_azienda.albo_nome gest_azienda.albo_numero",
     "2026-11-16-tecnico-firma.sql": "gest_azienda.tecnico_firma",
+    "2026-12-14-dico.sql": "gest_azienda.dico_rea gest_azienda.dico_tecnico",
     "2026-11-17-fatture-resto.sql": "gest_fatture_totali.resto gest_fatture_totali.gia_ricevuto",
     "2026-11-17-fattura-regime-suo.sql": "gest_fattura_conti()",
     "2026-11-18-chat-elenco-reparto.sql": "chat_elenco()",

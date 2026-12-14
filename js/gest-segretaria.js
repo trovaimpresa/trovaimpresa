@@ -32,6 +32,7 @@ const SEG_AUTO=[
   {id:"nonpaga",  ico:"⏰", quando:"Quando il cliente non paga",           fa:"Messaggio gentile a 7 e 15 giorni, lettera di sollecito a 30", costo:"Gratis", gratis:true, pronto:true},
   {id:"scontrino",ico:"🧾", quando:"Foto dello scontrino o della fattura", fa:"Spesa segnata sul lavoro giusto e mandata alla commercialista", costo:"1 credito a foto", gratis:false, pronto:true},
   {id:"finito",   ico:"✅", quando:"Quando un lavoro è finito",            fa:"Fattura pronta da firmare e richiesta di recensione", costo:"Gratis",       gratis:true,  pronto:true},
+  {id:"dico",     ico:"🔌", quando:"Quando finisci un impianto",           fa:"Dichiarazione di conformità già compilata, da firmare", costo:"Gratis",     gratis:true,  pronto:true},
   {id:"lettera",  ico:"✉️", quando:"Foto di una lettera (INPS, PEC, multa)", fa:"Ti spiega cosa vogliono e segna la scadenza", costo:"1 credito a foto", gratis:false, pronto:true},
   {id:"cantiere", ico:"🏗️", quando:"Quando apri un cantiere",             fa:"Pacchetto pronto: DURC, visura, patente a crediti, POS, assicurazione", costo:"Gratis", gratis:true, pronto:true},
   {id:"mese",     ico:"📅", quando:"A fine mese",                          fa:"Riassunto alla commercialista: entrate, spese, tasse in arrivo", costo:"Gratis", gratis:true, pronto:true}
@@ -79,6 +80,7 @@ function segCard(a){
     + (on&&(a.id==="pagato"||a.id==="scontrino"||a.id==="mese")&&segComm!==null?segAChi():'')
     + (on&&a.id==="lettera"?segLetBottoni():'')
     + (on&&a.id==="nonpaga"?segNpBottone():'')
+    + (on&&a.id==="dico"?segDicoBottone():'')
     + (on&&ultima?'<div class="seg-ultima">Ultima cosa: <b>'+segData(ultima.creato)+'</b> — '+esc(ultima.testo)+'</div>':'')
     + '</div>';
 }
@@ -106,7 +108,7 @@ function segDisegna(){
     +   '<div class="seg-tit"><h2>La tua segretaria <em>Emilia</em></h2><p>Accendi una volta, poi le carte le fa lei.</p></div>'
     +   (cr.trim()?'<a class="seg-cred" href="/ricarica-crediti.html">Crediti: '+esc(cr.trim())+'</a>':'')
     + '</div>':'')
-    + '<div class="seg-lista">'+SEG_AUTO.filter(a=>!(a.id==="cantiere"&&segScoStudio())).map(segCard).join("")+'</div>'
+    + '<div class="seg-lista">'+SEG_AUTO.filter(a=>!((a.id==="cantiere"||a.id==="dico")&&segScoStudio())).map(segCard).join("")+'</div>'
     + '<div class="seg-diario"><h3>Cosa ha fatto Emilia</h3>'+diario+'</div>'
     + '<p class="seg-onesto">Emilia prepara, tu firmi. Non entra con lo SPID nei siti di INPS e INAIL.</p>';
 }
@@ -1360,3 +1362,306 @@ window.segNonPaga=segNonPaga;
   };
   setTimeout(giro,6000);
 })();
+
+/* ============================================================
+   AUTOMATISMO N. 8 — «QUANDO FINISCI UN IMPIANTO» (14 dic 2026, idea 5
+   scelta da Alex). GRATIS: l'AI non lavora.
+   Si TOCCA: «✔ Fatto» sul Lavoro (stato-supa → fatto, in
+   js/gest-finestre-eventi.js, subito dopo segFinito). Se l'interruttore
+   «dico» e' acceso e le parole del lavoro dicono che era un impianto
+   (elettrico, gas, idraulico, clima...), Emilia:
+   - riempie la dichiarazione di conformita' del DM 37/08 (Allegato I) con
+     impresa, cliente, cantiere, tipo d'impianto e norma;
+   - mette nella relazione dei materiali quello che l'impresa ha comprato
+     per quel lavoro (gest_acquisti, anche dagli scontrini del n. 2);
+   - segna in agenda il deposito in Comune entro 30 giorni (gest_scadenze,
+     una volta sola per lavoro);
+   - scrive la riga nel diario.
+   «Scarica e firma» fa il PDF, lo mette nei documenti del lavoro e lo scarica.
+   ⛔ Le spunte delle prove NON le mette Emilia: le prove le fa l'impresa.
+   ⛔ Le parole dei tipi stanno in SEG_DICO_TIPI: in un posto solo.
+   Dalla card: «Fai la dichiarazione di un lavoro» (anche se le parole non
+   bastano). Allo studio tecnico niente (l'impianto lo fa l'impresa).
+   ============================================================ */
+const SEG_DICO_TIPI=[
+  {k:"a",nome:"Elettrico",lungo:"impianto elettrico",norma:"CEI 64-8",
+   parole:["elettric","quadro elettric","prese","punto luce","punti luce","interruttor","salvavita","differenzial","fotovoltaic","illuminazion","cablaggi","messa a terra","cancello automatic","automazione cancell","wallbox","colonnina di ricarica"]},
+  {k:"b",nome:"Antenne, citofoni, allarmi",lungo:"impianto radiotelevisivo ed elettronico",norma:"CEI 100-7, CEI 64-8",
+   parole:["antenn","parabol","citofon","videocitofon","allarme","antifurto","videosorveglianz","telecamer","rete dati","fibra ottica"]},
+  {k:"c",nome:"Riscaldamento e clima",lungo:"impianto di riscaldamento e climatizzazione",norma:"UNI EN 12828, UNI EN 378",
+   parole:["caldai","riscaldament","termosifon","radiator","climatizz","condizionat","pompa di calore","pompe di calore","split","canna fumaria","canne fumarie","pellet","termocamin","pavimento radiante","pannelli radianti","solare termico"]},
+  {k:"d",nome:"Idraulico",lungo:"impianto idrico e sanitario",norma:"UNI 9182, UNI EN 12056",
+   parole:["idraul","idric","sanitari","scarich","tubazion","boiler","scaldabagn","autoclave","addolcitor","colonna di scarico"]},
+  {k:"e",nome:"Gas",lungo:"impianto gas",norma:"UNI 7129",
+   parole:["gas","metano","gpl","contatore del gas"]},
+  {k:"f",nome:"Ascensori",lungo:"impianto di sollevamento",norma:"UNI EN 81-20",
+   parole:["ascensor","montascal","servoscala","piattaforma elevatric","montacarich"]},
+  {k:"g",nome:"Antincendio",lungo:"impianto antincendio",norma:"UNI 10779, UNI 9795",
+   parole:["antincendio","idrant","sprinkler","rilevazione fumi","rilevatori di fumo"]}
+];
+const SEG_DICO_COME=[
+  {k:"nuovo",nome:"Nuovo",pdf:"nuovo impianto",parole:["nuov","realizzazion","installazion","installare"]},
+  {k:"trasf",nome:"Rifatto",pdf:"trasformazione",parole:["rifaciment","rifare","rifatto","trasformazion","sostituzion","adeguament","spostament"]},
+  {k:"ampl",nome:"Allargato",pdf:"ampliamento",parole:["ampliament","aggiunt","aggiungere","estension"]},
+  {k:"manut",nome:"Manutenzione straordinaria",pdf:"manutenzione straordinaria",parole:["manutenzion","riparazion"]}
+];
+function segDicoNorm(t){ return " "+String(t||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9']+/g," ")+" "; }
+function segDicoTrova(t,lista){ const n=segDicoNorm(t); return lista.filter(x=>x.parole.some(p=>n.indexOf(" "+p)>=0)).map(x=>x.k); }
+function segDicoTipi(t){ return segDicoTrova(t,SEG_DICO_TIPI); }
+function segDicoCome(t){ const c=segDicoTrova(t,SEG_DICO_COME); return c[0]||""; }
+function segDicoOggi(){ return typeof todayStr==="function"?todayStr():new Date().toLocaleDateString("sv-SE",{timeZone:"Europe/Rome"}); }
+function segDicoPiu(ds,n){ const d=new Date(String(ds).slice(0,10)+"T12:00:00Z"); d.setUTCDate(d.getUTCDate()+n); return d.toISOString().slice(0,10); }
+async function segDicoAccesa(){
+  try{
+    const uid=(typeof sbUid!=="undefined"&&sbUid)||window.sbUid; if(!uid||typeof sb==="undefined"||!sb)return false;
+    const r=await sb.from("gest_segretaria").select("acceso").eq("user_id",uid).eq("automatismo","dico").maybeSingle();
+    return !!(r&&!r.error&&r.data&&r.data.acceso);
+  }catch(e){return false;}
+}
+let segDico=null, segDicoOcc=false;
+
+/* «✔ Fatto» (o la scelta dalla card): prepara tutto e lo fa vedere */
+window.segConformita=async function(lavId,opz){
+  opz=opz||{};
+  if(segScoStudio()||segDicoOcc)return null;
+  segDicoOcc=true;
+  try{
+    if(!(await segDicoAccesa()))return null;
+    const uid=(typeof sbUid!=="undefined"&&sbUid)||window.sbUid; if(!uid)return null;
+    const rl=await sb.from("gest_lavori").select("id,descrizione,dove,lavoro_svolto,note,data_fatto,cliente_id,stato").eq("id",lavId).eq("user_id",uid).maybeSingle();
+    const l=rl&&rl.data; if(!l)return null;
+    const testo=[l.descrizione,l.lavoro_svolto,l.note].join(" ");
+    const tipi=segDicoTipi(testo);
+    if(!tipi.length&&!opz.manuale)return null;        /* non era un impianto: Emilia non fa niente */
+    const D={id:lavId,uid:uid,l:l,cli:{},az:{},tipi:tipi,come:segDicoCome(testo),acq:[],visura:null,scad:null,docId:null,docPath:null};
+    try{ const r=await sb.from("gest_azienda").select("*").eq("user_id",uid).maybeSingle(); D.az=r&&r.data||{}; }catch(e){}
+    if(l.cliente_id){ try{ const r=await sb.from("gest_clienti").select("id,nome,indirizzo,cap,citta,prov,email,telefono").eq("id",l.cliente_id).eq("user_id",uid).maybeSingle(); D.cli=r&&r.data||{}; }catch(e){} }
+    try{ const r=await sb.from("gest_acquisti").select("descrizione,quantita,unita,data").eq("user_id",uid).eq("lavoro_id",lavId).order("data",{ascending:true}); D.acq=(r&&r.data||[]).filter(x=>String(x.descrizione||"").trim()); }catch(e){}
+    try{ const r=await sb.from("gest_foto").select("id,categoria,created_at,eliminato_il").eq("user_id",uid).eq("tipo","doc_azienda").eq("categoria","Visura camerale").is("eliminato_il",null).order("created_at",{ascending:false}).limit(1); D.visura=r&&r.data&&r.data[0]||null; }catch(e){}
+    /* il deposito in Comune: in agenda una volta sola per lavoro */
+    const entro=segDicoPiu(l.data_fatto||segDicoOggi(),30);
+    try{
+      const g=await sb.from("gest_scadenze").select("id,data_scadenza").eq("user_id",uid).eq("lavoro_id",lavId).eq("tipo_pratica","Dichiarazione di conformità").is("eliminato_il",null).limit(1);
+      if(g&&!g.error&&g.data&&g.data.length)D.scad={data:g.data[0].data_scadenza,gia:true};
+      else if(g&&!g.error){
+        const nome="Deposita in Comune la dichiarazione di conformità — "+(String(l.descrizione||"").trim()||"lavoro");
+        const x=await sb.from("gest_scadenze").insert({user_id:uid,mestiere_id:typeof curMestiere==="function"?curMestiere():null,titolo:nome.slice(0,200),
+          tipo_pratica:"Dichiarazione di conformità",data_scadenza:entro,stato:"aperta",avvisa:true,lavoro_id:lavId,cliente_id:l.cliente_id||null,
+          note:"Solo se il lavoro aveva una pratica in Comune (CILA, SCIA o permesso). Si deposita su impresainungiorno.gov.it."}).select("id");
+        if(x&&!x.error&&x.data&&x.data.length)D.scad={data:entro,gia:false};
+      }
+    }catch(e){}
+    /* la riga nel diario: una volta sola per lavoro */
+    try{
+      const g=await sb.from("gest_segretaria_diario").select("id").eq("user_id",uid).eq("automatismo","dico").eq("link_id",String(lavId)).limit(1);
+      if(g&&!g.error&&!(g.data||[]).length){
+        const tipo=tipi.length?SEG_DICO_TIPI.filter(t=>tipi.indexOf(t.k)>=0).map(t=>t.lungo).join(", "):"";
+        const t="Dichiarazione di conformità pronta per «"+segLetCorto(String(l.descrizione||"").trim()||"lavoro",60)+"»"+(tipo?" ("+tipo+")":"")+": da firmare."+(D.scad?" In agenda il deposito in Comune entro "+segLetGiorno(D.scad.data)+".":"");
+        await sb.from("gest_segretaria_diario").insert({user_id:uid,automatismo:"dico",testo:t.slice(0,300),link_tipo:"lavoro",link_id:String(lavId)});
+      }
+    }catch(e){}
+    segDico=D;
+    /* se la finestra del n. 3 («Emilia ha chiuso il lavoro») e' aperta, una riga in piu' li'; se no la sua finestra */
+    const ul=document.getElementById("overlay").classList.contains("open")&&document.querySelector("#sheet .seg-fin:not(.seg-dico) .seg-let-ul");
+    if(ul&&!opz.manuale){
+      const li=document.createElement("li"); li.className="ok seg-dico-in-fin";
+      li.innerHTML='<span class="seg-let-v">✔</span><span>Era un <b>'+esc(segDicoNomi(D.tipi))+'</b>: ho preparato la <b>dichiarazione di conformità</b>. <button type="button" class="seg-link" data-seg-dico-apri="1">Aprila e firmala</button></span>';
+      ul.appendChild(li);
+    }else segDicoMostra();
+    const s=document.getElementById("segretaria"); if(s&&s.classList.contains("active"))renderSegretaria();
+    return D;
+  }finally{ segDicoOcc=false; }
+};
+function segDicoNomi(k){ const n=SEG_DICO_TIPI.filter(t=>k.indexOf(t.k)>=0).map(t=>t.lungo); return n.length?n.join(" e "):"impianto"; }
+
+/* i dati che solo l'impresa sa: mancano → riga rossa con «Scrivili» */
+function segDicoMancano(az){
+  const m=[];
+  if(!String(az.nome||"").trim()||!String(az.piva||"").trim())m.push("Nome e partita IVA dell'impresa");
+  if(!String(az.dico_rea||"").trim())m.push("Camera di Commercio e numero REA");
+  if(!String(az.dico_tecnico||"").trim())m.push("Responsabile tecnico");
+  return m;
+}
+
+function segDicoMostra(){
+  const D=segDico; if(!D)return;
+  const l=D.l, cli=D.cli||{};
+  const nomeLav=String(l.descrizione||"").trim()||"Lavoro";
+  const chipT=SEG_DICO_TIPI.map(t=>'<button type="button" class="seg-dico-chip'+(D.tipi.indexOf(t.k)>=0?' on':'')+'" data-seg-dico-tipo="'+t.k+'" aria-pressed="'+(D.tipi.indexOf(t.k)>=0)+'">'+esc(t.nome)+'</button>').join("");
+  const chipC=SEG_DICO_COME.map(c=>'<button type="button" class="seg-dico-chip'+(D.come===c.k?' on':'')+'" data-seg-dico-come="'+c.k+'" aria-pressed="'+(D.come===c.k)+'">'+esc(c.nome)+'</button>').join("");
+  const norme=SEG_DICO_TIPI.filter(t=>D.tipi.indexOf(t.k)>=0).map(t=>t.norma).join(", ");
+  const manca=segDicoMancano(D.az);
+  const sx='<div class="sh-b"><div class="sh-tit">L\'impianto</div>'
+    +'<div class="seg-let-tre">'
+    +'<div class="seg-let-r"><span>Lavoro</span><b>'+esc(nomeLav+(l.dove?" — "+l.dove:""))+'</b></div>'
+    +(cli.nome?'<div class="seg-let-r"><span>Cliente</span><b>'+esc(cli.nome)+'</b></div>':'')
+    +'</div>'
+    +'<div class="seg-let-tit">Che impianto era?</div><div class="seg-dico-chips">'+chipT+'</div>'
+    +(norme?'<p class="seg-fin-nota">Norma che ho scritto: <b>'+esc(norme)+'</b>. Se ne hai seguita un\'altra, correggila a penna.</p>':'<p class="seg-dico-scegli">Tocca il tipo d\'impianto: poi la preparo.</p>')
+    +'<div class="seg-let-tit">Che lavoro era?</div><div class="seg-dico-chips">'+chipC+'</div>'
+    +(manca.length?'<div class="seg-manca seg-dico-manca"><span>Mancano: '+esc(manca.join(", "))+'. Li scrivi una volta sola.</span> <button type="button" class="seg-scrivi" data-seg-dico-az="1">Scrivili</button></div>':'')
+    +'</div>';
+  const ok=t=>'<li class="ok"><span class="seg-let-v">✔</span><span>'+t+'</span></li>';
+  const no=t=>'<li class="no"><span class="seg-let-v">!</span><span>'+t+'</span></li>';
+  let fatti=ok("Ho riempito il modulo del <b>DM 37/08</b> con i dati tuoi, del cliente e del cantiere.");
+  fatti+=D.acq.length?ok("Nella <b>relazione dei materiali</b> ho messo "+(D.acq.length===1?"il materiale che hai comprato":"i "+D.acq.length+" materiali che hai comprato")+" per questo lavoro.")
+                     :no("Per questo lavoro non hai materiali segnati: la <b>relazione dei materiali</b> esce vuota, la scrivi a penna.");
+  fatti+=D.visura?ok("La <b>visura camerale</b> ce l'hai nei Documenti: stampala e mettila insieme.")
+                 :no("La <b>visura camerale</b> non ce l'hai nei Documenti: va allegata, chiedila in Camera di Commercio.");
+  if(D.scad)fatti+=ok((D.scad.gia?"In agenda c'era già":"Ho segnato in agenda")+": entro <b>"+esc(segLetGiorno(D.scad.data))+"</b> va depositata in Comune, se il lavoro aveva una pratica (CILA, SCIA o permesso).");
+  fatti+=no("Le <b>spunte delle prove</b> le metti tu: le prove le hai fatte tu. Poi firma e dalla al cliente.");
+  const pronta=D.tipi.length>0;
+  openSheetGrande('<span class="seg-let-h">Emilia ha preparato la dichiarazione di conformità</span><span class="fi-urg giallo">Da firmare</span>',
+    '<div class="seg-fin seg-dico"><div class="sh-cols"><div class="sh-col">'+sx+'</div>'
+    +'<div class="sh-col"><div class="sh-b seg-let-fatto"><div class="sh-tit">Cosa ho già fatto io</div><ul class="seg-let-ul">'+fatti+'</ul>'
+    +'<div class="seg-fin-azioni"><button type="button" class="btn-primary" data-seg-dico-pdf="1"'+(pronta?'':' disabled')+'>📄 Scarica e firma</button></div>'
+    +(D.docId?'<p class="seg-fin-nota">L\'ho messa nei documenti del lavoro.</p>':'')
+    +'</div></div></div></div>',
+    '<button class="btn" data-action="close">Dopo</button>');
+}
+
+/* il PDF: modello dell'Allegato I del DM 37/08 + la relazione dei materiali */
+function segDicoPdfDoc(D){
+  const {jsPDF}=window.jspdf, doc=new jsPDF({unit:"mm",format:"a4"});
+  const az=D.az||{}, cli=D.cli||{}, l=D.l||{};
+  const M=16, R=210-M, W=R-M;
+  let y=16;
+  const testo=(t,x,yy,o)=>{o=o||{};doc.setFont("helvetica",o.b?"bold":"normal");doc.setFontSize(o.s||10.5);const r=doc.splitTextToSize(String(t||""),o.w||W);doc.text(r,x,yy);return r.length*(o.s||10.5)*0.42;};
+  const dataPdf=(()=>{const d=segDicoOggi().split("-");return d[2]+"/"+d[1]+"/"+d[0];})();
+  const riga=(t,o)=>{y+=testo(t,M,y,o)+1.6;};
+  const casella=(x,yy,on)=>{doc.setLineWidth(0.3);doc.rect(x,yy-3,3.4,3.4);if(on){doc.setFont("helvetica","bold");doc.setFontSize(9);doc.text("X",x+0.75,yy-0.2);}};
+  const spunta=(on,t,o)=>{casella(M,y,on);const h=testo(t,M+6,y,Object.assign({w:W-6},o||{}));y+=h+1.8;};
+  const campo=(v)=>String(v||"").trim()||"______________________";
+  const tipi=SEG_DICO_TIPI.filter(t=>D.tipi.indexOf(t.k)>=0);
+  const sede=[String(az.indirizzo||"").trim(),[az.cap,az.citta].filter(Boolean).join(" ")+(az.prov?" ("+String(az.prov).toUpperCase()+")":"")].filter(s=>s.trim()).join(", ");
+  doc.setFont("helvetica","bold");doc.setFontSize(13);
+  doc.text("DICHIARAZIONE DI CONFORMITÀ DELL'IMPIANTO ALLA REGOLA DELL'ARTE",105,y,{align:"center"});y+=5;
+  doc.setFont("helvetica","normal");doc.setFontSize(9);
+  doc.text("D.M. 22 gennaio 2008, n. 37 — Allegato I",105,y,{align:"center"});y+=8;
+  riga("Il sottoscritto "+campo(az.dico_tecnico)+", titolare o legale rappresentante dell'impresa (ragione sociale) "+campo(az.nome)
+    +", operante nel settore "+(tipi.length?tipi.map(t=>t.lungo+" (lettera "+t.k+")").join(", "):campo(""))
+    +", con sede in "+campo(sede)+", tel. "+campo(az.tel)+", partita IVA "+campo(az.piva)+",");
+  spunta(!!String(az.dico_rea||"").trim(),"iscritta nel registro delle imprese (D.P.R. 7/12/1995, n. 581) della Camera C.I.A.A. di "+campo(az.dico_rea));
+  spunta(false,"iscritta all'Albo Provinciale delle imprese artigiane (L. 8/8/1985, n. 443) di ______________________ n. ________");
+  riga("esecutrice dell'impianto (descrizione schematica): "+campo([l.descrizione,l.lavoro_svolto].filter(s=>String(s||"").trim()).join(" — ")),{b:true});
+  y+=1; testo("inteso come:",M,y); y+=5;
+  let x=M; SEG_DICO_COME.concat([{k:"altro",pdf:"altro"}]).forEach(c=>{casella(x,y,D.come===c.k);testo(c.pdf,x+5,y,{w:60});x+=c.k==="manut"?52:c.k==="altro"?20:36;});
+  y+=6;
+  riga("Per gli impianti a gas: tipo di gas ______________________. Per gli impianti elettrici: potenza massima impegnabile ________ kW.",{s:9.5});
+  riga("commissionato da: "+campo(cli.nome)+"   installato nei locali siti in: "+campo(l.dove||[cli.indirizzo,cli.citta].filter(Boolean).join(", "))
+    +"   scala ____ piano ____ interno ____   di proprietà di: "+campo(cli.nome));
+  y+=1; testo("in edificio adibito ad uso:",M,y); y+=5;
+  x=M; ["industriale","civile","commercio","altri usi"].forEach(u=>{casella(x,y,false);testo(u,x+5,y,{w:40});x+=34;});
+  y+=8;
+  doc.setFont("helvetica","bold");doc.setFontSize(11);doc.text("DICHIARA",105,y,{align:"center"});y+=6;
+  riga("sotto la propria personale responsabilità, che l'impianto è stato realizzato in modo conforme alla regola dell'arte, secondo quanto previsto dall'art. 6, tenuto conto delle condizioni di esercizio e degli usi a cui è destinato l'edificio, avendo in particolare:");
+  spunta(false,"rispettato il progetto redatto ai sensi dell'art. 5 da ______________________");
+  spunta(false,"seguito la norma tecnica applicabile all'impiego: "+(tipi.length?tipi.map(t=>t.norma).join(", "):"______________________"));
+  spunta(false,"installato componenti e materiali adatti al luogo di installazione (artt. 5 e 6);");
+  spunta(false,"controllato l'impianto ai fini della sicurezza e della funzionalità con esito positivo, avendo eseguito le verifiche richieste dalle norme e dalle disposizioni di legge.");
+  y+=1; riga("Allegati obbligatori:",{b:true});
+  spunta(false,"progetto ai sensi degli articoli 5 e 7");
+  spunta(true,"relazione con tipologia dei materiali utilizzati (pagina 2)");
+  spunta(false,"schema di impianto realizzato");
+  spunta(false,"riferimento a dichiarazioni di conformità precedenti o parziali, già esistenti");
+  spunta(false,"copia del certificato di riconoscimento dei requisiti tecnico-professionali (visura camerale)");
+  spunta(false,"attestazione di conformità per impianto realizzato con materiali o sistemi non normalizzati");
+  riga("Allegati facoltativi: ______________________________________________");
+  y+=1;
+  doc.setFont("helvetica","bold");doc.setFontSize(11);doc.text("DECLINA",105,y,{align:"center"});y+=5;
+  riga("ogni responsabilità per sinistri a persone o a cose derivanti da manomissione dell'impianto da parte di terzi ovvero da carenze di manutenzione o riparazione.");
+  y+=4;
+  testo("Data "+dataPdf,M,y);
+  testo("Il responsabile tecnico (timbro e firma)",M+62,y,{w:60}); testo("Il dichiarante (timbro e firma)",M+128,y,{w:54});
+  y+=12; doc.setLineWidth(0.3); doc.line(M+62,y,M+118,y); doc.line(M+128,y,R,y);
+  doc.setFontSize(7.5);doc.setTextColor(110);
+  doc.text("Avvertenze per il committente: responsabilità del committente o del proprietario, art. 8 del D.M. 37/2008.",M,290);
+  doc.setTextColor(0);
+  /* pagina 2: la relazione dei materiali */
+  doc.addPage(); y=18;
+  doc.setFont("helvetica","bold");doc.setFontSize(12);
+  doc.text("RELAZIONE CON TIPOLOGIA DEI MATERIALI UTILIZZATI",105,y,{align:"center"});y+=6;
+  doc.setFont("helvetica","normal");doc.setFontSize(9);
+  doc.text("Allegata alla dichiarazione di conformità — "+String(az.nome||"").trim()+(cli.nome?" — cliente "+cli.nome:""),105,y,{align:"center"});y+=8;
+  const col=[M,M+104,M+130];
+  doc.setFillColor(240,240,240);doc.rect(M,y-4.5,W,7,"F");
+  doc.setFont("helvetica","bold");doc.text("Materiale",col[0]+2,y);doc.text("Quantità",col[1]+2,y);doc.text("Marca, modello o norma",col[2]+2,y);
+  y+=7;
+  doc.setFont("helvetica","normal");
+  const righe=(D.acq||[]).map(a=>[String(a.descrizione||"").trim(),a.quantita!=null&&a.quantita!==""?(String(a.quantita).replace(".",",")+(a.unita?" "+a.unita:"")):""]);
+  const tot=Math.max(righe.length+6,14);
+  for(let i=0;i<tot&&y<280;i++){
+    const r=righe[i]||["",""];
+    const t=doc.splitTextToSize(r[0],100);
+    doc.text(t[0]||"",col[0]+2,y); doc.text(r[1],col[1]+2,y);
+    doc.setDrawColor(190);doc.line(M,y+2.5,R,y+2.5);doc.setDrawColor(0);
+    y+=8;
+  }
+  y+=6; testo("Data "+dataPdf,M,y); testo("Il dichiarante (timbro e firma)",M+128,y,{w:54});
+  y+=12; doc.line(M+128,y,R,y);
+  return doc;
+}
+
+async function segDicoPdf(btn){
+  const D=segDico; if(!D||!D.tipi.length)return;
+  if(btn){btn.disabled=true;btn.textContent="Un attimo…";}
+  try{
+    if(typeof caricaJsPDF==="function"&&!(await caricaJsPDF())){ if(typeof toast==="function")toast("Non riesco a scaricare il modulo PDF: controlla la connessione e riprova"); return; }
+    const doc=segDicoPdfDoc(D);
+    const slug=String(D.l.descrizione||"lavoro").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-zA-Z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,40)||"lavoro";
+    const nome="dichiarazione-conformita-"+slug+".pdf";
+    const blob=doc.output("blob");
+    /* nei documenti del lavoro: quella di prima (stessa finestra) si toglie */
+    try{
+      if(D.docId){ /* sb.raw: la cancella davvero, se no finisce nel Cestino col file gia' tolto */ await (sb.raw?sb.raw("gest_foto"):sb.from("gest_foto")).delete().eq("id",D.docId).eq("user_id",D.uid).select("id"); if(D.docPath)await sb.storage.from("gestionale-foto").remove([D.docPath]); D.docId=null; D.docPath=null; }
+      const path=D.uid+"/"+D.id+"/doc/"+Date.now()+"_"+nome;
+      const up=await sb.storage.from("gestionale-foto").upload(path,blob,{contentType:"application/pdf"});
+      if(!up.error){
+        const ins=await sb.from("gest_foto").insert({user_id:D.uid,lavoro_id:D.id,tipo:"documento",operatore:"Capo",storage_path:path,nome_file:nome,categoria:"Dichiarazione di conformità"}).select("id");
+        if(ins.error||!ins.data||!ins.data.length){ if(typeof _fileOrfano==="function")await _fileOrfano("gestionale-foto",path); }
+        else{ D.docId=ins.data[0].id; D.docPath=path; }
+      }
+    }catch(e){}
+    doc.save(nome);
+    if(typeof toast==="function")toast("Scaricata: metti le spunte, firma e dalla al cliente");
+    try{ if(typeof rinfresca==="function")rinfresca("lavori"); }catch(e){}
+  }finally{ segDicoMostra(); }
+}
+
+/* dalla card: scegli il lavoro (in cima gli ultimi finiti) */
+function segDicoBottone(){
+  return '<div class="seg-let"><button type="button" class="seg-let-btn" data-seg-dico-scegli="1"><span class="seg-let-ic">📄</span>Fai la dichiarazione di un lavoro</button></div>';
+}
+async function segDicoScegli(){
+  const uid=(typeof sbUid!=="undefined"&&sbUid)||window.sbUid; if(!uid)return;
+  let lav=[];
+  try{ const r=await sb.from("gest_lavori").select("id,descrizione,dove,stato,data_fatto,created_at").eq("user_id",uid).is("eliminato_il",null).order("created_at",{ascending:false}).limit(40); lav=r&&r.data||[]; }catch(e){}
+  lav.sort((a,b)=>String(b.data_fatto||"").localeCompare(String(a.data_fatto||""))||String(b.created_at||"").localeCompare(String(a.created_at||"")));
+  lav=lav.slice(0,12);
+  const chip=x=>'<button type="button" class="seg-sco-chip seg-dico-lav" data-seg-dico-lav="'+esc(String(x.id))+'">'+esc(segLetCorto(String(x.descrizione||"").trim()||"Lavoro",50)+(x.dove?" — "+segLetCorto(x.dove,30):""))
+    +(x.data_fatto?'<small>Finito '+esc(segLetGiorno(x.data_fatto))+'</small>':'')+'</button>';
+  openSheetGrande('<span class="seg-let-h">Di quale lavoro?</span>',
+    '<div class="seg-fin seg-dico">'+(lav.length?'<div class="seg-sco-chips">'+lav.map(chip).join("")+'</div>':'<p class="seg-vuoto">Non hai ancora lavori.</p>')+'</div>',
+    '<button class="btn" data-action="close">Annulla</button>');
+}
+
+document.addEventListener("click",e=>{
+  const t=e.target.closest&&e.target.closest("[data-seg-dico-tipo],[data-seg-dico-come],[data-seg-dico-pdf],[data-seg-dico-scegli],[data-seg-dico-lav],[data-seg-dico-apri],[data-seg-dico-az]");
+  if(!t)return;
+  e.preventDefault();
+  if(t.hasAttribute("data-seg-dico-scegli"))return segDicoScegli();
+  if(t.hasAttribute("data-seg-dico-lav"))return window.segConformita(t.getAttribute("data-seg-dico-lav"),{manuale:true});
+  if(t.hasAttribute("data-seg-dico-apri"))return segDicoMostra();
+  if(t.hasAttribute("data-seg-dico-az")){ window.segDicoTorna=1; if(typeof aziendaForm==="function")aziendaForm(); return; }
+  if(!segDico)return;
+  if(t.hasAttribute("data-seg-dico-pdf"))return segDicoPdf(t);
+  if(t.hasAttribute("data-seg-dico-tipo")){ const k=t.getAttribute("data-seg-dico-tipo"), i=segDico.tipi.indexOf(k); if(i>=0)segDico.tipi.splice(i,1); else segDico.tipi.push(k); segDico.tipi.sort(); }
+  if(t.hasAttribute("data-seg-dico-come")){ const k=t.getAttribute("data-seg-dico-come"); segDico.come=segDico.come===k?"":k; }
+  segDicoMostra();
+});
+/* dopo «Salva» in Dati azienda aperto da «Scrivili»: la dichiarazione si riapre coi dati nuovi */
+window.segDicoDopoAz=async function(){
+  if(!window.segDicoTorna||!segDico)return; window.segDicoTorna=0;
+  try{ const r=await sb.from("gest_azienda").select("*").eq("user_id",segDico.uid).maybeSingle(); if(r&&r.data)segDico.az=r.data; }catch(e){}
+  segDicoMostra();
+};
