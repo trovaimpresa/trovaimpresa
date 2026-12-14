@@ -89,7 +89,7 @@
     document.querySelectorAll('.voce').forEach(function (b) { b.addEventListener('click', function () { vai(b.dataset.v); }); });
     var v = (location.hash || '').replace('#', '');
     await carica();
-    vai(['casa', 'fatt', 'spazi', 'acq', 'fam', 'f24', 'doc', 'note', 'az'].indexOf(v) >= 0 ? v : 'casa');
+    vai(['casa', 'fatt', 'entr', 'spazi', 'acq', 'fam', 'f24', 'doc', 'note', 'az'].indexOf(v) >= 0 ? v : 'casa');
   }
 
   /* ---------- lettura di tutto ---------- */
@@ -170,6 +170,8 @@
       var ja = await ra.json(); D.ambiente = ja && ja.ambiente || null;
     } catch (e) { D.ambiente = null; }
     if (D.ambiente === undefined) D.ambiente = null;
+    /* 14 dic 2026 — «Entrate sul conto»: i bonifici di Stripe (soldi del sito) */
+    if (D.bonifici === undefined || D.bonificiErr) await caricaBonifici();
     D.anno = anno;
     conta();
   }
@@ -216,7 +218,7 @@
     voceOra = v;
     document.querySelectorAll('.voce').forEach(function (b) { b.classList.toggle('on', b.dataset.v === v); });
     if (history.replaceState) history.replaceState(null, '', '#' + v);
-    ({ casa: vCasa, fatt: vFatt, spazi: vSpazi, acq: vAcq, fam: vFam, f24: vF24, doc: vDoc, note: vNote, az: vAz })[v]();
+    ({ casa: vCasa, fatt: vFatt, entr: vEntr, spazi: vSpazi, acq: vAcq, fam: vFam, f24: vF24, doc: vDoc, note: vNote, az: vAz })[v]();
     window.scrollTo(0, 0);
   }
 
@@ -237,6 +239,7 @@
       + (ca.length ? '<p class="rosso">' + ca.length + (ca.length === 1 ? ' fattura da sistemare' : ' fatture da sistemare') + '</p>' + ca.slice(0, 2).map(function (c) { return '<p>' + esc(nomeImp(c.impresa_id)) + ' · ' + eur(c.centesimi / 100) + ' · ' + statoCoda(c.stato) + '</p>'; }).join('')
         : scartate().length ? ''
         : '<p class="verde">Tutto a posto</p>') + (function () { var n = D.fatture.filter(function (f) { return f.numero && String(f.data || '').slice(0, 4) === String(D.anno); }).length; return '<p>' + n + (n === 1 ? ' fattura' : ' fatture') + ' nel ' + D.anno + '</p>'; })());
+    h += boxEntrate();
     h += box('spazi', 'Spazi venduti', perchi('p-te', 'Per te'),
       '<p>' + att + (att === 1 ? ' spazio attivo' : ' spazi attivi') + '</p>' + (sca.length ? '<p class="rosso">' + sca.length + ' scade presto senza rinnovo</p>' : (att ? '<p class="verde">Nessuno in scadenza</p>' : '')));
     var dc = speseDaControllare().length;
@@ -489,6 +492,69 @@
       return '<div class="riga"><div class="chi"><b>' + esc(nomeImp(s.impresa_id)) + '</b><small>' + esc(s.citta || '') + ' · ' + esc(s.spazio_id || '') + ' · dal ' + dIt(s.data_inizio) + '</small></div>'
         + tag + '<div class="soldi">' + (s.prezzo != null ? eur(s.prezzo) + '<small style="font-size:14px;font-weight:600"> /mese</small>' : '') + '</div></div>';
     }).join('');
+    main.innerHTML = h;
+  }
+
+  /* ---------- ENTRATE SUL CONTO (14 dic 2026) ----------
+     Sul conto Crédit Agricole arrivano lo stipendio E i bonifici di Stripe.
+     I bonifici di Stripe sono i soldi di TrovaImpresa: qui si contano a parte,
+     cosi' non si mischiano. Li legge netlify/functions/stripe-bonifici.js. */
+  async function caricaBonifici() {
+    try {
+      var r = await fetch('/.netlify/functions/stripe-bonifici', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ access_token: tok }) });
+      var j = await r.json().catch(function () { return {}; });
+      if (!r.ok || !j.ok) { D.bonifici = []; D.bonificiErr = (j && j.error) || 'Stripe non risponde: riprova fra poco.'; return; }
+      D.bonifici = (j.bonifici || []).slice().sort(function (x, y) { return String(y.arrivo).localeCompare(String(x.arrivo)); });
+      D.bonificiErr = '';
+    } catch (e) { D.bonifici = []; D.bonificiErr = 'Stripe non risponde: controlla la connessione.'; }
+  }
+  function bonValido(b) { return b.stato === 'paid' || b.stato === 'in_transit' || b.stato === 'pending'; }
+  function bonConto(b) {
+    if (b.vecchio) return 'Conto Finom (chiuso)';
+    return (b.banca ? String(b.banca).toLowerCase().replace(/(^|\s)\S/g, function (x) { return x.toUpperCase(); }) : 'Conto') + (b.ultime4 ? ' ••••' + b.ultime4 : '');
+  }
+  function bonSomma(fn) { return (D.bonifici || []).filter(function (b) { return bonValido(b) && fn(b); }).reduce(function (t, b) { return t + cent(b.euro); }, 0) / 100; }
+  function boxEntrate() {
+    var anno = String(D.anno || new Date().getFullYear()), mese = oggi().slice(0, 7);
+    var tAnno = bonSomma(function (b) { return !b.vecchio && b.arrivo.slice(0, 4) === anno; });
+    var tMese = bonSomma(function (b) { return !b.vecchio && b.arrivo.slice(0, 7) === mese; });
+    return box('entr', 'Entrate sul conto', perchi('p-te', 'Per te'),
+      D.bonificiErr ? '<p class="rosso">Stripe non risponde</p>'
+        : '<p>Da TrovaImpresa nel ' + anno + ': <b>' + eur(tAnno) + '</b></p><p>Questo mese: <b>' + eur(tMese) + '</b></p>');
+  }
+  function vEntr() {
+    var anno = String(D.anno || new Date().getFullYear()), mese = oggi().slice(0, 7);
+    var h = '<h1>Entrate sul conto</h1>' + perchi('p-te', 'Per te');
+    if (D.bonificiErr) {
+      h += '<div class="avviso err">' + esc(D.bonificiErr) + '</div><div class="barra"><button type="button" class="btn b2" id="bo-riprova">Riprova</button></div>';
+      main.innerHTML = h;
+      document.getElementById('bo-riprova').onclick = async function () { var t = this; t.disabled = true; await caricaBonifici(); if (voceOra === 'entr') vEntr(); };
+      return;
+    }
+    var L = D.bonifici || [];
+    var tAnno = bonSomma(function (b) { return !b.vecchio && b.arrivo.slice(0, 4) === anno; });
+    var tMese = bonSomma(function (b) { return !b.vecchio && b.arrivo.slice(0, 7) === mese; });
+    var tVecchio = bonSomma(function (b) { return b.vecchio && b.arrivo.slice(0, 4) === anno; });
+    h += '<div class="box" style="cursor:default;margin-bottom:22px"><h2>Soldi di TrovaImpresa arrivati sul conto</h2>'
+      + '<div class="salva-due" style="margin-top:14px"><div class="salva-ora"><small>Nel ' + anno + '</small><b>' + eur(tAnno) + '</b></div>'
+      + '<div><small>' + cap(MESI[+mese.slice(5) - 1]) + '</small><b>' + eur(tMese) + '</b></div></div>'
+      + '<p style="margin-top:14px">Tutto il resto che entra sul conto è lo stipendio.</p>'
+      + (tVecchio ? '<p style="color:var(--testo-2)">Altri ' + eur(tVecchio) + ' nel ' + anno + ' erano arrivati sul conto Finom (chiuso).</p>' : '')
+      + '</div>';
+    if (!L.length) { main.innerHTML = h + '<div class="vuoto">Ancora nessun bonifico da Stripe.</div>'; return; }
+    var gruppi = [], ultimo = '';
+    L.forEach(function (b) { var m = b.arrivo.slice(0, 7); if (m !== ultimo) { gruppi.push({ m: m, r: [] }); ultimo = m; } gruppi[gruppi.length - 1].r.push(b); });
+    gruppi.forEach(function (g) {
+      var tot = g.r.filter(bonValido).reduce(function (t, b) { return t + cent(b.euro); }, 0) / 100;
+      h += '<div class="mese">' + nomeMese(g.m) + ' · ' + eur(tot) + '</div>';
+      h += g.r.map(function (b) {
+        var tag = b.stato === 'paid' ? '<span class="tag t-ok">Arrivato</span>'
+          : bonValido(b) ? '<span class="tag t-att">In arrivo</span>'
+          : '<span class="tag t-no">Non arrivato</span>';
+        return '<div class="riga' + (bonValido(b) ? '' : ' riga-rossa') + '"><div class="chi"><b>Bonifico Stripe</b><small>' + esc(bonConto(b)) + ' · ' + dIt(b.arrivo) + '</small></div>'
+          + tag + '<div class="soldi">' + eur(b.euro) + '</div></div>';
+      }).join('');
+    });
     main.innerHTML = h;
   }
 
