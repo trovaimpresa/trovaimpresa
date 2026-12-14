@@ -945,6 +945,7 @@
     ['Es. Wahid','Es. Giulia'],
     ['Compila quando il lavoro è finito','Compila quando la pratica è chiusa'],
     ['Quando un lavoro è finito','Quando una pratica è finita'],   /* 13 dic 2026: la card della segretaria n. 3 */
+    ['Spesa segnata sul lavoro giusto','Spesa segnata sulla pratica giusta'],   /* 14 dic 2026: la card della segretaria n. 2 */
     ['Descrivi il lavoro, preparo io le voci di costo','Descrivi la pratica, preparo io le voci'],
     ['Chi ci ha lavorato (facoltativo)','Chi ci ha messo mano (facoltativo)'],
     ['le ore dei dipendenti giorno per giorno','le ore dei collaboratori giorno per giorno'],

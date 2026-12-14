@@ -422,11 +422,15 @@ function segScoNorm(s){ return String(s||"").toLowerCase().normalize("NFD").repl
 function segScoOggi(){ return typeof todayStr==="function"?todayStr():new Date().toISOString().slice(0,10); }
 function segScoGiorno(ds){ try{return new Date(ds+"T12:00:00").toLocaleDateString("it-IT",{day:"numeric",month:"long"});}catch(e){return ds;} }
 
-/* i lavori aperti (non finiti), del reparto giusto, i piu' recenti prima */
-async function segScoLavori(uid){
-  const r=await sb.from("gest_lavori").select("id,descrizione,dove,stato,mestiere_id,created_at").eq("user_id",uid).is("eliminato_il",null).order("created_at",{ascending:false}).limit(200);
+/* i lavori aperti (non finiti), del reparto giusto, i piu' recenti prima.
+   ⛔ 14 dic 2026 (collaudo dei 6 insieme): anche quelli FINITI il giorno
+   dello scontrino o dopo — quel giorno erano ancora aperti. Prima, chi
+   chiudeva il lavoro con «Fatto» (n. 3) e poi fotografava lo scontrino
+   della mattina si sentiva dire «Non hai lavori aperti». */
+async function segScoLavori(uid,data){
+  const r=await sb.from("gest_lavori").select("id,descrizione,dove,stato,mestiere_id,created_at,data_fatto").eq("user_id",uid).is("eliminato_il",null).order("created_at",{ascending:false}).limit(200);
   if(!r||r.error)throw new Error("Non riesco a leggere i tuoi lavori. Riprova.");
-  let l=(r.data||[]).filter(x=>x.stato!=="fatto");
+  let l=(r.data||[]).filter(x=>x.stato!=="fatto"||(!!data&&!!x.data_fatto&&String(x.data_fatto).slice(0,10)>=data));
   if(typeof _gNelReparto==="function")l=_gNelReparto(l);
   return l;
 }
@@ -497,7 +501,7 @@ window.segScontrinoLetto=async function(d,blob,tipo){
   const forn=segLetCorto(d.fornitore,50);
   const cosa=String(d.cosa||"").trim()||"Materiale";
   let lav=[], prop={id:null,perche:""};
-  try{ lav=await segScoLavori(uid); prop=await segScoProponi(uid,lav,data); }catch(e){ segScoSt((e&&e.message)||"Riprova.",true); return; }
+  try{ lav=await segScoLavori(uid,data); prop=await segScoProponi(uid,lav,data); }catch(e){ segScoSt((e&&e.message)||"Riprova.",true); return; }
   const fo=await segScoFornitore(uid,d.fornitore,d.partita_iva);
   segSco={d:d,blob:blob,tipo:tipo,uid:uid,importo:(isFinite(tot)&&tot>0)?Math.round(tot*100)/100:null,data:data,
     descr:(cosa+(forn?" — "+forn:"")).slice(0,300),forn:forn,fornId:fo?fo.id:null,
@@ -531,7 +535,7 @@ async function segScoSegna(){
     const path=uid+"/"+S.lavId+"/doc/"+Date.now()+"_"+nome;
     const up=await sb.storage.from("gestionale-foto").upload(path,S.blob,{contentType:S.tipo});
     if(!up.error){
-      const ins=await sb.from("gest_foto").insert({user_id:uid,lavoro_id:S.lavId,spesa_id:f.spesaId,tipo:"documento",operatore:"Capo",storage_path:path,nome_file:nome}).select("id");
+      const ins=await sb.from("gest_foto").insert({user_id:uid,lavoro_id:S.lavId,gest_spesa_id:f.spesaId,tipo:"documento",operatore:"Capo",storage_path:path,nome_file:nome}).select("id");
       if(ins.error||!ins.data||!ins.data.length){ if(typeof _fileOrfano==="function")await _fileOrfano("gestionale-foto",path); }
       else{ f.fotoId=ins.data[0].id; f.fotoPath=path; }
     }
@@ -1054,7 +1058,10 @@ document.addEventListener("click",e=>{
      tasse» (ftCarica, ftStimaAnno, ftScadenze di js/gest-fisco-tasse.js):
      la formula sta in un posto solo, il server non la rifà.
    Poi la finestra «Emilia ha mandato il riassunto del mese».
-   Le foto delle spese: gest_foto.spesa_id (lo scrive anche lo scontrino, n. 2).
+   Le foto delle spese: gest_foto.gest_spesa_id per le spese (lo scrive lo
+   scontrino, n. 2) e gest_foto.spesa_id per le fatture dei fornitori.
+   ⛔ 14 dic 2026: spesa_id punta a gest_fatture_fornitori, NON a gest_spese
+   (sql/2026-12-14-foto-scontrino.sql).
    ============================================================ */
 const SEG_MESI=["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
 let segMeseOcc=false;

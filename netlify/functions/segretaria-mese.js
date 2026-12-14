@@ -15,7 +15,8 @@
 //   - spese = le stesse 4 fonti di «Le tue tasse» (ftSpese in
 //     js/gest-fisco-tasse.js): gest_spese, movimenti «spesa» delle carte
 //     senza fattura del fornitore, pieni pagati senza carta, fatture dei
-//     fornitori. Foto = gest_foto.spesa_id, link firmato 30 giorni.
+//     fornitori. Foto = gest_foto.gest_spesa_id (spese) e gest_foto.spesa_id
+//     (fatture dei fornitori), link firmato 30 giorni.
 // Le TASSE IN ARRIVO le calcola la pagina (ftScadenze, «Le tue tasse"):
 //   qui si puliscono e si tengono solo quelle dei prossimi 3 mesi.
 //
@@ -166,12 +167,16 @@ async function leggiMese(db, uid, mese) {
   const idLav = [...new Set(S.concat(C, FF).map(x => x.lavoro_id).filter(Boolean))];
   const idFor = [...new Set(S.concat(FF).map(x => x.fornitore_id).filter(Boolean))];
   const idMez = [...new Set(R.map(x => x.mezzo_id).filter(Boolean))];
-  const idFoto = S.map(x => x.id).concat(FF.map(x => x.id));
-  const [lv, fo, mz, ft] = await Promise.all([
+  // ⛔ 14 dic 2026: la foto di una spesa (gest_spese, scontrino n. 2) sta in
+  //    gest_foto.gest_spesa_id; quella di una fattura del fornitore in
+  //    gest_foto.spesa_id (che punta a gest_fatture_fornitori).
+  const idFotoS = S.map(x => x.id), idFotoF = FF.map(x => x.id);
+  const [lv, fo, mz, ft, ftS] = await Promise.all([
     idLav.length ? db.from('gest_lavori').select('id,descrizione,dove').eq('user_id', uid).in('id', idLav) : { data: [] },
     idFor.length ? db.from('gest_fornitori').select('id,nome').eq('user_id', uid).in('id', idFor) : { data: [] },
     idMez.length ? db.from('gest_mezzi').select('id,nome,targa').eq('user_id', uid).in('id', idMez) : { data: [] },
-    idFoto.length ? db.from('gest_foto').select('spesa_id,storage_path,created_at').eq('user_id', uid).in('spesa_id', idFoto).is('eliminato_il', null).order('created_at', { ascending: false }) : { data: [] }
+    idFotoF.length ? db.from('gest_foto').select('spesa_id,storage_path,created_at').eq('user_id', uid).in('spesa_id', idFotoF).is('eliminato_il', null).order('created_at', { ascending: false }) : { data: [] },
+    idFotoS.length ? db.from('gest_foto').select('gest_spesa_id,storage_path,created_at').eq('user_id', uid).in('gest_spesa_id', idFotoS).is('eliminato_il', null).order('created_at', { ascending: false }) : { data: [] }
   ]);
   const nome = (rows, id, f) => { const x = (rows.data || []).find(y => y.id === id); return x ? f(x) : ''; };
   const lavN = id => pulito(nome(lv, id, x => x.descrizione || x.dove), 60);
@@ -179,6 +184,7 @@ async function leggiMese(db, uid, mese) {
   const mezN = id => pulito(nome(mz, id, x => x.nome || x.targa), 40);
   const foto = {};
   (ft.data || []).forEach(x => { if (!foto[x.spesa_id] && T(x.storage_path).startsWith(uid + '/')) foto[x.spesa_id] = x.storage_path; });
+  (ftS.data || []).forEach(x => { if (!foto[x.gest_spesa_id] && T(x.storage_path).startsWith(uid + '/')) foto[x.gest_spesa_id] = x.storage_path; });
 
   const spese = []
     .concat(S.map(s => ({ id: s.id, cosa: pulito(s.descrizione || forN(s.fornitore_id) || 'Spesa', 90), importo: c2(s.importo), data: s.data, dove: lavN(s.lavoro_id), serveFoto: true })))
