@@ -1392,6 +1392,18 @@ body section.hcard:not(#registrati),body .hcard:not(#registrati){border:1px soli
 #citta-scelta #btn-geo-home{background:#fff !important;color:#0a2a4d !important}
 #citta-scelta .sb-err,#citta-scelta #geo-err-home{color:#ffb27a !important}
 </style>
+<!-- 15 dic 2026 (Alex: «pulisci tutta la pagina da cima in fondo»): home NAZIONALE solo scritta — via riquadri, bordi e ombre delle card.
+     Vale solo senza ?citta= (la classe naz-scritta la mette lo script qui sotto). Pubblicita', negozi consigliati, Spazio libero e fasce larghe restano. -->
+<script>(function(){try{if(!new URLSearchParams(location.search).get('citta'))document.documentElement.classList.add('naz-scritta');}catch(e){}})();</script>
+<style>
+html.naz-scritta body :is(.hb-step,.c3-cat,.c3-nonso,.c3-video,section.hcard,.emc-box,.emc-testa,.v3-b,.v3-c,.ui-c,.tir-invito,.tir-review,.trl-btn){background:transparent!important;background-image:none!important;border-color:transparent!important;box-shadow:none!important}
+html.naz-scritta body :is(#citta-scelta.cerca3,.ti-reel,section.hcard,section#registrati.hcard){background:transparent!important;background-image:none!important;box-shadow:none!important;border-color:transparent!important}
+html.naz-scritta body #citta-scelta.cerca3 *:not(.citta-go):not(.c3-gratis):not(.c3-gratis *):not(svg):not(svg *):not([class*=num]){color:#0a2a4d!important}
+html.naz-scritta body #citta-scelta.cerca3 [class*=num]{color:#fff!important}
+html.naz-scritta body #citta-scelta.cerca3 :is(select,input,.citta-campo){background:#fff!important;border:1px solid #c9d4e3!important;opacity:1!important}
+html.naz-scritta body #citta-scelta.cerca3 .c3-cat{border:2px solid transparent!important}
+html.naz-scritta body :is(section.hcard,.ti-reel) *:not(a.o):not(.pb-btn):not(.posto-btn):not(em):not(svg):not(svg *):not([class*=num]){color:#0a2a4d!important}
+</style>
 </head>
 <body>
 
