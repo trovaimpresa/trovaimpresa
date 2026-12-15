@@ -26,7 +26,8 @@
 //    passava.
 // =====================================================================
 const { createClient } = require('@supabase/supabase-js');
-const { sistemaConManuale } = require('./lib/emilia-manuale.js');
+const { sistemaConManuale, caricaAggiunte } = require('./lib/emilia-manuale.js');
+const { nonSo, registraNonSo } = require('./lib/emilia-impara.js');
 const { datiPannello } = require('./lib/emilia-dati.js');
 
 const TEMPO_ACCESSO = 4000;   // ms — tetto sui controlli d'accesso
@@ -216,6 +217,7 @@ exports.handler = async function(event) {
       let datiIscritto = '';
       try { datiIscritto = await datiPannello(supabase, impresaId); }
       catch (e) { console.error('[ai-claude] dati iscritto:', e && e.message); }
+      await caricaAggiunte();   /* 15 dic: le righe aggiunte da Alex dalla Casella */
       apiBody.system = sistemaConManuale(emiliaPannello + '\n\n' + portami);
       if (datiIscritto) apiBody.system.push({ type: 'text', text: datiIscritto });
       /* le ultime battute della chat, cosi' capisce «e poi?» (al massimo 6, corte) */
@@ -340,6 +342,13 @@ exports.handler = async function(event) {
       ? (tin * 0.10 / 1e6) + (tout * 0.50 / 1e6)   /* Haiku 5.5 */
       : (tin * 2 / 1e6) + (tout * 10 / 1e6);   /* Sonnet 5.5, 29 nov 2026 */
 
+    /* 15 dic 2026, pezzo 5: «non lo so» → Casella di Emilia (lib/emilia-impara.js).
+       Il segnalino si toglie SEMPRE, l'iscritto non lo vede mai. */
+    if (azione === 'supporto') {
+      const ns = nonSo(risposta);
+      risposta = ns.testo;
+      if (ns.nonSo) await registraNonSo({ dove: 'pannello', domanda: prompt, risposta });
+    }
     await logRichiesta({ risposta, tokens_input: tin, tokens_output: tout, costo_usd });
 
     return rispondi(200, { risposta });

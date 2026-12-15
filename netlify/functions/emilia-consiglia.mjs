@@ -18,7 +18,9 @@
 // Se cambia una guida, cambiare qui la sua riga.
 // =====================================================================
 import emiliaManuale from './lib/emilia-manuale.js';
-const { sistemaConManuale, gettoniIngresso } = emiliaManuale;
+const { sistemaConManuale, caricaAggiunte, gettoniIngresso } = emiliaManuale;
+import emiliaImpara from './lib/emilia-impara.js';
+const { nonSo, registraNonSo } = emiliaImpara;
 import { createClient } from '@supabase/supabase-js';
 
 const MODELLO = process.env.EMILIA_CONSIGLIA_MODELLO || 'claude-haiku-5-5';
@@ -143,6 +145,7 @@ Regole:
 - "guida": la guida dei prezzi che corrisponde DAVVERO al lavoro, scelta SOLO da questo elenco, altrimenti "": ${Object.keys(GUIDE).filter(k => k !== 'bagno_roma').join(', ')}.
 - "settore": scegli SOLO da questo elenco: ${Object.keys(SETTORI).join(', ')}.
 - "citta": il capoluogo di provincia italiano nominato dall'utente, oppure "".
+- Se cerca un tecnico (geometra, architetto, ingegnere) o chiede di una pratica o di un progetto (CILA, SCIA, permesso di costruire, sanatoria, APE, catasto, perizia, direzione lavori): è un lavoro, NON una domanda sul sito. "capito": true, "settore": "tecnico", nei "passi" cosa serve per quella pratica (sopralluogo, documenti, chi la firma, tempi), "guida": "", e nella richiesta "mestiere" "Geometra" o "Architetto".
 - Se il messaggio non parla di lavori di casa o edilizia: "capito": false e il resto vuoto.
 - Se invece chiede come si usa TrovaImpresa (come si scrive nel Forum, come si lascia una recensione, come si chiede un preventivo, come si iscrive un'impresa…): "capito": false e in "aiuto" la risposta presa SOLO dal manuale qui sopra, a passi corti (al massimo 5 righe, una per riga, nomi dei pulsanti fra «»), senza cifre in euro. Altrimenti "aiuto" vuoto.
 
@@ -189,6 +192,7 @@ export default async function (req) {
   if (foto) contenuto.push({ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: foto.split(',')[1] } });
   contenuto.push({ type: 'text', text: testo || '(solo la foto)' });
 
+  await caricaAggiunte();   /* 15 dic: le righe aggiunte da Alex dalla Casella */
   let g;
   try {
     const r = await fetch('https://api.anthropic.com/v1/messages', {
@@ -210,7 +214,12 @@ export default async function (req) {
 
   const citta = cittaVera(g && g.citta) || cittaVera(corpo.citta);
   const out = pulisci(g, !!foto, citta);
-  if (!out.capito) return rispondi(200, { ok: true, capito: false, aiuto: out.aiuto || '' });
+  if (!out.capito) {
+    /* 15 dic 2026, pezzo 5: «non lo so» → Casella di Emilia (lib/emilia-impara.js) */
+    const ns = nonSo(out.aiuto || '');
+    if (ns.nonSo) await registraNonSo({ dove: 'consiglia', domanda: testo, risposta: ns.testo });
+    return rispondi(200, { ok: true, capito: false, aiuto: ns.testo });
+  }
 
   const S = SETTORI[out.settore];
   let imprese = [];

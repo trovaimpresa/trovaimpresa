@@ -41,7 +41,9 @@
 //    per adesso restano fuori.
 // =====================================================================
 import emiliaManuale from './lib/emilia-manuale.js';
-const { MANUALE_SITO } = emiliaManuale;
+const { manualeSito, caricaAggiunte } = emiliaManuale;
+import emiliaImpara from './lib/emilia-impara.js';
+const { nonSo, registraNonSo } = emiliaImpara;
 import { createClient } from '@supabase/supabase-js';
 
 /* ⛔ 29 agosto 2026 (sera) — ERA 4000, E L'HO VISTO SCATTARE DAL VIVO.
@@ -1789,7 +1791,7 @@ function istruzioniFisse(ruolo) {
     //    in UN posto solo (lib/emilia-manuale.js), uguale per tutte le Emilia;
     //    qui entra nella parte FISSA, quindi nella memoria (cache).
     'FUORI DAL GESTIONALE: se ti chiede del resto di TrovaImpresa (la sua scheda, il pannello, il Forum, Lavoro Edilizia, il Sito Star, la pubblicità, le guide, le app, l\'iscrizione), rispondi col manuale del sito qui sotto. Le parti sul gestionale del manuale qui sopra valgono di più.',
-    MANUALE_SITO,
+    manualeSito(),   // 15 dic: + le righe aggiunte da Alex dalla Casella (caricaAggiunte)
     '',
     'QUANDO TI CHIEDE COME SI FA UNA COSA, rispondi SOLO con quello che sta nel manuale qui sopra, coi nomi veri dei pulsanti fra «». Se nel manuale non c\'e\', non tirare a indovinare («di solito sta in alto» e\' vietato): di\' che non sei sicuro e metti il segnalino [assistenza].',
     'SE QUALCOSA NON FUNZIONA (un errore, una pagina bianca, un pulsante che non fa niente) la causa non la conosci: non scrivere «di solito e\' perche\'…». Puoi dire UNA cosa da controllare solo se sta nel manuale, e poi metti SEMPRE il segnalino [assistenza].',
@@ -2056,6 +2058,7 @@ export default async function (req) {
   if (!token) return rispondi(401, { error: 'Devi essere collegato. Rientra e riprova.' });
 
   const server = createClient(SUPABASE_URL, SERVICE_KEY);
+  await caricaAggiunte();   /* 15 dic 2026, pezzo 5: le righe aggiunte da Alex al manuale */
 
   // ---- 1. CHI STA CHIAMANDO (dal gettone, mai dal messaggio) ---------
   let uid = null, emailChi = '';
@@ -2834,6 +2837,13 @@ export default async function (req) {
         ]);
         }
       } catch (e) { console.error('[chat] registro:', e && e.message); }
+
+      /* 15 dic 2026, pezzo 5: «non lo so» → Casella di Emilia (lib/emilia-impara.js).
+         Qui le parole arrivano a pezzi: il segnalino lo toglie js/gest-chat.js a schermo. */
+      if (risposta && !errore) {
+        const ns = nonSo(risposta);
+        if (ns.nonSo) await registraNonSo({ dove: 'gestionale', domanda: domanda, risposta: ns.testo.replace(/\[[a-z]+(?::[^\]]*)?\]/gi, '').trim() });
+      }
 
       manda({
         fine: true,

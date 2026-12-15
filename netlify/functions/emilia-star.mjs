@@ -26,7 +26,9 @@
 //    #prev-categoria: se cambia lì, cambia qui).
 // =====================================================================
 import emiliaManuale from './lib/emilia-manuale.js';
-const { sistemaConManuale, gettoniIngresso } = emiliaManuale;
+const { sistemaConManuale, caricaAggiunte, gettoniIngresso } = emiliaManuale;
+import emiliaImpara from './lib/emilia-impara.js';
+const { nonSo, registraNonSo } = emiliaImpara;
 import { createClient } from '@supabase/supabase-js';
 import crypto from 'node:crypto';
 
@@ -180,6 +182,7 @@ export default async function (req) {
     return rispondi(500, { error: 'Emilia adesso non è disponibile. Usa pure il modulo qui sotto.' });
   }
 
+  await caricaAggiunte();   /* 15 dic: le righe aggiunte da Alex dalla Casella */
   try {
     const r = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
@@ -194,6 +197,12 @@ export default async function (req) {
     if (!t.startsWith('{')) { const i = t.indexOf('{'), j = t.lastIndexOf('}'); if (i >= 0 && j > i) t = t.slice(i, j + 1); }
     let grezzo; try { grezzo = JSON.parse(t); } catch { grezzo = { testo: t.startsWith('{') ? '' : t }; }
     const out = senzaPrezzi(grezzo, imp);
+    /* 15 dic 2026, pezzo 5: «non lo so» → Casella di Emilia (lib/emilia-impara.js) */
+    if (out && typeof out.testo === 'string') {
+      const ns = nonSo(out.testo);
+      out.testo = ns.testo;
+      if (ns.nonSo) { const ul = [...chat].reverse().find(m => m && m.role === 'user'); await registraNonSo({ dove: 'star', domanda: ul && typeof ul.content === 'string' ? ul.content : '', risposta: ns.testo }); }
+    }
     const tin = gettoniIngresso(d.usage), tout = (d.usage && d.usage.output_tokens) || 0;
     await servizio.from('emilia_star_messaggi').insert({ sito, visitatore, token_in: tin, token_out: tout,
       cost_eur: Number(((tin / 1e6) * EUR_IN + (tout / 1e6) * EUR_OUT).toFixed(5)), pronta: !!out.pronta }).then(() => {}, () => {});

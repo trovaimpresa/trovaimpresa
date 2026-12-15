@@ -34,7 +34,8 @@
 // (facoltative) AI_ORIENTA_MODELLO · AI_ORIENTA_TETTO_IP · AI_ORIENTA_TETTO_GIORNO
 // =====================================================================
 const { createClient } = require('@supabase/supabase-js');
-const { sistemaConManuale } = require('./lib/emilia-manuale.js');
+const { sistemaConManuale, caricaAggiunte } = require('./lib/emilia-manuale.js');
+const { nonSo, registraNonSo } = require('./lib/emilia-impara.js');
 
 /* 15 dic 2026 (Alex: «Emilia deve conoscere TUTTO il sito»): oltre alle
    quattro ricerche, Emilia del sito risponde alle domande su COME SI USA
@@ -178,9 +179,10 @@ exports.handler = async function (event) {
     + '{"categoria":"artigiano|impresa|negozio|professionista","motivo":"una frase breve in italiano","pagina":"cerca-artigiani.html|cerca-imprese.html|cerca-negozi.html|cerca-professionisti.html","citta":"il capoluogo di provincia italiano nominato dall\'utente, oppure stringa vuota"}. '
     + '(2) Chiede come si usa TrovaImpresa o cosa offre (iscriversi, entrare, il Forum, le recensioni, Lavoro Edilizia, Subappalti, il Sito Star, il gestionale, la pubblicita\', le guide, le app…): rispondi SOLO con '
     + '{"aiuto":"la risposta presa SOLO dal manuale qui sopra: al massimo 5 righe corte, a passi, nomi dei pulsanti fra «», dai del tu","link":"la pagina che serve DAVVERO per quella risposta: una chiave fra ' + Object.keys(AIUTO_PAGINE).join(', ') + ', oppure guida:<nome> per una guida «quanto costa» (' + GUIDE_OK.join(', ') + '); stringa vuota se nessuna va bene"}. '
-    + 'Se nel manuale la risposta non c\'e\', in "aiuto" scrivi in una riga che non lo sai e di scrivere a Contatti, con link "contatti". '
+    + 'Se nel manuale la risposta non c\'e\', in "aiuto" scrivi in una riga che non lo sai e di scrivere a Contatti, con link "contatti", e aggiungi "nonso":true. '
     + 'Mai cifre in euro dei lavori edili. Nessun altro testo fuori dal JSON.';
 
+  await caricaAggiunte();   /* 15 dic: le righe aggiunte da Alex dalla Casella */
   let data;
   try {
     const risposta = await fetch('https://api.anthropic.com/v1/messages', {
@@ -225,7 +227,10 @@ exports.handler = async function (event) {
   }
   /* caso (2): una risposta su come si usa il sito. Testo ripulito, link dalla NOSTRA tabella */
   if (uscita && typeof uscita.aiuto === 'string' && uscita.aiuto.trim()) {
-    const aiuto = uscita.aiuto.replace(/[<>]/g, ' ').split(/\n+/)
+    /* 15 dic 2026, pezzo 5: «non lo so» → Casella di Emilia (lib/emilia-impara.js) */
+    const ns = nonSo(uscita.aiuto);
+    if (ns.nonSo || uscita.nonso === true) await registraNonSo({ dove: 'sito', domanda: testo, risposta: ns.testo });
+    const aiuto = ns.testo.replace(/[<>]/g, ' ').split(/\n+/)
       .map(r => r.replace(/[ \t]+/g, ' ').trim()).filter(Boolean).slice(0, 7).join('\n').slice(0, 800);
     return json(200, { categoria: null, pagina: null, aiuto: aiuto, link: linkAiuto(uscita.link) });
   }

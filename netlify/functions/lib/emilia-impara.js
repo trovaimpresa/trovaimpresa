@@ -1,0 +1,83 @@
+/* =====================================================================
+   EMILIA IMPARA — 15 dicembre 2026 (pezzo 5 del piano di Alex)
+   «Le domande a cui Emilia non sa rispondere finiscono nella Casella di
+   Emilia e diventano righe nuove del manuale.»
+
+   Come va:
+   1) Il manuale (lib/emilia-manuale.js, «COME RISPONDE EMILIA») dice: se la
+      risposta non c'è, dillo in una riga e metti in fondo [non-so].
+   2) Ogni Emilia, prima di mandare la risposta, chiama `nonSo(testo)`:
+      toglie il segnalino (l'utente non lo vede mai) e dice se c'era.
+   3) Se c'era: `registraNonSo()` scrive domanda e risposta in
+      emilia_non_so (sql/2026-12-15-emilia-non-so.sql). SENZA il nome di chi
+      ha chiesto: serve solo a migliorare il manuale.
+   4) Alex le vede in admin.html → Casella di Emilia → «Non sapeva
+      rispondere», scrive la risposta giusta, e la riga va in
+      emilia_manuale_righe: da lì la leggono tutte le Emilia.
+
+   ⛔ Mai bloccare la risposta: se il database non risponde in 2 s si va
+      avanti senza scrivere niente.
+   ⛔ Tetto: al massimo 150 domande nuove al giorno (contro chi riempie
+      la casella di prove o di spam). La stessa domanda, scritta uguale,
+      non si ripete finché è ancora da guardare (indice unico su `chiave`:
+      il doppione torna 409 e va bene così).
+   ===================================================================== */
+'use strict';
+
+const SEGNO = /\s*\[\s*non[\s-]?so\s*\]\s*/gi;
+const TETTO_GIORNO = 150;
+
+/* toglie il segnalino; dice se c'era */
+function nonSo(testo) {
+  const t = String(testo == null ? '' : testo);
+  SEGNO.lastIndex = 0;
+  const c = SEGNO.test(t);
+  SEGNO.lastIndex = 0;
+  return { testo: c ? t.replace(SEGNO, ' ').replace(/[ \t]+\n/g, '\n').replace(/ {2,}/g, ' ').trim() : t, nonSo: c };
+}
+
+/* stessa domanda = stesse parole, senza maiuscole, accenti e punteggiatura */
+function chiaveDi(domanda) {
+  return String(domanda || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 300);
+}
+
+function conTempo(p, ms) {
+  let t;
+  return Promise.race([p, new Promise(r => { t = setTimeout(() => r(null), ms); })]).finally(() => clearTimeout(t));
+}
+
+/* dove: 'sito' | 'pannello' | 'gestionale' | 'star' | 'operaio' | 'consiglia' */
+async function registraNonSo(o) {
+  try {
+    const url = process.env.SUPABASE_URL;
+    const key = process.env.SUPABASE_SERVICE_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SERVICE_ROLE;
+    const domanda = String((o && o.domanda) || '').trim().slice(0, 1500);
+    if (!url || !key || domanda.length < 3) return false;
+    const chiave = chiaveDi(domanda);
+    if (!chiave) return false;
+    const h = { apikey: key, Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' };
+    const giorno = new Date(Date.now() - 86400000).toISOString();
+    const conta = await conTempo(fetch(url + '/rest/v1/emilia_non_so?select=id&created_at=gte.' + encodeURIComponent(giorno),
+      { headers: Object.assign({ Prefer: 'count=exact', Range: '0-0' }, h) }), 2000);
+    if (!conta) return false;
+    const tot = parseInt(String(conta.headers.get('content-range') || '').split('/')[1], 10);
+    if (tot >= TETTO_GIORNO) return false;
+    const r = await conTempo(fetch(url + '/rest/v1/emilia_non_so', {
+      method: 'POST',
+      headers: Object.assign({ Prefer: 'return=minimal' }, h),
+      body: JSON.stringify({
+        dove: String(o.dove || 'sito').slice(0, 20),
+        domanda,
+        risposta: String(o.risposta || '').trim().slice(0, 1500) || null,
+        chiave
+      })
+    }), 2000);
+    return !!(r && (r.ok || r.status === 409));
+  } catch (e) {
+    console.warn('[emilia-impara]', e && e.message);
+    return false;
+  }
+}
+
+module.exports = { nonSo, registraNonSo, chiaveDi, TETTO_GIORNO };

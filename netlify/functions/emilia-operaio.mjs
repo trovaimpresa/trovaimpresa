@@ -15,7 +15,9 @@
 //    «Sì, mandalo all'assistenza» (problemi dell'app, accesso, errori).
 // =====================================================================
 import emiliaManuale from './lib/emilia-manuale.js';
-const { sistemaConManuale, gettoniIngresso } = emiliaManuale;
+const { sistemaConManuale, caricaAggiunte, gettoniIngresso } = emiliaManuale;
+import emiliaImpara from './lib/emilia-impara.js';
+const { nonSo, registraNonSo } = emiliaImpara;
 import { createClient } from '@supabase/supabase-js';
 
 const MODELLO = 'claude-haiku-5-5';
@@ -132,6 +134,7 @@ export default async function (req) {
     return rispondi(500, { error: 'Emilia adesso non è disponibile.' });
   }
 
+  await caricaAggiunte();   /* 15 dic: le righe aggiunte da Alex dalla Casella */
   try {
     const r = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
@@ -141,7 +144,9 @@ export default async function (req) {
     });
     if (!r.ok) throw new Error('AI ' + r.status + ': ' + (await r.text()).slice(0, 200));
     const d = await r.json();
-    const t = String(((d.content || []).find(x => x && x.type === 'text') || {}).text || '').trim().slice(0, 2000);
+    const ns = nonSo(String(((d.content || []).find(x => x && x.type === 'text') || {}).text || ''));   /* 15 dic, pezzo 5 */
+    const t = ns.testo.trim().slice(0, 2000);
+    if (ns.nonSo && t) await registraNonSo({ dove: 'operaio', domanda, risposta: t });
     if (!t) throw new Error('risposta vuota');
     const tin = gettoniIngresso(d.usage), tout = (d.usage && d.usage.output_tokens) || 0;
     await sb.from('emilia_operaio_messaggi').insert({ user_id: uid, impresa_id: impresaId, token_in: tin, token_out: tout,

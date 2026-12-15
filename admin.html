@@ -520,6 +520,15 @@ window.vistaTelAdmin=function(id){try{
 .em-claude{margin-top:12px;background:#f3f8ff;border:1px solid #cfe0ff;border-radius:10px;padding:10px 12px;font-size:15px;line-height:1.55;color:#12233a;white-space:pre-wrap}
 .em-claude b{color:#0046b3}
 .em-bott{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.em-riga.em-ns{border-left-color:#8e44ad}
+.em-ns-t{display:block;width:100%;box-sizing:border-box;min-height:96px;margin-top:6px;padding:12px 14px;font:inherit;font-size:16px;line-height:1.55;border:2px solid #d9c3ec;border-radius:10px;resize:vertical;color:#12233a}
+.em-ns-t:focus{outline:none;border-color:#8e44ad}
+.em-ns-t.em-bella{background:#f6effb}
+.u-btn.em-ns-agg{background:#6d2e8f;border-color:#6d2e8f;color:#fff}
+.em-ns-fatte{margin-top:26px}
+.em-ns-fatte h3{font-size:19px;margin:0 0 10px;color:#12233a}
+.em-ns-riga{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:12px 14px;margin-bottom:8px;font-size:15px;line-height:1.55;color:#12233a}
+@media (max-width:700px){.em-ns-riga{flex-direction:column}}
 @media (max-width:700px){.em-faccia-adm{width:44px;height:44px;flex-basis:44px}.em-q{font-size:16px}.em-bott .u-btn{flex:1 1 100%;min-height:48px;font-size:16px}}
   /* 15 ottobre 2026 - pagina «Clienti che cercano» */
   .cc-per { display:flex; gap:10px; flex-wrap:wrap; margin:6px 0 22px; }
@@ -1575,11 +1584,12 @@ body .stat-card,body .chart-card,body .table-wrap,body .cre-card,body .loc-card,
       <div class="em-testa-adm">
         <span class="em-faccia-adm" aria-hidden="true">E</span>
         <div><h2 style="margin:0">Casella di Emilia</h2>
-        <div class="em-sotto-adm">I problemi che Emilia ha passato all'assistenza. Ogni mattina Claude li legge.</div></div>
+        <div class="em-sotto-adm">I problemi che Emilia ha passato all'assistenza, e le domande a cui non sapeva rispondere.</div></div>
       </div>
       <div class="rqa-filtri">
         <button type="button" class="rqa-f on" data-em-f="aperto" onclick="emiliaFiltro('aperto')">Aperti</button>
         <button type="button" class="rqa-f" data-em-f="risolto" onclick="emiliaFiltro('risolto')">Risolti</button>
+        <button type="button" class="rqa-f" data-em-f="nonso" onclick="emiliaFiltro('nonso')">Non sapeva rispondere</button>
       </div>
       <div id="lista-emilia"><div class="loading">Caricamento...</div></div>
     </div>
@@ -8001,7 +8011,7 @@ async function rqaAvvisa(id) {
    aperto/risolto e la nota di Claude. Tutto passa da admin-supporto.js.
    In cima sempre gli ultimi arrivati.
    ===================================================================== */
-let EM_CACHE = [], EM_FILTRO = 'aperto';
+let EM_CACHE = [], EM_FILTRO = 'aperto', NS_CACHE = [], NS_RIGHE = [];
 function emiliaParti(t) {
   t = String(t || '');
   const q = (t.match(/ho chiesto: «([\s\S]*?)»\s*\n/) || [])[1] || '';
@@ -8018,16 +8028,22 @@ async function caricaEmilia(soloPallino) {
     return;
   }
   EM_CACHE = (j.righe || []).slice().sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
+  /* 15 dic 2026 (pezzo 5): le domande a cui Emilia non sapeva rispondere */
+  let ns = null;
+  try { ns = await suppFetch('nonso_lista'); } catch (e) {}
+  if (ns && ns.success) { NS_CACHE = ns.domande || []; NS_RIGHE = ns.righe || []; }
   const aperti = EM_CACHE.filter(r => r.stato !== 'risolto').length;
+  const nuove = NS_CACHE.filter(r => r.stato === 'nuova').length;
   const bd = document.getElementById('badge-emilia');
-  if (bd) { bd.textContent = aperti; bd.style.display = aperti ? '' : 'none'; }
+  if (bd) { bd.textContent = aperti + nuove; bd.style.display = (aperti + nuove) ? '' : 'none'; }
   if (soloPallino || !box) return;
   document.querySelectorAll('[data-em-f]').forEach(b => {
     const k = b.dataset.emF;
-    const n = k === 'aperto' ? aperti : EM_CACHE.length - aperti;
+    const n = k === 'aperto' ? aperti : k === 'nonso' ? NS_CACHE.length : EM_CACHE.length - aperti;
     b.classList.toggle('on', k === EM_FILTRO);
-    b.textContent = (k === 'aperto' ? 'Aperti' : 'Risolti') + ' (' + n + ')';
+    b.textContent = (k === 'aperto' ? 'Aperti' : k === 'nonso' ? 'Non sapeva rispondere' : 'Risolti') + ' (' + n + ')';
   });
+  if (EM_FILTRO === 'nonso') { box.innerHTML = emiliaNonSoHtml(); return; }
   const lista = EM_CACHE.filter(r => EM_FILTRO === 'risolto' ? r.stato === 'risolto' : r.stato !== 'risolto');
   if (!lista.length) {
     box.innerHTML = '<div class="empty-table"><div class="eicon">✅</div>' + (EM_FILTRO === 'risolto' ? 'Ancora nessun problema risolto' : 'Nessun problema aperto') + '</div>';
@@ -8054,6 +8070,82 @@ async function caricaEmilia(soloPallino) {
   }).join('');
 }
 function emiliaFiltro(f) { EM_FILTRO = f; caricaEmilia(); }
+
+/* =====================================================================
+   15 dic 2026 — EMILIA IMPARA (pezzo 5)
+   Le domande a cui Emilia ha detto «non lo so» (tabella emilia_non_so,
+   le scrive netlify/functions/lib/emilia-impara.js, senza il nome di chi
+   ha chiesto). Alex scrive la risposta giusta con parole sue:
+   «✦ Mettila in bella» la sistema con l'AI (NON salva), «Aggiungi al
+   manuale» la salva in emilia_manuale_righe e da lì la leggono tutte le
+   Emilia, subito. «Lascia a Claude»: la guarda Claude nella prossima chat.
+   In cima sempre le ultime arrivate.
+   ===================================================================== */
+const NS_DOVE = { sito: 'Sito, la nuvoletta', pannello: 'Pannello', gestionale: 'Gestionale', star: 'Sito Star', operaio: 'App operaio', consiglia: 'Emilia ti consiglia' };
+function emiliaNonSoHtml() {
+  const quando = t => { const d = t ? new Date(t) : null; return d ? d.toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit', year: 'numeric' }) + ' alle ' + d.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' }) : ''; };
+  const lista = NS_CACHE.slice().sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
+  let h = '';
+  if (!lista.length) h += '<div class="empty-table"><div class="eicon">✅</div>Nessuna domanda senza risposta</div>';
+  h += lista.map(r => {
+    const claude = r.stato === 'a_claude';
+    return '<div class="em-riga em-ns" id="ns-' + Number(r.id) + '">'
+      + '<div class="em-chi"><span><b>' + esc(NS_DOVE[r.dove] || r.dove || '') + '</b><br>' + esc(quando(r.created_at)) + '</span>'
+      +   '<span class="badge ' + (claude ? 'badge-v' : 'badge-rig') + '">' + (claude ? 'Lo guarda Claude' : 'Nuova') + '</span></div>'
+      + '<div class="em-et">Ha chiesto</div><div class="em-q">' + esc(r.domanda) + '</div>'
+      + (r.risposta ? '<div class="em-et">Emilia ha risposto</div><div class="em-r">' + esc(r.risposta) + '</div>' : '')
+      + '<div class="em-et">La risposta giusta, con parole tue</div>'
+      + '<textarea class="em-ns-t" id="ns-t-' + Number(r.id) + '" data-no-dettato placeholder="Scrivi come si fa, anche in due parole: dove si clicca, cosa si scrive"></textarea>'
+      + '<div class="em-bott">'
+      +   '<button class="u-btn" onclick="nsBella(' + Number(r.id) + ')">✦ Mettila in bella</button>'
+      +   '<button class="u-btn em-ns-agg" onclick="nsAggiungi(' + Number(r.id) + ')">Aggiungi al manuale</button>'
+      +   (claude ? '<button class="u-btn" onclick="nsStato(' + Number(r.id) + ',\'nuova\')">Ci penso io</button>'
+                  : '<button class="u-btn" onclick="nsStato(' + Number(r.id) + ',\'a_claude\')">Lascia a Claude</button>')
+      +   '<button class="u-btn" onclick="nsStato(' + Number(r.id) + ',\'non_serve\')">Non serve</button>'
+      + '</div></div>';
+  }).join('');
+  h += '<div class="em-ns-fatte"><h3>Già nel manuale (' + NS_RIGHE.length + ')</h3>'
+    + (NS_RIGHE.length ? NS_RIGHE.map(r => '<div class="em-ns-riga"><span>' + esc(r.testo) + '</span>'
+        + '<button class="u-btn" onclick="nsTogli(' + Number(r.id) + ')">Togli</button></div>').join('')
+      : '<div class="rqa-nota">Ancora nessuna riga aggiunta.</div>')
+    + '</div>';
+  return h;
+}
+async function nsBella(id) {
+  const t = document.getElementById('ns-t-' + id);
+  if (!t || t.value.trim().length < 5) { rqaToast('Scrivi prima la risposta giusta, anche in due parole.'); if (t) t.focus(); return; }
+  rqaToast('Emilia la sta mettendo in bella…');
+  let j = null;
+  try { j = await suppFetch('nonso_bella', { id, testo: t.value }); } catch (e) {}
+  if (!j || !j.success) { rqaToast((j && j.error) || 'Non ci sono riuscita. Riprova.'); return; }
+  t.value = j.testo; t.classList.add('em-bella');
+  rqaToast('Fatto: controllala, poi «Aggiungi al manuale»');
+}
+async function nsAggiungi(id) {
+  const t = document.getElementById('ns-t-' + id);
+  const testo = t ? t.value.trim() : '';
+  if (testo.length < 10) { rqaToast('Scrivi la risposta giusta (almeno una frase).'); if (t) t.focus(); return; }
+  let j = null;
+  try { j = await suppFetch('nonso_aggiungi', { id, testo }); } catch (e) {}
+  if (!j || !j.success) { rqaToast((j && j.error) || 'Non sono riuscito a salvarla. Riprova.'); return; }
+  rqaToast('Aggiunta: Emilia la sa da adesso');
+  caricaEmilia();
+}
+async function nsStato(id, stato) {
+  let j = null;
+  try { j = await suppFetch('nonso_stato', { id, stato }); } catch (e) {}
+  if (!j || !j.success) { rqaToast('Non sono riuscito a salvarlo. Riprova.'); return; }
+  rqaToast(stato === 'a_claude' ? 'La guarda Claude nella prossima chat' : stato === 'non_serve' ? 'Tolta' : 'Ok');
+  caricaEmilia();
+}
+async function nsTogli(id) {
+  if (!confirm('Togliere questa riga dal manuale? Emilia non la saprà più.')) return;
+  let j = null;
+  try { j = await suppFetch('manuale_togli', { id }); } catch (e) {}
+  if (!j || !j.success) { rqaToast('Non sono riuscito a toglierla. Riprova.'); return; }
+  rqaToast('Tolta dal manuale');
+  caricaEmilia();
+}
 async function emiliaStato(id, stato) {
   let j = null;
   try { j = await suppFetch('emilia_stato', { msg_id: id, stato }); } catch (e) {}

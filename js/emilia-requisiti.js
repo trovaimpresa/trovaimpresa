@@ -37,7 +37,7 @@
     h += riga(prof, 'Profilo completo', prof ? 'Logo, descrizione, telefono, città e mestiere' : 'Manca: ' + mancaProf.join(', '), 'Completa il profilo', 'profilo');
     h += riga(r.sito, 'Un sito internet', r.sito ? esc(r.sito_testo) : 'Va bene qualsiasi sito', 'Scrivi il tuo sito', 'profilo');
     h += '<div class="emr-giu"><span>' + (n === 4 ? 'Tutto in ordine.' : (4 - n === 1 ? 'Ti manca 1 cosa.' : 'Ti mancano ' + (4 - n) + ' cose.')) + '</span>' +
-      '<a href="#" data-emr="voto">Che voto ha il tuo sito? &rarr;</a></div>';
+      '<a href="voto-impresa.html" data-emr="voto">Che voto ha il tuo sito? &rarr;</a></div>';
     return { html: h, tutto: n === 4 };
   }
 
@@ -47,13 +47,15 @@
       return;
     }
     if (a === 'profilo') { location.href = 'modifica-profilo.html'; return; }
-    if (a === 'voto') { var v = document.getElementById('vp-voto'); if (v) v.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    /* 15 dic 2026: il riquadro del voto (#vp-voto) non c'è più nei pannelli → la pagina del voto */
+    if (a === 'voto') { var v = document.getElementById('vp-voto'); if (v) v.scrollIntoView({ behavior: 'smooth', block: 'start' }); else location.href = 'voto-impresa.html'; }
   }
 
   var tentativi = 0;
   function avvio() {
     var c = client();
-    var dove = document.getElementById('vp-voto') || (tentativi > 20 && document.getElementById('sw-vt'));
+    /* 15 dic 2026: #vp-voto non c'è più → subito sotto «Il tuo sito web» (#sw-vt), senza aspettare 6 s */
+    var dove = document.getElementById('vp-voto') || document.getElementById('sw-vt');
     if (!c || !dove) { if (++tentativi < 40) setTimeout(avvio, 300); return; }
     if (document.getElementById('emr')) return;
     Promise.resolve(c.rpc('emilia_miei_requisiti')).then(function (res) {

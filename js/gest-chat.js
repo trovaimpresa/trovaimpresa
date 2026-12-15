@@ -212,7 +212,8 @@
      La stessa riga sta in js/pannelli-ai.js e js/op-emilia.js. */
   var CHIEDE_ASSIST = /(?:vuoi|devo|posso|preferisci)[^?\n]{0,60}(?:pass|mand|gir|inoltr|segnal)[^?\n]{0,40}assistenza[^?\n]*\?/i;
   function conSegnalino(t) {
-    t = String(t == null ? '' : t);
+    /* 15 dic 2026, pezzo 5: [non-so] serve solo al server (Casella di Emilia): a schermo mai */
+    t = String(t == null ? '' : t).replace(/[ \t]*\[\s*non[\s-]?so\s*\][ \t]*/gi, ' ').replace(/[ \t]+$/gm, '');
     return (!/\[assistenza\]/i.test(t) && CHIEDE_ASSIST.test(t)) ? t + ' [assistenza]' : t;
   }
   function testoRisposta(t) {

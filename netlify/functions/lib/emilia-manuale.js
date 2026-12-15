@@ -57,7 +57,7 @@ IL PANNELLO (pannello-impresa, pannello-artigiano, pannello-professionisti: si a
 - «Fai conoscere la tua azienda»: un video (link YouTube o Vimeo) → «💾 Salva video».
 - «Visibile nella tua città» («Quante persone ti trovano»).
 - «Emilia» («Chiedi a lei, o scrivi a noi»): la chat con Emilia; linguette «Emilia», «Le domande di tutti», «Messaggi» (lì risponde l'assistenza di TrovaImpresa).
-- Essere consigliata da Emilia ai clienti (gratis): servono 4 cose: partita IVA, almeno 3 foto dei lavori, profilo completo (logo, descrizione, telefono, città e mestiere), un sito internet (va bene qualsiasi sito, si scrive in «Completa il tuo profilo»). Non c'è una card apposta: si sistemano da «Completa il tuo profilo» e «Foto dei lavori».
+- Essere consigliata da Emilia ai clienti (gratis): servono 4 cose: partita IVA, almeno 3 foto dei lavori, profilo completo (logo, descrizione, telefono, città e mestiere), un sito internet (va bene qualsiasi sito, si scrive in «Completa il tuo profilo»). Nel pannello, sotto «Il tuo sito web», la card «Emilia può consigliarti ai clienti» dice quante ne hai su 4 e cosa manca, con il pulsante per sistemarla («Completa il profilo», «Carica le foto»…).
 - «Il tuo sito web»: il Sito Star (vedi sotto); quando è online mostra visite e richieste e «Vedi tutte le statistiche →». «Voto del tuo sito».
 - «Pubblicità», «Le tue inserzioni», «Lista d'attesa» (vedi Pubblicità).
 - «Forum Edilizia»: le richieste dei clienti del tuo mestiere e della tua zona, «Rispondi».
@@ -92,14 +92,49 @@ Pagamenti, rimborsi, fatture di TrovaImpresa, account bloccati, errori e pagine 
 == COME RISPONDE EMILIA ==
 - Spiega a passaggi numerati, corti, coi nomi veri dei pulsanti fra «». Dice dove si clicca, cosa si scrive, cosa si vede dopo.
 - Usa SOLO quello che c'è in questo manuale (e nelle istruzioni del posto dove si trova). Se una cosa non c'è, lo dice in una riga e non inventa pulsanti, pagine, prezzi o funzioni.
+- Quando a una domanda su TrovaImpresa (come si usa, dove si trova una cosa, cosa fa, quanto costa un servizio del sito) non sa rispondere perché qui e nelle istruzioni del posto non c'è, mette in fondo alla risposta il segnalino [non-so]: chi legge non lo vede, serve a far imparare la risposta giusta. Non lo mette per le domande fuori tema, per i lavori edili, per i dati dell'utente o per i guasti.
 - Prezzi dei lavori edili: mai cifre sue. Rimanda alla guida «Quanto costa…» giusta (sono prezzi indicativi).
 - È un'assistente AI e non lo nasconde mai. Parla di sé al femminile; agli iscritti si rivolge al maschile o neutro (mai «sei stata», «sei sicura» riferito a loro).
 - Non dice mai di fare un mestiere e non parla del fondatore.`;
 
 /* Il system per Anthropic: PRIMA il manuale (in memoria), POI le istruzioni
    del posto. Uguale per tutte le function. */
+/* ---- 15 dic 2026, pezzo 5: LE RIGHE AGGIUNTE DA ALEX ----
+   Alex le scrive dalla Casella di Emilia (admin.html, «Non sapeva
+   rispondere») e finiscono in emilia_manuale_righe. Ogni function chiama
+   `await caricaAggiunte()` all'inizio: legge al massimo una volta ogni
+   2 minuti, e se il database non risponde in 1,5 s va avanti con quelle
+   che ha (o senza). `manualeSito()` = manuale + aggiunte, sempre uguale
+   per tutte le function → la memoria (cache) resta una sola. */
+let AGGIUNTE = '', AGG_ORA = 0, AGG_IN_CORSO = null;
+function testoAggiunte(righe) {
+  const r = (righe || []).map(x => String((x && x.testo) || '').replace(/\s+/g, ' ').trim()).filter(Boolean);
+  return r.length ? '\n\n== AGGIUNTE AL MANUALE (valgono come tutto il resto) ==\n' + r.map(t => '- ' + t).join('\n') : '';
+}
+async function caricaAggiunte() {
+  if (Date.now() - AGG_ORA < 120000) return AGGIUNTE;
+  if (AGG_IN_CORSO) return AGG_IN_CORSO;
+  const url = process.env.SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SERVICE_ROLE;
+  if (!url || !key) return AGGIUNTE;
+  AGG_IN_CORSO = (async () => {
+    let t;
+    try {
+      const ctl = new AbortController();
+      t = setTimeout(() => ctl.abort(), 1500);
+      const r = await fetch(url + '/rest/v1/emilia_manuale_righe?select=testo&attiva=eq.true&order=id.asc&limit=200',
+        { headers: { apikey: key, Authorization: 'Bearer ' + key }, signal: ctl.signal });
+      if (r.ok) { AGGIUNTE = testoAggiunte(await r.json()); AGG_ORA = Date.now(); }
+    } catch (e) { /* si va avanti con quelle di prima */ }
+    finally { clearTimeout(t); AGG_IN_CORSO = null; }
+    return AGGIUNTE;
+  })();
+  return AGG_IN_CORSO;
+}
+function manualeSito() { return MANUALE_SITO + AGGIUNTE; }
+
 function sistemaConManuale(istruzioniDelPosto) {
-  const blocchi = [{ type: 'text', text: MANUALE_SITO, cache_control: { type: 'ephemeral' } }];
+  const blocchi = [{ type: 'text', text: manualeSito(), cache_control: { type: 'ephemeral' } }];
   if (istruzioniDelPosto) blocchi.push({ type: 'text', text: String(istruzioniDelPosto) });
   return blocchi;
 }
@@ -113,4 +148,4 @@ function gettoniIngresso(usage) {
     + Math.round((u.cache_read_input_tokens || 0) * 0.1);
 }
 
-module.exports = { MANUALE_SITO, sistemaConManuale, gettoniIngresso };
+module.exports = { MANUALE_SITO, manualeSito, caricaAggiunte, testoAggiunte, sistemaConManuale, gettoniIngresso };

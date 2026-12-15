@@ -57,6 +57,9 @@ try { if (/TrovaImpresaApp/i.test(navigator.userAgent)) { var _st = document.cre
     + 'body:has(.overlay.open) #ti-app-invito,body:has(.tif-ov) #ti-app-invito{display:none}'
     /* 11 dic 2026 (prova di Emilia): a 375 px copriva la chat di Emilia nei pannelli e nel gestionale */
     + 'body:has(#sec-supporto.active) #ti-app-invito,body:has(section#chat.active) #ti-app-invito{display:none}'
+    /* 15 dic 2026: nel Forum a 375 px copriva «Città» della richiesta. Con la
+       richiesta aperta, o mentre si scrive in una casella qualsiasi, si fa da parte. */
+    + 'body:has(#f-comp.aperto) #ti-app-invito,body:has(input:focus,textarea:focus,select:focus) #ti-app-invito{display:none}'
     + '#ti-app-invito .r{display:flex;align-items:center;gap:12px}'
     + '#ti-app-invito img.ic{width:56px;height:56px;border-radius:13px;flex:none;border:1px solid rgba(255,255,255,.25)}'
     + '#ti-app-invito .t{flex:1;min-width:0}'
