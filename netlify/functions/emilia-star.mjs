@@ -25,6 +25,8 @@
 //    dall'elenco fisso del modulo della scheda (SCELTE_SCHEDA, uguale a
 //    #prev-categoria: se cambia lì, cambia qui).
 // =====================================================================
+import emiliaManuale from './lib/emilia-manuale.js';
+const { sistemaConManuale, gettoniIngresso } = emiliaManuale;
 import { createClient } from '@supabase/supabase-js';
 import crypto from 'node:crypto';
 
@@ -66,6 +68,7 @@ ${prezzoOk ? `- PREZZI: l'unica cifra che puoi dire è quella scritta dall'impre
 - Frasi corte e semplici, dai del tu. Al massimo 2 domande per volta.
 - Chiedi solo quello che serve all'impresa: che lavoro, dove (comune), misure o quantità più o meno, com'è ora, cosa vuole, quanto va di fretta.
 - Se il cliente parla d'altro, riportalo gentilmente alla richiesta.
+- IL MANUALE QUI SOPRA è di TrovaImpresa, il sito che ospita questa impresa. Usalo SOLO se il cliente chiede come si fa una cosa (lasciare una recensione, chiamare, scrivere su WhatsApp, cos'è TrovaImpresa): rispondi in 2-3 righe e torna alla richiesta. Non mandarlo mai a cercare altre imprese, né al Forum, né a «Emilia ti consiglia». Le regole sui prezzi di QUESTA pagina valgono più del manuale.
 - Dopo 2-3 scambi, o appena hai lavoro e comune, prepara la richiesta. Non insistere se il cliente non sa le misure.
 
 Rispondi SOLO con questo JSON, senza testo attorno:
@@ -181,7 +184,7 @@ export default async function (req) {
     const r = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: { 'x-api-key': process.env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-      body: JSON.stringify({ model: MODELLO, max_tokens: 1600, output_config: { effort: 'low' }, system: istruzioni(imp), messages: chat }),
+      body: JSON.stringify({ model: MODELLO, max_tokens: 1600, output_config: { effort: 'low' }, system: sistemaConManuale(istruzioni(imp)), messages: chat }),
       signal: AbortSignal.timeout(25000)
     });
     if (!r.ok) throw new Error('AI ' + r.status + ': ' + (await r.text()).slice(0, 200));
@@ -191,7 +194,7 @@ export default async function (req) {
     if (!t.startsWith('{')) { const i = t.indexOf('{'), j = t.lastIndexOf('}'); if (i >= 0 && j > i) t = t.slice(i, j + 1); }
     let grezzo; try { grezzo = JSON.parse(t); } catch { grezzo = { testo: t.startsWith('{') ? '' : t }; }
     const out = senzaPrezzi(grezzo, imp);
-    const tin = (d.usage && d.usage.input_tokens) || 0, tout = (d.usage && d.usage.output_tokens) || 0;
+    const tin = gettoniIngresso(d.usage), tout = (d.usage && d.usage.output_tokens) || 0;
     await servizio.from('emilia_star_messaggi').insert({ sito, visitatore, token_in: tin, token_out: tout,
       cost_eur: Number(((tin / 1e6) * EUR_IN + (tout / 1e6) * EUR_OUT).toFixed(5)), pronta: !!out.pronta }).then(() => {}, () => {});
     return rispondi(200, { ok: true, ...out });

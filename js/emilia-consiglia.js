@@ -56,6 +56,10 @@
 
   function disegna(box, d, chiesto) {
     var r = $('.emc-risposta', box);
+    if (!d.capito && d.aiuto) {   /* 15 dic 2026: domanda su come si usa il sito */
+      r.innerHTML = '<div class="emc-vuoto">' + String(d.aiuto).split('\n').map(esc).join('<br>') + '</div>';
+      return;
+    }
     if (!d.capito) {
       r.innerHTML = '<div class="emc-vuoto">Non ho capito il lavoro. Scrivimi cosa vuoi fare in casa, per esempio «rifare il bagno» o «macchia di umidità sul soffitto».</div>';
       return;

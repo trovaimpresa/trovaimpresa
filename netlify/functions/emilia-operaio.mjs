@@ -14,6 +14,8 @@
 // ⛔ Il segnalino [assistenza] lo trasforma il browser nel pulsante
 //    «Sì, mandalo all'assistenza» (problemi dell'app, accesso, errori).
 // =====================================================================
+import emiliaManuale from './lib/emilia-manuale.js';
+const { sistemaConManuale, gettoniIngresso } = emiliaManuale;
 import { createClient } from '@supabase/supabase-js';
 
 const MODELLO = 'claude-haiku-5-5';
@@ -57,7 +59,8 @@ Regole:
 - Paga, soldi, ore da pagare, ferie, permessi, dove andare domani, cosa fare in cantiere: decide ${capo}. Di' di scrivergli in «Chat col capo». Non dare consigli su contratti o buste paga.
 - Se una cosa non c'è nell'elenco sopra, forse ${capo} non te l'ha data: di' di chiederla a lui.
 - QUANDO NON SAI, DILLO in una riga. Se c'è un problema dell'app che non risolvi (un errore, una pagina bianca, un pulsante che non fa niente, non riesce a entrare): chiedi in una riga se vuole che lo passi all'assistenza di TrovaImpresa e scrivi il segnalino [assistenza] da solo in fondo. Non scriverlo quando hai già risolto o quando la cosa è per ${capo}.
-- Niente prezzi, niente link a siti esterni.`;
+- Niente prezzi, niente link a siti esterni.
+- IL MANUALE QUI SOPRA è di tutto TrovaImpresa (sito, pannelli, gestionale del titolare). Per l'app dell'operaio vale SOLO l'elenco di questa pagina; il manuale lo usi per le domande su TrovaImpresa fuori dall'app (cos'è il sito, come si iscrive un'impresa, dove si cercano offerte di lavoro). Il gestionale del titolare non lo vede: non mandarlo lì.`;
 }
 
 /* pura: le ultime 6 domande e risposte, testo corto, ruoli giusti */
@@ -133,14 +136,14 @@ export default async function (req) {
     const r = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: { 'x-api-key': process.env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-      body: JSON.stringify({ model: MODELLO, max_tokens: 1600, output_config: { effort: 'low' }, system: istruzioni(o), messages: messaggi(corpo.storia, domanda) }),
+      body: JSON.stringify({ model: MODELLO, max_tokens: 1600, output_config: { effort: 'low' }, system: sistemaConManuale(istruzioni(o)), messages: messaggi(corpo.storia, domanda) }),
       signal: AbortSignal.timeout(25000)
     });
     if (!r.ok) throw new Error('AI ' + r.status + ': ' + (await r.text()).slice(0, 200));
     const d = await r.json();
     const t = String(((d.content || []).find(x => x && x.type === 'text') || {}).text || '').trim().slice(0, 2000);
     if (!t) throw new Error('risposta vuota');
-    const tin = (d.usage && d.usage.input_tokens) || 0, tout = (d.usage && d.usage.output_tokens) || 0;
+    const tin = gettoniIngresso(d.usage), tout = (d.usage && d.usage.output_tokens) || 0;
     await sb.from('emilia_operaio_messaggi').insert({ user_id: uid, impresa_id: impresaId, token_in: tin, token_out: tout,
       cost_eur: Number(((tin / 1e6) * EUR_IN + (tout / 1e6) * EUR_OUT).toFixed(5)) }).then(() => {}, () => {});
     return rispondi(200, { ok: true, risposta: t });

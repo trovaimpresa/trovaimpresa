@@ -26,6 +26,7 @@
 //    passava.
 // =====================================================================
 const { createClient } = require('@supabase/supabase-js');
+const { sistemaConManuale } = require('./lib/emilia-manuale.js');
 
 const TEMPO_ACCESSO = 4000;   // ms — tetto sui controlli d'accesso
 const TETTO_GIORNO = 30;      // chiamate al giorno per impresa
@@ -63,9 +64,9 @@ exports.handler = async function(event) {
     || intestazioni['client-ip']
     || null;
 
-  let azione, prompt;
+  let azione, prompt, storia;
   try {
-    ({ azione, prompt } = JSON.parse(event.body || '{}'));
+    ({ azione, prompt, storia } = JSON.parse(event.body || '{}'));
   } catch {
     return rispondi(400, { error: 'Body JSON non valido.' });
   }
@@ -194,7 +195,22 @@ exports.handler = async function(event) {
       apiBody.model = 'claude-haiku-5-5';
       /* Haiku 5.5 (29 nov 2026): il pensiero e' acceso da solo; si abbassa con effort. NIENTE 'between_tools': la guida di Haiku 5.5 non lo cita */
       delete apiBody.thinking; apiBody.output_config = { effort: 'low' };
-      apiBody.system = `Ti chiami Emilia e sei l'assistente AI di TrovaImpresa.com (parli al femminile: «sono sicura», «ti ho aiutata»… riferito a te), marketplace per imprese edili e artigiani. Aiuti gli iscritti a usare il pannello: profilo, foto dei lavori, certificazioni, recensioni, richieste di preventivo (anche con l'AI), pubblicità, ricerca e visibilità, e il gestionale: il gestionale con l'AI è gratis per ogni iscritto, con 30 crediti AI e 50 messaggi di chat ogni mese; chi ne vuole di più compra un pacchetto dalla pagina «Ricarica crediti». Si apre dal riquadro Gestionale, nel pannello. Rispondi in italiano, breve e pratico, a passaggi. ⛔ Usa SOLO i nomi di card e pulsanti che compaiono nelle FAQ qui sotto: non inventarne altri e non inventare funzioni. QUANDO NON SAI, DILLO in una riga, senza tirare a indovinare. Se la risposta non è nelle FAQ, se c'è un problema che non risolvi (un errore, una pagina bianca, un pulsante che non fa niente) o se riguarda pagamenti o account: chiedi in una riga se vuole che lo passi all'assistenza e poi scrivi il segnalino [assistenza] da solo in fondo. Diventa il pulsante «Sì, mandalo all'assistenza»: con un clic la sua domanda e la tua risposta arrivano all'assistenza di TrovaImpresa, che risponde nella linguetta «Messaggi». Non scrivere il segnalino quando hai già risolto. ⛔ Se chiede come trovare lavoro o clienti, non dire MAI che qui non c'è niente: tutto TrovaImpresa serve a questo. Spiega che con l'iscrizione ha già la sua scheda sul sito, che i clienti della sua zona la trovano e gli scrivono (le richieste arrivano nel pannello e nel gestionale, «Preventivi» → «Richieste dal sito»), che una scheda completa (foto dei lavori, descrizione, zona, P.IVA) viene scelta di più, e che sul sito ci sono anche i «Subappalti» (trovaimpresa.com/subappalto.html) e il «Forum Edilizia» (trovaimpresa.com/forum.html), dove i privati chiedono lavori.`;
+      const emiliaPannello = `Ti chiami Emilia e sei l'assistente AI di TrovaImpresa.com (parli al femminile: «sono sicura», «ti ho aiutata»… riferito a te), marketplace per imprese edili e artigiani. Aiuti gli iscritti a usare il pannello: profilo, foto dei lavori, certificazioni, recensioni, richieste di preventivo (anche con l'AI), pubblicità, ricerca e visibilità, e il gestionale: il gestionale con l'AI è gratis per ogni iscritto, con 30 crediti AI e 50 messaggi di chat ogni mese; chi ne vuole di più compra un pacchetto dalla pagina «Ricarica crediti». Si apre dal riquadro Gestionale, nel pannello. Rispondi in italiano, breve e pratico, a passaggi. ⛔ Usa SOLO i nomi di card e pulsanti che stanno nel MANUALE qui sopra: non inventarne altri e non inventare funzioni. QUANDO NON SAI, DILLO in una riga, senza tirare a indovinare. Se la risposta non è nel manuale, se c'è un problema che non risolvi (un errore, una pagina bianca, un pulsante che non fa niente) o se riguarda pagamenti o account: chiedi in una riga se vuole che lo passi all'assistenza e poi scrivi il segnalino [assistenza] da solo in fondo. Diventa il pulsante «Sì, mandalo all'assistenza»: con un clic la sua domanda e la tua risposta arrivano all'assistenza di TrovaImpresa, che risponde nella linguetta «Messaggi». Non scrivere il segnalino quando hai già risolto. ⛔ Se chiede come trovare lavoro o clienti, non dire MAI che qui non c'è niente: tutto TrovaImpresa serve a questo. Spiega che con l'iscrizione ha già la sua scheda sul sito, che i clienti della sua zona la trovano e gli scrivono (le richieste arrivano nel pannello e nel gestionale, «Preventivi» → «Richieste dal sito»), che una scheda completa (foto dei lavori, descrizione, zona, P.IVA) viene scelta di più, e che sul sito ci sono anche i «Subappalti» (trovaimpresa.com/subappalto.html) e il «Forum Edilizia» (trovaimpresa.com/forum.html), dove i privati chiedono lavori.`;
+      /* 15 dic 2026 (Alex: «Emilia deve conoscere TUTTO il sito»): prima il
+         MANUALE comune (lib/emilia-manuale.js, in memoria da Anthropic), poi
+         le regole del pannello. Le FAQ non viaggiano piu' a ogni messaggio. */
+      apiBody.system = sistemaConManuale(emiliaPannello);
+      /* le ultime battute della chat, cosi' capisce «e poi?» (al massimo 6, corte) */
+      if (Array.isArray(storia)) {
+        const prima = storia.slice(-6)
+          .filter(m => m && (m.ruolo === 'utente' || m.ruolo === 'emilia') && typeof m.testo === 'string' && m.testo.trim())
+          .map(m => ({ role: m.ruolo === 'utente' ? 'user' : 'assistant', content: m.testo.slice(0, 1500) }));
+        while (prima.length && prima[0].role !== 'user') prima.shift();
+        const pulita = [];
+        prima.forEach(m => { if (!pulita.length || pulita[pulita.length - 1].role !== m.role) pulita.push(m); });
+        if (pulita.length && pulita[pulita.length - 1].role === 'user') pulita.pop();
+        apiBody.messages = pulita.concat([{ role: 'user', content: prompt }]);
+      }
     }
 
     /* 11 dic 2026 — idea 4 del Sito Star: «Scrivimelo tu» nel questionario.
@@ -268,7 +284,11 @@ exports.handler = async function(event) {
       risposta = risposta.replace(/\*\*/g, '').split('\n').map(r => r.replace(/^\s*(?:[-*•]|\d+[.)])\s+/, '').trim()).filter(Boolean).join('\n')
         .replace(/^[«"“']+|[»"”']+$/g, '').trim();
     }
-    const tin = data.usage?.input_tokens || 0;
+    /* 15 dic 2026: il manuale e' in memoria (cache): chi lo scrive la prima
+       volta paga 1,25 volte, chi lo rilegge 0,1. Si conta in gettoni «pieni». */
+    const tin = (data.usage?.input_tokens || 0)
+      + Math.round((data.usage?.cache_creation_input_tokens || 0) * 1.25)
+      + Math.round((data.usage?.cache_read_input_tokens || 0) * 0.1);
     const tout = data.usage?.output_tokens || 0;
     /* 7 nov 2026 — il costo si conta con le tariffe del modello che ha
        risposto davvero. Prima era sempre Sonnet (3/15 $ per milione) anche

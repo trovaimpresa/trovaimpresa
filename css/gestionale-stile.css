@@ -482,6 +482,9 @@ input.emilia-scritto,textarea.emilia-scritto,select.emilia-scritto,
 .sc-pk-nome{flex:1 1 260px;font-size:18px;font-weight:600;color:var(--testo)}
 .sc-pk-nome small{display:block;font-size:15px;font-weight:400;color:var(--testo-2);margin-top:3px;line-height:1.4}
 .sc-pk-riga input[type=date]{font-size:17px;min-height:46px;padding:0 12px;border:1px solid var(--bordo-forte);border-radius:10px;font-family:inherit}
+/* 15 dic 2026: data di oggi o passata, dopo «Correggo» */
+.sc-pk-riga input.sc-pk-controlla{border:2px solid #dc2626;background:#fef2f2}
+.sc-pk-avviso{flex-basis:100%;color:#dc2626;font-size:15px;font-weight:600;margin-top:-6px}
 .sc-pk-riga.gia .sc-pk-nome{color:var(--testo-2)}
 .sc-pk-ok{font-size:16px;font-weight:600;color:#1e8e3e}
 @media(max-width:600px){

@@ -259,6 +259,13 @@ function assistenteQuiCiSta(){
   }
   function mostraRisultato(dato) {
     pulisci();
+    /* 15 dic 2026: Emilia risponde anche su COME SI USA il sito (manuale comune) */
+    if (dato && typeof dato.aiuto === 'string' && dato.aiuto) {
+      msg(dato.aiuto);
+      if (dato.link && dato.link.url && dato.link.url.charAt(0) === '/') link(dato.link.testo || 'Apri', dato.link.url.slice(1));
+      bottoneIndietro();
+      return;
+    }
     if (!dato || !PAGINE_RICERCA.includes(dato.pagina)) return fallback();
     if (dato.motivo) msg(dato.motivo);
     /* la città la controlla ai-orienta (solo le 106 nostre): qui si mette nel link */

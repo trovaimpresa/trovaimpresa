@@ -17,6 +17,8 @@
 //    (emilia_consiglia_uso). Visitatore senza account.
 // Se cambia una guida, cambiare qui la sua riga.
 // =====================================================================
+import emiliaManuale from './lib/emilia-manuale.js';
+const { sistemaConManuale, gettoniIngresso } = emiliaManuale;
 import { createClient } from '@supabase/supabase-js';
 
 const MODELLO = process.env.EMILIA_CONSIGLIA_MODELLO || 'claude-haiku-5-5';
@@ -98,7 +100,11 @@ export function pulisci(g, conFoto, citta) {
   if (gk === 'bagno' && citta === 'Roma') gk = 'bagno_roma';
   const guida = GUIDE[gk] ? gk : '';
   const settore = SETTORI[String(x.settore || '').trim()] ? String(x.settore).trim() : 'ristrutturazione';
-  return { capito, sembra, passi, guida, settore };
+  /* 15 dic 2026: se chiede come si usa il sito («come scrivo sul forum?»), la
+     risposta breve dal manuale; frasi con cifre in euro buttate come sopra */
+  const aiuto = capito ? '' : String(x.aiuto || '').replace(/[<>]/g, ' ').split(/\n+/).map(r => r.replace(/\s+/g, ' ').trim())
+    .filter(r => r && !HA_EURO(r)).slice(0, 6).join('\n').slice(0, 700);
+  return { capito, sembra, passi, guida, settore, aiuto };
 }
 
 export function istruzioni() {
@@ -116,9 +122,10 @@ Regole:
 - "settore": scegli SOLO da questo elenco: ${Object.keys(SETTORI).join(', ')}.
 - "citta": il capoluogo di provincia italiano nominato dall'utente, oppure "".
 - Se il messaggio non parla di lavori di casa o edilizia: "capito": false e il resto vuoto.
+- Se invece chiede come si usa TrovaImpresa (come si scrive nel Forum, come si lascia una recensione, come si chiede un preventivo, come si iscrive un'impresa…): "capito": false e in "aiuto" la risposta presa SOLO dal manuale qui sopra, a passi corti (al massimo 5 righe, una per riga, nomi dei pulsanti fra «»), senza cifre in euro. Altrimenti "aiuto" vuoto.
 
 Rispondi SOLO con questo JSON, senza testo attorno:
-{"capito":true,"sembra":"","passi":["..."],"guida":"","settore":"","citta":""}`;
+{"capito":true,"sembra":"","passi":["..."],"guida":"","settore":"","citta":"","aiuto":""}`;
 }
 
 const rispondi = (codice, corpo) => new Response(JSON.stringify(corpo), { status: codice, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
@@ -158,7 +165,7 @@ export default async function (req) {
     const r = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: { 'x-api-key': process.env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-      body: JSON.stringify({ model: MODELLO, max_tokens: 1600, output_config: { effort: 'low' }, system: istruzioni(), messages: [{ role: 'user', content: contenuto }] }),
+      body: JSON.stringify({ model: MODELLO, max_tokens: 1600, output_config: { effort: 'low' }, system: sistemaConManuale(istruzioni()), messages: [{ role: 'user', content: contenuto }] }),
       signal: AbortSignal.timeout(24000)
     });
     if (!r.ok) throw new Error('AI ' + r.status + ': ' + (await r.text()).slice(0, 200));
@@ -174,7 +181,7 @@ export default async function (req) {
 
   const citta = cittaVera(g && g.citta) || cittaVera(corpo.citta);
   const out = pulisci(g, !!foto, citta);
-  if (!out.capito) return rispondi(200, { ok: true, capito: false });
+  if (!out.capito) return rispondi(200, { ok: true, capito: false, aiuto: out.aiuto || '' });
 
   const S = SETTORI[out.settore];
   let imprese = [];
