@@ -73,6 +73,12 @@ export const SETTORI = {
   tecnico:          { n: 'progetti e pratiche', parole: [], pag: 'cerca-professionisti.html', prof: true }
 };
 
+/* 16 dic 2026 — PEZZO 4: la richiesta pronta. COPIE di due elenchi fissi:
+   SCHEDA = #prev-categoria di profilo-impresa.html (= SCELTE_SCHEDA di emilia-star.mjs),
+   FORUM = MESTIERI di js/forum.js. Se cambia lì, cambia qui. */
+export const SCHEDA = ['Edilizia / Muratura', 'Ristrutturazione completa', 'Cartongesso', 'Pittura e tinteggiatura', 'Pavimenti e piastrelle', 'Falegnameria', 'Serramenti / Infissi', 'Idraulica', 'Impianti elettrici', 'Climatizzazione / Caldaie', 'Fotovoltaico / Pannelli solari', 'Antennista / Allarmi', 'Coperture / Tetti', 'Cappotti termici / Isolamento', 'Fabbro / Cancelli / Recinzioni', 'Marmi e pietre', 'Vetraio', 'Tende da sole / Zanzariere', 'Giardinaggio / Esterni', 'Spurghi / Spazzacamino', 'Pulizie / Disinfestazioni', 'Sgomberi / Traslochi'];
+export const FORUM = ['Muratore', 'Impresa edile', 'Idraulico', 'Elettricista', 'Imbianchino', 'Piastrellista', 'Falegname', 'Fabbro', 'Carpentiere', 'Cartongessista', 'Serramentista', 'Geometra', 'Architetto'];
+
 /* le 106 città (stessa lista di ai-orienta.js) */
 const CITTA = ['Agrigento','Alessandria','Ancona','Aosta','Arezzo','Ascoli Piceno','Asti','Avellino','Bari','Barletta','Belluno','Benevento','Bergamo','Biella','Bologna','Bolzano','Brescia','Brindisi','Cagliari','Caltanissetta','Campobasso','Caserta','Catania','Catanzaro','Chieti','Como','Cosenza','Cremona','Crotone','Cuneo','Enna','Fermo','Ferrara','Firenze','Foggia','Forlì','Frosinone','Genova','Gorizia','Grosseto','Imperia','Isernia','L\'Aquila','La Spezia','Latina','Lecce','Lecco','Livorno','Lodi','Lucca','Macerata','Mantova','Massa','Matera','Messina','Milano','Modena','Monza','Napoli','Novara','Nuoro','Oristano','Padova','Palermo','Parma','Pavia','Perugia','Pesaro','Pescara','Piacenza','Pisa','Pistoia','Pordenone','Potenza','Prato','Ragusa','Ravenna','Reggio Calabria','Reggio Emilia','Rieti','Rimini','Roma','Rovigo','Salerno','Sassari','Savona','Siena','Siracusa','Sondrio','Taranto','Teramo','Terni','Torino','Trapani','Trento','Treviso','Trieste','Udine','Varese','Venezia','Verbania','Vercelli','Verona','Vibo Valentia','Vicenza','Viterbo'];
 const chiave = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z]/g, '');
@@ -104,7 +110,22 @@ export function pulisci(g, conFoto, citta) {
      risposta breve dal manuale; frasi con cifre in euro buttate come sopra */
   const aiuto = capito ? '' : String(x.aiuto || '').replace(/[<>]/g, ' ').split(/\n+/).map(r => r.replace(/\s+/g, ' ').trim())
     .filter(r => r && !HA_EURO(r)).slice(0, 6).join('\n').slice(0, 700);
-  return { capito, sembra, passi, guida, settore, aiuto };
+  /* 16 dic 2026 — pezzo 4: la richiesta pronta, scritta come la scriverebbe il cliente.
+     Senza cifre in euro; lavoro e mestiere SOLO dagli elenchi dei moduli. */
+  let richiesta = null;
+  const r = x.richiesta && typeof x.richiesta === 'object' ? x.richiesta : null;
+  if (capito && r) {
+    const titolo = pulito(r.titolo).slice(0, 110);
+    const descrizione = String(r.descrizione || '').replace(/[<>]/g, ' ').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim().slice(0, 900);
+    if (titolo && descrizione && !HA_EURO(titolo) && !HA_EURO(descrizione)) {
+      richiesta = {
+        titolo, descrizione,
+        lavoro: SCHEDA.includes(String(r.lavoro || '').trim()) ? String(r.lavoro).trim() : '',
+        mestiere: FORUM.includes(String(r.mestiere || '').trim()) ? String(r.mestiere).trim() : ''
+      };
+    }
+  }
+  return { capito, sembra, passi, guida, settore, aiuto, richiesta };
 }
 
 export function istruzioni() {
@@ -125,8 +146,15 @@ Regole:
 - Se il messaggio non parla di lavori di casa o edilizia: "capito": false e il resto vuoto.
 - Se invece chiede come si usa TrovaImpresa (come si scrive nel Forum, come si lascia una recensione, come si chiede un preventivo, come si iscrive un'impresa…): "capito": false e in "aiuto" la risposta presa SOLO dal manuale qui sopra, a passi corti (al massimo 5 righe, una per riga, nomi dei pulsanti fra «»), senza cifre in euro. Altrimenti "aiuto" vuoto.
 
+- "richiesta": la richiesta di preventivo PRONTA, scritta come la scriverebbe il cliente stesso (prima persona: «vorrei…», «ho…»), da mandare a un'impresa:
+  · "titolo": UNA riga, massimo 90 caratteri, che dica il lavoro (es. «Rifare il bagno, circa 6 mq»: i numeri solo se li ha scritti lui).
+  · "descrizione": 2-4 frasi corte con SOLO quello che ha scritto il cliente (dove, misure, com'è ora, cosa vuole, fretta). Se c'è la foto, una frase «Dalla foto si vede…» con quello che si vede davvero. NON inventare misure, materiali, date, anni o problemi che non ha detto. Niente prezzi, niente saluti, niente nome.
+  · "lavoro": scegli SOLO da questo elenco, quello che c'entra di più: ${SCHEDA.join(' | ')}.
+  · "mestiere": il mestiere che serve, SOLO da questo elenco, oppure "": ${FORUM.join(' | ')}.
+  Se "capito" è false: "richiesta" vuota.
+
 Rispondi SOLO con questo JSON, senza testo attorno:
-{"capito":true,"sembra":"","passi":["..."],"guida":"","settore":"","citta":"","aiuto":""}`;
+{"capito":true,"sembra":"","passi":["..."],"guida":"","settore":"","citta":"","aiuto":"","richiesta":{"titolo":"","descrizione":"","lavoro":"","mestiere":""}}`;
 }
 
 const rispondi = (codice, corpo) => new Response(JSON.stringify(corpo), { status: codice, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
@@ -166,7 +194,7 @@ export default async function (req) {
     const r = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: { 'x-api-key': process.env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-      body: JSON.stringify({ model: MODELLO, max_tokens: 1600, output_config: { effort: 'low' }, system: sistemaConManuale(istruzioni()), messages: [{ role: 'user', content: contenuto }] }),
+      body: JSON.stringify({ model: MODELLO, max_tokens: 2200, output_config: { effort: 'low' }, system: sistemaConManuale(istruzioni()), messages: [{ role: 'user', content: contenuto }] }),
       signal: AbortSignal.timeout(24000)
     });
     if (!r.ok) throw new Error('AI ' + r.status + ': ' + (await r.text()).slice(0, 200));
@@ -196,7 +224,7 @@ export default async function (req) {
   return rispondi(200, {
     ok: true, capito: true, sembra: out.sembra, passi: out.passi,
     prezzo: G ? { cifra: G.c, per: G.p, titolo: G.t, url: G.u } : null,
-    citta, settore: S.n, imprese,
+    citta, settore: S.n, imprese, richiesta: out.richiesta,
     cerca: '/' + S.pag + (citta ? '?citta=' + encodeURIComponent(citta) : '')
   });
 }

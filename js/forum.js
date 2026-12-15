@@ -509,6 +509,11 @@
         e.target.value = ''; disegnaAnteprime();
       });
       if (location.hash === '#scrivi') comp.classList.add('aperto');
+      /* 16 dic 2026 — pezzo 4 di Emilia: la richiesta scritta da «Emilia ti consiglia»
+         (anche in home) arriva qui già pronta (js/emilia-richiesta.js); la foto data a
+         Emilia entra fra le foto della richiesta. Invia sempre il cliente. */
+      window.forumAggiungiFoto = function (f) { if (f && fotoScelte.length < 3) { fotoScelte.push(f); disegnaAnteprime(); } };
+      if (location.hash === '#scrivi' && window.emiliaRichiesta) { try { window.emiliaRichiesta.nelForum(); } catch (x) {} }
       /* i bottoni «Scrivi la tua richiesta» in cima alla pagina aprono la casella */
       document.addEventListener('click', function (e) {
         var a = e.target.closest && e.target.closest('a[href="#scrivi"]'); if (!a) return;

@@ -3022,6 +3022,7 @@ document.addEventListener('DOMContentLoaded',function(){
   <a class="cbm-wa" id="cta-bar-wa" href="#" target="_blank" rel="noopener" style="display:none"><svg class="ti-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg> WhatsApp</a>
   <a class="cbm-prev" id="cta-bar-prev" onclick="apriRichiesta()"><svg class="ti-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg> Preventivo</a>
 </div>
+<script src="/js/emilia-richiesta.js?v=1"></script>
 <script src="/js/convenzioni.js"></script>
 <script src="/js/app-invito.js" defer></script>
 <script>
@@ -3032,7 +3033,7 @@ document.addEventListener('DOMContentLoaded',function(){
   qs.delete('richiesta'); try{history.replaceState(null,'',location.pathname+'?'+qs.toString()+location.hash);}catch(e){}
   var n=0,t=setInterval(function(){
     var nome=(document.getElementById('profile-name')||{}).textContent||'';
-    if((nome.trim() && nome.indexOf('Caricamento')<0 && typeof apriRichiesta==='function') || ++n>40){ clearInterval(t); if(n<=40){ try{apriRichiesta();}catch(e){} } }
+    if((nome.trim() && nome.indexOf('Caricamento')<0 && typeof apriRichiesta==='function') || ++n>40){ clearInterval(t); if(n<=40){ try{apriRichiesta();}catch(e){} try{window.emiliaRichiesta&&window.emiliaRichiesta.nellaScheda();}catch(e){} } }
   },250);
 })();
 </script>

@@ -257,7 +257,7 @@ exports.handler = async function(event) {
         risp: 'È una risposta pubblica a una recensione: ringrazia il cliente per nome (solo il nome scritto nella recensione), riprendi UNA cosa concreta che ha scritto lui. ' +
           'Dai del tu al cliente e parla come impresa («ci ha fatto piacere»). Se la recensione è negativa o tiepida (3 stelle o meno): calma e rispetto, niente scuse di circostanza ripetute, ' +
           'non dare la colpa al cliente, non ammettere colpe che la recensione non dice, non promettere rimborsi, sconti o lavori gratis, e invitalo a sentirvi per chiarire. Niente firma in fondo.',
-        forum: 'Il privato non è ancora un cliente: dagli UN consiglio utile e onesto sul suo problema (cosa controllare o cosa serve sapere), senza fare diagnosi sicure da lontano, poi offri un sopralluogo o di sentirvi. ' +
+        forum: 'Il privato non è ancora un cliente: dagli UN consiglio utile e onesto sul suo problema (cosa controllare o cosa serve sapere), senza fare diagnosi sicure da lontano, poi offri un sopralluogo o di sentirvi. Se fa una domanda tecnica precisa (es. «che prova di pressione serve?», «che spessore?», «quale norma?»), PRIMA rispondi davvero con l\'informazione generale che sai (come si fa di solito, a cosa serve), e SOLO DOPO dici che per il suo caso preciso serve vedere sul posto. Non rimandare al sopralluogo al posto della risposta. ' +
           'Dai del tu e parla come impresa. NIENTE link, email, numeri di telefono o indirizzi (nel Forum sono vietati: chi vuole ti trova dalla scheda). NIENTE prezzi (c\'è una casella apposta). ' +
           'Se il lavoro non c\'entra col mestiere dell\'impresa, dillo con garbo in una frase.',
         annuncio: 'Usa SOLO quello che c\'è in «Cosa offre», nel tipo di annuncio e nel testo dell\'impresa: NON inventare marca, misure, stato, anni d\'uso, quantità o accessori. ' +
@@ -272,9 +272,9 @@ exports.handler = async function(event) {
       apiBody.system = 'Scrivi i testi (sito web, scheda, risposte ai clienti, annunci) di una piccola impresa italiana (edilizia, artigiani, professionisti tecnici). ' +
         'Italiano semplice e caldo, frasi corte, prima persona plurale («facciamo», «ti seguiamo»), dando del tu al cliente. ' +
         'REGOLE CHE NON SI SGARRANO: ' +
-        '1) NIENTE prezzi, euro, sconti o «gratis». ' +
+        '1) NIENTE prezzi, euro, sconti o «gratis». Unica eccezione: se «gratuito» o «gratis» è GIÀ scritto nel testo dell\'impresa (es. «preventivo gratuito», «sopralluogo gratis»), quella parola si tiene così com\'è. ' +
         '2) NIENTE numeri inventati: anni di attivita\', anno di fondazione, durate, giorni, persone in squadra, misure, garanzie, certificazioni. Un fatto con numeri si usa SOLO se e\' scritto nei testi dell\'impresa qui sotto. ' +
-        '3) Non inventare fatti, marche, materiali particolari o promesse che l\'impresa non ha scritto. ' +
+        '3) Non inventare fatti, marche, materiali particolari o promesse che l\'impresa non ha scritto. Lo STATO di una cosa (nuovo, usato, come nuovo, «pronto per il cantiere») e la ZONA (la città scritta e basta: mai aggiungere «e provincia», paesi vicini o «in tutta la regione») si scrivono SOLO se sono scritti così nei dati qui sotto. ' +
         '4) Niente parole vuote da pubblicita\' («leader», «i migliori», «eccellenza», «qualita\' superiore»). ' +
         '5) Se c\'e\' gia\' un testo dell\'impresa per questo campo, RISCRIVILO meglio tenendo TUTTI i suoi fatti, nessuno escluso, e senza aggiungerne: ' +
         'ogni luogo («Rieti e provincia», paesi, quartieri), ogni lavoro, materiale, servizio, nome e numero scritto dall\'impresa deve restare, con le stesse parole. ' +
