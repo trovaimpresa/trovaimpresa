@@ -237,6 +237,13 @@
   '#sec-sito-web .sw-m.pul-tondi .sw-m-btn span,#sec-sito-web .sw-m.pul-tondi .sw-m-prev i.bt{border-radius:999px}' +
   '#sec-sito-web .sw-m.ang-squadrati .sw-m-card div,#sec-sito-web .sw-m.ang-squadrati .sw-m-foto div,#sec-sito-web .sw-m.ang-squadrati .sw-m-rec div,#sec-sito-web .sw-m.ang-squadrati .sw-m-passi div{border-radius:2px}' +
   '#sec-sito-web .sw-m.ang-tondi .sw-m-card div,#sec-sito-web .sw-m.ang-tondi .sw-m-foto div,#sec-sito-web .sw-m.ang-tondi .sw-m-rec div,#sec-sito-web .sw-m.ang-tondi .sw-m-passi div{border-radius:20px}' +
+  '#sec-sito-web .sw-m.solo-scritta :is(.sw-m-card div,.sw-m-rec div,.sw-m-passi div){background:transparent;border-color:transparent;box-shadow:none}' +
+  '#sec-sito-web .sw-m.solo-scritta .sw-m-btn span{background:transparent;border-color:transparent;color:inherit}' +
+  '#sec-sito-web .sw-rs.bor{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:10px;padding:10px;background:#fff}' +
+  '#sec-sito-web .sw-rs.bor b{font-size:13px;font-weight:800;color:var(--tc1);background:#fff;border:1.5px solid #d6dde7;border-radius:8px;padding:9px 8px;box-shadow:0 3px 8px rgba(10,42,77,.12)}' +
+  '#sec-sito-web .sw-rs.bor em{border-radius:10px}' +
+  '#sec-sito-web .sw-rs.bor.scr b{border-color:transparent;box-shadow:none;background:transparent}' +
+  '#sec-sito-web .sw-rs.bor.scr em{background:transparent;color:var(--tc1);padding:9px 4px}' +
   '#sec-sito-web .sw-m.pul-squadrati .sw-m-btn span,#sec-sito-web .sw-m.pul-squadrati .sw-m-prev i.bt{border-radius:3px}' +
   '#sec-sito-web .sw-m-foto.scorri{display:flex;overflow:hidden;position:relative}' +
   '#sec-sito-web .sw-m-foto.scorri div{flex:0 0 44%;aspect-ratio:3/2}' +
@@ -641,6 +648,7 @@
           '<div id="sw-ritocchi"><div class="sw-sotto">Chiaro o scuro</div><div class="sw-rit due" id="sw-rit-tema"></div>' +
           '<div class="sw-sotto">La forma dei pulsanti</div><div class="sw-rit" id="sw-rit-pulsanti"></div>' +
           '<div class="sw-sotto">La forma dei riquadri</div><div class="sw-rit" id="sw-rit-angoli"></div>' +
+          '<div class="sw-sotto">Card e pulsanti</div><div class="sw-rit due" id="sw-rit-bordi"></div>' +
           '<div class="sw-sotto">Le foto dei lavori</div><div class="sw-rit due" id="sw-rit-galleria"></div></div></div>' +
 
         '<div class="sw-d"><div class="sw-d-tit"><span class="sw-n">6</span>Le foto dei tuoi lavori</div>' +
@@ -1942,9 +1950,10 @@
       tema: function (k) { return '<div class="sw-rs tema' + (k === 'scuro' ? ' scuro' : '') + '"><u></u><i style="width:58%"></i><i style="width:40%"></i><s><b></b><b></b><b></b></s></div>'; },
       pulsanti: function (k) { return '<div class="sw-rs"><em style="border-radius:' + ({ arrotondati: '10px', tondi: '999px', squadrati: '3px' })[k] + '">Chiama</em></div>'; },
       angoli: function (k) { var r = ({ morbidi: '8px', squadrati: '2px', tondi: '18px' })[k]; return '<div class="sw-rs ang"><b style="border-radius:' + r + '"></b><b style="border-radius:' + r + '"></b></div>'; },
+      bordi: function (k) { return k === 'scritta' ? '<div class="sw-rs bor scr"><b>Idraulico</b><em>Chiama</em></div>' : '<div class="sw-rs bor"><b>Idraulico</b><em>Chiama</em></div>'; },
       galleria: function (k) { return k === 'griglia' ? '<div class="sw-rs gal"><b></b><b></b><b></b><b></b><b></b><b></b></div>' : '<div class="sw-rs gal scorri"><b></b><b></b><b></b><span class="fr">›</span></div>'; }
     };
-    ['tema', 'pulsanti', 'angoli', 'galleria'].forEach(function (g) {
+    ['tema', 'pulsanti', 'angoli', 'bordi', 'galleria'].forEach(function (g) {
       var box = $('sw-rit-' + g);
       box.innerHTML = Object.keys(R[g]).map(function (k) {
         return '<button type="button" class="' + (ora[g] === k ? 'on' : '') + '" data-v="' + k + '" style="' + stile + '">' + schizzo[g](k) + R[g][k] + '</button>';
@@ -1998,6 +2007,7 @@
     m.classList.toggle('pul-squadrati', R.pulsanti === 'squadrati');
     m.classList.toggle('ang-squadrati', R.angoli === 'squadrati');
     m.classList.toggle('ang-tondi', R.angoli === 'tondi');
+    m.classList.toggle('solo-scritta', R.bordi === 'scritta');
     var V = window.sitoVariabili(S.colore, aspettoOra());
     Object.keys(V).forEach(function (k) { m.style.setProperty(k, V[k]); });
     var F = window.SITO_CARATTERI[S.carattere] || window.SITO_CARATTERI.moderno;
@@ -2312,7 +2322,7 @@
   function lookNorm(colore, a) {
     a = a || {};
     var R = window.sitoRitocchi('star', a);
-    return JSON.stringify([colore, a.carattere || 'moderno', a.testata || '', a.sezioni || null, R.tema, R.pulsanti, R.galleria, R.angoli, colore === 'mio' ? (a.mio || null) : null]);
+    return JSON.stringify([colore, a.carattere || 'moderno', a.testata || '', a.sezioni || null, R.tema, R.pulsanti, R.galleria, R.angoli, R.bordi, colore === 'mio' ? (a.mio || null) : null]);
   }
   function fotoSalvato() { S.salvato = S.riga ? JSON.parse(JSON.stringify({ colore: S.riga.colore, aspetto: senzaPrima(S.riga.aspetto) })) : null; }
   function lookSalvato() { return S.salvato || null; }

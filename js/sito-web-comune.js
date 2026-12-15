@@ -143,12 +143,14 @@
     pulsanti: { arrotondati: 'Arrotondati', tondi: 'Tondi', squadrati: 'Squadrati' },
     galleria: { griglia: 'A griglia', scorrimento: 'A scorrimento' },
     /* 7 dic 2026 (funzione 5): la forma dei riquadri (servizi, foto, recensioni, domande, contatti) */
-    angoli:   { morbidi: 'Morbidi', squadrati: 'Squadrati', tondi: 'Molto tondi' }
+    angoli:   { morbidi: 'Morbidi', squadrati: 'Squadrati', tondi: 'Molto tondi' },
+    /* 15 dic 2026: card e pulsanti col loro riquadro, oppure solo la scritta */
+    bordi:    { con: 'Con il riquadro', scritta: 'Solo la scritta' }
   };
   window.sitoRitocchi = function (piano, a) {
     var R = window.SITO_RITOCCHI, star = true, x = a || {};   /* 6 dic 2026 sera: solo Star */
     var scegli = function (k, def) { return (star && R[k][x[k]]) ? x[k] : def; };
-    return { tema: scegli('tema', 'chiaro'), pulsanti: scegli('pulsanti', 'arrotondati'), galleria: scegli('galleria', 'griglia'), angoli: scegli('angoli', 'morbidi') };
+    return { tema: scegli('tema', 'chiaro'), pulsanti: scegli('pulsanti', 'arrotondati'), galleria: scegli('galleria', 'griglia'), angoli: scegli('angoli', 'morbidi'), bordi: scegli('bordi', 'con') };
   };
   /* 7 dic 2026 (funzione 5): locandine delle offerte e PDF da scaricare */
   window.SITO_OFFERTE_MAX = { n: 4, t: 60 };

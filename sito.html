@@ -332,6 +332,15 @@
   /* 7 dic 2026 (funzione 5): la forma dei riquadri (aspetto.angoli) */
   body.ang-squadrati :is(.lavoro,.foto a,.rec,.passo,.faq details,.cont,.modulo,.pd,.chi .foto-chi,.offerta,.documento){border-radius:3px}
   body.ang-tondi :is(.lavoro,.foto a,.rec,.passo,.faq details,.cont,.modulo,.pd,.chi .foto-chi,.offerta,.documento){border-radius:30px}
+  /* 15 dic 2026: «Solo la scritta» (aspetto.bordi = 'scritta') — card e pulsanti senza riquadro, sfondo né ombra.
+     Il modulo del preventivo e l'Area impresa restano coi loro pulsanti veri. */
+  body.solo-scritta :is(.lavoro,.rec,.passo,.faq details,.cont,.offerta,.documento,.reparto,.reparto:hover,.pd){background:transparent;border-color:transparent;box-shadow:none}
+  body.solo-scritta .rp-foto.senza{background:transparent}
+  body.solo-scritta :is(.btn,.altri a):where(:not(.modulo *,#area *)){background:transparent;border-color:transparent;box-shadow:none;color:var(--c2s);padding-left:4px;padding-right:4px}
+  body.solo-scritta .eroe:not(.a-logo) .btn{color:#fff}
+  body.solo-scritta .eroe:not(.a-logo) .btn.pieno{color:var(--c2)}
+  body.scuro.solo-scritta :is(.btn,.altri a):where(:not(.modulo *,#area *)){color:#fff}
+  body.scuro.solo-scritta .btn.pieno:where(:not(.modulo *,#area *)){color:var(--c2)}
   .galleria{position:relative}
   .foto.scorri{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;padding-bottom:2px}
   .foto.scorri::-webkit-scrollbar{display:none}
@@ -565,7 +574,7 @@
      li scrive gia' il server dentro la pagina (window.__SITO_D, da sito-host.js),
      cosi' non si aspetta nemmeno la chiamata a sito_pubblico. -->
 <link rel="preconnect" href="https://nacvrsgkyfavykxjxszu.supabase.co">
-<script src="/js/sito-web-comune.js?v=15"></script>
+<script src="/js/sito-web-comune.js?v=16"></script>
 <script src="/js/sito-logo.js?v=4"></script>
 <script src="/js/emilia-star.js?v=4"></script>
 </head>
@@ -1435,6 +1444,7 @@ function titoloDescr(D){
     document.body.classList.toggle('pul-squadrati', R.pulsanti === 'squadrati');
     document.body.classList.toggle('ang-squadrati', R.angoli === 'squadrati');
     document.body.classList.toggle('ang-tondi', R.angoli === 'tondi');
+    document.body.classList.toggle('solo-scritta', R.bordi === 'scritta');
     if (R.tema === 'scuro') mc.content = getComputedStyle(document.body).getPropertyValue('--sf2').trim() || C.c1;
     CITTA_LINK = i.citta || '';
     var pz = pezziChiesti(), P = null, Z = null;
