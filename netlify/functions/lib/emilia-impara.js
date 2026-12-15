@@ -27,11 +27,16 @@
 const SEGNO = /\s*\[\s*non[\s-]?so\s*\]\s*/gi;
 const TETTO_GIORNO = 150;
 
+/* 15 dic, prova dal vivo: nei pannelli Emilia a volte dice «non lo trovo» e mette
+   solo [assistenza], senza [non-so]. Se c'è [assistenza] E una frase da «non lo so»,
+   vale come [non-so] (un guasto vero Alex lo segna «Non serve»). */
+const NON_LO_SO = /\bnon (?:lo |la )?(?:so|trovo|conosco)\b|non (?:è|e') scritt|non (?:c'è|ce) nel manuale|non (?:ho|trovo) (?:questa|quest'|l'|le |informazion)/i;
+
 /* toglie il segnalino; dice se c'era */
 function nonSo(testo) {
   const t = String(testo == null ? '' : testo);
   SEGNO.lastIndex = 0;
-  const c = SEGNO.test(t);
+  const c = SEGNO.test(t) || (/\[assistenza\]/i.test(t) && NON_LO_SO.test(t));
   SEGNO.lastIndex = 0;
   return { testo: c ? t.replace(SEGNO, ' ').replace(/[ \t]+\n/g, '\n').replace(/ {2,}/g, ' ').trim() : t, nonSo: c };
 }
