@@ -120,8 +120,10 @@ async function chiediSupportoAI() {
       /* 11 dic 2026 — pulsante sicuro: se chiede «vuoi che lo passi all'assistenza?» senza segnalino, esce lo stesso */
       const conPulsante = /\[assistenza\]/i.test(data.risposta) || /(?:vuoi|devo|posso|preferisci)[^?\n]{0,60}(?:pass|mand|gir|inoltr|segnal)[^?\n]{0,40}assistenza[^?\n]*\?/i.test(data.risposta);
       const pulito = String(data.risposta).replace(/\s*\[assistenza\]\s*/gi, '\n').trim();
-      /* 16 dic 2026 — «Portami lì»: per la storia il segnalino diventa il nome della card */
-      const perStoria = pulito.replace(/\[portami:([a-z]+)\]/g, (m, k) => EM_POSTI[k] ? '(' + EM_POSTI[k].nome + ')' : '');
+      /* 16 dic 2026 — «Portami lì»: nella storia i segnalini RESTANO com'erano.
+         (Provato dal vivo: se diventavano «(Nome della card)», Emilia copiava
+         quella forma nelle risposte dopo e il pulsante non usciva più.) */
+      const perStoria = pulito;
       _emiliaStoria.push({ ruolo: 'utente', testo: promptCompleto }, { ruolo: 'emilia', testo: perStoria });
       if (_emiliaStoria.length > 12) _emiliaStoria.splice(0, _emiliaStoria.length - 12);
       /* i segnalini [portami:…] si tolgono dal testo PRIMA di decorarlo (il testo

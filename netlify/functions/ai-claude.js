@@ -208,7 +208,7 @@ exports.handler = async function(event) {
         'scadenze («Le tue scadenze»), sitoweb («Il tuo sito web», Sito Star), gestionale (entra nel gestionale), prezzi («I tuoi prezzi»), ' +
         'anteprima («Anteprima del tuo pannello pubblico»), personalizza («Personalizza pannello»), qr («QR Code profilo»), video («Fai conoscere la tua azienda»), visibile («Visibile nella tua città»), ' +
         'pubblicita («Pubblicità»), inserzioni («Le tue inserzioni»), forum («Forum Edilizia»), ricarica («Ricarica crediti»). ' +
-        'Al massimo 2 segnalini per risposta, ognuno subito dopo la frase a cui serve. Dopo il pulsante di\' in UNA riga cosa premere lì (il nome vero del pulsante fra «»). Non scrivere [portami:…] con posti fuori da questo elenco.';
+        'Al massimo 2 segnalini per risposta, ognuno subito dopo la frase a cui serve. Dopo il pulsante di\' in UNA riga cosa premere lì (il nome vero del pulsante fra «»). Non scrivere [portami:…] con posti fuori da questo elenco. Il segnalino scrivilo SEMPRE così, fra parentesi quadre, anche se nelle risposte di prima vedi il nome della card fra parentesi tonde. Non scrivere «premi Portami lì»: il pulsante si vede da solo.';
       let datiIscritto = '';
       try { datiIscritto = await datiPannello(supabase, impresaId); }
       catch (e) { console.error('[ai-claude] dati iscritto:', e && e.message); }
