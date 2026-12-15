@@ -117,6 +117,9 @@
       /* 9 dic 2026 (Alex): niente AdSense sulla scheda di un'impresa: Google
          ci puo' mettere la pubblicita' di un concorrente. */
       var schedaImpresa = /^\/profilo-impresa/i.test(location.pathname || '');
+      /* 15 dic 2026 (Alex): chi arriva al voto del sito dal suo pannello (?torna=) non vede
+         pubblicita' ne' marchi: e' un'impresa iscritta, non un visitatore. */
+      if (/^\/voto-impresa/i.test(location.pathname || '') && /[?&]torna=/.test(location.search || '')) schedaImpresa = true;
       var legale = window.__tiPaginaLegale || /^\/(termini-condizioni|privacy-policy|cookie-policy)(\.html)?\/?$/i.test(location.pathname || '/');
       if (!legale && !schedaImpresa && !/TrovaImpresaApp-Android/.test(navigator.userAgent) && !document.querySelector('.ti-ads, ins.adsbygoogle')) {
         var cs = document.createElement('style');
