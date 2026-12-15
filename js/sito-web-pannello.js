@@ -447,6 +447,8 @@
   '.sw-vt-giu{display:flex;align-items:center;gap:22px 30px;flex-wrap:wrap;margin-top:24px}' +
   '.sw-vt-btn{font:inherit;font-size:22px;font-weight:700;background:#ff8800;color:#0a2a4d;border:none;border-radius:8px;padding:18px 34px;cursor:pointer;box-shadow:0 8px 18px rgba(0,0,0,.25)}' +
   '.sw-vt-btn:hover{filter:brightness(1.06)}' +
+  /* 15 dic 2026: bottone bianco «Voto del tuo sito» (prima era un riquadro a parte, voto-pannello.js) */
+  '.sw-vt-btn.voto{background:#fff;color:#0a2a4d}' +
   '.sw-vt-perche{margin-top:24px;padding:22px 26px;border:1px solid rgba(255,255,255,.35);border-radius:14px}' +
   '.sw-vt-perche h3{margin:0 0 12px;font-size:26px;color:#fff}' +
   '.sw-vt-perche p{margin:0 0 10px;font-size:18px;line-height:1.5;color:#d6e2f4}.sw-vt-perche p:last-child{margin:0}.sw-vt-perche b{color:#fff}' +
@@ -573,9 +575,9 @@
         '<p><b>Smetti quando vuoi.</b> Il sito resta online fino alla fine del periodo pagato, poi si spegne. Se riprendi, torna com’era.</p>' +
         '<p><b>Il dominio .it è intestato a te.</b></p>' +
         '<p><b>Con l’annuale spendi meno:</b> ' + P0.star.anno + ' € all’anno invece di ' + (P0.star.mese * 12) + '.</p></div>' +
-      '<div class="sw-vt-giu"><button type="button" class="sw-vt-btn" id="sw-vt-crea">Crea il tuo sito</button>' +
+      '<div class="sw-vt-giu"><button type="button" class="sw-vt-btn" id="sw-vt-crea">Crea il tuo sito</button><button type="button" class="sw-vt-btn voto" id="sw-vt-voto-no">Hai già un sito? Scopri il voto</button>' +
         '<ul class="sw-vt-fidati">' + voce('Le richieste arrivano solo a te') + voce('Paghi con carta, protetto da Stripe') + voce('Disdici quando vuoi') + '</ul></div>' +
-      '<div class="sw-vt-on"><div class="sw-vt-stat" id="sw-stat" hidden></div><button type="button" class="sw-vt-btn" id="sw-vt-modifica">Se vuoi fare delle modifiche entra</button></div>';
+      '<div class="sw-vt-on"><div class="sw-vt-stat" id="sw-stat" hidden></div><button type="button" class="sw-vt-btn voto" id="sw-vt-voto">Voto del tuo sito</button><button type="button" class="sw-vt-btn" id="sw-vt-modifica">Se vuoi fare delle modifiche entra</button></div>';
     var titolo = griglia.previousElementSibling;
     var prima = (titolo && titolo.classList.contains('dash-quick-title')) ? titolo : griglia;
     prima.parentNode.insertBefore(vt, prima);
@@ -585,6 +587,12 @@
       el.onclick = function (e) { e.stopPropagation(); window.apriSitoWeb(el.getAttribute('data-vp')); };
     });
     vt.querySelector('#sw-vt-modifica').onclick = function () { window.apriSitoWeb(); };
+    /* 15 dic 2026: il voto si fa sulla pagina /voto-impresa; col sito online il link e' gia' messo e parte da solo */
+    var votoVai = function (sito) {
+      location.href = '/voto-impresa?' + (sito ? 'sito=' + encodeURIComponent(sito) + '&' : '') + 'torna=' + encodeURIComponent(location.pathname);
+    };
+    vt.querySelector('#sw-vt-voto').onclick = function () { votoVai(urlSito()); };
+    vt.querySelector('#sw-vt-voto-no').onclick = function () { votoVai(''); };
 
     var P = window.SITO_PIANI;
     var sec = document.createElement('div');
