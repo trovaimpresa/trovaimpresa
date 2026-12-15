@@ -241,6 +241,46 @@ function testoSezione(chiave) {
   return { titolo: `TrovaImpresa — ${x.titolo}`, testo: righe.join('\n'), link };
 }
 
+// 15 dic 2026 (Alex: «iniziamo a pubblicizzare anche il sito star»).
+// Un post IN PIU' alle 19, il lunedi', il mercoledi' e il venerdi'
+// (accanto a quello del gestionale). Quattro testi a giro.
+// ⛔ Scrivere solo cose che il Sito Star fa DAVVERO oggi (vedi /sito-web).
+const STAR = {
+  fatto: { titolo: 'Il sito fatto da noi',
+    righe: ['🌐 Il sito della tua impresa, fatto da noi', 'Tu rispondi a qualche domanda: testi, lavori e foto li mettiamo noi.', 'Col tuo nome .it e la tua email (info@tuonome.it) compresi.', '29 € al mese, disdici quando vuoi, senza penali.'] },
+  hosting: { titolo: 'Hosting o Sito Star?',
+    righe: ['🤔 Un hosting costa poco perché ti dà uno spazio vuoto: il sito lo devi fare tu.', 'Il Sito Star è il sito già fatto: una pagina per ogni lavoro, foto prima e dopo, modulo preventivi, Chiama e WhatsApp.', 'E a Google e Bing lo mandiamo noi.'] },
+  logo: { titolo: 'Logo, locandina e QR',
+    righe: ['🎨 Con il Sito Star anche logo, locandina e QR', 'Tre proposte di logo fatte sulla tua attività, una locandina A4 coi tuoi lavori da stampare e il QR per furgone e cantiere.', 'Tutto compreso, insieme al sito.'] },
+  numeri: { titolo: 'Il sito che ti porta richieste',
+    righe: ['📊 Un sito che ti dice quanto lavora per te', 'Vedi quante visite, richieste e chiamate ti porta.', 'I clienti chiedono il preventivo o prenotano il sopralluogo dal sito, e la richiesta arriva solo a te.'] }
+};
+const GIRO_STAR = Object.keys(STAR);
+const GIORNI_STAR = [1, 3, 5]; // lun, mer, ven (ora di Roma)
+function starDelGiorno(d = new Date()) {
+  const wd = GIORNI[new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: 'Europe/Rome' }).format(d)];
+  if (!GIORNI_STAR.includes(wd)) return null;
+  const g = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Rome' }).format(d);
+  const sett = Math.floor((Math.floor(Date.parse(g + 'T12:00:00Z') / 864e5) + 3) / 7); // settimane da lunedi'
+  return GIRO_STAR[(sett * 3 + GIORNI_STAR.indexOf(wd)) % GIRO_STAR.length];
+}
+function testoStar(chiave) {
+  const x = STAR[chiave];
+  if (!x) return null;
+  const link = SITO + '/sito-web';
+  const righe = [
+    ...x.righe,
+    '',
+    '✅ Per imprese, artigiani e professionisti iscritti a TrovaImpresa (l\'iscrizione è gratis).',
+    // il link vero in fondo, prima degli hashtag (vedi la nota del 23 nov)
+    '👉 Guarda un Sito Star vero e i prezzi:',
+    link,
+    '',
+    '#sitoweb #imprese #artigiani #edilizia #trovaimpresa'
+  ];
+  return { titolo: `Sito Star — ${x.titolo}`, testo: righe.join('\n'), link };
+}
+
 // 23 nov 2026 (Alex): la VETRINA — ogni giorno un'impresa con le foto dei suoi
 // lavori, scelta a turno da fb_vetrina_del_giorno() su Supabase. Regalo a
 // tutti fino al 31/12/2026, poi solo a chi ha uno spazio pagato.
@@ -352,4 +392,4 @@ function testoIgSito(x) {
   return [...x.righe, '', '👉 trovaimpresa.com: link nella bio 👆', '', IG_TAG].join('\n');
 }
 
-module.exports = { IG_SITO, igSitoDelTurno, igSeraDelGiorno, testoIgSito, testoInstagram, immaginiInstagram, testoVetrina, SITO, MARCHI, GIRO, marchioDelGiorno, testoSubappalto, testoOfferta, testoIscritto, testoMarchio, GESTIONALE, gestionaleDelGiorno, testoGestionale, SEZIONI, sezioneDelGiorno, testoSezione };
+module.exports = { IG_SITO, igSitoDelTurno, igSeraDelGiorno, testoIgSito, testoInstagram, immaginiInstagram, testoVetrina, SITO, MARCHI, GIRO, marchioDelGiorno, testoSubappalto, testoOfferta, testoIscritto, testoMarchio, GESTIONALE, gestionaleDelGiorno, testoGestionale, SEZIONI, sezioneDelGiorno, testoSezione, STAR, starDelGiorno, testoStar };
