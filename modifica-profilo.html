@@ -519,6 +519,7 @@ body .prezzo-box,body .seo-box,body .card,body .nol-card,body .piano-card,body .
             <label>Descrizione <span id="desc-limit-label" style="font-weight:400;color:#64748b;">(max 500 caratteri)</span></label>
             <textarea id="f-descrizione" placeholder="Es. Muratore a Rieti da 25 anni. Ristrutturazioni complete, bagni chiavi in mano, cappotti termici. Preventivo gratuito e sopralluogo in 48 ore." maxlength="500" oninput="aggiornaDescCounter()"></textarea>
             <div id="desc-counter" style="text-align:right;margin-top:6px;">0 / 500</div>
+            <div style="margin-top:4px"><button type="button" class="em-scrive" id="em-descr" data-emilia-scrive="descr" data-per="#f-descrizione" data-poi="premi «💾 Salva modifiche»">&#10022; Emilia la scrive per te</button></div>
             <div id="desc-spunti">
               <span>Da dove cominciare:</span>
               <b>che lavori fai</b> · <b>da quanti anni</b> · <b>in che zone</b> · <b>in quanto rispondi</b>
@@ -2167,6 +2168,7 @@ body .prezzo-box,body .seo-box,body .card,body .nol-card,body .piano-card,body .
         Object.assign(impresaData, dati);
         tipoIniziale = tipoCategoria;
 
+        document.getElementById('f-descrizione').classList.remove('em-scritto');
         showSuccess('✅ Profilo aggiornato con successo! Reindirizzamento in corso...');
         window.scrollTo(0, 0);
         setTimeout(() => { window.location.href = pannelloPerTipo(); }, 1500);
@@ -2437,6 +2439,26 @@ body .prezzo-box,body .seo-box,body .card,body .nol-card,body .piano-card,body .
   <script src="/cookie-banner.js"></script>
 <footer style="background:#0a2a4d;color:white;font-size:13px;padding:15px;text-align:center">© 2026 TrovaImpresa – Alessio Pinto – Rieti (RI) – <a href="mailto:info@trovaimpresa.com" style="color:#a9c9f5">info@trovaimpresa.com</a><br>P.IVA 01285950570 | <a href="/termini-condizioni.html" style="color:#a9c9f5">Termini</a> | <a href="/cookie-policy.html" style="color:#a9c9f5">Cookie Policy</a> | <a href="/privacy-policy.html" style="color:#a9c9f5">Privacy</a> | <a href="/contatti.html" style="color:#a9c9f5">Contatti</a></footer>
 <script src="/js/certificazioni-edilizia.js"></script>
+<!-- ✦ 16 dic 2026 — «Emilia la scrive per te» sotto la descrizione (js/emilia-scrive.js).
+     Emilia riempie la casella, salva l'impresa. Da Emilia nei pannelli si arriva con #emilia-descr. -->
+<script src="/js/emilia-scrive.js?v=1"></script>
+<script>
+  window.emiliaScrive.dati.descr = function () {
+    const d = (typeof impresaData !== 'undefined' && impresaData) || {};
+    let lavori = Array.isArray(d.mestieri) ? d.mestieri.filter(Boolean) : [];
+    if (d.specializzazioni) lavori = lavori.concat(String(d.specializzazioni).split(/[,;\n]/).map(x => x.trim()).filter(Boolean));
+    const c = document.getElementById('f-citta');
+    return { nome: d.nome_attivita || d.nome || '', mestiere: d.mestiere || d.categoria || lavori[0] || '',
+      citta: (c && c.value) || d.citta || '', lavori: lavori.slice(0, 12) };
+  };
+  if (location.hash === '#emilia-descr') {
+    /* aspetta che la pagina abbia letto la scheda, poi Emilia scrive */
+    (function aspetta(n) {
+      if (typeof impresaData !== 'undefined' && impresaData) return window.emiliaScrive.premiQuando('#em-descr');
+      if (n < 40) setTimeout(function () { aspetta(n + 1); }, 250);
+    })(0);
+  }
+</script>
 <script src="/js/modal-fullscreen.js" defer></script>
 <script src="/js/freccia-indietro.js"></script>
 <!-- 26 set 2026: i suggerimenti delle prestazioni per i professionisti -->

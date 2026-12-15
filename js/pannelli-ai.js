@@ -138,7 +138,7 @@ async function chiediSupportoAI() {
         ? window.testoAI(senzaSegnalini)
         : escHtml(senzaSegnalini).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
       portami.forEach(function (k, n) {
-        const b = '<button type="button" class="em-portami" data-portami="' + k + '">Portami lì: ' + escHtml(EM_POSTI[k].nome) + ' →</button>';
+        const b = '<button type="button" class="em-portami" data-portami="' + k + '">' + (EM_POSTI[k].scrive ? '\u2726 Te la scrivo io: ' : 'Portami lì: ') + escHtml(EM_POSTI[k].nome) + ' →</button>';
         if (html.indexOf('@@PORTAMI' + n + '@@') >= 0) html = html.replace('@@PORTAMI' + n + '@@', b);
         else html += '<br>' + b;
       });
@@ -197,7 +197,11 @@ const EM_POSTI = {
   pubblicita:   { nome: 'Pubblicità', url: 'pubblicita.html' },
   inserzioni:   { nome: 'Le tue inserzioni', url: 'le-mie-inserzioni.html' },
   forum:        { nome: 'Forum Edilizia', box: '.fx' },
-  ricarica:     { nome: 'Ricarica crediti', url: '/ricarica-crediti.html' }
+  ricarica:     { nome: 'Ricarica crediti', url: '/ricarica-crediti.html' },
+  /* ✦ 16 dic 2026 — pezzo 3: «Te la scrivo io». Porta al posto e preme lei
+     «Emilia la scrive per te» (js/emilia-scrive.js). Salva/pubblica l'impresa. */
+  rispondi:     { nome: 'la risposta alla recensione', card: 'recensioni', scrive: '#rec-lista [data-emilia-scrive="risp"]' },
+  descrizione:  { nome: 'la descrizione del profilo', url: 'modifica-profilo.html#emilia-descr', scrive: true }
 };
 
 function emiliaPortami(k) {
@@ -206,7 +210,11 @@ function emiliaPortami(k) {
   if (p.url) { location.href = p.url; return; }
   if (p.card) {
     const c = document.querySelector('.dash-quick-card[data-card-id="' + p.card + '"]');
-    if (c) { c.click(); return; }
+    if (c) {
+      c.click();
+      if (typeof p.scrive === 'string' && window.emiliaScrive) window.emiliaScrive.premiQuando(p.scrive);
+      return;
+    }
   }
   /* riquadro della pagina principale (o card che qui non c'e'): si torna lì */
   if (typeof showSection === 'function') showSection('dashboard');

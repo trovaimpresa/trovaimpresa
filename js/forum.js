@@ -68,7 +68,7 @@
     return sb.auth.getSession().then(function (res) {
       var s = res && res.data && res.data.session;
       if (!s) return;
-      return sb.from('imprese').select('id,nome_attivita,nome').eq('user_id', s.user.id).limit(1).then(function (r) {
+      return sb.from('imprese').select('id,nome_attivita,nome,mestiere,citta').eq('user_id', s.user.id).limit(1).then(function (r) {
         if (r && r.data && r.data[0]) io.impresa = r.data[0];
       });
     }).catch(function () { });
@@ -108,12 +108,25 @@
       }).join('') + '</div>';
   }
 
+  /* ✦ 16 dic 2026 — «Emilia la scrive per te» (js/emilia-scrive.js): la risposta
+     dell'impresa alla richiesta. Emilia riempie la casella, pubblica l'impresa.
+     Il prezzo NON lo scrive lei: resta la casella apposta. */
+  if (window.emiliaScrive) window.emiliaScrive.dati.forum = function (b) {
+    var post = b.closest('.f-post') || document;
+    var tit = post.querySelector('h1, h2'), tx = post.querySelector('.f-tx'), dove = post.querySelector('.f-ph');
+    var imp = io.impresa || {};
+    return { nome: imp.nome_attivita || imp.nome || '', mestiere: imp.mestiere || '', citta: imp.citta || '',
+      richiesta: ((tit ? tit.textContent.trim() + '. ' : '') + (tx ? tx.textContent.trim() : '')).slice(0, 1500),
+      dove: dove ? dove.textContent.replace(/\s+/g, ' ').trim().slice(0, 120) : '' };
+  };
+
   function htmlRispondi(r) {
     if (r.stato === 'chiusa') return '<div class="f-rispondi"><div class="f-finta"><span>Questa richiesta è chiusa.</span></div></div>';
     if (io.impresa) {
       return '<div class="f-rispondi" data-rid="' + esc(r.id) + '">' +
         '<div class="f-finta" data-act="apri-risposta" style="cursor:text"><span>Rispondi come ' + esc(io.impresa.nome_attivita || io.impresa.nome || 'impresa') + '…</span></div>' +
         '<div class="f-scrivi" style="display:none"><textarea maxlength="2000" placeholder="Scrivi la tua risposta"></textarea>' +
+        (window.emiliaScrive ? '<div class="f-emilia" style="margin:8px 0">' + window.emiliaScrive.bottone('forum', '', 'premi «Pubblica la risposta»') + '</div>' : '') +
         '<input type="text" maxlength="60" placeholder="Prezzo indicativo (facoltativo), es. 4.500 – 6.500 €">' +
         '<button class="f-btn" data-act="invia-risposta">Pubblica la risposta</button><div class="f-msg"></div></div></div>';
     }

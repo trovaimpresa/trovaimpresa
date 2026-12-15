@@ -52,6 +52,7 @@
       '<label for="cv-genere">È un materiale o un\'attrezzatura?</label><select id="cv-genere"><option value="attrezzatura">Attrezzatura o macchinario</option><option value="materiale">Materiale</option></select>' +
       '<label for="cv-titolo">Cosa offri</label><input type="text" id="cv-titolo" maxlength="120" placeholder="Es. Betoniera 350 litri a scoppio">' +
       '<label for="cv-desc">Descrizione</label><textarea id="cv-desc" maxlength="2000" placeholder="Com\'è, quanto è stata usata, dove si ritira"></textarea>' +
+      (window.emiliaScrive ? '<div style="margin:8px 0 4px">' + window.emiliaScrive.bottone('annuncio', '#cv-desc', 'premi «Pubblica l\'annuncio»') + '</div>' : '') +
       '<label>Foto (fino a 4)</label><div class="f-foto-zona" data-cv="foto" role="button" tabindex="0">📷 Aggiungi le foto<small>La prima è quella che si vede nell\'elenco</small></div>' +
       '<input type="file" id="cv-file" accept="image/*" multiple hidden><div class="f-anteprime" id="cv-ante"></div>' +
       '<div id="cv-prezzo-box"><div class="le-prezzo-riga"><div><label for="cv-prezzo">Prezzo (€)</label><input type="text" inputmode="decimal" id="cv-prezzo" placeholder="Es. 350"></div>' +
@@ -65,6 +66,16 @@
       '<div class="f-azioni-form"><button type="submit" class="f-btn" id="cv-invia">Pubblica l\'annuncio</button>' +
       '<button type="button" class="f-btn-2" data-cv="chiudi">Annulla</button></div><div class="f-msg" id="cv-msg"></div></form>';
   }
+  /* ✦ 16 dic 2026 — «Emilia la scrive per te» (js/emilia-scrive.js): la descrizione
+     dell'annuncio, solo con quello che l'impresa ha scritto. Pubblica l'impresa. */
+  if (window.emiliaScrive) window.emiliaScrive.dati.annuncio = function () {
+    var titolo = $('#cv-titolo') ? $('#cv-titolo').value.trim() : '';
+    if (titolo.length < 3) { var t = $('#cv-titolo'); if (t) t.focus(); return 'Scrivi prima «Cosa offri»: Emilia parte da lì.'; }
+    var tipo = (box.querySelector('input[name="cv-t"]:checked') || {}).value || 'vendo';
+    return { nome: (impresa && (impresa.nome_attivita || impresa.nome)) || '', tipo: tipo,
+      genere: $('#cv-genere') ? $('#cv-genere').value : '', cosa: titolo, citta: $('#cv-citta') ? $('#cv-citta').value.trim() : '' };
+  };
+
   function htmlMiei() {
     if (!miei.length) return '';
     var o = oggi();

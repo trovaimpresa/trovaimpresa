@@ -41,6 +41,7 @@ function disegnaRecensioniSezione() {
         + '<div class="rec-risp-tit">' + (r.risposta_impresa ? 'Correggi la tua risposta a ' : 'Vuoi rispondere a ') + (recEsc(r.nome_cliente) || 'questo cliente') + '?<small>facoltativo · la vedono tutti sotto la sua recensione</small></div>'
         + '<textarea class="rec-ta" id="rec-ta-' + r.id + '" maxlength="1000" placeholder="Es. Grazie Marco, è stato un piacere lavorare a casa tua.">' + recEsc(r.risposta_impresa || '') + '</textarea>'
         + '<div class="rec-azioni">'
+        + (window.emiliaScrive ? window.emiliaScrive.bottone('risp', '#rec-ta-' + r.id, 'premi «Pubblica risposta»').replace('<button', '<button data-rec-id="' + r.id + '"') : '')
         + '<button type="button" class="rec-btn blu" onclick="salvaRispostaRecensione(' + r.id + ')">Pubblica risposta</button>'
         + (r.risposta_impresa ? '<button type="button" class="rec-btn" onclick="annullaModificaRisposta(' + r.id + ')">Annulla</button>' : '')
         + '<span class="rec-conta"><span id="rec-cnt-' + r.id + '">' + (r.risposta_impresa || '').length + '</span>/1000</span>'
@@ -66,6 +67,17 @@ function disegnaRecensioniSezione() {
     if (ta) ta.addEventListener('input', () => { const c = document.getElementById('rec-cnt-' + r.id); if (c) c.textContent = ta.value.length; });
   });
 }
+/* ✦ 16 dic 2026 — «Emilia la scrive per te» (js/emilia-scrive.js): i dati della
+   recensione per la risposta. Emilia riempie la casella, pubblica l'impresa. */
+if (window.emiliaScrive) window.emiliaScrive.dati.risp = function (b) {
+  const r = _recTrova(b.getAttribute('data-rec-id'));
+  if (!r) return 'Non trovo la recensione. Ricarica la pagina.';
+  const sub = [r.stelle_qualita, r.stelle_puntualita, r.stelle_prezzo, r.stelle_professionalita].filter(x => x != null);
+  const imp = (typeof impresaCorrente !== 'undefined' && impresaCorrente) || {};
+  return { nome: imp.nome_attivita || imp.nome || '', mestiere: imp.mestiere || '', citta: imp.citta || '',
+    cliente: r.nome_cliente || '', stelle: sub.length ? Math.round(sub.reduce((a, c) => a + c, 0) / sub.length) : 0,
+    recensione: r.testo || '' };
+};
 function _recTrova(id) { return _recCache.find(x => String(x.id) === String(id)); }
 function modificaRispostaRecensione(id) { const r = _recTrova(id); if (r) { r._modifica = true; disegnaRecensioniSezione(); } }
 function annullaModificaRisposta(id) { const r = _recTrova(id); if (r) { r._modifica = false; disegnaRecensioniSezione(); } }
