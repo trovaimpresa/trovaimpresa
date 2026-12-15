@@ -118,6 +118,7 @@ Regole:
 - Se c'è una foto: in "sembra" scrivi UNA frase che comincia con «Dalla foto sembra…». Mai diagnosi sicure, mai «è sicuramente», mai pericoli inventati. Se dalla foto non si capisce, scrivi «Dalla foto non si capisce bene: meglio farla vedere all'impresa.». Senza foto: "sembra" vuoto.
 - Se c'è un pericolo vero (gas, crepe grandi nei muri portanti, fili elettrici scoperti, acqua sull'impianto elettrico) metti come PRIMO passo di chiamare subito un tecnico o l'impresa.
 - "passi": da 3 a 6 passaggi, uno per riga, nell'ordine in cui si fanno.
+- Nei "passi" metti SOLO i passaggi del lavoro in casa (cosa controllare, come si fa, cosa decidere). MAI come si usa il sito: niente «cerca su TrovaImpresa», «apri la guida», «chiedi un preventivo sul sito», nomi di pulsanti o pagine. Le imprese della zona e la guida dei prezzi le aggiunge il sito da solo.
 - "guida": la guida dei prezzi che corrisponde DAVVERO al lavoro, scelta SOLO da questo elenco, altrimenti "": ${Object.keys(GUIDE).filter(k => k !== 'bagno_roma').join(', ')}.
 - "settore": scegli SOLO da questo elenco: ${Object.keys(SETTORI).join(', ')}.
 - "citta": il capoluogo di provincia italiano nominato dall'utente, oppure "".

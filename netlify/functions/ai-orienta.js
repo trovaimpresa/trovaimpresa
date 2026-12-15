@@ -62,8 +62,19 @@ const AIUTO_PAGINE = {
   lavori_realizzati: ['/lavori-realizzati', 'Guarda i lavori realizzati'],
   mappa: ['/mappa.html', 'Mappa delle imprese'],
   negozi: ['/il-posto.html', 'Il Posto per i negozi'],
-  contatti: ['/contatti.html', 'Contatti']
+  contatti: ['/contatti.html', 'Contatti'],
+  home: ['/', 'Vai alla home'],
+  cerca: ['/cerca-imprese.html', 'Cerca un\'impresa']
 };
+/* le guide «quanto costa»: chiave «guida:<pezzo dell'indirizzo>», solo se la pagina c'e' */
+const GUIDE_OK = ['abbattere-un-muro','cambiare-gli-infissi','cappotto-termico','imbiancare-casa','impianto-fotovoltaico','installare-un-condizionatore','parete-cartongesso','posare-il-pavimento','rifare-il-bagno','rifare-il-tetto','rifare-impianto-elettrico','rifare-impianto-idraulico','rifare-la-cucina','rifare-la-facciata','ristrutturare-casa','sostituire-la-caldaia','trasformare-vasca-in-doccia','un-idraulico','un-muratore-al-giorno'];
+function linkAiuto(k) {
+  k = String(k || '').trim();
+  if (AIUTO_PAGINE[k]) return { url: AIUTO_PAGINE[k][0], testo: AIUTO_PAGINE[k][1] };
+  const g = k.replace(/^guida:/, '');
+  if (k.indexOf('guida:') === 0 && GUIDE_OK.includes(g)) return { url: '/quanto-costa-' + g, testo: 'Apri la guida' };
+  return null;
+}
 
 /* Le quattro pagine, e basta. Combaciano con PAGINE_RICERCA in
    js/assistente-trovaimpresa.js: se cambiano li', vanno cambiate qui. */
@@ -166,7 +177,7 @@ exports.handler = async function (event) {
     + 'DUE CASI. (1) Cerca qualcuno per un lavoro (un\'impresa, un artigiano, un negozio, un professionista): rispondi SOLO con '
     + '{"categoria":"artigiano|impresa|negozio|professionista","motivo":"una frase breve in italiano","pagina":"cerca-artigiani.html|cerca-imprese.html|cerca-negozi.html|cerca-professionisti.html","citta":"il capoluogo di provincia italiano nominato dall\'utente, oppure stringa vuota"}. '
     + '(2) Chiede come si usa TrovaImpresa o cosa offre (iscriversi, entrare, il Forum, le recensioni, Lavoro Edilizia, Subappalti, il Sito Star, il gestionale, la pubblicita\', le guide, le app…): rispondi SOLO con '
-    + '{"aiuto":"la risposta presa SOLO dal manuale qui sopra: al massimo 5 righe corte, a passi, nomi dei pulsanti fra «», dai del tu","link":"una chiave fra: ' + Object.keys(AIUTO_PAGINE).join(', ') + ', oppure stringa vuota"}. '
+    + '{"aiuto":"la risposta presa SOLO dal manuale qui sopra: al massimo 5 righe corte, a passi, nomi dei pulsanti fra «», dai del tu","link":"la pagina che serve DAVVERO per quella risposta: una chiave fra ' + Object.keys(AIUTO_PAGINE).join(', ') + ', oppure guida:<nome> per una guida «quanto costa» (' + GUIDE_OK.join(', ') + '); stringa vuota se nessuna va bene"}. '
     + 'Se nel manuale la risposta non c\'e\', in "aiuto" scrivi in una riga che non lo sai e di scrivere a Contatti, con link "contatti". '
     + 'Mai cifre in euro dei lavori edili. Nessun altro testo fuori dal JSON.';
 
@@ -216,8 +227,7 @@ exports.handler = async function (event) {
   if (uscita && typeof uscita.aiuto === 'string' && uscita.aiuto.trim()) {
     const aiuto = uscita.aiuto.replace(/[<>]/g, ' ').split(/\n+/)
       .map(r => r.replace(/[ \t]+/g, ' ').trim()).filter(Boolean).slice(0, 7).join('\n').slice(0, 800);
-    const L = AIUTO_PAGINE[String(uscita.link || '').trim()];
-    return json(200, { categoria: null, pagina: null, aiuto: aiuto, link: L ? { url: L[0], testo: L[1] } : null });
+    return json(200, { categoria: null, pagina: null, aiuto: aiuto, link: linkAiuto(uscita.link) });
   }
   const categoria = uscita && String(uscita.categoria || '').trim().toLowerCase();
   if (!categoria || !PAGINE[categoria]) return NONLOSO();
