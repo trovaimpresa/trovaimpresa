@@ -1610,7 +1610,11 @@ body section.hcard:not(#registrati),body .hcard:not(#registrati){border:1px soli
              lavoro e cerca idee. Stessa forma del riquadro del gestionale
              (.posto-riga). Porta a /lavori-realizzati, dove ogni foto porta
              alla scheda dell'impresa che l'ha fatta. -->
-        <section class="hcard" id="le-idee" style="--hc:#0066ff;--hb:#f0f5ff;">
+        <!-- 15 dic 2026 — «le-idee» ora tiene insieme TRE riquadri (idee, guide, perché
+             sceglierci): gli spazi e «Visti su Facebook» si agganciano dopo il gruppo. -->
+        <div id="le-idee" class="ti-tre" style="scroll-margin-top:90px">
+        <style>.ti-tre{display:flex;flex-direction:column;gap:18px}.ti-tre>div[id^=apri-]>section{border-radius:16px}</style>
+        <section class="hcard" style="--hc:#0066ff;--hb:#f0f5ff;">
           <div class="posto-riga">
             <div class="posto-icona"><svg class="ti-ic ti-ic-solo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></div>
             <div class="posto-testo">
@@ -1621,6 +1625,134 @@ body section.hcard:not(#registrati),body .hcard:not(#registrati){border:1px soli
           </div>
         </section>
 
+    <!-- 15 dic 2026 — sezione chiusa in un riquadro come «Cerchi idee per casa?» (richiesta di Alessio) -->
+    <section class="hcard" style="--hc:#0066ff;--hb:#f0f5ff;">
+      <div class="posto-riga">
+        <div class="posto-icona"><svg class="ti-ic ti-ic-solo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg></div>
+        <div class="posto-testo"><h2>Guide utili prima di iniziare i lavori</h2><p>I prezzi veri di cantiere: bagno, cucina, tetto, infissi, impianti. Con il calcolatore gratuito.</p></div>
+        <button type="button" class="posto-btn gest-btn" aria-expanded="false" aria-controls="apri-guide" onclick="var d=document.getElementById('apri-guide');d.hidden=!d.hidden;this.setAttribute('aria-expanded',!d.hidden);this.textContent=d.hidden?'Clicca e scopri':'Chiudi'">Clicca e scopri</button>
+      </div>
+    </section>
+    <div id="apri-guide" hidden>
+    <section class="guide-costi-home" style="background:#f7f9fa;padding:56px 20px;border-top:1px solid #e5e7eb">
+      <div style="margin:0 auto">
+        <h2 style="text-align:center;font-size:30px;margin:0 0 8px;color:#1f2933">Guide utili prima di iniziare i lavori</h2>
+        <p style="text-align:center;color:#6b7280;margin:0 0 28px;font-size:17px">Con i prezzi veri di cantiere e il calcolatore gratuito.</p>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px">
+
+          <a href="/quanto-costa-ristrutturare-casa.html" style="display:block;background:#fff;border:1px solid #e5e7eb;border-top:4px solid #ff8800;border-radius:14px;padding:20px;text-decoration:none;color:inherit;box-shadow:0 2px 10px rgba(0,0,0,.05)">
+            <div style="font-size:30px;line-height:1"><svg class="ti-ic ti-ic-solo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg></div>
+            <h3 style="font-size:18px;margin:10px 0 6px;color:#0047b3">Ristrutturare casa al mq</h3>
+            <p style="font-size:14px;color:#555;margin:0 0 10px">40.000 € di lavori più i materiali: il conto vero, diviso come lo fanno le imprese.</p>
+          </a>
+
+          <a href="/quanto-costa-rifare-il-bagno.html" style="display:block;background:#fff;border:1px solid #e5e7eb;border-top:4px solid #ff8800;border-radius:14px;padding:20px;text-decoration:none;color:inherit;box-shadow:0 2px 10px rgba(0,0,0,.05)">
+            <div style="font-size:30px;line-height:1"><svg class="ti-ic ti-ic-solo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12V5a2 2 0 0 1 4 0v1"/><path d="M2 12h20v3a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4z"/><path d="M6 19v2"/><path d="M18 19v2"/></svg></div>
+            <h3 style="font-size:18px;margin:10px 0 6px;color:#0047b3">Rifare il bagno</h3>
+            <p style="font-size:14px;color:#555;margin:0 0 10px">Costi voce per voce e come riconoscere un preventivo gonfiato.</p>
+          </a>
+
+          <a href="/quanto-costa-un-muratore-al-giorno.html" style="display:block;background:#fff;border:1px solid #e5e7eb;border-top:4px solid #ff8800;border-radius:14px;padding:20px;text-decoration:none;color:inherit;box-shadow:0 2px 10px rgba(0,0,0,.05)">
+            <div style="font-size:30px;line-height:1"><svg class="ti-ic ti-ic-solo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1.5"/><path d="M3 9.5h18"/><path d="M3 15h18"/><path d="M9 4v5.5"/><path d="M15 4v5.5"/><path d="M12 9.5V15"/><path d="M7 15v5"/><path d="M17 15v5"/></svg></div>
+            <h3 style="font-size:18px;margin:10px 0 6px;color:#0047b3">Un muratore al giorno</h3>
+            <p style="font-size:14px;color:#555;margin:0 0 10px">Le tariffe vere della manodopera e perché 120 € al giorno non possono essere in regola.</p>
+          </a>
+
+          <a href="/quanto-costa-cambiare-gli-infissi.html" style="display:block;background:#fff;border:1px solid #e5e7eb;border-top:4px solid #ff8800;border-radius:14px;padding:20px;text-decoration:none;color:inherit;box-shadow:0 2px 10px rgba(0,0,0,.05)">
+            <div style="font-size:30px;line-height:1"><svg class="ti-ic ti-ic-solo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 12h18"/><path d="M12 3v18"/></svg></div>
+            <h3 style="font-size:18px;margin:10px 0 6px;color:#0047b3">Cambiare gli infissi</h3>
+            <p style="font-size:14px;color:#555;margin:0 0 10px">Prezzi per PVC, alluminio e legno, più il calcolatore per aperture.</p>
+          </a>
+
+          <a href="/quanto-costa-installare-un-condizionatore.html" style="display:block;background:#fff;border:1px solid #e5e7eb;border-top:4px solid #ff8800;border-radius:14px;padding:20px;text-decoration:none;color:inherit;box-shadow:0 2px 10px rgba(0,0,0,.05)">
+            <div style="font-size:30px;line-height:1"><svg class="ti-ic ti-ic-solo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20"/><path d="M2 12h20"/><path d="m5 5 14 14"/><path d="m19 5-14 14"/></svg></div>
+            <h3 style="font-size:18px;margin:10px 0 6px;color:#0047b3">Installare un condizionatore</h3>
+            <p style="font-size:14px;color:#555;margin:0 0 10px">Canaline a vista o tubi sottotraccia: la scelta che cambia il conto.</p>
+          </a>
+
+          <a href="/quanto-costa-rifare-impianto-elettrico.html" style="display:block;background:#fff;border:1px solid #e5e7eb;border-top:4px solid #ff8800;border-radius:14px;padding:20px;text-decoration:none;color:inherit;box-shadow:0 2px 10px rgba(0,0,0,.05)">
+            <div style="font-size:30px;line-height:1"><svg class="ti-ic ti-ic-solo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
+            <h3 style="font-size:18px;margin:10px 0 6px;color:#0047b3">Rifare l'impianto elettrico</h3>
+            <p style="font-size:14px;color:#555;margin:0 0 10px">I tre modi di preventivare lo stesso impianto, e perché i prezzi sembrano incomparabili.</p>
+          </a>
+
+          <a href="/quanto-costa-rifare-il-tetto.html" style="display:block;background:#fff;border:1px solid #e5e7eb;border-top:4px solid #ff8800;border-radius:14px;padding:20px;text-decoration:none;color:inherit;box-shadow:0 2px 10px rgba(0,0,0,.05)">
+            <div style="font-size:30px;line-height:1"><svg class="ti-ic ti-ic-solo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 14 12 5l10 9"/><path d="M5 12v2M19 12v2"/><path d="M6 17h12M8 20h8"/></svg></div>
+            <h3 style="font-size:18px;margin:10px 0 6px;color:#0047b3">Rifare il tetto</h3>
+            <p style="font-size:14px;color:#555;margin:0 0 10px">Da 80 a 350 €/mq: manto nuovo, isolamento o struttura da rifare, e cosa cambia con l&rsquo;amianto.</p>
+          </a>
+
+          <a href="/quanto-costa-rifare-la-cucina.html" style="display:block;background:#fff;border:1px solid #e5e7eb;border-top:4px solid #ff8800;border-radius:14px;padding:20px;text-decoration:none;color:inherit;box-shadow:0 2px 10px rgba(0,0,0,.05)">
+            <div style="font-size:30px;line-height:1"><svg class="ti-ic ti-ic-solo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M8 13h.01M12 13h.01M16 13h.01"/></svg></div>
+            <h3 style="font-size:18px;margin:10px 0 6px;color:#0047b3">Rifare la cucina</h3>
+            <p style="font-size:14px;color:#555;margin:0 0 10px">Da 6.000 a 15.000 € per una cucina media: demolizione, impianti, piastrelle e mobile, voce per voce.</p>
+          </a>
+
+        </div>
+
+        <p style="text-align:center;margin-top:28px">
+          <a href="/costi-ristrutturazione.html" style="display:inline-block;background:#ff8800;color:#fff;text-decoration:none;font-weight:bold;padding:14px 28px;border-radius:10px;font-size:16px">Vedi tutte le guide sui costi →</a>
+        </p>
+      </div>
+    </section>
+    </div>
+    <!-- 15 dic 2026 — sezione chiusa in un riquadro come «Cerchi idee per casa?» (richiesta di Alessio) -->
+    <section class="hcard" style="--hc:#0066ff;--hb:#f0f5ff;">
+      <div class="posto-riga">
+        <div class="posto-icona"><svg class="ti-ic ti-ic-solo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></div>
+        <div class="posto-testo"><h2>Perché scegliere TrovaImpresa</h2><p>Gratis per imprese e clienti, recensioni vere, imprese vicino a te, preventivi senza impegno.</p></div>
+        <button type="button" class="posto-btn gest-btn" aria-expanded="false" aria-controls="apri-perche" onclick="var d=document.getElementById('apri-perche');d.hidden=!d.hidden;this.setAttribute('aria-expanded',!d.hidden);this.textContent=d.hidden?'Clicca e scopri':'Chiudi'">Clicca e scopri</button>
+      </div>
+    </section>
+    <div id="apri-perche" hidden>
+    <section class="why-section">
+        <div class="why-container">
+            <h2>Perché scegliere TrovaImpresa</h2>
+            <p>Una piattaforma sicura, trasparente e sempre con te</p>
+
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#FF6B35" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 10h20"/><path d="M6 15h4"/></svg></div>
+                    <h3>Gratis per le imprese</h3>
+                    <p>Iscrizione gratuita e nessun canone. I contatti non si pagano: i clienti ti scrivono direttamente.</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#FFB347" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 3 14.9 8.9 21.4 9.8 16.7 14.4 17.8 20.9 12 17.8 6.2 20.9 7.3 14.4 2.6 9.8 9.1 8.9 12 3"/></svg></div>
+                    <h3>Recensioni reali</h3>
+                    <p>Solo i clienti verificati lasciano feedback autentici. Niente false opinioni, massima trasparenza.</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#0066cc" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 12-9 12s-9-5-9-12a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
+                    <h3>Geolocalizzazione</h3>
+                    <p>Trova i professionisti più vicini a te. Meno km, meno costi, più convenienza.</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#0066ff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9 8h6M9 12h4M9 8v8"/></svg></div>
+                    <h3>Gratis per i clienti</h3>
+                    <p>Cercare e contattare le imprese non ti costa niente.</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#6c3483" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18.5h2"/></svg></div>
+                    <h3>Perfetto da smartphone</h3>
+                    <p>Funziona alla perfezione anche da telefono, ovunque sei.</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#c0392b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg></div>
+                    <h3>Preventivi gratuiti</h3>
+                    <p>Richiedi più preventivi e confrontali senza impegno.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    </div>
+        </div>
         <div data-ti-reel="artigiano,impresa,professionisti,clienti" data-titolo-su="Prima di scegliere"></div><script src="/js/reel-categorie.js?v=2" defer></script>
 <section class="hcard" id="registrati"><div class="v3-g"><div class="v3-sx"><div class="v3-su">Per artigiani, imprese e professionisti</div><h2 class="v3-h">Fatti trovare dai clienti.<br>Tutto <span>GRATIS</span></h2><p class="v3-p">Sito, gestionale e forum inclusi. Due minuti, nessuna carta di credito.</p><button type="button" class="v3-vid" onclick="document.getElementById('v3-modale').classList.add('on');document.getElementById('v3-video').play()"><b>&#9654;</b><span>Guarda il video<small>Come funziona, in 40 secondi</small></span></button></div><div class="v3-dx"><a href="registrazione-artigiano.html" class="v3-b"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span><strong>Artigiano</strong><small>Ricevi richieste dai clienti</small></span><em>Iscriviti</em></a><a href="registrazione-impresa.html" class="v3-b"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="18" rx="2"/><path d="M9 22V12h6v10"/><path d="M2 9h20"/></svg><span><strong>Impresa edile</strong><small>Cantieri e lavori completi</small></span><em>Iscriviti</em></a><a href="registrazione-professionista.html" class="v3-b"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg><span><strong>Professionista</strong><small>Progetti, pratiche e perizie</small></span><em>Iscriviti</em></a></div></div><div class="v3-r"><a href="/sito-web" class="v3-c"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><strong>Il sito</strong><b class="v3-ok" aria-hidden="true">&#10003;</b></a><a href="/gestionale" class="v3-c"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h4"/></svg><strong>Il gestionale</strong><b class="v3-ok" aria-hidden="true">&#10003;</b></a><a href="/forum" class="v3-c"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><strong>Il forum</strong><b class="v3-ok" aria-hidden="true">&#10003;</b></a></div><div id="v3-modale" onclick="if(event.target===this){this.classList.remove('on');document.getElementById('v3-video').pause()}"><div class="v3-mbox"><button type="button" class="v3-chiudi" aria-label="Chiudi" onclick="document.getElementById('v3-modale').classList.remove('on');document.getElementById('v3-video').pause()">&#10005;</button><video id="v3-video" src="/video/video-trovaimpresa.mp4" poster="/video/video-trovaimpresa-poster.jpg" controls playsinline preload="none"></video><a class="v3-miscr" href="/iscriviti.html" onclick="document.getElementById('v3-video').pause()">Iscriviti gratis &rarr;</a></div></div></section>
     <!-- 10 ott 2026: UN SOLO blocco per iscriversi (prima erano due: la scheda bianca e la banda blu). Blu a quadretti, GRATIS una volta sola. La larghezza resta quella di prima: le locandine non cambiano misura. -->
@@ -1874,68 +2006,13 @@ body section.hcard:not(#registrati),body .hcard:not(#registrati){border:1px soli
   </div>
 </div></section>
 
-    <section class="guide-costi-home" style="background:#f7f9fa;padding:56px 20px;border-top:1px solid #e5e7eb">
-      <div style="max-width:1100px;margin:0 auto">
-        <h2 style="text-align:center;font-size:30px;margin:0 0 8px;color:#1f2933">Guide utili prima di iniziare i lavori</h2>
-        <p style="text-align:center;color:#6b7280;margin:0 0 28px;font-size:17px">Con i prezzi veri di cantiere e il calcolatore gratuito.</p>
-
-        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px">
-
-          <a href="/quanto-costa-ristrutturare-casa.html" style="display:block;background:#fff;border:1px solid #e5e7eb;border-top:4px solid #ff8800;border-radius:14px;padding:20px;text-decoration:none;color:inherit;box-shadow:0 2px 10px rgba(0,0,0,.05)">
-            <div style="font-size:30px;line-height:1"><svg class="ti-ic ti-ic-solo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg></div>
-            <h3 style="font-size:18px;margin:10px 0 6px;color:#0047b3">Ristrutturare casa al mq</h3>
-            <p style="font-size:14px;color:#555;margin:0 0 10px">40.000 € di lavori più i materiali: il conto vero, diviso come lo fanno le imprese.</p>
-          </a>
-
-          <a href="/quanto-costa-rifare-il-bagno.html" style="display:block;background:#fff;border:1px solid #e5e7eb;border-top:4px solid #ff8800;border-radius:14px;padding:20px;text-decoration:none;color:inherit;box-shadow:0 2px 10px rgba(0,0,0,.05)">
-            <div style="font-size:30px;line-height:1"><svg class="ti-ic ti-ic-solo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12V5a2 2 0 0 1 4 0v1"/><path d="M2 12h20v3a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4z"/><path d="M6 19v2"/><path d="M18 19v2"/></svg></div>
-            <h3 style="font-size:18px;margin:10px 0 6px;color:#0047b3">Rifare il bagno</h3>
-            <p style="font-size:14px;color:#555;margin:0 0 10px">Costi voce per voce e come riconoscere un preventivo gonfiato.</p>
-          </a>
-
-          <a href="/quanto-costa-un-muratore-al-giorno.html" style="display:block;background:#fff;border:1px solid #e5e7eb;border-top:4px solid #ff8800;border-radius:14px;padding:20px;text-decoration:none;color:inherit;box-shadow:0 2px 10px rgba(0,0,0,.05)">
-            <div style="font-size:30px;line-height:1"><svg class="ti-ic ti-ic-solo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1.5"/><path d="M3 9.5h18"/><path d="M3 15h18"/><path d="M9 4v5.5"/><path d="M15 4v5.5"/><path d="M12 9.5V15"/><path d="M7 15v5"/><path d="M17 15v5"/></svg></div>
-            <h3 style="font-size:18px;margin:10px 0 6px;color:#0047b3">Un muratore al giorno</h3>
-            <p style="font-size:14px;color:#555;margin:0 0 10px">Le tariffe vere della manodopera e perché 120 € al giorno non possono essere in regola.</p>
-          </a>
-
-          <a href="/quanto-costa-cambiare-gli-infissi.html" style="display:block;background:#fff;border:1px solid #e5e7eb;border-top:4px solid #ff8800;border-radius:14px;padding:20px;text-decoration:none;color:inherit;box-shadow:0 2px 10px rgba(0,0,0,.05)">
-            <div style="font-size:30px;line-height:1"><svg class="ti-ic ti-ic-solo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 12h18"/><path d="M12 3v18"/></svg></div>
-            <h3 style="font-size:18px;margin:10px 0 6px;color:#0047b3">Cambiare gli infissi</h3>
-            <p style="font-size:14px;color:#555;margin:0 0 10px">Prezzi per PVC, alluminio e legno, più il calcolatore per aperture.</p>
-          </a>
-
-          <a href="/quanto-costa-installare-un-condizionatore.html" style="display:block;background:#fff;border:1px solid #e5e7eb;border-top:4px solid #ff8800;border-radius:14px;padding:20px;text-decoration:none;color:inherit;box-shadow:0 2px 10px rgba(0,0,0,.05)">
-            <div style="font-size:30px;line-height:1"><svg class="ti-ic ti-ic-solo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20"/><path d="M2 12h20"/><path d="m5 5 14 14"/><path d="m19 5-14 14"/></svg></div>
-            <h3 style="font-size:18px;margin:10px 0 6px;color:#0047b3">Installare un condizionatore</h3>
-            <p style="font-size:14px;color:#555;margin:0 0 10px">Canaline a vista o tubi sottotraccia: la scelta che cambia il conto.</p>
-          </a>
-
-          <a href="/quanto-costa-rifare-impianto-elettrico.html" style="display:block;background:#fff;border:1px solid #e5e7eb;border-top:4px solid #ff8800;border-radius:14px;padding:20px;text-decoration:none;color:inherit;box-shadow:0 2px 10px rgba(0,0,0,.05)">
-            <div style="font-size:30px;line-height:1"><svg class="ti-ic ti-ic-solo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
-            <h3 style="font-size:18px;margin:10px 0 6px;color:#0047b3">Rifare l'impianto elettrico</h3>
-            <p style="font-size:14px;color:#555;margin:0 0 10px">I tre modi di preventivare lo stesso impianto, e perché i prezzi sembrano incomparabili.</p>
-          </a>
-
-          <a href="/quanto-costa-rifare-il-tetto.html" style="display:block;background:#fff;border:1px solid #e5e7eb;border-top:4px solid #ff8800;border-radius:14px;padding:20px;text-decoration:none;color:inherit;box-shadow:0 2px 10px rgba(0,0,0,.05)">
-            <div style="font-size:30px;line-height:1"><svg class="ti-ic ti-ic-solo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 14 12 5l10 9"/><path d="M5 12v2M19 12v2"/><path d="M6 17h12M8 20h8"/></svg></div>
-            <h3 style="font-size:18px;margin:10px 0 6px;color:#0047b3">Rifare il tetto</h3>
-            <p style="font-size:14px;color:#555;margin:0 0 10px">Da 80 a 350 €/mq: manto nuovo, isolamento o struttura da rifare, e cosa cambia con l&rsquo;amianto.</p>
-          </a>
-
-          <a href="/quanto-costa-rifare-la-cucina.html" style="display:block;background:#fff;border:1px solid #e5e7eb;border-top:4px solid #ff8800;border-radius:14px;padding:20px;text-decoration:none;color:inherit;box-shadow:0 2px 10px rgba(0,0,0,.05)">
-            <div style="font-size:30px;line-height:1"><svg class="ti-ic ti-ic-solo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M8 13h.01M12 13h.01M16 13h.01"/></svg></div>
-            <h3 style="font-size:18px;margin:10px 0 6px;color:#0047b3">Rifare la cucina</h3>
-            <p style="font-size:14px;color:#555;margin:0 0 10px">Da 6.000 a 15.000 € per una cucina media: demolizione, impianti, piastrelle e mobile, voce per voce.</p>
-          </a>
-
-        </div>
-
-        <p style="text-align:center;margin-top:28px">
-          <a href="/costi-ristrutturazione.html" style="display:inline-block;background:#ff8800;color:#fff;text-decoration:none;font-weight:bold;padding:14px 28px;border-radius:10px;font-size:16px">Vedi tutte le guide sui costi →</a>
-        </p>
-      </div>
-    </section>
+    <!-- 15 dic 2026 — DUE POSTI NUOVI dove c'erano le guide e «Perché scegliere»
+         (ora chiusi nel gruppo #le-idee). Stessa colonna del riquadro in alto.
+         #ultime-imprese lo riempie js/ultime-imprese.js; #ti-spazio-meta lo riempie
+         js/fasce-citta.js (fascia E). Ci si agganciano anche gli spazi di lato
+         del passo 3 e 4 (spazi-citta.js, locandine-home.js). -->
+    <style>.ti-col{box-sizing:border-box;width:calc(100% - 64px);max-width:1016px;margin:32px auto}@media(max-width:760px){.ti-col{width:calc(100% - 40px)}}</style>
+    <div class="ti-col" id="ultime-imprese"><section class="hcard" style="--hc:#0066ff;--hb:#f0f5ff;min-height:200px"><div class="hcard-h"><span class="hcard-k">Nuove su TrovaImpresa</span><h2>Ultime imprese iscritte</h2></div></section></div>
     <!-- =============== FINE GUIDE SUI COSTI =============== -->
 
     <!-- =============== MARCHI (6 nov 2026) ===============
@@ -2044,51 +2121,7 @@ body section.hcard:not(#registrati),body .hcard:not(#registrati){border:1px soli
 
     <!-- WHY SECTION -->
 <div class="ti-ads ti-ads-home"><small>Pubblicit&agrave;</small><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-3621975687116775" data-ad-slot="7886156385" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle=window.adsbygoogle||[]).push({});</script></div>
-    <section class="why-section">
-        <div class="why-container">
-            <h2>Perché scegliere TrovaImpresa</h2>
-            <p>Una piattaforma sicura, trasparente e sempre con te</p>
-
-            <div class="features-grid">
-                <div class="feature-card">
-                    <div class="feature-icon"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#FF6B35" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 10h20"/><path d="M6 15h4"/></svg></div>
-                    <h3>Gratis per le imprese</h3>
-                    <p>Iscrizione gratuita e nessun canone. I contatti non si pagano: i clienti ti scrivono direttamente.</p>
-                </div>
-
-                <div class="feature-card">
-                    <div class="feature-icon"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#FFB347" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 3 14.9 8.9 21.4 9.8 16.7 14.4 17.8 20.9 12 17.8 6.2 20.9 7.3 14.4 2.6 9.8 9.1 8.9 12 3"/></svg></div>
-                    <h3>Recensioni reali</h3>
-                    <p>Solo i clienti verificati lasciano feedback autentici. Niente false opinioni, massima trasparenza.</p>
-                </div>
-
-                <div class="feature-card">
-                    <div class="feature-icon"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#0066cc" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 12-9 12s-9-5-9-12a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
-                    <h3>Geolocalizzazione</h3>
-                    <p>Trova i professionisti più vicini a te. Meno km, meno costi, più convenienza.</p>
-                </div>
-
-                <div class="feature-card">
-                    <div class="feature-icon"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#0066ff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9 8h6M9 12h4M9 8v8"/></svg></div>
-                    <h3>Gratis per i clienti</h3>
-                    <p>Cercare e contattare le imprese non ti costa niente.</p>
-                </div>
-
-                <div class="feature-card">
-                    <div class="feature-icon"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#6c3483" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18.5h2"/></svg></div>
-                    <h3>Perfetto da smartphone</h3>
-                    <p>Funziona alla perfezione anche da telefono, ovunque sei.</p>
-                </div>
-
-                <div class="feature-card">
-                    <div class="feature-icon"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#c0392b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg></div>
-                    <h3>Preventivi gratuiti</h3>
-                    <p>Richiedi più preventivi e confrontali senza impegno.</p>
-                </div>
-            </div>
-        </div>
-    </section>
-
+    <div class="ti-col" id="ti-spazio-meta"></div>
 <!-- 18 nov 2026: spazio Google in piu' (3 di 3) -->
 <div class="ti-ads ti-ads-home"><small>Pubblicit&agrave;</small><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-3621975687116775" data-ad-slot="7886156385" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle=window.adsbygoogle||[]).push({});</script></div>
     <!-- FOOTER -->
@@ -2616,14 +2649,15 @@ body section.hcard:not(#registrati),body .hcard:not(#registrati){border:1px soli
         l'assistente sparisce dalla home. Provato al banco il 21 agosto.
      ⚠️ Se un giorno la bolla dell'assistente sparisce da TUTTO il sito, il
         posto da guardare è il pannello di Netlify, non questo file. -->
-<script src="/js/recensioni-sito.js" defer></script>
+<script src="/js/recensioni-sito.js?v=15dic" defer></script>
 <script src="/js/fb-browser-bar.js?v=2" defer></script>
 <script src="/js/marchi-lati.js?v=16" defer></script>
-<script src="/js/locandine-home.js?v=6" defer></script>
-<script src="/js/spazi-elenco.js?v=1dic"></script>
+<script src="/js/locandine-home.js?v=7" defer></script>
+<script src="/js/spazi-elenco.js?v=15dic"></script>
 <script src="/js/adatta-immagine.js?v=6" defer></script>
-<script src="/js/spazi-citta.js?v=12" defer></script>
-<script src="/js/fasce-citta.js?v=4" defer></script>
+<script src="/js/spazi-citta.js?v=13" defer></script>
+<script src="/js/fasce-citta.js?v=5" defer></script>
+<script src="/js/ultime-imprese.js?v=1" defer></script>
 <script src="/js/loghi-ospiti.js?v=6" data-modo="telefono" defer></script>
 <!-- 10 ott 2026: banda «Tutto GRATIS» tolta dalla home, unita al blocco #registrati (js/banda-gratis.js resta per le altre pagine). -->
 <script>

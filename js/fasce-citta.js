@@ -18,6 +18,10 @@
  *   A  sotto la testata, sopra la ricerca  -> chi ha comprato hero-sx / hero-dx
  *   B  sotto «Cerchi idee per casa?»       -> chi ha comprato imprese-sx / -dx
  *   C  sotto «Fatti trovare dai clienti»   -> tutti gli altri spazi pagati, a turno
+ *   E  a meta' pagina (#ti-spazio-meta)    -> chi ha comprato perche-sx / -dx (15 dic 2026:
+ *      prima stavano di lato a «Perché scegliere», ora chiuso nel riquadro
+ *      «Clicca e scopri»). Sulla home NAZIONALE qui c'e' il cartello libero
+ *      senza citta' (porta al listino).
  *   D  barra in basso, solo telefono/app   -> chi ha pagato, a turno (mai «libero»:
  *      una barra fissa che chiede soldi ai clienti sarebbe solo fastidio)
  *
@@ -33,7 +37,24 @@
   var percorso = window.location.pathname.replace(/index\.html$/, '');
   if (percorso !== '/') return;
   var CITTA = (new URLSearchParams(window.location.search).get('citta') || '').trim();
-  if (!CITTA) return;
+  if (!CITTA) {
+    // 15 dic 2026 — home nazionale: solo il cartello libero a meta' pagina
+    var fn = function () {
+      var box = document.getElementById('ti-spazio-meta');
+      if (!box || box.firstChild) return;
+      stile();
+      var a = document.createElement('a');
+      a.className = 'fc-ban fc-libero';
+      a.href = '/pubblicita';
+      a.innerHTML = '<span class="fc-tag">Spazio libero</span><span class="fc-piu">+</span>'
+        + '<span class="fc-testo"><span class="fc-t">Qui ci può stare la tua impresa</span>'
+        + '<span class="fc-s">La vedono tutti quelli che cercano un’impresa nella tua città</span></span>'
+        + '<span class="fc-btn">Guarda il tuo logo qui →</span>';
+      box.appendChild(a);
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn); else fn();
+    return;
+  }
   if (window.__fasceCitta) return;
   window.__fasceCitta = true;
 
@@ -44,7 +65,9 @@
   var FASCE = [
     { lettera: 'A', dopo: '.hero-banda',  spazi: ['hero-sx', 'hero-dx'] },
     { lettera: 'B', dopo: '#le-idee',     spazi: ['imprese-sx', 'imprese-dx'] },
+    { lettera: 'E', dentro: '#ti-spazio-meta', spazi: ['perche-sx', 'perche-dx'] },
     { lettera: 'C', dopo: '#registrati',  spazi: null, turno: true } // null = tutti gli altri
+    // ⚠️ C (null = «tutti gli altri») va per ULTIMA: prende quello che le altre non hanno preso
   ];
   // ⚠️ Cosa va in quale fascia lo scrive anche il listino (js/spazi-elenco.js,
   // campo «larga»): se si cambia qui, si cambia anche li'.
@@ -332,7 +355,7 @@
     var usati = {};
     var giaMostrati = [];
     FASCE.forEach(function (f) {
-      var dopo = document.querySelector(f.dopo);
+      var dopo = document.querySelector(f.dopo || f.dentro);
       if (!dopo) return;
       var miei = f.spazi
         ? venduti.filter(function (a) { return f.spazi.indexOf(a.spazio_id) >= 0; })
@@ -357,7 +380,8 @@
         if (!libero) return;
         w.appendChild(cartelloLibero(libero));
       }
-      dopo.insertAdjacentElement('afterend', w);
+      if (f.dentro) { w.style.margin = '0'; w.style.padding = '0'; w.style.maxWidth = 'none'; dopo.appendChild(w); }
+      else dopo.insertAdjacentElement('afterend', w);
     });
     if (venduti.length && window.matchMedia(TELEFONO).matches) barra(aCaso(venduti));
   }

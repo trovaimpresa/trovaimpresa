@@ -118,8 +118,8 @@
     sec.setAttribute("aria-label", "Recensioni del sito");
     sec.innerHTML = html;
 
-    // Sulla home sta subito dopo «Perché scegliere TrovaImpresa»; altrove sopra il footer
-    var why = document.querySelector(".why-section");
+    // Sulla home sta subito dopo lo spazio a meta' pagina (15 dic: prima «Perché scegliere»); altrove sopra il footer
+    var why = document.getElementById("ti-spazio-meta") || document.querySelector(".why-section");
     var footer = document.querySelector("footer");
     if (why && why.parentNode) why.parentNode.insertBefore(sec, why.nextSibling);
     else if (footer && footer.parentNode) footer.parentNode.insertBefore(sec, footer);

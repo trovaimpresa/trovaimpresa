@@ -57,10 +57,10 @@
     { sez: '#le-idee',          lato: 'dx', passo: 1, marchio: 'trotec' },
     { sez: '#registrati',       lato: 'sx', passo: 2, marchio: 'vonroc' },
     { sez: '#registrati',       lato: 'dx', passo: 2, marchio: 'lampade' },
-    { sez: '.guide-costi-home', lato: 'sx', passo: 3, marchio: 'comet' },
-    { sez: '.guide-costi-home', lato: 'dx', passo: 3, marchio: 'rowenta' },
-    { sez: '.why-section',      lato: 'sx', passo: 4, marchio: 'moulinex' },
-    { sez: '.why-section',      lato: 'dx', passo: 4, marchio: 'kasanova' }, // 16 nov: accanto a Moulinex
+    { sez: '#ultime-imprese', lato: 'sx', passo: 3, marchio: 'comet' },
+    { sez: '#ultime-imprese', lato: 'dx', passo: 3, marchio: 'rowenta' },
+    { sez: '#ti-spazio-meta',   lato: 'sx', passo: 4, marchio: 'moulinex' },
+    { sez: '#ti-spazio-meta',   lato: 'dx', passo: 4, marchio: 'kasanova' }, // 16 nov: accanto a Moulinex
     { sez: '#pub-forum',        lato: 'sx', passo: 5, marchio: 'gagliardi' }, // 19 nov: nuovo su Awin
     { sez: '#pub-forum',        lato: 'dx', passo: 5, google: true },
     { sez: '#pub-gest',         lato: 'sx', passo: 6, google: true }

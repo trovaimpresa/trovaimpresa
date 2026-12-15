@@ -50,9 +50,9 @@
     inserzioni: { nome: 'Inserzioni lavoro',     prezzo: 15, misura: 210, larga: 'C',
                   dove: 'Accanto alle offerte di lavoro e nella pagina della tua città' },
     guide:      { nome: 'Guide e costi',         prezzo: 13, misura: 311, larga: 'C',
-                  dove: 'Nella pagina della tua città, accanto alle guide «quanto costa»' },
-    perche:     { nome: 'Perché TrovaImpresa',    prezzo: 10, misura: 264, larga: 'C',
-                  dove: 'Nella pagina della tua città, accanto a «Perché scegliere TrovaImpresa»' },
+                  dove: 'Nella pagina della tua città, accanto a «Ultime imprese iscritte»' },
+    perche:     { nome: 'Perché TrovaImpresa',    prezzo: 10, misura: 264, larga: 'E',
+                  dove: 'Nella pagina della tua città, a metà pagina' },
     profiloAlto:  { nome: 'Recensioni — cartello alto',  prezzo: 7, misura: 170, larga: 'C',
                   dove: 'Nelle schede delle imprese e nella pagina della tua città' },
     profiloBasso: { nome: 'Recensioni — cartello basso', prezzo: 5, misura: 170, larga: 'C',
@@ -68,7 +68,9 @@
   var LARGHE = {
     A: { dove: 'in cima alla pagina, sopra la ricerca', turno: false },
     B: { dove: 'sotto \u00abCerchi idee per casa?\u00bb', turno: false },
-    C: { dove: 'pi\u00f9 in basso nella pagina', turno: true }
+    C: { dove: 'pi\u00f9 in basso nella pagina', turno: true },
+    // 15 dic 2026: la fascia E sta a meta' pagina, dove prima c'era «Perché scegliere»
+    E: { dove: 'a met\u00e0 pagina', turno: false }
   };
   function fraseLarga(k) {
     var L = LARGHE[FASCE[k].larga];
@@ -114,17 +116,17 @@
     // niente prezzo, niente Stripe. Ora sono spazi veri come tutti gli altri.
     // Se nessuno li compra ci resta la locandina, esattamente come prima.
     { id: 'guide-sx', fascia: 'guide', lato: 'Sinistra', pagine: [
-      { pagina: 'index.html', citta: true, dove: 'Nella pagina della tua città, accanto alle guide «quanto costa»', ancora: '.guide-costi-home', passo: 3 }
+      { pagina: 'index.html', citta: true, dove: 'Nella pagina della tua città, accanto a «Ultime imprese iscritte»', ancora: '#ultime-imprese', passo: 3 }
     ]},
     { id: 'guide-dx', fascia: 'guide', lato: 'Destra', pagine: [
-      { pagina: 'index.html', citta: true, dove: 'Nella pagina della tua città, accanto alle guide «quanto costa»', ancora: '.guide-costi-home', passo: 3 }
+      { pagina: 'index.html', citta: true, dove: 'Nella pagina della tua città, accanto a «Ultime imprese iscritte»', ancora: '#ultime-imprese', passo: 3 }
     ]},
 
     { id: 'perche-sx', fascia: 'perche', lato: 'Sinistra', pagine: [
-      { pagina: 'index.html', citta: true, dove: 'Nella pagina della tua città, accanto a «Perché scegliere TrovaImpresa»', ancora: '.why-section', passo: 4 }
+      { pagina: 'index.html', citta: true, dove: 'Nella pagina della tua città, a metà pagina', ancora: '#ti-spazio-meta', passo: 4 }
     ]},
     { id: 'perche-dx', fascia: 'perche', lato: 'Destra', pagine: [
-      { pagina: 'index.html', citta: true, dove: 'Nella pagina della tua città, accanto a «Perché scegliere TrovaImpresa»', ancora: '.why-section', passo: 4 }
+      { pagina: 'index.html', citta: true, dove: 'Nella pagina della tua città, a metà pagina', ancora: '#ti-spazio-meta', passo: 4 }
     ]},
 
     { id: 'profilo-sx-1', fascia: 'profiloAlto', lato: 'Sinistra 1', pagine: [
@@ -234,8 +236,8 @@
       dove: 'Accanto alle recensioni delle imprese',
       telefono: 'Sul telefono: in una fascia larga, a turno' },
     { chiave: 'medio', nome: 'Medio', fascia: 'perche', riga: 2, consigliato: true,
-      dove: 'Accanto a «Perché TrovaImpresa»',
-      telefono: 'Sul telefono: in una fascia larga, a turno' },
+      dove: 'A metà pagina, accanto alla fascia larga',
+      telefono: 'Sul telefono: fascia larga a metà pagina' },
     { chiave: 'grande', nome: 'Grande', fascia: 'hero', riga: 0,
       dove: 'In cima alla pagina della tua città',
       telefono: 'Sul telefono: fascia larga in cima alla pagina' }
