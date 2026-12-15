@@ -2155,7 +2155,9 @@
      attiva:true = serve solo per pagare (fattura, dominio: li salva «Attiva»);
      cons:true = consigliato, non blocca. Toccando una riga si va alla domanda. */
   function controlli() {
-    var L = [], fr = S.frase.trim().length, ch = S.chi.trim().length;
+    var L = [], fr = S.frase.trim().length;
+    /* 15 dic 2026: se la domanda 10 è vuota, lo Star mostra la descrizione del profilo: allora non blocca il salvataggio */
+    var ch = (S.chi.trim() || (S.piano === 'star' ? String((impresa() || {}).descrizione || '') : '')).trim().length;
     var attivo = !!(S.riga && S.riga.stato === 'attivo');
     L.push({ n: '2', t: 'L\'indirizzo del sito', ok: !!S.libero, salva: true, campo: 'sw-nome',
       msg: 'Scegli un indirizzo libero (domanda 2).' });
