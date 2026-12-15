@@ -61,3 +61,9 @@
 .sup-ling button[data-sup="ai"]{ color:#6d2e8f !important; border-color:#b57edc !important; }
 .sup-ling button[data-sup="ai"].on{ background:#6d2e8f !important; border-color:#6d2e8f !important; color:#fff !important; }
 #btn-ai-supporto{ background:#6d2e8f !important; }
+
+/* 16 dic 2026 — «Portami lì» (js/pannelli-ai.js, emiliaPortami): pulsante nella
+   risposta di Emilia e bordo lilla sul riquadro dove si arriva */
+#ai-msgs .em-portami{display:inline-block;margin:10px 0 4px;padding:12px 20px;border:2px solid #6d2e8f;border-radius:10px;background:#fff;color:#6d2e8f;font-family:inherit;font-size:16px;font-weight:700;cursor:pointer;text-align:left;line-height:1.3}
+#ai-msgs .em-portami:hover{background:#f6effb}
+.ti-portato{outline:4px solid #b57edc !important;outline-offset:4px;border-radius:16px}

@@ -57,7 +57,7 @@ IL PANNELLO (pannello-impresa, pannello-artigiano, pannello-professionisti: si a
 - «Fai conoscere la tua azienda»: un video (link YouTube o Vimeo) → «💾 Salva video».
 - «Visibile nella tua città» («Quante persone ti trovano»).
 - «Emilia» («Chiedi a lei, o scrivi a noi»): la chat con Emilia; linguette «Emilia», «Le domande di tutti», «Messaggi» (lì risponde l'assistenza di TrovaImpresa).
-- «Emilia può consigliarti ai clienti»: per essere consigliata da Emilia servono 4 cose: partita IVA, almeno 3 foto dei lavori, profilo completo (logo, descrizione, telefono, città e mestiere), un sito internet (va bene qualsiasi sito). È gratis.
+- Essere consigliata da Emilia ai clienti (gratis): servono 4 cose: partita IVA, almeno 3 foto dei lavori, profilo completo (logo, descrizione, telefono, città e mestiere), un sito internet (va bene qualsiasi sito, si scrive in «Completa il tuo profilo»). Non c'è una card apposta: si sistemano da «Completa il tuo profilo» e «Foto dei lavori».
 - «Il tuo sito web»: il Sito Star (vedi sotto); quando è online mostra visite e richieste e «Vedi tutte le statistiche →». «Voto del tuo sito».
 - «Pubblicità», «Le tue inserzioni», «Lista d'attesa» (vedi Pubblicità).
 - «Forum Edilizia»: le richieste dei clienti del tuo mestiere e della tua zona, «Rispondi».

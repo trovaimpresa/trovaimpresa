@@ -120,11 +120,30 @@ async function chiediSupportoAI() {
       /* 11 dic 2026 — pulsante sicuro: se chiede «vuoi che lo passi all'assistenza?» senza segnalino, esce lo stesso */
       const conPulsante = /\[assistenza\]/i.test(data.risposta) || /(?:vuoi|devo|posso|preferisci)[^?\n]{0,60}(?:pass|mand|gir|inoltr|segnal)[^?\n]{0,40}assistenza[^?\n]*\?/i.test(data.risposta);
       const pulito = String(data.risposta).replace(/\s*\[assistenza\]\s*/gi, '\n').trim();
-      _emiliaStoria.push({ ruolo: 'utente', testo: promptCompleto }, { ruolo: 'emilia', testo: pulito });
+      /* 16 dic 2026 — «Portami lì»: per la storia il segnalino diventa il nome della card */
+      const perStoria = pulito.replace(/\[portami:([a-z]+)\]/g, (m, k) => EM_POSTI[k] ? '(' + EM_POSTI[k].nome + ')' : '');
+      _emiliaStoria.push({ ruolo: 'utente', testo: promptCompleto }, { ruolo: 'emilia', testo: perStoria });
       if (_emiliaStoria.length > 12) _emiliaStoria.splice(0, _emiliaStoria.length - 12);
-      rispondi((typeof window.testoAI === 'function')
-        ? window.testoAI(pulito)
-        : escHtml(pulito).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>'), true);
+      /* i segnalini [portami:…] si tolgono dal testo PRIMA di decorarlo (il testo
+         passa dall'escape) e si rimettono dopo come pulsanti: segnaposto senza
+         caratteri che testoAI tocca */
+      const portami = [];
+      const senzaSegnalini = pulito.replace(/\s*\[portami:([a-z]+)\]\s*/g, function (m, k) {
+        if (!EM_POSTI[k] || portami.length >= 2) return ' ';
+        portami.push(k); return '\n@@PORTAMI' + (portami.length - 1) + '@@\n';
+      }).trim();
+      let html = (typeof window.testoAI === 'function')
+        ? window.testoAI(senzaSegnalini)
+        : escHtml(senzaSegnalini).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
+      portami.forEach(function (k, n) {
+        const b = '<button type="button" class="em-portami" data-portami="' + k + '">Portami lì: ' + escHtml(EM_POSTI[k].nome) + ' →</button>';
+        if (html.indexOf('@@PORTAMI' + n + '@@') >= 0) html = html.replace('@@PORTAMI' + n + '@@', b);
+        else html += '<br>' + b;
+      });
+      rispondi(html, true);
+      if (attesa) attesa.querySelectorAll('[data-portami]').forEach(function (b) {
+        b.onclick = function () { emiliaPortami(b.getAttribute('data-portami')); };
+      });
       if (conPulsante && attesa) {
         const b = document.createElement('button');
         b.type = 'button'; b.className = 'em-manda';
@@ -146,6 +165,56 @@ async function chiediSupportoAI() {
     btn.style.cursor = '';
     casella.focus();
   }
+}
+
+/* ✨ 16 dic 2026 — «PORTAMI LÌ» (pezzo 2 del piano di Emilia).
+   Emilia scrive [portami:POSTO]; qui diventa un pulsante. TABELLA FISSA:
+   un posto che non sta qui non diventa pulsante (resta niente). L'elenco dei
+   posti sta anche nelle istruzioni di Emilia (netlify/functions/ai-claude.js,
+   azione 'supporto', variabile `portami`): chi aggiunge un posto lo aggiunge
+   in TUTTI e due.
+   card: data-card-id della card del pannello (si «clicca» lei, cosi' fa
+         esattamente quello che fa il clic vero, anche se la card e' nascosta);
+   box:  un riquadro della pagina principale → ci si va e si illumina;
+   url:  una pagina. */
+const EM_POSTI = {
+  richieste:    { nome: 'Richieste di preventivo', card: 'preventivi-illimitati' },
+  recensioni:   { nome: 'Le tue recensioni', card: 'recensioni' },
+  foto:         { nome: 'Foto dei lavori', card: 'foto-lavori' },
+  messaggi:     { nome: 'Messaggi', card: 'messaggi' },
+  profilo:      { nome: 'Completa il tuo profilo', url: 'modifica-profilo.html' },
+  scadenze:     { nome: 'Le tue scadenze', box: '#pan-scad' },
+  sitoweb:      { nome: 'Il tuo sito web', box: '#sw-vt' },
+  gestionale:   { nome: 'Il tuo gestionale', url: '/gestionale-app.html' },
+  prezzi:       { nome: 'I tuoi prezzi', card: 'prezzi' },
+  anteprima:    { nome: 'Anteprima del tuo pannello pubblico', card: 'anteprima' },
+  personalizza: { nome: 'Personalizza pannello', card: 'personalizza-pannello' },
+  qr:           { nome: 'QR Code profilo', card: 'qr-profilo' },
+  video:        { nome: 'Fai conoscere la tua azienda', card: 'video-azienda' },
+  visibile:     { nome: 'Visibile nella tua città', card: 'visibile' },
+  pubblicita:   { nome: 'Pubblicità', url: 'pubblicita.html' },
+  inserzioni:   { nome: 'Le tue inserzioni', url: 'le-mie-inserzioni.html' },
+  forum:        { nome: 'Forum Edilizia', box: '.fx' },
+  ricarica:     { nome: 'Ricarica crediti', url: '/ricarica-crediti.html' }
+};
+
+function emiliaPortami(k) {
+  const p = EM_POSTI[k];
+  if (!p) return;
+  if (p.url) { location.href = p.url; return; }
+  if (p.card) {
+    const c = document.querySelector('.dash-quick-card[data-card-id="' + p.card + '"]');
+    if (c) { c.click(); return; }
+  }
+  /* riquadro della pagina principale (o card che qui non c'e'): si torna lì */
+  if (typeof showSection === 'function') showSection('dashboard');
+  const el = p.box ? document.querySelector('#sec-dashboard ' + p.box) || document.querySelector(p.box) : null;
+  if (!el || el.offsetParent === null) return;
+  setTimeout(function () {
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    el.classList.add('ti-portato');
+    setTimeout(function () { el.classList.remove('ti-portato'); }, 3500);
+  }, 350);
 }
 
 /* ✨ 11 dic 2026 — EMILIA MANDA LEI IL PROBLEMA (come nel gestionale).

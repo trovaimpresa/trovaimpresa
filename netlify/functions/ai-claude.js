@@ -27,6 +27,7 @@
 // =====================================================================
 const { createClient } = require('@supabase/supabase-js');
 const { sistemaConManuale } = require('./lib/emilia-manuale.js');
+const { datiPannello } = require('./lib/emilia-dati.js');
 
 const TEMPO_ACCESSO = 4000;   // ms — tetto sui controlli d'accesso
 const TETTO_GIORNO = 30;      // chiamate al giorno per impresa
@@ -199,7 +200,20 @@ exports.handler = async function(event) {
       /* 15 dic 2026 (Alex: «Emilia deve conoscere TUTTO il sito»): prima il
          MANUALE comune (lib/emilia-manuale.js, in memoria da Anthropic), poi
          le regole del pannello. Le FAQ non viaggiano piu' a ogni messaggio. */
-      apiBody.system = sistemaConManuale(emiliaPannello);
+      /* 16 dic 2026 — «PORTAMI LÌ» (pezzo 2): Emilia scrive [portami:POSTO] e il
+         pannello lo trasforma nel pulsante che apre quella card (tabella fissa
+         POSTI in js/pannelli-ai.js: un posto che non sta lì resta testo e basta). */
+      const portami = 'QUANDO GLI DICI DOVE ANDARE, PORTACELO: invece di spiegare tutta la strada scrivi il segnalino [portami:POSTO], che diventa il pulsante «Portami lì». POSTO è uno fra: ' +
+        'richieste (card «Richiesta di preventivo»), recensioni («Le tue recensioni»), foto («Foto dei lavori»), messaggi («Messaggi»), profilo («Completa il tuo profilo», modifica del profilo), ' +
+        'scadenze («Le tue scadenze»), sitoweb («Il tuo sito web», Sito Star), gestionale (entra nel gestionale), prezzi («I tuoi prezzi»), ' +
+        'anteprima («Anteprima del tuo pannello pubblico»), personalizza («Personalizza pannello»), qr («QR Code profilo»), video («Fai conoscere la tua azienda»), visibile («Visibile nella tua città»), ' +
+        'pubblicita («Pubblicità»), inserzioni («Le tue inserzioni»), forum («Forum Edilizia»), ricarica («Ricarica crediti»). ' +
+        'Al massimo 2 segnalini per risposta, ognuno subito dopo la frase a cui serve. Dopo il pulsante di\' in UNA riga cosa premere lì (il nome vero del pulsante fra «»). Non scrivere [portami:…] con posti fuori da questo elenco.';
+      let datiIscritto = '';
+      try { datiIscritto = await datiPannello(supabase, impresaId); }
+      catch (e) { console.error('[ai-claude] dati iscritto:', e && e.message); }
+      apiBody.system = sistemaConManuale(emiliaPannello + '\n\n' + portami);
+      if (datiIscritto) apiBody.system.push({ type: 'text', text: datiIscritto });
       /* le ultime battute della chat, cosi' capisce «e poi?» (al massimo 6, corte) */
       if (Array.isArray(storia)) {
         const prima = storia.slice(-6)
