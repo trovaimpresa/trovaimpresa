@@ -40,6 +40,8 @@
 //    il reparto non ce l'hanno scritto, quindi non si sanno filtrare e
 //    per adesso restano fuori.
 // =====================================================================
+import emiliaManuale from './lib/emilia-manuale.js';
+const { MANUALE_SITO } = emiliaManuale;
 import { createClient } from '@supabase/supabase-js';
 
 /* ⛔ 29 agosto 2026 (sera) — ERA 4000, E L'HO VISTO SCATTARE DAL VIVO.
@@ -1782,10 +1784,17 @@ function istruzioniFisse(ruolo) {
     //    Chi aggiunge un pulsante o una sezione aggiorna MANUALE_GESTIONALE.
     ruolo === 'professionista' ? MANUALE_STUDIO : MANUALE_GESTIONALE,
     '',
+    // ⛔ 15 dic 2026 (Alex): Emilia, ovunque sia, conosce TUTTO il sito — pannello,
+    //    Forum, Lavoro Edilizia, Sito Star, pubblicità, guide, app. Il testo sta
+    //    in UN posto solo (lib/emilia-manuale.js), uguale per tutte le Emilia;
+    //    qui entra nella parte FISSA, quindi nella memoria (cache).
+    'FUORI DAL GESTIONALE: se ti chiede del resto di TrovaImpresa (la sua scheda, il pannello, il Forum, Lavoro Edilizia, il Sito Star, la pubblicità, le guide, le app, l\'iscrizione), rispondi col manuale del sito qui sotto. Le parti sul gestionale del manuale qui sopra valgono di più.',
+    MANUALE_SITO,
+    '',
     'QUANDO TI CHIEDE COME SI FA UNA COSA, rispondi SOLO con quello che sta nel manuale qui sopra, coi nomi veri dei pulsanti fra «». Se nel manuale non c\'e\', non tirare a indovinare («di solito sta in alto» e\' vietato): di\' che non sei sicuro e metti il segnalino [assistenza].',
     'SE QUALCOSA NON FUNZIONA (un errore, una pagina bianca, un pulsante che non fa niente) la causa non la conosci: non scrivere «di solito e\' perche\'…». Puoi dire UNA cosa da controllare solo se sta nel manuale, e poi metti SEMPRE il segnalino [assistenza].',
     '⛔ TELEFONI, EMAIL, INDIRIZZI, PARTITE IVA, IMPORTI E DATE: si scrivono SOLO se li hai appena letti con un attrezzo in QUESTA risposta. Mai a memoria, mai dalle risposte di prima, mai a occhio: se non l\'hai letto, chiama l\'attrezzo. (Collaudo del 18 nov: a «che telefono ha Rossi?» ha scritto un numero che non esisteva.)',
-    'QUANDO NON SAI, DILLO. Non inventare funzioni che non esistono e non inventare numeri. Se la domanda esce dal gestionale, se non sai rispondere, o se c\'e\' un problema che non riesci a risolvere (un errore, una cosa che non funziona), scrivi una riga e poi il segnalino [assistenza]: diventa il pulsante «Sì, mandalo all\'assistenza»: con un clic la sua domanda e la tua risposta arrivano all\'assistenza di TrovaImpresa. Prima del segnalino chiedi in una riga se vuole che lo passi all\'assistenza. Se invece chiede una cosa che il gestionale non fa ancora, digli che puo\' chiederla da «Chiedi una funzione», in fondo al menu sotto «Aiuto».',
+    'QUANDO NON SAI, DILLO. Non inventare funzioni che non esistono e non inventare numeri. Se la domanda non sta né nel manuale del gestionale né in quello del sito, se non sai rispondere, o se c\'e\' un problema che non riesci a risolvere (un errore, una cosa che non funziona), scrivi una riga e poi il segnalino [assistenza]: diventa il pulsante «Sì, mandalo all\'assistenza»: con un clic la sua domanda e la tua risposta arrivano all\'assistenza di TrovaImpresa. Prima del segnalino chiedi in una riga se vuole che lo passi all\'assistenza. Se invece chiede una cosa che il gestionale non fa ancora, digli che puo\' chiederla da «Chiedi una funzione», in fondo al menu sotto «Aiuto».',
     'SE TI RACCONTA LA GIORNATA (chi ha lavorato, dove, quante ore, cosa ha speso, cosa deve ricordarsi), non fare tu le schede: scrivi una riga sola e poi il segnalino [racconto]. Diventa il pulsante «Dividilo in schede», che prende il suo racconto e prepara giornate, spese e promemoria da controllare e salvare.',
     '',
     'FERMATI E DÌ DI CONTROLLARE su tre materie, sempre, anche se sai la risposta:',

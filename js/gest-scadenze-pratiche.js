@@ -452,25 +452,52 @@
       '<button class="btn b-cancel" data-action="close">Annulla</button>'
       +'<button class="btn-primary b-save" data-action="save-pacchetto">Salva</button>');
   }
+  /* 15 dic 2026 — un iscritto vero ha salvato 4 scadenze con la data di OGGI:
+     sul telefono il calendario si apre su oggi e lui ha premuto OK. Emilia gli
+     ha detto «4 scadenze scadono oggi» e gli sarebbero arrivate email sbagliate.
+     Adesso, se una data e' oggi o gia' passata, prima di salvare si chiede. */
+  function scadPkGiaScritta(d,oggi){ return !!d&&!!oggi&&String(d)<=String(oggi); }
+  function scadPkSegna(idx){
+    document.querySelectorAll(".sc-pk-controlla").forEach(e=>e.classList.remove("sc-pk-controlla"));
+    document.querySelectorAll(".sc-pk-avviso").forEach(e=>e.remove());
+    idx.forEach(i=>{
+      const el=$("#pk-"+i);if(!el)return;
+      el.classList.add("sc-pk-controlla");
+      const s=document.createElement("small");s.className="sc-pk-avviso";s.textContent="Controlla questa data";
+      el.insertAdjacentElement("afterend",s);
+      el.addEventListener("input",()=>{el.classList.remove("sc-pk-controlla");if(s.parentNode)s.remove();},{once:true});
+    });
+    const primo=idx.length&&$("#pk-"+idx[0]);
+    if(primo){try{primo.scrollIntoView({block:"center"});primo.focus();}catch(e){}}
+  }
   async function savePacchetto(){
     if(!sb||!sbUid){toast("Devi essere loggato");return;}
     const manca=scadPacchettoMancanti();
-    const righe=[];
+    const righe=[],dubbie=[],oggi=todayStr();
     SCAD_PACCHETTO.forEach((p,i)=>{
       if(manca.indexOf(p)<0)return;
       const el=$("#pk-"+i);const d=el&&el.value;
       if(!d)return;
+      if(scadPkGiaScritta(d,oggi))dubbie.push({i,p,d});
       righe.push({user_id:sbUid,mestiere_id:curMestiere(),titolo:p.titolo,tipo_pratica:p.tipo,data_scadenza:d,
         stato:"aperta",avvisa:true,ripeti_mesi:p.ripeti,note:""});
     });
     if(!righe.length){toast("Metti almeno una data");return;}
+    if(dubbie.length){
+      const una=dubbie.length===1;
+      const elenco=dubbie.map(x=>x.p.titolo+": "+(x.d===oggi?"oggi":fdate(x.d))).join("\n");
+      const ok=await window.tiChiedi(elenco,{
+        titolo:una?"Questa data è oggi (o già passata): è giusta?":"Queste date sono oggi (o già passate): sono giuste?",
+        si:una?"Sì, è giusta":"Sì, sono giuste",no:"Correggo"});
+      if(!ok){scadPkSegna(dubbie.map(x=>x.i));return;}
+    }
     let {error}=await sb.from("gest_scadenze").insert(righe);
     if(error&&(error.message||"").indexOf("ripeti_mesi")>=0){righe.forEach(r=>delete r.ripeti_mesi);({error}=await sb.from("gest_scadenze").insert(righe));}
     if(error&&(error.message||"").indexOf("avvisa")>=0){righe.forEach(r=>delete r.avvisa);({error}=await sb.from("gest_scadenze").insert(righe));}
     if(error){toast("Errore: "+error.message);return;}
     closeSheet();renderScadenze();
     try{ rinfresca("calendario","riepilogo"); }catch(e){}
-    toast(righe.length===1?"Scadenza aggiunta \u2714":(righe.length+" scadenze aggiunte \u2714"));
+    toast(righe.length===1?"Scadenza aggiunta ✔":(righe.length+" scadenze aggiunte ✔"));
   }
   /* 7 nov 2026 — collaudo della semplicita' (ok di Alex): «Aperta» non si capiva:
      adesso «In tempo»; i pulsanti delle righe si chiamano tutti «Apri». */

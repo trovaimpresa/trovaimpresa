@@ -51,7 +51,11 @@ function _aiBolla(testo, mia, html) {
   return div;
 }
 
+/* le ultime battute con Emilia (si perdono ricaricando la pagina o con «Svuota») */
+var _emiliaStoria = [];
+
 function svuotaChatAI() {
+  _emiliaStoria = [];
   const box = document.getElementById('ai-msgs');
   if (box) box.innerHTML = '';
 }
@@ -81,8 +85,14 @@ async function chiediSupportoAI() {
     }
   }
 
-  const faqTesto = FAQS_LIST.map(f => `D: ${f.domanda}\nR: ${f.risposta}`).join('\n\n');
-  const promptCompleto = `Rispondi basandoti su queste FAQ ufficiali di TrovaImpresa, non inventare funzioni o informazioni non presenti. Se la risposta non è nelle FAQ, dillo in una riga e metti il segnalino [assistenza].\n\nFAQ UFFICIALI:\n${faqTesto}\n\nDOMANDA DELL'UTENTE:\n${testo}`;
+  /* 15 dic 2026 (Alex: «Emilia deve conoscere TUTTO il sito»): niente piu'
+     FAQ incollate a ogni messaggio. Il manuale di tutto il sito sta sul server
+     (netlify/functions/lib/emilia-manuale.js), in memoria da Anthropic: qui
+     si manda solo la domanda, il pannello da cui scrive e le ultime battute. */
+  const pannello = /professionisti/.test(location.pathname) ? 'professionista (studio tecnico)'
+    : (/artigiano/.test(location.pathname) ? 'artigiano' : 'impresa');
+  const promptCompleto = `[Scrive dal pannello: ${pannello}]\n${testo}`;
+  const storiaPrima = _emiliaStoria.slice(-6);
   try {
     const resp = await fetch('/.netlify/functions/ai-claude', {
       method: 'POST',
@@ -90,7 +100,8 @@ async function chiediSupportoAI() {
       body: JSON.stringify({
         azione: 'supporto',
         impresa_id: impresaCorrente.id,
-        prompt: promptCompleto
+        prompt: promptCompleto,
+        storia: storiaPrima
       })
     });
     const data = await resp.json().catch(() => null);
@@ -109,6 +120,8 @@ async function chiediSupportoAI() {
       /* 11 dic 2026 — pulsante sicuro: se chiede «vuoi che lo passi all'assistenza?» senza segnalino, esce lo stesso */
       const conPulsante = /\[assistenza\]/i.test(data.risposta) || /(?:vuoi|devo|posso|preferisci)[^?\n]{0,60}(?:pass|mand|gir|inoltr|segnal)[^?\n]{0,40}assistenza[^?\n]*\?/i.test(data.risposta);
       const pulito = String(data.risposta).replace(/\s*\[assistenza\]\s*/gi, '\n').trim();
+      _emiliaStoria.push({ ruolo: 'utente', testo: promptCompleto }, { ruolo: 'emilia', testo: pulito });
+      if (_emiliaStoria.length > 12) _emiliaStoria.splice(0, _emiliaStoria.length - 12);
       rispondi((typeof window.testoAI === 'function')
         ? window.testoAI(pulito)
         : escHtml(pulito).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>'), true);
