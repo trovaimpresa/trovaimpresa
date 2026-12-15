@@ -33,6 +33,8 @@
     if (!el) return '';
     var c = el.cloneNode(true);
     Array.prototype.forEach.call(c.querySelectorAll('button,script,style,input,textarea,.emv-x'), function (x) { x.remove(); });
+    /* le righe di un elenco o di un paragrafo non si attaccano («si fa:1. Apri…»): un a capo dopo ognuna */
+    Array.prototype.forEach.call(c.querySelectorAll('li,p,div,br,h1,h2,h3,h4,tr,ol,ul'), function (x) { x.appendChild(document.createTextNode('\n')); });
     return c.textContent || '';
   }
   function ultimo(lista, sel) {
@@ -111,6 +113,7 @@
       .replace(/(\d)\s*[-–]\s*(\d)/g, '$1 a $2')
       .replace(/(\d)\s*€/g, '$1 euro').replace(/€\s*(\d)/g, '$1 euro ')
       .replace(/\s*\.\s*(\.\s*)+/g, '. ')
+      .replace(/([:;,!?])\s*\.(\s|$)/g, '$1 ')
       .replace(/\s{2,}/g, ' ').trim();
   }
   function pezzi(t) {
