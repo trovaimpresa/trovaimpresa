@@ -129,3 +129,97 @@ html body #citta-scelta .mest-sel{width:calc(100% - 20px) !important}
 html body .pc-nastro{margin:0 !important;width:100vw !important;left:50%;transform:translateX(-50%);align-self:auto}
 @media(max-width:700px){html body .pc-link .c3-video small{display:none}}
 html body .pc-nastro{max-width:none !important}
+
+/* ===== SOTTO LA TESTATA — stile «Cartello di cantiere» (15 dic 2026) ===== */
+/* titoli delle sezioni: stesso carattere della testata */
+html body .pm-h,html body .ti-reel .trl-h,html body #registrati .v3-h,html body .pb h2,html body #ti-recensioni .tir-title h2,html body .hcard .posto-testo h2,html body footer.footer h3{font-family:'Barlow Condensed','DM Sans',sans-serif !important;font-weight:800 !important;letter-spacing:0 !important;text-transform:none}
+/* il cartellino arancione sopra i titoli */
+.pm-tag{display:inline-block;background:var(--po);color:#fff;font-family:'Barlow Condensed','DM Sans',sans-serif;font-weight:800;font-size:20px;letter-spacing:1px;text-transform:uppercase;padding:4px 14px;border-radius:4px;margin-bottom:12px}
+
+/* ---------- MOSAICO DEI LAVORI (al posto di «Cerchi idee per casa?») ---------- */
+.pm{box-sizing:border-box;width:100%;margin:0}
+.pm-testa{margin-bottom:18px}
+.pm-h{font-size:72px !important;line-height:.95 !important;color:var(--pb) !important;margin:0 !important}
+.pm-testa p{font-size:20px;line-height:1.45;color:var(--ptx);margin:10px 0 0;font-weight:600}
+.pm-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:170px;gap:12px}
+.pm-t{position:relative;display:flex;flex-direction:column;justify-content:flex-end;padding:20px;border-radius:8px;text-decoration:none;color:#fff;overflow:hidden;transition:transform .15s}
+.pm-t:hover{transform:translateY(-3px)}
+.pm-t svg{position:absolute;top:18px;right:18px;width:58px;height:58px;opacity:.95}
+.pm-t b{font-family:'Barlow Condensed','DM Sans',sans-serif;font-weight:800;font-size:38px;line-height:1;text-transform:uppercase}
+.pm-t small{font-size:16px;font-weight:700;margin-top:6px;opacity:.9}
+.pm-t.big{grid-column:span 2;grid-row:span 2}
+.pm-t.big svg{width:120px;height:120px;top:26px;right:26px}
+.pm-t.big b{font-size:72px}
+.pm-t.c1{background:var(--pb);background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px);background-size:40px 40px}
+.pm-t.c2{background:var(--po)}
+.pm-t.c3{background:#0066ff}
+.pm-t.c4{background:#e7eef8;color:var(--pb)}
+.pm-t.c5{background:#fff;color:var(--pb);border:2px solid var(--pinchiostro)}
+.pm-t.c4 svg,.pm-t.c5 svg{color:var(--po)}
+.pm-tutti{display:inline-block;margin-top:16px;font-size:19px;font-weight:800;color:var(--pb);text-decoration:underline;text-underline-offset:4px}
+
+/* ---------- Guide e «Perché»: due cartelli ---------- */
+html body #le-idee .hcard{border:2px solid var(--pinchiostro) !important;border-radius:8px !important;padding:22px 24px !important}
+html body #le-idee .hcard .posto-icona{background:var(--po) !important;color:#fff !important;border-radius:6px !important}
+html body #le-idee .hcard .posto-testo h2{font-size:36px !important;line-height:1 !important;color:var(--pb) !important;margin:0 0 6px !important}
+html body #le-idee .hcard .posto-testo p{font-size:18px !important;color:var(--ptx) !important}
+html body #le-idee .hcard .posto-btn{background:var(--pb) !important;color:#fff !important;border-radius:6px !important;font-size:18px !important;font-weight:800 !important;padding:14px 24px !important}
+
+/* ---------- Emilia: incorniciata come un cartello (colori suoi) ---------- */
+html body #emc-posto .emc-box{border:2px solid #6d2e8f !important;border-radius:8px !important;box-shadow:none !important}
+
+/* ---------- Video giusto per te ---------- */
+html body .ti-reel{border-radius:8px !important;border:2px solid var(--pinchiostro) !important}
+html body .ti-reel .trl-h{font-size:52px !important;line-height:.95 !important}
+html body .ti-reel .trl-su{font-family:'Barlow Condensed','DM Sans',sans-serif;font-weight:800;font-size:20px !important;letter-spacing:1px;background:var(--po);color:#fff !important;display:inline-block;padding:3px 12px;border-radius:4px}
+html body .ti-reel .trl-btn{border-radius:6px !important;box-shadow:none !important}
+html body .ti-reel .trl-btn b{border-radius:6px !important}
+
+/* ---------- Registrati ---------- */
+html body section#registrati.hcard{border-radius:8px !important;position:relative;padding-top:52px !important}
+html body section#registrati.hcard::before{content:"";position:absolute;top:0;left:0;right:0;height:16px;background:repeating-linear-gradient(-45deg,var(--po) 0 22px,#fff 22px 44px);border-radius:6px 6px 0 0}
+html body #registrati .v3-h{font-size:66px !important;line-height:.95 !important}
+html body #registrati .v3-h span{border-radius:4px !important}
+html body #registrati .v3-b,html body #registrati .v3-c,html body #registrati .v3-vid{border-radius:6px !important}
+html body #registrati .v3-b em{border-radius:4px !important}
+
+/* ---------- Fasce blu in fondo (app, Forum, Gestionale, Sito, Lavoro) ---------- */
+html body section.pb.pb-forum{position:relative;border-top:0 !important}
+html body section.pb.pb-forum::before{content:"";position:absolute;top:0;left:0;right:0;height:14px;background:repeating-linear-gradient(-45deg,var(--po) 0 22px,#fff 22px 44px)}
+html body .pb h2{font-size:54px !important;line-height:.98 !important}
+html body .pb .pb-btn{border-radius:6px !important}
+html body .pb .pb-ill .scr,html body .pb .pb-ill .fl{border-radius:6px !important}
+
+/* ---------- Recensioni ---------- */
+html body #ti-recensioni .tir-title h2{font-size:48px !important;line-height:1 !important;color:var(--pb) !important}
+html body #ti-recensioni .tir-invito{border:2px solid var(--pinchiostro) !important;border-radius:8px !important;background:#fff !important}
+html body #ti-recensioni .tir-invito .tp{background:var(--po) !important;border-radius:6px !important;font-size:18px !important}
+
+/* ---------- Piè di pagina: blu scuro col nastro ---------- */
+html body footer.footer{position:relative;background:var(--pb) !important;color:#cfdcec !important;padding-top:64px !important}
+html body footer.footer::before{content:"";position:absolute;top:0;left:0;right:0;height:16px;background:repeating-linear-gradient(-45deg,var(--po) 0 22px,#fff 22px 44px)}
+html body footer.footer h3{color:#fff !important;font-size:30px !important}
+html body footer.footer p,html body footer.footer p[style]{color:#cfdcec !important}
+html body footer.footer a{color:#fff !important}
+html body footer.footer a:hover{color:var(--po) !important}
+html body footer.footer *{border-color:rgba(255,255,255,.18) !important}
+
+/* ---------- telefono ---------- */
+@media(max-width:1100px){
+.pm-h{font-size:50px !important}
+.pm-testa p{font-size:17px}
+.pm-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:128px;gap:10px}
+.pm-t{padding:14px}
+.pm-t svg{width:40px;height:40px;top:12px;right:12px}
+.pm-t b{font-size:24px}
+.pm-t:not(.big) svg{width:32px;height:32px;top:10px;right:10px}
+.pm-t small{font-size:14px}
+.pm-t.big{grid-column:span 2;grid-row:span 1}
+.pm-t.big svg{width:64px;height:64px;top:14px;right:14px}
+.pm-t.big b{font-size:44px}
+html body #le-idee .hcard .posto-testo h2{font-size:30px !important}
+html body .ti-reel .trl-h{font-size:40px !important}
+html body #registrati .v3-h{font-size:46px !important}
+html body .pb h2{font-size:40px !important}
+html body #ti-recensioni .tir-title h2{font-size:36px !important}
+}
