@@ -59,10 +59,11 @@ table.prezzi th{ background:#f3f6fa !important; color:#0a2a4d !important; }
 h1,h2,h3,h4,h5,h6,.grp,.cat-name,.trova{ font-family:inherit !important; }
 
 /* ---------- l'invito in fondo ---------- */
-.cta-box{ background:linear-gradient(135deg,#0066ff 0%,#0047b3 100%) !important; border-radius:20px !important; }
+/* 15 dic 2026 (Alex: «e' un azzurro, non blu»): lo stesso blu scuro a quadretti della vetrina «Il tuo sito web» e della pagina del voto */
+.cta-box{ background-color:#0a2a4d !important; background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px) !important; background-size:40px 40px !important; border-radius:20px !important; }
 /* dentro l'invito blu le scritte restano bianche (le regole delle sezioni le farebbero scure) */
 .section .cta-box h2, .section .cta-box h3, .cta-box h2, .cta-box h3{ color:#fff !important; }
-.section .cta-box p, .cta-box p, .section .cta-box li{ color:#e3edff !important; }
+.section .cta-box p, .cta-box p, .section .cta-box li{ color:#d6e2f4 !important; }
 .section .cta-box a:not([class*="btn"]){ color:#fff !important; }
 .cta-box .hero-btn, .cta-box a[class*="btn"]{ border-radius:14px !important; }
 
