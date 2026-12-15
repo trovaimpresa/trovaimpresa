@@ -1148,3 +1148,6 @@
     aspettaIlPiano();
   }
 })();
+
+/* ✦ 16 dic 2026 — pezzo 6: Emilia parla e ascolta (js/emilia-voce.js, un file per tutte le Emilia; senza ?v: resta a cache corta apposta) */
+(function(){try{if(window.emiliaVoce||document.querySelector('script[data-emv-file]'))return;var s=document.createElement('script');s.src='/js/emilia-voce.js';s.defer=true;s.setAttribute('data-emv-file','1');(document.head||document.documentElement).appendChild(s);}catch(_){}})();

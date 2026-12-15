@@ -347,7 +347,8 @@ exports.handler = async function(event) {
     if (azione === 'supporto') {
       const ns = nonSo(risposta);
       risposta = ns.testo;
-      if (ns.nonSo) await registraNonSo({ dove: 'pannello', domanda: prompt, risposta });
+      /* 16 dic 2026: nella Casella la domanda senza «[Scrive dal pannello: …]» davanti */
+      if (ns.nonSo) await registraNonSo({ dove: 'pannello', domanda: String(prompt || '').replace(/^\s*\[Scrive dal pannello:[^\]]*\]\s*/i, ''), risposta });
     }
     await logRichiesta({ risposta, tokens_input: tin, tokens_output: tout, costo_usd });
 
