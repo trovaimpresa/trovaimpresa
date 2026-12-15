@@ -1477,7 +1477,7 @@ async function caricaProfilo(id){
        «Richiedi preventivo». Niente prezzi, tetti nel server. Non per i professionisti
        (loro hanno «Affida un incarico», un modulo diverso). */
     if(d.tipo!=='professionista'){try{
-      var _emS=document.createElement('script');_emS.src='/js/emilia-star.js?v=4';_emS.defer=true;
+      var _emS=document.createElement('script');_emS.src='/js/emilia-star.js?v=5';_emS.defer=true;
       _emS.onload=function(){try{window.emiliaStar('scheda-'+d.id,{impresa:{nome:nomeDaMostrare(d)||'l\'impresa'}},{
         campi:{lavoro:'prev-categoria',citta:'prev-citta',fretta:'prev-urgenza',desc:'prev-descrizione',nome:'prev-nome'},
         prima:function(){if(!document.getElementById('sec-preventivo').classList.contains('open'))showPreventivo();},

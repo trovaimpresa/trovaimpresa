@@ -15,12 +15,14 @@
    · le risposte dell'assistenza (da_admin) compaiono qui, nella chat di
      Emilia, e accendono il numerino rosso sulla striscia
    ⛔ L'AI non scrive mai nel database: spiega dove si clicca e basta.
+   15 dic 2026: usa il NUCLEO js/emilia.js (scritta a mano, stellina,
+   segnalini, «mandalo all'assistenza», voce). Qui resta solo l'app operaio:
+   la striscia, la sezione, le risposte dell'assistenza, il numerino.
    ===================================================================== */
 (function () {
   "use strict";
-  var STELLA = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23fff' d='M12 1.5c.6 4.7 2.2 8.3 10.5 10.5C14.2 14.2 12.6 17.8 12 22.5 11.4 17.8 9.8 14.2 1.5 12 9.8 9.8 11.4 6.2 12 1.5Z'/%3E%3Ccircle cx='19.5' cy='4.5' r='1.6' fill='%23fff'/%3E%3C/svg%3E\") center/58% no-repeat,linear-gradient(135deg,#b57edc,#6d2e8f)";
-  var css = ""
-    + "@font-face{font-family:'Emilia Script';font-weight:700;font-display:swap;src:url(/fonts/dancing-script-latin-700-normal.woff2) format('woff2')}"
+  var E = null, STELLA = "";
+  function cssDi() { return ""
     /* la striscia nella casa, sotto i riquadri (scelta B di Alex, 11 dic 2026) */
     + "#ope-striscia{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 18px;padding:14px 16px;border:1.5px solid #e7d6f3;border-radius:18px;background:#f6effb;font:inherit;cursor:pointer;text-align:left;color:#4a3a5c}"
     + "body:not(.oh-casa) #ope-striscia{display:none!important}"
@@ -54,6 +56,7 @@
     + "#ope-testo:focus{outline:none;border-color:#b57edc}"
     + "#ope-invia{width:100%;margin-top:12px;padding:16px;border:0;border-radius:16px;background:#6d2e8f;color:#fff;font:inherit;font-size:20px;font-weight:800;cursor:pointer}"
     + "#ope-invia:disabled{opacity:.6;cursor:wait}";
+  }
 
   var STORIA = [];          /* le ultime domande e risposte, per il filo del discorso */
   var ASS = [];             /* le righe di supporto_messaggi di questo operaio */
@@ -150,14 +153,13 @@
         attesa.textContent = (data && data.error) || "Non riesco a rispondere adesso. Riprova tra poco.";
         return;
       }
-      /* 11 dic 2026 — pulsante sicuro: se chiede «vuoi che lo passi all'assistenza?» senza segnalino, esce lo stesso */
-      var conPulsante = /\[assistenza\]/i.test(data.risposta) || /(?:vuoi|devo|posso|preferisci)[^?\n]{0,60}(?:pass|mand|gir|inoltr|segnal)[^?\n]{0,40}assistenza[^?\n]*\?/i.test(data.risposta);
-      var pulito = String(data.risposta).replace(/\s*\[assistenza\]\s*/gi, "\n").trim();
-      /* l'app operaio non carica js/testo-ai.js: senza, si tiene pre-wrap,
-         se no gli a capo dei passi 1. 2. 3. si perdono (visto dal vivo l'11 dic) */
-      var conTestoAI = typeof window.testoAI === "function";
-      attesa.innerHTML = conTestoAI ? window.testoAI(pulito) : esc(pulito).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
-      attesa.style.whiteSpace = conTestoAI ? "normal" : "pre-wrap";
+      /* il nucleo legge i segnalini ([assistenza], anche la domanda «vuoi che lo passi
+         all'assistenza?» senza segnalino) e scrive l'html. Senza js/testo-ai.js qui
+         gli a capo diventano <br>: i passi 1. 2. 3. restano in fila */
+      var L = E.leggi(data.risposta);
+      var conPulsante = L.assistenza, pulito = L.testo;
+      attesa.innerHTML = E.html(pulito);
+      attesa.style.whiteSpace = "normal";
       STORIA.push({ d: testo, r: pulito });
       if (conPulsante) {
         var m = document.createElement("button"); m.type = "button"; m.className = "ope-manda";
@@ -173,26 +175,17 @@
     }
   }
 
-  /* ⛔ `.select('id')`: una scrittura fermata torna «riuscita» a vuoto */
+  /* «mandalo all'assistenza»: lo fa il nucleo (supporto_messaggi «Da Emilia — …» +
+     supporto-avviso). Origine «gestionale», se no nella Casella l'operaio usciva «dal sito» */
   async function passa(btn, domanda, risposta) {
     if (!btn || btn.disabled) return;
-    var r = String(risposta || "").trim(); if (r.length > 600) r = r.slice(0, 600) + "…";
-    var chi = (typeof MIO !== "undefined" && MIO.nome) ? " (" + MIO.nome + ", app operaio)" : " (app operaio)";
-    var msg = "Da Emilia — ho chiesto" + chi + ": «" + String(domanda || "").trim() + "»\nEmilia ha risposto: «" + r + "»\n\nMi serve una mano.";
+    var chi = (typeof MIO !== "undefined" && MIO.nome) ? "(" + MIO.nome + ", app operaio)" : "(app operaio)";
     var prima = btn.textContent; btn.disabled = true; btn.textContent = "Lo sto mandando…";
-    try {
-      var s = await sessione(); if (!s) throw new Error("senza sessione");
-      /* 11 dic 2026: origine «gestionale», se no nella Casella dell'admin l'operaio usciva «dal sito» */
-      var riga = { user_id: s.user.id, da_admin: false, messaggio: msg, letto: false, origine: "gestionale" };
-      var ins = await sb.from("supporto_messaggi").insert(riga).select("id");
-      if (ins.error && /origine|42703|PGRST204|schema cache/i.test((ins.error.code || "") + " " + (ins.error.message || ""))) { delete riga.origine; ins = await sb.from("supporto_messaggi").insert(riga).select("id"); }
-      if (ins.error || !ins.data || !ins.data.length) throw new Error("non scritto");
-      try {
-        fetch("/.netlify/functions/supporto-avviso", { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + s.access_token }, body: JSON.stringify({ msg_id: ins.data[0].id }) }).catch(function () {});
-      } catch (_) {}
+    var ok = await E.passa(domanda, risposta, { sb: (typeof sb !== "undefined" ? sb : null), chi: chi, extra: { origine: "gestionale" } });
+    if (ok) {
       btn.remove();
       bolla("sua", "<b class=\"ope-fatto\">✔️ Fatto.</b> L'ho passato all'assistenza di TrovaImpresa. La risposta arriva qui, da Emilia.", true);
-    } catch (e) {
+    } else {
       btn.disabled = false; btn.textContent = prima;
       bolla("sua", "Non sono riuscita a mandarlo. Riprova tra poco.");
     }
@@ -220,8 +213,22 @@
      ripulisce l'indirizzo, quindi si guarda QUI, prima che parta */
   var daLink = location.hash === "#sez-emilia";
 
-  function parti() {
-    var st = document.createElement("style"); st.id = "ope-css"; st.textContent = css; document.head.appendChild(st);
+  /* il nucleo: se manca si carica, poi si parte */
+  function colNucleo(fn) {
+    if (window.emilia) return fn();
+    var s = document.querySelector("script[data-emilia-nucleo]");
+    if (!s) {
+      s = document.createElement("script"); s.src = "/js/emilia.js"; s.setAttribute("data-emilia-nucleo", "1");
+      (document.head || document.documentElement).appendChild(s);
+    }
+    s.addEventListener("load", function () { if (window.emilia) fn(); });
+  }
+
+  function parti() { colNucleo(partiDavvero); }
+  function partiDavvero() {
+    E = window.emilia; E.stile();
+    STELLA = E.STELLA + " center/58% no-repeat," + E.G;
+    var st = document.createElement("style"); st.id = "ope-css"; st.textContent = cssDi(); document.head.appendChild(st);
     /* il numerino sul riquadro: si guarda all'avvio e ogni 2 minuti */
     var giri = 0;
     (function aspetta() {
@@ -233,6 +240,4 @@
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", parti); else parti();
 })();
-
-/* ✦ 16 dic 2026 — pezzo 6: Emilia parla e ascolta (js/emilia-voce.js, un file per tutte le Emilia; senza ?v: resta a cache corta apposta) */
-(function(){try{if(window.emiliaVoce||document.querySelector('script[data-emv-file]'))return;var s=document.createElement('script');s.src='/js/emilia-voce.js';s.defer=true;s.setAttribute('data-emv-file','1');(document.head||document.documentElement).appendChild(s);}catch(_){}})();
+/* 15 dic 2026: la voce (js/emilia-voce.js) ora la carica il nucleo js/emilia.js */
