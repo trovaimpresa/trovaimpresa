@@ -344,6 +344,8 @@ function fotoInstagram(u) {
 // con le foto dei lavori ritagliate 4:5 (max 10, limite del carosello).
 function immaginiInstagram(tipo, id, foto) {
   if (tipo === 'vet') return (foto || []).slice(0, 10).map(fotoInstagram);
+  // 15 dic 2026: il post del Sito Star va anche su Instagram, sempre con la stessa locandina
+  if (tipo === 'sta') return [`${IG_FISSE}/sito/sito-star.jpg`];
   return tipo === 'igs' && IG_SITO.some(x => x.id === id) ? [`${IG_FISSE}/sito/${id}.jpg`] : [];
 }
 const IG_TAG = '#trovaimpresa #edilizia #ristrutturazione #lavoriincasa #artigiani #impreseedili';
