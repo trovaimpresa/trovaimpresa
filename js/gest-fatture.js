@@ -1029,7 +1029,7 @@
     /* 11 nov 2026 — collaudo 3.6: l'iscritto non sa chi e' «Alessio» (il
        gestionale non parla di lui): si manda all'Assistenza diretta. */
     box.innerHTML="<b>La fattura non \u00e8 stata salvata.</b><br>"+esc(testo)
-      +"<br><br>Quello che hai scritto \u00e8 ancora qui: correggi e riprova. Se non si sistema, scrivici da Aiuto \u2192 Assistenza diretta.";
+      +"<br><br>Quello che hai scritto \u00e8 ancora qui: correggi e riprova. Se non si sistema, scrivilo a «Emilia assistenza» nel menu.";
     b.scrollTop=0;
     try{console.error("[FATTURA]",testo);}catch(e){}
   }

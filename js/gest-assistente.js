@@ -64,12 +64,16 @@
     + '#ass-box .ass-chip{border:2px solid #0a2a4d;color:#0a2a4d;background:#fff;border-radius:30px;padding:10px 18px;font:inherit;font-size:18px;font-weight:600;cursor:pointer}'
     + '#ass-box .ass-chip:hover{background:#eef3fa}'
     + '#ass-box .ass-nota{font-size:16px;color:#475569;margin-top:14px}'
+    /* 16 dic 2026 (foto approvate da Alex) — LA CASELLA «Cosa facciamo?» SE NE VA: fa lo stesso lavoro
+       di Emilia («Emilia assistenza» nel menu). Restano il saluto, la data e «Il tuo mese».
+       Il «Parla» tondo torna anche sulla pagina di partenza (sul computer): la casella col suo Parla non c'e' piu'. */
+    + '#ass-box .ass-tit,#ass-box .ass-riga,#ass-box .ass-chips,#ass-box .ass-nota{display:none!important}'
+    + '#ass-box .ass-data{margin-bottom:4px}'
     /* la vecchia testata «Riepilogo — reparto» non serve piu': il saluto sta nella casella */
     + '#riepilogo .rie-intro{display:none}'
     /* «Chiedi all'AI cosa fare oggi»: c'e' gia' la casella (stessa domanda) */
     + '#riepilogo #rie-chiedi-ai{display:none}'
     /* il «Parla» tondo: sulla pagina di partenza e sul telefono no, salvo mentre ascolta */
-    + 'body.ass-rie:not(.ass-ascolta) #gv-btn{display:none!important}'
     + '@media(max-width:880px){'
     /* 6 nov 2026 (sera, collaudo da telefono): il «Parla» tondo sul telefono
        non si vede MAI, nemmeno mentre ascolta o quando dice un errore: c'e'
@@ -280,7 +284,7 @@
   /* ---------------- la barra in basso del telefono ---------------- */
   function barra() {
     var bb = $('barra-basso'); if (!bb || bb.querySelector('.bb-mic')) return;
-    rinomina(bb.querySelector('[data-vai="riepilogo"]'), 'Riepilogo', 'Assistente');   /* 12 nov 2026 — un pulsante, un nome (regola 10): era «Oggi» */
+    rinomina(bb.querySelector('[data-vai="riepilogo"]'), 'Assistente', 'Riepilogo');   /* 16 dic 2026 (Alex): torna «Riepilogo», l'assistente ora e' Emilia */
     if (!($('gv-btn') || window.SpeechRecognition || window.webkitSpeechRecognition)) return;
     var m = document.createElement('button');
     m.type = 'button'; m.className = 'bb-mic'; m.setAttribute('aria-label', 'Parla');
@@ -310,7 +314,7 @@
     if (!nome && !nomeChiesto && window._gc) leggiNome();
     aiutoAllaChat();
     barra();
-    rinomina(document.querySelector('nav.tabs button[data-tab="riepilogo"]'), 'Riepilogo', 'Assistente');
+    rinomina(document.querySelector('nav.tabs button[data-tab="riepilogo"]'), 'Assistente', 'Riepilogo');
   }
 
   /* 7 nov 2026: sul telefono la scritta grigia lunga della ricerca veniva tagliata */

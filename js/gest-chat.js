@@ -238,7 +238,7 @@
       .replace(SEGNALINO_WA, pulsanteWa).replace(SEGNALINO_PAG, pulsantePagata)
       /* 6 nov 2026 — due segnalini senza id: quando non sa, e quando gli
          racconti la giornata (vedi passaAllAssistenza e dividiRacconto) */
-      .replace(/\[assistenza\]/g, ' <button class="chip em-manda" type="button" data-passa="1">Sì, mandalo all\'assistenza</button>')
+      .replace(/[ \t]*\[assistenza\][ \t]*/g, ' ')   /* 16 dic 2026: niente pulsante, la richiesta parte da sola (prendiInCarico) */
       .replace(/\[racconto\]/g, ' <button class="chip" type="button" data-racconto="1">Dividilo in schede</button>')
       /* 8 ott 2026 — i pulsanti a un tocco stanno TUTTI IN FILA: la chat li
          scrive ognuno su una riga sua e con `white-space:pre-wrap` si
@@ -381,6 +381,132 @@
       if (Date.now() < fine) setTimeout(metti, 150);
     })();
   }
+  /* ✨ 16 dic 2026 — EMILIA PRENDE IN CARICO (foto approvate da Alex).
+     Prima: Emilia chiedeva «vuoi che lo passi all'assistenza?» e serviva il
+     pulsante. Adesso, se non sa, scrive «ho preso in carico la tua
+     richiesta» e la domanda parte DA SOLA verso supporto_messaggi (la
+     casella che legge il pannello admin, con l'email di supporto-avviso).
+     La risposta di Alessio torna qui, scritta da Emilia (risposteNuove).
+     «Chiedi una funzione» e «Assistenza diretta» non sono piu' nel menu. */
+  var PRESA = 'Ho preso in carico la tua richiesta. A breve ti arriva la risposta, qui da me. Intanto puoi continuare a lavorare.';
+  async function prendiInCarico(domanda, risposta, bolla) {
+    var q = String(domanda || '').trim(), r = String(risposta || '').trim();
+    if (!q) return false;
+    if (r.length > 600) r = r.slice(0, 600) + '…';
+    var fatto = false;
+    try {
+      if (window.emilia && typeof window.emilia.passa === 'function') {
+        fatto = await window.emilia.passa(q, r, { sb: window._gc, extra: { origine: 'gestionale' } });
+      } else {
+        var c = window._gc;
+        var ses = c && c.auth ? (await c.auth.getSession()).data.session : null;
+        if (ses) {
+          var msg = 'Da Emilia — ho chiesto: «' + q + '»\nEmilia ha risposto: «' + r + '»\n\nMi serve una mano.';
+          var res = await c.from('supporto_messaggi').insert({ user_id: ses.user.id, da_admin: false, messaggio: msg, letto: false, origine: 'gestionale' }).select('id');
+          if (!res.error && res.data && res.data.length) {
+            fatto = true;
+            try {
+              fetch('/.netlify/functions/supporto-avviso', { method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + ses.access_token },
+                body: JSON.stringify({ msg_id: res.data[0].id }) }).catch(function () {});
+            } catch (_) {}
+          }
+        }
+      }
+    } catch (_) { fatto = false; }
+    if (!fatto) {
+      scrivi('ai', 'Non sono riuscita a mandare la tua richiesta: la rete non ha risposto. Riscrivimela fra poco.');
+    } else if (bolla && !/preso in carico/i.test(bolla.textContent || '')) {
+      /* se Emilia non l'ha gia' detto con le sue parole, lo si dice qui */
+      bolla.insertAdjacentHTML('beforeend', '<br><b class="em-fatto">' + PRESA + '</b>');
+    }
+    try { caricaArchivio(); } catch (_) {}
+    return fatto;
+  }
+
+  /* LE RISPOSTE DI ALESSIO, SCRITTE DA EMILIA. Le righe da_admin non lette di
+     supporto_messaggi compaiono nella chat aperta e diventano «lette». Il
+     numerino su «Emilia assistenza» copia quello di #cnt-assistenza (lo tiene
+     aggiornato js/gest-richieste-chat.js, ogni 20 s e col collegamento vivo). */
+  var leggoRisposte = false;
+  function chatInVista() {
+    var sez = document.getElementById('chat');
+    return !!(sez && sez.classList.contains('active') && !document.hidden);
+  }
+  function testoSupporto(m) {
+    var t = String(m.messaggio || '');
+    var x = /^Da Emilia — ho chiesto[^:]*: «([\s\S]*?)»\n/.exec(t);
+    return x ? x[1] : t;
+  }
+  function allegatoSupporto(m) {
+    return m.allegato_nome ? '\n<span class="asst-nota">(con un allegato: ' + esc(m.allegato_nome) + ')</span>' : '';
+  }
+  async function risposteNuove() {
+    if (leggoRisposte || !chatInVista() || !window._gc || !window._gc.auth) return;
+    leggoRisposte = true;
+    try {
+      var ses = (await window._gc.auth.getSession()).data.session;
+      if (!ses) return;
+      var res = await window._gc.from('supporto_messaggi')
+        .select('id,messaggio,created_at,allegato_nome')
+        .eq('user_id', ses.user.id).eq('da_admin', true).eq('letto', false)
+        .order('created_at', { ascending: true }).limit(20);
+      if (res.error || !res.data || !res.data.length) return;
+      res.data.forEach(function (m) {
+        rigaGiorno(m.created_at);
+        scrivi('ai', '<b>Ecco la risposta alla tua richiesta.</b>\n' + esc(m.messaggio) + allegatoSupporto(m), null, true);
+      });
+      var ids = res.data.map(function (m) { return m.id; });
+      /* ⛔ .select('id'): una scrittura fermata dai permessi torna «riuscita» a vuoto */
+      await window._gc.from('supporto_messaggi').update({ letto: true }).in('id', ids).select('id');
+      var c = document.getElementById('cnt-assistenza'); if (c) c.textContent = '';
+      contatore();
+      try { if (typeof asstLeggi === 'function') asstLeggi(false); } catch (_) {}
+    } catch (_) {
+    } finally { leggoRisposte = false; }
+  }
+  function contatore() {
+    var da = document.getElementById('cnt-assistenza'), a = document.getElementById('cnt-emilia-ass');
+    if (!a) return;
+    var n = da ? (da.textContent || '').trim() : '';
+    if (a.textContent !== n) a.textContent = n;
+    if (da) a.className = da.className;
+  }
+  setInterval(function () { contatore(); if (chatInVista()) risposteNuove(); }, 4000);
+
+  /* «Le tue richieste»: tutte le domande passate all'assistenza con le risposte,
+     come una chat di Emilia (in cima all'elenco delle chat di prima). */
+  async function apriRichieste() {
+    conversazione = null;
+    try { sessionStorage.removeItem(chiaveConv()); } catch (e) {}
+    chiacchierata();
+    var r = righe(); if (r) r.innerHTML = '';
+    if (!window._gc || !window._gc.auth) return;
+    try {
+      var ses = (await window._gc.auth.getSession()).data.session;
+      if (!ses) return;
+      var res = await window._gc.from('supporto_messaggi')
+        .select('id,messaggio,da_admin,letto,created_at,allegato_nome')
+        .eq('user_id', ses.user.id).order('created_at', { ascending: true }).limit(200);
+      if (res.error) throw res.error;
+      var l = res.data || [];
+      if (!l.length) { scrivi('ai', 'Non mi hai ancora chiesto niente che ho dovuto prendere in carico.'); return; }
+      l.forEach(function (m) {
+        rigaGiorno(m.created_at);
+        if (m.da_admin) scrivi('ai', esc(m.messaggio) + allegatoSupporto(m), null, true);
+        else scrivi('utente', esc(testoSupporto(m)) + allegatoSupporto(m));
+      });
+      var nuove = l.filter(function (m) { return m.da_admin && !m.letto; }).map(function (m) { return m.id; });
+      if (nuove.length) {
+        await window._gc.from('supporto_messaggi').update({ letto: true }).in('id', nuove).select('id');
+        var c = document.getElementById('cnt-assistenza'); if (c) c.textContent = '';
+        contatore();
+      }
+    } catch (e) { scrivi('ai', 'Non riesco a rileggere le tue richieste. Riprova fra poco.'); }
+    var el = document.querySelectorAll('#chat-elenco .chat-riga');
+    Array.prototype.forEach.call(el, function (x) { x.classList.toggle('aperta', x.hasAttribute('data-richieste')); });
+  }
+
   async function passaAllAssistenza(b) {
     if (b.disabled) return;
     var q = domandaSopra(b), r = testoBolla(b);
@@ -679,6 +805,7 @@
     document.getElementById('chat-elenco').addEventListener('click', function (e) {
       var butta = e.target.closest('[data-butta]');
       if (butta) { e.stopPropagation(); return svuotaUna(butta.getAttribute('data-butta')); }
+      if (e.target.closest('[data-richieste]')) return apriRichieste();
       var riga = e.target.closest('[data-conv]');
       if (riga) return apriChiacchierata(riga.getAttribute('data-conv'));
     });
@@ -686,7 +813,7 @@
     apriChiacchierata(chiacchierata(), true);
     /* quando torni nella chat da un altro reparto, si rilegge */
     try {
-      new MutationObserver(function () { if (sez.classList.contains('active')) controllaReparto(); })
+      new MutationObserver(function () { if (sez.classList.contains('active')) { controllaReparto(); setTimeout(risposteNuove, 600); } })
         .observe(sez, { attributes: true, attributeFilter: ['class'] });
     } catch (_) {}
   }
@@ -867,9 +994,20 @@
       var r = await window._gc.rpc('chat_elenco', { p_quante: 40, p_mestiere: reparto() });
       if (r && r.error) throw r.error;
       var righe = r.data || [];
-      if (!righe.length) { box.innerHTML = '<div class="chat-vuoto">Qui compaiono le chat di prima.</div>'; return; }
+      /* 16 dic 2026 — in cima «Le tue richieste» (quelle prese in carico), se ce ne sono */
+      var rich = '';
+      try {
+        var ses = (await window._gc.auth.getSession()).data.session;
+        if (ses) {
+          var q = await window._gc.from('supporto_messaggi').select('id', { count: 'exact', head: true }).eq('user_id', ses.user.id).eq('da_admin', false);
+          var nr = (q && !q.error && q.count) || 0;
+          if (nr) rich = '<div class="chat-riga chat-richieste" data-richieste="1"><span class="ct"><span class="cn">Le tue richieste</span>'
+            + '<span class="cq">prese in carico da Emilia &middot; ' + nr + (nr === 1 ? ' richiesta' : ' richieste') + '</span></span></div>';
+        }
+      } catch (_) {}
+      if (!righe.length) { box.innerHTML = rich + '<div class="chat-vuoto">Qui compaiono le chat di prima.</div>'; return; }
       var qui = chiacchierata();
-      box.innerHTML = righe.map(function (c) {
+      box.innerHTML = rich + righe.map(function (c) {
         return '<div class="chat-riga' + (c.conversazione_id === qui ? ' aperta' : '') + '" data-conv="' + esc(c.conversazione_id) + '">'
           + '<span class="ct"><span class="cn">' + esc(c.titolo) + '</span>'
           + '<span class="cq">' + esc(dataChat(c.iniziata || c.quando)) + ' &middot; ' + (c.messaggi || 0) + ((c.messaggi || 0) === 1 ? ' messaggio' : ' messaggi') + '</span></span>'
@@ -1055,10 +1193,11 @@
           }
         }
         if (!testo) {
-          bolla.innerHTML = 'Non sono riuscito a risponderti: '
-            + esc((fine && fine.errore) || 'riprova fra poco') + '.<br>'
-            + '<span class="asst-nota">Se ricapita, usa «Assistenza diretta» qui a sinistra.</span>';
+          /* 16 dic 2026 — non ha risposto: la domanda la prende in carico lei */
+          bolla.innerHTML = 'Adesso non riesco a risponderti.';
+          prendiInCarico(domanda, '(nessuna risposta: ' + ((fine && fine.errore) || 'errore') + ')', bolla);
         } else {
+          if (/\[assistenza\]/i.test(conSegnalino(testo))) prendiInCarico(domanda, testo.replace(/\[[a-z:_-]+\]/gi, ' '), bolla);
           var cop = document.createElement('button');
           cop.type = 'button'; cop.className = 'chip';
           cop.setAttribute('data-copia', '1'); cop.textContent = 'Copia';
@@ -1089,7 +1228,8 @@
       if (attesa) attesa.remove();
 
       if (r.ok && d.risposta) {
-        scrivi('ai', testoRisposta(d.risposta), null, true);
+        var bollaR = scrivi('ai', testoRisposta(d.risposta), null, true);
+        if (/\[assistenza\]/i.test(conSegnalino(d.risposta))) prendiInCarico(domanda, d.risposta.replace(/\[[a-z:_-]+\]/gi, ' '), bollaR);
         /* se questo messaggio l'ha pagato il pacchetto, il pacchetto e' sceso */
         if (d.come_pagato === 'comprato' && messaggiComprati > 0) messaggiComprati--;
         scriviRestanti(d.restanti);
@@ -1107,14 +1247,17 @@
         /* ⛔ 14 set 2026: `serve_crediti` e' il nome vecchio, di quando la
            chat mangiava i crediti dell'assistenza. Resta riconosciuto solo
            per il minuto in cui il sito e' pubblicato a meta'. */
-        scrivi('ai', esc(d.error)
+        var bollaM = scrivi('ai', esc(d.error)
           + '<br><a href="/ricarica-crediti.html#messaggi">Compra altri messaggi</a>');
+        /* 16 dic 2026 — anche senza messaggi la domanda non si perde: la prende in carico lei */
+        prendiInCarico(domanda, '(messaggi del mese finiti)', bollaM);
       } else {
         /* ⚠️ se non ha risposto, il messaggio e' gia' tornato indietro:
            lo fa la function con refund_chat_message. Qui si dice solo che
            non e' andata, e si manda dove c'e' una persona vera. */
-        scrivi('ai', 'Non sono riuscito a risponderti: ' + esc(d.error || 'riprova fra poco') + '.<br>'
-          + '<span class="asst-nota">Se ricapita, usa «Assistenza diretta» qui a sinistra.</span>');
+        /* 16 dic 2026 — non ha risposto: la domanda la prende in carico lei */
+        var bollaE = scrivi('ai', 'Adesso non riesco a risponderti.');
+        prendiInCarico(domanda, '(nessuna risposta: ' + (d.error || 'errore') + ')', bollaE);
       }
     } catch (e) {
       if (attesa) attesa.remove();

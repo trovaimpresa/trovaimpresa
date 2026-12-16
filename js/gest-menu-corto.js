@@ -36,8 +36,12 @@
   /* 13 dic 2026 — «La tua segretaria» in vista subito sotto il Riepilogo (anteprima approvata da Alex) */
   /* 13 dic 2026 (schema approvato da Alex) — Computo e Capitolato stanno dentro «Preventivi» (linguette,
      js/gest-studio-unite.js); «La tua segretaria» diventa «Emilia: soldi e carte» con dentro la Contabilità */
-  var PRINCIPALI = ["riepilogo", "segretaria", "preventivi", "lavori", "fatture", "clienti", "calendario"];   /* in ordine di partenza */
-  var FISSE = ["richieste", "assistenza"];      /* vanno in fondo, sotto «Aiuto» */
+  /* 16 dic 2026 (foto approvate da Alex) — «Emilia assistenza» (la chat) sale in vista subito sotto
+     «Emilia segretaria». «Chiedi una funzione» e «Assistenza diretta» spariscono dal menu: le richieste
+     le prende Emilia (js/gest-chat.js) e la risposta arriva da lei. Le due sezioni restano nella pagina
+     (i link vecchi e il pannello admin le trovano ancora), solo i pulsanti non si vedono. */
+  var PRINCIPALI = ["riepilogo", "segretaria", "chat", "preventivi", "lavori", "fatture", "clienti", "calendario"];   /* in ordine di partenza */
+  var FISSE = ["richieste", "assistenza"];      /* nascoste: niente piu' «Aiuto» in fondo */
   /* 6 nov 2026 — i gruppi dentro «Altre N voci». Una voce che non sta in
      nessun gruppo finisce in fondo, sotto «Altro»: non sparisce mai. */
   var GRUPPI = [
@@ -66,7 +70,7 @@
       +   ".side.open nav.tabs #tab-ricarica svg{width:22px!important;height:22px!important;padding:6px!important;border-radius:10px!important}}"
       + "@media(max-width:880px){"
       +   "#appview .topbar{display:none!important}"
-      +   ".side.open .menu-strumenti{display:block;margin-top:-80px;padding:12px 0 120px;border-top:2px solid rgba(255,255,255,.35)}"
+      +   ".side.open .menu-strumenti{display:block;margin-top:18px;padding:12px 0 120px;border-top:2px solid rgba(255,255,255,.35)}"
       +   ".side .menu-strumenti .ms-tit{font-size:14px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#b7cae6;margin:4px 4px 8px}"
       +   ".side .menu-strumenti .ms-btn{display:flex;align-items:center;gap:13px;width:100%;min-height:52px;padding:10px 12px;margin:0 0 6px;"
       +     "background:transparent;border:2px solid rgba(255,255,255,.45);border-radius:10px;color:#fff;font:inherit;font-size:17px;font-weight:600;text-align:left;cursor:pointer}"
@@ -119,11 +123,8 @@
     /* 1-bis. 1 nov 2026: «Ricarica crediti» (non ha data-tab: porta a
        un'altra pagina) sta sempre in vista, subito sotto la Chat con AI */
     var ric = nav.querySelector("#tab-ricarica");
-    if (ric) {
-      var ch = nav.querySelector('button[data-tab="chat"]');
-      if (ch) ch.after(ric); else { dopo.after(ric); }
-      if (dopo === ch) dopo = ric;
-    }
+    /* 16 dic 2026 — la Chat ora e' fra le principali: «Ricarica crediti» non sale con lei,
+       resta dentro «Tutto il resto», in cima al gruppo «Ogni giorno» (vedi sotto) */
 
     /* 2. il pulsante «Altre voci» e il contenitore */
     var btn = document.createElement("button");
@@ -162,17 +163,16 @@
        crediti» le resta accanto, dentro il gruppo, invece di finire in fondo */
     var chBox = box.querySelector('button[data-tab="chat"]');
     if (ric && chBox) chBox.after(ric);
+    else if (ric && GRUPPI[0].el) GRUPPI[0].el.after(ric);
 
     /* 3-bis. 6 nov 2026 — «Chiedi una funzione» e «Assistenza diretta» in
        fondo, sotto il titoletto «Aiuto». Restano dentro nav.tabs: il resto
        del gestionale le trova come prima (per data-tab). */
-    var aiuto = document.createElement("div");
-    aiuto.className = "ma-aiuto"; aiuto.textContent = "Aiuto";
-    box.after(aiuto);
-    var dopoAiuto = aiuto;
+    /* 16 dic 2026 — niente piu' titoletto «Aiuto»: i due pulsanti restano in fondo ma nascosti */
+    var dopoAiuto = box;
     FISSE.forEach(function (t) {
       var b = nav.querySelector('button[data-tab="' + t + '"]');
-      if (b) { dopoAiuto.after(b); dopoAiuto = b; }
+      if (b) { b.style.display = "none"; b.setAttribute("aria-hidden", "true"); dopoAiuto.after(b); dopoAiuto = b; }
     });
 
     /* 3-ter. 6 nov 2026 — SUL TELEFONO i cinque pulsanti della barra in alto

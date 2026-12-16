@@ -35,7 +35,7 @@
       {a:"lavori",tutto:null,nomeA:null,cnt:[],
        m:[{t:"lavori",l:nomeLavori(),c:nomeLavori()},
           {t:"sal",l:pro()?"SAL":"Acconti",c:pro()?"SAL":"Acconti",n:1}]},
-      {a:"segretaria",tutto:"Emilia: soldi e carte",nomeA:"La tua segretaria",cnt:["#cnt-fisco"],testa:1,
+      {a:"segretaria",tutto:"Emilia segretaria",nomeA:"Emilia segretaria",cnt:["#cnt-fisco"],testa:1,
        m:[{t:"segretaria",l:"Fa da sola",c:"Fa da sola"},
           {t:"fisco",v:"pagare",l:"Farsi pagare",c:"Farsi pagare"},
           {t:"fisco",v:"tasse",l:"Le tue tasse",c:"Le tue tasse"},
@@ -84,7 +84,7 @@
   function testaHTML(g){
     var cr=((document.getElementById("cnt-crediti")||{}).textContent||"").trim();
     return '<div class="seg-faccia"></div>'
-      +'<div class="seg-tit"><h2><em>Emilia</em>: soldi e carte</h2><p>Tu sai fare il tuo lavoro. Le carte le fa Emilia.</p></div>'
+      +'<div class="seg-tit"><h2><em>Emilia</em> segretaria</h2><p>Tu sai fare il tuo lavoro. Le carte le fa Emilia.</p></div>'
       +(cr?'<a class="seg-cred" href="/ricarica-crediti.html">Crediti: '+esc(cr)+'</a>':'');
   }
   function stUnisci(){

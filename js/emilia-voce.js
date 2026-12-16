@@ -95,6 +95,9 @@
     + '#chat .emv-riga{margin:8px 0 0}'
     /* 16 dic 2026: le 3 scelte di Alex (come usare Emilia) */
     + '.emv.emv-con-modi{display:flex;flex-direction:column;align-items:stretch;gap:8px;width:100%;flex:1 1 100%}'
+    /* 16 dic 2026 — nella chat del gestionale la colonna e' verticale: «flex:1 1 100%» qui si mangiava
+       tutta l'altezza e lasciava ai messaggi →48← px. Nella colonna i tre pulsanti restano alti quanto servono. */
+    + '#chat .chat-col > .emv{flex:0 0 auto}'
     + '.emv-modi{display:flex;gap:6px;width:100%}'
     + '.emv-m{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:6px 8px;border-radius:12px;border:2px solid #e7d6f3;'
     +   'background:#fff;color:#6d2e8f;font:inherit;font-size:15px;font-weight:700;line-height:1.15;cursor:pointer;text-align:center;box-sizing:border-box}'

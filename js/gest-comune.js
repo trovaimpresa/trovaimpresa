@@ -1073,7 +1073,7 @@
        fattXmlControllo, fattXmlCostruisci): si usano solo da una fattura
        già aperta, cioè a file già arrivato. */
     "fatture":{
-      src:"/js/gest-fatture.js?v=412d3df0be",
+      src:"/js/gest-fatture.js?v=ca24955dd7",
       fn:["renderFatture","fattForm","saveFattura","fattCambiaStato","eliminaFattura",
           "fattNuovaScegli","fattDaLavoriScegli","fattDaLavoriConferma",
           "fattDaPreventivoScegli","fattDaPreventivoConferma","fattDaPreventivoId","fattDaUnLavoro",
@@ -1089,7 +1089,7 @@
        mpApriGiro: il Calendario guarda solo che esista. Leaflet lo scarica
        la Mappa da sola, quando serve. */
     "galleria-mappa":{
-      src:"/js/gest-galleria-mappa.js?v=5e8af9d2fb",
+      src:"/js/gest-galleria-mappa.js?v=3cf5cffbbd",
       fn:["renderGalleria","renderMappa","galApriPratica","galVedi","galSposta","galScarica",
           "galCarica","galCaricaLavori","galUploadForm","galDelFoto","galDelVideo","galPdfPratica",
           "mpApri","mpStrada","mpApriGiro"],

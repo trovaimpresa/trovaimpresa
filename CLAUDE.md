@@ -229,9 +229,9 @@ formazione, legge con fatica → risposte corte, passi numerati, numeri tra →�
 
 ## 7. Mappe «chi parla con chi» (corte — intere in `docs/storia/mappe-chi-parla-con-chi.md`)
 
-**Imprese e artigiani** (menu: Assistente · **Emilia: soldi e carte** (linguette
+**Imprese e artigiani** (menu, 16 dic: Riepilogo · **Emilia segretaria** (linguette
 Fa da sola · Farsi pagare · Le tue tasse · Quanto ti resta · Chiedi all'AI = ex
-Segretaria + Contabilità) · **Preventivi** (linguette Preventivi · Richieste dal sito ·
+Segretaria + Contabilità) · **Emilia assistenza** (la chat: se non sa, prende in carico → supporto_messaggi, la risposta torna in chat; «Chiedi una funzione» e «Assistenza diretta» tolte dal menu) · **Preventivi** (linguette Preventivi · Richieste dal sito ·
 Computo · Capitolato) · **Lavori** (linguette Lavori · Acconti) · Fatture · Clienti ·
 Calendario · Chat con AI · Squadra e agenda · Mezzi e attrezzature · Prezzario ·
 Scadenze e promemoria · Giornate · Carte · Fornitori · Report · Galleria · Mappa · Cestino.
