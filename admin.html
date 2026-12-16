@@ -7728,14 +7728,19 @@ function renderClientiIscritti() {
   const perAvviso = {};
   AVVINV.forEach(x => { perAvviso[x.avviso_id] = (perAvviso[x.avviso_id] || 0) + 1; });
 
-  const nClienti = new Set(AVVCLI.map(a => String(a.email).toLowerCase())).size;
+  /* 16 dic 2026 — il contatore conta solo i CLIENTI veri: le imprese iscritte qui per sbaglio
+     (email gia' presente fra le imprese) restano nella lista con l'etichetta, ma non si contano */
+  const impDaEmail = {};
+  (tutteImprese || []).forEach(i => { if (i.email) impDaEmail[String(i.email).toLowerCase().trim()] = i.nome_attivita || i.nome || 'impresa'; });
+  const soloClienti = AVVCLI.filter(a => !impDaEmail[String(a.email || '').toLowerCase().trim()]);
+  const nClienti = new Set(soloClienti.map(a => String(a.email).toLowerCase())).size;
   _set('badge-clienti-iscritti', nClienti);
   /* 10 nov 2026 — anche in Dashboard, accanto a «Iscritti oggi» */
   _set('stat-clienti-iscr', nClienti);
   const _oggiC = new Date().toLocaleDateString('sv-SE'), _setteC = new Date(Date.now() - 7 * 24 * 3600 * 1000);
   const _mail = l => new Set(l.map(a => String(a.email).toLowerCase())).size;
-  _set('stat-clienti-iscr-sub', 'oggi ' + _mail(AVVCLI.filter(a => a.creato_il && new Date(a.creato_il).toLocaleDateString('sv-SE') === _oggiC))
-    + ' · 7 giorni ' + _mail(AVVCLI.filter(a => a.creato_il && new Date(a.creato_il) >= _setteC)));
+  _set('stat-clienti-iscr-sub', 'oggi ' + _mail(soloClienti.filter(a => a.creato_il && new Date(a.creato_il).toLocaleDateString('sv-SE') === _oggiC))
+    + ' · 7 giorni ' + _mail(soloClienti.filter(a => a.creato_il && new Date(a.creato_il) >= _setteC)));
 
   const lista = AVVCLI.filter(a => {
     if (ft && a.tipo !== ft) return false;
@@ -7745,15 +7750,14 @@ function renderClientiIscritti() {
   });
   document.getElementById('avv-count').textContent = (q || ft || fs)
     ? lista.length + ' su ' + AVVCLI.length + ' iscrizioni'
-    : nClienti + (nClienti === 1 ? ' cliente iscritto' : ' clienti iscritti') + ' · ' + AVVCLI.length + ' avvisi';
+    : nClienti + (nClienti === 1 ? ' cliente iscritto' : ' clienti iscritti') + ' · ' + AVVCLI.length + ' avvisi'
+      + (AVVCLI.length > soloClienti.length ? (n => ' · ' + n + (n === 1 ? ' impresa iscritta per sbaglio (non contata)' : ' imprese iscritte per sbaglio (non contate)'))(new Set(AVVCLI.filter(a => !soloClienti.includes(a)).map(a => String(a.email).toLowerCase())).size) : '');
   if (!lista.length) {
     tbody.innerHTML = '<tr><td colspan="8"><div class="empty-table"><div class="eicon">🔔</div>Nessun cliente trovato</div></td></tr>';
     return;
   }
 
-  /* 16 dic 2026 — etichetta «È un'impresa»: l'email e' di un'attivita' iscritta */
-  const impDaEmail = {};
-  (tutteImprese || []).forEach(i => { if (i.email) impDaEmail[String(i.email).toLowerCase().trim()] = i.nome_attivita || i.nome || 'impresa'; });
+  /* 16 dic 2026 — etichetta «È un'impresa» (impDaEmail e' calcolato sopra) */
 
   tbody.innerHTML = lista.map(a => {
     const st = statoAvviso(a);
