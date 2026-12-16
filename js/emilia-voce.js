@@ -42,7 +42,9 @@
   }
   var POSTI = [
     { nome: 'gestionale', casella: '#chat-domanda', invia: '#chat-manda', lista: '#chat-righe', lei: '.asst-msg.suo',
-      mic: function (c) { var v = document.getElementById('chat-mic'); if (v) v.style.display = 'none'; return { dopo: document.getElementById('chat-piu') }; } },
+      mic: function (c) { var v = document.getElementById('chat-mic'); if (v) v.style.display = 'none';
+        /* 16 dic 2026: con le 3 scelte i pulsanti vanno su una riga loro SOTTO la casella (dentro la riga schiacciavano la casella a 30 px) */
+        var r = c.closest('.asst-scrivi'); return r ? { dopo: r, riga: true } : { dopo: document.getElementById('chat-piu') }; } },
     { nome: 'pannelli', casella: '#ai-supporto-prompt', invia: '#btn-ai-supporto', lista: '#ai-msgs', lei: '.em-bolla',
       mic: function (c, inv) { return { dopo: inv.parentNode, riga: true }; } },
     { nome: 'operaio', casella: '#ope-testo', invia: '#ope-invia', lista: '#ope-msgs', lei: '.ope-b.sua',
@@ -90,6 +92,7 @@
     + '@media(max-width:880px){#chat .emv{display:flex;width:100%}#chat .emv-b{flex:1}}'
     + '#ope-scrivi .emv-b{min-height:56px;font-size:19px;border-radius:16px}'
     + '#ti-body .emv-riga{margin:10px 0 0}'
+    + '#chat .emv-riga{margin:8px 0 0}'
     /* 16 dic 2026: le 3 scelte di Alex (come usare Emilia) */
     + '.emv.emv-con-modi{display:flex;flex-direction:column;align-items:stretch;gap:8px;width:100%;flex:1 1 100%}'
     + '.emv-modi{display:flex;gap:6px;width:100%}'
