@@ -471,12 +471,24 @@
   //    azioni che non conoscono le lasciano passare senza fare niente, quindi
   //    due ascoltatori convivono senza pestarsi i piedi.
   // ---------------------------------------------------------------------
+  /* 16 dic 2026 (Emilia fa le cose) — «Modifica» con la memoria vuota (Emilia,
+     il Calendario, chi non ha mai aperto i Promemoria) apriva un modulo NUOVO,
+     che salvando faceva un DOPPIONE. Come per le scadenze: si va a prendere. */
+  async function promApri(id) {
+    let p = promCache.find(x => String(x.id) === String(id));
+    if (!p && sb && sbUid) {
+      const r = await sb.from("promemoria").select("*").eq("id", id).eq("user_id", sbUid).maybeSingle();
+      p = r && r.data ? r.data : null;
+      if (!p) { toast("Questo promemoria non c'è più"); return; }
+    }
+    promForm(p);
+  }
   document.addEventListener("click", function (e) {
     const t = e.target && e.target.closest ? e.target.closest("[data-action]") : null;
     if (!t) return;
     const a = t.dataset.action, id = t.dataset.id;
     if (a === "new-prom")   { promForm(null); return; }
-    if (a === "edit-prom")  { promForm(promCache.find(x => String(x.id) === String(id))); return; }
+    if (a === "edit-prom")  { promApri(id); return; }
     if (a === "save-prom")  { salvaPromemoria(id || null); return; }
     if (a === "prom-stato") { promStato(id, t.dataset.v); return; }
     if (a === "prom-rimanda") { promRimanda(id, t.dataset.g); return; }

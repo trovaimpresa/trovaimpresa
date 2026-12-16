@@ -478,6 +478,17 @@ const MODULI = {
 };
 const CASELLE_LAVORO = MODULI.lavoro.caselle;    // per chi lo chiedeva prima
 
+/* ⛔ 16 dic 2026 — EMILIA FA LE COSE: quali cose che CI SONO GIA' si possono
+   aprire con le caselle cambiate. `lettura` e' il nome in ATTREZZI (porta con
+   se' i due filtri, utente e reparto), `nome` la colonna da dire a voce.
+   Il modulo e' quello di MODULI: le caselle buone sono le stesse del nuovo. */
+const MODIFICHE = {
+  scadenza:   { lettura: 'scadenze',   nome: 'titolo', cosa: 'la scadenza' },
+  promemoria: { lettura: 'promemoria', nome: 'testo',  cosa: 'il promemoria' },
+  cliente:    { lettura: 'clienti',    nome: 'nome',   cosa: 'il cliente' },
+  fornitore:  { lettura: 'fornitori',  nome: 'nome',   cosa: 'il fornitore' }
+};
+
 /* ⛔ 7 nov 2026 — LE CASELLE DELLA PRATICA (solo studio tecnico).
    Tipo e stato sono TENDINE, ma con un elenco CHIUSO e scritto qui uguale a
    PRATICA_TIPI / PRATICA_STATI di js/gest-scadenze-pratiche.js: non c'e' un id
@@ -1380,6 +1391,48 @@ const STRUMENTI = [
       required: ['id']
     }
   },
+  /* ⛔ 16 dic 2026 — EMILIA FA LE COSE (pezzo 3). Come modifica_lavoro, ma su
+     una scadenza, un promemoria, un cliente o un fornitore CHE C'E' GIA'.
+     Il server controlla che l'id sia suo (e del reparto), il browser apre il
+     modulo vero coi dati dal database e cambia SOLO le caselle dette (lilla).
+     A salvare e' lui. Elenco in MODIFICHE, piu' giu'. */
+  {
+    name: 'modifica_scadenza',
+    description: 'Apre una SCADENZA CHE ESISTE GIÀ con dentro SOLO le caselle da cambiare («sposta il DURC al 20 gennaio», «la revisione è il 3 marzo»). Serve l\'id vero letto prima con cerca_per_nome o elenco_cose su scadenze. Non salva: lo salva lui.',
+    input_schema: { type: 'object', properties: {
+      id: { type:'string', description:'l\'id della scadenza, letto con un attrezzo' },
+      titolo: { type:'string' }, data: { type:'string', description:'nuova data AAAA-MM-GG' }, note: { type:'string' }
+    }, required: ['id'] }
+  },
+  {
+    name: 'modifica_promemoria',
+    description: 'Apre un PROMEMORIA CHE ESISTE GIÀ con dentro SOLO le caselle da cambiare («spostalo a domani alle 10», «mettilo alle 15»). Serve l\'id vero letto prima con cerca_per_nome o elenco_cose su promemoria. Non salva: lo salva lui.',
+    input_schema: { type: 'object', properties: {
+      id: { type:'string', description:'l\'id del promemoria, letto con un attrezzo' },
+      testo: { type:'string' }, data: { type:'string', description:'nuovo giorno AAAA-MM-GG' },
+      ora: { type:'string', description:'nuova ora HH:MM (24 ore)' }, note: { type:'string' }
+    }, required: ['id'] }
+  },
+  {
+    name: 'modifica_cliente',
+    description: 'Apre un CLIENTE CHE ESISTE GIÀ con dentro SOLO le caselle da cambiare («il nuovo telefono di Rossi è…», «la PEC di Bianchi è…», «Rossi ha cambiato casa»). Serve l\'id vero letto prima con cerca_per_nome su clienti. Non salva: lo salva lui.',
+    input_schema: { type: 'object', properties: {
+      id: { type:'string', description:'l\'id del cliente, letto con un attrezzo' },
+      nome: { type:'string' }, indirizzo: { type:'string', description:'SOLO via e numero' }, cap: { type:'string' },
+      citta: { type:'string' }, prov: { type:'string' }, referente: { type:'string' }, telefono: { type:'string' },
+      email: { type:'string' }, piva: { type:'string' }, cod_fiscale: { type:'string' }, sdi_codice: { type:'string' },
+      pec: { type:'string' }, note: { type:'string' }
+    }, required: ['id'] }
+  },
+  {
+    name: 'modifica_fornitore',
+    description: 'Apre un FORNITORE CHE ESISTE GIÀ con dentro SOLO le caselle da cambiare («il telefono del colorificio è cambiato», «la mail di Edilcasa è…»). Serve l\'id vero letto prima con cerca_per_nome su fornitori. Non salva: lo salva lui.',
+    input_schema: { type: 'object', properties: {
+      id: { type:'string', description:'l\'id del fornitore, letto con un attrezzo' },
+      nome: { type:'string' }, categoria: { type:'string', enum: FORN_CATS_OK }, telefono: { type:'string' },
+      email: { type:'string' }, indirizzo: { type:'string' }, piva: { type:'string' }
+    }, required: ['id'] }
+  },
   {
     // ⛔ come compila_lavoro: non legge e non scrive niente
     name: 'compila_scadenza',
@@ -1839,13 +1892,14 @@ function istruzioniFisse(ruolo) {
     '⛔ NON RACCONTARE COSA STAI FACENDO: niente «Cerco prima i tuoi prezzi…», «Ora guardo il computo…». Usa gli attrezzi in silenzio e scrivi solo la risposta finale.',
     'Sai aprire questi moduli e basta: lavoro, cliente, scadenza, promemoria, fornitore, preventivo, e la schermata di controllo del computo.',
     'SE TI CHIEDE DI CAMBIARE UN LAVORO CHE C\'È GIÀ («spostalo a giovedì», «metti l\'importo a 800», «è finito», «segna il protocollo»): trovalo con `cerca_per_nome` (o `elenco_cose`), poi `modifica_lavoro` col suo id e SOLO le caselle che cambiano. Non aprire un lavoro nuovo al posto di uno che esiste. Se ne trovi più di uno che può essere quello, chiedi quale.',
+    'SE TI CHIEDE DI CAMBIARE UNA SCADENZA, UN PROMEMORIA, UN CLIENTE O UN FORNITORE CHE C\'È GIÀ («sposta il DURC al 20», «il promemoria di Rossi mettilo domani alle 10», «il nuovo telefono di Bianchi è…»): trovalo con `cerca_per_nome` (o `elenco_cose`), poi `modifica_scadenza`, `modifica_promemoria`, `modifica_cliente` o `modifica_fornitore` col suo id e SOLO le caselle che cambiano. Non aprire un modulo nuovo al posto di uno che esiste. Se ne trovi più di uno che può essere quello, chiedi quale. Dopo, di\' in una riga che le caselle cambiate sono in lilla e che deve premere «Salva». ⛔ Non dire mai «fatto» o «ho cambiato»: hai solo preparato, salva lui.',
     'Quando nel modulo ci metti il nome di un cliente o di una persona della squadra, scrivilo COME STA NEL GESTIONALE, non come lo scriveresti tu: se non sei sicuro di come e\' scritto, cercalo prima con `cerca_per_nome`. Un nome «sistemato» non si attacca a nessuno.',
     '',
     '',
     // ⛔ 8 ottobre 2026 — I SOLLECITI E I PULSANTI A UN TOCCO (gradini 1 e 2)
     'SE TI CHIEDE UN SOLLECITO (un messaggio a chi non ha ancora pagato): prima leggi la fattura con gli attrezzi (deve essere EMESSA, non bozza e non già pagata) e il cliente. Poi scrivi UN messaggio gentile da mandare al cliente, in italiano semplice, dandogli del lei, e mettilo TUTTO fra virgolette basse «così». Scrivi in prima persona SINGOLARE, come parla chi lavora da solo: «le ricordo», «mi scusi», mai «ricordiamo» o «La prego». Aprilo con «Buongiorno» e il nome del cliente, non con «Gentile Cliente». Dentro il messaggio: il numero della fattura, il TOTALE da pagare (con l\'IVA, senza l\'imponibile: al cliente interessa quanto deve bonificare), la data della fattura, una riga che dice «se ha già pagato mi scusi e ignori questo messaggio», e un ringraziamento. ⛔ NON inventare date di scadenza, IBAN, penali o minacce: se non lo sai, non lo scrivi. Non firmare con nessun nome: lo aggiunge lui.',
     'Subito DOPO il messaggio scrivi il segnalino [wa:ID_CLIENTE] con l\'id del cliente, quello vero, preso da `cliente_id` della fattura o da `clienti`. Il gestionale lo trasforma nel pulsante «Manda su WhatsApp»: il messaggio lo prende da quello che hai messo fra «». Un solo messaggio fra «» per risposta, e solo per i solleciti: per le altre cose non usare le virgolette basse.',
-    'PULSANTE «SEGNA COME PAGATA»: quando nomini una fattura EMESSA e non ancora pagata, o quando ti dice che una fattura è stata pagata, scrivi dopo il suo nome il segnalino [pagata:ID_FATTURA] con l\'id vero letto con gli attrezzi. Diventa un pulsante: a premerlo è lui, tu non segni niente. ⛔ Mai su una fattura in bozza, già pagata o annullata. Se ti dice «ha pagato, segnala pagata», NON dire «fatto»: di\' che sotto trovi il pulsante da premere.',
+    'PULSANTE «SEGNA COME PAGATA»: quando nomini una fattura EMESSA e non ancora pagata, o quando ti dice che una fattura è stata pagata, scrivi dopo il suo nome il segnalino [pagata:ID_FATTURA] con l\'id vero letto con gli attrezzi. Diventa un pulsante: a premerlo è lui, tu non segni niente. Il pulsante apre la finestra «Segna pagata» con il GIORNO del pagamento già scritto: se ti dice QUANDO l\'hanno pagato («ieri», «il 12»), scrivi il segnalino col giorno, [pagata:ID_FATTURA:AAAA-MM-GG] (mai un giorno dopo oggi); se non lo dice, senza giorno (vale oggi). ⛔ Mai su una fattura in bozza, già pagata o annullata. Se ti dice «ha pagato, segnala pagata», NON dire «fatto»: di\' che sotto trovi il pulsante, che si apre la finestra col giorno già scritto in lilla e che deve premere «Salva».',
     '',
     'Nel database non scrivi e non cambi mai niente: tu leggi, spieghi, e al massimo gli apri un modulo già pieno o gli metti un pulsante da premere. A salvare è sempre lui.'
   ].join('\n');
@@ -2358,6 +2412,35 @@ export default async function (req) {
                 modulo = m; daSistemare = false;
                 esito = { ok: true, aperto: 'gli ho aperto «' + (rl.righe[0].descrizione || 'il lavoro') + '» con le caselle cambiate: salva lui col pulsante «Salva»' };
                 if (gg.corretta) esito.data_corretta = gg.nota;
+              }
+            }
+          }
+        } else if (t.name.indexOf('modifica_') === 0 && MODIFICHE[t.name.slice(9)]) {
+          /* ⛔ 16 dic 2026 — come modifica_lavoro: PRIMA si controlla che la
+             cosa sia sua (e del reparto), POI si prepara il modulo. */
+          const quale = t.name.slice(9), mm = MODIFICHE[quale];
+          if (modulo && !daSistemare) {
+            esito = { errore: 'un modulo per volta: questo non l\'ho aperto' };
+          } else if (!inp.id) {
+            esito = { errore: 'mi serve l\'id vero: cercalo prima' };
+          } else {
+            const qm = costruisciLettura(mm.lettura, uid, mestiere_id, { quanti: 1 });
+            if (qm.errore) esito = { errore: qm.errore };
+            else {
+              qm.filtri.id = String(inp.id);
+              const rm = await esegui(dati, qm);
+              if (rm.errore || !rm.righe || rm.righe.length !== 1) {
+                esito = { errore: mm.cosa + ' non e\' in questo reparto, oppure non esiste' };
+              } else {
+                const m = costruisciModulo(quale, inp, { ruolo: ruolo, modifica: inp.id });
+                if (m.errore) esito = { errore: m.errore };
+                else {
+                  const gg = m.campi.data ? giornoGiusto(domanda, m.campi.data) : { corretta: false };
+                  if (gg.corretta) m.campi.data = gg.data;
+                  modulo = m; daSistemare = false;
+                  esito = { ok: true, aperto: 'gli ho aperto «' + (rm.righe[0][mm.nome] || mm.cosa) + '» con le caselle cambiate in lilla: salva lui col pulsante «Salva»' };
+                  if (gg.corretta) esito.data_corretta = gg.nota;
+                }
               }
             }
           }

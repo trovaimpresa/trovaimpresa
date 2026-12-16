@@ -823,7 +823,7 @@
     return el;
   }
 
-  function riempiCliente(d) {
+  function riempiCliente(d, modifica) {
     if (!d) return false;
     const primo = { el: null };
     riempiCampo('c-nome', d.nome, primo);
@@ -851,15 +851,46 @@
       }
     } catch (e) {}
 
-    avviso('Modulo compilato: controlla i dati e premi ' + nomeSalva());
+    avvisoFine(modifica);
     if (primo.el) primo.el.focus();
     return true;
   }
   AI.riempiCliente = riempiCliente;
 
+  /* ⛔ 16 dic 2026 — EMILIA FA LE COSE (pezzo 3): APRIRE UNA COSA CHE C'E' GIA'.
+     Stessa strada di «Modifica» sul lavoro (vedi compilaLavoroDaChat): si preme
+     il pulsante «Modifica» di sempre con un pulsante nascosto, il modulo si apre
+     coi dati veri dal database, e qui si cambiano SOLO le caselle dette (lilla,
+     js/emilia-caselle.js). A salvare e' lui.
+     ⚠️ La finestra chiusa lascia le sue caselle nella pagina: si aspetta una
+     casella NUOVA e visibile, se no si riempie quella vecchia. */
+  function apriEsistente(azione, id, primaCasella, riempi) {
+    const vecchia = document.getElementById(primaCasella);
+    const b = document.createElement('button');
+    b.type = 'button'; b.hidden = true;
+    b.setAttribute('data-action', azione);
+    b.setAttribute('data-id', String(id));
+    document.body.appendChild(b);
+    b.click();
+    setTimeout(function () { b.remove(); }, 0);
+    let giri = 80;
+    (function aspetta() {
+      const el = document.getElementById(primaCasella);
+      if (!el || el === vecchia || el.offsetParent === null) { if (giri-- > 0) setTimeout(aspetta, 60); return; }
+      setTimeout(riempi, 120);
+    })();
+    return true;
+  }
+  /* il messaggio in fondo: modulo nuovo o cose cambiate */
+  function avvisoFine(modifica) {
+    avviso((modifica ? 'Ho cambiato le caselle in lilla: controlla e premi ' : 'Modulo compilato: controlla i dati e premi ') + nomeSalva());
+  }
+  AI.apriEsistente = apriEsistente;
+
   /* la porta della chat per il cliente: vedi la nota su AI.compilaLavoroDaChat */
-  AI.compilaClienteDaChat = function (d) {
+  AI.compilaClienteDaChat = function (d, idEsistente) {
     chiudiTutto();
+    if (idEsistente) return apriEsistente('edit-cli', idEsistente, 'c-nome', function () { riempiCliente(d, true); });
     if (typeof window.gestApriModuloAI === 'function') {
       window.gestApriModuloAI('cliente', false);
     } else {
@@ -1042,22 +1073,23 @@
     setTimeout(function () { quandoCompare(id, poi, n - 1); }, 60);
   }
 
-  function riempiScadenza(d) {
+  function riempiScadenza(d, modifica) {
     if (!d) return false;
     const primo = { el: null };
     riempiCampo('s-tit', d.titolo, primo);
     /* 17 nov 2026 — il TIPO: la tendina partiva sempre dalla prima voce
        («DURC»), anche per la revisione del furgone. Si sceglie la voce
        detta se c'e' nella tendina, se no «Altro». Mai una voce inventata. */
-    riempiTendina('s-tipo', d.tipo, 'Altro');
+    /* 16 dic 2026: su una scadenza che c'e' gia' il tipo si tocca solo se detto */
+    riempiTendina('s-tipo', d.tipo, modifica ? null : 'Altro');
     riempiCampo('s-data', d.data, primo);
     riempiCampo('s-note', d.note, primo);
-    avviso('Modulo compilato: controlla i dati e premi ' + nomeSalva());
+    avvisoFine(modifica);
     if (primo.el) primo.el.focus();
     return true;
   }
 
-  function riempiFornitore(d) {
+  function riempiFornitore(d, modifica) {
     if (!d) return false;
     const primo = { el: null };
     riempiCampo('fo-nome', d.nome, primo);
@@ -1066,13 +1098,14 @@
     riempiCampo('fo-email', d.email, primo);
     riempiCampo('fo-ind', d.indirizzo, primo);
     riempiCampo('fo-piva', d.piva, primo);
-    avviso('Modulo compilato: controlla i dati e premi ' + nomeSalva());
+    avvisoFine(modifica);
     if (primo.el) primo.el.focus();
     return true;
   }
 
-  AI.compilaScadenzaDaChat = function (d) {
+  AI.compilaScadenzaDaChat = function (d, idEsistente) {
     chiudiTutto();
+    if (idEsistente) return apriEsistente('edit-scad', idEsistente, 's-tit', function () { riempiScadenza(d, true); });
     if (typeof window.gestApriModuloAI === 'function') {
       window.gestApriModuloAI('scadenza', false);
     } else {
@@ -1089,19 +1122,20 @@
      Il modulo e' quello vero di js/gest-promemoria.js (azione «new-prom»):
      si preme il suo pulsante, come fa «Modifica» per il lavoro. Non si salva
      niente: a premere «Salva» e' lui. */
-  function riempiPromemoria(d) {
+  function riempiPromemoria(d, modifica) {
     if (!d) return false;
     const primo = { el: null };
     riempiCampo('p-testo', d.testo, primo);
     riempiCampo('p-data', d.data, primo);
     riempiCampo('p-ora', d.ora, primo);
     riempiCampo('p-note', d.note, primo);
-    avviso('Modulo compilato: controlla i dati e premi ' + nomeSalva());
+    avvisoFine(modifica);
     if (primo.el) primo.el.focus();
     return true;
   }
-  AI.compilaPromemoriaDaChat = function (d) {
+  AI.compilaPromemoriaDaChat = function (d, idEsistente) {
     chiudiTutto();
+    if (idEsistente) return apriEsistente('edit-prom', idEsistente, 'p-testo', function () { riempiPromemoria(d, true); });
     const vecchia = document.getElementById('p-testo');
     const b = document.createElement('button');
     b.type = 'button'; b.hidden = true;
@@ -1118,8 +1152,9 @@
     return true;
   };
 
-  AI.compilaFornitoreDaChat = function (d) {
+  AI.compilaFornitoreDaChat = function (d, idEsistente) {
     chiudiTutto();
+    if (idEsistente) return apriEsistente('edit-forn-full', idEsistente, 'fo-nome', function () { riempiFornitore(d, true); });
     if (typeof window.gestApriModuloAI === 'function') {
       window.gestApriModuloAI('fornitore', false);
     } else {

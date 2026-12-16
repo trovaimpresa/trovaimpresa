@@ -1073,12 +1073,12 @@
        fattXmlControllo, fattXmlCostruisci): si usano solo da una fattura
        già aperta, cioè a file già arrivato. */
     "fatture":{
-      src:"/js/gest-fatture.js?v=ca24955dd7",
+      src:"/js/gest-fatture.js?v=fb15bf08f4",
       fn:["renderFatture","fattForm","saveFattura","fattCambiaStato","eliminaFattura",
           "fattNuovaScegli","fattDaLavoriScegli","fattDaLavoriConferma",
           "fattDaPreventivoScegli","fattDaPreventivoConferma","fattDaPreventivoId","fattDaUnLavoro",
           "fattNotaCredito","fattDuplica","fattAcconto","fattBuchiOk",
-          "fatturaPdf","fatturaXml","chatSegnaPagata","fattAperteDi"],
+          "fatturaPdf","fatturaXml","chatSegnaPagata","fattAperteDi","chatPagataModulo","chatPagataSalva"],
       sezioni:["fatture"]
     },
     /* 13 dic 2026 — la Galleria e la Mappa. Quello che serve SUBITO ad

@@ -1302,7 +1302,7 @@
   }
 
   /* ---------- cambio di stato ---------- */
-  async function fattCambiaStato(id,v){
+  async function fattCambiaStato(id,v,dataPag){
     const f=fattCache.find(x=>String(x.id)===String(id));
     if(!f){toast("Fattura non trovata");return;}
     /* una fattura senza cliente non è una fattura: finche' è bozza va bene,
@@ -1313,7 +1313,9 @@
       return;
     }
     const patch={stato:v};
-    if(v==="pagata")patch.data_pagata=todayStr();
+    /* 16 dic 2026 (Emilia fa le cose) — il giorno del pagamento si puo' dire
+       («ha pagato ieri»): prima era sempre oggi. Mai un giorno dopo oggi. */
+    if(v==="pagata")patch.data_pagata=(/^\d{4}-\d{2}-\d{2}$/.test(String(dataPag||""))&&dataPag<=todayStr())?dataPag:todayStr();
     if(v==="emessa")patch.data_pagata=null;
     /* numero e stato nella STESSA scrittura: se va storto non resta una bozza
        con un numero gia' bruciato addosso */
@@ -1365,6 +1367,55 @@
       await fattCambiaStato(id,"pagata");
       return true;
     }catch(_){ return false; }
+  };
+
+  /* ⛔ 16 dic 2026 — EMILIA FA LE COSE (pezzo 3): «SEGNA PAGATA» CON IL GIORNO.
+     Il pulsante della chat non segna piu' al primo tocco: apre questa finestra
+     col giorno del pagamento gia' scritto da Emilia (lilla, js/emilia-caselle.js):
+     oggi, o il giorno che ha detto lui («ieri», «il 12»). A salvare e' lui, e
+     si salva con la funzione di sempre (fattCambiaStato), segretaria compresa.
+     Dopo il Salva la chat sente «chat-fattura-pagata» e spunta il pulsante. */
+  window.chatPagataModulo=async function(id,giorno){
+    let f=fattCache.find(x=>String(x.id)===String(id));
+    if(!f){ await renderFatture(); f=fattCache.find(x=>String(x.id)===String(id)); }
+    if(!f){ toast("Fattura non trovata"); return false; }
+    /* lo stato si rilegge: la memoria puo' essere vecchia (pulsanti nelle chat vecchie) */
+    try{ const r=await sb.from("gest_fatture").select("stato").eq("id",id).eq("user_id",sbUid).maybeSingle(); if(r&&r.data)f.stato=r.data.stato; }catch(_){}
+    if(f.stato==="pagata"){ toast("Questa fattura era già pagata"); return "gia"; }
+    if(f.stato!=="emessa"){ toast("Si segna pagata solo una fattura emessa"); return false; }
+    const oggi=todayStr();
+    const g=(/^\d{4}-\d{2}-\d{2}$/.test(String(giorno||""))&&giorno<=oggi&&giorno>=String(f.data||"")) ? giorno : oggi;
+    const c=fattConti(f);
+    const resta=c.daPagare-fattGia(f,c);
+    openSheetGrande("Segna pagata",
+      /* il giorno sta PRIMA: sul telefono la seconda colonna finisce sotto il piede */
+      '<div class="sh-cols"><div class="sh-col">'
+      + '<div class="sh-b"><div class="sh-tit">Quando ti hanno pagato</div>'
+      +   '<div class="field"><label>Giorno del pagamento</label><input id="fp-giorno" type="date" value="'+esc(g)+'" max="'+esc(oggi)+'"></div>'
+      + '</div></div><div class="sh-col">'
+      + '<div class="sh-b"><div class="sh-tit">La fattura</div>'
+      +   '<div class="field"><label>Numero</label><input value="'+esc(String(f.numero||"")+"/"+fattAnno(f))+'" readonly></div>'
+      +   '<div class="field"><label>Cliente</label><input value="'+esc(f.cli_nome||"")+'" readonly></div>'
+      +   '<div class="field"><label>Da incassare</label><input value="'+esc(eur2(resta))+'" readonly></div>'
+      + '</div></div></div>',
+      '<button class="btn b-cancel" data-action="close">Annulla</button>'
+      + '<button class="btn-primary b-save" data-action="fatt-pagata-salva" data-id="'+esc(String(f.id))+'">Salva</button>');
+    const el=document.getElementById("fp-giorno");
+    if(el&&window.emiliaSegna)window.emiliaSegna(el);
+    return true;
+  };
+  window.chatPagataSalva=async function(id){
+    const el=document.getElementById("fp-giorno");
+    const g=el?String(el.value||""):"";
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(g)){ toast("Scrivi il giorno del pagamento"); return; }
+    if(g>todayStr()){ toast("Il giorno del pagamento non può essere dopo oggi"); return; }
+    await fattCambiaStato(id,"pagata",g);
+    /* si rilegge dal database: fattCambiaStato non dice se e' andata */
+    const r=await sb.from("gest_fatture").select("stato").eq("id",id).eq("user_id",sbUid).maybeSingle();
+    if(r&&r.data&&r.data.stato==="pagata"){
+      closeSheet();
+      try{ document.dispatchEvent(new CustomEvent("chat-fattura-pagata",{detail:String(id)})); }catch(_){}
+    }
   };
 
   /* 13 nov 2026 (lista «MANCA», n. 2) — LA PORTA PER LA RICEVUTA DI PAGAMENTO.

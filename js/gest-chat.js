@@ -264,12 +264,13 @@
      ⚠️ Gli id devono essere di 36 caratteri come sempre: un segnalino con un
         id inventato resta scritto e non diventa un pulsante. */
   var SEGNALINO_WA  = /\[wa:([0-9a-fA-F-]{36})\]/g;
-  var SEGNALINO_PAG = /\[pagata:([0-9a-fA-F-]{36})\]/g;
+  /* 16 dic 2026 (Emilia fa le cose) — col giorno, se l'ha detto: [pagata:ID:AAAA-MM-GG] */
+  var SEGNALINO_PAG = /\[pagata:([0-9a-fA-F-]{36})(?::(\d{4}-\d{2}-\d{2}))?\]/g;
   function pulsanteWa(tutto, id) {
     return ' <button class="chip wa" type="button" data-wa="' + id + '">Manda su WhatsApp</button>';
   }
-  function pulsantePagata(tutto, id) {
-    return ' <button class="chip ok" type="button" data-pagata="' + id + '">Segna come pagata</button>';
+  function pulsantePagata(tutto, id, giorno) {
+    return ' <button class="chip ok" type="button" data-pagata="' + id + '"' + (giorno ? ' data-giorno="' + giorno + '"' : '') + '>Segna come pagata</button>';
   }
 
   /* il telefono all'italiana: solo cifre, col 39 davanti se manca */
@@ -325,19 +326,29 @@
       if (buono) { b.className = 'chip fatto'; b.disabled = true; } else { b.disabled = false; }
     }
     try {
-      if (!window._gc || typeof window.chatSegnaPagata !== 'function') {
+      if (!window._gc || typeof window.chatPagataModulo !== 'function') {
         return chiudi('Ricarica la pagina e riprova', false);
       }
       var l = await window._gc.from('gest_fatture').select('stato').eq('id', id).maybeSingle();
       if (!l || !l.data) return chiudi('Fattura non trovata', false);
       if (l.data.stato === 'pagata') return chiudi('✔ Era già pagata', true);
       if (l.data.stato !== 'emessa') return chiudi('Non è una fattura emessa', false);
-      await window.chatSegnaPagata(id);
-      var d = await window._gc.from('gest_fatture').select('stato').eq('id', id).maybeSingle();
-      if (d && d.data && d.data.stato === 'pagata') return chiudi('✔ Segnata pagata', true);
+      /* ⛔ 16 dic 2026 (Emilia fa le cose) — NON si segna al tocco: si apre la
+         finestra «Segna pagata» col giorno gia' scritto (lilla). Salva lui; il
+         pulsante si spunta quando arriva «chat-fattura-pagata» (js/gest-fatture.js). */
+      var esito = await window.chatPagataModulo(id, b.getAttribute('data-giorno') || '');
+      if (esito === 'gia') return chiudi('✔ Era già pagata', true);
       chiudi(prima, false);
     } catch (e) { chiudi('Non ci sono riuscito, riprova', false); }
   }
+
+  /* il Salva della finestra «Segna pagata»: si spuntano i pulsanti di quella fattura */
+  document.addEventListener('chat-fattura-pagata', function (e) {
+    var id = String(e && e.detail || '');
+    Array.prototype.forEach.call(document.querySelectorAll('[data-pagata]'), function (b) {
+      if (b.getAttribute('data-pagata') === id) { b.textContent = '✔ Segnata pagata'; b.className = 'chip fatto'; b.disabled = true; }
+    });
+  });
 
   /* ============================================================
      ⛔ 6 nov 2026 — «PASSA LA DOMANDA ALL'ASSISTENZA» e «DIVIDILO IN SCHEDE»
