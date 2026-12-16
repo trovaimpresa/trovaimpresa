@@ -190,7 +190,7 @@ exports.handler = async function (event) {
     // lo stato; la nota la scrive Claude nel giro del mattino.
     if (action === 'emilia_lista') {
       const { data: righe, error } = await sb.from('emilia_casella')
-        .select('msg_id, user_id, stato, nota, risolto_il, created_at, riga_id')
+        .select('msg_id, user_id, stato, nota, bozza, risolto_il, created_at, riga_id')
         .order('created_at', { ascending: false }).limit(300);
       if (error) throw error;
       const mids = (righe || []).map(r => r.msg_id);
@@ -229,7 +229,7 @@ exports.handler = async function (event) {
       Object.keys(ops).forEach(id => { imp[id] = { nome: ops[id].nome, nome_attivita: ops[id].nome + (ops[id].impresa ? ' (operaio di ' + ops[id].impresa + ')' : ' (operaio)'), tipo: 'operaio' }; });
       const out = (righe || []).map(r => {
         const i = imp[r.user_id] || {};
-        return { id: r.msg_id, user_id: r.user_id, stato: r.stato, nota: r.nota, risolto_il: r.risolto_il, created_at: r.created_at,
+        return { id: r.msg_id, user_id: r.user_id, stato: r.stato, nota: r.nota, bozza: r.bozza || '', risolto_il: r.risolto_il, created_at: r.created_at,
                  messaggio: testi[r.msg_id] || '', nome: i.nome_attivita || i.nome || '', email: i.email || '', tipo: i.tipo || '', citta: i.citta || '',
                  risposte: risp[r.msg_id] || [], riga_id: righeMan[r.riga_id] ? r.riga_id : null, riga_testo: righeMan[r.riga_id] || '' };
       });
@@ -271,7 +271,7 @@ exports.handler = async function (event) {
 
       if (action === 'nonso_lista') {
         const [d, r] = await Promise.all([
-          sb.from('emilia_non_so').select('id, dove, domanda, risposta, stato, created_at').in('stato', ['nuova', 'a_claude'])
+          sb.from('emilia_non_so').select('id, dove, domanda, risposta, stato, bozza, created_at').in('stato', ['nuova', 'a_claude'])
             .order('created_at', { ascending: false }).limit(200),
           sb.from('emilia_manuale_righe').select('id, testo, created_at').eq('attiva', true).order('created_at', { ascending: false }).limit(200)
         ]);

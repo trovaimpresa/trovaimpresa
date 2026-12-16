@@ -8102,6 +8102,7 @@ async function caricaEmilia(soloPallino) {
       + '<div class="em-et">Ha chiesto</div><div class="em-q">' + esc(p.q) + '</div>'
       + (p.r ? '<div class="em-et">Emilia ha risposto</div><div class="em-r">' + esc(p.r) + '</div>' : '')
       + (r.nota ? '<div class="em-claude"><b>Claude:</b> ' + esc(r.nota) + '</div>' : '')
+      + emiliaBozzaHtml(r)
       + emiliaInsegnaHtml(r)
       + '<div class="em-bott">'
       +   '<button class="u-btn" onclick="emiliaApri(\'' + esc(r.user_id) + '\')">Apri la conversazione</button>'
@@ -8111,6 +8112,41 @@ async function caricaEmilia(soloPallino) {
   }).join('');
 }
 function emiliaFiltro(f) { EM_FILTRO = f; caricaEmilia(); }
+
+/* =====================================================================
+   16 dic 2026 — RICHIESTE ANCHE A CLAUDE (pezzo 2 di «potenziare Emilia»)
+   Ogni settimana l'attività programmata «Emilia — richieste a Claude»
+   legge le richieste «Da Emilia» senza risposta e le «non lo so» lasciate
+   a Claude, e scrive la RISPOSTA PRONTA in emilia_casella.bozza /
+   emilia_non_so.bozza (e la spiegazione in nota). Non manda niente:
+   - Casella: «Usa la risposta di Claude» apre la conversazione con il
+     testo già scritto; la manda Alex col suo invio (= approvato).
+   - Non lo so: la casella «La risposta giusta» arriva già scritta; la
+     salva Alex con «Aggiungi al manuale» (= approvato).
+   ===================================================================== */
+function emiliaBozzaHtml(r) {
+  if (!r.bozza || (r.risposte || []).length || r.stato === 'risolto') return '';
+  const id = Number(r.id);
+  return '<div class="em-et">Risposta pronta di Claude</div><div class="em-claude">' + esc(r.bozza) + '</div>'
+    + '<div class="em-bott"><button class="u-btn em-ns-agg" onclick="emiliaUsaBozza(' + id + ')">Usa la risposta di Claude</button></div>';
+}
+function emiliaUsaBozza(id) {
+  const r = EM_CACHE.find(x => Number(x.id) === Number(id));
+  if (!r) return;
+  emiliaApri(r.user_id);
+  let giri = 0;
+  const metti = () => {
+    const inp = document.getElementById(SUPP.gestionale.input);
+    if (inp && !inp.disabled && SUPP.gestionale.uid === r.user_id) {
+      inp.value = r.bozza; inp.focus();
+      try { inp.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {}
+      rqaToast('Risposta di Claude pronta: controllala e premi Invia');
+      return;
+    }
+    if (++giri < 20) setTimeout(metti, 250);
+  };
+  setTimeout(metti, 500);
+}
 
 /* =====================================================================
    16 dic 2026 — EMILIA IMPARA DALLE RISPOSTE (pezzo 1 di «potenziare Emilia»)
@@ -8241,11 +8277,12 @@ function emiliaNonSoHtml() {
     const claude = r.stato === 'a_claude';
     return '<div class="em-riga em-ns" id="ns-' + Number(r.id) + '">'
       + '<div class="em-chi"><span><b>' + esc(NS_DOVE[r.dove] || r.dove || '') + '</b><br>' + esc(quando(r.created_at)) + '</span>'
-      +   '<span class="badge ' + (claude ? 'badge-v' : 'badge-rig') + '">' + (claude ? 'Lo guarda Claude' : 'Nuova') + '</span></div>'
+      +   '<span class="badge ' + (claude ? 'badge-v' : 'badge-rig') + '">' + (r.bozza ? 'Pronta da Claude' : claude ? 'Lo guarda Claude' : 'Nuova') + '</span></div>'
       + '<div class="em-et">Ha chiesto</div><div class="em-q">' + esc(r.domanda) + '</div>'
       + (r.risposta ? '<div class="em-et">Emilia ha risposto</div><div class="em-r">' + esc(r.risposta) + '</div>' : '')
+      + (r.bozza ? '<div class="em-claude"><b>Claude l\'ha preparata qui sotto:</b> controllala, correggila se serve e premi «Aggiungi al manuale».</div>' : '')
       + '<div class="em-et">La risposta giusta, con parole tue</div>'
-      + '<textarea class="em-ns-t" id="ns-t-' + Number(r.id) + '" data-no-dettato placeholder="Scrivi come si fa, anche in due parole: dove si clicca, cosa si scrive"></textarea>'
+      + '<textarea class="em-ns-t" id="ns-t-' + Number(r.id) + '" data-no-dettato placeholder="Scrivi come si fa, anche in due parole: dove si clicca, cosa si scrive">' + esc(r.bozza || '') + '</textarea>'
       + '<div class="em-bott">'
       +   '<button class="u-btn" onclick="nsBella(' + Number(r.id) + ')">✦ Mettila in bella</button>'
       +   '<button class="u-btn em-ns-agg" onclick="nsAggiungi(' + Number(r.id) + ')">Aggiungi al manuale</button>'
