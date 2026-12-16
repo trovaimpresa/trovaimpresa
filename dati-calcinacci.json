@@ -1,0 +1,13 @@
+{
+  "_nota": "Imprese vere dal database (vista imprese_pubbliche), con «Sgomberi / Traslochi» fra i mestieri. Letto il 16 dic 2026. Citta' = capoluogo la cui pagina le mostra (citta' o provincia).",
+  "citta": [
+    { "slug": "massa", "nome": "Massa", "regione": "Toscana" },
+    { "slug": "prato", "nome": "Prato", "regione": "Toscana" },
+    { "slug": "modena", "nome": "Modena", "regione": "Emilia-Romagna" }
+  ],
+  "imprese": [
+    { "id": 93, "nome": "Andrea sarti", "citta": "Massa", "provincia": "Massa-Carrara", "citta_pagina": "massa", "nota": "Nel suo profilo scrive che porta il materiale in discarica con formulario di legge." },
+    { "id": 125, "nome": "BURZI DEMIS", "citta": "Prato", "provincia": "Prato", "citta_pagina": "prato" },
+    { "id": 408, "nome": "Movitra Trasporti", "citta": "San Prospero", "provincia": "Modena", "citta_pagina": "modena" }
+  ]
+}
