@@ -54,10 +54,17 @@
       '<a class="emc-a2" href="/profilo-impresa?id=' + id + '&da=emilia&richiesta=1">Preventivo</a></div></div>';
   }
 
+  /* 16 dic 2026 (unione delle Emilia, passo 5): i segnalini li toglie il NUCLEO
+     js/emilia.js (uguale per tutte); senza nucleo si tolgono qui allo stesso modo.
+     L'ASPETTO resta qui: le schede di «ti consiglia» sono solo sue. */
+  function senzaSegnalini(t) {
+    if (window.emilia && typeof window.emilia.leggi === 'function') return window.emilia.leggi(t).testo;
+    return String(t == null ? '' : t).replace(/\s*\[[a-z-]+(?::[a-z_:]+)?\]\s*/gi, ' ').trim();
+  }
   function disegna(box, d, chiesto) {
     var r = $('.emc-risposta', box);
     if (!d.capito && d.aiuto) {   /* 15 dic 2026: domanda su come si usa il sito */
-      r.innerHTML = '<div class="emc-vuoto">' + String(d.aiuto).split('\n').map(esc).join('<br>') + '</div>';
+      r.innerHTML = '<div class="emc-vuoto">' + senzaSegnalini(d.aiuto).split('\n').map(esc).join('<br>') + '</div>';
       return;
     }
     if (!d.capito) {
@@ -164,5 +171,12 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', costruisci); else costruisci();
 })();
 
-/* ✦ 16 dic 2026 — pezzo 6: Emilia parla e ascolta (js/emilia-voce.js, un file per tutte le Emilia; senza ?v: resta a cache corta apposta) */
-(function(){try{if(window.emiliaVoce||document.querySelector('script[data-emv-file]'))return;var s=document.createElement('script');s.src='/js/emilia-voce.js';s.defer=true;s.setAttribute('data-emv-file','1');(document.head||document.documentElement).appendChild(s);}catch(_){}})();
+/* ✦ 16 dic 2026 — il NUCLEO di Emilia (js/emilia.js: segnalini; carica lui
+   js/emilia-voce.js, «Parla»). Senza ?v: resta a cache corta apposta.
+   Se il nucleo non si carica, la voce si carica da sola come prima. */
+(function(){try{
+  function voceDaSola(){try{if(window.emiliaVoce||document.querySelector('script[data-emv-file]'))return;var v=document.createElement('script');v.src='/js/emilia-voce.js';v.defer=true;v.setAttribute('data-emv-file','1');(document.head||document.documentElement).appendChild(v);}catch(_){}}
+  if(window.emilia||document.querySelector('script[data-emilia-nucleo]'))return;
+  var s=document.createElement('script');s.src='/js/emilia.js';s.defer=true;s.setAttribute('data-emilia-nucleo','1');
+  s.onerror=voceDaSola;(document.head||document.documentElement).appendChild(s);
+}catch(_){}})();
