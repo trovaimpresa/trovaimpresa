@@ -187,12 +187,17 @@
   /* 16 dic 2026: Emilia della nuvoletta porta qui con «#avvisi» (chi chiede di
      essere avvisato): il riquadro nasce dopo il caricamento, quindi ci si scende da qui */
   function scendi() {
-    if (location.hash !== '#avvisi') return;
-    var n = 0;
+    if (location.hash.indexOf('#avvisi') !== 0) return;
+    /* i risultati arrivano DOPO e spingono giu' il riquadro: si riprova per 8 s,
+       e ci si ferma appena chi legge scorre o tocca da se' */
+    var toccato = false, fine = Date.now() + 8000;
+    function stop() { toccato = true; }
+    ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (e) { window.addEventListener(e, stop, { once: true, passive: true }); });
     (function prova() {
+      if (toccato) return;
       var b = $('avvisi-box');
-      if (b) { try { b.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (_) { b.scrollIntoView(); } return; }
-      if (++n < 40) setTimeout(prova, 250);
+      if (b) { var t = b.getBoundingClientRect().top; if (t < 0 || t > innerHeight * 0.5) b.scrollIntoView({ block: 'center' }); }
+      if (Date.now() < fine) setTimeout(prova, 400);
     })();
   }
   function parti() { monta(); scendi(); }

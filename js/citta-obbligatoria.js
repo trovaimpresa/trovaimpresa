@@ -66,8 +66,12 @@
 
   function conCitta(href, citta) {
     if (!citta) return href;
-    if (/[?&]citta=/.test(href)) return href;
-    return href + (href.indexOf('?') === -1 ? '?' : '&') + 'citta=' + encodeURIComponent(citta);
+    /* 16 dic 2026: il pezzo dopo «#» (es. #avvisi della nuvoletta) resta in fondo,
+       se no la città finiva dentro il cancelletto e si perdeva */
+    var cancello = '', i = href.indexOf('#');
+    if (i >= 0) { cancello = href.slice(i); href = href.slice(0, i); }
+    if (/[?&]citta=/.test(href)) return href + cancello;
+    return href + (href.indexOf('?') === -1 ? '?' : '&') + 'citta=' + encodeURIComponent(citta) + cancello;
   }
 
   // ---------------------------------------------------------------- pannello
@@ -222,7 +226,7 @@
   function homeConMeta(citta, url) {
     var base = 'index.html?citta=' + encodeURIComponent(citta);
     var pezzi = String(url || '').split('?');
-    var meta = pezzi[0].split('/').pop();
+    var meta = pezzi[0].split('#')[0].split('/').pop();
     if (!meta) return base;
     base += '&vai=' + encodeURIComponent(meta);
     var mest = '';
