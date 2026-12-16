@@ -211,10 +211,19 @@
      pulsante non usciva. Se la domanda c'e', il segnalino si aggiunge qui.
      La stessa riga sta in js/pannelli-ai.js e js/op-emilia.js. */
   var CHIEDE_ASSIST = /(?:vuoi|devo|posso|preferisci)[^?\n]{0,60}(?:pass|mand|gir|inoltr|segnal)[^?\n]{0,40}assistenza[^?\n]*\?/i;
+  /* ✦ 16 dic 2026 — unione delle 6 Emilia, passo 6: la domanda «vuoi che lo
+     passi all'assistenza?» la riconosce il nucleo (js/emilia.js, emilia.leggi),
+     uguale per tutte; senza nucleo vale la riga qui sopra. I segnalini qui
+     restano DENTRO il testo (i pulsanti stanno dove li mette Emilia): per
+     questo non si usa leggi().testo. L'ASPETTO della chat resta di questo file. */
+  function chiedeAssistenza(t) {
+    if (window.emilia && typeof window.emilia.leggi === 'function') return window.emilia.leggi(t).assistenza;
+    return /\[assistenza\]/i.test(t) || CHIEDE_ASSIST.test(t);
+  }
   function conSegnalino(t) {
     /* 15 dic 2026, pezzo 5: [non-so] serve solo al server (Casella di Emilia): a schermo mai */
     t = String(t == null ? '' : t).replace(/[ \t]*\[\s*non[\s-]?so\s*\][ \t]*/gi, ' ').replace(/[ \t]+$/gm, '');
-    return (!/\[assistenza\]/i.test(t) && CHIEDE_ASSIST.test(t)) ? t + ' [assistenza]' : t;
+    return (!/\[assistenza\]/i.test(t) && chiedeAssistenza(t)) ? t + ' [assistenza]' : t;
   }
   function testoRisposta(t) {
     return esc(pulisciMarkdown(conSegnalino(t))).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')
@@ -379,6 +388,20 @@
     var msg = 'Da Emilia — ho chiesto: «' + q + '»\n'
       + 'Emilia ha risposto: «' + r + '»\n\nMi serve una mano.';
     b.disabled = true; var prima = b.textContent; b.textContent = 'Lo sto mandando…';
+    /* ✦ 16 dic 2026 — passo 6: manda il nucleo (emilia.passa), stesso messaggio
+       e stessa riga (origine «gestionale»). Se il nucleo non c'e' si fa qui. */
+    if (window.emilia && typeof window.emilia.passa === 'function') {
+      var fatto = await window.emilia.passa(q, r, { sb: window._gc, extra: { origine: 'gestionale' } });
+      if (fatto) {
+        b.remove();
+        var ok1 = scrivi('ai', '<b class="em-fatto">✔️ Fatto.</b> Ho passato il problema all\'assistenza di TrovaImpresa.\nTi rispondono in «Assistenza diretta». Puoi continuare a lavorare.');
+        if (ok1) ok1.classList.add('em-ok');
+      } else {
+        b.disabled = false; b.textContent = prima;
+        apriAssistenzaConTesto(msg);
+      }
+      return;
+    }
     try {
       var c = window._gc;
       var ses = c && c.auth ? (await c.auth.getSession()).data.session : null;
@@ -1149,5 +1172,12 @@
   }
 })();
 
-/* ✦ 16 dic 2026 — pezzo 6: Emilia parla e ascolta (js/emilia-voce.js, un file per tutte le Emilia; senza ?v: resta a cache corta apposta) */
-(function(){try{if(window.emiliaVoce||document.querySelector('script[data-emv-file]'))return;var s=document.createElement('script');s.src='/js/emilia-voce.js';s.defer=true;s.setAttribute('data-emv-file','1');(document.head||document.documentElement).appendChild(s);}catch(_){}})();
+/* ✦ 16 dic 2026 — unione delle 6 Emilia, passo 6: il gestionale carica il
+   nucleo (js/emilia.js, senza ?v: cache corta apposta), che porta anche la voce.
+   Se il nucleo non si carica, la voce si carica da sola come prima. */
+(function(){try{
+  function voceDaSola(){try{if(window.emiliaVoce||document.querySelector('script[data-emv-file]'))return;var v=document.createElement('script');v.src='/js/emilia-voce.js';v.defer=true;v.setAttribute('data-emv-file','1');(document.head||document.documentElement).appendChild(v);}catch(_){}}
+  if(window.emilia||document.querySelector('script[data-emilia-nucleo]'))return;
+  var s=document.createElement('script');s.src='/js/emilia.js';s.defer=true;s.setAttribute('data-emilia-nucleo','1');
+  s.onerror=voceDaSola;(document.head||document.documentElement).appendChild(s);
+}catch(_){}})();

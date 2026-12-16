@@ -41,6 +41,17 @@ function nonSo(testo) {
   return { testo: c ? t.replace(SEGNO, ' ').replace(/[ \t]+\n/g, '\n').replace(/ {2,}/g, ' ').trim() : t, nonSo: c };
 }
 
+/* 16 dic 2026: nella Casella la risposta si legge pulita, senza segnalini
+   ([assistenza], [portami:…], [vai:…], [apri:…], [wa:…], [pagata:…], [racconto]).
+   Solo per il testo SALVATO: quello che va all'utente li tiene (servono ai pulsanti). */
+function senzaSegnalini(t) {
+  return String(t == null ? '' : t)
+    .replace(SEGNO, ' ')
+    .replace(/[ \t]*\[(?:assistenza|racconto)\][ \t]*/gi, ' ')
+    .replace(/[ \t]*\[(?:portami|vai|apri|wa|pagata):[a-zA-Z0-9_:-]{1,80}\][ \t]*/g, ' ')
+    .replace(/[ \t]+\n/g, '\n').replace(/ {2,}/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
+}
+
 /* stessa domanda = stesse parole, senza maiuscole, accenti e punteggiatura */
 function chiaveDi(domanda) {
   return String(domanda || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
@@ -74,7 +85,7 @@ async function registraNonSo(o) {
       body: JSON.stringify({
         dove: String(o.dove || 'sito').slice(0, 20),
         domanda,
-        risposta: String(o.risposta || '').trim().slice(0, 1500) || null,
+        risposta: senzaSegnalini(o.risposta).slice(0, 1500) || null,
         chiave
       })
     }), 2000);
@@ -85,4 +96,4 @@ async function registraNonSo(o) {
   }
 }
 
-module.exports = { nonSo, registraNonSo, chiaveDi, TETTO_GIORNO };
+module.exports = { nonSo, registraNonSo, chiaveDi, senzaSegnalini, TETTO_GIORNO };
