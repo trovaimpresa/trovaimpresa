@@ -533,7 +533,7 @@
     if(!wrap||!box)return;
     if(!docLavId||!sb||!sbUid){wrap.style.display="none";return;}
     wrap.style.display="";
-    const {data,error}=await sb.from("gest_foto").select("id,storage_path,nome_file,created_at")
+    const {data,error}=await sb.from("gest_foto").select("id,storage_path,nome_file,created_at,categoria")
       .eq("user_id",sbUid).eq("lavoro_id",docLavId).eq("tipo","documento")
       .order("created_at",{ascending:false});
     if(error){box.innerHTML='<div class="campo-aiuto" style="color:var(--attesa)">Non riesco a leggere i documenti: '+esc(error.message||"")+'</div>';return;}
@@ -543,7 +543,7 @@
       const quando2=d.created_at?new Date(d.created_at).toLocaleDateString("it-IT",{day:"numeric",month:"long",year:"numeric"}):"";
       return '<div class="doc-riga">'
         +'<span class="doc-ico">'+docCliIcona(nome)+'</span>'
-        +'<span class="doc-nome">'+esc(nome)+'<small>'+esc(quando2)+'</small></span>'
+        +'<span class="doc-nome">'+esc(nome)+'<small>'+esc((d.categoria?d.categoria+" · ":"")+quando2)+'</small></span>'
         +'<button type="button" class="btn" data-action="doc-cli-apri" data-id="'+esc(d.id)+'">Apri</button>'
         +'<button type="button" class="btn b-del" data-action="lav-doc-del" data-id="'+esc(d.id)+'">Elimina</button>'
         +'</div>';
@@ -552,6 +552,8 @@
   async function uploadDocLavoro(files){
     if(!files||!files.length||!docLavId)return;
     if(!sbUid){toast("Devi essere loggato");return;}
+    /* 16 dic 2026 — Rifiuti del cantiere: «Bolla del fornitore (DDT)» o «Formulario rifiuti (FIR)», se scelto dal pulsante */
+    const cat=window._lavDocCat||null;window._lavDocCat=null;
     let ok=0;
     for(const file of Array.from(files)){
       const pr=await preparaFileUpload(file);
@@ -562,7 +564,7 @@
       if(up){toast("Non caricato: "+up.message);continue;}
       /* ⚠️ come dappertutto: se la riga non si scrive, il file nel deposito
          resta orfano e non lo vede piu' nessuno. Si toglie subito. */
-      const {error:ins}=await sb.from("gest_foto").insert({user_id:sbUid,lavoro_id:docLavId,tipo:"documento",operatore:"Capo",storage_path:path,nome_file:pr.nome||safe});
+      const {error:ins}=await sb.from("gest_foto").insert(Object.assign({user_id:sbUid,lavoro_id:docLavId,tipo:"documento",operatore:"Capo",storage_path:path,nome_file:pr.nome||safe},cat?{categoria:cat}:{}));
       if(ins){await _fileOrfano("gestionale-foto",path);toast("Non registrato: "+ins.message);continue;}
       ok++;
     }

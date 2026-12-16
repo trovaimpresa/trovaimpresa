@@ -1191,7 +1191,7 @@
     }
     if(a==="forn-doc")return fornDocApri(id);
     if(a==="forn-doc-scegli"){const i=$("#forn-doc-file");if(i)i.click();return;}
-    if(a==="lav-doc-scegli"){const i=$("#lav-doc-file");if(i)i.click();return;}
+    if(a==="lav-doc-scegli"){/* 16 dic 2026 — Rifiuti del cantiere: il pulsante dice la categoria (DDT o FIR) */window._lavDocCat=(t&&t.dataset&&t.dataset.cat)||null;const i=$("#lav-doc-file");if(i)i.click();return;}
     if(a==="lav-doc-del")return lavDocElimina(id);
     if(a==="forn-doc-del")return fornDocElimina(id);
     if(a==="save-forn")return saveForn(id||null);

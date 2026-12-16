@@ -1041,9 +1041,13 @@
            smette di funzionare tutto insieme, in silenzio. -->
       <div class="sh-b">
       <div class="field campo-titolo" id="lav-doc-wrap" style="display:none"><label>📎 Documenti di questo lavoro</label>
-        <div class="sh-nota" style="margin-top:0">Visura, planimetria, elaborato, ricevuta di protocollo, capitolato, DURC: qui restano attaccati e non si perdono. PDF o foto, massimo 15 MB per file.</div>
+        <div class="sh-nota" style="margin-top:0">Visura, planimetria, elaborato, ricevuta di protocollo, capitolato, DURC${ruoloUtente==='professionista'?'':', bolle dei fornitori, formulari dei rifiuti'}: qui restano attaccati e non si perdono. PDF o foto, massimo 15 MB per file.</div>
         <div id="lav-doc-lista"></div>
-        <button type="button" class="btn quick-add" data-action="lav-doc-scegli">＋ Aggiungi documento</button>
+        <div class="doc-bott" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px">
+          <button type="button" class="btn quick-add" style="margin:0" data-action="lav-doc-scegli">＋ Aggiungi documento</button>
+          ${ruoloUtente==='professionista'?'':'<button type="button" class="btn quick-add" style="margin:0" data-action="lav-doc-scegli" data-cat="Bolla del fornitore (DDT)">＋ Bolla del fornitore (DDT)</button><button type="button" class="btn quick-add" style="margin:0" data-action="lav-doc-scegli" data-cat="Formulario rifiuti (FIR)">＋ Formulario rifiuti (FIR)</button>'}
+        </div>
+        ${ruoloUtente==='professionista'?'':'<div class="campo-aiuto">Il formulario dei rifiuti si fa sul sito RENTRI. Qui conservi la tua copia. <a href="https://www.rentri.gov.it/" target="_blank" rel="noopener">Apri RENTRI ↗</a></div>'}
       </div>
       </div>
       ${bloccoScadenzePratica()}
