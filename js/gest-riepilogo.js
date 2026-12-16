@@ -266,7 +266,7 @@
            usano l'indirizzo del cliente qui risultavano senza (4 invece di 5). */
         sb.from("gest_clienti").select("id,nome,indirizzo,cap,citta,prov,paese").eq("user_id",sbUid).or(_cliOr(mid)),
         sb.from("gest_preventivi").select("*").eq("user_id",sbUid).eq("mestiere_id",mid),
-        sb.from("gest_operatori").select("id,nome").eq("user_id",sbUid),
+        sb.from("gest_operatori").select("id,nome,tipo_contratto,pat_crediti").eq("user_id",sbUid),
         sb.from("gest_mezzi").select("id,nome,targa,categoria").eq("user_id",sbUid).or(_cliOr(mid)),
         sb.from("gest_mezzi_scadenze").select("mezzo_id,aperte,scadute,prossima_data,prossimo_titolo").eq("user_id",sbUid),
         sb.from("gest_scadenze").select("id,titolo,data_scadenza,stato,mezzo_id").eq("user_id",sbUid).eq("mestiere_id",mid),
@@ -689,6 +689,16 @@
                                   d:"Sotto 15 crediti non si può operare in cantiere",act:"rie-azienda"});
     else if(!_patNo&&patC!=null&&patC<20) DA.push({g:2,t:"Patente a crediti quasi al minimo — "+patC+" crediti",
                                   d:"Il minimo per operare in cantiere è 15",act:"rie-azienda"});
+    /* 16 dic 2026 — la patente a crediti di chi lavora con la sua partita IVA
+       (Squadra, contratto «Partita IVA (subappalto)»): stesse soglie */
+    if(!_patNo){
+      const _pv=OPE.filter(o=>/partita\s*iva/i.test(String(o.tipo_contratto||""))&&o.pat_crediti!=null&&isFinite(+o.pat_crediti));
+      const _sotto=_pv.filter(o=>+o.pat_crediti<15), _quasi=_pv.filter(o=>+o.pat_crediti>=15&&+o.pat_crediti<20);
+      if(_sotto.length)DA.push({g:1,male:1,t:nn(_sotto.length,"persona in squadra con la patente sotto il minimo","persone in squadra con la patente sotto il minimo"),
+        d:_sotto.map(o=>(o.nome||"Senza nome")+" ("+o.pat_crediti+")").join(", ")+": sotto 15 crediti non può entrare in cantiere",go:"squadra"});
+      if(_quasi.length)DA.push({g:2,t:nn(_quasi.length,"persona in squadra con la patente quasi al minimo","persone in squadra con la patente quasi al minimo"),
+        d:_quasi.map(o=>(o.nome||"Senza nome")+" ("+o.pat_crediti+")").join(", ")+": il minimo per il cantiere è 15",go:"squadra"});
+    }
     if(lavOggi.length)   DA.push({g:2,t:nn(lavOggi.length,"lavoro in programma oggi","lavori in programma oggi"),
                                   d:(lavOggi[0].descrizione||"Lavoro")+(lavOggi.length>1?" e altri":""),go:"lavori"});
     /* ⚠️ 21 agosto 2026 — IL TITOLO DICEVA UNA COSA E LA SCHEDA UN'ALTRA.

@@ -180,7 +180,7 @@
   const MANSIONI=["Muratore","Manovale","Capocantiere","Carpentiere","Ferraiolo","Piastrellista",
     "Imbianchino","Cartongessista","Elettricista","Idraulico","Fabbro","Falegname","Gruista",
     "Escavatorista","Autista","Operatore macchine","Geometra","Impiegato","Altro"];
-  const CONTRATTI=["Tempo indeterminato","Tempo determinato","Apprendistato","Part-time","Stagionale","A chiamata","Collaborazione","Altro"];
+  const CONTRATTI=["Tempo indeterminato","Tempo determinato","Apprendistato","Part-time","Stagionale","A chiamata","Collaborazione","Partita IVA (subappalto)","Altro"];
   /* 20 nov 2026 (studio, voce Collaboratori) — LE LISTE DELLO STUDIO.
      Il suggerimento grigio diceva «Es. Disegnatore CAD», ma la tendina offriva
      Muratore, Gruista, Escavatorista. E «Operaio / Preposto» nel ruolo dell'app.
@@ -478,15 +478,33 @@
       if(g<0)out.push({lab:v[0],giorni:g,scaduto:true,fin:v[2]||"scaduto"});
       else if(g<=30)out.push({lab:v[0],giorni:g,scaduto:false,fin:v[2]||"scaduto"});
     });
+    /* 16 dic 2026 — PATENTE A CREDITI DELLA PERSONA. Ce l'ha solo chi lavora
+       con la sua partita IVA (i dipendenti entrano con quella dell'impresa).
+       Sotto 15 crediti non entra in cantiere (art. 27 D.Lgs 81/2008):
+       avviso gia' sotto 20, come per la patente dell'impresa nel Riepilogo.
+       «testo» = la frase pronta, perche' qui non ci sono giorni da contare. */
+    const pc=dipPatCrediti(o);
+    if(pc!=null&&pc<15)out.push({lab:"Patente a crediti",scaduto:true,fin:"sotto il minimo ("+pc+(pc===1?" credito":" crediti")+")",testo:"Patente a crediti sotto il minimo ("+pc+(pc===1?" credito":" crediti")+")"});
+    else if(pc!=null&&pc<20)out.push({lab:"Patente a crediti",scaduto:false,giorni:null,testo:"Patente a crediti quasi al minimo ("+pc+" crediti)"});
     return out;
   }
+  /* chi lavora con la sua partita IVA (contratto «Partita IVA (subappalto)») */
+  function dipPiva(tc){ return /partita\s*iva/i.test(String(tc||"")); }
+  /* i crediti della persona, solo se conta (non allo studio, solo a P.IVA) */
+  function dipPatCrediti(o){
+    if(!o||_sqPro()||!dipPiva(o.tipo_contratto))return null;
+    if(o.pat_crediti==null||o.pat_crediti==="")return null;
+    const c=Number(o.pat_crediti); return isFinite(c)?c:null;
+  }
+  /* la frase di un avviso che non e' «scaduto» */
+  function dipAvvTesto(x){ return x.testo||(x.lab+" fra "+x.giorni+" gg"); }
   /* Pallino riassuntivo da mettere in tabella e nelle card. */
   function dipBadge(o){
     const a=dipAvvisi(o);
     if(!a.length)return '<span class="stato fatto">In regola</span>';
     const scaduti=a.filter(function(x){return x.scaduto;});
-    if(scaduti.length)return '<span class="stato da_fare" style="background:#fdecea;color:#b3261e" title="'+esc(scaduti.map(function(x){return x.lab;}).join(", "))+'">'+scaduti.length+' scadut'+(scaduti.length>1?'i':'o')+'</span>';
-    return '<span class="stato da_fare" style="background:#fdf3e3;color:#b26a00" title="'+esc(a.map(function(x){return x.lab+" fra "+x.giorni+" gg";}).join(", "))+'">In scadenza</span>';
+    if(scaduti.length)return '<span class="stato da_fare" style="background:#fdecea;color:#b3261e" title="'+esc(scaduti.map(function(x){return x.testo||x.lab;}).join(", "))+'">'+((scaduti.length===1&&scaduti[0].testo)?"Patente sotto il minimo":scaduti.length+' scadut'+(scaduti.length>1?'i':'o'))+'</span>';
+    return '<span class="stato da_fare" style="background:#fdf3e3;color:#b26a00" title="'+esc(a.map(dipAvvTesto).join(", "))+'">'+(a.every(function(x){return x.testo;})?"Patente quasi al minimo":"In scadenza")+'</span>';
   }
   /* Legge tutti i campi nuovi dal modulo. Vuoto diventa null, non stringa vuota:
      così le colonne data non danno errore su Postgres. */
@@ -495,6 +513,12 @@
      sia per "abc" o "o22,50" (un refuso). I due casi vanno distinti QUI, se no
      un dito scivolato azzerava il costo con il messaggio "Aggiornato ✔" e da
      quel momento i lavori di quella persona perdevano la manodopera. */
+  function dipPatLeggi(){
+    const e=$("#d-pat-c"); if(!e)return undefined;
+    const t=String(e.value||"").trim(); if(t==="")return null;
+    const x=Number(t.replace(",","."));
+    return (isFinite(x)&&x>=0)?Math.round(x):undefined;   /* scritto male: non si cancella quello buono */
+  }
   function dipCostoStorto(){
     const e=$("#d-costo"); if(!e)return "";
     const t=String(e.value||"").trim();
@@ -564,7 +588,11 @@
       data_assunzione:o(v("#d-assunzione")),
       tipo_contratto:o(v("#d-contratto")),
       emergenza_nome:o(v("#d-emerg-nome")),
-      emergenza_telefono:o(v("#d-emerg-tel"))
+      emergenza_telefono:o(v("#d-emerg-tel")),
+      /* 16 dic 2026 — patente a crediti della persona (solo P.IVA, non allo studio).
+         Casella che non esiste = undefined = la colonna non si tocca. */
+      pat_numero:($("#d-pat-n")?o(v("#d-pat-n")):undefined),
+      pat_crediti:dipPatLeggi()
     };
   }
   /* Copia link, WhatsApp e Rimuovi accesso esistono solo se la persona ha un
@@ -679,7 +707,7 @@
       ? '<span class="nota-scaduta"></span>'+"⚠ "+esc(scaduti.length===1
                  ? (scaduti[0].lab+" "+scaduti[0].fin)
                  : (scaduti.map(x=>x.lab).join(", ")+" scaduti"))
-      : (av.length?"⏳ "+esc(av.map(x=>x.lab+" fra "+x.giorni+" gg").join(", ")):"");
+      : (av.length?"⏳ "+esc(av.map(dipAvvTesto).join(", ")):"");
     return schedaJob({
       tono, titolo:esc(o.nome),
       destra:`<span class="stato ${o.attivo?"fatto":"bozza"}">${dipStato(o)}</span>`+dipNuovi(o),
@@ -904,6 +932,16 @@ ${vecchi?`
           </div>
         </details>
       </div>
+      ${_sqPro()?"":`
+      <div class="sh-b" id="d-pat-b"${dipPiva(op.tipo_contratto)?"":' hidden'}>
+        <div class="sh-tit">🛡️ Patente a crediti</div>
+        <div class="row2">
+          <div class="field"><label>Numero patente</label><input id="d-pat-n" value="${esc(op.pat_numero||"")}" placeholder="Come sul portale INL"></div>
+          <div class="field"><label>Crediti attuali</label><input type="number" id="d-pat-c" inputmode="numeric" min="0" max="100" value="${op.pat_crediti!=null?op.pat_crediti:""}" placeholder="30" style="max-width:160px"></div>
+        </div>
+        <div id="d-pat-avv"></div>
+        <div class="sh-nota">Esce solo per chi lavora con la sua partita IVA. <b class="az-rosso">Sotto 15 non può entrare in cantiere</b>. Il Riepilogo ti avvisa già sotto 20.</div>
+      </div>`}
 
       </div></div>`,
       ctrTastoHTML('operatore')
@@ -912,6 +950,19 @@ ${vecchi?`
     ctrAscolta('operatore');
     docInizia(isNew?null:op);
     $("#d-ruolo").onchange=applyRuoloPreset;
+    /* 16 dic 2026 — patente a crediti: il riquadro c'e' solo per la partita IVA */
+    (function(){
+      const b=$("#d-pat-b"),c=$("#d-contratto"),n=$("#d-pat-c"),a=$("#d-pat-avv");
+      if(!b||!c)return;
+      const avv=function(){
+        if(!a)return;
+        const t=String(n&&n.value||"").trim(),x=Number(t);
+        a.innerHTML=(t===""||!isFinite(x))?"":(x<15?'<div class="sqg-avv rosso" style="margin-top:10px">⚠️ Patente sotto il minimo — '+x+(x===1?' credito':' crediti')+'</div>':(x<20?'<div class="sqg-avv giallo" style="margin-top:10px">⚠️ Patente quasi al minimo — '+x+' crediti</div>':""));
+      };
+      c.addEventListener("input",function(){ b.hidden=!dipPiva(c.value); });
+      if(n)n.addEventListener("input",avv);
+      avv();
+    })();
     $$("#d-perms input[data-perm]").forEach(ch=>ch.addEventListener("change",permAvviso));
     if(isNew){applyRuoloPreset();}
     else{

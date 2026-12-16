@@ -114,10 +114,10 @@ function sqgCard(o) {
   /* 20 nov 2026 — la scheda del titolare («Tu»): niente Messaggi, niente invito */
   const io = (typeof dipSonoIo === "function") && dipSonoIo(o);
   let avviso = "";
-  if (scaduti.length) avviso = '<div class="sqg-avv rosso">' + esc(scaduti.length === 1 ? scaduti[0].lab + " " + scaduti[0].fin : scaduti.map(function (x) { return x.lab; }).join(", ") + ": scaduti") + '</div>';
+  if (scaduti.length) avviso = '<div class="sqg-avv rosso">' + esc(scaduti.length === 1 ? (scaduti[0].testo || scaduti[0].lab + " " + scaduti[0].fin) : scaduti.map(function (x) { return x.lab; }).join(", ") + ": scaduti") + '</div>';
   /* 18 nov 2026 — con una cosa scaduta, quella che sta per scadere spariva */
   const vicini = av.filter(function (x) { return !x.scaduto; });
-  if (vicini.length) avviso += '<div class="sqg-avv giallo">' + esc(vicini.map(function (x) { return x.lab + " fra " + x.giorni + (x.giorni === 1 ? " giorno" : " giorni"); }).join(", ")) + '</div>';
+  if (vicini.length) avviso += '<div class="sqg-avv giallo">' + esc(vicini.map(function (x) { return x.testo || (x.lab + " fra " + x.giorni + (x.giorni === 1 ? " giorno" : " giorni")); }).join(", ")) + '</div>';
   /* le altre azioni (link, QR, rimuovi, elimina) restano nel menu coi tre puntini */
   let altro = "";
   if (typeof dipVoci === "function" && typeof SCHEDA_MENU !== "undefined") {
