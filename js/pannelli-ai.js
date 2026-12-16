@@ -118,7 +118,9 @@ async function chiediSupportoAI() {
       /* 11 dic 2026 — EMILIA: il segnalino [assistenza] diventa il pulsante
          «Sì, mandalo all'assistenza» (come nel gestionale, js/gest-chat.js). */
       /* 11 dic 2026 — pulsante sicuro: se chiede «vuoi che lo passi all'assistenza?» senza segnalino, esce lo stesso */
-      const conPulsante = /\[assistenza\]/i.test(data.risposta) || /(?:vuoi|devo|posso|preferisci)[^?\n]{0,60}(?:pass|mand|gir|inoltr|segnal)[^?\n]{0,40}assistenza[^?\n]*\?/i.test(data.risposta);
+      /* 16 dic 2026: il segnalino lo legge il NUCLEO js/emilia.js (uguale per tutte le Emilia) */
+      const E = await _emNucleo().catch(function () { return _emRiserva; });
+      const conPulsante = E.leggi(data.risposta).assistenza;
       const pulito = String(data.risposta).replace(/\s*\[assistenza\]\s*/gi, '\n').trim();
       /* 16 dic 2026 — «Portami lì»: nella storia i segnalini RESTANO com'erano.
          (Provato dal vivo: se diventavano «(Nome della card)», Emilia copiava
@@ -134,9 +136,7 @@ async function chiediSupportoAI() {
         if (!EM_POSTI[k] || portami.length >= 2) return ' ';
         portami.push(k); return '\n@@PORTAMI' + (portami.length - 1) + '@@\n';
       }).trim();
-      let html = (typeof window.testoAI === 'function')
-        ? window.testoAI(senzaSegnalini)
-        : escHtml(senzaSegnalini).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
+      let html = E.html(senzaSegnalini);
       portami.forEach(function (k, n) {
         const b = '<button type="button" class="em-portami" data-portami="' + k + '">' + (EM_POSTI[k].scrive ? '\u2726 Te la scrivo io: ' : 'Portami lì: ') + escHtml(EM_POSTI[k].nome) + ' →</button>';
         if (html.indexOf('@@PORTAMI' + n + '@@') >= 0) html = html.replace('@@PORTAMI' + n + '@@', b);
@@ -230,35 +230,22 @@ function emiliaPortami(k) {
 /* ✨ 11 dic 2026 — EMILIA MANDA LEI IL PROBLEMA (come nel gestionale).
    Un clic: la riga va in `supporto_messaggi` col testo «Da Emilia — …»
    (cosi' il trigger la mette anche nella «Casella di Emilia» del pannello
-   admin, sql/2026-12-11-emilia-casella.sql) e l'email parte da
-   `supporto-avviso`. Il messaggio si vede anche nella linguetta «Messaggi».
-   ⛔ `.select('id')`: una scrittura fermata dai permessi torna «riuscita» a
-      vuoto. Se non torna la riga, il pulsante resta e si dice di riprovare. */
+   admin) e l'email parte da `supporto-avviso`. Il messaggio si vede anche
+   nella linguetta «Messaggi».
+   16 dic 2026: la scrittura la fa il NUCLEO (emilia.passa, con `.select('id')`):
+   se non torna la riga, il pulsante resta e si dice di riprovare. */
 async function emiliaPassa(b, domanda, risposta) {
   if (!b || b.disabled) return;
-  let r = String(risposta || '').trim();
-  if (r.length > 600) r = r.slice(0, 600) + '…';
-  const msg = 'Da Emilia — ho chiesto: «' + String(domanda || '').trim() + '»\n'
-    + 'Emilia ha risposto: «' + r + '»\n\nMi serve una mano.';
   const prima = b.textContent;
   b.disabled = true; b.textContent = 'Lo sto mandando…';
-  try {
-    const { data: { session } } = await sb.auth.getSession();
-    if (!session) throw new Error('senza sessione');
-    const { data: nuovo, error } = await sb.from('supporto_messaggi')
-      .insert({ user_id: session.user.id, da_admin: false, messaggio: msg, letto: false })
-      .select('id');
-    if (error || !nuovo || !nuovo.length) throw new Error('non scritto');
-    try {
-      fetch('/.netlify/functions/supporto-avviso', { method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + session.access_token },
-        body: JSON.stringify({ msg_id: nuovo[0].id }) }).catch(function () {});
-    } catch (_) {}
+  let fatto = false;
+  try { const E = await _emNucleo(); fatto = await E.passa(domanda, risposta, { sb: sb }); } catch (_) {}
+  if (fatto) {
     b.remove();
     const ok = _aiBolla('<b class="em-fatto">✔️ Fatto.</b> Ho passato il problema all\'assistenza di TrovaImpresa. Ti rispondono in «Messaggi».<br><button type="button" class="em-apri">Apri Messaggi</button>', false, true);
     const ap = ok && ok.querySelector('.em-apri');
     if (ap) ap.onclick = function () { if (typeof mostraPezzoSupporto === 'function') mostraPezzoSupporto('chat'); if (typeof scrollSupporto === 'function') setTimeout(scrollSupporto, 200); };
-  } catch (e) {
+  } else {
     b.disabled = false; b.textContent = prima;
     _aiBolla('Non sono riuscita a mandarlo. Riprova, oppure scrivi tu in «Messaggi».', false, false);
   }
@@ -266,5 +253,26 @@ async function emiliaPassa(b, domanda, risposta) {
 
 function escHtml(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 
-/* ✦ 16 dic 2026 — pezzo 6: Emilia parla e ascolta (js/emilia-voce.js, un file per tutte le Emilia; senza ?v: resta a cache corta apposta) */
-(function(){try{if(window.emiliaVoce||document.querySelector('script[data-emv-file]'))return;var s=document.createElement('script');s.src='/js/emilia-voce.js';s.defer=true;s.setAttribute('data-emv-file','1');(document.head||document.documentElement).appendChild(s);}catch(_){}})();
+/* ✦ 16 dic 2026 — IL NUCLEO DI EMILIA (js/emilia.js: segnalini, «mandalo
+   all'assistenza», voce). Si carica subito; chi lo usa lo aspetta con _emNucleo().
+   Senza ?v: resta a cache corta apposta (come js/emilia-voce.js, che carica lui). */
+function _emNucleo() {
+  if (window.emilia) return Promise.resolve(window.emilia);
+  return new Promise(function (ok, no) {
+    let s = document.querySelector('script[data-emilia-nucleo]');
+    if (!s) {
+      s = document.createElement('script'); s.src = '/js/emilia.js'; s.setAttribute('data-emilia-nucleo', '1');
+      (document.head || document.documentElement).appendChild(s);
+    }
+    s.addEventListener('load', function () { window.emilia ? ok(window.emilia) : no(new Error('nucleo')); });
+    s.addEventListener('error', function () { no(new Error('nucleo')); });
+    setTimeout(function () { window.emilia ? ok(window.emilia) : no(new Error('nucleo')); }, 8000);
+  });
+}
+_emNucleo().catch(function () {});
+/* se il nucleo non arrivasse, la risposta si legge lo stesso (senza pulsanti) */
+const _emRiserva = {
+  leggi: function (t) { return { assistenza: false, testo: String(t || '').replace(/\s*\[[a-z-]+(?::[a-z_:]+)?\]\s*/gi, ' ').trim() }; },
+  html: function (t) { return (typeof window.testoAI === 'function') ? window.testoAI(String(t || '')) : escHtml(t).replace(/\n/g, '<br>'); },
+  passa: async function () { return false; }
+};
