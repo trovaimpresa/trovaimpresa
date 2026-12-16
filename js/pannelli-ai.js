@@ -150,7 +150,8 @@ async function chiediSupportoAI() {
         const b = document.createElement('button');
         b.type = 'button'; b.className = 'em-manda';
         b.textContent = 'Sì, mandalo all\'assistenza';
-        b.onclick = function () { emiliaPassa(b, testo, pulito); };
+        /* 16 dic 2026: all'assistenza va il testo SENZA segnalini ([portami:…] ecc.) */
+        b.onclick = function () { emiliaPassa(b, testo, E.leggi(pulito).testo); };
         attesa.appendChild(document.createElement('br'));
         attesa.appendChild(b);
         const box = document.getElementById('ai-msgs');

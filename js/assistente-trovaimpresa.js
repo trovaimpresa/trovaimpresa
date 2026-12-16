@@ -174,6 +174,14 @@ function assistenteQuiCiSta(){
     d.textContent = testo;
     body.appendChild(d);
   }
+  /* 16 dic 2026 (unione delle Emilia, passo 4): i segnalini [assistenza] [non-so]
+     [portami:…] li toglie il NUCLEO js/emilia.js, uguale per tutte le Emilia.
+     Il visitatore non ha accesso: «mandalo all'assistenza» (emilia.passa) qui NON
+     c'è. Se il nucleo non è arrivato, si tolgono qui allo stesso modo. */
+  function senzaSegnalini(t) {
+    if (window.emilia && typeof window.emilia.leggi === 'function') return window.emilia.leggi(t).testo;
+    return String(t || '').replace(/\s*\[[a-z-]+(?::[a-z_:]+)?\]\s*/gi, ' ').trim();
+  }
   function bottoneIndietro() {
     btn('Torna al menu', schermataIniziale, true);
   }
@@ -261,13 +269,13 @@ function assistenteQuiCiSta(){
     pulisci();
     /* 15 dic 2026: Emilia risponde anche su COME SI USA il sito (manuale comune) */
     if (dato && typeof dato.aiuto === 'string' && dato.aiuto) {
-      msg(dato.aiuto);
+      msg(senzaSegnalini(dato.aiuto));
       if (dato.link && dato.link.url && dato.link.url.charAt(0) === '/') link(dato.link.testo || 'Apri', dato.link.url.slice(1));
       bottoneIndietro();
       return;
     }
     if (!dato || !PAGINE_RICERCA.includes(dato.pagina)) return fallback();
-    if (dato.motivo) msg(dato.motivo);
+    if (dato.motivo) msg(senzaSegnalini(dato.motivo));
     /* la città la controlla ai-orienta (solo le 106 nostre): qui si mette nel link */
     const dove = dato.citta ? '?citta=' + encodeURIComponent(dato.citta) : '';
     link(dato.citta ? 'Vai alla ricerca a ' + dato.citta : 'Vai alla ricerca', dato.pagina + dove);
@@ -403,5 +411,14 @@ function assistenteQuiCiSta(){
   }
 })();
 
-/* ✦ 16 dic 2026 — pezzo 6: Emilia parla e ascolta (js/emilia-voce.js, un file per tutte le Emilia; senza ?v: resta a cache corta apposta) */
-(function(){try{if(window.emiliaVoce||document.querySelector('script[data-emv-file]'))return;var s=document.createElement('script');s.src='/js/emilia-voce.js';s.defer=true;s.setAttribute('data-emv-file','1');(document.head||document.documentElement).appendChild(s);}catch(_){}})();
+/* ✦ 16 dic 2026 — il NUCLEO di Emilia (js/emilia.js: segnalini, scritta a mano;
+   carica lui js/emilia-voce.js, «Parla»). Senza ?v: resta a cache corta apposta.
+   Se il nucleo non si carica, la voce si carica da sola come prima.
+   L'ASPETTO resta qui (CSS sopra): deve battere i !important di index.html. */
+(function(){try{
+  if(!window.__assistenteTI)return;
+  function voceDaSola(){try{if(window.emiliaVoce||document.querySelector('script[data-emv-file]'))return;var v=document.createElement('script');v.src='/js/emilia-voce.js';v.defer=true;v.setAttribute('data-emv-file','1');(document.head||document.documentElement).appendChild(v);}catch(_){}}
+  if(window.emilia||document.querySelector('script[data-emilia-nucleo]'))return;
+  var s=document.createElement('script');s.src='/js/emilia.js';s.defer=true;s.setAttribute('data-emilia-nucleo','1');
+  s.onerror=voceDaSola;(document.head||document.documentElement).appendChild(s);
+}catch(_){}})();
