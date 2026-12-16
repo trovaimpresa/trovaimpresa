@@ -89,7 +89,18 @@
     + '#em-box .emv-riga+#em-scrivi{border-top:0}'
     + '@media(max-width:880px){#chat .emv{display:flex;width:100%}#chat .emv-b{flex:1}}'
     + '#ope-scrivi .emv-b{min-height:56px;font-size:19px;border-radius:16px}'
-    + '#ti-body .emv-riga{margin:10px 0 0}';
+    + '#ti-body .emv-riga{margin:10px 0 0}'
+    /* 16 dic 2026: le 3 scelte di Alex (come usare Emilia) */
+    + '.emv.emv-con-modi{display:flex;flex-direction:column;align-items:stretch;gap:8px;width:100%;flex:1 1 100%}'
+    + '.emv-modi{display:flex;gap:6px;width:100%}'
+    + '.emv-m{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:6px 8px;border-radius:12px;border:2px solid #e7d6f3;'
+    +   'background:#fff;color:#6d2e8f;font:inherit;font-size:15px;font-weight:700;line-height:1.15;cursor:pointer;text-align:center;box-sizing:border-box}'
+    + '.emv-m svg{width:20px;height:20px;flex:0 0 20px}'
+    + '.emv-m:hover{background:#f6effb}'
+    + '.emv-m[aria-checked=true]{background:#6d2e8f;border-color:#6d2e8f;color:#fff}'
+    + '.emv-b[hidden]{display:none!important}'
+    + '.emv-az{display:flex;gap:8px;width:100%}.emv-az .emv-b{flex:1}.emv-az:empty{display:none}'
+    + '@media(max-width:480px){.emv-m{flex-direction:column;gap:2px;font-size:14px;padding:6px 4px}}';
   var st = document.createElement('style'); st.textContent = css; (document.head || document.documentElement).appendChild(st);
 
   /* ---------- LA VOCE DI EMILIA ---------- */
@@ -140,6 +151,26 @@
   }
 
   var parlaOra = false, tuttiAscolta = [];
+  /* ---------- COME USARE EMILIA (16 dic 2026, scelta di Alex) ----------
+     3 pulsanti in tutte le Emilia: «Scrivi e leggi» (come prima), «Scrivi e
+     ascolta» (scrivi, la risposta si legge a voce da sola), «Parla e ascolta»
+     (tutto a voce). Uno solo per tutte, resta sul dispositivo (localStorage). */
+  var MODI = [
+    { k: 'leggi', t: 'Scrivi e leggi', ico: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>' },
+    { k: 'ascolta', t: 'Scrivi e ascolta', ico: CASSA },
+    { k: 'parla', t: 'Parla e ascolta', ico: MIC }
+  ];
+  function leggiModo() {
+    var m = ''; try { m = localStorage.getItem('emiliaModo') || ''; } catch (_) {}
+    if (m === 'parla' && !SR) m = 'ascolta';
+    return /^(leggi|ascolta|parla)$/.test(m) ? m : 'leggi';
+  }
+  var modoOra = leggiModo(), tuttiModi = [];
+  function mettiModo(m) {
+    modoOra = m; try { localStorage.setItem('emiliaModo', m); } catch (_) {}
+    if (m === 'leggi') zitta();
+    tuttiModi.forEach(function (f) { f(); });
+  }
   function aggiornaAscolta() {
     tuttiAscolta.forEach(function (b) {
       b.classList.toggle('emv-on', parlaOra);
@@ -191,19 +222,34 @@
     casella.dataset.emv = '1';
     casella.setAttribute('data-no-dettato', '');     /* niente secondo microfono di js/gest-dettato.js */
     var dove = P.mic(casella, inv) || {};
-    var box = document.createElement('span');
-    box.className = 'emv' + (dove.riga ? ' emv-riga' : '');
+    if (!TTS) return;                                /* senza voce niente scelte: si scrive e si legge */
+    var box = document.createElement('div');
+    box.className = 'emv emv-con-modi' + (dove.riga ? ' emv-riga' : '');
     box.setAttribute('data-emv', P.nome);
+    var modi = document.createElement('div'); modi.className = 'emv-modi'; modi.setAttribute('role', 'radiogroup'); modi.setAttribute('aria-label', 'Come vuoi usare Emilia');
+    MODI.forEach(function (m) {
+      if (m.k === 'parla' && !SR) return;
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'emv-m'; b.setAttribute('role', 'radio'); b.setAttribute('data-modo', m.k);
+      b.innerHTML = m.ico + '<span>' + m.t + '</span>';
+      b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); sblocca(); mettiModo(m.k); });
+      modi.appendChild(b);
+    });
+    box.appendChild(modi);
+    var az = document.createElement('div'); az.className = 'emv-az'; box.appendChild(az);
     var bMic = null, bAsc = null;
     if (SR) {
       bMic = document.createElement('button'); bMic.type = 'button'; bMic.className = 'emv-b emv-mic';
-      box.appendChild(bMic);
+      az.appendChild(bMic);
     }
-    if (TTS && !dove.senzaAscolta) {
-      bAsc = document.createElement('button'); bAsc.type = 'button'; bAsc.className = 'emv-b emv-asc';
-      box.appendChild(bAsc); tuttiAscolta.push(bAsc);
+    bAsc = document.createElement('button'); bAsc.type = 'button'; bAsc.className = 'emv-b emv-asc';
+    az.appendChild(bAsc); tuttiAscolta.push(bAsc);
+    /* cosa si vede in ogni modo: leggi = niente; ascolta = «Ascolta»; parla = «Parla» + «Ascolta» */
+    function mostraModo() {
+      Array.prototype.forEach.call(modi.children, function (b) { b.setAttribute('aria-checked', b.getAttribute('data-modo') === modoOra ? 'true' : 'false'); });
+      if (bMic) bMic.hidden = modoOra !== 'parla';
+      bAsc.hidden = modoOra === 'leggi';
     }
-    if (!bMic && !bAsc) return;
+    tuttiModi.push(mostraModo); mostraModo();
     if (dove.primaDi && dove.primaDi.parentNode) dove.primaDi.parentNode.insertBefore(box, dove.primaDi);
     else if (dove.dopo && dove.dopo.parentNode) dove.dopo.parentNode.insertBefore(box, dove.dopo.nextSibling);
     else inv.parentNode.insertBefore(box, inv);
@@ -229,6 +275,19 @@
       guardaRisposta(stato);
       inv.click();
     }
+
+    /* «Scrivi e ascolta» / «Parla e ascolta»: anche chi SCRIVE e manda col suo
+       pulsante o con Invio si sente la risposta (manda() segna da sé: niente doppioni) */
+    function scrittaMandata() {
+      if (modoOra === 'leggi' || stato.aspetta) return;
+      sblocca();
+      var lista = trova(P.lista) || (P.nome === 'consiglia' ? casella.closest('.emc').querySelector(P.lista) : null);
+      var r = lista ? rispostaDi(P, lista) : null;
+      stato.aspetta = { lista: lista, el: r && r.el, testo: r ? r.testo : '', quando: Date.now() };
+      guardaRisposta(stato);
+    }
+    inv.addEventListener('click', function () { if ((casella.value || '').trim()) scrittaMandata(); }, true);
+    casella.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey && (casella.value || '').trim()) scrittaMandata(); }, true);
 
     if (bMic) bMic.addEventListener('click', function (e) {
       e.preventDefault(); e.stopPropagation();
