@@ -6627,3 +6627,20 @@ body .wrap section .tab-tot span, body .wrap section .tab-tot b{ color:#fff !imp
   #chat .em-testa{ padding:4px 4px 10px; }
   #chat .asst-msg.suo{ padding-left:44px!important; }
 }
+
+/* 16 dic 2026 — EMILIA TI CERCA LEI (pezzo 4): il primo messaggio con le cose da fare oggi (solo dentro #chat).
+   Colori e angoli sono le variabili di sempre (--err, --attesa, --bordo, --r): niente di nuovo. Testi 16-19 px. */
+#chat .em-oggi-tit{ font-size:19px; font-weight:700; color:var(--testo); margin:0 0 4px; line-height:1.35; }
+#chat .em-oggi-sotto{ font-size:16px; color:var(--testo-2); margin:0 0 12px; }
+#chat .asst-msg[data-oggi]{ white-space:normal; }
+#chat .em-oggi-riga{ display:block; background:var(--card); border:1px solid var(--bordo); border-left:5px solid var(--attesa); border-radius:var(--r); padding:12px 14px; margin:10px 0 0; white-space:normal; }
+#chat .em-oggi-riga.grave{ border-left-color:var(--err); background:var(--err-bg); }
+/* il gestionale mette il bordo blu scuro a tutte le scatole (gest-bordo-blu.js, !important): lo tengo, e sopra rimetto la striscia a sinistra */
+html body #chat .em-oggi-riga.em-oggi-riga{ border:2px solid #0a2a4d!important; border-left:7px solid var(--attesa)!important; }
+html body #chat .em-oggi-riga.grave.grave{ border-left-color:var(--err)!important; }
+#chat .em-oggi-riga.attesa{ border-left-color:var(--attesa); background:var(--attesa-bg); }
+#chat .em-oggi-t{ display:block; font-size:17px; font-weight:700; color:var(--testo); line-height:1.35; }
+#chat .em-oggi-d{ display:block; font-size:16px; color:var(--testo-2); margin-top:2px; line-height:1.4; }
+#chat .em-oggi-riga .chip{ margin:8px 10px 0 0!important; }
+#chat .em-oggi-fine{ font-size:16px; color:var(--testo-2); margin:12px 0 0; }
+@media(max-width:560px){ #chat .em-oggi-tit{ font-size:18px; } #chat .em-oggi-riga .chip{ width:100%; margin-right:0!important; text-align:center; } }

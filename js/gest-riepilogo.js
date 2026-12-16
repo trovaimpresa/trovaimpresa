@@ -769,6 +769,56 @@
     };
     DA.sort(function(a,b){ return _quantoUrge(a)-_quantoUrge(b); });
 
+    /* ============================================================
+       16 dic 2026 — «EMILIA TI CERCA LEI» (pezzo 4)
+       Le cose da fare OGGI, con id e pulsanti, per il primo messaggio di
+       Emilia in «Emilia assistenza» (js/gest-chat.js, mostraOggi).
+       ⛔ NON calcola niente di nuovo: usa le liste gia' fatte qui sopra
+       (scadute, ritardo, prevFermi, scScadute, integr), cosi' i numeri
+       sono gli stessi della pagina di partenza. La chat si limita a scriverli.
+       ⚠️ I pulsanti sono quelli che la chat sa gia' fare: data-apri (lav,
+       prev, fatt, scad) e data-pagata. Un tipo nuovo va insegnato li'.
+       ============================================================ */
+    try{
+      const _nomeCli=id=>{const c=CLI.find(x=>String(x.id)===String(id));return c&&c.nome?String(c.nome).trim():"";};
+      const _gg=(n,u,t)=>n+" "+(n===1?u:t);
+      const _corto=t=>{t=String(t||"").replace(/\s+/g," ").trim();return t.length>60?t.slice(0,57).trim()+"…":t;};
+      const _R=[];                       /* {g, t, d, b:[{k:'apri'|'pagata', tipo, id}], cat} */
+      const _n={f:0,l:0,p:0,s:0,i:0};
+      scadute.slice().sort((a,b)=>String(a.data||"").localeCompare(String(b.data||""))).forEach((f,i)=>{
+        _n.f++; if(i>=3)return;
+        const sc=scadenza(f), gg=sc?Math.max(-_giorniA(sc),0):0, cn=_nomeCli(f.cliente_id);
+        _R.push({g:1,cat:"f",t:"Fattura "+(f.numero?("n. "+f.numero+"/"+fattAnno(f)):"senza numero")+(cn?" · "+cn:"")+" · "+eur(totaleFatt(f)),
+                 d:gg?"Scaduta da "+_gg(gg,"giorno","giorni"):"Scade oggi",
+                 b:[{k:"apri",tipo:"fatt",id:f.id},{k:"pagata",id:f.id}]});
+      });
+      integr.forEach((l,i)=>{ _n.i++; if(i>=2)return;
+        _R.push({g:1,cat:"i",t:"Integrazioni da mandare al Comune: "+_corto(l.descrizione||"Pratica"),d:"Se non le mandi in tempo la pratica si archivia",b:[{k:"apri",tipo:"lav",id:l.id}]}); });
+      ritardo.filter(l=>!(_proRie&&l.pratica_stato==="integrazioni")).forEach((l,i)=>{
+        _n.l++; if(i>=2)return;
+        const gg=l.data_prevista?Math.max(-_giorniA(l.data_prevista),0):0;
+        _R.push({g:1,cat:"l",t:(_proRie?"Pratica":"Lavoro")+" in ritardo: "+_corto(l.descrizione||l.dove||"senza nome"),
+                 d:gg?"Era prevista "+_gg(gg,"giorno","giorni")+" fa":"La data prevista è passata",b:[{k:"apri",tipo:"lav",id:l.id}]});
+      });
+      const _sc7=scAperte.filter(x=>!x.mezzo_id&&x.data_scadenza>=oggi&&x.data_scadenza<=lim7);
+      scScadute.forEach((x,i)=>{ _n.s++; if(i>=2)return;
+        const gg=Math.max(-_giorniA(x.data_scadenza),0);
+        _R.push({g:1,cat:"s",t:"Scadenza passata: "+(x.titolo||"Scadenza")+(x._persona?" · "+x._nome:""),d:gg?"Da "+_gg(gg,"giorno","giorni"):"",b:x.id&&!x._persona?[{k:"apri",tipo:"scad",id:x.id}]:[{k:"vai",sez:"scadenzario"}]}); });
+      prevFermi.forEach((p,i)=>{ _n.p++; if(i>=2)return;
+        const gg=p.data?Math.max(-_giorniA(p.data),0):0, cn=_nomeCli(p.cliente_id);
+        _R.push({g:2,cat:"p",t:(_proRie?"Parcella ferma: ":"Preventivo fermo: ")+(cn||"senza cliente")+" · "+eur(totPrev[p.id]||0),
+                 d:gg?"Fermo da "+_gg(gg,"giorno","giorni"):"",b:[{k:"apri",tipo:"prev",id:p.id}]});
+      });
+      _sc7.forEach((x,i)=>{ _n.s++; if(i>=2)return;
+        const gg=_giorniA(x.data_scadenza);
+        let dt=""; try{dt=new Date(x.data_scadenza+"T12:00:00").toLocaleDateString("it-IT",{day:"numeric",month:"long"});}catch(e){}
+        _R.push({g:2,cat:"s",t:"Scadenza "+(gg===0?"oggi":(gg===1?"domani":"fra "+gg+" giorni"))+": "+(x.titolo||"Scadenza")+(x._persona?" · "+x._nome:""),d:dt,b:!x._persona?[{k:"apri",tipo:"scad",id:x.id}]:[{k:"vai",sez:"scadenzario"}]}); });
+      const _ord=_R.filter(r=>r.g===1).concat(_R.filter(r=>r.g!==1));
+      const _tot=_n.f+_n.i+_n.l+_n.p+_n.s;
+      window._tiOggi={mid:String(mid),pro:_proRie,tot:_tot,righe:_ord.slice(0,5),altre:Math.max(_tot-Math.min(_ord.length,5),0),ora:Date.now()};
+      document.dispatchEvent(new CustomEvent("ti-oggi-pronto"));
+    }catch(e){ window._tiOggi=null; }
+
     /* ⛔ QUALI SEZIONI VANNO MALE: si prende da qui e da nessun'altra parte,
        cioe' dalla stessa lista che leggi nella fascia. «Lavoro in programma
        oggi» NON e' un guaio, e infatti non ha il segno «male». */

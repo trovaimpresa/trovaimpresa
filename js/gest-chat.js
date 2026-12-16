@@ -602,7 +602,7 @@
     preventivi:  { az:'prev-filtro', v:{ bozza:'Bozze', inviato:'Inviati', accettato:'Accettati', rifiutato:'Rifiutati' } },
     lavori:      { az:'lav-vista',   v:{ ritardo:'In ritardo', oggi:'Oggi', prossimi:'Prossimi', incassare:'Da incassare', archivio:'Archivio' } },
     scadenzario: { az:'scad-vista',  v:{ scadute:'Scadute', prossime:'Prossime', fatte:'Fatte' } },
-    computi:{}, clienti:{}, calendario:{}, promemoria:{}, dalsito:{}, giornate:{}, agenda:{},
+    riepilogo:{}, computi:{}, clienti:{}, calendario:{}, promemoria:{}, dalsito:{}, giornate:{}, agenda:{},
     squadra:{}, mezzi:{}, attrezzature:{}, fisco:{}, prezzario:{}, sal:{}, fornitori:{},
     carte:{}, report:{}, galleria:{}, mappa:{}, cestino:{}, assistenza:{}, richieste:{}
   };
@@ -830,6 +830,72 @@
   }
 
   function righe() { return document.getElementById('chat-righe'); }
+
+  /* ============================================================
+     16 dic 2026 — «EMILIA TI CERCA LEI» (pezzo 4)
+     Entrando in «Emilia assistenza» con la chat VUOTA, il primo messaggio
+     e' suo: le cose da fare oggi, ognuna col suo pulsante.
+     ⛔ I dati NON si leggono qui: li prepara il Riepilogo
+        (window._tiOggi, js/gest-riepilogo.js) dalle stesse liste della pagina
+        di partenza. Qui si scrivono e basta.
+     ⛔ Il messaggio NON si salva nella chat (niente riga in gest_chat_messaggi):
+        e' una bolla di benvenuto, non una risposta. Cosi' la storia che arriva
+        a Emilia non ha messaggi che lei non ha scritto davvero.
+     ⚠️ I pulsanti sono quelli di sempre: data-apri (Aprilo, Apri la fattura…)
+        e data-pagata (Segna come pagata, apre la finestra col giorno).
+     ⚠️ Niente a capo fra un pezzo e l'altro: .asst-msg ha white-space:pre-wrap
+        e ogni a capo diventerebbe un buco. */
+  var nomeOggi = '', nomeOggiChiesto = false;
+  function leggiNomeOggi() {
+    if (nomeOggiChiesto || !window._gc) return;
+    nomeOggiChiesto = true;
+    try {
+      window._gc.auth.getSession().then(function (s) {
+        var uid = s && s.data && s.data.session && s.data.session.user && s.data.session.user.id;
+        if (!uid) return;
+        return window._gc.from('imprese').select('nome').eq('user_id', uid).maybeSingle().then(function (r) {
+          var n = r && r.data && r.data.nome ? String(r.data.nome).trim().split(/\s+/)[0] : '';
+          if (n && n.length <= 20) { nomeOggi = n.charAt(0).toUpperCase() + n.slice(1).toLowerCase(); mostraOggi(); }
+        });
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  function bottoniOggi(b) {
+    return (b || []).map(function (x) {
+      if (x.k === 'vai') { if (!VAI[x.sez] || !voceDelMenu(x.sez)) return ''; return '<button class="chip" type="button" data-vai="' + x.sez + '">Vai alle scadenze</button>'; }
+      if (x.k === 'pagata') return '<button class="chip ok" type="button" data-pagata="' + esc(x.id) + '">Segna come pagata</button>';
+      var lab = TIPI_APRIBILI[x.tipo]; if (!lab) return '';
+      if (x.tipo === 'lav') { try { if (typeof ruoloUtente !== 'undefined' && ruoloUtente === 'professionista') lab = 'Aprila'; } catch (e) {} }
+      return '<button class="chip" type="button" data-apri="' + x.tipo + '" data-apri-id="' + esc(x.id) + '">' + lab + '</button>';
+    }).join('');
+  }
+  function mostraOggi() {
+    var r = righe(); if (!r) return;
+    /* una chat che ha gia' dei messaggi suoi non si tocca */
+    if (r.querySelector('.asst-msg:not([data-oggi]), .asst-giorno')) return;
+    var d = window._tiOggi;
+    if (!d || String(d.mid) !== String(reparto())) return;     /* i dati di un altro reparto non si usano */
+    var vecchio = r.querySelector('[data-oggi]'); if (vecchio) vecchio.remove();
+    if (!nomeOggi) leggiNomeOggi();
+    var h = new Date().getHours();
+    var saluto = (h < 13 ? 'Buongiorno' : (h < 18 ? 'Buon pomeriggio' : 'Buonasera')) + (nomeOggi ? ', ' + nomeOggi : '');
+    var html;
+    if (!d.righe || !d.righe.length) {
+      html = '<div class="em-oggi-tit">' + esc(saluto) + '.</div><div class="em-oggi-sotto">Oggi non c’è niente di scaduto e niente in ritardo. Buon lavoro. Se ti serve qualcosa, scrivimi qui sotto.</div>';
+    } else {
+      html = '<div class="em-oggi-tit">' + esc(saluto) + '. Oggi ' + (d.tot === 1 ? 'c’è 1 cosa' : 'ci sono ' + d.tot + ' cose') + ' da guardare.</div>'
+        + d.righe.map(function (x) {
+            return '<div class="em-oggi-riga ' + (x.g === 1 ? 'grave' : 'attesa') + '"><span class="em-oggi-t">' + esc(x.t) + '</span>'
+              + (x.d ? '<span class="em-oggi-d">' + esc(x.d) + '</span>' : '') + bottoniOggi(x.b) + '</div>';
+          }).join('')
+        + (d.altre > 0 ? '<div class="em-oggi-riga attesa"><span class="em-oggi-t">' + (d.altre === 1 ? 'C’è anche un’altra cosa' : 'Ci sono altre ' + d.altre + ' cose') + '</span>'
+            + '<button class="chip" type="button" data-vai="riepilogo">Vai al Riepilogo</button></div>' : '')
+        + '<div class="em-oggi-fine">Dimmi da quale vuoi partire, o scrivimi qui sotto.</div>';
+    }
+    var b = scrivi('ai', html);
+    if (b) { b.setAttribute('data-oggi', '1'); r.scrollTop = 0; }
+  }
+  document.addEventListener('ti-oggi-pronto', function () { mostraOggi(); });
 
   /* ⛔ 30 agosto 2026 — IL «COPIA» SOTTO LE RISPOSTE.
      Serviva a chi si fa scrivere due righe da mandare al cliente: prima
@@ -1061,6 +1127,7 @@
       }
     } catch (e) { if (!zitto) scrivi('ai', 'Non riesco a rileggere questa chat.'); }
     caricaArchivio();
+    mostraOggi();
   }
 
   function nuovaChat() {
@@ -1069,6 +1136,7 @@
     chiacchierata();
     var r = righe(); if (r) r.innerHTML = '';
     caricaArchivio();
+    mostraOggi();
     var c = document.getElementById('chat-domanda'); if (c) c.focus();
   }
 
