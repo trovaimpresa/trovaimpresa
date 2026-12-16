@@ -526,6 +526,13 @@ window.vistaTelAdmin=function(id){try{
 .em-ns-t.em-bella{background:#f6effb}
 .u-btn.em-ns-agg{background:#6d2e8f;border-color:#6d2e8f;color:#fff}
 .em-ns-fatte{margin-top:26px}
+/* 16 dic 2026 — «Insegnalo a Emilia» */
+.em-alex{font-size:15px;line-height:1.6;color:#12233a;white-space:pre-wrap;background:#f3f8ff;border:1px solid #cfe0ff;border-radius:10px;padding:10px 12px;margin-top:4px}
+.em-ins{margin-top:12px}
+.em-ins .u-btn.em-ns-agg{display:inline-flex;align-items:center;gap:8px}
+.em-ins-fatto{background:#f6effb;border:1px solid #d9c3ec;border-radius:10px;padding:10px 12px;font-size:15px;line-height:1.55;color:#12233a}
+.em-ins-fatto b{display:flex;align-items:center;gap:8px;color:#6d2e8f}
+.em-ins-riga{margin-top:6px}
 /* 16 dic 2026 — il contatore di Emilia */
 .rqa-filtri{flex-wrap:wrap}
 .ct-per{margin:0 0 18px}
@@ -8095,6 +8102,7 @@ async function caricaEmilia(soloPallino) {
       + '<div class="em-et">Ha chiesto</div><div class="em-q">' + esc(p.q) + '</div>'
       + (p.r ? '<div class="em-et">Emilia ha risposto</div><div class="em-r">' + esc(p.r) + '</div>' : '')
       + (r.nota ? '<div class="em-claude"><b>Claude:</b> ' + esc(r.nota) + '</div>' : '')
+      + emiliaInsegnaHtml(r)
       + '<div class="em-bott">'
       +   '<button class="u-btn" onclick="emiliaApri(\'' + esc(r.user_id) + '\')">Apri la conversazione</button>'
       +   (ris ? '<button class="u-btn" onclick="emiliaStato(' + Number(r.id) + ',\'aperto\')">Riapri</button>'
@@ -8103,6 +8111,59 @@ async function caricaEmilia(soloPallino) {
   }).join('');
 }
 function emiliaFiltro(f) { EM_FILTRO = f; caricaEmilia(); }
+
+/* =====================================================================
+   16 dic 2026 — EMILIA IMPARA DALLE RISPOSTE (pezzo 1 di «potenziare Emilia»)
+   Sotto la risposta di Alessio a una richiesta «Da Emilia»: «Insegnalo a
+   Emilia». L'AI prepara UNA riga del manuale da domanda + risposta (azione
+   nonso_bella con da_casella: NON salva). Alessio la legge, la corregge se
+   vuole, e solo con «Sì, aggiungi al manuale» va in emilia_manuale_righe
+   (azione manuale_da_casella). Da lì la leggono tutte le Emilia, subito.
+   ===================================================================== */
+function emiliaInsegnaHtml(r) {
+  const rs = r.risposte || [];
+  if (!rs.length) return '';
+  const id = Number(r.id);
+  const testoAlex = rs.map(x => x.testo).join('\n\n');
+  let h = '<div class="em-et">Hai risposto</div><div class="em-alex">' + esc(testoAlex) + '</div>';
+  if (r.riga_id) {
+    h += '<div class="em-ins em-ins-fatto"><b><span class="em-mini" aria-hidden="true">E</span> Emilia lo sa già</b>'
+      + '<div class="em-ins-riga">' + esc(r.riga_testo) + '</div></div>';
+    return h;
+  }
+  h += '<div class="em-ins" id="ins-' + id + '">'
+    + '<button class="u-btn em-ns-agg" onclick="insPrepara(' + id + ')"><span class="em-mini" aria-hidden="true">E</span> Insegnalo a Emilia</button>'
+    + '</div>';
+  return h;
+}
+async function insPrepara(id) {
+  const box = document.getElementById('ins-' + id);
+  const r = EM_CACHE.find(x => Number(x.id) === id);
+  if (!box || !r) return;
+  const testoAlex = (r.risposte || []).map(x => x.testo).join('\n\n');
+  box.innerHTML = '<div class="rqa-nota">Emilia sta scrivendo la riga del manuale…</div>';
+  let j = null;
+  try { j = await suppFetch('nonso_bella', { id, da_casella: true, testo: testoAlex.slice(0, 1200) }); } catch (e) {}
+  const riga = j && j.success ? j.testo : testoAlex.replace(/\s+/g, ' ').trim().slice(0, 1200);
+  box.innerHTML = '<div class="em-et">Emilia imparerà questa riga</div>'
+    + '<textarea class="em-ns-t em-bella" id="ins-t-' + id + '" data-no-dettato></textarea>'
+    + (j && j.success ? '' : '<div class="rqa-nota">L\'AI non ha risposto: c\'è la tua risposta così com\'è. Correggila se serve.</div>')
+    + '<div class="em-bott">'
+    +   '<button class="u-btn em-ns-agg" onclick="insConferma(' + id + ')">Sì, aggiungi al manuale</button>'
+    +   '<button class="u-btn" onclick="caricaEmilia()">Annulla</button>'
+    + '</div>';
+  document.getElementById('ins-t-' + id).value = riga;
+}
+async function insConferma(id) {
+  const t = document.getElementById('ins-t-' + id);
+  const testo = t ? t.value.trim() : '';
+  if (testo.length < 10) { rqaToast('La riga è troppo corta (almeno una frase).'); if (t) t.focus(); return; }
+  let j = null;
+  try { j = await suppFetch('manuale_da_casella', { id, testo }); } catch (e) {}
+  if (!j || !j.success) { rqaToast((j && j.error) || 'Non sono riuscito a salvarla. Riprova.'); return; }
+  rqaToast('Aggiunta: Emilia la sa da adesso');
+  caricaEmilia();
+}
 
 /* =====================================================================
    16 dic 2026 — IL CONTATORE DI EMILIA

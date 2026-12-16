@@ -190,7 +190,7 @@ exports.handler = async function (event) {
     // lo stato; la nota la scrive Claude nel giro del mattino.
     if (action === 'emilia_lista') {
       const { data: righe, error } = await sb.from('emilia_casella')
-        .select('msg_id, user_id, stato, nota, risolto_il, created_at')
+        .select('msg_id, user_id, stato, nota, risolto_il, created_at, riga_id')
         .order('created_at', { ascending: false }).limit(300);
       if (error) throw error;
       const mids = (righe || []).map(r => r.msg_id);
@@ -204,12 +204,34 @@ exports.handler = async function (event) {
         const { data: im } = await sb.from('imprese').select('user_id, nome, nome_attivita, email, tipo, citta').in('user_id', uids);
         (im || []).forEach(x => { imp[x.user_id] = x; });
       }
+      // 16 dic 2026 — EMILIA IMPARA DALLE RISPOSTE: le risposte di Alessio
+      // (da_admin) date DOPO la richiesta e PRIMA della richiesta successiva
+      // della stessa persona. Servono al pulsante «Insegnalo a Emilia».
+      const risp = {}, righeMan = {};
+      if (uids.length) {
+        const piuVecchia = (righe || []).reduce((m, r) => (!m || r.created_at < m ? r.created_at : m), null);
+        const { data: ad } = await sb.from('supporto_messaggi').select('id, user_id, messaggio, created_at')
+          .in('user_id', uids).eq('da_admin', true).gte('created_at', piuVecchia)
+          .order('created_at', { ascending: true }).limit(2000);
+        (righe || []).forEach(r => {
+          const dopo = (righe || []).filter(x => x.user_id === r.user_id && x.created_at > r.created_at)
+            .reduce((m, x) => (!m || x.created_at < m ? x.created_at : m), null);
+          risp[r.msg_id] = (ad || []).filter(a => a.user_id === r.user_id && a.created_at > r.created_at && (!dopo || a.created_at < dopo) && String(a.messaggio || '').trim())
+            .map(a => ({ id: a.id, testo: a.messaggio, created_at: a.created_at }));
+        });
+      }
+      const rid = [...new Set((righe || []).map(r => r.riga_id).filter(Boolean))];
+      if (rid.length) {
+        const { data: mr } = await sb.from('emilia_manuale_righe').select('id, testo, attiva').in('id', rid);
+        (mr || []).forEach(x => { if (x.attiva) righeMan[x.id] = x.testo; });
+      }
       const ops = await operaiDi(sb, uids.filter(id => !imp[id]));
       Object.keys(ops).forEach(id => { imp[id] = { nome: ops[id].nome, nome_attivita: ops[id].nome + (ops[id].impresa ? ' (operaio di ' + ops[id].impresa + ')' : ' (operaio)'), tipo: 'operaio' }; });
       const out = (righe || []).map(r => {
         const i = imp[r.user_id] || {};
         return { id: r.msg_id, user_id: r.user_id, stato: r.stato, nota: r.nota, risolto_il: r.risolto_il, created_at: r.created_at,
-                 messaggio: testi[r.msg_id] || '', nome: i.nome_attivita || i.nome || '', email: i.email || '', tipo: i.tipo || '', citta: i.citta || '' };
+                 messaggio: testi[r.msg_id] || '', nome: i.nome_attivita || i.nome || '', email: i.email || '', tipo: i.tipo || '', citta: i.citta || '',
+                 risposte: risp[r.msg_id] || [], riga_id: righeMan[r.riga_id] ? r.riga_id : null, riga_testo: righeMan[r.riga_id] || '' };
       });
       return { statusCode: 200, headers: corsHeaders, body: JSON.stringify({ success: true, righe: out }) };
     }
@@ -268,7 +290,13 @@ exports.handler = async function (event) {
         const parole = String(x.testo || '').trim().slice(0, 1200);
         if (parole.length < 5) return no(400, 'Scrivi prima la risposta giusta.');
         let dom = '', ris = '';
-        if (id) {
+        if (x.da_casella && id) {
+          // 16 dic 2026: «Insegnalo a Emilia» — domanda e risposta di Emilia dalla richiesta della Casella
+          const { data } = await sb.from('supporto_messaggi').select('messaggio').eq('id', id).maybeSingle();
+          const t = String((data && data.messaggio) || '');
+          dom = (t.match(/ho chiesto[^:]*: «([\s\S]*?)»\s*\n/) || [])[1] || '';
+          ris = (t.match(/Emilia ha risposto: «([\s\S]*?)»\s*(\n|$)/) || [])[1] || '';
+        } else if (id) {
           const { data } = await sb.from('emilia_non_so').select('domanda, risposta').eq('id', id).maybeSingle();
           if (data) { dom = data.domanda || ''; ris = data.risposta || ''; }
         }
@@ -301,6 +329,21 @@ exports.handler = async function (event) {
         const { data: riga, error } = await sb.from('emilia_manuale_righe').insert({ testo, da_domanda: id }).select('id').single();
         if (error) throw error;
         if (id) await sb.from('emilia_non_so').update({ stato: 'nel_manuale', riga_id: riga.id }).eq('id', id);
+        return ok({ riga_id: riga.id });
+      }
+      // 16 dic 2026 — «Insegnalo a Emilia»: la riga che Alex ha visto e confermato
+      // va nel manuale, e la richiesta della Casella si ricorda quale riga è.
+      if (action === 'manuale_da_casella') {
+        const testo = String(x.testo || '').replace(/\s+/g, ' ').trim();
+        if (!id) return no(400, 'Dati mancanti.');
+        if (testo.length < 10 || testo.length > 1200) return no(400, 'La riga deve avere tra 10 e 1200 lettere.');
+        const { data: c } = await sb.from('emilia_casella').select('msg_id').eq('msg_id', id).maybeSingle();
+        if (!c) return no(404, 'Richiesta non trovata.');
+        const { data: riga, error } = await sb.from('emilia_manuale_righe').insert({ testo }).select('id').single();
+        if (error) throw error;
+        const { data: up, error: e2 } = await sb.from('emilia_casella').update({ riga_id: riga.id }).eq('msg_id', id).select('msg_id');
+        if (e2) throw e2;
+        if (!up || !up.length) return no(404, 'Richiesta non trovata.');
         return ok({ riga_id: riga.id });
       }
       if (action === 'manuale_togli') {
