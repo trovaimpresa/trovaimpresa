@@ -37,6 +37,9 @@
     '.avvisi-form button{font-size:20px;font-weight:800;padding:16px 30px;border-radius:12px;border:0;background:#ff8800;color:#fff;cursor:pointer;font-family:inherit}' +
     '.avvisi-form button[disabled]{opacity:.6;cursor:wait}' +
     '.avvisi-form .av-hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}' +
+    '.avvisi-noimp{margin:0 0 16px;background:#fff3e0;color:#0a2a4d;border-radius:12px;padding:12px 16px;font-size:18px;font-weight:700;line-height:1.4}' +
+    '.avvisi-noimp a{color:#c25e00;font-weight:800;text-decoration:underline;white-space:nowrap}' +
+    '.avvisi-err a{color:#fff;text-decoration:underline}' +
     '.avvisi-nota{margin-top:12px;font-size:16px;color:#fff;opacity:.85}' +
     '.avvisi-err{margin-top:12px;font-size:17px;font-weight:700;color:#ffb35c}' +
     '.avvisi-fatto{margin-top:18px;background:#fff;color:#0a2a4d;border-radius:14px;padding:18px 20px;font-size:19px;font-weight:700;line-height:1.45}' +
@@ -86,12 +89,13 @@
     box.innerHTML =
       '<div class="avvisi-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></div>' +
       '<div class="avvisi-testo">' +
-        '<h3>Avvisami quando arriva</h3>' +
+        '<h3>Sei un privato e cerchi un\'impresa?</h3>' +
+        '<div class="avvisi-noimp">Sei un\'impresa o un artigiano? Questo riquadro non è per te: <a href="/iscriviti.html">iscrivi la tua attività gratis &rarr;</a></div>' +
         (MESTIERE
-          ? '<p>Iscriviti gratis: ogni volta che arriva una nuova impresa o professionista per <b style="color:#ffb35c">' + esc(MESTIERE.etichetta) + '</b> nella tua città, ti avvisiamo noi.</p>'
-          : '<p>Iscriviti gratis: scegli città e lavoro, e quando arriva una nuova impresa o professionista ti avvisiamo noi.</p>') +
+          ? '<p>Non hai trovato chi cercavi? Ogni volta che arriva una nuova impresa per <b style="color:#ffb35c">' + esc(MESTIERE.etichetta) + '</b> nella tua città, ti avvisiamo noi.</p>'
+          : '<p>Non hai trovato chi cercavi? Lascia la tua email: quando nella tua città arriva una nuova impresa per quel lavoro, ti avvisiamo noi.</p>') +
         '<form class="avvisi-form" novalidate>' +
-          '<input class="av-citta" type="text" maxlength="80" placeholder="Città" aria-label="Città" autocomplete="address-level2">' +
+          '<input class="av-citta" type="text" maxlength="80" placeholder="Il tuo comune" aria-label="Il tuo comune" autocomplete="off" list="av-comuni">' +
           (MESTIERE ? '' : '<select class="av-mest" aria-label="Lavoro">' + opzioni + '</select>') +
           '<input class="av-email" type="email" maxlength="200" placeholder="La tua email" aria-label="La tua email" autocomplete="email">' +
           '<input class="av-hp" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">' +
@@ -101,6 +105,23 @@
         '<div class="avvisi-nota">Niente password. Ti cancelli con un clic.</div>' +
       '</div>';
     if (qui) qui.appendChild(box); else ris.parentNode.insertBefore(box, ris.nextSibling);
+
+    // 16 dic 2026: il comune si sceglie dall'elenco dei comuni d'Italia (js/geo-italia.js),
+    // non si scrive a mano: arrivavano «ABDELiLiM» o «Mogliano 62010 italy», che non combaciano mai.
+    var COMUNI = {};
+    (function () {
+      var g = window.GEO_ITALIA; if (!g) return;
+      var dl = document.createElement('datalist'); dl.id = 'av-comuni'; var h = [];
+      for (var r in g) for (var p in g[r]) if (Array.isArray(g[r][p])) g[r][p].forEach(function (c) {
+        var k = String(c).toLowerCase().trim();
+        if (!COMUNI[k]) { COMUNI[k] = c; h.push('<option value="' + esc(c) + '">'); }
+      });
+      dl.innerHTML = h.join(''); box.appendChild(dl);
+    })();
+    function comuneVero(t) {
+      if (!window.GEO_ITALIA) return t;                 // pagine senza elenco: si accetta com'e'
+      return COMUNI[String(t || '').toLowerCase().trim()] || '';
+    }
 
     var fCitta = box.querySelector('.av-citta'), fMest = box.querySelector('.av-mest'),
         fEmail = box.querySelector('.av-email'), fHp = box.querySelector('.av-hp'),
@@ -128,13 +149,16 @@
     // i filtri della pagina cambiano anche da codice (chip, link): si ricontrolla ogni tanto
     if (!MESTIERE) setInterval(segui, 1500);
 
-    function errore(t) { err.textContent = t; err.hidden = !t; }
+    function errore(t, html) { if (html) err.innerHTML = t; else err.textContent = t; err.hidden = !t; }
 
     form.addEventListener('submit', function (ev) {
       ev.preventDefault();
       errore('');
       var citta = fCitta.value.trim(), email = fEmail.value.trim();
-      if (citta.length < 2) { errore('Scrivi la città.'); fCitta.focus(); return; }
+      if (citta.length < 2) { errore('Scrivi il tuo comune.'); fCitta.focus(); return; }
+      var vero = comuneVero(citta);
+      if (!vero) { errore('Scegli il tuo comune dall\'elenco che compare mentre scrivi.'); fCitta.focus(); return; }
+      citta = vero; fCitta.value = vero;
       if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email)) { errore('Scrivi un indirizzo email valido.'); fEmail.focus(); return; }
       btn.disabled = true; btn.textContent = 'Un attimo…';
       fetch('/.netlify/functions/avvisi-iscrivi', {
@@ -144,6 +168,7 @@
           origine: location.pathname.replace(/^\//, '').replace(/\.html$/, '').slice(0, 60), sito_web_extra: fHp.value })
       }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
         .then(function (x) {
+          if (x.j && x.j.impresa) { var e2 = new Error(x.j.error); e2.html = true; throw e2; }
           if (!x.ok || !x.j.ok) throw new Error((x.j && x.j.error) || 'Non sono riuscito a salvare. Riprova fra poco.');
           var cosa = MESTIERE ? MESTIERE.etichetta + ' a ' + citta
             : (fMest.value ? fMest.options[fMest.selectedIndex].textContent + ' a ' : 'novità a ') + citta;
@@ -154,7 +179,7 @@
         })
         .catch(function (e) {
           btn.disabled = false; btn.textContent = 'Avvisami gratis';
-          errore(e && e.message ? e.message : 'Non sono riuscito a salvare. Riprova fra poco.');
+          errore(e && e.message ? e.message : 'Non sono riuscito a salvare. Riprova fra poco.', e && e.html);
         });
     });
   }

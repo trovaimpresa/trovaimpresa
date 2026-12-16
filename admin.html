@@ -7701,6 +7701,8 @@ async function caricaClientiIscritti() {
   try {
     const r = await Promise.all([adminApi('list', 'avvisi_clienti'), adminApi('list', 'avvisi_inviati')]);
     AVVCLI = r[0] || []; AVVINV = r[1] || [];
+    /* 16 dic 2026 — per riconoscere le imprese che si iscrivono qui per sbaglio */
+    if (!tutteImprese || !tutteImprese.length) { try { tutteImprese = (await adminLista('imprese')) || []; } catch (e2) {} }
   } catch (e) {
     AVVCLI = []; AVVINV = [];
     vuotoLav(tbody, 8, '⚠️', 'Errore caricamento: ' + esc(e.message));
@@ -7749,13 +7751,19 @@ function renderClientiIscritti() {
     return;
   }
 
+  /* 16 dic 2026 — etichetta «È un'impresa»: l'email e' di un'attivita' iscritta */
+  const impDaEmail = {};
+  (tutteImprese || []).forEach(i => { if (i.email) impDaEmail[String(i.email).toLowerCase().trim()] = i.nome_attivita || i.nome || 'impresa'; });
+
   tbody.innerHTML = lista.map(a => {
     const st = statoAvviso(a);
+    const imp = impDaEmail[String(a.email || '').toLowerCase().trim()];
     const cosa = a.tipo === 'mestiere'
       ? esc(a.etichetta || 'Pagina mestiere') + (a.origine ? '<br><small style="color:var(--light)">/' + esc(a.origine) + '</small>' : '')
       : (a.mestiere ? esc(String(a.mestiere).replace(/_/g, ' ')) : 'Tutti i lavori');
     return '<tr>' +
-      '<td><strong>' + esc(a.email) + '</strong></td>' +
+      '<td><strong>' + esc(a.email) + '</strong>' +
+        (imp ? '<br><span class="badge badge-att" style="margin-top:4px;display:inline-block">🏗️ È un\'impresa: ' + esc(imp) + '</span>' : '') + '</td>' +
       '<td><span class="badge ' + (AVV_BADGE[a.tipo] || 'badge-a') + '">' + (AVV_TIPO[a.tipo] || esc(a.tipo) || '–') + '</span></td>' +
       '<td>📍 ' + (esc(a.citta) || '–') + (a.regione ? '<br><small style="color:var(--light)">' + esc(a.regione) + '</small>' : '') + '</td>' +
       '<td>' + cosa + '</td>' +

@@ -55,6 +55,12 @@ exports.handler = async function (event) {
 
   const sb = createClient(SUPABASE_URL, SUPABASE_SERVICE_KEY, { auth: { persistSession: false } });
   try {
+    // 16 dic 2026: le imprese si iscrivevano qui per sbaglio, pensando di trovare lavoro.
+    // Se l'email e' gia' di un'impresa/artigiano/professionista iscritto, non si salva.
+    const { data: imp } = await sb.from('imprese').select('id').ilike('email', email.replace(/[%_\\]/g, '\\$&')).limit(1);
+    if (imp && imp.length) return risposta(200, { ok: false, impresa: true,
+      error: 'Questa email è di un\'attività già iscritta a TrovaImpresa. Questo riquadro è per i privati che cercano un\'impresa. I clienti e le richieste li trovi nel tuo pannello: <a href="/login-impresa.html">entra qui &rarr;</a>' });
+
     // freno: max 10 iscrizioni nuove dalla stessa email in 24 ore
     const ieri = new Date(Date.now() - 864e5).toISOString();
     const { count } = await sb.from('avvisi_clienti').select('id', { count: 'exact', head: true })
