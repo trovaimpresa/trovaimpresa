@@ -94,11 +94,24 @@
 
   /* ---------- LA VOCE DI EMILIA ---------- */
   var voceScelta = null;
+  function puntiVoce(x) {
+    var n = x.name || '', p = 0;
+    if (/natural|neural/i.test(n)) p += 100;                 /* Edge: «Isabella Online (Natural)» */
+    else if (/premium|migliorat|enhanced/i.test(n)) p += 90; /* iPhone e Mac: voci scaricate */
+    else if (/google/i.test(n)) p += 80;                     /* Chrome: «Google italiano» */
+    else if (/siri/i.test(n)) p += 70;
+    if (/alice|federica|paola|isabella|elsa|carla|emma|female|donna/i.test(n)) p += 10;
+    if (/cosimo|luca|diego|giuseppe|male\b/i.test(n)) p -= 5;
+    if (/^it-IT$/i.test(x.lang || '')) p += 2;
+    return p;
+  }
   function scegliVoce() {
     if (!TTS) return null;
     var v = speechSynthesis.getVoices().filter(function (x) { return /^it/i.test(x.lang); });
     if (!v.length) return null;
-    voceScelta = v.filter(function (x) { return /alice|elsa|federica|paola|isabella|carla|emma|google italiano|female|donna/i.test(x.name); })[0] || v[0];
+    /* 16 dic 2026 (Alex: «molto robotica»): si prende la voce MIGLIORE, non la prima.
+       Elsa e Cosimo (Windows di serie) sono le ultime. */
+    voceScelta = v.slice().sort(function (a, b) { return puntiVoce(b) - puntiVoce(a); })[0];
     return voceScelta;
   }
   if (TTS) { scegliVoce(); try { speechSynthesis.addEventListener('voiceschanged', scegliVoce); } catch (_) {} }
@@ -149,7 +162,7 @@
     parlaOra = true; aggiornaAscolta();
     lista.forEach(function (p, i) {
       var u = new SpeechSynthesisUtterance(p);
-      u.lang = 'it-IT'; if (v) u.voice = v; u.rate = 1; u.pitch = 1.05;
+      u.lang = 'it-IT'; if (v) u.voice = v; u.rate = 1; u.pitch = 1;
       if (i === lista.length - 1) { u.onend = u.onerror = function () { parlaOra = false; aggiornaAscolta(); }; }
       speechSynthesis.speak(u);
     });
