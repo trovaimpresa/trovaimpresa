@@ -84,9 +84,9 @@ exports.handler = async function (event) {
     return { statusCode: 500, headers: corsHeaders, body: JSON.stringify({ error: 'Configurazione server mancante.' }) };
   }
 
-  let u, p, action, user_id, messaggio, msg_id, richiesta_id, origine, gruppo, prova, user_ids, conEmail, oggetto, stato;
+  let u, p, action, user_id, messaggio, msg_id, richiesta_id, origine, gruppo, prova, user_ids, conEmail, oggetto, stato, giorni;
   try {
-    ({ u, p, action, user_id, messaggio, msg_id, richiesta_id, origine, gruppo, prova, user_ids, email: conEmail, oggetto, stato } = JSON.parse(event.body || '{}'));
+    ({ u, p, action, user_id, messaggio, msg_id, richiesta_id, origine, gruppo, prova, user_ids, email: conEmail, oggetto, stato, giorni } = JSON.parse(event.body || '{}'));
   } catch {
     return { statusCode: 400, headers: corsHeaders, body: JSON.stringify({ error: 'Body JSON non valido.' }) };
   }
@@ -212,6 +212,15 @@ exports.handler = async function (event) {
                  messaggio: testi[r.msg_id] || '', nome: i.nome_attivita || i.nome || '', email: i.email || '', tipo: i.tipo || '', citta: i.citta || '' };
       });
       return { statusCode: 200, headers: corsHeaders, body: JSON.stringify({ success: true, righe: out }) };
+    }
+    // ---- 16 dic 2026 — IL CONTATORE DI EMILIA ----
+    // Quante domande al giorno per ogni Emilia, quante a voce, quante in Casella.
+    // Solo numeri (funzione SQL emilia_contatore, sql/2026-12-16-emilia-contatore.sql).
+    if (action === 'emilia_contatore') {
+      const g = Math.min(Math.max(parseInt(giorni, 10) || 30, 1), 60);
+      const { data, error } = await sb.rpc('emilia_contatore', { _giorni: g });
+      if (error) throw error;
+      return { statusCode: 200, headers: corsHeaders, body: JSON.stringify({ success: true, righe: data || [] }) };
     }
     if (action === 'emilia_stato') {
       if (!msg_id || !['aperto', 'risolto'].includes(stato)) {

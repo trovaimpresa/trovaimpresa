@@ -154,6 +154,16 @@
   }
 
   var parlaOra = false, tuttiAscolta = [];
+  /* 16 dic 2026 — IL CONTATORE DI EMILIA: ogni domanda mandata con «Scrivi e
+     ascolta» o «Parla e ascolta» lascia un segno (solo il nome del posto) a
+     netlify/functions/emilia-segna.js. Niente nomi, niente testi. Se non
+     arriva non succede niente. */
+  function segna(P) {
+    try {
+      fetch('/.netlify/functions/emilia-segna', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ posto: P.nome }), keepalive: true }).catch(function () {});
+    } catch (_) {}
+  }
   /* ---------- COME USARE EMILIA (16 dic 2026, scelta di Alex) ----------
      3 pulsanti in tutte le Emilia: «Scrivi e leggi» (come prima), «Scrivi e
      ascolta» (scrivi, la risposta si legge a voce da sola), «Parla e ascolta»
@@ -276,6 +286,7 @@
       var r = lista ? rispostaDi(P, lista) : null;
       stato.aspetta = { lista: lista, el: r && r.el, testo: r ? r.testo : '', quando: Date.now() };
       guardaRisposta(stato);
+      segna(P);
       inv.click();
     }
 
@@ -288,6 +299,7 @@
       var r = lista ? rispostaDi(P, lista) : null;
       stato.aspetta = { lista: lista, el: r && r.el, testo: r ? r.testo : '', quando: Date.now() };
       guardaRisposta(stato);
+      segna(P);
     }
     inv.addEventListener('click', function () { if ((casella.value || '').trim()) scrittaMandata(); }, true);
     casella.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey && (casella.value || '').trim()) scrittaMandata(); }, true);
@@ -387,7 +399,7 @@
       var lista = trova(s.P.lista) || (s.P.nome === 'consiglia' ? s.casella.closest('.emc').querySelector(s.P.lista) : null);
       var r = lista ? rispostaDi(s.P, lista) : null;
       s.aspetta = { lista: lista, el: r && r.el, testo: r ? r.testo : '', quando: Date.now() };
-      guardaRisposta(s); s.inv.click();
+      guardaRisposta(s); segna(s.P); s.inv.click();
       return s.P.nome;
     }
   };

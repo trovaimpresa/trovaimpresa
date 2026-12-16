@@ -526,6 +526,22 @@ window.vistaTelAdmin=function(id){try{
 .em-ns-t.em-bella{background:#f6effb}
 .u-btn.em-ns-agg{background:#6d2e8f;border-color:#6d2e8f;color:#fff}
 .em-ns-fatte{margin-top:26px}
+/* 16 dic 2026 — il contatore di Emilia */
+.rqa-filtri{flex-wrap:wrap}
+.ct-per{margin:0 0 18px}
+.ct-tit{font-size:19px;margin:22px 0 10px;color:#12233a}
+.ct-wrap{overflow-x:auto}
+.ct-tab{min-width:0}
+.ct-giorni{min-width:900px}
+.ct-tab th{font-size:14px;white-space:nowrap}
+.ct-tab td{vertical-align:top;font-size:16px}
+.ct-n{font-weight:800;font-size:20px;color:#12233a}
+.ct-zero{color:#9aa6b5;font-size:18px}
+.ct-voce{display:block;font-size:14px;color:#6d2e8f;font-weight:700;margin-top:2px}
+.ct-g{white-space:nowrap}
+.ct-somma td{background:#f3f8ff;border-top:2px solid #cfe0ff}
+.ct-nota{font-size:15px;line-height:1.55;margin-top:14px}
+@media (max-width:700px){.rqa-filtri{flex-wrap:wrap}.ct-tab th,.ct-tab td{padding:12px 9px}.ct-tab th{font-size:13px;letter-spacing:.2px}.ct-giorni td.ct-g,.ct-giorni th:first-child{position:sticky;left:0;background:#fff;z-index:1}.ct-giorni th:first-child{background:var(--bg)}}
 .em-ns-fatte h3{font-size:19px;margin:0 0 10px;color:#12233a}
 .em-ns-riga{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:12px 14px;margin-bottom:8px;font-size:15px;line-height:1.55;color:#12233a}
 @media (max-width:700px){.em-ns-riga{flex-direction:column}}
@@ -1584,12 +1600,13 @@ body .stat-card,body .chart-card,body .table-wrap,body .cre-card,body .loc-card,
       <div class="em-testa-adm">
         <span class="em-faccia-adm" aria-hidden="true">E</span>
         <div><h2 style="margin:0">Casella di Emilia</h2>
-        <div class="em-sotto-adm">I problemi che Emilia ha passato all'assistenza, e le domande a cui non sapeva rispondere.</div></div>
+        <div class="em-sotto-adm">I problemi che Emilia ha passato all'assistenza, le domande a cui non sapeva rispondere e quante domande riceve ogni giorno.</div></div>
       </div>
       <div class="rqa-filtri">
         <button type="button" class="rqa-f on" data-em-f="aperto" onclick="emiliaFiltro('aperto')">Aperti</button>
         <button type="button" class="rqa-f" data-em-f="risolto" onclick="emiliaFiltro('risolto')">Risolti</button>
         <button type="button" class="rqa-f" data-em-f="nonso" onclick="emiliaFiltro('nonso')">Non sapeva rispondere</button>
+        <button type="button" class="rqa-f" data-em-f="contatore" onclick="emiliaFiltro('contatore')">Quante domande</button>
       </div>
       <div id="lista-emilia"><div class="loading">Caricamento...</div></div>
     </div>
@@ -8053,8 +8070,13 @@ async function caricaEmilia(soloPallino) {
     const k = b.dataset.emF;
     const n = k === 'aperto' ? aperti : k === 'nonso' ? NS_CACHE.length : EM_CACHE.length - aperti;
     b.classList.toggle('on', k === EM_FILTRO);
-    b.textContent = (k === 'aperto' ? 'Aperti' : k === 'nonso' ? 'Non sapeva rispondere' : 'Risolti') + ' (' + n + ')';
+    b.textContent = k === 'contatore' ? 'Quante domande' : (k === 'aperto' ? 'Aperti' : k === 'nonso' ? 'Non sapeva rispondere' : 'Risolti') + ' (' + n + ')';
   });
+  if (EM_FILTRO === 'contatore') {
+    const ok = await contatoreCarica();
+    box.innerHTML = ok ? contatoreHtml() : '<div class="empty-table"><div class="eicon">⚠️</div>Non riesco a caricare il contatore. Riprova fra poco.</div>';
+    return;
+  }
   if (EM_FILTRO === 'nonso') { box.innerHTML = emiliaNonSoHtml(); return; }
   const lista = EM_CACHE.filter(r => EM_FILTRO === 'risolto' ? r.stato === 'risolto' : r.stato !== 'risolto');
   if (!lista.length) {
@@ -8082,6 +8104,62 @@ async function caricaEmilia(soloPallino) {
   }).join('');
 }
 function emiliaFiltro(f) { EM_FILTRO = f; caricaEmilia(); }
+
+/* =====================================================================
+   16 dic 2026 — IL CONTATORE DI EMILIA
+   Quante domande al giorno riceve ogni Emilia, quante a voce, quante
+   finiscono nella Casella. Solo numeri: niente nomi, niente testi.
+   I numeri li dà la funzione SQL emilia_contatore (sql/2026-12-16-emilia-
+   contatore.sql) tramite admin-supporto.js (azione `emilia_contatore`):
+   mai sb.from con la chiave pubblica. In cima sempre i giorni più recenti.
+   La voce si conta da js/emilia-voce.js → netlify/functions/emilia-segna.js.
+   ===================================================================== */
+let EM_CONT = [], EM_CONT_GG = 7;
+const CONT_POSTI = [['sito', 'Sito, nuvoletta'], ['pannelli', 'Pannelli'], ['gestionale', 'Gestionale'], ['star', 'Sito Star'], ['operaio', 'App operaio'], ['consiglia', 'Emilia ti consiglia']];
+async function contatoreCarica() {
+  let j = null;
+  try { j = await suppFetch('emilia_contatore', { giorni: 30 }); } catch (e) {}
+  if (!j || !j.success) return false;
+  EM_CONT = j.righe || [];
+  return true;
+}
+function contatoreGiorni(n) { EM_CONT_GG = n; caricaEmilia(); }
+function contatoreHtml() {
+  const giorni = [...new Set(EM_CONT.map(r => r.giorno))].sort().reverse().slice(0, EM_CONT_GG);
+  const dato = {};
+  EM_CONT.forEach(r => { dato[r.giorno + '|' + r.posto] = r; });
+  const cella = (g, p) => dato[g + '|' + p] || { domande: 0, a_voce: 0, in_casella: 0 };
+  const num = n => n ? '<span class="ct-n">' + n + '</span>' : '<span class="ct-zero">–</span>';
+  const dataIt = g => new Date(g + 'T12:00:00').toLocaleDateString('it-IT', { weekday: 'short', day: '2-digit', month: '2-digit' });
+  /* totali per posto nel periodo */
+  const tot = {};
+  CONT_POSTI.forEach(([p]) => { tot[p] = { d: 0, v: 0, c: 0 }; giorni.forEach(g => { const c = cella(g, p); tot[p].d += c.domande; tot[p].v += c.a_voce; tot[p].c += c.in_casella; }); });
+  const tutti = { d: 0, v: 0, c: 0 };
+  CONT_POSTI.forEach(([p]) => { tutti.d += tot[p].d; tutti.v += tot[p].v; tutti.c += tot[p].c; });
+  let h = '<div class="rqa-filtri ct-per">'
+    + [[7, 'Ultimi 7 giorni'], [30, 'Ultimi 30 giorni']].map(([n, t]) =>
+        '<button type="button" class="rqa-f' + (EM_CONT_GG === n ? ' on' : '') + '" onclick="contatoreGiorni(' + n + ')">' + t + '</button>').join('')
+    + '</div>';
+  h += '<h3 class="ct-tit">Per posto</h3><div class="table-wrap ct-wrap"><table class="ct-tab"><thead><tr><th>Dove</th><th>Domande</th><th>A voce</th><th>In Casella</th></tr></thead><tbody>'
+    + CONT_POSTI.map(([p, nome]) => '<tr><td><b>' + nome + '</b></td><td>' + num(tot[p].d) + '</td><td>' + num(tot[p].v) + '</td><td>' + num(tot[p].c) + '</td></tr>').join('')
+    + '<tr class="ct-somma"><td><b>Tutte insieme</b></td><td>' + num(tutti.d) + '</td><td>' + num(tutti.v) + '</td><td>' + num(tutti.c) + '</td></tr>'
+    + '</tbody></table></div>';
+  h += '<h3 class="ct-tit">Giorno per giorno</h3><div class="table-wrap ct-wrap"><table class="ct-tab ct-giorni"><thead><tr><th>Giorno</th>'
+    + CONT_POSTI.map(([p, nome]) => '<th>' + nome + '</th>').join('') + '<th>In Casella</th></tr></thead><tbody>'
+    + giorni.map(g => {
+        let casella = 0;
+        const celle = CONT_POSTI.map(([p]) => {
+          const c = cella(g, p); casella += c.in_casella;
+          return '<td>' + num(c.domande) + (c.a_voce ? '<span class="ct-voce">' + c.a_voce + ' a voce</span>' : '') + '</td>';
+        }).join('');
+        return '<tr><td class="ct-g"><b>' + dataIt(g) + '</b></td>' + celle + '<td>' + num(casella) + '</td></tr>';
+      }).join('')
+    + '</tbody></table></div>';
+  h += '<div class="rqa-nota ct-nota"><b>A voce</b> = chi ha scelto «Scrivi e ascolta» o «Parla e ascolta» (si conta dal giorno in cui è online il contatore). '
+    + '<b>In Casella</b> = «mandalo all\'assistenza» e «non lo so». Il passaggio all\'assistenza dell\'app operaio si conta nel Gestionale. '
+    + 'Solo numeri: niente nomi e niente testi delle domande.</div>';
+  return h;
+}
 
 /* =====================================================================
    15 dic 2026 — EMILIA IMPARA (pezzo 5)
