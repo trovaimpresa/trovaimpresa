@@ -2085,7 +2085,7 @@ body .stat-card,body .chart-card,body .table-wrap,body .cre-card,body .loc-card,
             <button type="button" class="si-btn si-vero" id="si-manda" onclick="siManda(false)">Manda</button>
           </div>
           <div class="si-prog" id="si-prog" hidden>
-            <span>Oppure programma (solo email, 50 al giorno) dal</span>
+            <span>Oppure programma (solo email, parte alle 8:30) dal</span>
             <input type="date" id="st-parte">
             <button type="button" class="si-btn si-pverde" onclick="programmaAnnuncio()">Programma</button>
           </div>
@@ -4131,7 +4131,6 @@ async function siManda(prova) {
     if (m && _siChi === 'una' && !_stUna.user_id) return siEsito('Questa impresa non ha un account: togli «Messaggio nel pannello».');
     const come = m && e ? 'messaggio nel pannello + email' : (m ? 'solo messaggio nel pannello' : 'solo email');
     let dom = 'Arriva a ' + _siN + (_siN === 1 ? ' impresa' : ' imprese') + ' (' + come + ').';
-    if (e && !m && _siN > 90) dom += '\n\nAttenzione: Resend ne manda circa 100 al giorno. Per tante imprese meglio «Programma».';
     if (!confirm(dom + '\n\nMando?')) return;
   }
   const bottoni = document.querySelectorAll('#sec-scrivi-tutti .si-btn');
@@ -4187,8 +4186,8 @@ async function programmaAnnuncio() {
   if (!parte) { esito.className = 'ko'; esito.textContent = 'Scegli da che giorno parte.'; return; }
   const c = await annuncioFetch({ gruppo, solo_conteggio: true, oggetto, testo });
   if (!c.success) { esito.className = 'ko'; esito.textContent = c.error || 'Errore'; return; }
-  const giorni = Math.ceil(c.quanti / 50);
-  if (!confirm('Programmo questa email per ' + c.quanti + ' persone.\n\nParte ' + _dataBella(parte) + ', 50 al giorno: ci vogliono ' + giorni + (giorni === 1 ? ' giorno' : ' giorni') + '.\n\nHai già fatto la prova su di te?')) return;
+  const giorni = Math.ceil(c.quanti / 1000);   // uguale a TETTO_GIORNO di invia-coda-email.js
+  if (!confirm('Programmo questa email per ' + c.quanti + ' persone.\n\nParte ' + _dataBella(parte) + ' alle 8:30' + (giorni > 1 ? ', in ' + giorni + ' giorni' : ', tutte la stessa mattina') + '.\n\nHai già fatto la prova su di te?')) return;
   const bottoni = document.querySelectorAll('#sec-scrivi-tutti .si-btn');
   bottoni.forEach(b => b.disabled = true);
   esito.textContent = 'La metto in coda…';

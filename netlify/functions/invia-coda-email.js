@@ -6,7 +6,7 @@
 // dopo non riceve il link e non puo' attivarsi.
 // Quindi dall'admin («Scrivi a tutti» → «Programma») le email finiscono
 // nella tabella email_coda, gia' personalizzate, e questa funzione ogni
-// mattina ne manda al massimo TETTO_GIORNO. Le altre →50← restano libere.
+// mattina ne manda al massimo TETTO_GIORNO (dal 16 dic 2026: →1000←, Resend Pro).
 //
 // - Parte solo da campagne con parte_dal <= oggi, prima la piu' vecchia:
 //   cosi' Alessio puo' programmare un argomento diverso per ogni settimana.
@@ -25,7 +25,13 @@ const { schedule } = require('@netlify/functions');
 const { linkDiretti, haLinkVecchio, mettiDiretto } = require('./lib/link-attiva');
 const { createClient } = require('@supabase/supabase-js');
 
-const TETTO_GIORNO = 50;          // uguale a TETTO_GIORNO di invia-annuncio.js
+/* 16 dic 2026 — Resend e' sul piano Pro dal 5 dic: niente piu' tetto dei
+   100 al giorno. Alex ha scelto di mandare una campagna intera in una
+   mattina. Resta un freno alto contro gli errori (come richiamo-pannello.js).
+   Resend accetta al massimo →100← email per chiamata batch: si manda a
+   pezzi da PER_LOTTO, e la copia di controllo parte UNA volta sola. */
+const TETTO_GIORNO = 1000;        // uguale a TETTO_GIORNO di invia-annuncio.js
+const PER_LOTTO = 100;            // massimo di Resend per una chiamata batch
 /* 9 nov 2026: con 70 il tetto di Resend e' stato superato (105 su 100):
    oltre alle programmate partono iscrizioni, conferme, prove e le email
    RICEVUTE (Resend conta anche quelle). Alex ha chiesto di mandarne meno.
@@ -83,12 +89,19 @@ const handler = async () => {
   let resto = posto, totale = 0;
   for (const c of camp || []) {
     if (resto <= 0) break;
+    let primaDiQuesta = null, partiteQuesta = 0, rifiutata = false;
+    const visti = new Set();
+    while (resto > 0) {
     const { data: righe, error: er } = await sb.from('email_coda')
       .select('id, email, oggetto, html').eq('campagna_id', c.id).eq('stato', 'attesa')
-      .order('id', { ascending: true }).limit(resto);
-    if (er) { console.error('invia-coda-email: coda', er.message); break; }
+      .order('id', { ascending: true }).limit(Math.min(resto, PER_LOTTO));
+    if (er) { console.error('invia-coda-email: coda', er.message); rifiutata = true; break; }
+    if (!righe || !righe.length) break;
+    // freno: se torna una riga gia' vista (stato non aggiornato) ci si ferma, niente giro infinito
+    if (righe.some(r => visti.has(r.id))) { console.error('invia-coda-email: righe ripetute, mi fermo'); rifiutata = true; break; }
+    righe.forEach(r => visti.add(r.id));
 
-    if (righe && righe.length) {
+    {
       // chi si e' tolto dalle email nel frattempo viene saltato
       const emails = righe.map(r => r.email);
       const { data: tolti } = await sb.from('imprese').select('email').in('email', emails).eq('email_promo', false);
@@ -120,6 +133,7 @@ const handler = async () => {
         if (!r.ok) {
           // non si segna niente come inviato: domani si riprova
           console.error('invia-coda-email: Resend ha rifiutato', r.status, risposta && risposta.message);
+          rifiutata = true;
           break;
         }
         await sb.from('email_coda').update({ stato: 'inviata', inviata_il: new Date().toISOString() })
@@ -133,23 +147,31 @@ const handler = async () => {
         totale += daMandare.length;
         resto -= daMandare.length;
 
-        // la copia di controllo per Alessio (se fallisce, pazienza: le mail vere sono partite)
-        try {
-          const { count: mancano } = await sb.from('email_coda').select('id', { count: 'exact', head: true })
-            .eq('campagna_id', c.id).eq('stato', 'attesa');
-          const fascia = '<div style="background:#fff4e5;border:2px solid #ff8800;border-radius:12px;padding:14px 18px;'
-            + 'margin:16px auto;max-width:600px;font-family:system-ui,Arial,sans-serif;font-size:16px;color:#12233a">'
-            + '<b>Copia di controllo</b><br>Oggi partite: <b>' + daMandare.length + '</b> &middot; '
-            + 'ancora da mandare: <b>' + (mancano || 0) + '</b><br>Questa e\' la mail arrivata a ' + daMandare[0].email + '</div>';
-          await fetch('https://api.resend.com/emails', {
-            method: 'POST',
-            headers: { 'Authorization': 'Bearer ' + RESEND, 'Content-Type': 'application/json' },
-            body: JSON.stringify({ from: MITTENTE, to: [COPIA_A], subject: '[Copia] ' + daMandare[0].oggetto,
-              html: daMandare[0].html.replace(/<body([^>]*)>/, '<body$1>' + fascia) })
-          });
-        } catch (e) { console.error('invia-coda-email: copia non mandata', e.message); }
+        if (!primaDiQuesta) primaDiQuesta = daMandare[0];
+        partiteQuesta += daMandare.length;
       }
     }
+
+    }  // fine dei lotti di questa campagna
+
+    if (primaDiQuesta) {
+      // la copia di controllo per Alessio (se fallisce, pazienza: le mail vere sono partite)
+      try {
+        const { count: mancano } = await sb.from('email_coda').select('id', { count: 'exact', head: true })
+          .eq('campagna_id', c.id).eq('stato', 'attesa');
+        const fascia = '<div style="background:#fff4e5;border:2px solid #ff8800;border-radius:12px;padding:14px 18px;'
+          + 'margin:16px auto;max-width:600px;font-family:system-ui,Arial,sans-serif;font-size:16px;color:#12233a">'
+          + '<b>Copia di controllo</b><br>Oggi partite: <b>' + partiteQuesta + '</b> &middot; '
+          + 'ancora da mandare: <b>' + (mancano || 0) + '</b><br>Questa e\' la mail arrivata a ' + primaDiQuesta.email + '</div>';
+        await fetch('https://api.resend.com/emails', {
+          method: 'POST',
+          headers: { 'Authorization': 'Bearer ' + RESEND, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ from: MITTENTE, to: [COPIA_A], subject: '[Copia] ' + primaDiQuesta.oggetto,
+            html: primaDiQuesta.html.replace(/<body([^>]*)>/, '<body$1>' + fascia) })
+        });
+      } catch (e) { console.error('invia-coda-email: copia non mandata', e.message); }
+    }
+    if (rifiutata) break;   // i lotti gia' partiti sono segnati: domani si riprende da dove si e' fermata
 
     // finita? (nessuna riga piu' in attesa)
     const { count } = await sb.from('email_coda').select('id', { count: 'exact', head: true })
