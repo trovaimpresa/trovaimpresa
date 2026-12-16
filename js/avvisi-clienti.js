@@ -184,6 +184,18 @@
     });
   }
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', monta);
-  else monta();
+  /* 16 dic 2026: Emilia della nuvoletta porta qui con «#avvisi» (chi chiede di
+     essere avvisato): il riquadro nasce dopo il caricamento, quindi ci si scende da qui */
+  function scendi() {
+    if (location.hash !== '#avvisi') return;
+    var n = 0;
+    (function prova() {
+      var b = $('avvisi-box');
+      if (b) { try { b.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (_) { b.scrollIntoView(); } return; }
+      if (++n < 40) setTimeout(prova, 250);
+    })();
+  }
+  function parti() { monta(); scendi(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', parti);
+  else parti();
 })();

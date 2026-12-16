@@ -106,6 +106,35 @@ const json = (codice, corpo) => ({
   body: JSON.stringify(corpo)
 });
 
+/* 16 dic 2026 — «Non trovo un idraulico nel mio paese, posso essere avvisato quando
+   ne arriva uno?» finiva sulle 4 categorie. Chi chiede di ESSERE AVVISATO riceve la
+   spiegazione del riquadro «Sei un privato e cerchi un'impresa?» (manuale, «AVVISI
+   PER I CLIENTI») e il link alla pagina dei risultati giusta, aperta sul riquadro.
+   Il testo e' fisso (lo stesso del manuale): se il manuale cambia, cambia anche qui.
+   Vale solo se il modello NON ha gia' dato una risposta d'aiuto (un'impresa che
+   chiede degli avvisi delle richieste la riceve dal manuale come prima). */
+const CHIEDE_AVVISO = /\bavvis[aoi]|avvertimi|avvertit|fammi sapere|fatemi sapere|notific|quando (?:ne )?arriv|quando (?:ce n'?è|c'?è) (?:uno|una)|(?:mandami|mandatemi|scrivimi|scrivetemi) (?:una )?(?:e-?mail|mail)/i;
+function rispostaAvvisi(testo, citta) {
+  const t = String(testo || '').toLowerCase();
+  const pagina = /geometr|architett|ingegner|progettist|professionist|tecnico|perit|designer|notai|commercialist/.test(t) ? 'cerca-professionisti.html'
+    : /impresa|imprese|ditta|edil|costruzion|ristruttur/.test(t) ? 'cerca-imprese.html' : 'cerca-artigiani.html';
+  const c = CITTA_MAPPA[chiave(citta)] || '';
+  return {
+    categoria: null, pagina: null,
+    aiuto: 'Sì, gratis e senza iscriverti.\nNella pagina dei risultati, sotto le imprese, c\'è il riquadro «Sei un privato e cerchi un\'impresa?».\nScrivi il tuo comune, il lavoro e la tua email, poi premi «Avvisami gratis».\nConferma dal link nell\'email: ti scriviamo appena nella tua città arriva qualcuno per quel lavoro.\nTi cancelli con un clic.',
+    link: { url: '/' + pagina + (c ? '?citta=' + encodeURIComponent(c) : '') + '#avvisi', testo: 'Apri la pagina e chiedi l\'avviso' }
+  };
+}
+/* la città scritta nella domanda (solo le 106 nostre), per il link */
+function cittaNelTesto(testo) {
+  const parole = String(testo || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().split(/[^a-z']+/).filter(Boolean);
+  for (let n = 3; n >= 1; n--) for (let i = 0; i + n <= parole.length; i++) {
+    const k = chiave(parole.slice(i, i + n).join(''));
+    if (CITTA_MAPPA[k]) return CITTA_MAPPA[k];
+  }
+  return '';
+}
+
 /* "non lo so": il browser non la riconosce come una delle quattro pagine e
    mostra da solo i quattro pulsanti. Non e' un errore, e' una resa gentile. */
 const NONLOSO = () => json(200, { categoria: null, motivo: '', pagina: null });
@@ -179,6 +208,7 @@ exports.handler = async function (event) {
     + '{"categoria":"artigiano|impresa|negozio|professionista","motivo":"una frase breve in italiano","pagina":"cerca-artigiani.html|cerca-imprese.html|cerca-negozi.html|cerca-professionisti.html","citta":"il capoluogo di provincia italiano nominato dall\'utente, oppure stringa vuota"}. '
     + '(2) Chiede come si usa TrovaImpresa o cosa offre (iscriversi, entrare, il Forum, le recensioni, Lavoro Edilizia, Subappalti, il Sito Star, il gestionale, la pubblicita\', le guide, le app…): rispondi SOLO con '
     + '{"aiuto":"la risposta presa SOLO dal manuale qui sopra: al massimo 5 righe corte, a passi, nomi dei pulsanti fra «», dai del tu","link":"la pagina che serve DAVVERO per quella risposta: una chiave fra ' + Object.keys(AIUTO_PAGINE).join(', ') + ', oppure guida:<nome> per una guida «quanto costa» (' + GUIDE_OK.join(', ') + '); stringa vuota se nessuna va bene"}. '
+    + 'Se un privato chiede di ESSERE AVVISATO quando arriva un\'impresa o un artigiano (avvisami, fammi sapere, quando ne arriva uno) e\' il caso (2): spiega il riquadro «Sei un privato e cerchi un\'impresa?» dei risultati, link "cerca". '
     + 'Se nel manuale la risposta non c\'e\', in "aiuto" scrivi in una riga che non lo sai e di scrivere a Contatti, con link "contatti", e aggiungi "nonso":true. '
     + 'Mai cifre in euro dei lavori edili. Nessun altro testo fuori dal JSON.';
 
@@ -232,8 +262,13 @@ exports.handler = async function (event) {
     if (ns.nonSo || uscita.nonso === true) await registraNonSo({ dove: 'sito', domanda: testo, risposta: ns.testo });
     const aiuto = ns.testo.replace(/[<>]/g, ' ').split(/\n+/)
       .map(r => r.replace(/[ \t]+/g, ' ').trim()).filter(Boolean).slice(0, 7).join('\n').slice(0, 800);
-    return json(200, { categoria: null, pagina: null, aiuto: aiuto, link: linkAiuto(uscita.link) });
+    /* 16 dic: sugli avvisi il link porta alla pagina giusta, gia' sul riquadro */
+    const lk = (CHIEDE_AVVISO.test(testo) && (!uscita.link || uscita.link === 'cerca'))
+      ? rispostaAvvisi(testo, cittaNelTesto(testo)).link : linkAiuto(uscita.link);
+    return json(200, { categoria: null, pagina: null, aiuto: aiuto, link: lk });
   }
+  /* 16 dic 2026: chi chiede di essere avvisato non va sulle 4 categorie */
+  if (CHIEDE_AVVISO.test(testo)) return json(200, rispostaAvvisi(testo, (uscita && uscita.citta) || cittaNelTesto(testo)));
   const categoria = uscita && String(uscita.categoria || '').trim().toLowerCase();
   if (!categoria || !PAGINE[categoria]) return NONLOSO();
 
