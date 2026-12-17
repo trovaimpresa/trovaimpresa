@@ -75,7 +75,7 @@ export default async function (req) {
     const r = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: { 'x-api-key': process.env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-      body: JSON.stringify({ model: MODELLO, max_tokens: 800, output_config: { effort: 'low' }, system: istruzioni(),
+      body: JSON.stringify({ model: MODELLO, max_tokens: 2400, output_config: { effort: 'low' }, system: istruzioni(),
         messages: [{ role: 'user', content: 'Mestiere: ' + (mestiere || '—') + '\nTesto dell\'impresa:\n' + (nota || '—') }] }),
       signal: AbortSignal.timeout(20000)
     });
