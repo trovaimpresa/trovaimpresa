@@ -174,6 +174,73 @@
     fmMailLeggi(f.id);
   }
 
+  /* ===== 17 dic 2026 — IL SOLLECITO (Emilia, pezzo 6-B) =====
+     Il pulsante «Manda un sollecito» del primo messaggio di Emilia (js/gest-chat.js)
+     chiama chatSollecito(id): apre una finestra col messaggio GIA' scritto, per una
+     fattura emessa e non pagata. Come «Manda al cliente»: NON manda niente da solo,
+     NON scrive niente nel database. Lui legge, cambia se vuole e preme WhatsApp,
+     «La tua posta» o «Copia». I pulsanti sono gli stessi di fattManda (fm-wa, fm-mail,
+     fm-copia) e leggono lo stesso _fm e la stessa casella #fm-testo.
+     Testo da cantiere: corto, educato, mai il mestiere di chi scrive. */
+  function fmSollecitoTesto(f){
+    const az=(typeof fattAzienda!=="undefined"&&fattAzienda)||{};
+    const c=fattConti(f);
+    const gia=(typeof fattGia==="function")?fattGia(f,c):0;
+    const resta=c.daPagare-gia;
+    const gg=(+az.giorni_pagamento)||30, sc=fattScadenza(f,gg), oggi=todayStr();
+    const num=f.numero?("n. "+f.numero+"/"+fattAnno(f)):"";
+    const r=[];
+    r.push("Buongiorno, le scrivo per la fattura "+num+(f.data?" del "+fdate(f.data):"")+": da me risulta ancora da pagare.");
+    r.push("Importo da pagare: "+eur2(resta)+".");
+    if(sc)r.push(sc<oggi?("Doveva essere pagata entro il "+fdate(sc)+"."):("Va pagata entro il "+fdate(sc)+"."));
+    r.push("Se ha già pagato, mi scusi: mi mandi la ricevuta così sistemo.");
+    const mo=fattModo(f), ib=fattIban(f);
+    if(mo&&(mo[0]==="bonifico"||mo[0]==="riba")&&ib){
+      r.push("Altrimenti il bonifico va su IBAN: "+ib);
+      if(f.numero)r.push("Causale: fattura n. "+f.numero+"/"+fattAnno(f));
+    }else if(mo){
+      r.push("Pagamento: "+mo[1].replace(/ \(.*$/,"")+".");
+    }
+    r.push("");
+    r.push("Grazie."+(az.nome?"\n"+String(az.nome).trim():""));
+    return r.join("\n");
+  }
+  window.chatSollecito=async function(id){
+    const trova=()=>(typeof fattCache!=="undefined"?fattCache:[]).find(x=>String(x.id)===String(id));
+    let f=trova();
+    if(!f&&typeof renderFatture==="function"){ try{ await renderFatture(); }catch(e){} f=trova(); }
+    if(!f){ toast("Fattura non trovata"); return false; }
+    /* lo stato si rilegge: la memoria puo' essere vecchia (pulsanti nelle chat vecchie) */
+    try{ const r=await sb.from("gest_fatture").select("stato").eq("id",id).eq("user_id",sbUid).maybeSingle(); if(r&&r.data)f.stato=r.data.stato; }catch(_){}
+    if(f.stato==="pagata"){ toast("Questa fattura risulta già pagata"); return "gia"; }
+    if(f.stato!=="emessa"){ toast("Il sollecito si manda per una fattura emessa"); return false; }
+    const cli=fmCliente(f), az=(typeof fattAzienda!=="undefined"&&fattAzienda)||{};
+    _fm={id:f.id,tel:cli.telefono||"",mail:cli.email||"",
+         ogg:"Sollecito fattura "+(f.numero?("n. "+f.numero+"/"+fattAnno(f)):"")+(az.nome?" — "+az.nome:"")};
+    const svg=(typeof _AIC_SVG!=="undefined"&&_AIC_SVG)||{};
+    const nome=esc(f.cli_nome||cli.nome||"il cliente");
+    openSheetGrande("Sollecito di pagamento",
+      '<div class="sh-cols"><div class="sh-col">'
+      + '<div class="sh-b"><div class="sh-tit">Il messaggio per '+nome+'</div>'
+      +   '<div class="field"><textarea id="fm-testo" rows="10" style="min-height:240px">'+esc(fmSollecitoTesto(f))+'</textarea></div>'
+      +   '<div class="sh-nota">Puoi cambiarlo come vuoi. Non parte da solo: lo mandi tu.</div>'
+      + '</div>'
+      + '</div><div class="sh-col">'
+      + '<div class="sh-b"><div class="sh-tit">Come lo mandi</div>'
+      +   '<div class="aic-fila">'
+      +     '<button type="button" class="aic-btn aic-btn--pieno" data-action="fm-wa">'+(svg.wa||"")+'<span>WhatsApp</span></button>'
+      +     '<button type="button" class="aic-btn" data-action="fm-mail">'+FM_SVG_MAIL+'<span>La tua posta</span></button>'
+      +   '</div>'
+      +   '<div class="aic-fila aic-fila--sotto">'
+      +     '<button type="button" class="aic-btn" data-action="fm-copia">'+(svg.copia||"")+'<span>Copia il messaggio</span></button>'
+      +   '</div>'
+      +   ((!_fm.tel&&!_fm.mail)?'<div class="aic-banda aic-banda--attesa" style="margin-top:12px">Nella scheda del cliente non ci sono né telefono né email: li scegli tu quando si apre WhatsApp o la posta.</div>':'')
+      + '</div>'
+      + '</div></div>',
+      '<button class="btn b-cancel" data-action="close">Chiudi</button>');
+    return true;
+  };
+
   function fmLeggi(){ const t=document.getElementById("fm-testo"); return t?t.value:""; }
 
   document.addEventListener("click",async function(e){

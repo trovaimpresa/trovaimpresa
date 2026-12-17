@@ -342,6 +342,21 @@
     } catch (e) { chiudi('Non ci sono riuscito, riprova', false); }
   }
 
+  /* 17 dic 2026 (Emilia, pezzo 6-B) — «MANDA UN SOLLECITO».
+     Apre la finestra col messaggio GIA' scritto (js/gest-fattura-manda.js,
+     chatSollecito). Non manda niente da solo: lui lo legge, lo cambia se vuole
+     e preme WhatsApp / La tua posta / Copia. */
+  async function mandaSollecito(b) {
+    if (b.disabled) return;
+    var prima = b.textContent;
+    b.disabled = true; b.textContent = 'Un attimo…';
+    try {
+      if (typeof window.chatSollecito !== 'function') { b.textContent = 'Ricarica la pagina e riprova'; b.disabled = false; return; }
+      await window.chatSollecito(b.getAttribute('data-sollecito'));
+      b.textContent = prima; b.disabled = false;
+    } catch (e) { b.textContent = 'Non ci sono riuscito, riprova'; b.disabled = false; }
+  }
+
   /* il Salva della finestra «Segna pagata»: si spuntano i pulsanti di quella fattura */
   document.addEventListener('chat-fattura-pagata', function (e) {
     var id = String(e && e.detail || '');
@@ -787,6 +802,8 @@
       if (c) return copiaRisposta(c);
       var w = e.target.closest('[data-wa]');
       if (w) return mandaWhatsApp(w);
+      var so = e.target.closest('[data-sollecito]');
+      if (so) return mandaSollecito(so);
       var p = e.target.closest('[data-pagata]');
       if (p) return segnaPagata(p);
       var pa = e.target.closest('[data-passa]');
@@ -863,6 +880,7 @@
   function bottoniOggi(b) {
     return (b || []).map(function (x) {
       if (x.k === 'vai') { if (!VAI[x.sez] || !voceDelMenu(x.sez)) return ''; return '<button class="chip" type="button" data-vai="' + x.sez + '">Vai alle scadenze</button>'; }
+      if (x.k === 'sollecito') return '<button class="chip" type="button" data-sollecito="' + esc(x.id) + '">Manda un sollecito</button>';
       if (x.k === 'pagata') return '<button class="chip ok" type="button" data-pagata="' + esc(x.id) + '">Segna come pagata</button>';
       var lab = TIPI_APRIBILI[x.tipo]; if (!lab) return '';
       if (x.tipo === 'lav') { try { if (typeof ruoloUtente !== 'undefined' && ruoloUtente === 'professionista') lab = 'Aprila'; } catch (e) {} }

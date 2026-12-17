@@ -53,11 +53,14 @@ module.exports = function datiFinti(UID, REPARTO) {
   const fatture = [
     fatt(501, 1, "emessa", 60, clienti[1]),            /* scaduta da un mese */
     fatt(502, 2, "pagata", 40, clienti[0], g(-10)),
-    fatt(503, null, "bozza", 12, clienti[0])
+    fatt(503, null, "bozza", 12, clienti[0]),
+    /* 17 dic 2026 — emessa da 45 giorni ma con pagamento a 60: NON e' scaduta, e' la scheda «da piu' di 30 giorni» di Emilia */
+    Object.assign(fatt(504, 3, "emessa", 45, clienti[0]), { scadenza: g(15) })
   ];
   const fattRighe = [
     { id: id(511), user_id: UID, fattura_id: id(501), descrizione: "Riparazione perdita bagno", qta: 1, prezzo: 250, iva: 22, ordine: 1, created_at: ts(-60) },
     { id: id(512), user_id: UID, fattura_id: id(502), descrizione: "Acconto lavori condominio", qta: 1, prezzo: 3000, iva: 10, ordine: 1, created_at: ts(-40) },
+    { id: id(514), user_id: UID, fattura_id: id(504), descrizione: "Rifacimento intonaco facciata", qta: 1, prezzo: 1800, iva: 22, ordine: 1, created_at: ts(-45) },
     { id: id(513), user_id: UID, fattura_id: id(503), descrizione: LUNGO, qta: 1, prezzo: 1500, iva: 10, ordine: 1, created_at: ts(-12) }
   ];
   const tot = (fid, imp, iva) => ({ fattura_id: fid, user_id: UID, mestiere_id: REPARTO, imponibile: imp, iva: +(imp * iva / 100).toFixed(2), totale: +(imp * (1 + iva / 100)).toFixed(2), n_righe: 1, totale_documento: +(imp * (1 + iva / 100)).toFixed(2), compenso: imp, cassa: 0, spese: 0, spese_iva: 0, sconto: 0, ritenuta: 0, segno: 1 });

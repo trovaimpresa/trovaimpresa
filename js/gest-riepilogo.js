@@ -777,20 +777,36 @@
        (scadute, ritardo, prevFermi, scScadute, integr), cosi' i numeri
        sono gli stessi della pagina di partenza. La chat si limita a scriverli.
        ⚠️ I pulsanti sono quelli che la chat sa gia' fare: data-apri (lav,
-       prev, fatt, scad) e data-pagata. Un tipo nuovo va insegnato li'.
+       prev, fatt, scad) data-pagata e data-sollecito. Un tipo nuovo va insegnato li'.
        ============================================================ */
     try{
       const _nomeCli=id=>{const c=CLI.find(x=>String(x.id)===String(id));return c&&c.nome?String(c.nome).trim():"";};
       const _gg=(n,u,t)=>n+" "+(n===1?u:t);
       const _corto=t=>{t=String(t||"").replace(/\s+/g," ").trim();return t.length>60?t.slice(0,57).trim()+"…":t;};
       const _R=[];                       /* {g, t, d, b:[{k:'apri'|'pagata', tipo, id}], cat} */
-      const _n={f:0,l:0,p:0,s:0,i:0,b:0};
+      const _n={f:0,l:0,p:0,s:0,i:0,b:0,t:0};
       scadute.slice().sort((a,b)=>String(a.data||"").localeCompare(String(b.data||""))).forEach((f,i)=>{
         _n.f++; if(i>=3)return;
         const sc=scadenza(f), gg=sc?Math.max(-_giorniA(sc),0):0, cn=_nomeCli(f.cliente_id);
         _R.push({g:1,cat:"f",t:"Fattura "+(f.numero?("n. "+f.numero+"/"+fattAnno(f)):"senza numero")+(cn?" · "+cn:"")+" · "+eur(totaleFatt(f)),
                  d:gg?"Scaduta da "+_gg(gg,"giorno","giorni"):"Scade oggi",
-                 b:[{k:"apri",tipo:"fatt",id:f.id},{k:"pagata",id:f.id}]});
+                 b:[{k:"apri",tipo:"fatt",id:f.id},{k:"pagata",id:f.id},{k:"sollecito",id:f.id}]});
+      });
+      /* 17 dic 2026 (Emilia, pezzo 6-A) — «FATTURA EMESSA DA PIU' DI 30 GIORNI, NON PAGATA».
+         ⛔ NON duplica la scheda rossa: una fattura e' «scaduta» (lista scadute, sopra)
+         quando passa la sua scadenza, di solito data + 30 giorni. Qui entrano SOLO
+         quelle che hanno piu' di 30 giorni dalla data ma NON sono ancora scadute
+         (pagamento a 60/90 giorni, o scadenza scritta a mano piu' in la'). Chi paga a
+         30 giorni le ha gia' tutte nella scheda rossa, col pulsante «Manda un sollecito». */
+      const _idScad=new Set(scadute.map(f=>String(f.id)));
+      const _lim30f=_giorniDopo(oggi,-30);
+      daInc.filter(f=>!_idScad.has(String(f.id))&&fattSegno(f)>0&&f.data&&String(f.data)<_lim30f&&totaleFatt(f)>0)
+        .sort((a,b)=>String(a.data).localeCompare(String(b.data))).forEach((f,i)=>{
+        _n.t++; if(i>=2)return;
+        const gg=Math.max(-_giorniA(f.data),0), cn=_nomeCli(f.cliente_id)||String(f.cli_nome||"").trim();
+        _R.push({g:2,cat:"t",t:"Fattura emessa da più di 30 giorni, non pagata"+(cn?" · "+cn:"")+" · "+eur(totaleFatt(f)),
+                 d:"Emessa da "+_gg(gg,"giorno","giorni")+"; non è ancora scaduta",
+                 b:[{k:"apri",tipo:"fatt",id:f.id},{k:"sollecito",id:f.id}]});
       });
       integr.forEach((l,i)=>{ _n.i++; if(i>=2)return;
         _R.push({g:1,cat:"i",t:"Integrazioni da mandare al Comune: "+_corto(l.descrizione||"Pratica"),d:"Se non le mandi in tempo la pratica si archivia",b:[{k:"apri",tipo:"lav",id:l.id}]}); });
@@ -822,7 +838,7 @@
         let dt=""; try{dt=new Date(x.data_scadenza+"T12:00:00").toLocaleDateString("it-IT",{day:"numeric",month:"long"});}catch(e){}
         _R.push({g:2,cat:"s",t:"Scadenza "+(gg===0?"oggi":(gg===1?"domani":"fra "+gg+" giorni"))+": "+(x.titolo||"Scadenza")+(x._persona?" · "+x._nome:""),d:dt,b:!x._persona?[{k:"apri",tipo:"scad",id:x.id}]:[{k:"vai",sez:"scadenzario"}]}); });
       const _ord=_R.filter(r=>r.g===1).concat(_R.filter(r=>r.g!==1));
-      const _tot=_n.f+_n.i+_n.l+_n.p+_n.s+_n.b;
+      const _tot=_n.f+_n.i+_n.l+_n.p+_n.s+_n.b+_n.t;
       window._tiOggi={mid:String(mid),pro:_proRie,tot:_tot,righe:_ord.slice(0,5),altre:Math.max(_tot-Math.min(_ord.length,5),0),ora:Date.now()};
       document.dispatchEvent(new CustomEvent("ti-oggi-pronto"));
     }catch(e){ window._tiOggi=null; }
