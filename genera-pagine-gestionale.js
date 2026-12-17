@@ -423,7 +423,7 @@ if (problemi.length) {
 
 let scritte = 0, caratteri = [];
 for (const p of PAGINE) {
-  const html = costruisci(p, PAGINE);
+  const html = require('./tools/fascia-studio-web.js').metti(costruisci(p, PAGINE)); // 17 dic 2026: fascia Studio Web in fondo
   const dove = path.join(OUT, p.slug + '.html');
   caratteri.push({ slug: p.slug, n: html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().length });
   if (SCRIVI) { fs.writeFileSync(dove, html, 'utf8'); scritte++; }

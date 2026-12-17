@@ -1629,7 +1629,7 @@ const PIENE = new Set();
 
   const forum = await forumDomande();
   for (const [m, c, imprese, vicini, file] of lavoro) {
-    fs.writeFileSync(path.join(OUT, file), costruisciPagina(m, c, imprese, vicini, forum), 'utf8');
+    fs.writeFileSync(path.join(OUT, file), require('./tools/fascia-studio-web.js').metti(costruisciPagina(m, c, imprese, vicini, forum)), 'utf8'); // 17 dic 2026: fascia Studio Web in fondo
     generate.push(file);
     inIndice.push(file);
     conImprese++;
