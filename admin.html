@@ -521,6 +521,11 @@ window.vistaTelAdmin=function(id){try{
 .em-claude b{color:#0046b3}
 .em-bott{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .em-riga.em-ns{border-left-color:#8e44ad}
+.em-riga.em-df{border-left-color:#6d2e8f}
+.rqa-f.rqa-f-df.on{background:#6d2e8f;border-color:#6d2e8f;color:#fff}
+.badge.df-b-g{background:#f6effb;color:#6d2e8f}
+.badge.df-b-c{background:#fff4dc;color:#7a5200}
+.em-claude.df-claude{background:#f6effb;border:1.5px solid #d9c3ec;color:#6d2e8f}
 .em-ns-t{display:block;width:100%;box-sizing:border-box;min-height:96px;margin-top:6px;padding:12px 14px;font:inherit;font-size:16px;line-height:1.55;border:2px solid #d9c3ec;border-radius:10px;resize:vertical;color:#12233a}
 .em-ns-t:focus{outline:none;border-color:#8e44ad}
 .em-ns-t.em-bella{background:#f6effb}
@@ -1613,6 +1618,7 @@ body .stat-card,body .chart-card,body .table-wrap,body .cre-card,body .loc-card,
         <button type="button" class="rqa-f on" data-em-f="aperto" onclick="emiliaFiltro('aperto')">Aperti</button>
         <button type="button" class="rqa-f" data-em-f="risolto" onclick="emiliaFiltro('risolto')">Risolti</button>
         <button type="button" class="rqa-f" data-em-f="nonso" onclick="emiliaFiltro('nonso')">Non sapeva rispondere</button>
+        <button type="button" class="rqa-f rqa-f-df" data-em-f="difetti" onclick="emiliaFiltro('difetti')">Difetti per Claude</button>
         <button type="button" class="rqa-f" data-em-f="contatore" onclick="emiliaFiltro('contatore')">Quante domande</button>
       </div>
       <div id="lista-emilia"><div class="loading">Caricamento...</div></div>
@@ -8046,7 +8052,7 @@ async function rqaAvvisa(id) {
    aperto/risolto e la nota di Claude. Tutto passa da admin-supporto.js.
    In cima sempre gli ultimi arrivati.
    ===================================================================== */
-let EM_CACHE = [], EM_FILTRO = 'aperto', NS_CACHE = [], NS_RIGHE = [];
+let EM_CACHE = [], EM_FILTRO = 'aperto', NS_CACHE = [], NS_RIGHE = [], DF_CACHE = [];
 function emiliaParti(t) {
   t = String(t || '');
   const q = (t.match(/ho chiesto: «([\s\S]*?)»\s*\n/) || [])[1] || '';
@@ -8067,16 +8073,21 @@ async function caricaEmilia(soloPallino) {
   let ns = null;
   try { ns = await suppFetch('nonso_lista'); } catch (e) {}
   if (ns && ns.success) { NS_CACHE = ns.domande || []; NS_RIGHE = ns.righe || []; }
+  /* 17 dic 2026: le schede dei guasti per Claude */
+  let df = null;
+  try { df = await suppFetch('difetti_lista'); } catch (e) {}
+  if (df && df.success) DF_CACHE = df.righe || [];
   const aperti = EM_CACHE.filter(r => r.stato !== 'risolto').length;
   const nuove = NS_CACHE.filter(r => r.stato === 'nuova').length;
+  const difetti = DF_CACHE.filter(r => r.stato === 'da_guardare').length;
   const bd = document.getElementById('badge-emilia');
-  if (bd) { bd.textContent = aperti + nuove; bd.style.display = (aperti + nuove) ? '' : 'none'; }
+  if (bd) { bd.textContent = aperti + nuove + difetti; bd.style.display = (aperti + nuove + difetti) ? '' : 'none'; }
   if (soloPallino || !box) return;
   document.querySelectorAll('[data-em-f]').forEach(b => {
     const k = b.dataset.emF;
-    const n = k === 'aperto' ? aperti : k === 'nonso' ? NS_CACHE.length : EM_CACHE.length - aperti;
+    const n = k === 'aperto' ? aperti : k === 'nonso' ? NS_CACHE.length : k === 'difetti' ? DF_CACHE.filter(r => r.stato !== 'corretto').length : EM_CACHE.length - aperti;
     b.classList.toggle('on', k === EM_FILTRO);
-    b.textContent = k === 'contatore' ? 'Quante domande' : (k === 'aperto' ? 'Aperti' : k === 'nonso' ? 'Non sapeva rispondere' : 'Risolti') + ' (' + n + ')';
+    b.textContent = k === 'contatore' ? 'Quante domande' : (k === 'aperto' ? 'Aperti' : k === 'nonso' ? 'Non sapeva rispondere' : k === 'difetti' ? 'Difetti per Claude' : 'Risolti') + ' (' + n + ')';
   });
   if (EM_FILTRO === 'contatore') {
     const ok = await contatoreCarica();
@@ -8084,6 +8095,7 @@ async function caricaEmilia(soloPallino) {
     return;
   }
   if (EM_FILTRO === 'nonso') { box.innerHTML = emiliaNonSoHtml(); return; }
+  if (EM_FILTRO === 'difetti') { box.innerHTML = emiliaDifettiHtml(); return; }
   const lista = EM_CACHE.filter(r => EM_FILTRO === 'risolto' ? r.stato === 'risolto' : r.stato !== 'risolto');
   if (!lista.length) {
     box.innerHTML = '<div class="empty-table"><div class="eicon">✅</div>' + (EM_FILTRO === 'risolto' ? 'Ancora nessun problema risolto' : 'Nessun problema aperto') + '</div>';
@@ -8112,6 +8124,47 @@ async function caricaEmilia(soloPallino) {
   }).join('');
 }
 function emiliaFiltro(f) { EM_FILTRO = f; caricaEmilia(); }
+/* =====================================================================
+   17 dic 2026 — DIFETTI PER CLAUDE (idea di Alex: «Emilia risolve da sola,
+   i codici passano da noi»). Le schede dei guasti che Emilia del gestionale
+   prepara dopo 2-3 domande (tabella emilia_difetti). Claude le legge a
+   inizio chat e scrive la sua riga in «nota»; Alex segna lo stato.
+   In cima sempre le ultime arrivate.
+   ===================================================================== */
+const DF_DOVE = { gestionale: 'Gestionale', pannello: 'Pannello', sito: 'Sito', star: 'Sito Star', operaio: 'App operaio' };
+const DF_STATO = { da_guardare: ['Da guardare', 'df-b-g'], in_correzione: ['In correzione', 'df-b-c'], corretto: ['Corretto', 'badge-v'] };
+function emiliaDifettiHtml() {
+  const quando = t => { const d = t ? new Date(t) : null; return d ? d.toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit', year: 'numeric' }) + ' alle ' + d.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' }) : ''; };
+  const TIPO = { impresa: 'Impresa', artigiano: 'Artigiano', professionista: 'Studio tecnico', negozio: 'Negozio' };
+  const lista = DF_CACHE.slice().sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
+  if (!lista.length) return '<div class="empty-table"><div class="eicon">✅</div>Nessun difetto da guardare</div>';
+  return lista.map(r => {
+    const st = DF_STATO[r.stato] || DF_STATO.da_guardare;
+    const chi = [r.nome, TIPO[r.tipo], r.citta].filter(Boolean).join(' · ');
+    const pezzo = (et, v) => v ? '<div class="em-et">' + et + '</div><div class="em-q">' + esc(v) + '</div>' : '';
+    return '<div class="em-riga em-df' + (r.stato === 'corretto' ? ' em-risolto' : '') + '">'
+      + '<div class="em-chi"><span><b>' + esc(DF_DOVE[r.dove] || r.dove || '') + '</b><br>' + esc(quando(r.created_at)) + (chi ? ' &middot; ' + esc(chi) : '') + '</span>'
+      +   '<span class="badge ' + st[1] + '">' + st[0] + '</span></div>'
+      + pezzo('Cosa succede', r.cosa) + pezzo('Dove', r.dove_preciso) + pezzo('Cosa vede', r.cosa_vede) + pezzo('Già provato da Emilia', r.provato)
+      + '<div class="em-claude df-claude"><b>Claude:</b> ' + (r.nota ? esc(r.nota) : 'la guardo nella prossima chat.') + '</div>'
+      + '<div class="em-bott">'
+      +   (r.user_id ? '<button class="u-btn" onclick="emiliaApri(\'' + esc(r.user_id) + '\')">Apri la conversazione</button>' : '')
+      +   (r.stato === 'corretto'
+            ? '<button class="u-btn" onclick="dfStato(' + Number(r.id) + ',\'da_guardare\')">Riapri</button>'
+            : (r.stato === 'in_correzione' ? '' : '<button class="u-btn" onclick="dfStato(' + Number(r.id) + ',\'in_correzione\')">In correzione</button>')
+              + '<button class="u-btn em-ns-agg" onclick="dfStato(' + Number(r.id) + ',\'corretto\')">Segna corretto</button>'
+              + '<button class="u-btn" onclick="dfStato(' + Number(r.id) + ',\'non_serve\')">Non serve</button>')
+      + '</div></div>';
+  }).join('');
+}
+async function dfStato(id, stato) {
+  let j = null;
+  try { j = await suppFetch('difetti_stato', { id, stato }); } catch (e) {}
+  if (!j || !j.success) { rqaToast('Non sono riuscito a salvarlo. Riprova.'); return; }
+  rqaToast(stato === 'corretto' ? 'Segnato corretto' : stato === 'in_correzione' ? 'In correzione' : stato === 'non_serve' ? 'Tolto' : 'Riaperto');
+  caricaEmilia();
+}
+
 
 /* =====================================================================
    16 dic 2026 — RICHIESTE ANCHE A CLAUDE (pezzo 2 di «potenziare Emilia»)

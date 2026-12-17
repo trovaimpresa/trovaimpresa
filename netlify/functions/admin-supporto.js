@@ -256,6 +256,39 @@ exports.handler = async function (event) {
       return { statusCode: 200, headers: corsHeaders, body: JSON.stringify({ success: true }) };
     }
 
+    // ---- 17 dic 2026 — DIFETTI PER CLAUDE ----
+    // emilia_difetti (sql/2026-12-17-emilia-difetti.sql): le schede dei guasti
+    // che Emilia del gestionale prepara (lib/emilia-impara.js, registraDifetto).
+    if (action === 'difetti_lista' || action === 'difetti_stato') {
+      let x = {};
+      try { x = JSON.parse(event.body || '{}'); } catch (e) {}
+      if (action === 'difetti_lista') {
+        const { data: righe, error } = await sb.from('emilia_difetti')
+          .select('id, dove, user_id, cosa, dove_preciso, cosa_vede, provato, stato, nota, corretto_il, created_at')
+          .in('stato', ['da_guardare', 'in_correzione', 'corretto'])
+          .order('created_at', { ascending: false }).limit(200);
+        if (error) throw error;
+        const uids = [...new Set((righe || []).map(r => r.user_id).filter(Boolean))];
+        const imp = {};
+        if (uids.length) {
+          const { data: im } = await sb.from('imprese').select('user_id, nome, nome_attivita, tipo, citta').in('user_id', uids);
+          (im || []).forEach(i => { imp[i.user_id] = i; });
+        }
+        const out = (righe || []).map(r => { const i = imp[r.user_id] || {}; return Object.assign({}, r, { nome: i.nome_attivita || i.nome || '', tipo: i.tipo || '', citta: i.citta || '' }); });
+        return { statusCode: 200, headers: corsHeaders, body: JSON.stringify({ success: true, righe: out }) };
+      }
+      const id = x.id != null && /^\d+$/.test(String(x.id)) ? Number(x.id) : null;
+      if (!id || !['da_guardare', 'in_correzione', 'corretto', 'non_serve'].includes(x.stato)) {
+        return { statusCode: 400, headers: corsHeaders, body: JSON.stringify({ error: 'Dati mancanti.' }) };
+      }
+      const { data, error } = await sb.from('emilia_difetti')
+        .update({ stato: x.stato, corretto_il: x.stato === 'corretto' ? new Date().toISOString() : null })
+        .eq('id', id).select('id');
+      if (error) throw error;
+      if (!data || !data.length) return { statusCode: 404, headers: corsHeaders, body: JSON.stringify({ error: 'Non trovato.' }) };
+      return { statusCode: 200, headers: corsHeaders, body: JSON.stringify({ success: true }) };
+    }
+
     // ---- 15 dic 2026 — EMILIA IMPARA (pezzo 5) ----
     // emilia_non_so: le domande a cui Emilia ha detto «non lo so» (le scrive
     // lib/emilia-impara.js). emilia_manuale_righe: le righe che Alex aggiunge

@@ -222,7 +222,8 @@
   }
   function conSegnalino(t) {
     /* 15 dic 2026, pezzo 5: [non-so] serve solo al server (Casella di Emilia): a schermo mai */
-    t = String(t == null ? '' : t).replace(/[ \t]*\[\s*non[\s-]?so\s*\][ \t]*/gi, ' ').replace(/[ \t]+$/gm, '');
+    /* 17 dic 2026: anche [difetto] (scheda per Claude) serve solo al server */
+    t = String(t == null ? '' : t).replace(/[ \t]*\[\s*(?:non[\s-]?so|difetto)\s*\][ \t]*/gi, ' ').replace(/[ \t]+$/gm, '');
     return (!/\[assistenza\]/i.test(t) && chiedeAssistenza(t)) ? t + ' [assistenza]' : t;
   }
   function testoRisposta(t) {

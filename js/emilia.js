@@ -65,7 +65,7 @@
     var s = String(t == null ? '' : t);
     out.assistenza = /\[assistenza\]/i.test(s) || CHIEDE_ASS.test(s);
     out.nonso = /\[non-so\]/i.test(s);
-    s = s.replace(/\s*\[assistenza\]\s*/gi, '\n').replace(/\s*\[non-so\]\s*/gi, ' ');
+    s = s.replace(/\s*\[assistenza\]\s*/gi, '\n').replace(/\s*\[non-so\]\s*/gi, ' ').replace(/\s*\[difetto\]\s*/gi, ' ');
     s = s.replace(/\s*\[portami:([a-z]+)\]\s*/g, function (m, k) {
       if (tab && tab[k] && out.portami.indexOf(k) < 0 && out.portami.length < 2) out.portami.push(k);
       return ' ';
