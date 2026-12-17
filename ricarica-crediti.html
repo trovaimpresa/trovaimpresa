@@ -178,8 +178,8 @@ body .prezzo-box,body .seo-box,body .card,body .nol-card,body .piano-card,body .
 
   <h1>Ricarica l&rsquo;AI</h1>
   <p class="sotto">
-    I <strong>crediti</strong> servono all&rsquo;assistenza (&laquo;Compila con AI&raquo;, &laquo;Genera con AI&raquo;),
-    i <strong>messaggi</strong> alla Chat con AI. Quello che compri <strong>non scade mai</strong>.
+    I <strong>crediti</strong> servono all&rsquo;AI del gestionale (&laquo;Compila con AI&raquo;, &laquo;Genera con AI&raquo;)
+    e a <strong>Emilia</strong>, quando finisci i 50 messaggi gratis del mese. Quello che compri <strong>non scade mai</strong>.
   </p>
 
   <div id="avvisi"></div>
@@ -203,12 +203,14 @@ body .prezzo-box,body .seo-box,body .card,body .nol-card,body .piano-card,body .
 
     <div class="rep-cap">
       <span class="rep-pallino" aria-hidden="true"></span>
-      <h2>I crediti dell&rsquo;assistenza</h2>
+      <h2>I tuoi crediti</h2>
     </div>
     <p class="rep-dice">
       Un credito &egrave; una richiesta all&rsquo;AI: un preventivo generato, una scheda
       cliente compilata, un comando a voce. Ogni mese ne hai <strong>30</strong> gratis,
       perch&eacute; sei iscritto. Quelli che compri si usano dopo, e non scadono mai.
+      Servono anche per scrivere a <strong>Emilia</strong> quando finisci i 50 messaggi
+      gratis del mese: <strong>1 messaggio = 1 credito</strong>.
     </p>
 
     <!-- il contatore -->
@@ -251,7 +253,7 @@ body .prezzo-box,body .seo-box,body .card,body .nol-card,body .piano-card,body .
           <li><b>Scrivi tutto in una volta.</b> Cliente, misure e materiali nello stesso messaggio: una richiesta costa 1 credito.</li>
           <li><b>Se l'AI sbaglia una cosa piccola, correggila a mano.</b> Rifare la richiesta costa un altro credito.</li>
           <li><b>Il Report costa 2 crediti:</b> fallo una volta, a fine mese.</li>
-          <li><b>Per le domande usa la chat o l'assistente.</b> La chat ha i suoi messaggi e non tocca i crediti.</li>
+          <li><b>Per le domande usa Emilia:</b> i primi 50 messaggi del mese sono gratis, poi ogni messaggio vale 1 credito.</li>
           <li><b>I crediti del mese non si accumulano:</b> se non li usi si perdono. Quelli comprati invece non scadono mai.</li>
           <li><b>Se l'AI non risponde, il credito ti torna da solo.</b></li>
         </ul>
@@ -293,7 +295,10 @@ body .prezzo-box,body .seo-box,body .card,body .nol-card,body .piano-card,body .
        ⛔ Prima non esisteva: finiti i 300 compresi, la chat si mangiava i
           crediti dell'assistenza qui sopra. Adesso ha la sua cassa.
        ================================================================= -->
-  <div class="reparto reparto--chat" id="messaggi">
+  <!-- 17 dic 2026 (Alex: «togliamolo»): i pacchetti di messaggi non si vendono
+       piu'. Emilia usa i crediti qui sopra. Il reparto resta nascosto, non
+       cancellato, perche' lo script della pagina ne legge ancora i pezzi. -->
+  <div class="reparto reparto--chat nascosto" id="messaggi">
 
     <div class="rep-cap">
       <span class="rep-pallino" aria-hidden="true"></span>
@@ -363,9 +368,9 @@ body .prezzo-box,body .seo-box,body .card,body .nol-card,body .piano-card,body .
   <div class="riquadro spiega">
     <h2>Come funzionano</h2>
     <ul>
-      <li><strong>Crediti e messaggi sono due cose diverse.</strong> I crediti sono
-          dell&rsquo;assistenza, i messaggi sono della chat. Chiacchierare non ti
-          consuma i crediti, e viceversa.</li>
+      <li><strong>Emilia:</strong> ogni mese hai <strong>50 messaggi gratis</strong>.
+          Finiti quelli, ogni messaggio usa <strong>1 credito comprato</strong>.
+          I 30 crediti gratis del mese restano per &laquo;Compila&raquo; e &laquo;Genera&raquo;.</li>
       <li>Si scala <strong>prima da quelli del mese</strong>. Quelli comprati si toccano
           solo quando quelli del mese sono finiti.</li>
       <li>Quelli del mese <strong>non si accumulano</strong>: il primo del mese si torna
