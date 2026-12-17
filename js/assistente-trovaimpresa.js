@@ -235,6 +235,16 @@ function assistenteQuiCiSta(){
   const PAROLE_SITO    = /sito (web|internet|star)|(un|il|mio|nostro) sito (per|della|del|alla)|sito per (la mia|il mio|la nostra)|dominio|pagina web/i;
   const PAROLE_ACCOUNT = /password|account|non riesco (a|ad) (entrare|accedere)|non (mi fa|riesco a) (entrare|accedere)|login|email di conferma|mail di conferma|eliminare (il )?(mio )?profilo/i;
 
+  /* 17 dic 2026: Emilia del sito ricorda le ultime domande e risposte
+     (prima ogni domanda era da sola). Solo in memoria, finche' la pagina e' aperta. */
+  var storiaSito = [];
+  function ricordaSito(testo, dato) {
+    var r = dato && (dato.aiuto || dato.motivo || (dato.pagina ? 'Ti ho mandato a ' + dato.pagina + (dato.citta ? ' (' + dato.citta + ')' : '') : ''));
+    if (!r) return;
+    storiaSito.push({ d: testo, r: String(r).slice(0, 800) });
+    if (storiaSito.length > 6) storiaSito.shift();
+  }
+
   async function orienta(testo) {
     testo = (testo || '').trim();
     if (!testo) return;
@@ -251,10 +261,12 @@ function assistenteQuiCiSta(){
       const r = await fetch('/.netlify/functions/ai-orienta', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ testo })
+        body: JSON.stringify({ testo, storia: storiaSito.slice(-6) })
       });
       const raw = await r.text();
-      mostraRisultato(estraiJSON(raw));
+      const dato = estraiJSON(raw);
+      ricordaSito(testo, dato);
+      mostraRisultato(dato);
     } catch (e) {
       fallback();
     }

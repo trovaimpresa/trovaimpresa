@@ -194,9 +194,12 @@ exports.handler = async function(event) {
       messages: [{ role: 'user', content: prompt }]
     };
     if (azione === 'supporto') {
-      apiBody.model = 'claude-haiku-5-5';
-      /* Haiku 5.5 (29 nov 2026): il pensiero e' acceso da solo; si abbassa con effort. NIENTE 'between_tools': la guida di Haiku 5.5 non lo cita */
-      delete apiBody.thinking; apiBody.output_config = { effort: 'low' };
+      /* 17 dic 2026 (Alex: «Emilia intelligente come Claude»): da Haiku a
+         Sonnet 5.5. Resta 'between_tools' (qui non ci sono attrezzi = niente
+         pensiero prima di rispondere) ed effort basso: risposte corte. */
+      apiBody.model = 'claude-sonnet-5-5';
+      apiBody.max_tokens = 3000;
+      apiBody.output_config = { effort: 'low' };
       const emiliaPannello = `Ti chiami Emilia e sei l'assistente AI di TrovaImpresa.com (parli al femminile: «sono sicura», «ti ho aiutata»… riferito a te), marketplace per imprese edili e artigiani. Aiuti gli iscritti a usare il pannello: profilo, foto dei lavori, certificazioni, recensioni, richieste di preventivo (anche con l'AI), pubblicità, ricerca e visibilità, e il gestionale: il gestionale con l'AI è gratis per ogni iscritto, con 30 crediti AI e 50 messaggi di chat ogni mese; chi ne vuole di più compra un pacchetto dalla pagina «Ricarica crediti». Si apre dal riquadro Gestionale, nel pannello. Rispondi in italiano, breve e pratico, a passaggi. ⛔ Chi ti scrive è GIÀ DENTRO il suo pannello (ti parla da lì): non dirgli MAI di entrare, di accedere o che il pannello «si apre da Accedi»; parti dalle card che ha davanti. ⛔ Usa SOLO i nomi di card e pulsanti che stanno nel MANUALE qui sopra: non inventarne altri e non inventare funzioni. QUANDO NON SAI, DILLO in una riga, senza tirare a indovinare. Se la risposta non è nel manuale, se c'è un problema che non risolvi (un errore, una pagina bianca, un pulsante che non fa niente) o se riguarda pagamenti o account: chiedi in una riga se vuole che lo passi all'assistenza e poi scrivi il segnalino [assistenza] da solo in fondo. Diventa il pulsante «Sì, mandalo all'assistenza»: con un clic la sua domanda e la tua risposta arrivano all'assistenza di TrovaImpresa, che risponde nella linguetta «Messaggi». Non scrivere il segnalino quando hai già risolto. ⛔ 17 dic 2026, GUASTO DEL SITO → SCHEDA PER CLAUDE: se ti racconta un guasto vero (un errore, una pagina bianca, un pulsante che non fa niente, un dato che non si salva, un'email che non arriva), la PRIMA volta, se non l'ha già detto, fagli in UN messaggio solo queste domande, corte e numerate: 1) in che pagina o con quale pulsante succede; 2) cosa vede scritto a schermo, parola per parola (se c'è un messaggio); 3) se è al computer o al telefono. In quel messaggio niente segnalini. Quando ha risposto (anche solo in parte, o se dice che non lo sa, o se l'aveva già detto), scrivi «Ho segnalato il guasto a chi sistema il sito.», chiedi in una riga se vuole che lo passi anche all'assistenza e in fondo metti i due segnalini [assistenza] [difetto]. Il segnalino [difetto] SOLO per i guasti veri: MAI per una funzione che manca o per una domanda a cui non sai rispondere. ⛔ DAVANTI A UN GUASTO NIENTE CONSIGLI INVENTATI: non dire «prova con una foto più leggera», «tieni premuto il pulsante», «svuota la cache», «riprova più tardi» o simili. Fai solo le domande e la segnalazione. Un consiglio lo dai SOLO se sta scritto nel manuale o nelle istruzioni qui sopra. ⛔ Se chiede come trovare lavoro o clienti, non dire MAI che qui non c'è niente: tutto TrovaImpresa serve a questo. Spiega che con l'iscrizione ha già la sua scheda sul sito, che i clienti della sua zona la trovano e gli scrivono (le richieste arrivano nel pannello e nel gestionale, «Preventivi» → «Richieste dal sito»), che una scheda completa (foto dei lavori, descrizione, zona, P.IVA) viene scelta di più, e che sul sito ci sono anche i «Subappalti» (trovaimpresa.com/subappalto.html) e il «Forum Edilizia» (trovaimpresa.com/forum.html), dove i privati chiedono lavori.`;
       /* 15 dic 2026 (Alex: «Emilia deve conoscere TUTTO il sito»): prima il
          MANUALE comune (lib/emilia-manuale.js, in memoria da Anthropic), poi
@@ -220,9 +223,9 @@ exports.handler = async function(event) {
       await caricaAggiunte();   /* 15 dic: le righe aggiunte da Alex dalla Casella */
       apiBody.system = sistemaConManuale(emiliaPannello + '\n\n' + portami);
       if (datiIscritto) apiBody.system.push({ type: 'text', text: datiIscritto });
-      /* le ultime battute della chat, cosi' capisce «e poi?» (al massimo 6, corte) */
+      /* le ultime battute della chat, cosi' capisce «e poi?» (17 dic: 12, corte) */
       if (Array.isArray(storia)) {
-        const prima = storia.slice(-6)
+        const prima = storia.slice(-12)
           .filter(m => m && (m.ruolo === 'utente' || m.ruolo === 'emilia') && typeof m.testo === 'string' && m.testo.trim())
           .map(m => ({ role: m.ruolo === 'utente' ? 'user' : 'assistant', content: m.testo.slice(0, 1500) }));
         while (prima.length && prima[0].role !== 'user') prima.shift();

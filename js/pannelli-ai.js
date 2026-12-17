@@ -92,7 +92,7 @@ async function chiediSupportoAI() {
   const pannello = /professionisti/.test(location.pathname) ? 'professionista (studio tecnico)'
     : (/artigiano/.test(location.pathname) ? 'artigiano' : 'impresa');
   const promptCompleto = `[Scrive dal pannello: ${pannello}]\n${testo}`;
-  const storiaPrima = _emiliaStoria.slice(-6);
+  const storiaPrima = _emiliaStoria.slice(-12);
   try {
     const resp = await fetch('/.netlify/functions/ai-claude', {
       method: 'POST',

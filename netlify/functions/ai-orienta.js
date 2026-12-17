@@ -137,6 +137,21 @@ function cittaNelTesto(testo) {
 
 /* "non lo so": il browser non la riconosce come una delle quattro pagine e
    mostra da solo i quattro pulsanti. Non e' un errore, e' una resa gentile. */
+/* 17 dic 2026: la memoria della conversazione. Le ultime 6 coppie
+   domanda/risposta mandate dal browser ({d, r}), corte; la domanda nuova in fondo.
+   La risposta di prima torna come JSON {"aiuto":...}, cosi' il modello continua
+   a rispondere nello stesso formato. */
+function messaggiConStoria(storia, testo) {
+  const out = [];
+  (Array.isArray(storia) ? storia : []).slice(-6).forEach(x => {
+    const d = String((x && x.d) || '').replace(/\s+/g, ' ').trim().slice(0, MAX_TESTO);
+    const r = String((x && x.r) || '').replace(/\s+/g, ' ').trim().slice(0, 800);
+    if (d && r) { out.push({ role: 'user', content: d }); out.push({ role: 'assistant', content: JSON.stringify({ aiuto: r, link: '' }) }); }
+  });
+  out.push({ role: 'user', content: testo });
+  return out;
+}
+
 const NONLOSO = () => json(200, { categoria: null, motivo: '', pagina: null });
 
 function daCasa(headers) {
@@ -160,9 +175,11 @@ exports.handler = async function (event) {
   }
 
   // ---- 2. cosa ha scritto ------------------------------------------
-  let testo = '';
+  let testo = '', storia = [];
   try {
-    testo = String((JSON.parse(event.body || '{}') || {}).testo || '');
+    const corpo = JSON.parse(event.body || '{}') || {};
+    testo = String(corpo.testo || '');
+    storia = Array.isArray(corpo.storia) ? corpo.storia : [];
   } catch (e) {
     return json(400, { error: 'Body JSON non valido.' });
   }
@@ -225,14 +242,17 @@ exports.handler = async function (event) {
       },
       body: JSON.stringify({
         /* il modello si puo' cambiare da Netlify senza toccare il codice */
-        /* 7 nov 2026: Haiku e non Opus — scegliere fra 4 pagine non chiede il modello piu' caro */
-        model: process.env.AI_ORIENTA_MODELLO || 'claude-haiku-5-5',
+        /* 17 dic 2026 (Alex: «Emilia intelligente come Claude»): Sonnet 5.5 al
+           posto di Haiku. Il tetto di 400 al giorno resta: massimo ~3 € al giorno. */
+        model: process.env.AI_ORIENTA_MODELLO || 'claude-sonnet-5-5',
         /* ⚠️ 200, non 1000: la risposta e' un JSON di tre campi. Era la voce
            di spesa piu' grossa di questa function, e non serviva a niente. */
         max_tokens: 900,
+        thinking: { type: 'between_tools' },
         output_config: { effort: 'low' },
         system: sistemaConManuale(sistema),
-        messages: [{ role: 'user', content: testo }]
+        /* 17 dic 2026: Emilia del sito ricorda le ultime 6 domande e risposte */
+        messages: messaggiConStoria(storia, testo)
       })
     });
     data = await risposta.json();

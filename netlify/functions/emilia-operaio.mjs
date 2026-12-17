@@ -20,8 +20,9 @@ import emiliaImpara from './lib/emilia-impara.js';
 const { nonSo, registraNonSo, difetto, registraDifetto } = emiliaImpara;
 import { createClient } from '@supabase/supabase-js';
 
-const MODELLO = 'claude-haiku-5-5';
-const EUR_IN = 0.092, EUR_OUT = 0.46;   // € per milione di gettoni (come emilia-star)
+/* 17 dic 2026 (Alex: «Emilia intelligente come Claude»): da Haiku a Sonnet 5.5 (2/10 $ per milione) */
+const MODELLO = 'claude-sonnet-5-5';
+const EUR_IN = 1.84, EUR_OUT = 9.2;   // € per milione di gettoni (Sonnet 5.5)
 export const TETTO_GIORNO = 20, TETTO_MESE_IMPRESA = 600;
 
 /* pura: cosa vede questo operaio nell'app (gli stessi permessi di op-base.js) */
@@ -140,7 +141,7 @@ export default async function (req) {
     const r = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: { 'x-api-key': process.env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-      body: JSON.stringify({ model: MODELLO, max_tokens: 1600, output_config: { effort: 'low' }, system: sistemaConManuale(istruzioni(o)), messages: messaggi(corpo.storia, domanda) }),
+      body: JSON.stringify({ model: MODELLO, max_tokens: 1600, thinking: { type: 'between_tools' }, output_config: { effort: 'low' }, system: sistemaConManuale(istruzioni(o)), messages: messaggi(corpo.storia, domanda) }),
       signal: AbortSignal.timeout(25000)
     });
     if (!r.ok) throw new Error('AI ' + r.status + ': ' + (await r.text()).slice(0, 200));
