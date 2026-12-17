@@ -561,7 +561,7 @@
     vt.id = 'sw-vt';
     vt.innerHTML =
       '<div class="sw-vt-on-top"><span class="sw-vt-on-s"><i class="sw-vt-pallino"></i>Il tuo sito è online</span><br><a id="sw-vt-link" href="#" target="_blank" rel="noopener"></a></div>' +
-      '<div class="sw-vt-logo"><img src="/img/sito-web/trovaimpresa-sito-web-logo-bianco.svg" alt="TrovaImpresa Sito Web" width="170" height="104"></div>' +
+      '<div class="sw-vt-logo"><img src="/img/sito-web/trovaimpresa-sito-web-logo-bianco.svg" alt="TrovaImpresa Studio Web" width="170" height="104"></div>' +
       '<div class="sw-vt-testa"><div class="sw-vt-tit">Il tuo sito web</div>' +
         '<div class="sw-vt-sub"><b style="color:#fff">Facciamo tutto noi.</b> Tu rispondi a 13 domande e il sito è pronto, con i tuoi lavori e le tue foto.</div></div>' +
       '<div class="sw-vt-piani uno">' +
