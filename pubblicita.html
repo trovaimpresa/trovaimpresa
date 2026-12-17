@@ -2044,12 +2044,7 @@ async function inviaOrdine() {
       var rs = await supabaseClient.rpc('chiedi_sistemazione_locandina', {
         p_annuncio: annuncioId, p_nota: (document.getElementById('sist-nota').value || '').trim()
       });
-      if (rs && rs.data && rs.data.ok) {
-        fetch('/.netlify/functions/richiesta-sistemazione-locandina', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true,
-          body: JSON.stringify({ annuncio_id: annuncioId })
-        });
-      }
+      /* 17 dic 2026: nessuna mail ad Alex — le 4 proposte le prepara il sito da solo quando il cliente apre «Le mie inserzioni» */
     }
   } catch (e) { /* la richiesta e' un di piu': il pagamento va avanti */ }
 

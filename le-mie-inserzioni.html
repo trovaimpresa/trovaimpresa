@@ -245,7 +245,7 @@ sb.auth.onAuthStateChange(async function(event, session){
   if (event !== 'INITIAL_SESSION') return;
   if (!session) { window.location.href = 'login-impresa.html'; return; }
   currentUser = session.user;
-  const { data } = await sb.from('imprese').select('id,nome,nome_attivita')
+  const { data } = await sb.from('imprese').select('id,nome,nome_attivita,logo_url')
     .eq('user_id', currentUser.id).maybeSingle();
   if (!data) {
     document.getElementById('contenuto').innerHTML =
@@ -630,7 +630,8 @@ async function salva(id, btn){
   if (btn) { btn.disabled = false; btn.textContent = 'Salva il link'; }
 }
 </script>
-<script src="/js/inserzioni-locandina.js?v=1"></script>
+<script src="/js/locandina-auto.js?v=1"></script>
+<script src="/js/inserzioni-locandina.js?v=2"></script>
 <script src="/cookie-banner.js"></script>
 <script src="/js/freccia-indietro.js"></script>
 

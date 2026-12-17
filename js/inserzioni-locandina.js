@@ -1,8 +1,9 @@
 /* 10 dic 2026 — «Le tue inserzioni»: la locandina si sistema da sola il piu' possibile.
    - Sistemala da solo: carica una foto, scegli dalle tue foto, sposta e ingrandisci,
      guarda come si vede nello spazio vero (computer e telefono).
-   - Fatelo voi: descrizione obbligatoria -> Alessio prepara 4 proposte ->
-     il cliente ne sceglie una (va online da sola) o chiede di rifarle.
+   - Fatelo voi: descrizione obbligatoria -> il SITO prepara 4 proposte da solo (17 dic 2026:
+     Emilia ricava le voci dal testo, js/locandina-auto.js disegna, nessuno deve intervenire) ->
+     il cliente ne sceglie una (va online da sola) o chiede altre 4.
    Usa le variabili della pagina: sb, currentUser, currentImpresa, _tutti, carica(). */
 (function () {
   var MIN_NOTA = 15;
@@ -11,6 +12,9 @@
   var _attesa = {};          // id -> { blob, url } immagine scelta, non ancora online
   var _vista = {};           // id -> 'pc' | 'tel'
   var _psel = {};            // id -> proposta scelta (1..4)
+  var _var = {};             // id -> numero della serie di proposte (cambia i colori a ogni «altre 4»)
+  var _auto = {};            // id -> gia' avviata la preparazione automatica
+  var _lavoro = {};          // id -> true mentre il sito prepara le proposte
 
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function trova(id) { return (_tutti || []).find(function (x) { return String(x.id) === String(id); }); }
@@ -47,18 +51,20 @@
 
   function fateloVoiHTML(a) {
     var inCorso = a.sistemazione_richiesta_il && !a.sistemazione_fatta_il;
-    var h = '<div class="sez sez-ar"><div class="sez-t">🪄 Non hai tempo? Fatelo voi</div>';
-    if (inCorso) {
-      return h + '<div class="avviso-ar">⏳ Richiesta inviata. Ti mandiamo 4 proposte per email.</div>'
+    var h = '<div class="sez sez-ar"><div class="sez-t">🪄 Non hai tempo? Le facciamo noi</div>';
+    // richiesta gia' fatta (anche dal modulo d'acquisto) e proposte non ancora pronte: parte da sola
+    if (inCorso && !_auto[a.id]) { _auto[a.id] = true; setTimeout(function () { generaProposte(a.id, a.sistemazione_nota || '', 0); }, 50); }
+    if (_lavoro[a.id] || inCorso) {
+      return h + '<div class="avviso-ar" id="lavoro-' + a.id + '">⏳ Emilia sta preparando le tue 4 proposte… ci vuole mezzo minuto.</div>'
         + (a.sistemazione_nota ? '<div class="hai-scritto">Hai scritto: «' + esc(a.sistemazione_nota) + '»</div>' : '') + '</div>';
     }
-    if (a.sistemazione_fatta_il) h += '<div class="avviso-ok">✅ La tua locandina è stata sistemata da noi. Se vuoi cambiarla ancora, scrivici qui sotto.</div>';
-    return h + '<div class="sez-s">Ti prepariamo <b>4 proposte</b>, gratis. Tu scegli quella che ti piace.</div>'
+    if (a.sistemazione_fatta_il) h += '<div class="avviso-ok">✅ La tua locandina è online. Se vuoi cambiarla ancora, scrivi qui sotto cosa vuoi.</div>';
+    return h + '<div class="sez-s">Ti prepariamo <b>4 proposte</b>, gratis, <b>subito</b>. Tu scegli quella che ti piace.</div>'
       + '<label class="lab" for="snota-' + a.id + '">Cosa vuoi nella locandina? <i>*</i></label>'
-      + '<textarea id="snota-' + a.id + '" data-conta="' + a.id + '" rows="3" maxlength="500" placeholder="Es.: foto del bagno rifatto, scritta «Ristrutturazioni chiavi in mano», colori blu e bianco"></textarea>'
+      + '<textarea id="snota-' + a.id + '" data-conta="' + a.id + '" rows="3" maxlength="500" placeholder="Es.: ristrutturazioni chiavi in mano, bagni, cucine, tetti e facciate">' + esc(a.sistemazione_nota || '') + '</textarea>'
       + '<div class="cont" id="sconta-' + a.id + '">0 / 500</div>'
-      + '<div class="errore" id="serr-' + a.id + '" style="display:none">⚠️ Scrivi cosa vuoi (almeno ' + MIN_NOTA + ' lettere): senza, non sappiamo cosa prepararti.</div>'
-      + '<div class="riga-azioni"><button class="btn btn-ar" data-azione="sistema" data-id="' + a.id + '" id="sbtn-' + a.id + '">Invia la richiesta</button></div></div>';
+      + '<div class="errore" id="serr-' + a.id + '" style="display:none">⚠️ Scrivi cosa fai (almeno ' + MIN_NOTA + ' lettere): senza, non sappiamo cosa scrivere sulla locandina.</div>'
+      + '<div class="riga-azioni"><button class="btn btn-ar" data-azione="sistema" data-id="' + a.id + '" id="sbtn-' + a.id + '">Prepara le 4 proposte</button></div></div>';
   }
 
   function proposteHTML(a) {
@@ -71,11 +77,12 @@
     });
     return h + '</div><div class="riga-azioni"><button class="btn btn-verde" data-azione="pscegli" data-id="' + a.id + '" id="pbtn-' + a.id + '"' + (s ? '' : ' disabled') + '>'
       + (s ? '✅ Metti online la n. ' + s : 'Tocca una proposta') + '</button>'
-      + '<button class="btn btn-out btn-out-ar" data-azione="prifai" data-id="' + a.id + '">✋ Nessuna, cambiate questo…</button></div>'
-      + '<div class="sez sez-ar" id="prif-box-' + a.id + '" style="display:none"><label class="lab" for="prif-' + a.id + '">Cosa dobbiamo cambiare? <i>*</i></label>'
-      + '<textarea id="prif-' + a.id + '" rows="2" maxlength="480" placeholder="Es.: la 2 mi piace ma metti il telefono più grande"></textarea>'
+      + '<button class="btn btn-out btn-out-ar" data-azione="paltre" data-id="' + a.id + '">🔄 Fammene altre 4</button>'
+      + '<button class="btn btn-out btn-out-ar" data-azione="prifai" data-id="' + a.id + '">✏️ Cambia il testo</button></div>'
+      + '<div class="sez sez-ar" id="prif-box-' + a.id + '" style="display:none"><label class="lab" for="prif-' + a.id + '">Cosa scriviamo sulla locandina? <i>*</i></label>'
+      + '<textarea id="prif-' + a.id + '" rows="3" maxlength="500">' + esc(a.sistemazione_nota || '') + '</textarea>'
       + '<div class="errore" id="prif-err-' + a.id + '" style="display:none">⚠️ Scrivi cosa cambiare (almeno ' + MIN_NOTA + ' lettere).</div>'
-      + '<div class="riga-azioni"><button class="btn btn-ar" data-azione="prifmanda" data-id="' + a.id + '">Rifate le proposte</button></div></div>'
+      + '<div class="riga-azioni"><button class="btn btn-ar" data-azione="prifmanda" data-id="' + a.id + '">Rifai le proposte</button></div></div>'
       + '<div class="msg" id="pmsg-' + a.id + '"></div></div>';
   }
 
@@ -178,7 +185,9 @@
     } else if (az === 'prifmanda') {
       var tx = document.getElementById('prif-' + id), t = tx.value.trim();
       if (t.length < MIN_NOTA) { document.getElementById('prif-err-' + id).style.display = 'block'; tx.classList.add('err'); tx.focus(); return; }
-      mandaRichiesta(id, 'DA CAMBIARE: ' + t, b, 'rifare');
+      generaProposte(id, t, (_var[id] || 0) + 1, b);
+    } else if (az === 'paltre') {
+      generaProposte(id, a.sistemazione_nota || '', (_var[id] || 0) + 1, b);
     }
   });
 
@@ -269,21 +278,47 @@
     }
   }
 
-  async function mandaRichiesta(id, nota, btn, tipo) {
-    var testo = btn.textContent;
-    btn.disabled = true; btn.textContent = 'Invio…';
+  // 17 dic 2026 — le proposte le fa il sito: Emilia ricava le voci dal testo, locandina-auto.js disegna,
+  // le 4 immagini si caricano nel deposito del cliente e si salvano con salva_proposte_locandina.
+  async function generaProposte(id, nota, variante, btn) {
+    var a = trova(id); if (!a || _lavoro[id]) return;
+    _lavoro[id] = true; _var[id] = variante || 0;
+    if (btn) { btn.disabled = true; btn.textContent = 'Preparo…'; }
+    var box = document.getElementById('lavoro-' + id);
     try {
-      var r = await sb.rpc('chiedi_sistemazione_locandina', { p_annuncio: id, p_nota: nota });
-      if (r.error) throw new Error(r.error.message);
-      if (!r.data || !r.data.ok) throw new Error(r.data && r.data.motivo === 'nota_corta' ? 'Scrivi cosa vuoi (almeno ' + MIN_NOTA + ' lettere).' : 'Richiesta non consentita su questa inserzione.');
-      fetch('/.netlify/functions/richiesta-sistemazione-locandina', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true,
-        body: JSON.stringify({ annuncio_id: id, tipo: tipo || 'nuova' })
-      });
+      if (!window.locandineAuto) throw new Error('Strumento non caricato. Ricarica la pagina.');
+      var inf = await info();
+      // Emilia: le voci brevi dal testo. Se non risponde, locandina-auto taglia il testo da sola.
+      var voci = null;
+      try {
+        var ses = await sb.auth.getSession(), tok = ses && ses.data && ses.data.session && ses.data.session.access_token;
+        if (tok) {
+          var r = await fetch('/.netlify/functions/emilia-locandina', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok },
+            body: JSON.stringify({ nota: nota, mestiere: inf.mestiere || '' }), signal: AbortSignal.timeout(22000) });
+          var j = await r.json().catch(function () { return {}; });
+          if (j && Array.isArray(j.voci) && j.voci.length >= 2) voci = j.voci;
+        }
+      } catch (_) { voci = null; }
+      var blobs = await window.locandineAuto({ nome: inf.nome || currentImpresa.nome_attivita || currentImpresa.nome, mestiere: inf.mestiere || '', citta: a.citta || '',
+        logoUrl: currentImpresa.logo_url || '', nota: nota, voci: voci, variante: variante || 0 });
+      var urls = [], t0 = Date.now();
+      for (var k = 0; k < blobs.length; k++) {
+        var path = currentUser.id + '/prop_' + t0 + '_' + (k + 1) + '.png';
+        var up = await sb.storage.from('loghi-pubblicita').upload(path, blobs[k], { contentType: 'image/png' });
+        if (up.error) throw new Error('Caricamento non riuscito: ' + up.error.message);
+        urls.push(sb.storage.from('loghi-pubblicita').getPublicUrl(path).data.publicUrl);
+      }
+      var rs = await sb.rpc('salva_proposte_locandina', { p_annuncio: id, p_nota: nota, p_urls: urls });
+      if (rs.error) throw new Error(rs.error.message);
+      if (!rs.data || !rs.data.ok) throw new Error('Salvataggio non riuscito. Riprova.');
+      delete _psel[id];
+      _lavoro[id] = false;
       await carica();
     } catch (e) {
-      alert('Richiesta non riuscita: ' + e.message);
-      btn.disabled = false; btn.textContent = testo;
+      _lavoro[id] = false;   // _auto resta acceso: niente giri a vuoto, si riprova col tasto
+      if (box) { box.className = 'errore'; box.innerHTML = '❌ ' + esc(e.message) + '<div class="riga-azioni"><button class="btn btn-ar" data-azione="paltre" data-id="' + id + '">Riprova</button></div>'; }
+      if (btn) { btn.disabled = false; btn.textContent = 'Riprova'; }
+      var bx = document.getElementById('sbtn-' + id); if (bx) { bx.disabled = false; bx.textContent = 'Prepara le 4 proposte'; }
     }
   }
 
@@ -296,6 +331,6 @@
       if (t) { t.classList.add('err'); t.focus(); }
       return;
     }
-    mandaRichiesta(id, nota, btn, 'nuova');
+    generaProposte(id, nota, 0, btn);
   };
 })();
