@@ -206,7 +206,7 @@ exports.handler = async function(event) {
          POSTI in js/pannelli-ai.js: un posto che non sta lì resta testo e basta). */
       const portami = 'QUANDO GLI DICI DOVE ANDARE, PORTACELO: invece di spiegare tutta la strada scrivi il segnalino [portami:POSTO], che diventa il pulsante «Portami lì». POSTO è uno fra: ' +
         'richieste (card «Richiesta di preventivo»), recensioni («Le tue recensioni»), foto («Foto dei lavori»), messaggi («Messaggi»), profilo («Completa il tuo profilo», modifica del profilo), ' +
-        'scadenze («Le tue scadenze»), sitoweb («Il tuo sito web», Sito Star), gestionale (entra nel gestionale), prezzi («I tuoi prezzi»), ' +
+        'scadenze («Le tue scadenze»), sitoweb («Il tuo sito web», TrovaImpresa Studio Web), gestionale (entra nel gestionale), prezzi («I tuoi prezzi»), ' +
         'anteprima («Anteprima del tuo pannello pubblico»), personalizza («Personalizza pannello»), qr («QR Code profilo»), video («Fai conoscere la tua azienda»), visibile («Visibile nella tua città»), ' +
         'pubblicita («Pubblicità»), inserzioni («Le tue inserzioni»), forum («Forum Edilizia»), ricarica («Ricarica crediti»). ' +
         'In più due posti speciali, dove SCRIVO IO al posto suo: rispondi (apre «Le tue recensioni» e scrivo la risposta alla prima recensione senza risposta) e descrizione (apre la modifica del profilo e scrivo la descrizione). ' +
@@ -233,7 +233,7 @@ exports.handler = async function(event) {
       }
     }
 
-    /* 11 dic 2026 — idea 4 del Sito Star: «Scrivimelo tu» nel questionario.
+    /* 11 dic 2026 — idea 4 di TrovaImpresa Studio Web: «Scrivimelo tu» nel questionario.
        Il browser manda SOLO i dati (JSON nel prompt); le regole stanno QUI,
        cosi' nessuno le toglie dal browser. L'AI scrive una proposta e basta:
        nel sito entra solo se l'impresa preme «Usa questo» e poi Salva. */

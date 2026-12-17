@@ -2,7 +2,7 @@
    ✦ 16 dic 2026 — EMILIA PARLA (pezzo 6 del piano «potenziare Emilia»)
 
    Un file solo per TUTTE le Emilia: gestionale (Chat con AI), pannelli
-   (Parla con TrovaImpresa), nuvoletta del sito, Sito Star e scheda
+   (Parla con TrovaImpresa), nuvoletta del sito, TrovaImpresa Studio Web e scheda
    pubblica, app operaio (Giornate), «Emilia ti consiglia» (home e Forum).
 
    - «🎤 Parla»: premi, parli, quando ti fermi la domanda PARTE DA SOLA

@@ -39,7 +39,7 @@ exports.handler = async (event) => {
   }
   if (t === 'sta') {
     const post = testoStar(id);
-    return post ? risposta(200, post) : risposta(404, { errore: 'Post del Sito Star non trovato.' });
+    return post ? risposta(200, post) : risposta(404, { errore: 'Post di TrovaImpresa Studio Web non trovato.' });
   }
   if (t === 'ges') {
     const post = testoGestionale(id);

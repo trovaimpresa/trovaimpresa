@@ -254,7 +254,7 @@
       document.head.appendChild(s);
     });
   }
-  /* 6 dic 2026 — statistiche del Sito Star: il QR porta «?da=qr» in coda, cosi' il sito
+  /* 6 dic 2026 — statistiche di TrovaImpresa Studio Web: il QR porta «?da=qr» in coda, cosi' il sito
      sa che la visita arriva dalla locandina/cartello/adesivo (contaSito in sito.html).
      Il testo stampato sotto il QR resta l'indirizzo pulito. */
   function conQr(url) {

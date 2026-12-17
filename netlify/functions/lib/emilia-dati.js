@@ -134,12 +134,12 @@ async function datiPannello(supabase, impresaId) {
       scad.data.map(x => `${pulisci(x.titolo, 50)} il ${dataIt(x.data_scadenza)}${x.data_scadenza < oggi ? ' (GIÀ SCADUTA)' : (x.data_scadenza === oggi ? ' (OGGI)' : '')}`).join(' · ') + '.');
   }
 
-  /* Sito Star */
+  /* TrovaImpresa Studio Web */
   if (sito && Array.isArray(sito.data)) {
     const w = sito.data[0];
-    if (!w) righe.push('Sito Star: non l\'ha ancora chiesto.');
-    else if (w.stato === 'attivo') righe.push(`Sito Star: online${w.dominio ? ' su ' + pulisci(w.dominio, 60) : ''}${w.piano || w.periodo ? ' (' + pulisci(w.periodo || w.piano, 20) + ')' : ''}${w.attivato_il ? ', attivo dal ' + dataIt(w.attivato_il) : ''}.`);
-    else righe.push(`Sito Star: iniziato ma non ancora online (stato «${pulisci(w.stato, 20)}»)${w.prova_fino ? ', anteprima fino al ' + dataIt(w.prova_fino) : ''}.`);
+    if (!w) righe.push('TrovaImpresa Studio Web: non l\'ha ancora chiesto.');
+    else if (w.stato === 'attivo') righe.push(`TrovaImpresa Studio Web: online${w.dominio ? ' su ' + pulisci(w.dominio, 60) : ''}${w.piano || w.periodo ? ' (' + pulisci(w.periodo || w.piano, 20) + ')' : ''}${w.attivato_il ? ', attivo dal ' + dataIt(w.attivato_il) : ''}.`);
+    else righe.push(`TrovaImpresa Studio Web: iniziato ma non ancora online (stato «${pulisci(w.stato, 20)}»)${w.prova_fino ? ', anteprima fino al ' + dataIt(w.prova_fino) : ''}.`);
   }
 
   return 'I DATI DI QUESTO ISCRITTO, letti adesso dal database (solo lettura). ' +

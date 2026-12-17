@@ -2,7 +2,7 @@
 // 4 dic 2026 — IL SITO DELLE IMPRESE SUL LORO INDIRIZZO
 //
 // Quando qualcuno apre  rossi.trovaimpresa.com  (anteprima) oppure
-// www.rossi.it  (Sito Star), Netlify gli darebbe la HOME di TrovaImpresa.
+// www.rossi.it  (TrovaImpresa Studio Web), Netlify gli darebbe la HOME di TrovaImpresa.
 // Questa funzione, sulla pagina «/», gli da' invece lo stampo del
 // sito (sito.html), che legge da solo il nome dall'indirizzo.
 //
@@ -94,7 +94,7 @@ function sitoPagine(sito) {
     });
 }
 function sitoEuro(n) { return String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' €'; }
-  /* 6 dic 2026 notte — FOTO PRIMA/DOPO (solo Star): pagine[lavoro].pd =
+  /* 6 dic 2026 notte — FOTO PRIMA/DOPO (solo Studio Web): pagine[lavoro].pd =
      [{ p: url foto prima, d: url foto dopo, z: zona, e: com'era, a: cosa abbiamo fatto }].
      Si vede SOLO con tutte e due le foto e la zona. Le pagine per ZONA
      (www.rossi.it/servizi/bagni/cittaducale) nascono solo dove c'e' un prima/dopo vero,
@@ -197,7 +197,7 @@ function indirizzoVero(S) {
 // 6 dic 2026 — DATI STRUTTURATI (JSON-LD «LocalBusiness») per Google.
 // ⛔ Ci va SOLO quello che il sito mostra gia' a schermo (stesse regole di
 //    contattiHtml in sito.html): telefono/WhatsApp/email solo se accesi nel
-//    sito, via e numero civico solo sullo Star (sul Base non si vedono).
+//    sito, via e numero civico solo sullo Studio Web (sul Base non si vedono).
 // Niente voto medio: Google non mostra le stelle di recensioni raccolte
 // dall'impresa stessa sul suo sito, e un dato che non usa e' solo rischio.
 function httpsOk(u) { u = String(u || '').trim(); return /^https:\/\//i.test(u) ? u : ''; }
@@ -394,7 +394,7 @@ export default async (request, context) => {
   // la home di TrovaImpresa: passa senza nemmeno leggerla
   if (!suSito && nostro) return context.next();
 
-  // 6 dic 2026 — dominio .it dello Star SENZA www (rossi.it): rinvio a
+  // 6 dic 2026 — dominio .it dello Studio Web SENZA www (rossi.it): rinvio a
   // www.rossi.it, la versione vera (canonical e indirizzoVero() usano www).
   // Solo nomi di due pezzi che non sono nostri: i sottodomini
   // nome.trovaimpresa.com e i .netlify.app restano com'e'.

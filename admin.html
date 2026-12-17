@@ -8264,7 +8264,7 @@ async function insConferma(id) {
    La voce si conta da js/emilia-voce.js → netlify/functions/emilia-segna.js.
    ===================================================================== */
 let EM_CONT = [], EM_CONT_GG = 7;
-const CONT_POSTI = [['sito', 'Sito, nuvoletta'], ['pannelli', 'Pannelli'], ['gestionale', 'Gestionale'], ['star', 'Sito Star'], ['operaio', 'App operaio'], ['consiglia', 'Emilia ti consiglia']];
+const CONT_POSTI = [['sito', 'Sito, nuvoletta'], ['pannelli', 'Pannelli'], ['gestionale', 'Gestionale'], ['star', 'TrovaImpresa Studio Web'], ['operaio', 'App operaio'], ['consiglia', 'Emilia ti consiglia']];
 async function contatoreCarica() {
   let j = null;
   try { j = await suppFetch('emilia_contatore', { giorni: 30 }); } catch (e) {}
@@ -8320,7 +8320,7 @@ function contatoreHtml() {
    Emilia, subito. «Lascia a Claude»: la guarda Claude nella prossima chat.
    In cima sempre le ultime arrivate.
    ===================================================================== */
-const NS_DOVE = { sito: 'Sito, la nuvoletta', pannello: 'Pannello', gestionale: 'Gestionale', star: 'Sito Star', operaio: 'App operaio', consiglia: 'Emilia ti consiglia' };
+const NS_DOVE = { sito: 'Sito, la nuvoletta', pannello: 'Pannello', gestionale: 'Gestionale', star: 'TrovaImpresa Studio Web', operaio: 'App operaio', consiglia: 'Emilia ti consiglia' };
 function emiliaNonSoHtml() {
   const quando = t => { const d = t ? new Date(t) : null; return d ? d.toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit', year: 'numeric' }) + ' alle ' + d.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' }) : ''; };
   const lista = NS_CACHE.slice().sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));

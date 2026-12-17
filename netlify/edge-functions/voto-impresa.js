@@ -146,7 +146,7 @@ export function analizza(html, urlFinale) {
     titolo: titolo.slice(0, 140),
     titoloBuono: titolo.length >= 10 && !titoloVuoto,
     descrizione: descrizione.length >= 50,
-    // siti fatti col JavaScript (come i Siti Star): nell'HTML non c'e' quasi testo e il titolo
+    // siti fatti col JavaScript (come i siti TrovaImpresa Studio Web): nell'HTML non c'e' quasi testo e il titolo
     // grande lo scrive il browser. Google lo vede, noi no: allora non si sa (null) e non si conta.
     h1: h1.length > 0 ? true : ((testo ? testo.split(' ').length : 0) < 50 ? null : false),
     datiStrutturati: datiStrutturati,

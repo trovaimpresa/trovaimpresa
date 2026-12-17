@@ -27,7 +27,7 @@ const FP = require('./fattura-pubblicita');
 const GIORNI = 8;                 /* prima del promemoria dei 7 giorni della pubblicita' */
 const SEGNO = 'stop_dati_fattura';
 const NOMI = {
-  'sito-star': 'Sito Star', 'sito-base': 'Sito Base', 'premium': 'Premium',
+  'sito-star': 'TrovaImpresa Studio Web', 'sito-base': 'Sito Base', 'premium': 'Premium',
   'premium-ai': 'Premium AI', 'gestionale': 'Gestionale'
 };
 

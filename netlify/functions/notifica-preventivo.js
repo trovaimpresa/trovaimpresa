@@ -61,7 +61,7 @@ exports.handler = async function(event) {
   }
   impresa_id = Number(impresa_id);
   let trovata = false;   /* fuori dal blocco: serve anche sotto (studio) */
-  let senzaAltre = false; /* 6 dic 2026: richiesta dal Sito Star (alternative_inviate_at gia' scritta): niente «altre imprese» */
+  let senzaAltre = false; /* 6 dic 2026: richiesta da TrovaImpresa Studio Web (alternative_inviate_at gia' scritta): niente «altre imprese» */
   let rigaTrovata = null; /* 28 nov 2026: la riga vera, per l'email «arrivata» al cliente e il link alla richiesta */
   {
     const soglia = encodeURIComponent(new Date(Date.now() - 60 * 60 * 1000).toISOString());

@@ -1,7 +1,7 @@
 // =====================================================================
 // 6 dic 2026 — IL DOMINIO .it E' LIBERO DAVVERO?
 //
-// La chiama il questionario del Sito Star (js/sito-web-pannello.js,
+// La chiama il questionario di TrovaImpresa Studio Web (js/sito-web-pannello.js,
 // domanda 2) dopo `sito_indirizzo_libero`, che guarda SOLO la nostra
 // tabella. Qui si chiede al Registro .it, gratis, senza chiavi:
 //   1) WHOIS del Registro (whois.nic.it, porta 43): «Status: AVAILABLE»

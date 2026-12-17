@@ -15,9 +15,9 @@
    13 dic 2026: anche sulla SCHEDA PUBBLICA (profilo-impresa.html), voluto da Alex.
    Terzo argomento «opz»: campi = id del modulo della scheda, prima() = apre il
    modulo prima di riempirlo, telefono = px dal fondo sul telefono (sopra la
-   barra Chiama/WhatsApp/Preventivo). Senza opz tutto resta come sul Sito Star.
+   barra Chiama/WhatsApp/Preventivo). Senza opz tutto resta come su TrovaImpresa Studio Web.
    15 dic 2026: usa il NUCLEO js/emilia.js (aspetto, bolle, memoria, voce):
-   qui resta solo quello che e' dello Star. Se il nucleo non c'e' ancora lo
+   qui resta solo quello che e' dello Studio Web. Se il nucleo non c'e' ancora lo
    carica e poi parte.
    ===================================================================== */
 (function () {

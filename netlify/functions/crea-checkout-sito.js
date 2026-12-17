@@ -1,7 +1,7 @@
 // =====================================================================
-// 4 dic 2026 — LA CASSA DEL SITO WEB DELLE IMPRESE (Sito Star)
+// 4 dic 2026 — LA CASSA DEL SITO WEB DELLE IMPRESE (TrovaImpresa Studio Web)
 // ⚠️ 6 dic 2026 sera, decisione di Alex: il Sito Base NON si vende piu'.
-//    Resta solo lo Star (la scala: scheda gratis -> Sito Star).
+//    Resta solo lo Studio Web (la scala: scheda gratis -> TrovaImpresa Studio Web).
 //
 // La chiama il pulsante «Attiva il sito» del questionario nei pannelli
 // (js/sito-web-pannello.js). Il questionario e' GIA' salvato in
@@ -24,7 +24,7 @@ const Stripe = require('stripe');
 const { createClient } = require('@supabase/supabase-js');
 
 const PIANI = {
-  star: { nome: 'Sito Star', mese: 2900, anno: 29000 }
+  star: { nome: 'TrovaImpresa Studio Web', mese: 2900, anno: 29000 }
 };
 
 const rispondi = (codice, corpo) => ({
@@ -136,7 +136,7 @@ exports.handler = async (event) => {
     }
 
     const piano = PIANI[sito.piano];
-    if (!piano) return rispondi(400, { error: 'Scegli il Sito Star nel questionario e riprova.' });
+    if (!piano) return rispondi(400, { error: 'Scegli TrovaImpresa Studio Web nel questionario e riprova.' });
     const annuale = sito.periodo === 'anno';
 
     let corpo = {};

@@ -274,7 +274,7 @@
   }
 
   /* 6 dic 2026 (si' di Alex) — I SOPRALLUOGHI CHIESTI DAL SITO.
-     Il cliente sceglie il giorno nel modulo del Sito Star («Voglio anche un
+     Il cliente sceglie il giorno nel modulo di TrovaImpresa Studio Web («Voglio anche un
      sopralluogo») o della scheda pubblica: sta in preventivi.data_preferita.
      Sul calendario un pallino BLU (le note restano arancio), nell'elenco la
      riga «Sopralluogo: Nome · mattina» con «Apri la richiesta» (apriModal).

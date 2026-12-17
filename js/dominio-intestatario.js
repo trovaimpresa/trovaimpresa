@@ -1,5 +1,5 @@
 /* =====================================================================
-   10 dic 2026 — «INTESTATARIO DEL DOMINIO .it» (solo Sito Star)
+   10 dic 2026 — «INTESTATARIO DEL DOMINIO .it» (solo TrovaImpresa Studio Web)
    Aruba, per registrare il .it, vuole: tipo di intestatario, email e
    cellulare, e il LEGALE RAPPRESENTANTE (nome, cognome, codice fiscale,
    residenza, email, telefono). Per ditta individuale / libero
@@ -17,7 +17,7 @@
    sul dominio che si registra.
    Salva in `siti_imprese.intestatario_dominio` (jsonb), con d.ditta.
    ⛔ Il server ricontrolla (crea-checkout-sito.js): senza questi dati
-      il Sito Star non si paga.
+      TrovaImpresa Studio Web non si paga.
 
    Dentro c'e' anche CapComune: controlla che CAP, comune e provincia
    vadano d'accordo (elenco /js/comuni-cap.json, caricato solo al

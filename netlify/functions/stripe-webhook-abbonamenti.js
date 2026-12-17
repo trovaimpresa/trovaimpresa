@@ -156,7 +156,7 @@ async function fatturaIncasso(supabase, dati) {
       let sito = null;
       if (impresa) ({ data: sito } = await supabase.from('siti_imprese').select('dominio, indirizzo, periodo').eq('impresa_id', impresa.id).maybeSingle());
       const dove = sito ? (sito.dominio ? 'www.' + sito.dominio : 'trovaimpresa.com/sito/' + sito.indirizzo) : '';
-      voce = 'Sito web «' + (dati.prodotto === 'sito-base' ? 'Sito Base' : 'Sito Star') + '» realizzato e gestito da TrovaImpresa'
+      voce = 'Sito web «' + (dati.prodotto === 'sito-base' ? 'Sito Base' : 'TrovaImpresa Studio Web') + '» realizzato e gestito da TrovaImpresa'
         + (dove ? ' (' + dove + ')' : '')
         + (sito && sito.periodo === 'anno' ? ' - abbonamento annuale' : ' - abbonamento mensile');
     }
@@ -413,9 +413,9 @@ async function attivaSito(supabase, stripe, s, ev) {
       quando: ev.created ? new Date(ev.created * 1000).toISOString() : null
     });
   }
-  // il lavoro che (per ora) resta a mano ad Alessio: il nome del sito su Netlify e, per lo Star, il dominio
+  // il lavoro che (per ora) resta a mano ad Alessio: il nome del sito su Netlify e, per lo Studio Web, il dominio
   const riga = up.data[0];
-  // 10 dic 2026: per lo Star, nella mail tutti i dati che Aruba vuole, pronti da copiare
+  // 10 dic 2026: per lo Studio Web, nella mail tutti i dati che Aruba vuole, pronti da copiare
   let aruba = {};
   if (riga.piano === 'star') {
     try {

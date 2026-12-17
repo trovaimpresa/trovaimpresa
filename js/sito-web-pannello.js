@@ -32,7 +32,7 @@
     riga: null, piano: 'star', periodo: 'mese', indirizzo: '', frase: '', lavori: [], pagine: {}, pagineChiave: '', colore: 'blu', carattere: 'moderno', testata: '', sezioni: null, rit: {},
     foto: [], fotoDisponibili: [], offerte: [], documenti: [], wa: { on: true, numero: '' }, tel: { on: true, numero: '' },
     email: { on: false }, emailImpresa: '', chi: '', fb: '', ig: '', liberoTimer: null, libero: true, caricato: false,
-    logo: { modello: 0, scritta: '', sotto: '', icona: 'martello' },   /* solo Sito Star (js/sito-logo.js) */
+    logo: { modello: 0, scritta: '', sotto: '', icona: 'martello' },   /* solo TrovaImpresa Studio Web (js/sito-logo.js) */
     qr: { url: '', png: '' }
   };
 
@@ -212,7 +212,7 @@
   '#sec-sito-web .sw-sez.fissa em{font-style:normal;font-size:15px;font-weight:700;color:#5f6b7a;white-space:nowrap}' +
   '#sec-sito-web .sw-sez.sposta{animation:swSposta .45s ease}' +
   '@keyframes swSposta{from{background:#fff4d6}}' +
-  /* 6 dic 2026 (gradino 4): i ritocchi solo Star (domanda 5) */
+  /* 6 dic 2026 (gradino 4): i ritocchi solo Studio Web (domanda 5) */
   '#sec-sito-web .sw-rit{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}' +
   '#sec-sito-web .sw-rit.due{grid-template-columns:repeat(2,1fr)}' +
   '#sec-sito-web .sw-rit button{border:2px solid #d6dde7;border-radius:14px;padding:8px 8px 10px;cursor:pointer;background:#fff;font:inherit;font-size:15px;font-weight:700;color:#3f4652;text-align:center}' +
@@ -565,9 +565,9 @@
       '<div class="sw-vt-testa"><div class="sw-vt-tit">Il tuo sito web</div>' +
         '<div class="sw-vt-sub"><b style="color:#fff">Facciamo tutto noi.</b> Tu rispondi a 13 domande e il sito è pronto, con i tuoi lavori e le tue foto.</div></div>' +
       '<div class="sw-vt-piani uno">' +
-        '<div class="sw-vt-p star" data-vp="star" title="Crea il tuo Sito Star"><div class="sw-vt-sx"><div class="sw-vt-tag">Il sito della tua impresa</div><div class="sw-vt-nome">' + P0.star.nome + '</div>' +
+        '<div class="sw-vt-p star" data-vp="star" title="Crea il tuo sito TrovaImpresa Studio Web"><div class="sw-vt-sx"><div class="sw-vt-tag">Il sito della tua impresa, fatto da noi</div><div class="sw-vt-nome">' + P0.star.nome + '</div>' +
           '<div class="sw-vt-frase">Il tuo sito vero, col tuo nome .it, che sembra fatto da un\'agenzia</div>' +
-          '<div class="sw-vt-foto" style="background-image:url(\'/img/sito-web/esempio-star.webp\')" role="img" aria-label="Esempio di Sito Star sul computer"></div>' +
+          '<div class="sw-vt-foto" style="background-image:url(\'/img/sito-web/esempio-star.webp\')" role="img" aria-label="Esempio di TrovaImpresa Studio Web sul computer"></div>' +
           '<div class="sw-vt-prezzo">' + P0.star.mese + ' € <small>al mese</small></div><div class="sw-vt-anno">oppure ' + P0.star.anno + ' € all\'anno</div></div>' +
           '<ul>' + voce('Il tuo dominio <b>.it</b> e la tua <b>email</b> compresi') + voce('<b>Una pagina per ogni lavoro</b> che fai') +
             voce('<b>Foto prima e dopo</b> dei tuoi lavori') + voce('<b>Pagine per le zone</b> dove lavori') +
@@ -727,7 +727,7 @@
           '<div id="sw-fatt"></div></div>' +
 
         /* 10 dic 2026: i dati che Aruba vuole per registrare il .it (js/dominio-intestatario.js).
-           Senza, il Sito Star non si paga (il server ricontrolla). */
+           Senza, TrovaImpresa Studio Web non si paga (il server ricontrolla). */
         '<div class="sw-d" id="sw-d-dom" style="border-top-color:#0a7a3a"><div class="sw-d-tit">Intestatario del dominio .it <span class="sw-facolt">Obbligatorio</span></div>' +
           '<p style="font-size:16px;color:#3f4652;margin:-4px 0 16px">Il dominio <b id="sw-dom-nome"></b> è intestato a te. Il Registro .it vuole questi dati.</p>' +
           '<div id="sw-dom"></div></div>' +
@@ -932,7 +932,7 @@
       if (nome !== S.indirizzo || piano !== S.piano) return;
       S.libero = !r.error && r.data === true;
       if (!S.libero) { el.className = 'sw-libero no'; el.textContent = 'Già preso: prova un altro nome'; return; }
-      /* 6 dic 2026, difetto (b): col Sito Star il .it deve essere libero DAVVERO,
+      /* 6 dic 2026, difetto (b): con TrovaImpresa Studio Web il .it deve essere libero DAVVERO,
          non solo nella nostra tabella. Chiede al Registro .it (netlify/functions/dominio-libero.js).
          Un .it gia' comprato per QUESTO sito e' suo: non si richiede. */
       if (piano === 'star' && !(S.riga && S.riga.stato !== 'bozza' && S.riga.dominio === nome + '.it')) {
@@ -1491,7 +1491,7 @@
     disegnaRitocchi(star, CC);
     disegnaIndietro();
 
-    /* logo e locandina: solo Sito Star */
+    /* logo e locandina: solo TrovaImpresa Studio Web */
     $('sw-d-logo').style.display = star ? '' : 'none';
     $('sw-d-loca').style.display = star ? '' : 'none';
     $('sw-d-email').style.display = star ? '' : 'none';
@@ -1584,7 +1584,7 @@
     $('sw-qr-png').disabled = !pronto;
     $('sw-cartello-pdf').disabled = !pronto;
     $('sw-adesivo-pdf').disabled = !pronto;
-    $('sw-loca-nota').textContent = pronto ? '' : 'Si scarica quando il Sito Star è acceso.';
+    $('sw-loca-nota').textContent = pronto ? '' : 'Si scarica quando TrovaImpresa Studio Web è acceso.';
     /* il QR vero si prepara una volta sola per indirizzo e colore */
     var chiaveQr = d.url + '|' + d.c1;
     if (!d.qr && window.sitoQrPng && S.qr.url !== chiaveQr && !S.qr.inCorso) {
@@ -1638,7 +1638,7 @@
 
   function urlSito() {
     if (S.riga && S.riga.stato === 'attivo' && S.riga.piano === 'star' && S.riga.dominio) return 'https://www.' + S.riga.dominio;
-    /* 6 dic 2026: col Sito Star scelto l'indirizzo e' il suo .it, anche prima di pagare (difetto (a) della prova) */
+    /* 6 dic 2026: con TrovaImpresa Studio Web scelto l'indirizzo e' il suo .it, anche prima di pagare (difetto (a) della prova) */
     if (S.piano === 'star') return 'https://www.' + (S.indirizzo || 'nome') + '.it';
     return 'https://' + (S.indirizzo || 'nome') + '.trovaimpresa.com';
   }
@@ -1689,7 +1689,7 @@
      Un file .zip con dentro:
        - «I miei testi.txt»  (le risposte del questionario + il profilo)
        - foto/               (TUTTE le foto dei lavori, le ultime per prime)
-       - logo e copertina del profilo, e il logo del Sito Star se scelto
+       - logo e copertina del profilo, e il logo di TrovaImpresa Studio Web se scelto
      Lo zip si fa qui nel browser, senza librerie: le foto sono gia'
      compresse (jpg/webp), quindi si mettono dentro «cosi' come sono».
      --------------------------------------------------------------------- */
@@ -1875,7 +1875,7 @@
      Base: accendi/spegni. Star: anche su/giù. Si salva solo se l'impresa tocca qualcosa. */
   var IC_LUC = '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>';
   function sezioniOra() { return window.sitoSezioni(S.piano, S.sezioni || (S.riga && (S.riga.aspetto || {}).sezioni)); }
-  /* tutte le 7 parti, nell'ordine dello Star: cosi' cambiando piano non si perde niente */
+  /* tutte le 7 parti, nell'ordine dello Studio Web: cosi' cambiando piano non si perde niente */
   function sezioniTutte(lista) {
     var tutte = window.sitoSezioni('star', S.sezioni || (S.riga && (S.riga.aspetto || {}).sezioni));
     if (S.piano === 'star') return lista.map(function (x) { return { k: x.k, on: x.on }; });
@@ -1920,7 +1920,7 @@
       });
     });
   }
-  /* 6 dic 2026 (gradino 4): i ritocchi, solo Star (SITO_RITOCCHI in sito-web-comune.js).
+  /* 6 dic 2026 (gradino 4): i ritocchi, solo Studio Web (SITO_RITOCCHI in sito-web-comune.js).
      S.rit tiene solo quello che l'impresa tocca; il resto si legge dalla riga salvata. */
   /* 7 dic 2026 (funzione 5): il colore di adesso (uno dei 16 o «il tuo colore») */
   function mioOra() { var a = aspettoOra(); return (a && a.mio) || window.SITO_MIO_DEF; }
@@ -2156,7 +2156,7 @@
      cons:true = consigliato, non blocca. Toccando una riga si va alla domanda. */
   function controlli() {
     var L = [], fr = S.frase.trim().length;
-    /* 15 dic 2026: se la domanda 10 è vuota, lo Star mostra la descrizione del profilo: allora non blocca il salvataggio */
+    /* 15 dic 2026: se la domanda 10 è vuota, lo Studio Web mostra la descrizione del profilo: allora non blocca il salvataggio */
     var ch = (S.chi.trim() || (S.piano === 'star' ? String((impresa() || {}).descrizione || '') : '')).trim().length;
     var attivo = !!(S.riga && S.riga.stato === 'attivo');
     L.push({ n: '2', t: 'L\'indirizzo del sito', ok: !!S.libero, salva: true, campo: 'sw-nome',
@@ -2179,7 +2179,7 @@
     var pdC = S.lavori.some(function (l) { var P = S.pagine[l]; return P && Array.isArray(P.pd) && P.pd.some(function (y) { return y.p || y.d || String(y.z || '').trim() || String(y.e || '').trim() || String(y.a || '').trim(); }); });
     var pdM = pdManca();
     if (pdC) L.push({ n: '4', t: 'Le foto prima e dopo', ok: !pdM, salva: true, su: pdM.replace(/\s*\(domanda 4\)\.?$/, '').replace(/^Nel prima e dopo di /, 'In ').replace(/\.$/, ''), msg: pdM });
-    /* per pagare (solo Sito Star non ancora acceso): si salvano con «Attiva» */
+    /* per pagare (solo TrovaImpresa Studio Web non ancora acceso): si salvano con «Attiva» */
     if (!attivo && S.piano === 'star' && S.fatt && S.fatt.errori) {
       var ef = S.fatt.errori();
       L.push({ el: 'sw-d-fatt', t: 'Dati per la fattura', ok: !ef.length, attiva: true, su: ef.length === 1 ? 'Manca ' + ef[0] : (ef.length ? 'Mancano ' + ef.length + ' dati' : '') });
@@ -2430,7 +2430,7 @@
     return s && s.data && s.data.session && s.data.session.access_token;
   }
 
-  /* 10 dic 2026: il riquadro del dominio serve per lo Star finche' il sito non e' acceso;
+  /* 10 dic 2026: il riquadro del dominio serve per lo Studio Web finche' il sito non e' acceso;
      a sito acceso solo se i dati mancano ancora (es. chi ha pagato prima di questa domanda) */
   function domServe() {
     if (S.piano !== 'star') return false;

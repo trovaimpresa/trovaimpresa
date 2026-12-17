@@ -16,12 +16,12 @@
      pagina a ogni modifica e rallentava il telefono. L'unica cosa che cambiava (la
      parola «Trova» del bollino) ora ha il suo colore nel CSS: .bollino b. -->
 <!-- =====================================================================
-     4 dic 2026 — LO STAMPO DEL SITO WEB DELLE IMPRESE (dal 6 dic sera solo Star)
+     4 dic 2026 — LO STAMPO DEL SITO WEB DELLE IMPRESE (dal 6 dic sera solo Studio Web)
 
      Un solo file per tutti i siti. Chi e' l'impresa lo dice l'indirizzo:
        trovaimpresa.com/sito/<nome>      (regola in netlify.toml)
        <nome>.trovaimpresa.com           (edge function sito-host.js)
-       www.<dominio>.it                  (Sito Star, stessa edge function)
+       www.<dominio>.it                  (TrovaImpresa Studio Web, stessa edge function)
      I dati arrivano tutti insieme da `sito_pubblico()` su Supabase:
      risposte del questionario (siti_imprese) + profilo + foto + recensioni.
      Un sito in bozza lo vede solo il padrone (anteprima dal pannello).
@@ -306,7 +306,7 @@
   .vuoto h1{font-size:32px;color:#0a2a4d;margin:0 0 10px}
   .vuoto a{color:#0066ff;font-weight:800}
 
-  /* 6 dic 2026 (gradino 4): i ritocchi del Sito Star (aspetto.tema/pulsanti/galleria) */
+  /* 6 dic 2026 (gradino 4): i ritocchi di TrovaImpresa Studio Web (aspetto.tema/pulsanti/galleria) */
   body.pul-tondi .btn{border-radius:999px}
   body.pul-squadrati .btn{border-radius:4px}
   /* 7 dic 2026 (funzione 5): offerte (locandine) e documenti PDF */
@@ -646,7 +646,7 @@
 
   /* ---------- SITI DI ESEMPIO (5 dic 2026) ----------
      /sito/esempio-star: il sito da visitare per chi sta (esempio-base, tolto il
-     6 dic 2026 sera, apre lo Star: vedi chiave())
+     6 dic 2026 sera, apre lo Studio Web: vedi chiave())
      scegliendo. Nome e dati INVENTATI, nessuna recensione, foto segnaposto in
      img/sito-web/esempio/ (si sostituiscono con foto vere tenendo i nomi).
      Niente database: il modulo NON invia niente (vedi legaModulo). */
@@ -770,7 +770,7 @@
     if (l && l !== '/img/logo.png') return '<div class="' + cl + ' logo" style="background-image:url(\'' + esc(l).replace(/'/g, '%27') + '\')" role="img" aria-label="Logo"></div>';
     return '<div class="' + cl + '">' + esc(iniziali(D.impresa.nome)) + '</div>';
   }
-  /* Sito Star: il logo scelto nel pannello (js/sito-logo.js); se non c'è, tondo + nome */
+  /* TrovaImpresa Studio Web: il logo scelto nel pannello (js/sito-logo.js); se non c'è, tondo + nome */
   function logoScelto(D) {
     var l = D.sito.logo;
     if (D.sito.piano !== 'star' || !l || !(Number(l.modello) >= 1)) return '';
@@ -881,7 +881,7 @@
   }
 
   /* ---------- il modulo «Chiedi un preventivo» + i contatti ----------
-     4 dic 2026 sera: lo stesso modulo nel Base e nello Star (deciso da Alex:
+     4 dic 2026 sera: lo stesso modulo nel Base e nello Studio Web (deciso da Alex:
      resta tutto nella pagina dell'impresa, niente link verso TrovaImpresa).
      Lo lega legaModulo(): stesso salvataggio in `preventivi`. */
   function moduloSezione(D, sfondo, P) {
@@ -928,7 +928,7 @@
       '</div></section>';
   }
 
-  /* ================= PEZZI IN FILA (6 dic 2026 sera: il Sito Base e' tolto, resta lo Star) ================= */
+  /* ================= PEZZI IN FILA (6 dic 2026 sera: il Sito Base e' tolto, resta lo Studio Web) ================= */
   /* 6 dic 2026 (gradino 3): le parti in mezzo, nell'ordine scelto (aspetto.sezioni).
      Il fondo bianco/grigio si alterna da solo in base alla posizione: ogni pezzo
      con @@SF@@ prende il suo; il modulo in fondo prende quello dopo l'ultimo. */
@@ -942,7 +942,7 @@
     return window.sitoSezioni(D.sito.piano, (D.sito.aspetto || {}).sezioni).filter(function (x) { return x.on; }).map(function (x) { return x.k; });
   }
 
-  /* 6 dic 2026 (gradino 2): la parte in alto dello Star, 4 stili (aspetto.testata) */
+  /* 6 dic 2026 (gradino 2): la parte in alto dello Studio Web, 4 stili (aspetto.testata) */
   function testaStar(D, copertina, punti) {
     var i = D.impresa, s = D.sito;
     var stile = window.sitoTestata('star', (s.aspetto || {}).testata);
@@ -964,7 +964,7 @@
     return '<header class="eroe' + (copertina ? ' ha-foto' : '') + '" id="top" style="' + (copertina ? dueFoto(copertina) : '') + '"><div class="box">' + dentro + '</div></header>';
   }
 
-  /* ================= FOTO PRIMA/DOPO (6 dic 2026 notte, solo Star) =================
+  /* ================= FOTO PRIMA/DOPO (6 dic 2026 notte, solo Studio Web) =================
      Regola in js/sito-web-comune.js (sitoPd, sitoPrimaDopo, sitoZone). Sotto ogni
      prima/dopo il link porta alla pagina della sua zona (se c'e') o del suo lavoro. */
   function pdCarta(D, y, conLink) {
@@ -1027,7 +1027,7 @@
     return menu + testa + mezzo.html + moduloSezione(D, mezzo.sfondoDopo) + piedeHtml(D);
   }
 
-  /* ================= PAGINA DI UN LAVORO (6 dic 2026 sera, solo Star) =================
+  /* ================= PAGINA DI UN LAVORO (6 dic 2026 sera, solo Studio Web) =================
      Solo dati veri: le righe scritte dall'impresa, le sue voci, le sue foto,
      le sue zone, le sue recensioni. Il titolo lo scrive anche il server (sito-host.js). */
   function titoloPagina(D, P) {
@@ -1355,7 +1355,7 @@
         mq: mq,
         descrizione: (mq ? 'Metri quadri: ' + String(mq).replace('.', ',') + '\n' : '') + (desc ? desc + '\n\n' : (mq ? '\n' : '')) + '(Richiesta arrivata dal ' + (/(^|\.)trovaimpresa\.(com|it)$/.test(location.hostname) ? 'sito ' + location.hostname + location.pathname.replace(/\/$/, '') : 'sito web dell\u2019impresa') + ')',
         /* ⛔ 6 dic 2026: il nome di un dominio .it nel testo e' un «link» per il
-           database (blocca_link, TI001): la richiesta dal Sito Star veniva RESPINTA.
+           database (blocca_link, TI001): la richiesta da TrovaImpresa Studio Web veniva RESPINTA.
            Sui nostri indirizzi il nome resta, sui domini dell'impresa no. */
         condivisibile: false, urgenza: v('m-fretta') || null, allegati: allegati,
         data_preferita: sop ? sop.giorno : null, note_aggiuntive: sop ? 'Sopralluogo: ' + sop.fascia : null,

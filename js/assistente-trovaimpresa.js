@@ -376,11 +376,11 @@ function assistenteQuiCiSta(){
     bottoneIndietro();
   }
 
-  /* ---------- Un sito per la tua attività (Sito Star) ---------- */
+  /* ---------- Un sito per la tua attività (TrovaImpresa Studio Web) ---------- */
   function ramoSito() {
     pulisci();
-    msg('Ti facciamo noi il sito della tua attività: il Sito Star, col tuo dominio .it, logo, locandina e QR. Pensiamo a tutto noi.\n\nLa scheda dentro TrovaImpresa resta gratis.');
-    link('Vedi il Sito Star', PAGINA_SITO_STAR);
+    msg('Ti facciamo noi il sito della tua attività: TrovaImpresa Studio Web, col tuo dominio .it, logo, locandina e QR. Pensiamo a tutto noi.\n\nLa scheda dentro TrovaImpresa resta gratis.');
+    link('Vedi TrovaImpresa Studio Web', PAGINA_SITO_STAR);
     bottoneIndietro();
   }
 

@@ -15,7 +15,7 @@
       parola in tutte le function Haiku → la memoria e' una sola per tutte.
       Non metterci dentro date, nomi o numeri che cambiano a ogni messaggio.
    ⛔ Chi cambia un pulsante, una pagina o un prezzo sul sito aggiorna QUI.
-      Prezzi in un posto solo: Sito Star in js/sito-web-comune.js
+      Prezzi in un posto solo: TrovaImpresa Studio Web in js/sito-web-comune.js
       (SITO_PIANI), crediti in ricarica-crediti.html.
    ⛔ Niente cifre dei lavori qui dentro: i prezzi dei lavori stanno SOLO
       nelle guide «quanto costa» (regola di Alex del 12 dic).
@@ -25,7 +25,7 @@
 const MANUALE_SITO = `MANUALE DI TROVAIMPRESA PER EMILIA (com'è fatto davvero il sito: usa SOLO questi nomi, fra «» quelli scritti sui pulsanti)
 
 == COS'È TROVAIMPRESA ==
-trovaimpresa.com: sito italiano dove i clienti privati trovano imprese edili, artigiani, professionisti tecnici (geometri, architetti, ingegneri…) e negozi per la casa, in 106 città (tutti i capoluoghi di provincia). Per i clienti è tutto gratis. Per le imprese l'iscrizione è gratis e dà: la scheda pubblica, le richieste dei clienti, il gestionale con l'AI, il Forum e Lavoro Edilizia. Si paga solo quello che si sceglie: Sito Star, pubblicità, pacchetti di crediti AI.
+trovaimpresa.com: sito italiano dove i clienti privati trovano imprese edili, artigiani, professionisti tecnici (geometri, architetti, ingegneri…) e negozi per la casa, in 106 città (tutti i capoluoghi di provincia). Per i clienti è tutto gratis. Per le imprese l'iscrizione è gratis e dà: la scheda pubblica, le richieste dei clienti, il gestionale con l'AI, il Forum e Lavoro Edilizia. Si paga solo quello che si sceglie: TrovaImpresa Studio Web, pubblicità, pacchetti di crediti AI.
 Il menu in alto del sito: «Forum», «Gestionale», «Sito web», «Bandi e fondi», «Guide e costi», «Lavoro Edilizia», «Prezzi», «Pubblicità». In alto a destra «Accedi» (porta all'accesso del pannello) e «Iscriviti gratis».
 
 == PER CHI CERCA UN'IMPRESA (clienti privati) ==
@@ -59,7 +59,7 @@ IL PANNELLO (pannello-impresa, pannello-artigiano, pannello-professionisti: si a
 - «Visibile nella tua città» («Quante persone ti trovano»).
 - «Emilia» («Chiedi a lei, o scrivi a noi»): la chat con Emilia; linguette «Emilia», «Le domande di tutti», «Messaggi» (lì risponde l'assistenza di TrovaImpresa).
 - Essere consigliata da Emilia ai clienti (gratis): servono 4 cose: partita IVA, almeno 3 foto dei lavori, profilo completo (logo, descrizione, telefono, città e mestiere), un sito internet (va bene qualsiasi sito, si scrive in «Completa il tuo profilo»). Nel pannello, sotto «Il tuo sito web», la card «Emilia può consigliarti ai clienti» dice quante ne hai su 4 e cosa manca, con il pulsante per sistemarla («Completa il profilo», «Carica le foto»…).
-- «Il tuo sito web»: il Sito Star (vedi sotto); quando è online mostra visite e richieste e «Vedi tutte le statistiche →». «Voto del tuo sito».
+- «Il tuo sito web»: TrovaImpresa Studio Web (vedi sotto); quando è online mostra visite e richieste e «Vedi tutte le statistiche →». «Voto del tuo sito».
 - «Pubblicità», «Le tue inserzioni», «Lista d'attesa» (vedi Pubblicità).
 - «Forum Edilizia»: le richieste dei clienti del tuo mestiere e della tua zona, «Rispondi».
 - «Lavoro Edilizia»: offerte di lavoro, subappalti e Compra e vendi; «Le mie offerte», «Candidature», «Cerco subappaltatori», «Sono subappaltatore», «I tuoi subappalti».

@@ -916,7 +916,7 @@
       out.push({id:x.id,titolo:(fn[x.fornitore_id]||"fornitore")+(x.numero?" · n. "+x.numero:""),data:x.scadenza,fatta:false,
         _pre:"",_lab:"Da pagare: ",_az:vai("fornitori","edit-fattf",x.id)}); });
     /* 6 dic 2026 (si' di Alex, foto approvata) — I SOPRALLUOGHI CHIESTI DAL SITO.
-       Il cliente sceglie il giorno nel modulo (Sito Star: «Voglio anche un
+       Il cliente sceglie il giorno nel modulo (TrovaImpresa Studio Web: «Voglio anche un
        sopralluogo»; scheda pubblica: «Quando vorresti il sopralluogo»): la data
        sta in preventivi.data_preferita. Si vedono tutte, in tutti i reparti
        (la richiesta e' dell'impresa, non di un reparto), tranne le chiuse.
@@ -949,7 +949,7 @@
         _pre:"",_lab:"",_az:'data-action="cal-vai" data-tab="dalsito" data-azione="ds-apri" data-id="'+esc(String(x.id))+'"'};
     });
   }
-  /* «Sopralluogo: mattina» scritto dal modulo del Sito Star */
+  /* «Sopralluogo: mattina» scritto dal modulo di TrovaImpresa Studio Web */
   function calFascia(t){ const m=String(t||"").match(/sopralluogo:\s*(mattina|pomeriggio)/i); return m?m[1].toLowerCase():""; }
   /* apre la sezione giusta e, appena il suo elenco e' caricato, la scheda */
   const CAL_PRONTO={"edit-prom":()=>typeof promCache!=="undefined"&&promCache,"edit-mezzo":()=>typeof mezziCache!=="undefined"&&mezziCache,

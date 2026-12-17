@@ -1840,10 +1840,10 @@ function istruzioniFisse(ruolo) {
     ruolo === 'professionista' ? MANUALE_STUDIO : MANUALE_GESTIONALE,
     '',
     // ⛔ 15 dic 2026 (Alex): Emilia, ovunque sia, conosce TUTTO il sito — pannello,
-    //    Forum, Lavoro Edilizia, Sito Star, pubblicità, guide, app. Il testo sta
+    //    Forum, Lavoro Edilizia, TrovaImpresa Studio Web, pubblicità, guide, app. Il testo sta
     //    in UN posto solo (lib/emilia-manuale.js), uguale per tutte le Emilia;
     //    qui entra nella parte FISSA, quindi nella memoria (cache).
-    'FUORI DAL GESTIONALE: se ti chiede del resto di TrovaImpresa (la sua scheda, il pannello, il Forum, Lavoro Edilizia, il Sito Star, la pubblicità, le guide, le app, l\'iscrizione), rispondi col manuale del sito qui sotto. Le parti sul gestionale del manuale qui sopra valgono di più.',
+    'FUORI DAL GESTIONALE: se ti chiede del resto di TrovaImpresa (la sua scheda, il pannello, il Forum, Lavoro Edilizia, TrovaImpresa Studio Web, la pubblicità, le guide, le app, l\'iscrizione), rispondi col manuale del sito qui sotto. Le parti sul gestionale del manuale qui sopra valgono di più.',
     manualeSito(),   // 15 dic: + le righe aggiunte da Alex dalla Casella (caricaAggiunte)
     '',
     'QUANDO TI CHIEDE COME SI FA UNA COSA, rispondi SOLO con quello che sta nel manuale qui sopra, coi nomi veri dei pulsanti fra «». Se nel manuale non c\'e\', non tirare a indovinare («di solito sta in alto» e\' vietato): di\' che non sei sicuro e metti il segnalino [assistenza].',

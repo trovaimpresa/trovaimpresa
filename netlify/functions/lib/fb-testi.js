@@ -244,14 +244,14 @@ function testoSezione(chiave) {
 // 15 dic 2026 (Alex: «iniziamo a pubblicizzare anche il sito star»).
 // Un post IN PIU' alle 19, il lunedi', il mercoledi' e il venerdi'
 // (accanto a quello del gestionale). Quattro testi a giro.
-// ⛔ Scrivere solo cose che il Sito Star fa DAVVERO oggi (vedi /sito-web).
+// ⛔ Scrivere solo cose che TrovaImpresa Studio Web fa DAVVERO oggi (vedi /sito-web).
 const STAR = {
   fatto: { titolo: 'Il sito fatto da noi',
     righe: ['🌐 Il sito della tua impresa, fatto da noi', 'Tu rispondi a qualche domanda: testi, lavori e foto li mettiamo noi.', 'Col tuo nome .it e la tua email (info@tuonome.it) compresi.', '29 € al mese, disdici quando vuoi, senza penali.'] },
-  hosting: { titolo: 'Hosting o Sito Star?',
-    righe: ['🤔 Un hosting costa poco perché ti dà uno spazio vuoto: il sito lo devi fare tu.', 'Il Sito Star è il sito già fatto: una pagina per ogni lavoro, foto prima e dopo, modulo preventivi, Chiama e WhatsApp.', 'E a Google e Bing lo mandiamo noi.'] },
+  hosting: { titolo: 'Hosting o TrovaImpresa Studio Web?',
+    righe: ['🤔 Un hosting costa poco perché ti dà uno spazio vuoto: il sito lo devi fare tu.', 'TrovaImpresa Studio Web è il sito già fatto: una pagina per ogni lavoro, foto prima e dopo, modulo preventivi, Chiama e WhatsApp.', 'E a Google e Bing lo mandiamo noi.'] },
   logo: { titolo: 'Logo, locandina e QR',
-    righe: ['🎨 Con il Sito Star anche logo, locandina e QR', 'Tre proposte di logo fatte sulla tua attività, una locandina A4 coi tuoi lavori da stampare e il QR per furgone e cantiere.', 'Tutto compreso, insieme al sito.'] },
+    righe: ['🎨 Con TrovaImpresa Studio Web anche logo, locandina e QR', 'Tre proposte di logo fatte sulla tua attività, una locandina A4 coi tuoi lavori da stampare e il QR per furgone e cantiere.', 'Tutto compreso, insieme al sito.'] },
   numeri: { titolo: 'Il sito che ti porta richieste',
     righe: ['📊 Un sito che ti dice quanto lavora per te', 'Vedi quante visite, richieste e chiamate ti porta.', 'I clienti chiedono il preventivo o prenotano il sopralluogo dal sito, e la richiesta arriva solo a te.'] }
 };
@@ -273,12 +273,12 @@ function testoStar(chiave) {
     '',
     '✅ Per imprese, artigiani e professionisti iscritti a TrovaImpresa (l\'iscrizione è gratis).',
     // il link vero in fondo, prima degli hashtag (vedi la nota del 23 nov)
-    '👉 Guarda un Sito Star vero e i prezzi:',
+    '👉 Guarda un sito TrovaImpresa Studio Web vero e i prezzi:',
     link,
     '',
     '#sitoweb #imprese #artigiani #edilizia #trovaimpresa'
   ];
-  return { titolo: `Sito Star — ${x.titolo}`, testo: righe.join('\n'), link };
+  return { titolo: `TrovaImpresa Studio Web — ${x.titolo}`, testo: righe.join('\n'), link };
 }
 
 // 23 nov 2026 (Alex): la VETRINA — ogni giorno un'impresa con le foto dei suoi
@@ -344,7 +344,7 @@ function fotoInstagram(u) {
 // con le foto dei lavori ritagliate 4:5 (max 10, limite del carosello).
 function immaginiInstagram(tipo, id, foto) {
   if (tipo === 'vet') return (foto || []).slice(0, 10).map(fotoInstagram);
-  // 15 dic 2026: il post del Sito Star va anche su Instagram, sempre con la stessa locandina
+  // 15 dic 2026: il post di TrovaImpresa Studio Web va anche su Instagram, sempre con la stessa locandina
   if (tipo === 'sta') return [`${IG_FISSE}/sito/sito-star.jpg`];
   return tipo === 'igs' && IG_SITO.some(x => x.id === id) ? [`${IG_FISSE}/sito/${id}.jpg`] : [];
 }

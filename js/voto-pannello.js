@@ -1,6 +1,6 @@
 /* =====================================================================
    12 dic 2026 — riquadro «Che voto ha la tua impresa?» nei pannelli
-   Impresa, Artigiano, Professionisti (NON nel Negozio, NON sui Siti Star).
+   Impresa, Artigiano, Professionisti (NON nel Negozio, NON sui siti TrovaImpresa Studio Web).
    Sta subito sotto la vetrina «Il tuo sito web» (#sw-vt), stesso blu a quadretti.
    Il controllo vero si fa sulla pagina /voto-impresa: qui si incolla il link
    e si va li', con ?torna= per rientrare nel pannello.

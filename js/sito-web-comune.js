@@ -118,7 +118,7 @@
   };
   /* l'elenco giusto per il piano: [{k, nome, on}] nell'ordine in cui si vedono */
   window.sitoSezioni = function (piano, salvate) {
-    var def = window.SITO_SEZIONI.star;   /* 6 dic 2026 sera: solo Star */
+    var def = window.SITO_SEZIONI.star;   /* 6 dic 2026 sera: solo Studio Web */
     var chiavi = def.map(function (d) { return d.k; });
     var lista = Array.isArray(salvate) ? salvate.filter(function (x) { return x && chiavi.indexOf(x.k) >= 0; }) : [];
     var ordine = [];
@@ -135,7 +135,7 @@
       return { k: k, nome: d.nome, on: !(s && s.on === false) };
     });
   };
-  /* 6 dic 2026 (gradino 4): i ritocchi, SOLO Sito Star. Si salvano in
+  /* 6 dic 2026 (gradino 4): i ritocchi, SOLO TrovaImpresa Studio Web. Si salvano in
      siti_imprese.aspetto.tema / .pulsanti / .galleria solo se l'impresa tocca.
      Senza scelta (e sempre nel Base) = come oggi: chiaro, arrotondati, griglia. */
   window.SITO_RITOCCHI = {
@@ -148,7 +148,7 @@
     bordi:    { con: 'Con il riquadro', scritta: 'Solo la scritta' }
   };
   window.sitoRitocchi = function (piano, a) {
-    var R = window.SITO_RITOCCHI, star = true, x = a || {};   /* 6 dic 2026 sera: solo Star */
+    var R = window.SITO_RITOCCHI, star = true, x = a || {};   /* 6 dic 2026 sera: solo Studio Web */
     var scegli = function (k, def) { return (star && R[k][x[k]]) ? x[k] : def; };
     return { tema: scegli('tema', 'chiaro'), pulsanti: scegli('pulsanti', 'arrotondati'), galleria: scegli('galleria', 'griglia'), angoli: scegli('angoli', 'morbidi'), bordi: scegli('bordi', 'con') };
   };
@@ -156,7 +156,7 @@
   window.SITO_OFFERTE_MAX = { n: 4, t: 60 };
   window.SITO_DOC_MAX = { n: 5, mb: 10, nome: 60 };
   window.SITO_PIANI = {
-    star: { nome: 'Sito Star', mese: 29, anno: 290, lavori: 12, foto: 8 }   /* 12 dic 2026: reparti da 1 a 12 */
+    star: { nome: 'TrovaImpresa Studio Web', mese: 29, anno: 290, lavori: 12, foto: 8 }   /* 12 dic 2026: reparti da 1 a 12 */
   };
   /* lavori da proporre nel questionario (si aggiungono i mestieri del profilo) */
   window.SITO_LAVORI = {
@@ -196,7 +196,7 @@
       .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   };
 
-  /* 6 dic 2026 sera — PAGINE DEI LAVORI (solo Sito Star): www.rossi.it/servizi/bagni.
+  /* 6 dic 2026 sera — PAGINE DEI LAVORI (solo TrovaImpresa Studio Web): www.rossi.it/servizi/bagni.
      12 dic 2026 — REPARTI: la pagina c'e' SEMPRE, per ogni reparto scelto (tolta la
      vecchia regola dei 60 lettere). Dati in siti_imprese.pagine:
      { "Bagni": { t: "due righe", v: ["voce"], f: ["url foto"], pd: [...],
@@ -231,7 +231,7 @@
   };
   /* «3.500 €»: il prezzo «da» scritto all'italiana (sito, pagina, Emilia) */
   window.sitoEuro = function (n) { return String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' €'; };
-  /* 6 dic 2026 notte — FOTO PRIMA/DOPO (solo Star): pagine[lavoro].pd =
+  /* 6 dic 2026 notte — FOTO PRIMA/DOPO (solo Studio Web): pagine[lavoro].pd =
      [{ p: url foto prima, d: url foto dopo, z: zona, e: com'era, a: cosa abbiamo fatto }].
      Si vede SOLO con tutte e due le foto e la zona. Le pagine per ZONA
      (www.rossi.it/servizi/bagni/cittaducale) nascono solo dove c'e' un prima/dopo vero,
