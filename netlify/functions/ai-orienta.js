@@ -35,7 +35,7 @@
 // =====================================================================
 const { createClient } = require('@supabase/supabase-js');
 const { sistemaConManuale, caricaAggiunte } = require('./lib/emilia-manuale.js');
-const { nonSo, registraNonSo } = require('./lib/emilia-impara.js');
+const { nonSo, registraNonSo, difetto, registraDifetto } = require('./lib/emilia-impara.js');
 
 /* 15 dic 2026 (Alex: «Emilia deve conoscere TUTTO il sito»): oltre alle
    quattro ricerche, Emilia del sito risponde alle domande su COME SI USA
@@ -210,6 +210,7 @@ exports.handler = async function (event) {
     + '{"aiuto":"la risposta presa SOLO dal manuale qui sopra: al massimo 5 righe corte, a passi, nomi dei pulsanti fra «», dai del tu","link":"la pagina che serve DAVVERO per quella risposta: una chiave fra ' + Object.keys(AIUTO_PAGINE).join(', ') + ', oppure guida:<nome> per una guida «quanto costa» (' + GUIDE_OK.join(', ') + '); stringa vuota se nessuna va bene"}. '
     + 'Se un privato chiede di ESSERE AVVISATO quando arriva un\'impresa o un artigiano (avvisami, fammi sapere, quando ne arriva uno) e\' il caso (2): spiega il riquadro «Sei un privato e cerchi un\'impresa?» dei risultati, link "cerca". '
     + 'Se nel manuale la risposta non c\'e\', in "aiuto" scrivi in una riga che non lo sai e di scrivere a Contatti, con link "contatti", e aggiungi "nonso":true. '
+    + 'Se dice che sul sito qualcosa NON FUNZIONA (un errore, una pagina bianca, un pulsante che non fa niente, un\'email che non arriva): e\' il caso (2), in "aiuto" scrivi in una riga «Grazie, l\'ho segnalato a chi sistema il sito.» e che se gli serve una risposta puo\' scrivere a Contatti, con link "contatti", e aggiungi "difetto":true. Solo per i guasti veri, mai per una cosa che manca. '
     + 'Mai cifre in euro dei lavori edili. Nessun altro testo fuori dal JSON.';
 
   await caricaAggiunte();   /* 15 dic: le righe aggiunte da Alex dalla Casella */
@@ -258,8 +259,11 @@ exports.handler = async function (event) {
   /* caso (2): una risposta su come si usa il sito. Testo ripulito, link dalla NOSTRA tabella */
   if (uscita && typeof uscita.aiuto === 'string' && uscita.aiuto.trim()) {
     /* 15 dic 2026, pezzo 5: «non lo so» → Casella di Emilia (lib/emilia-impara.js) */
-    const ns = nonSo(uscita.aiuto);
-    if (ns.nonSo || uscita.nonso === true) await registraNonSo({ dove: 'sito', domanda: testo, risposta: ns.testo });
+    /* 17 dic 2026: guasto del sito → scheda per Claude ("difetto":true o [difetto], che si toglie) */
+    const df = difetto(uscita.aiuto);
+    if (df.difetto || uscita.difetto === true) await registraDifetto({ dove: 'sito', user_id: null, storia: [], domanda: testo, risposta: df.testo });
+    const ns = nonSo(df.testo);
+    if (!(df.difetto || uscita.difetto === true) && (ns.nonSo || uscita.nonso === true)) await registraNonSo({ dove: 'sito', domanda: testo, risposta: ns.testo });
     const aiuto = ns.testo.replace(/[<>]/g, ' ').split(/\n+/)
       .map(r => r.replace(/[ \t]+/g, ' ').trim()).filter(Boolean).slice(0, 7).join('\n').slice(0, 800);
     /* 16 dic: sugli avvisi il link porta alla pagina giusta, gia' sul riquadro */

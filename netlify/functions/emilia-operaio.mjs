@@ -17,7 +17,7 @@
 import emiliaManuale from './lib/emilia-manuale.js';
 const { sistemaConManuale, caricaAggiunte, gettoniIngresso } = emiliaManuale;
 import emiliaImpara from './lib/emilia-impara.js';
-const { nonSo, registraNonSo } = emiliaImpara;
+const { nonSo, registraNonSo, difetto, registraDifetto } = emiliaImpara;
 import { createClient } from '@supabase/supabase-js';
 
 const MODELLO = 'claude-haiku-5-5';
@@ -61,6 +61,7 @@ Regole:
 - Paga, soldi, ore da pagare, ferie, permessi, dove andare domani, cosa fare in cantiere: decide ${capo}. Di' di scrivergli in «Chat col capo». Non dare consigli su contratti o buste paga.
 - Se una cosa non c'è nell'elenco sopra, forse ${capo} non te l'ha data: di' di chiederla a lui.
 - QUANDO NON SAI, DILLO in una riga. Se c'è un problema dell'app che non risolvi (un errore, una pagina bianca, un pulsante che non fa niente, non riesce a entrare): chiedi in una riga se vuole che lo passi all'assistenza di TrovaImpresa e scrivi il segnalino [assistenza] da solo in fondo. Non scriverlo quando hai già risolto o quando la cosa è per ${capo}.
+- GUASTO DELL'APP (un errore, una pagina bianca, un pulsante che non fa niente, una giornata che non si salva): la PRIMA volta, se non l'ha già detto, chiedi in UN messaggio, corto e numerato: 1) con quale pulsante o in che schermata succede; 2) cosa vede scritto, parola per parola; 3) se è al telefono o al computer. In quel messaggio niente segnalini. Quando ha risposto (anche in parte, o se non lo sa), scrivi «Ho segnalato il guasto a chi sistema l'app.», chiedi in una riga se vuole che lo passi anche all'assistenza e in fondo metti [assistenza] [difetto]. [difetto] SOLO per i guasti veri, mai per una cosa che manca.
 - Niente prezzi, niente link a siti esterni.
 - IL MANUALE QUI SOPRA è di tutto TrovaImpresa (sito, pannelli, gestionale del titolare). Per l'app dell'operaio vale SOLO l'elenco di questa pagina; il manuale lo usi per le domande su TrovaImpresa fuori dall'app (cos'è il sito, come si iscrive un'impresa, dove si cercano offerte di lavoro). Il gestionale del titolare non lo vede: non mandarlo lì.`;
 }
@@ -144,7 +145,10 @@ export default async function (req) {
     });
     if (!r.ok) throw new Error('AI ' + r.status + ': ' + (await r.text()).slice(0, 200));
     const d = await r.json();
-    const ns = nonSo(String(((d.content || []).find(x => x && x.type === 'text') || {}).text || ''));   /* 15 dic, pezzo 5 */
+    /* 17 dic 2026: [difetto] = guasto → scheda per Claude; il segnalino non arriva mai a schermo */
+    const df = difetto(String(((d.content || []).find(x => x && x.type === 'text') || {}).text || ''));
+    if (df.difetto) await registraDifetto({ dove: 'operaio', user_id: impresaId, storia: messaggi(corpo.storia, domanda).slice(0, -1), domanda, risposta: df.testo });
+    const ns = nonSo(df.testo);   /* 15 dic, pezzo 5 */
     const t = ns.testo.trim().slice(0, 2000);
     if (ns.nonSo && t) await registraNonSo({ dove: 'operaio', domanda, risposta: t });
     if (!t) throw new Error('risposta vuota');

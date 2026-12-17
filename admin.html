@@ -8148,7 +8148,7 @@ function emiliaDifettiHtml() {
       + pezzo('Cosa succede', r.cosa) + pezzo('Dove', r.dove_preciso) + pezzo('Cosa vede', r.cosa_vede) + pezzo('Già provato da Emilia', r.provato)
       + '<div class="em-claude df-claude"><b>Claude:</b> ' + (r.nota ? esc(r.nota) : 'la guardo nella prossima chat.') + '</div>'
       + '<div class="em-bott">'
-      +   (r.user_id ? '<button class="u-btn" onclick="emiliaApri(\'' + esc(r.user_id) + '\')">Apri la conversazione</button>' : '')
+      +   (r.user_id && r.dove === 'gestionale' ? '<button class="u-btn" onclick="emiliaApri(\'' + esc(r.user_id) + '\')">Apri la conversazione</button>' : '')
       +   (r.stato === 'corretto'
             ? '<button class="u-btn" onclick="dfStato(' + Number(r.id) + ',\'da_guardare\')">Riapri</button>'
             : (r.stato === 'in_correzione' ? '' : '<button class="u-btn" onclick="dfStato(' + Number(r.id) + ',\'in_correzione\')">In correzione</button>')

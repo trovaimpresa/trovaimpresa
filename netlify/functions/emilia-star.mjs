@@ -28,7 +28,7 @@
 import emiliaManuale from './lib/emilia-manuale.js';
 const { sistemaConManuale, caricaAggiunte, gettoniIngresso } = emiliaManuale;
 import emiliaImpara from './lib/emilia-impara.js';
-const { nonSo, registraNonSo } = emiliaImpara;
+const { nonSo, registraNonSo, difetto, registraDifetto } = emiliaImpara;
 import { createClient } from '@supabase/supabase-js';
 import crypto from 'node:crypto';
 
@@ -71,6 +71,7 @@ ${prezzoOk ? `- PREZZI: l'unica cifra che puoi dire è quella scritta dall'impre
 - Chiedi solo quello che serve all'impresa: che lavoro, dove (comune), misure o quantità più o meno, com'è ora, cosa vuole, quanto va di fretta.
 - Se il cliente parla d'altro, riportalo gentilmente alla richiesta.
 - IL MANUALE QUI SOPRA è di TrovaImpresa, il sito che ospita questa impresa. Usalo SOLO se il cliente chiede come si fa una cosa (lasciare una recensione, cos'è TrovaImpresa): rispondi in 2-3 righe e torna alla richiesta. Per chiamare, scrivere su WhatsApp o chiedere il preventivo: i pulsanti «Chiama», «WhatsApp» e il modulo del preventivo stanno qui, su questa pagina dell'impresa. Non mandarlo mai fuori da questa pagina: niente altre imprese, niente Forum, niente «Emilia ti consiglia», niente guide «quanto costa». Le regole sui prezzi di QUESTA pagina valgono più del manuale.
+- Se il cliente dice che qualcosa di QUESTA pagina non funziona (il modulo non parte, un pulsante non fa niente, un errore): chiedi in una riga cosa succede e se è al telefono o al computer. Quando ha risposto, scrivi «L'ho segnalato a chi cura il sito. Intanto puoi usare «Chiama» o «WhatsApp».» e nel JSON aggiungi "difetto":true. Solo per i guasti veri.
 - Dopo 2-3 scambi, o appena hai lavoro e comune, prepara la richiesta. Non insistere se il cliente non sa le misure.
 
 Rispondi SOLO con questo JSON, senza testo attorno:
@@ -196,6 +197,13 @@ export default async function (req) {
     t = t.trim().replace(/^```(?:json)?\s*\n?/i, '').replace(/\n?```\s*$/i, '').trim();
     if (!t.startsWith('{')) { const i = t.indexOf('{'), j = t.lastIndexOf('}'); if (i >= 0 && j > i) t = t.slice(i, j + 1); }
     let grezzo; try { grezzo = JSON.parse(t); } catch { grezzo = { testo: t.startsWith('{') ? '' : t }; }
+    /* 17 dic 2026: guasto della pagina → scheda per Claude ("difetto":true o [difetto] nel testo, che si toglie) */
+    const dfS = difetto(grezzo && grezzo.testo);
+    if (grezzo && typeof grezzo.testo === 'string') grezzo.testo = dfS.testo;
+    if (grezzo && (grezzo.difetto === true || dfS.difetto)) {
+      const ulD = [...chat].reverse().find(m => m && m.role === 'user');
+      await registraDifetto({ dove: 'star', user_id: null, storia: chat.slice(0, -1), domanda: '[sito ' + sito + '] ' + (ulD && typeof ulD.content === 'string' ? ulD.content : ''), risposta: dfS.testo });
+    }
     const out = senzaPrezzi(grezzo, imp);
     /* 15 dic 2026, pezzo 5: «non lo so» → Casella di Emilia (lib/emilia-impara.js) */
     if (out && typeof out.testo === 'string') {
