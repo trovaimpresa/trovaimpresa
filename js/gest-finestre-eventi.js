@@ -659,6 +659,9 @@
     if(a==="save-fatt")return saveFattura(id||null);
     if(a==="fatt-riga-add"){$("#fatt-righe").insertAdjacentHTML("beforeend",fattRigaHtml());fattTotaleLive();return;}
     if(a==="fatt-riga-del"){const d=t.closest("[data-riga]");if(d){d.remove();fattTotaleLive();}return;}
+    /* 17 dic 2026 (Emilia, pezzo 5-B) — «Ha pagato» dell'elenco Fatture chiede il GIORNO,
+       come «Segna come pagata» di Emilia (stessa finestra, js/gest-fatture.js). */
+    if(a==="fatt-stato"&&t.dataset.v==="pagata"&&typeof window.chatPagataModulo==="function")return window.chatPagataModulo(id,"");
     if(a==="fatt-stato")return fattCambiaStato(id,t.dataset.v);
     /* 16 dic 2026 — «Salva» della finestra «Segna pagata» aperta da Emilia */
     if(a==="fatt-pagata-salva")return window.chatPagataSalva(id);

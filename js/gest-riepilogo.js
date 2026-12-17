@@ -784,7 +784,7 @@
       const _gg=(n,u,t)=>n+" "+(n===1?u:t);
       const _corto=t=>{t=String(t||"").replace(/\s+/g," ").trim();return t.length>60?t.slice(0,57).trim()+"…":t;};
       const _R=[];                       /* {g, t, d, b:[{k:'apri'|'pagata', tipo, id}], cat} */
-      const _n={f:0,l:0,p:0,s:0,i:0};
+      const _n={f:0,l:0,p:0,s:0,i:0,b:0};
       scadute.slice().sort((a,b)=>String(a.data||"").localeCompare(String(b.data||""))).forEach((f,i)=>{
         _n.f++; if(i>=3)return;
         const sc=scadenza(f), gg=sc?Math.max(-_giorniA(sc),0):0, cn=_nomeCli(f.cliente_id);
@@ -809,12 +809,20 @@
         _R.push({g:2,cat:"p",t:(_proRie?"Parcella ferma: ":"Preventivo fermo: ")+(cn||"senza cliente")+" · "+eur(totPrev[p.id]||0),
                  d:gg?"Fermo da "+_gg(gg,"giorno","giorni"):"",b:[{k:"apri",tipo:"prev",id:p.id}]});
       });
+      /* 17 dic 2026 (Emilia, pezzo 5-A) — LE FATTURE IN BOZZA FERME (da piu' di 7 giorni:
+         bozzeFerme, calcolata sopra) entrano nel primo messaggio: la piu' vecchia prima. */
+      bozzeFerme.slice().sort((a,b)=>String(a.data||String(a.created_at||"").slice(0,10)).localeCompare(String(b.data||String(b.created_at||"").slice(0,10)))).forEach((f,i)=>{
+        _n.b++; if(i>=2)return;
+        const dB=String(f.data||String(f.created_at||"").slice(0,10)), gg=dB?Math.max(-_giorniA(dB),0):0, cn=_nomeCli(f.cliente_id)||String(f.cli_nome||"").trim();
+        _R.push({g:2,cat:"b",t:"Fattura in bozza"+(cn?" · "+cn:"")+" · "+eur(totaleFatt(f)),
+                 d:gg?"Ferma da "+_gg(gg,"giorno","giorni"):"",b:[{k:"apri",tipo:"fatt",id:f.id}]});
+      });
       _sc7.forEach((x,i)=>{ _n.s++; if(i>=2)return;
         const gg=_giorniA(x.data_scadenza);
         let dt=""; try{dt=new Date(x.data_scadenza+"T12:00:00").toLocaleDateString("it-IT",{day:"numeric",month:"long"});}catch(e){}
         _R.push({g:2,cat:"s",t:"Scadenza "+(gg===0?"oggi":(gg===1?"domani":"fra "+gg+" giorni"))+": "+(x.titolo||"Scadenza")+(x._persona?" · "+x._nome:""),d:dt,b:!x._persona?[{k:"apri",tipo:"scad",id:x.id}]:[{k:"vai",sez:"scadenzario"}]}); });
       const _ord=_R.filter(r=>r.g===1).concat(_R.filter(r=>r.g!==1));
-      const _tot=_n.f+_n.i+_n.l+_n.p+_n.s;
+      const _tot=_n.f+_n.i+_n.l+_n.p+_n.s+_n.b;
       window._tiOggi={mid:String(mid),pro:_proRie,tot:_tot,righe:_ord.slice(0,5),altre:Math.max(_tot-Math.min(_ord.length,5),0),ora:Date.now()};
       document.dispatchEvent(new CustomEvent("ti-oggi-pronto"));
     }catch(e){ window._tiOggi=null; }

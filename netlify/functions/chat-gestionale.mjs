@@ -1934,11 +1934,20 @@ function istruzioni(sezione, nomeReparto, oggi, ruolo) {
   return istruzioniFisse(ruolo) + '\n\n' + istruzioniDelGiorno(sezione, nomeReparto, oggi, ruolo);
 }
 /* i due pezzi come li vuole Anthropic: il primo con la memoria accesa */
-function sistemaPerClaude(sezione, nomeReparto, oggi, ruolo) {
-  return [
+function sistemaPerClaude(sezione, nomeReparto, oggi, ruolo, conStoria) {
+  const blocchi = [
     { type: 'text', text: istruzioniFisse(ruolo), cache_control: { type: 'ephemeral' } },
     { type: 'text', text: istruzioniDelGiorno(sezione, nomeReparto, oggi, ruolo) }
   ];
+  /* 17 dic 2026 (Emilia, pezzo 5-C) — dal 2° messaggio la chat a volte «si correggeva»
+     sui messaggi di prima: la storia porta solo le PAROLE, non le letture (gli
+     attrezzi) fatte allora, e Claude, non vedendo da dove venivano i numeri,
+     li metteva in dubbio. Qui glielo si dice, e solo quando la storia c'e'. */
+  if (conStoria) blocchi.push({ type: 'text', text:
+    'I messaggi di prima in questa chiacchierata li hai scritti tu, DOPO aver letto i dati con gli attrezzi: quelle letture qui non si vedono, ma c\'erano. ' +
+    'Quindi i numeri e i fatti già detti sono giusti: NON correggerli, NON ritirarli e NON dire «mi sono sbagliato» solo perché adesso non vedi la lettura. ' +
+    'Se la domanda nuova li riguarda e vuoi essere sicuro, rileggi con gli attrezzi; se i dati nuovi sono diversi, dillo spiegando cosa è cambiato.' });
+  return blocchi;
 }
 
 // ---------------------------------------------------------------------
@@ -2350,7 +2359,7 @@ export default async function (req) {
             max_tokens: 6000,
             thinking: { type: 'between_tools' },   /* come prima: niente pensiero prima di rispondere */
             output_config: { effort: 'medium' },
-            system: sistemaPerClaude(sezione, nomeReparto, oggi, ruolo),
+            system: sistemaPerClaude(sezione, nomeReparto, oggi, ruolo, storia.length > 0),
             tools: STRUMENTI_IN_MEMORIA,
             messages: messaggi
           }, giroManda(!!risposta));
