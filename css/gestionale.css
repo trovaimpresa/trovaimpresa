@@ -661,6 +661,19 @@
   }
   #chat .chat-butta:hover{ color:var(--err,#c62828); border-color:var(--err,#c62828); }
   #chat .chat-vuoto{ font-size:13.5px; color:var(--testo-2); padding:8px 2px; line-height:1.5; }
+  /* ✨ 17 dic 2026 — «Il tuo utilizzo» in cima alla colonna destra (ok di Alex sulla foto) */
+  #chat .em-uso{ background:var(--card); border:1px solid var(--bordo); border-radius:12px;
+    padding:16px 16px 14px; display:flex; flex-direction:column; gap:14px; flex:0 0 auto; }
+  #chat .em-uso[hidden]{ display:none; }
+  #chat .em-uso-tit{ font-size:17px; font-weight:700; color:#0a2a4d; }
+  #chat .em-uso-riga{ display:flex; justify-content:space-between; align-items:baseline; gap:8px;
+    font-size:15px; font-weight:600; color:var(--testo); }
+  #chat .em-uso-num{ font-size:15px; font-weight:700; color:#7b1fa2; white-space:nowrap; }
+  #chat .em-uso-barra{ height:10px; border-radius:6px; background:#ece4f3; margin:7px 0 5px; overflow:hidden; }
+  #chat .em-uso-barra i{ display:block; height:100%; border-radius:6px; background:#7b1fa2; }
+  #chat .em-uso-barra.finita i{ background:#c62828; }
+  #chat .em-uso-nota{ font-size:14px; color:var(--testo-2); line-height:1.4; }
+  #chat .em-uso .btn{ width:100%; justify-content:center; font-size:15px; text-decoration:none; }
 
   /* sul telefono l'archivio va sotto, non di fianco: 244 px di colonna su
      390 px di schermo lascerebbero la chat larga un dito */

@@ -763,6 +763,9 @@
     +   '</div>'
     /* ✨ 29 agosto 2026 — le chat di prima, chieste da Alessio */
     +   '<aside class="chat-archivio">'
+    /* ✨ 17 dic 2026 — «IL TUO UTILIZZO», chiesto da Alex: due barre come in
+       Claude. Una per i messaggi gratis del mese, una per i crediti comprati. */
+    +     '<div class="em-uso" id="chat-uso" hidden></div>'
     +     '<button class="btn" type="button" id="chat-nuova">+ Nuova chat</button>'
     +     '<div class="chat-elenco" id="chat-elenco"></div>'
     +   '</aside>'
@@ -1020,10 +1023,55 @@
         + ' &middot; con il <b>Gestionale AI</b> ne hai 300 al mese';
       return;
     }
-    var compresi = Math.max(n - messaggiComprati, 0);
-    /* 10 nov 2026: il fondatore non ha limite (chat_stato gli da' 100000) */
-    if (compresi >= 10000) { sotto.innerHTML = 'Messaggi <b>senza limite</b>'; return; }
-    sotto.innerHTML = (compresi === 1 ? 'Ti resta <b>1</b> messaggio compreso' : 'Ti restano <b>' + compresi + '</b> messaggi compresi') + ' questo mese' + comprati;
+    /* 17 dic 2026: i numeri adesso stanno nel riquadro «Il tuo utilizzo»
+       (colonna destra): qui sotto la casella non si ripetono. */
+    sotto.innerHTML = '';
+    aggiornaUso();
+  }
+
+  /* ------------------------------------------------------------------
+     ✨ 17 dic 2026 — IL TUO UTILIZZO (due barre, come in Claude)
+     ⛔ I numeri li dà `chat_utilizzo` su Supabase (lo stesso conto di
+        `chat_stato`, che decide davvero): qui si disegnano e basta.
+     Ordine in cui si consumano: 1) messaggi gratis del mese,
+     2) crediti comprati (1 messaggio = 1 credito; dentro ci sono anche i
+     vecchi pacchetti di messaggi). I gratis tornano il 1° del mese, i
+     crediti restano finché non si usano.
+     ------------------------------------------------------------------ */
+  function barraUso(titolo, usati, tot, numero, nota, rossa) {
+    var pc = tot > 0 ? Math.max(0, Math.min(100, Math.round(usati / tot * 100))) : 0;
+    return '<div><div class="em-uso-riga"><span>' + titolo + '</span><span class="em-uso-num">' + numero + '</span></div>'
+      + '<div class="em-uso-barra' + (rossa ? ' finita' : '') + '"><i style="width:' + pc + '%"></i></div>'
+      + '<div class="em-uso-nota">' + nota + '</div></div>';
+  }
+  async function aggiornaUso() {
+    var box = document.getElementById('chat-uso');
+    if (!box || !window._gc || !window._gc.rpc) return;
+    try {
+      var r = await window._gc.rpc('chat_utilizzo', {});
+      var u = r && !r.error && r.data;
+      if (Array.isArray(u)) u = u[0];
+      if (!u || typeof u !== 'object') return;
+      var tetto = +u.gratis_tetto || 0, usati = +u.gratis_usati || 0;
+      var rest = +u.crediti_restanti || 0, tot = +u.crediti_totale || 0;
+      var mesi = ['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
+      var quando = '';
+      try { var d = new Date(String(u.rinnovo) + 'T12:00:00'); quando = 'il 1\u00b0 ' + mesi[d.getMonth()]; } catch (e) { quando = 'il mese prossimo'; }
+      var html = '<div class="em-uso-tit">Il tuo utilizzo</div>';
+      if (tetto >= 10000) {
+        html += '<div class="em-uso-nota">Messaggi <b>senza limite</b></div>';
+      } else {
+        html += barraUso('Messaggi gratis', usati, tetto, usati + ' usati su ' + tetto,
+                  'Tornano ' + tetto + ' ' + quando, tetto > 0 && usati >= tetto);
+        html += barraUso('Crediti comprati', tot - rest, tot,
+                  tot > 0 ? (tot - rest) + ' usati su ' + tot : '0',
+                  tot > 0 ? 'Restano finch\u00e9 non li usi' : 'Quando finiscono i gratis, ogni messaggio vale 1 credito',
+                  tot > 0 && rest <= 0);
+        html += '<a class="btn" href="/ricarica-crediti.html">Compra crediti</a>';
+      }
+      box.innerHTML = html;
+      box.hidden = false;
+    } catch (e) { /* e' un di piu': la chat funziona lo stesso */ }
   }
 
   async function aggiornaSotto() {
@@ -1346,7 +1394,7 @@
            chat mangiava i crediti dell'assistenza. Resta riconosciuto solo
            per il minuto in cui il sito e' pubblicato a meta'. */
         var bollaM = scrivi('ai', esc(d.error)
-          + '<br><a href="/ricarica-crediti.html#messaggi">Compra altri messaggi</a>');
+          + '<br><a href="/ricarica-crediti.html">Compra crediti</a>');
         /* 16 dic 2026 — anche senza messaggi la domanda non si perde: la prende in carico lei */
         prendiInCarico(domanda, '(messaggi del mese finiti)', bollaM);
       } else {

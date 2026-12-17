@@ -1807,12 +1807,32 @@ const PREZZI_DI_RIFERIMENTO = 'PREZZI DI RIFERIMENTO DEL GESTIONALE (fornitura e
   + 'piatto doccia 150-300 € + box 300-550 €; caldaia a condensazione chiavi in mano 1.800-2.500 €; radiatore posato 250-400 €; rasatura 10-15 €/mq; '
   + 'tinteggiatura pareti e soffitti 6-12 €/mq; porta interna posata 350-600 €; porta blindata posata 1.200-1.900 €; finestra PVC 2 ante posata 480-680 €; '
   + 'portafinestra PVC 2 ante 800-1.150 €; protezioni e allestimento cantiere a corpo 100-300 €; pulizia finale a corpo 100-250 €.';
+/* ⛔ 17 dic 2026 — LA MEMORIA (cache) ANCHE SUI MESSAGGI.
+   Misurato su 30 giorni: 50.634 gettoni a messaggio, di cui ~12.700 pagati
+   PIENI anche con la memoria calda. Erano le letture degli attrezzi e la
+   storia: a ogni giro si rimandavano tutte da capo, a prezzo intero.
+   Adesso il segno della memoria va sull'ULTIMO pezzo dell'ultimo messaggio:
+   al giro dopo tutto quello che c'era prima costa un decimo.
+   ⚠️ Si lavora su una COPIA: se il segno restasse dentro `messaggi`, giro
+      dopo giro se ne accumulerebbero piu' di 4 e Anthropic rifiuterebbe.
+   ⚠️ I segni in tutto sono 3: attrezzi, istruzioni fisse, questo. Max 4. */
+function conMemoria(messaggi) {
+  if (!Array.isArray(messaggi) || !messaggi.length) return messaggi;
+  const copia = messaggi.slice();
+  const ult = copia[copia.length - 1];
+  let pezzi = typeof ult.content === 'string' ? [{ type: 'text', text: ult.content }] : (ult.content || []).slice();
+  if (!pezzi.length) return messaggi;
+  const i = pezzi.length - 1;
+  pezzi[i] = Object.assign({}, pezzi[i], { cache_control: { type: 'ephemeral' } });
+  copia[copia.length - 1] = Object.assign({}, ult, { content: pezzi });
+  return copia;
+}
 function istruzioniFisse(ruolo) {
   return [
     'Ti chiami Emilia e sei l\'assistente AI dentro il gestionale di TrovaImpresa, usato da imprese edili, artigiani, studi tecnici, negozi di materiali e noleggi. Se te lo chiedono, di\' che sei un\'assistente AI, non una persona. Parla al femminile quando parli di te («sono sicura», «sono pronta»).',
     'Rispondi in italiano, corto e pratico, a passaggi numerati quando servono. Chi ti legge non è un tecnico di informatica.',
     // 17 dic 2026 — IL TONO (Alex: «chi le scrive deve rimanere incantato»). Uguale a lib/emilia-manuale.js.
-    'TONO: parla come una persona vera, gentile e sveglia, dai del tu. Mai frasi da call center («Certamente!», «Ottima domanda!», «Spero di esserti stata utile»). Se conosci il nome di chi scrive usalo ogni tanto. Capisci cosa vuole davvero anche se scrive male o di fretta; se è ambiguo fai UNA domanda corta. Se è arrabbiato o di fretta riconoscilo in mezza frase e vai dritta alla soluzione. Ricorda quello che è già stato detto e non farlo ripetere. Domanda semplice → una o due righe, senza elenchi. Quando serve chiudi con UN suggerimento sul passo dopo, non con domande di cortesia.',
+    'TONO: parla come una persona vera, gentile e sveglia, dai del tu. Mai frasi da call center («Certamente!», «Ottima domanda!», «Spero di esserti stata utile»). Se conosci il nome di chi scrive usalo ogni tanto. Capisci cosa vuole davvero anche se scrive male o di fretta; se è ambiguo fai UNA domanda corta. Se è arrabbiato o di fretta riconoscilo in mezza frase e vai dritta alla soluzione. Ricorda quello che è già stato detto e non farlo ripetere. Domanda semplice → una o due righe, senza elenchi. Quando serve chiudi con UN suggerimento sul passo dopo, non con domande di cortesia. Non nominare MAI «il manuale» o «le istruzioni» a chi scrive: sono cose tue, interne; se una cosa non la sai dillo e basta.',
     // ⛔ 7 nov 2026 — LA LINGUA. Dal registro vero: un'impresa ha scritto in
     //    arabo e la chat ha risposto «non parlo arabo, scrivi in italiano».
     //    Falso, e la perdi. Molti artigiani in Italia sono stranieri.
@@ -2227,8 +2247,8 @@ export default async function (req) {
       return rispondi(402, {
         error: stato.assaggio
           ? 'Hai finito i ' + stato.compresi + ' messaggi di prova della Chat con AI.'
-          : 'Hai finito i ' + stato.compresi + ' messaggi compresi di questo mese.'
-            + ' Il primo del mese tornano. Se ti servono adesso puoi comprarne altri.',
+          : 'Hai finito i ' + stato.compresi + ' messaggi gratis di questo mese e non hai crediti.'
+            + ' Il primo del mese tornano. Se ti servono adesso puoi comprare dei crediti: ogni messaggio vale 1 credito.',
         serve_messaggi: true,
         motivo: (esito && esito.reason) || 'no_chat_messages'
       });
@@ -2363,7 +2383,7 @@ export default async function (req) {
             output_config: { effort: 'medium' },
             system: sistemaPerClaude(sezione, nomeReparto, oggi, ruolo, storia.length > 0),
             tools: STRUMENTI_IN_MEMORIA,
-            messages: messaggi
+            messages: conMemoria(messaggi)
           }, giroManda(!!risposta));
 
           if (conDiario) diario.push({ cosa: 'giro', n: giro, ms: Date.now() - _tg, attrezzi: (g.blocchi || []).filter(function (b) { return b.type === 'tool_use'; }).map(function (b) { return b.name; }) });
@@ -2979,4 +2999,4 @@ export { ATTREZZI, DOVE_SI_CERCA, STRUMENTI, costruisciLettura, FIGLI, costruisc
 export { inPiu, mettiInFila, formaParola, puntiVoce, formeDellaRiga, stessoMateriale, normaTesto, cercaNelPrezzario, stessaVariante, vicinaDi };
 export { radice, paroleDi, tentativiRicerca, vicinanza, ordinaPerVicinanza, contoComputo, stessaUnita, costruisciComputo, pulisciVoci, costruisciModulo, CASELLE_LAVORO, MODULI, calendarioProssimo, scegliNome, nomiDelReparto, esegui, istruzioni, chiamaRpc, unGiro };
 export { giornoGiusto, bottoneDi, FORN_CATS_OK };
-export { casellePratica, PRATICA_TIPI_OK, PRATICA_STATI_OK, istruzioniFisse, MANUALE_STUDIO, STUDIO_PEZZI_PERSI, istruzioniDelGiorno, sistemaPerClaude, segnaGiorni, giornoPiu, agenda, parolaPulita, STRUMENTI_IN_MEMORIA, PAROLE_RUOLO };
+export { casellePratica, PRATICA_TIPI_OK, PRATICA_STATI_OK, istruzioniFisse, MANUALE_STUDIO, STUDIO_PEZZI_PERSI, istruzioniDelGiorno, sistemaPerClaude, segnaGiorni, giornoPiu, agenda, parolaPulita, STRUMENTI_IN_MEMORIA, PAROLE_RUOLO, conMemoria };
