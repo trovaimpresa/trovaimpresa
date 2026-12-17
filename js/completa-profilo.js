@@ -314,7 +314,7 @@
     var c = client(), imp = impresa();
     if (!c || !imp) { if (++tentativi < 60) setTimeout(avvio, 300); return; }
     var s = await aggiorna();
-    if (!s || s.sbloccato) return;          /* chi può entrare non vede niente */
+    if (!s || s.sbloccato || s.vetrina_spenta === true) return;   /* chi può entrare non vede niente; chi ha la scheda spenta (porta del gestionale) neppure: lo decide il 17 dic come nel gestionale */
     try {
       var r = await c.from('preventivi_safe').select('id', { count: 'exact', head: true }).eq('impresa_id', imp.id);
       _richieste = (r && r.count) || 0;
