@@ -95,18 +95,7 @@
     // 8 nov 2026 (Alessio): «Cambia citta'» sta IN ALTO, sopra il logo, dove
     // lo si cerca. Una fascia arancione: «Stai guardando X» + pulsante.
     var nav = document.querySelector('nav.navbar, nav, header');
-    if (nav && !document.querySelector('.ti-dove')) {
-      var f = document.createElement('div'); f.className = 'ti-dove';
-      var inn = document.createElement('div'); inn.className = 'in'; inn.innerHTML = PIN;
-      var tx = document.createElement('span'); tx.className = 'tx'; tx.textContent = 'Stai guardando ' + nome;
-      var b = document.createElement('button'); b.type = 'button'; b.textContent = 'Cambia città';
-      b.addEventListener('click', scegliCitta);
-      // 15 nov 2026 (Alex): da qui si torna anche alla pagina nazionale
-      var naz = document.createElement('a'); naz.className = 'naz'; naz.href = '/?nazionale=1';
-      naz.textContent = 'Torna alla pagina nazionale';
-      inn.appendChild(tx); inn.appendChild(b); inn.appendChild(naz); f.appendChild(inn);
-      nav.insertAdjacentElement('beforebegin', f);
-    }
+    if (nav && !document.querySelector('.ti-dove')) nav.insertAdjacentElement('beforebegin', fasciaCitta(nome));
     try { document.title = "L'edilizia a " + nome + ' — imprese e artigiani | TrovaImpresa'; } catch (e) {}
   }
 
@@ -136,14 +125,46 @@
     stile();
     var nav = document.querySelector('nav.navbar, nav, header');
     if (!nav || document.querySelector('.ti-dove')) return;
+    nav.insertAdjacentElement('beforebegin', fasciaNazionale());
+  }
+
+  // Le due fasce arancioni (citta' / tutta Italia), costruite in un posto solo.
+  function fasciaCitta(nome) {
+    var f = document.createElement('div'); f.className = 'ti-dove';
+    var inn = document.createElement('div'); inn.className = 'in'; inn.innerHTML = PIN;
+    var tx = document.createElement('span'); tx.className = 'tx'; tx.textContent = 'Stai guardando ' + nome;
+    var b = document.createElement('button'); b.type = 'button'; b.textContent = 'Cambia città';
+    b.addEventListener('click', scegliCitta);
+    // 15 nov 2026 (Alex): da qui si torna anche alla pagina nazionale
+    var naz = document.createElement('a'); naz.className = 'naz'; naz.href = '/?nazionale=1';
+    naz.textContent = 'Torna alla pagina nazionale';
+    inn.appendChild(tx); inn.appendChild(b); inn.appendChild(naz); f.appendChild(inn);
+    return f;
+  }
+  function fasciaNazionale() {
     var f = document.createElement('div'); f.className = 'ti-dove ti-dove-naz';
     var inn = document.createElement('div'); inn.className = 'in'; inn.innerHTML = PIN;
     var tx = document.createElement('span'); tx.className = 'tx'; tx.textContent = 'Stai guardando tutta Italia';
     var b = document.createElement('button'); b.type = 'button'; b.textContent = 'Scegli la tua città';
     b.addEventListener('click', scegliCitta);
     inn.appendChild(tx); inn.appendChild(b); f.appendChild(inn);
-    nav.insertAdjacentElement('beforebegin', f);
+    return f;
   }
+
+  /* 17 dic 2026 — LA PAGINA NON SALTA. La fascia arancione arrivava dopo che
+     la home si era gia' vista, e spingeva giu' tutto (Google: CLS). Adesso
+     index.html, nel punto esatto dove va la fascia (subito prima della
+     <nav>), chiama TIfasciaSubito(): la fascia nasce mentre la pagina si
+     disegna. pronta() poi la trova gia' li' e non la rifa'. */
+  window.TIfasciaSubito = function () {
+    try {
+      if (!home || document.querySelector('.ti-dove')) return;
+      var qui = document.currentScript;
+      if (!qui) return;
+      stile();
+      qui.insertAdjacentElement('beforebegin', citta ? fasciaCitta(nomeBello(citta)) : fasciaNazionale());
+    } catch (e) {}
+  };
 
   function cercaPosizione() {
     var giaVisto;

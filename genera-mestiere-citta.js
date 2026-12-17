@@ -1479,7 +1479,7 @@ ${JSON.stringify(schemaBc, null, 2)}
 
 <!-- 21 set 2026 — logo grande come nella home -->
 <div class="ti-logo-grande">
-  <a href="/"><img src="/img/trovaimpresa-logo.svg" alt="TrovaImpresa"></a>
+  <a href="/"><img src="/img/trovaimpresa-logo.svg" alt="TrovaImpresa" width="1240" height="600"></a>
 </div>
 
 <div class="hero">

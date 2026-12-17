@@ -34,13 +34,17 @@
   }
 
   function avvia() {
-    if (document.querySelector('.soc-sotto')) return;
+    if (document.querySelector('.soc-giu')) return;
     stile();
     // IN CIMA: sotto la barra (index: nav.navbar; le altre pagine: la <nav> figlia del body)
-    var nav = document.querySelector('nav.navbar') || document.querySelector('body > nav') || document.querySelector('body > header');
-    var su = striscia('su');
-    if (nav) nav.parentNode.insertBefore(su, nav.nextSibling);
-    else document.body.insertBefore(su, document.body.firstChild);
+    // 17 dic 2026: quasi tutte le pagine la hanno GIA' scritta dentro (tools/salti-pagina.js),
+    // cosi' la pagina non salta quando arriva. Qui si aggiunge solo dove manca.
+    if (!document.querySelector('.soc-su')) {
+      var nav = document.querySelector('nav.navbar') || document.querySelector('body > nav') || document.querySelector('body > header');
+      var su = striscia('su');
+      if (nav) nav.parentNode.insertBefore(su, nav.nextSibling);
+      else document.body.insertBefore(su, document.body.firstChild);
+    }
     // IN FONDO: prima del footer; se la pagina non ha il footer, in coda alla pagina
     // Altri script (video, reel, locandine) aggiungono blocchi PRIMA del footer anche dopo
     // di noi: la striscia si rimette sempre subito sopra il footer.
