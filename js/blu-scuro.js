@@ -158,7 +158,7 @@
     if (!window.__barraCaricata) {
       window.__barraCaricata = 1;
       var s = document.createElement('script');
-      s.src = '/js/barra-unica.js?v=5';
+      s.src = '/js/barra-unica.js?v=6';
       document.head.appendChild(s);
     }
   } catch (e) {}

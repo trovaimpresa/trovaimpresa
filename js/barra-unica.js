@@ -173,7 +173,10 @@
       if (pre) { pre.className = 'tb-btn'; pre.removeAttribute('style'); el.querySelector('.tb-top').appendChild(pre); }
     }
 
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', costruisci);
+    /* 18 dic 2026 (CLS computer): le guide la chiamano subito dopo la <nav class="navbar"> con
+       data-subito: la barra larga c'e' gia' al primo disegno (salto 0,056 -> 0). Non sulla home. */
+    if (SUBITO && document.querySelector('nav.navbar') && !/^\/(index(\.html)?)?$/.test(location.pathname)) costruisci();
+    else if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', costruisci);
     else costruisci();
   } catch (e) {}
 })();

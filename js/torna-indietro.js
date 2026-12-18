@@ -8,8 +8,12 @@
    se arriva da Google o apre il link diretto, alle guide (/blog.html),
    cosi' non lo si butta mai fuori dal sito. */
 (function () {
+  /* 18 dic 2026 (CLS): le guide lo chiamano subito dopo le briciole con data-subito,
+     cosi' la freccia c'e' gia' al primo disegno e non spinge giu' l'articolo dopo
+     (PageSpeed telefono, guida impianto elettrico: salto 0,040). */
+  var SUBITO = !!(document.currentScript && document.currentScript.hasAttribute('data-subito'));
   function pronto(f) {
-    if (document.readyState !== 'loading') f();
+    if (document.readyState !== 'loading' || (SUBITO && document.querySelector('.breadcrumb'))) f();
     else document.addEventListener('DOMContentLoaded', f);
   }
 
