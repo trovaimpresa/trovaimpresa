@@ -149,7 +149,9 @@
   }
   function aggiorna() {
     var p = numBadge('badge-prev-card');
-    scrivi(rPrev, p, p === 1 ? 'Richiesta di preventivo' : 'Richieste di preventivo',
+    /* il nome lo prende dalla carta vecchia: nei professionisti e' «Richieste di incarico» */
+    var labP = testo($('[data-card-id="preventivi-illimitati"] .dash-quick-label')) || 'Richieste di preventivo';
+    scrivi(rPrev, p, p === 1 ? labP.replace(/^Richieste\b/, 'Richiesta') : labP.replace(/^Richiesta\b/, 'Richieste'),
       p > 0 ? (p === 1 ? 'Un cliente aspetta la tua risposta' : p + ' clienti aspettano la tua risposta') : 'Nessun cliente in attesa', p > 0);
     rPrev.querySelector('.hr-b').classList.toggle('rosso', p > 0);
     var m = numBadge('badge-msg-card');
