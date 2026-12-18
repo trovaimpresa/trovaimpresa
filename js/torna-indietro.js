@@ -12,9 +12,25 @@
      cosi' la freccia c'e' gia' al primo disegno e non spinge giu' l'articolo dopo
      (PageSpeed telefono, guida impianto elettrico: salto 0,040). */
   var SUBITO = !!(document.currentScript && document.currentScript.hasAttribute('data-subito'));
+  /* 18 dic 2026: in articolo.html le briciole le scrive il programma DOPO,
+     quando arriva la guida dal database: a DOMContentLoaded non c'erano e la
+     freccia non compariva mai. Adesso, se mancano, si aspetta che arrivino
+     e la freccia entra nello stesso momento (nessun salto). Si smette di
+     aspettare 20 secondi dopo il caricamento. */
+  function quandoCiSono(f) {
+    if (document.querySelector('.breadcrumb')) { f(); return; }
+    if (!window.MutationObserver) return;
+    var fatto = false;
+    var mo = new MutationObserver(function () {
+      if (fatto || !document.querySelector('.breadcrumb')) return;
+      fatto = true; mo.disconnect(); f();
+    });
+    mo.observe(document.documentElement, { childList: true, subtree: true });
+    window.addEventListener('load', function () { setTimeout(function () { mo.disconnect(); }, 20000); });
+  }
   function pronto(f) {
-    if (document.readyState !== 'loading' || (SUBITO && document.querySelector('.breadcrumb'))) f();
-    else document.addEventListener('DOMContentLoaded', f);
+    if (document.readyState !== 'loading' || (SUBITO && document.querySelector('.breadcrumb'))) quandoCiSono(f);
+    else document.addEventListener('DOMContentLoaded', function () { quandoCiSono(f); });
   }
 
   pronto(function () {

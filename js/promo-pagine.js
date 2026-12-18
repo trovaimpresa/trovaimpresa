@@ -127,13 +127,15 @@
           '.ti-ads small{display:block;font:600 12px/1.4 system-ui,sans-serif;letter-spacing:.06em;color:#8a94a3;margin-bottom:6px;text-transform:uppercase}' +
           '.ti-ads:has(ins[data-ad-status="unfilled"]){display:none}';
         document.head.appendChild(cs);
-        if (!document.querySelector('script[src*="adsbygoogle.js"]')) {
+        /* 18 dic 2026: sulle guide Google parte al primo tocco (vedi cookie-banner.js) */
+        (window.__tiGoogleDopo || function (f) { f(); })(function () {
+          if (document.querySelector('script[src*="adsbygoogle.js"]')) return;
           var as = document.createElement('script');
           as.async = true;
           as.crossOrigin = 'anonymous';
           as.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3621975687116775';
           document.head.appendChild(as);
-        }
+        });
         var ad = document.createElement('div');
         ad.className = 'ti-ads';
         ad.innerHTML = '<small>Pubblicit&agrave;</small><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-3621975687116775" data-ad-slot="7886156385" data-ad-format="auto" data-full-width-responsive="true"></ins>';

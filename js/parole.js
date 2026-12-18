@@ -230,6 +230,13 @@
     window.addEventListener('resize', chiudi);
   }
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', avvia);
-  else avvia();
+  /* 18 dic 2026 — parte in un momento libero del telefono, non dentro
+     l'avvio della pagina (PageSpeed: «Total Blocking Time»). Le parole
+     sottolineate arrivano un attimo dopo, la pagina e' pronta prima. */
+  function quandoLibero() {
+    if (window.requestIdleCallback) requestIdleCallback(avvia, { timeout: 1500 });
+    else setTimeout(avvia, 200);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', quandoLibero);
+  else quandoLibero();
 })();

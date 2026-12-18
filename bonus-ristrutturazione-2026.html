@@ -519,7 +519,7 @@ body .prezzo-box,body .seo-box,body .card,body .nol-card,body .piano-card,body .
   var TETTO = 96000;
   var p = 0.50;
 
-  function euro(n){ return Math.round(n).toLocaleString('it-IT',{useGrouping:'always'}); }
+  function euro(n){ n=Math.round(n); /* 18 dic 2026: punto delle migliaia scritto a mano (toLocaleString costava ~50 ms al telefono) */ var v=Math.round(Math.abs(n)*1000)/1000, p=String(v).split('.'); return (n<0&&v?'-':'')+p[0].replace(/\B(?=(\d{3})+(?!\d))/g,'.')+(p[1]?','+p[1]:''); }
 
   function calc(){
     var s = parseFloat(spesa.value) || 0;
@@ -553,7 +553,7 @@ body .prezzo-box,body .seo-box,body .card,body .nol-card,body .piano-card,body .
      su una ricerca VUOTA che chiedeva di ridigitare la città: il lettore aveva
      appena letto il prezzo ed era il momento buono per farlo entrare. -->
 <script src="/js/citta-obbligatoria.js"></script>
-<script src="/cookie-banner.js"></script>
+<script src="/cookie-banner.js" data-google-dopo></script>
 
 <!-- 21 set 2026: conta i clic sui riquadri, per sapere quale punto della guida funziona -->
 <script src="/js/conta-clic-guide.js" defer></script>

@@ -24,13 +24,31 @@
     }
   } catch (e) { /* il contatore non deve mai rompere il banner */ }
 
+  /* 18 dic 2026 (Alex, PageSpeed delle guide): sulle pagine col segno
+     data-google-dopo (le guide) annunci, messaggio cookie e Analytics di
+     Google partono al PRIMO tocco, scorrimento o rotella del mouse, non
+     appena si apre la pagina. Il telefono resta libero all'avvio.
+     dopoGoogle(fn): su queste pagine aspetta, sulle altre parte subito. */
+  try {
+    var mioTag = document.currentScript;
+    if (mioTag && mioTag.hasAttribute('data-google-dopo') && !window.__tiGoogleDopo) {
+      (function () {
+        var q = [], via = 0, ev = ['pointerdown', 'touchstart', 'keydown', 'scroll', 'wheel'], o = { passive: true, capture: true };
+        function parti() { if (via) return; via = 1; ev.forEach(function (e) { removeEventListener(e, parti, o); }); var c = q; q = []; c.forEach(function (f) { try { f(); } catch (_) {} }); }
+        ev.forEach(function (e) { addEventListener(e, parti, o); });
+        window.__tiGoogleDopo = function (f) { if (via) { try { f(); } catch (_) {} } else q.push(f); };
+      })();
+    }
+  } catch (e) {}
+  function dopoGoogle(fn) { if (window.__tiGoogleDopo) window.__tiGoogleDopo(fn); else fn(); }
+
   /* 7 nov 2026 — VIDEO «Cos'è TrovaImpresa» + FASCIA NEGOZI su tutte le pagine
      pubbliche indicizzate. Stessa strada del contatore: un file solo, niente
      pagine da rigenerare. Cosa escludere lo decide js/promo-pagine.js. */
   try {
     if (!window.__tiPromoPagine && !document.querySelector('script[src*="promo-pagine"]')) {
       var promo = document.createElement('script');
-      promo.src = '/js/promo-pagine.js?v=11';
+      promo.src = '/js/promo-pagine.js?v=12';
       promo.defer = true;
       (document.head || document.documentElement).appendChild(promo);
     }
@@ -66,10 +84,13 @@
           ad_personalization: 'granted', analytics_storage: 'granted'
         });
       }
-      var ga = document.createElement('script');
-      ga.async = true;
-      ga.src = 'https://www.googletagmanager.com/gtag/js?id=G-GQ0HDYPCXE';
-      (document.head || document.documentElement).appendChild(ga);
+      dopoGoogle(function () {
+        if (document.querySelector('script[src*="googletagmanager.com/gtag/js"]')) return;
+        var ga = document.createElement('script');
+        ga.async = true;
+        ga.src = 'https://www.googletagmanager.com/gtag/js?id=G-GQ0HDYPCXE';
+        (document.head || document.documentElement).appendChild(ga);
+      });
       window.gtag('js', new Date());
       window.gtag('config', 'G-GQ0HDYPCXE', { anonymize_ip: true });
     }
@@ -138,13 +159,14 @@
       }
     } catch (e) {}
     try {
-      if (!/TrovaImpresaApp-Android/.test(navigator.userAgent) && !document.querySelector('script[src*="adsbygoogle.js"]')) {
+      if (!/TrovaImpresaApp-Android/.test(navigator.userAgent)) dopoGoogle(function () {
+        if (document.querySelector('script[src*="adsbygoogle.js"]')) return;
         var ads = document.createElement('script');
         ads.async = true;
         ads.crossOrigin = 'anonymous';
         ads.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3621975687116775';
         (document.head || document.documentElement).appendChild(ads);
-      }
+      });
     } catch (e) {}
 
     // «Gestisci i cookie» in fondo alla pagina: riapre il messaggio di Google
@@ -162,7 +184,8 @@
     };
 
     var tentativi = 0;
-    (function aspettaGoogle() {
+    /* si comincia ad aspettare il messaggio di Google solo quando Google parte */
+    dopoGoogle(function aspettaGoogle() {
       if (typeof window.__tcfapi !== 'function') {
         if (++tentativi < 60) setTimeout(aspettaGoogle, 500);   // fino a 30 secondi
         return;
@@ -178,7 +201,7 @@
         } catch (e) {}
         if (tutto) { sbloccaAnalytics(); caricaPixel(); }
       });
-    })();
+    });
     return;
   }
 

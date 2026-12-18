@@ -66,7 +66,8 @@
       }
       return r;
     }
-    function rifai(el) {
+    /* toglie i colori messi da qui (rifai = togli + rimetti) */
+    function togli(el) {
       var messi = MESSI.get(el);
       if (messi) {
         var st = el.style, k, r;
@@ -74,49 +75,119 @@
         for (k = 0; k < messi.length; k++) { r = messi[k]; if (r.sh) st.setProperty(r.sh, r.shv, r.pri); }
         MESSI.delete(el);
       }
-      fix(el);
     }
+    function rifai(el) { togli(el); fix(el); }
 
-    function fix(el) {
-      if (el.nodeType !== 1 || el.id === 'ti-bolla' && false) return;
+    /* 18 dic 2026 — PIU' LEGGERO (PageSpeed: «Total Blocking Time»).
+       Prima si leggeva il colore di un elemento e subito lo si cambiava, poi
+       il seguente: ogni cambio costringeva il browser a ricalcolare gli stili
+       di tutta la pagina prima della lettura dopo (centinaia di volte).
+       Adesso si LEGGONO prima tutti i colori (un ricalcolo solo) e poi si
+       SCRIVONO tutti insieme. Il risultato a schermo e' lo stesso.
+       I due giri di controllo dopo (1,2 s e «load») vanno a pezzetti da
+       ~30 ms, cosi' non bloccano il telefono. */
+    function salta(el) {
+      if (el.nodeType !== 1) return true;
       var tag = el.tagName;
-      if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'IMG' || tag === 'HEAD' || tag === 'META' || tag === 'LINK') return;
+      if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'IMG' || tag === 'HEAD' || tag === 'META' || tag === 'LINK') return true;
       /* 7 nov 2026 — i pulsanti a scelta (.seg) cambiano colore quando li
          tocchi: se qui si fissa il blu di quello acceso, quando si spegne
          resta blu scuro con la scritta scura sopra, e non si legge piu'.
          Il loro blu scuro lo da' il CSS (css/gestionale.css, .seg button.on). */
-      if (el.closest && el.closest('.seg')) return;
-      var cs = window.getComputedStyle(el), v, i, st = el.style;
-      var messi = MESSI.get(el) || [];
-      function metti(prop, val) {
-        var gia = false;
-        for (var q = 0; q < messi.length; q++) if (messi[q].p === prop) gia = true;
-        if (!gia) messi.push(ricorda(st, prop));
-        st.setProperty(prop, val, 'important'); MESSI.set(el, messi);
-      }
-      v = FORTI[cs.color]; if (v) metti('color', v);
+      if (el.closest && el.closest('.seg')) return true;
+      return false;
+    }
+    /* legge: restituisce l'elenco [proprieta', valore] da mettere (o null) */
+    function leggi(el) {
+      if (salta(el)) return null;
+      var cs = window.getComputedStyle(el), v, i, out = null;
+      function m(prop, val) { (out || (out = [])).push(prop, val); }
+      v = FORTI[cs.color]; if (v) m('color', v);
       v = FORTI[cs.backgroundColor] || CHIARI_SFONDO[cs.backgroundColor];
-      if (v) metti('background-color', v);
+      if (v) m('background-color', v);
       var bi = cs.backgroundImage;
-      if (bi && bi !== 'none' && FORTI_RE.test(bi)) { FORTI_RE.lastIndex = 0; metti('background-image', bi.replace(FORTI_RE, BLU)); }
+      if (bi && bi !== 'none' && FORTI_RE.test(bi)) { FORTI_RE.lastIndex = 0; m('background-image', bi.replace(FORTI_RE, BLU)); }
       FORTI_RE.lastIndex = 0;
-      for (i = 0; i < 4; i++) {
+      /* senza nessun bordo (il caso piu' comune) si saltano le 4 letture:
+         un bordo con stile «none» ha sempre larghezza 0 */
+      if (cs.borderStyle !== 'none') for (i = 0; i < 4; i++) {
         var L = LATI[i];
         if (parseFloat(cs['border' + L + 'Width']) > 0) {
           var c = cs['border' + L + 'Color'];
           v = FORTI[c] || CHIARI_BORDO[c];
-          if (v) metti('border-' + L.toLowerCase() + '-color', v);
+          if (v) m('border-' + L.toLowerCase() + '-color', v);
         }
       }
-      if (tag === 'svg' || el.ownerSVGElement) {
-        v = FORTI[cs.fill]; if (v) metti('fill', v);
-        v = FORTI[cs.stroke]; if (v) metti('stroke', v);
+      if (el.tagName === 'svg' || el.ownerSVGElement) {
+        v = FORTI[cs.fill]; if (v) m('fill', v);
+        v = FORTI[cs.stroke]; if (v) m('stroke', v);
       }
+      return out;
     }
-
+    /* scrive quello che leggi() ha trovato */
+    function scrivi(el, da) {
+      var st = el.style, messi = MESSI.get(el) || [];
+      for (var k = 0; k < da.length; k += 2) {
+        var prop = da[k], gia = false;
+        for (var q = 0; q < messi.length; q++) if (messi[q].p === prop) gia = true;
+        if (!gia) messi.push(ricorda(st, prop));
+        st.setProperty(prop, da[k + 1], 'important');
+      }
+      MESSI.set(el, messi);
+    }
+    function fix(el) {
+      var da; try { da = leggi(el); } catch (e) { return; }
+      if (da) scrivi(el, da);
+    }
+    /* un gruppo di elementi: prima tutte le letture, poi tutte le scritture */
+    /* color, fill e stroke passano ai figli: se un genitore ha un colore
+       nuovo ancora da scrivere, lo si scrive PRIMA di leggere il figlio
+       (come faceva il giro vecchio), cosi' il figlio lo eredita e non si
+       ritrova un colore fisso che poi non segue piu' il genitore (es. :hover). */
+    var EREDITA = { 'color': 1, 'fill': 1, 'stroke': 1 };
+    function gruppo(els) {
+      var cambi = [], padri = [], i, j, da, el, p, scarica;
+      function svuota() {
+        for (var k = 0; k < cambi.length; k += 2) { try { scrivi(cambi[k], cambi[k + 1]); } catch (e) {} }
+        cambi = []; padri = [];
+      }
+      for (i = 0; i < els.length; i++) {
+        el = els[i];
+        if (padri.length) {
+          scarica = false;
+          for (p = el.parentNode; p && p.nodeType === 1 && !scarica; p = p.parentNode)
+            for (j = 0; j < padri.length; j++) if (padri[j] === p) { scarica = true; break; }
+          if (scarica) svuota();
+        }
+        try {
+          da = leggi(el);
+          if (da) {
+            cambi.push(el, da);
+            for (j = 0; j < da.length; j += 2) if (EREDITA[da[j]]) { padri.push(el); break; }
+          }
+        } catch (e) {}
+      }
+      svuota();
+    }
     function tutto(root) {
-      var els = (root || document).querySelectorAll('*');
-      for (var i = 0; i < els.length; i++) { try { fix(els[i]); } catch (e) {} }
+      gruppo((root || document).querySelectorAll('*'));
+    }
+    /* stesso lavoro di tutto(), ma a pezzetti: tra un pezzo e l'altro il
+       telefono resta libero di rispondere ai tocchi */
+    var aPezzi = 0;
+    function tuttoAPezzi() {
+      var mio = ++aPezzi;
+      var els = document.querySelectorAll('*'), i = 0;
+      (function pezzo() {
+        if (mio !== aPezzi) return;            // e' partito un giro piu' nuovo
+        var fine = Date.now() + 30, blocco = [];
+        while (i < els.length) {
+          blocco.push(els[i++]);
+          if ((blocco.length & 63) === 0 && Date.now() > fine) break;
+        }
+        gruppo(blocco);
+        if (i < els.length) setTimeout(pezzo, 0);
+      })();
     }
 
     var timer = null, coda = [];
@@ -125,10 +196,13 @@
       if (timer) return;
       timer = setTimeout(function () {
         timer = null; var c = coda; coda = [];
+        var els = [];
         for (var i = 0; i < c.length; i++) {
           var n = c[i]; if (n.nodeType !== 1 || !n.isConnected) continue;
-          try { fix(n); tutto(n); } catch (e) {}
+          els.push(n); var f = n.querySelectorAll('*');
+          for (var j = 0; j < f.length; j++) els.push(f[j]);
         }
+        gruppo(els);
       }, 120);
     }
 
@@ -138,17 +212,17 @@
         new MutationObserver(function (muts) {
           for (var i = 0; i < muts.length; i++) {
             var m = muts[i];
-            if (m.type === 'attributes') { try { rifai(m.target); var f = m.target.querySelectorAll('*'); for (var j = 0; j < f.length; j++) rifai(f[j]); } catch (e) {} }
+            if (m.type === 'attributes') { try { var f = [m.target].concat(Array.prototype.slice.call(m.target.querySelectorAll('*'))); for (var j = 0; j < f.length; j++) togli(f[j]); gruppo(f); } catch (e) {} }
             else if (m.addedNodes && m.addedNodes.length) programma(m.addedNodes);
           }
         }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
       } catch (e) {}
-      setTimeout(function () { tutto(document); }, 1200);
+      setTimeout(tuttoAPezzi, 1200);
     }
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', avvia);
     else avvia();
-    window.addEventListener('load', function () { tutto(document); });
+    window.addEventListener('load', tuttoAPezzi);
   } catch (e) { /* mai rompere la pagina */ }
 })();
 

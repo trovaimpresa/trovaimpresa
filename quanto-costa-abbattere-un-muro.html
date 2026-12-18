@@ -274,7 +274,7 @@
 body{background:#e7eef8 !important}
 body .prezzo-box,body .seo-box,body .card,body .nol-card,body .piano-card,body .gest-box,body .highlight-box,body .misura-card,body .riepilogo-box,body .periodo-box,body .info-box,body .annuncio-card,body .card-offerta,body .gratis-box,body .imprese-box,body .mappa-box,body .duebox>div,body .cat-card,body .ti-promo-cli,body .ti-promo-imp,body .ti-riga,body .faq-item,body .faq details{border:2px solid #0a2a4d !important}
 </style>
-<script>if(!/TrovaImpresaApp-Android/.test(navigator.userAgent)){var _ad=document.createElement("script");_ad.async=true;_ad.crossOrigin="anonymous";_ad.src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3621975687116775";document.head.appendChild(_ad);}else{var _as=document.createElement("style");_as.textContent=".ti-ads,ins.adsbygoogle{display:none!important}";document.head.appendChild(_as);}</script>
+<script>/* 18 dic 2026 (Alex): annunci, messaggio cookie e Analytics di Google partono al primo tocco/scorrimento (PageSpeed) */(function(){if(window.__tiGoogleDopo)return;var q=[],via=0,ev=['pointerdown','touchstart','keydown','scroll','wheel'],o={passive:true,capture:true};function parti(){if(via)return;via=1;ev.forEach(function(e){removeEventListener(e,parti,o)});var c=q;q=[];c.forEach(function(f){try{f()}catch(_){}})}ev.forEach(function(e){addEventListener(e,parti,o)});window.__tiGoogleDopo=function(f){if(via){try{f()}catch(_){}}else q.push(f)};})();if(!/TrovaImpresaApp-Android/.test(navigator.userAgent)){__tiGoogleDopo(function(){if(document.querySelector('script[src*="adsbygoogle.js"]'))return;var _ad=document.createElement("script");_ad.async=true;_ad.crossOrigin="anonymous";_ad.src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3621975687116775";document.head.appendChild(_ad);});}else{var _as=document.createElement("style");_as.textContent=".ti-ads,ins.adsbygoogle{display:none!important}";document.head.appendChild(_as);}</script>
 <style>/* 15 nov 2026 - annunci Google AdSense */
 .ti-ads{margin:26px 0;text-align:center;clear:both}
 .ti-ads small{display:block;font:600 12px/1.4 system-ui,sans-serif;letter-spacing:.06em;color:#8a94a3;margin-bottom:6px;text-transform:uppercase}
@@ -700,7 +700,7 @@ body .prezzo-box,body .seo-box,body .card,body .nol-card,body .piano-card,body .
   var chkLabels = document.querySelectorAll('#extra .chk');
   var eurMq = 45;
   function fmt(x){ return Math.round(x/50)*50; }
-  function euro(x){ return x.toLocaleString('it-IT',{useGrouping:'always'}); }
+  function euro(x){ /* 18 dic 2026: punto delle migliaia scritto a mano (toLocaleString costava ~50 ms al telefono) */ var v=Math.round(Math.abs(x)*1000)/1000, p=String(v).split('.'); return (x<0&&v?'-':'')+p[0].replace(/\B(?=(\d{3})+(?!\d))/g,'.')+(p[1]?','+p[1]:''); }
   function calc(){
     var addMq = 0, addFlat = 0;
     checks.forEach(function(c){
@@ -738,7 +738,7 @@ body .prezzo-box,body .seo-box,body .card,body .nol-card,body .piano-card,body .
 <script src="/js/citta-obbligatoria.js"></script>
   <script src="/js/citta-calcolatore.js" defer></script>
 <script src="/js/barra-lettura.js" defer></script>
-<script src="/cookie-banner.js"></script>
+<script src="/cookie-banner.js" data-google-dopo></script>
 
 <!-- 21 set 2026: conta i clic sui riquadri, per sapere quale punto della guida funziona -->
 <script src="/js/conta-clic-guide.js" defer></script>
