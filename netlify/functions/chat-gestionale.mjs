@@ -1349,6 +1349,12 @@ const STRUMENTI = [
     input_schema: { type:'object', properties: { id: { type:'string', description:'l\'id vero del preventivo' } }, required:['id'] }
   },
   {
+    // 18 dic 2026 — LA FATTURA DALLA CHAT. Apre la fattura gia' pronta (stessa strada di «Crea fattura»): non salva niente.
+    name: 'prepara_fattura',
+    description: 'Apre la fattura GIA\' PRONTA di un lavoro (o pratica) o di un preventivo, come il pulsante «Crea fattura»: cliente e voci copiati, acconti a dedurre. Non salva: controlla e salva lui. Passa UNO dei due id, letto prima con un attrezzo. Se quel lavoro è già in una fattura, si apre quella.',
+    input_schema: { type:'object', properties: { lavoro_id: { type:'string' }, preventivo_id: { type:'string' } } }
+  },
+  {
     // ⛔ l'unico attrezzo che NON legge niente: vedi costruisciModulo
     name: 'compila_lavoro',
     description: 'Apre nel gestionale il modulo «Nuovo lavoro» GIA\' COMPILATO coi dati che hai capito. Usalo quando ti chiede di segnare, aggiungere o creare un lavoro nuovo. Non salva: lo salva lui.',
@@ -1666,6 +1672,19 @@ async function agenda(clientDati, uid, reparto, oggi, base) {
     }
     if (r.righe && r.righe.length >= RIGHE_MAX) fuori[k + '_avviso'] = 'ce ne sono almeno ' + RIGHE_MAX + ': il conto e\' parziale';
   });
+  /* 18 dic 2026 — IL REPARTO VUOTO. Dal registro vero: chi e' appena entrato
+     chiedeva «Cosa devo fare?» e si sentiva dire «oggi niente da fare».
+     Se l'agenda e' tutta vuota si contano clienti, preventivi e lavori:
+     se sono zero, Emilia lo sa e lo guida nei primi passi. */
+  const tuttoVuoto = nomi.every(function (k) { return !Array.isArray(fuori[k]) || fuori[k].length === 0; });   /* un pezzo che non risponde non conta come pieno: i conti qui sotto decidono */
+  if (tuttoVuoto) {
+    try {
+      const conti = await Promise.all(['clienti', 'preventivi', 'lavori'].map(function (c) {
+        return esegui(clientDati, costruisciLettura(c, uid, reparto, Object.assign({ soloConta: true }, base)));
+      }));
+      if (conti.every(function (r) { return !r.errore && r.quanti === 0; })) fuori.reparto_vuoto = true;
+    } catch (e) { /* se il conto non riesce, l'agenda resta com'era */ }
+  }
   return fuori;
 }
 
@@ -1715,7 +1734,7 @@ const MANUALE_GESTIONALE = `MANUALE DEL GESTIONALE (com'e' fatto davvero: usa SO
 
 REPARTI. Il gestionale e' diviso in reparti (per esempio «giardiniere» e «idraulica»): ognuno ha i suoi lavori, clienti, preventivi e fatture. Si entra in un reparto dalla prima schermata col pulsante «Apri». Per cambiare reparto: la freccia in alto a sinistra, accanto al nome del reparto. «Nuovo reparto» sta in fondo alla prima schermata.
 
-IL MENU A SINISTRA (sul telefono si apre col pulsante ☰ in alto a destra). In vista: «Riepilogo» (la pagina di partenza, con le cose da guardare oggi), «Emilia segretaria» (una voce sola con cinque linguette in alto: «Fa da sola» (le cose che Emilia fa da sola, ognuna col suo interruttore, e il diario «Cosa ha fatto Emilia»), «Farsi pagare», «Le tue tasse», «Quanto ti resta», «Chiedi all\'AI»; prima erano due voci, «La tua segretaria» e «Contabilità»), «Emilia assistenza» (questa chat: qui si scrive a te, Emilia), «Preventivi» (una voce sola con quattro linguette in alto: «Preventivi», «Richieste dal sito» (sul telefono «Dal sito»), «Computo», «Capitolato»), «Lavori e interventi» (due linguette in alto: «Lavori e interventi» e «Acconti»), «Fatture», «Clienti», «Calendario». Tutte le altre voci stanno sotto «Tutto il resto», divise in gruppi: Giornate, Scadenze e promemoria (una voce sola con due linguette in alto: «Scadenze» e «Promemoria»); Squadra e agenda (una voce sola con due linguette in alto: «Squadra» e «Agenda», che ha dentro «Lavori» e «Ore fatte»), Mezzi e attrezzature (una voce sola con due linguette in alto: «Mezzi» e «Attrezzature»); Prezzario, Fornitori, Carte, Report; Galleria, Mappa, Cestino. Sul telefono c'e' anche la barra in basso: Oggi, Lavori, il microfono grande al centro, Preventivi, Menu.
+IL MENU A SINISTRA (sul telefono si apre col pulsante ☰ in alto a destra). In vista: «Riepilogo» (la pagina di partenza, con le cose da guardare oggi), «Emilia segretaria» (una voce sola con cinque linguette in alto: «Fa da sola» (le cose che Emilia fa da sola, ognuna col suo interruttore, e il diario «Cosa ha fatto Emilia»), «Farsi pagare», «Le tue tasse», «Quanto ti resta», «Chiedi all\'AI»; prima erano due voci, «La tua segretaria» e «Contabilità»), «Emilia assistenza» (questa chat: qui si scrive a te, Emilia), «Preventivi» (una voce sola con quattro linguette in alto: «Preventivi», «Richieste dal sito» (sul telefono «Dal sito»), «Computo», «Capitolato»), «Lavori e interventi» (due linguette in alto: «Lavori e interventi» e «Acconti»), «Fatture», «Clienti», «Calendario». Tutte le altre voci stanno sotto «Tutto il resto», divise in gruppi: «Ogni giorno» (Ricarica crediti, Giornate, Scadenze e promemoria — una voce con due linguette «Scadenze» e «Promemoria» —, Squadra e agenda — una voce con due linguette «Squadra» e «Agenda», che ha dentro «Lavori» e «Ore fatte»); «Squadra e mezzi» (Mezzi e attrezzature: una voce con due linguette «Mezzi» e «Attrezzature»); «Conti e documenti» (Prezzario, Fornitori, Carte, Documenti, Report); «Archivio» (Galleria, Mappa, Cestino). Per le imprese la voce «Lavori e interventi» si chiama solo «Lavori» (stesse due linguette, «Lavori» e «Acconti»). Sul telefono c'e' anche la barra in basso: Oggi, Lavori, il microfono grande al centro, Preventivi, Menu.
 
 LA BARRA IN ALTO (computer): «Dati azienda» (nome, P.IVA, logo, IBAN: vanno compilati PRIMA di fare PDF e fatture), «Commercialista» (gli mandi i documenti), «Salva una copia dei dati», «Scarica per Excel» (stanno sotto «Altro»), «Aiuto» (apre questa chat). Sopra c'e' la ricerca: «Cerca un nome: cliente, lavoro, preventivo, fattura». Sul telefono questi pulsanti stanno in fondo al menu ☰.
 
@@ -1735,9 +1754,9 @@ CLIENTI. «+ Privato», «+ Azienda», «+ Condominio», oppure «Compila con AI
 
 GIORNATE. Le giornate di lavoro della squadra (chi, dove, quante ore). Si segnano con «Parla» raccontando la giornata, o dall'app dell'operaio; «PDF del mese» fa il riepilogo del mese in PDF.
 
-CALENDARIO: lavori, scadenze e note giorno per giorno. SCADENZE E PROMEMORIA (una voce del menu, due linguette): linguetta «Scadenze» → «+ Nuova scadenza» per revisioni, assicurazioni, DURC, visite mediche, pratiche (sono del reparto); linguetta «Promemoria» → «+ Nuovo promemoria», le tue cose da ricordare con data, si vedono in tutti i reparti; la mattina arriva l'email. SQUADRA: «+ Persona», con le sue scadenze (visite, corsi). MEZZI E ATTREZZATURE (una voce del menu, due linguette): linguetta «Mezzi» → «+ Nuovo mezzo», con scadenze e rifornimenti; linguetta «Attrezzature» → «+ Nuova attrezzatura» (ponteggi, betoniere, utensili), con le scadenze delle verifiche. FORNITORI: «+ Nuovo fornitore», «Fotografa una fattura» (l'AI la legge), «+ Fattura da pagare». TASSE E FISCO: «Farsi pagare» (chi ti deve soldi e i passi per farsi pagare), «Le tue tasse», «Quanto ti resta», «Chiedi all'AI». GALLERIA: «Carica foto o video» dei lavori; in cima le ultime caricate; toccando una foto o un video si apre grande, con «⬇ Scarica», «✕ Chiudi» e le frecce ‹ › per passare alla foto dopo. CESTINO: le cose eliminate si recuperano da qui.
+CALENDARIO: lavori, scadenze e note giorno per giorno. SCADENZE E PROMEMORIA (una voce del menu, due linguette): linguetta «Scadenze» → «+ Nuova scadenza» per revisioni, assicurazioni, DURC, visite mediche, pratiche (sono del reparto); linguetta «Promemoria» → «+ Nuovo promemoria», le tue cose da ricordare con data, si vedono in tutti i reparti; la mattina arriva l'email. SQUADRA: «+ Persona», con le sue scadenze (visite, corsi). MEZZI E ATTREZZATURE (una voce del menu, due linguette): linguetta «Mezzi» → «+ Nuovo mezzo», con scadenze e rifornimenti; linguetta «Attrezzature» → «+ Nuova attrezzatura» (ponteggi, betoniere, utensili), con le scadenze delle verifiche. FORNITORI: «+ Nuovo fornitore», «Fotografa una fattura» (l'AI la legge), «+ Fattura da pagare». TASSE E FISCO: «Farsi pagare» (chi ti deve soldi e i passi per farsi pagare), «Le tue tasse», «Quanto ti resta», «Chiedi all'AI». GALLERIA: «Carica foto o video» dei lavori; in cima le ultime caricate; toccando una foto o un video si apre grande, con «⬇ Scarica», «✕ Chiudi» e le frecce ‹ › per passare alla foto dopo. CESTINO: le cose eliminate si recuperano da qui. DOCUMENTI: i documenti dell'azienda (certificato P.IVA, assicurazione, DURC, visura, contratti) con «+ Nuovo documento»; se gli metti la scadenza, compare da sola in Scadenze, Calendario e nell'email del mattino.
 
-CREDITI AI. Ogni mese ci sono crediti AI e messaggi di chat gratis; quelli comprati non scadono. Si vedono e si ricaricano dalla prima schermata (riquadro dei crediti, «Ricarica») e dalla voce «Ricarica crediti». Questa chat usa i messaggi del mese, non i crediti.
+CREDITI AI. Ogni mese ci sono 50 messaggi di chat gratis. Finiti quelli, ogni messaggio di questa chat usa 1 credito comprato (i crediti comprati non scadono). Quanti messaggi gratis restano e quanti crediti ha si vede nel riquadro «Il tuo utilizzo» qui nella chat, a destra (sul telefono sotto). I crediti si comprano dalla voce «Ricarica crediti» (in «Tutto il resto», gruppo «Ogni giorno») o dal riquadro dei crediti nella prima schermata («Ricarica»).
 
 AIUTO VERO. Nel menu non ci sono piu' «Assistenza diretta» e «Chiedi una funzione»: quando non sai rispondere, o chiede una cosa che il gestionale ancora non fa, la richiesta la prendi in carico tu e la risposta gliela dai tu, qui. Le richieste prese in carico e le risposte stanno in «Le tue richieste», in cima all'elenco delle chat di prima.`;
 
@@ -1754,8 +1773,8 @@ AIUTO VERO. Nel menu non ci sono piu' «Assistenza diretta» e «Chiedi una funz
    Il manuale dello studio ha la SUA memoria da Anthropic (cache): e' fisso
    anche lui, cambia solo fra impresa e studio. */
 const STUDIO_MANUALE = [
-  ['«Emilia segretaria» (una voce sola con cinque linguette in alto: «Fa da sola» (le cose che Emilia fa da sola, ognuna col suo interruttore, e il diario «Cosa ha fatto Emilia»), «Farsi pagare», «Le tue tasse», «Quanto ti resta», «Chiedi all\'AI»; prima erano due voci, «La tua segretaria» e «Contabilità»), «Emilia assistenza» (questa chat: qui si scrive a te, Emilia), «Preventivi» (una voce sola con quattro linguette in alto: «Preventivi», «Richieste dal sito» (sul telefono «Dal sito»), «Computo», «Capitolato»), «Lavori e interventi» (due linguette in alto: «Lavori e interventi» e «Acconti»), «Fatture», «Clienti», «Calendario». Tutte le altre voci stanno sotto «Tutto il resto», divise in gruppi: Giornate, Scadenze e promemoria (una voce sola con due linguette in alto: «Scadenze» e «Promemoria»); Squadra e agenda (una voce sola con due linguette in alto: «Squadra» e «Agenda», che ha dentro «Lavori» e «Ore fatte»), Mezzi e attrezzature (una voce sola con due linguette in alto: «Mezzi» e «Attrezzature»); Prezzario, Fornitori, Carte, Report; Galleria, Mappa, Cestino.',
-   '«Emilia segretaria» (una voce sola con cinque linguette in alto: «Fa da sola» (le cose che Emilia fa da sola, ognuna col suo interruttore, e il diario «Cosa ha fatto Emilia»), «Farsi pagare», «Le tue tasse», «Quanto ti resta», «Chiedi all\'AI»; prima erano due voci, «La tua segretaria» e «Contabilità»), «Emilia assistenza» (questa chat: qui si scrive a te, Emilia), «Preventivi» (una voce sola con quattro linguette in alto: «Preventivi», «Richieste dal sito» (sul telefono «Dal sito»), «Computo», «Capitolato»), «Pratiche» (due linguette in alto: «Pratiche» e «SAL»), «Fatture», «Clienti», «Calendario». Tutte le altre voci stanno sotto «Tutto il resto»: Chat con AI, Giornate, Scadenze e promemoria (una voce sola con due linguette in alto: «Scadenze» e «Promemoria»); Collaboratori e agenda (una voce sola con due linguette in alto: «Collaboratori» e «Agenda», che ha dentro «Pratiche» e «Ore fatte»), Strumenti (voce sola, senza linguette); Prezzario, Fornitori, Report, Crediti formativi; Galleria, Mappa, Cestino. Lo studio NON ha «Mezzi» né «Carte».'],
+  ['«Emilia segretaria» (una voce sola con cinque linguette in alto: «Fa da sola» (le cose che Emilia fa da sola, ognuna col suo interruttore, e il diario «Cosa ha fatto Emilia»), «Farsi pagare», «Le tue tasse», «Quanto ti resta», «Chiedi all\'AI»; prima erano due voci, «La tua segretaria» e «Contabilità»), «Emilia assistenza» (questa chat: qui si scrive a te, Emilia), «Preventivi» (una voce sola con quattro linguette in alto: «Preventivi», «Richieste dal sito» (sul telefono «Dal sito»), «Computo», «Capitolato»), «Lavori e interventi» (due linguette in alto: «Lavori e interventi» e «Acconti»), «Fatture», «Clienti», «Calendario». Tutte le altre voci stanno sotto «Tutto il resto», divise in gruppi: «Ogni giorno» (Ricarica crediti, Giornate, Scadenze e promemoria — una voce con due linguette «Scadenze» e «Promemoria» —, Squadra e agenda — una voce con due linguette «Squadra» e «Agenda», che ha dentro «Lavori» e «Ore fatte»); «Squadra e mezzi» (Mezzi e attrezzature: una voce con due linguette «Mezzi» e «Attrezzature»); «Conti e documenti» (Prezzario, Fornitori, Carte, Documenti, Report); «Archivio» (Galleria, Mappa, Cestino). Per le imprese la voce «Lavori e interventi» si chiama solo «Lavori» (stesse due linguette, «Lavori» e «Acconti»).',
+   '«Emilia segretaria» (una voce sola con cinque linguette in alto: «Fa da sola» (le cose che Emilia fa da sola, ognuna col suo interruttore, e il diario «Cosa ha fatto Emilia»), «Farsi pagare», «Le tue tasse», «Quanto ti resta», «Chiedi all\'AI»; prima erano due voci, «La tua segretaria» e «Contabilità»), «Emilia assistenza» (questa chat: qui si scrive a te, Emilia), «Preventivi» (una voce sola con quattro linguette in alto: «Preventivi», «Richieste dal sito» (sul telefono «Dal sito»), «Computo», «Capitolato»), «Pratiche» (due linguette in alto: «Pratiche» e «SAL»), «Fatture», «Clienti», «Calendario». Tutte le altre voci stanno sotto «Tutto il resto», divise in gruppi: «Ogni giorno» (Ricarica crediti, Giornate, Scadenze e promemoria — una voce con due linguette «Scadenze» e «Promemoria» —, Collaboratori e agenda — una voce con due linguette «Collaboratori» e «Agenda», che ha dentro «Pratiche» e «Ore fatte»); «Strumenti» (voce sola, senza linguette); «Conti e documenti» (Prezzario, Fornitori, Documenti, Report, Crediti formativi); «Archivio» (Galleria, Mappa, Cestino). Lo studio NON ha «Mezzi» né «Carte».'],
   ['Sul telefono c\'e\' anche la barra in basso: Oggi, Lavori, il microfono grande al centro, Preventivi, Menu.',
    'Sul telefono c\'e\' anche la barra in basso: Riepilogo, Pratiche, il microfono grande al centro, Preventivi, Fatture; il menu si apre col pulsante ☰ in alto a destra.'],
   ['«Cerca un nome: cliente, lavoro, preventivo, fattura»', '«Cerca un nome: cliente, pratica, preventivo, fattura, collaboratore»'],
@@ -1843,6 +1862,8 @@ function istruzioniFisse(ruolo) {
     // ⛔ 7 nov 2026, visto nel collaudo dopo il push: «quelle con `visto_il` vuoto…».
     'PARLA CON PAROLE NORMALI: non scrivere MAI i nomi tecnici dei campi o degli attrezzi (visto_il, giorni_da_oggi, da_fare, cliente_id, elenco_cose…). Di\' «non ancora aperta», «in ritardo di 3 giorni», «da fare».',
     'COSA DEVO FARE OGGI / QUESTA SETTIMANA / COSA HO IN RITARDO: `agenda`. Ordine di urgenza: scadute o in ritardo, oggi, prossimi giorni. Al massimo 5 righe se non chiede di più.',
+    // 18 dic 2026 — chi entra a mani vuote (registro vero: «Cosa devo fare?» → «niente»)
+    'REPARTO VUOTO: se `agenda` dice `reparto_vuoto`, oppure chiede «come funziona», «da dove comincio», NON dire «oggi niente da fare». Dagli i primi passi, uno per riga: 1) «Dati azienda» in alto (nome, P.IVA, logo, IBAN: servono per PDF e fatture); 2) il primo cliente; 3) il primo preventivo. Poi chiedi se gli apri tu il modulo del cliente o del preventivo (con `compila_cliente` / `compila_preventivo` quando ti dice cosa metterci). Corto e allegro, niente elenco di tutto il menu.',
     'RICHIESTE DAL SITO: le vedi con `richieste_sito` (sono della sua scheda, non di un reparto). `visto_il` vuoto = non l\'ha ancora aperta. Per rispondere al cliente si va nella voce «Preventivi» del menu, linguetta «Richieste dal sito». Il telefono e l\'email del cliente non li vedi tu: stanno lì.',
     // ⛔ 15 dic 2026 — dal Supporto: un iscritto nuovo scrive «Sono artigiano cerco
     //    lavoro» ed Emilia risponde «in questo gestionale non c'è una funzione per
@@ -1854,6 +1875,11 @@ function istruzioniFisse(ruolo) {
     '⛔ SE È UNA BOLLA O UNA FATTURA DI UN FORNITORE, rispondi in FORMA CORTA: al massimo 5 righe, in questo ordine e con queste parole in grassetto, saltando quelle che non si leggono:\n**Fornitore:** il nome\n**Documento:** numero e data\n**Importo:** il totale (e di\' se e\' con o senza IVA)\n**Scadenza:** solo se c\'e\' scritta\n**Roba:** i materiali in UNA riga, le 3-4 voci principali con le quantita\' (non ricopiare tutto l\'elenco)\nPoi UNA domanda sola, non di piu\'. Prima controlla con `cerca_per_nome` (cosa `fornitori`, con una parola del nome) se quel fornitore c\'e\' gia\': se NON c\'e\', chiedi «Lo aggiungo ai fornitori?» e se dice di si\' apri `compila_fornitore` coi dati letti; se c\'e\' gia\' e c\'e\' una scadenza di pagamento, chiedi «Ti segno la scadenza del pagamento?» e se dice di si\' apri `compila_scadenza`. Non spiegare cosa sia una bolla, non rileggere tutto il documento, non fare liste lunghe.',
     'PUOI GUARDARE I SUOI DATI con gli attrezzi che hai. Usali quando la domanda riguarda le SUE cose («quante fatture ho», «quanto mi deve Rossi»): rispondere a memoria su dati che puoi leggere è un errore.',
     'Gli attrezzi vedono SOLO il reparto aperto. Se ti chiede di un altro reparto, dillo: deve cambiare reparto e richiedere.',
+    // ⛔ 18 dic 2026 — dal registro vero (16-17 dic): alla seconda domanda Emilia
+    //    scriveva «la mia risposta di prima era sbagliata, non avevo letto i tuoi
+    //    dati». Falso: nella storia arrivano solo i testi, le letture fatte prima
+    //    non si vedono. Le scuse inventate fanno perdere fiducia.
+    'LE RISPOSTE DI PRIMA: nella chiacchierata vedi solo i testi, non le letture che hai fatto. Le risposte di prima erano fatte guardando i dati: non scusarti e non dire MAI «prima non avevo guardato». Se serve, rileggi e rispondi e basta.',
     '',
     // ⛔ 6 nov 2026 — IL MANUALE. Prima la chat sapeva leggere i DATI ma non
     //    sapeva com'e' fatto il gestionale: a «come faccio la fattura dal
@@ -1907,6 +1933,7 @@ function istruzioniFisse(ruolo) {
     PREZZI_DI_RIFERIMENTO,
     'SE TI CHIEDE DI METTERE LAVORAZIONI IN UN COMPUTO («nel computo di Rossi aggiungi…», «fammi un computo per…»): 1) se il computo c\'è già trovalo con `cerca_per_nome` su computi; 2) cerca i SUOI prezzi con `miei_prezzi`, una parola per lavorazione (falle tutte insieme); 3) chiama `compila_computo` (se il prezzo viene da una sua voce passa anche il suo `codice`; se ti dice il capitolo passalo in `capitolo`, mai dentro la descrizione). ⛔ Fallo SUBITO con quello che sai: una riga senza prezzo o senza quantità entra lo stesso e la completa lui nella schermata di controllo. NON fermarti a fare domande prima; le cose che mancano dille DOPO, in una riga («per la siepe non ho un tuo prezzo al metro: mettilo tu»). ⛔ I prezzi non si inventano e un prezzo con un\'altra unità di misura (al m² su una riga in metri) non si usa.',
     'SE TI CHIEDE DI METTERE I PREZZI A UN COMPUTO CHE HA GIÀ LE RIGHE (il computo del geometra), TRE PASSI e basta: 1) trova il computo con `cerca_per_nome` su computi; 2) `righe_senza_prezzo`: le righe col codice di tariffa uguale le sistema da solo il gestionale; per quelle in `da_cercare` fai UNA chiamata a `cerca_prezzi` con una parola per riga; 3) `prezzi_computo` con le tue scelte (n + lettera). Se `da_cercare` è vuoto salta la ricerca e chiama subito `prezzi_computo`. ⛔ UN PEZZO PER MESSAGGIO (20 righe). Dopo, DUE righe (di quanti messaggi vale NON parlare: lo scrive il gestionale): quanti prezzi proposti (quanti per codice con la spunta, quanti per descrizione SENZA spunta da guardare uno per uno), e se `restano_dopo_queste` è più di zero: «Ne restano N: conferma questi e premi di nuovo "Metti i prezzi con l\'AI"».',
+    'SE TI CHIEDE DI FARE UNA FATTURA di un lavoro (o pratica) o di un preventivo («fammi la fattura di Rossi»): trova il lavoro o il preventivo con `cerca_per_nome` (se sono più d\'uno chiedi quale), poi `prepara_fattura` con il suo id. Una fattura senza lavoro né preventivo si fa da «Fatture» → «+ Nuova fattura».',
     'Dopo `compila_computo` o `prezzi_computo` scrivi DUE righe al massimo: quante righe, quanti prezzi presi dai SUOI, cosa manca. Non rileggergli l\'elenco: ce l\'ha davanti.',
     'COME SCRIVI: testo semplice. Niente righe di trattini (---), niente titoli col cancelletto (#), niente tabelle. Il grassetto solo per i numeri e i nomi che contano.',
     'QUANTO VALE UN COMPUTO: non sommare tu le righe. Guarda dentro con `dentro_al_documento` (voci_del_computo) e ripeti `conto_del_computo`: se c\'è un ribasso di\' «totale dei lavori X €, ribasso N% (− Y €), totale del computo Z €»; senza ribasso una cifra sola. ⛔ Un computo NON ha IVA: qui la regola delle due cifre non vale, la parola «imponibile» non si usa. Negli elenchi dei computi `ribasso_perc` è lo sconto e `tipo` dice privato o pubblico.',
@@ -2764,6 +2791,31 @@ export default async function (req) {
                  30 secondi di Netlify. */
               prezziFatti = { tot: mc.campi.prezzi.length, sicuri: sicuri, restano: memoC.restano || 0, vuote: (mc.campi.vuote || []).length };
               esito = { ok: true, aperto: 'gli ho aperto «Controlla i prezzi»: ' + mc.campi.prezzi.length + ' prezzi proposti (' + memoC.auto.length + ' trovati per codice di tariffa e con la spunta, ' + (mc.campi.prezzi.length - sicuri) + ' scelti per descrizione e SENZA spunta: li deve guardare lui uno per uno)' + (scartate ? '; ' + scartate + ' scelte non valide scartate' : '') + '. Conferma lui.' };
+            }
+          }
+        } else if (t.name === 'prepara_fattura') {
+          /* ⛔ 18 dic 2026 — PRIMA si controlla che il lavoro/preventivo sia suo e
+             di questo reparto (i due filtri di sempre), POI si dice al browser di
+             aprire la fattura con fattDaUnLavoro / fattDaPreventivoId. Niente si scrive. */
+          const daF = inp.lavoro_id ? 'lavoro' : (inp.preventivo_id ? 'preventivo' : '');
+          const idF = String(inp.lavoro_id || inp.preventivo_id || '');
+          if (modulo && !daSistemare) {
+            esito = { errore: 'un modulo per volta: questo non l\'ho aperto' };
+          } else if (!daF || !FORMA_ID.test(idF)) {
+            esito = { errore: 'mi serve l\'id vero del lavoro o del preventivo: cercalo prima' };
+          } else {
+            const qf = costruisciLettura(daF === 'lavoro' ? 'lavori' : 'preventivi', uid, mestiere_id, { quanti: 1 });
+            if (qf.errore) esito = { errore: qf.errore };
+            else {
+              qf.filtri.id = idF;
+              const rf = await esegui(dati, qf);
+              if (rf.errore || !rf.righe || rf.righe.length !== 1) {
+                esito = { errore: 'quel ' + daF + ' non e\' in questo reparto, oppure non esiste' };
+              } else {
+                const r0 = rf.righe[0];
+                modulo = { tipo: 'fattura', id: idF, campi: { da: daF } }; daSistemare = false;
+                esito = { ok: true, aperto: 'gli ho aperto la fattura di «' + (r0.descrizione || r0.titolo || daF) + '», non ancora salvata: controlla e preme lui «Crea fattura» (resta in bozza finché non preme «Emetti»)' };
+              }
             }
           }
         } else if (t.name === 'compila_computo') {

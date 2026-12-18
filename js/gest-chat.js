@@ -693,7 +693,9 @@
     preventivo: 'compilaPreventivoDaChat',
     /* 10 nov 2026 — lavorazioni o prezzi per un computo: si apre la
        schermata di controllo di js/gest-computo-ai.js */
-    computo: 'compilaComputoDaChat'
+    computo: 'compilaComputoDaChat',
+    /* 18 dic 2026 — la fattura gia' pronta di un lavoro o di un preventivo (js/ai-integrazione.js) */
+    fattura: 'compilaFatturaDaChat'
   };
 
   function apriModulo(m) {

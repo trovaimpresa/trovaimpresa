@@ -918,6 +918,19 @@
     return !!window.gestComputoDaAI(d, id || null);
   };
 
+  /* 18 dic 2026 — la porta della chat per la fattura: la stessa strada del
+     pulsante «Crea fattura» (fattDaUnLavoro / fattDaPreventivoId, che stanno in
+     js/gest-fatture.js e arrivano al primo uso). L'id l'ha controllato il server
+     col reparto. Qui non si scrive niente: la fattura la salva lui. */
+  AI.compilaFatturaDaChat = function (d, id) {
+    if (!id || !d) return false;
+    var fn = d.da === 'preventivo' ? window.fattDaPreventivoId : (d.da === 'lavoro' ? window.fattDaUnLavoro : null);
+    if (typeof fn !== 'function') return false;
+    chiudiTutto();
+    try { fn(id); } catch (e) { return false; }
+    return true;
+  };
+
   function compilaCliente() {
     if (typeof window.gestApriModuloAI === 'function') { window.gestApriModuloAI('cliente'); return; }
     pannelloCompila(
