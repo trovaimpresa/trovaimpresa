@@ -161,6 +161,14 @@ body .prezzo-box,body .seo-box,body .card,body .nol-card,body .piano-card,body .
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="TrovaImpresa">
+<style>/* 18 dic 2026: mentre l'articolo arriva da Supabase, quello che sta SOTTO
+   (video, pubblicita', negozi, footer) resta nascosto. Prima stava sotto la
+   scritta «Caricamento...» e l'articolo, arrivando, lo spingeva giu': la
+   pagina saltava (CLS 0,36 telefono, 0,73 computer). Le parti arrivano tutte
+   insieme all'articolo: l'aspetto finale e' lo stesso. */
+html.art-carica footer,html.art-carica #ti-video-promo,html.art-carica #ti-marchi-citta,html.art-carica .ti-ads,html.art-carica .tml-card{display:none !important}
+</style>
+<script>document.documentElement.classList.add('art-carica');setTimeout(function(){document.documentElement.classList.remove('art-carica')},8000);</script>
 </head>
 <body>
 
@@ -294,7 +302,18 @@ body .prezzo-box,body .seo-box,body .card,body .nol-card,body .piano-card,body .
       `;
     }
 
-    caricaArticolo();
+    /* finito (bene o male) si mostra il resto della pagina tutto insieme;
+       resize: i marchi ai lati (js/marchi-lati.js) rimisurano la pagina vera */
+    function mostraIlResto() {
+      var r = document.documentElement.classList;
+      if (!r.contains('art-carica')) return;
+      r.remove('art-carica');
+      try { window.dispatchEvent(new Event('resize')); } catch (e) {}
+    }
+    caricaArticolo().catch(function () {
+      var box = document.getElementById('articolo');
+      if (box && box.querySelector('.stato')) box.innerHTML = '<div class="stato">Non riesco a caricare questa guida in questo momento. <a href="blog.html">Torna alle guide</a></div>';
+    }).then(mostraIlResto);
   </script>
 
 <!-- Senza questo, ogni pulsante "Trova un artigiano" di questa pagina portava

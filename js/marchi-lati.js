@@ -196,7 +196,17 @@
 
   function fondoPagina() {
     var f = document.querySelector('footer');
-    return f ? f.getBoundingClientRect().top + window.scrollY : document.body.scrollHeight;
+    /* 18 dic 2026: il fondo si misura SEMPRE come se la fascia non ci fosse.
+       Prima, sulle pagine corte (articolo.html), con la fascia accesa il fondo
+       era piu' giu' -> i marchi ci stavano -> fascia spenta -> fondo piu' su ->
+       non ci stavano piu' -> fascia accesa... la pagina andava su e giu' di
+       ~1.000 px fino a 11 secondi. La fascia si spegne solo per misurare:
+       il browser non disegna in mezzo, a schermo non si vede niente. */
+    var fa = laFascia(), spenta = false;
+    if (fa && f && getComputedStyle(fa).display !== 'none') { fa.style.setProperty('display', 'none', 'important'); spenta = true; }
+    var y = f ? f.getBoundingClientRect().top + window.scrollY : document.body.scrollHeight;
+    if (spenta) fa.style.removeProperty('display');
+    return y;
   }
 
   // Le carte della fascia: si spengono al computer quelle che stanno ai lati.
