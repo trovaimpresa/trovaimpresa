@@ -4,6 +4,7 @@
    Non tocca home, gestionale e forum (hanno gia' la loro barra uguale). Tutto in try/catch. */
 (function () {
   try {
+    var SUBITO = !!(document.currentScript && document.currentScript.hasAttribute('data-subito'));
     if (window.__barraUnica) return;
     window.__barraUnica = 1;
     var LINKS = [
@@ -96,7 +97,10 @@
     }
 
     if (window.innerWidth < 1100) {
-      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', telefono);
+      /* 18 dic 2026 (CLS): la home la chiama subito dopo la <nav> con data-subito, cosi' la barra
+         c'e' gia' al primo disegno e non spinge giu' la pagina dopo (PageSpeed: salto 0,19) */
+      if (SUBITO && document.querySelector('nav.navbar')) telefono();
+      else if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', telefono);
       else telefono();
       return;
     }
