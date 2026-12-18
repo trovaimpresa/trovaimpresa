@@ -83,9 +83,30 @@ exports.handler = async function (event) {
   try {
     const { data, error } = await supabaseAdmin.rpc('admin_ricerche_visite', { p_giorni: g });
     if (error) throw error;
+    const out = data || {};
+    /* 18 dic 2026: clic sui bottoni delle app (js/app-invito.js, tipo 'clic_app') */
+    try {
+      const da = new Date(Date.now() - g * 86400000).toISOString();
+      const { data: righe } = await supabaseAdmin.from('visite_clienti')
+        .select('creato_il,cosa,dove,pagina').eq('tipo', 'clic_app').gte('creato_il', da)
+        .order('creato_il', { ascending: false }).limit(20000);
+      const app = {}, pag = {}, neg = {};
+      (righe || []).forEach(r => {
+        app[r.cosa || 'altro'] = (app[r.cosa || 'altro'] || 0) + 1;
+        neg[r.dove || 'ios'] = (neg[r.dove || 'ios'] || 0) + 1;
+        pag[r.pagina || '?'] = (pag[r.pagina || '?'] || 0) + 1;
+      });
+      const { data: primo } = await supabaseAdmin.from('visite_clienti')
+        .select('creato_il').eq('tipo', 'clic_app').order('creato_il', { ascending: true }).limit(1);
+      out.app_totale = (righe || []).length;
+      out.app_per_app = app;
+      out.app_per_negozio = neg;
+      out.app_pagine = Object.entries(pag).map(([pagina, n]) => ({ pagina, n })).sort((a, b) => b.n - a.n).slice(0, 10);
+      out.app_da = primo && primo[0] ? primo[0].creato_il : null;
+    } catch (e) { console.error('[admin-ricerche] clic app:', e.message); }
     return {
       statusCode: 200, headers: corsHeaders,
-      body: JSON.stringify({ success: true, data: data || {} })
+      body: JSON.stringify({ success: true, data: out })
     };
   } catch (err) {
     console.error('[admin-ricerche] errore:', err.message);

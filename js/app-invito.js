@@ -340,3 +340,52 @@ try { if (/TrovaImpresaApp/i.test(navigator.userAgent)) { var _st = document.cre
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', metti); else metti();
 })();
+
+/* ============================================================
+   18 dic 2026 — CONTATORE DEI CLIC SULLE APP (chiesto da Alessio)
+   Ogni clic su un bottone «Scarica su App Store» (e, quando ci saranno,
+   «Google Play») scrive una riga in visite_clienti (tipo = 'clic_app'):
+   QUALE app (cosa), QUALE negozio (dove: ios/android), da QUALE pagina.
+   Non e' il numero dei download (quello sta su App Store Connect):
+   dice quante persone vanno verso le app e da dove partono.
+   Si vede nel pannello admin, «Ricerche e visite». Niente cookie, niente IP.
+   Non deve mai rompere la pagina ne' rallentare il clic.
+   ============================================================ */
+(function () {
+  try {
+    if (window.__contaClicApp) return;
+    window.__contaClicApp = 1;
+    var ua = (navigator && navigator.userAgent) || '';
+    if (/bot|crawl|spider|slurp|preview|headless|lighthouse|pingdom|gtmetrix|semrush|ahrefs/i.test(ua) || navigator.webdriver) return;
+    var URL_DB = 'https://nacvrsgkyfavykxjxszu.supabase.co';
+    var CHIAVE = 'sb_publishable_TnPNRwYVQu3IlwY4GpZsUg_okv0sI0R';
+    function quale(h) {
+      if (/id6839027320|com\.trovaimpresa\.app\b/.test(h)) return 'ti';
+      if (/id6840325608|com\.trovaimpresa\.gestionale/.test(h)) return 'gest';
+      if (/id6840336480|com\.trovaimpresa\.giornate/.test(h)) return 'gio';
+      return 'altro';
+    }
+    document.addEventListener('click', function (ev) {
+      try {
+        var a = ev.target && ev.target.closest && ev.target.closest('a[href*="apps.apple.com"],a[href*="play.google.com"]');
+        if (!a) return;
+        var h = a.getAttribute('href') || '';
+        var sessione = null;
+        try { sessione = sessionStorage.getItem('ti_visita'); } catch (e) {}
+        var largh = null; try { largh = window.innerWidth || null; } catch (e) {}
+        fetch(URL_DB + '/rest/v1/visite_clienti', {
+          method: 'POST', keepalive: true,
+          headers: { 'apikey': CHIAVE, 'Authorization': 'Bearer ' + CHIAVE, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
+          body: JSON.stringify({
+            tipo: 'clic_app',
+            cosa: quale(h),
+            dove: /play\.google\.com/.test(h) ? 'android' : 'ios',
+            pagina: String(location.pathname || '').slice(0, 200) || null,
+            sessione: sessione ? String(sessione).slice(0, 60) : null,
+            telefono: largh !== null ? largh < 768 : null
+          })
+        })['catch'](function () {});
+      } catch (e) {}
+    }, true);
+  } catch (e) {}
+})();

@@ -5450,7 +5450,7 @@ function disegnaRicerche(){
         : '<div style="color:#5b6b80;font-size:15px">Nessuna ricerca a vuoto nel periodo scelto.</div>')
     + '</div></div>';
 
-  box.innerHTML = grafico + tre + _rvClicGuide(d) + _rvBanda(d) + rosso;
+  box.innerHTML = grafico + tre + _rvApp(d) + _rvClicGuide(d) + _rvBanda(d) + rosso;
 }
 
 /* ============================================================
@@ -5471,6 +5471,44 @@ function disegnaRicerche(){
    js/banda-gratis.js. Ogni clic sul pulsante «Iscriviti gratis» scrive una
    riga (tipo = 'clic_banda') e qui si vede da QUALE PAGINA e' partito.
    ============================================================ */
+/* ============================================================
+   CLIC SUI BOTTONI DELLE APP — 18 dicembre 2026
+   Chi preme «Scarica su App Store» (o Google Play) sul sito. Le righe le
+   scrive js/app-invito.js (tipo = 'clic_app'), i numeri li somma
+   netlify/functions/admin-ricerche.js. Non sono i download veri: quelli
+   stanno su App Store Connect.
+   ============================================================ */
+function _rvApp(d){
+  const tot = Number(d.app_totale) || 0;
+  const per = d.app_per_app || {};
+  const neg = d.app_per_negozio || {};
+  const pagine = d.app_pagine || [];
+  const tit = '<div style="font-size:18px;font-weight:800;margin-bottom:4px">Clic sui bottoni delle app</div>';
+  const da = d.app_da
+    ? 'Si contano dal <b>' + new Date(d.app_da).toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'}) + '</b>. I download veri sono su App Store Connect.'
+    : 'Il contatore \u00e8 appena stato acceso: i numeri compaiono appena qualcuno preme un bottone delle app.';
+  if(!tot){
+    return '<div class="mv-card" style="margin-bottom:22px;border-left:9px solid #0a2a4d">' + tit
+      + '<div style="color:#5b6b80;font-size:15px">Ancora nessun clic. ' + da + '</div></div>';
+  }
+  const APP = [['ti','TrovaImpresa Italia'],['gest','Gestionale Edilizia'],['gio','Giornate di cantiere']];
+  const tre = '<div class="u-det" style="grid-template-columns:repeat(3,1fr);gap:12px;margin:4px 0 18px">'
+    + APP.map(a => '<div style="background:#eef2f7;border:2px solid #d5dfeb;border-radius:12px;padding:14px">'
+      + '<div style="font-size:26px;font-weight:800;color:#0a2a4d">' + _rvNum(per[a[0]] || 0) + '</div>'
+      + '<div style="color:#42546b;font-size:15px">' + a[1] + '</div></div>').join('')
+    + '</div>';
+  const elenco = pagine.map(r => '<div style="display:flex;justify-content:space-between;gap:10px">'
+      + '<span class="k">' + _uEsc(r.pagina) + '</span>'
+      + '<span class="v">' + _rvNum(r.n) + '</span></div>').join('');
+  return '<div class="mv-card" style="margin-bottom:22px;border-left:9px solid #0a2a4d">' + tit
+    + '<div style="color:#5b6b80;font-size:15px;margin-bottom:14px">Chi preme \u00abScarica su App Store\u00bb sul sito. ' + da + '</div>'
+    + '<div style="font-size:34px;font-weight:900;color:#0a2a4d;margin-bottom:6px">' + _rvNum(tot) + ' <span style="font-size:16px;font-weight:700;color:#5b6b80">clic</span></div>'
+    + '<div style="color:#5b6b80;font-size:15px;margin-bottom:12px">iPhone: <b>' + _rvNum(neg.ios || 0) + '</b> \u00b7 Android: <b>' + _rvNum(neg.android || 0) + '</b></div>'
+    + tre
+    + '<div style="font-weight:800;margin:6px 0 10px">Le pagine che portano pi\u00f9 clic</div>'
+    + '<div class="u-det" style="grid-template-columns:1fr">' + elenco + '</div>'
+    + '</div>';
+}
 function _rvBanda(d){
   const tot = Number(d.banda_totale) || 0;
   const pagine = d.banda_pagine || [];
