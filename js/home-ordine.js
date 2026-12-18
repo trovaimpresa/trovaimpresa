@@ -263,7 +263,8 @@
     /* ordine dentro la zona: vfb, novita, coppia, cr, stat, griglia */
     var voluto = [oggiRiga, document.getElementById('vfb-pan'), document.getElementById('novita-prezzi'), coppia, cr,
       $('#sec-dashboard .dash-stats'), fascia0, titoloOrig, grid1].filter(function (e) { return e && e.parentNode === z2; });
-    var fuori = voluto.some(function (e, i) { return z2.children[i + 1] !== e; });
+    var kids = Array.prototype.filter.call(z2.children, function (e) { return voluto.indexOf(e) !== -1; });
+    var fuori = voluto.some(function (e, i) { return kids[i] !== e; });
     if (fuori) voluto.forEach(function (e) { z2.appendChild(e); });
 
 
