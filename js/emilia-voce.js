@@ -98,6 +98,7 @@
     /* 16 dic 2026 — nella chat del gestionale la colonna e' verticale: «flex:1 1 100%» qui si mangiava
        tutta l'altezza e lasciava ai messaggi →48← px. Nella colonna i tre pulsanti restano alti quanto servono. */
     + '#chat .chat-col > .emv{flex:0 0 auto}'
+    + '#em-box > .emv{flex:0 0 auto}'   /* 18 dic 2026: lo stesso per la chat dei siti e delle schede */
     + '.emv-modi{display:flex;gap:6px;width:100%}'
     + '.emv-m{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:6px 8px;border-radius:12px;border:2px solid #e7d6f3;'
     +   'background:#fff;color:#6d2e8f;font:inherit;font-size:15px;font-weight:700;line-height:1.15;cursor:pointer;text-align:center;box-sizing:border-box}'
@@ -269,6 +270,12 @@
     if (dove.primaDi && dove.primaDi.parentNode) dove.primaDi.parentNode.insertBefore(box, dove.primaDi);
     else if (dove.dopo && dove.dopo.parentNode) dove.dopo.parentNode.insertBefore(box, dove.dopo.nextSibling);
     else inv.parentNode.insertBefore(box, inv);
+    /* 18 dic 2026 — dove i pezzi della chat stanno IN COLONNA (#em-box dei siti Studio Web e
+       delle schede pubbliche, e ogni altra chat fatta cosi') «flex:1 1 100%» di .emv-con-modi
+       si mangiava tutta l'altezza: ai messaggi restavano →26← px, sul telefono E sul computer.
+       Stesso difetto sistemato il 16 dic solo per #chat. Qui vale per tutte: in colonna i tre
+       pulsanti restano alti quanto servono. */
+    try { if (/^column/.test(getComputedStyle(box.parentNode).flexDirection)) box.style.flex = '0 0 auto'; } catch (e) {}
     aggiornaAscolta();
 
     var stato = { P: P, casella: casella, inv: inv, rec: null, ascolto: false, aspetta: null };
