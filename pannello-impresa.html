@@ -2276,6 +2276,12 @@ body .profilo-card,body .dash-quick-card,body .prev-card,body .candidatura-card{
 
       <div class="dash-quick-title">Gestisci il tuo profilo pubblico</div>
       <div class="dash-quick-grid">
+        <!-- 19 dic 2026 — CAPITOLATO TROVAIMPRESA per le imprese (js/capitolato-impresa.js): voci che mancano, prezzo col prezzario, capitolato PDF -->
+        <div class="dash-quick-card" data-card-id="capitolato" style="cursor:pointer" onclick="showSection('capitolato', this)">
+          <div class="dash-quick-icon"><svg class="ti-ic ti-ic-solo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 12h6"/><path d="M9 16h6"/></svg></div>
+          <div class="dash-quick-label">Controlla il tuo preventivo</div>
+          <div class="dash-quick-sub">Voci che mancano, prezzo e capitolato</div>
+        </div>
         <div class="dash-quick-card" data-card-id="foto-lavori" style="cursor:pointer" onclick="showSection('foto-lavori', this)">
           <div class="dash-quick-icon"><svg class="ti-ic ti-ic-solo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></div>
           <div class="dash-quick-label">Foto dei lavori</div>
@@ -2620,6 +2626,14 @@ body .profilo-card,body .dash-quick-card,body .prev-card,body .candidatura-card{
       <!-- Contatore preventivi del mese -->
       <div id="contatore-preventivi-mese" style="background:#f0f9f4;border-radius:12px;padding:14px 18px;margin-bottom:14px;font-size:14px;color:#0a2a4d;border-left:4px solid #0066ff;"><svg class="ti-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 15 4-5 3 3 5-7"/></svg> Caricamento...</div>
       <div id="lista-preventivi"><div class="empty-state"><div class="empty-icon"><svg class="ti-ic ti-ic-solo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg></div>Caricamento...</div></div>
+    </div>
+
+    <!-- 19 dic 2026 — CAPITOLATO TROVAIMPRESA per le imprese: il contenuto lo disegna js/capitolato-impresa.js -->
+    <div class="section" id="sec-capitolato">
+      <div class="topbar">
+        <div class="topbar-title"><svg class="ti-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 12h6"/><path d="M9 16h6"/></svg> Controlla il tuo preventivo</div>
+      </div>
+      <div id="ck-pannello"></div>
     </div>
 
     <div class="section" id="sec-candidature">
@@ -3435,6 +3449,7 @@ body .profilo-card,body .dash-quick-card,body .prev-card,body .candidatura-card{
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/js/foto-upload.js?v=e8d17e9173"></script>
 <script src="/js/numero-italiano.js"></script>
+<script src="/js/capitolato-impresa.js" defer></script>
 <script src="strumenti-cantiere.js?v=1"></script>
 <script src="/js/porte-gestionale.js?v=2"></script>
 <script src="/js/pannelli-comuni.js?v=1"></script>
@@ -3648,6 +3663,7 @@ function showSection(id, el, fromPopstate) {
   if (el) el.classList.add('active');
   window.scrollTo({ top: 0, behavior: 'smooth' });
   if (id === 'foto-lavori') caricaListaLavoriFoto();
+  if (id === 'capitolato' && window.capitolatoImpresa) window.capitolatoImpresa.pannello();
   /* 3 set 2026, Alessio: «mappa toglila e ingrandisci ancora di più» — dentro
      Personalizza la colonna con la mappa sparisce e la sezione prende tutto lo schermo */
   document.body.classList.toggle('pers-aperta', id === 'personalizza');

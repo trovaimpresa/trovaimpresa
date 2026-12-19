@@ -1606,18 +1606,19 @@
     if(mid==null) return;
     var rp=null,rc=null;
     try{
-      rp=await sb.from("gest_preventivi").select("id,numero,titolo,stato,cliente_id,data,capitolato").eq("user_id",sbUid).eq("mestiere_id",mid).order("created_at",{ascending:false});
+      rp=await sb.from("gest_preventivi").select("id,numero,titolo,stato,cliente_id,data,capitolato,iva_perc").eq("user_id",sbUid).eq("mestiere_id",mid).order("created_at",{ascending:false});
       var ids=[]; ((rp&&rp.data)||[]).forEach(function(p){ if(p.cliente_id&&ids.indexOf(p.cliente_id)<0) ids.push(p.cliente_id); });
       if(ids.length) rc=await sb.from("gest_clienti").select("id,nome").eq("user_id",sbUid).in("id",ids);
     }catch(e){ rp=null; }
     if(!rp||rp.error){ box.className=""; box.style.display="block"; var vv=el("cap-viste"); if(vv) vv.innerHTML=""; box.innerHTML='<div class="rie-errore"><b>Non riesco a leggere i preventivi.</b> La connessione non risponde: i tuoi dati sono al sicuro, non sono spariti. <button class="btn" data-action="lista-riprova" data-tab="capitolati">Riprova</button></div>'; return; }
     var pv=rp.data||[], cli={}; ((rc&&rc.data)||[]).forEach(function(c){ cli[c.id]=c.nome||""; });
     var con=[],senza=[]; pv.forEach(function(p){ p._c=capInfo(p); (p._c.n?con:senza).push(p); });
-    if(_capVista!=="fatti"&&_capVista!=="mancano") _capVista=con.length?"fatti":"mancano";
+    if(_capVista!=="fatti"&&_capVista!=="mancano"&&_capVista!=="prezzario") _capVista=con.length?"fatti":"mancano";
     var vb=el("cap-viste");
-    if(vb) vb.innerHTML=[["fatti","Con capitolato",con.length],["mancano","Senza capitolato",senza.length]].map(function(v){
+    if(vb) vb.innerHTML=[["fatti","Con capitolato",con.length],["mancano","Senza capitolato",senza.length],["prezzario","Controlla col prezzario",0]].map(function(v){
       return '<button class="vista'+(_capVista===v[0]?" on":"")+'" data-action="cap-vista" data-v="'+v[0]+'">'+v[1]+(v[2]?'<span class="v-cnt">'+v[2]+'</span>':"")+'</button>';
     }).join("");
+    if(_capVista==="prezzario") return capControlla(box,pv,cli);
     var L=_capVista==="fatti"?con:senza;
     if(!L.length){
       box.className=""; box.style.display="block";
@@ -1638,6 +1639,61 @@
     }).join("");
   }
   window.renderCapitolati=renderCapitolati;
+
+  /* 19 dic 2026 — «CONTROLLA COL PREZZARIO»: il Capitolato TrovaImpresa per le imprese.
+     Il disegno e il controllo stanno in js/capitolato-impresa.js (lo stesso dei pannelli),
+     la function e' netlify/functions/capitolato.mjs (3 al giorno PER UTENTE).
+     Qui si danno: il token, i preventivi del reparto (in cima gli ultimi) e
+     «Mettilo nel capitolato»: apre la finestra di sempre con le voci gia' scritte,
+     e SALVA L'UTENTE (l'AI non scrive mai nel database). */
+  function capCarica(src,pronto){
+    if(pronto()) return Promise.resolve(true);
+    return new Promise(function(ok){ var s=document.createElement("script"); s.src=src; s.onload=function(){ ok(pronto()); }; s.onerror=function(){ ok(false); }; document.head.appendChild(s); });
+  }
+  function capNum(x){ var n=Math.round((+x||0)*100)/100; return String(n).replace(".",","); }
+  async function capTestoPreventivo(p){
+    var r=await sb.from("gest_preventivo_righe").select("descrizione,qta,unita,prezzo,sezione,ordine").eq("preventivo_id",p.id).order("ordine");
+    var righe=(r&&r.data)||[], out=["Preventivo N. "+(p.numero||"")+" — "+(p.titolo||"")], n=0;
+    righe.forEach(function(x){
+      var d=T(x.descrizione); if(!d) return;
+      if(_rigaSezione(x)){ out.push(""); out.push("CAPITOLO: "+d); return; }
+      var q=(+x.qta)||0, pr=(+x.prezzo)||0;
+      var tot=Math.round((q||1)*pr*100)/100;
+      n++;
+      out.push("- "+d+(q?" — "+capNum(q)+(T(x.unita)?" "+T(x.unita):""):"")+(pr?" × "+capNum(pr)+" € = "+capNum(tot)+" €":""));
+    });
+    if(!n) return "";
+    out.push(""); out.push(p.iva_perc!=null&&p.iva_perc!==""?"Prezzi IVA esclusa (IVA "+p.iva_perc+"% a parte).":"Prezzi senza IVA.");
+    return out.join("\n");
+  }
+  async function capNomeImpresa(){
+    try{ var rz=await sb.from("gest_azienda").select("nome").eq("user_id",sbUid).maybeSingle(); return (rz&&rz.data&&rz.data.nome)||""; }catch(e){ return ""; }
+  }
+  async function capControlla(box,pv,cli){
+    box.className=""; box.style.display="block";
+    box.innerHTML='<div class="lav-vuoto"><p>Un attimo…</p></div>';
+    var ok=await capCarica("/js/capitolato-impresa.js",function(){ return !!window.capitolatoImpresa; });
+    if(!ok){ box.innerHTML='<div class="rie-errore"><b>Non si è caricato.</b> Controlla la linea e riprova. <button class="btn" data-action="lista-riprova" data-tab="capitolati">Riprova</button></div>'; return; }
+    var nuovo=document.createElement("div"); box.innerHTML=""; box.appendChild(nuovo);
+    window.capitolatoImpresa.monta(nuovo,{
+      token:async function(){ try{ var g=window._gc||sb; var r=await g.auth.getSession(); return (r&&r.data&&r.data.session&&r.data.session.access_token)||""; }catch(e){ return ""; } },
+      preventivi:function(){
+        return pv.map(function(p){
+          var nome=cli[p.cliente_id]||"";
+          return {id:p.id,corto:"N. "+(p.numero||"—"),
+            etichetta:"<b>N. "+capEsc(p.numero||"—")+" — "+capEsc(p.titolo||"")+"</b>"+(nome?" · "+capEsc(nome):""),
+            testo:function(){ return capTestoPreventivo(p); }};
+        });
+      },
+      nomeImpresa:capNomeImpresa,
+      mettiNelPreventivo:async function(id,voci){
+        var p=pv.find(function(x){ return String(x.id)===String(id); });
+        try{ if(p&&typeof prevCache!=="undefined"&&!prevCache.some(function(x){ return String(x.id)===String(id); })) prevCache.push(p); }catch(e){}
+        await capitolatoForm(id);
+        if(el("cp-voci")){ aggiungiVoci(voci); if(typeof toast==="function") toast("Voci messe nel capitolato: controlla e premi Salva."); }
+      }
+    });
+  }
 
   window.gestCapitolato={apri:capitolatoForm,pdf:capitolatoPdf,modelli:MODELLI,normalizza:normalizza};
 })();

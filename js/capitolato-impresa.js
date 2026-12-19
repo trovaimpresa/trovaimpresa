@@ -1,0 +1,306 @@
+/* =====================================================================
+   CAPITOLATO TROVAIMPRESA PER LE IMPRESE — 19 dicembre 2026
+   ---------------------------------------------------------------------
+   Lo stesso controllo della pagina clienti (capitolato.html), dentro:
+   - il GESTIONALE: Preventivi › Capitolato › linguetta «Controlla col prezzario»
+     (js/gest-capitolato.js lo monta in #cap-elenco);
+   - i PANNELLI impresa / artigiano / professionisti: scheda «Controlla il tuo
+     preventivo» (sezione #sec-capitolato).
+
+   L'impresa carica il SUO preventivo (foto o PDF) — nel gestionale anche uno
+   dei suoi preventivi — e riceve:
+     1. le voci che MANCANO (giallo);
+     2. il PREZZO confrontato col prezzario della Regione (rosso se è più basso);
+     3. i lavori in ordine e come deve venire;
+     4. il PDF del capitolato DA DARE AL CLIENTE: solo lavori e risultato.
+        ⛔ Niente «mancano» e niente confronto prezzi nel PDF del cliente:
+        sono cose per l'impresa, non per chi paga.
+   Nel gestionale c'e' anche «Mettilo nel capitolato del preventivo»: apre la
+   finestra del capitolato di sempre con le voci gia' scritte; SALVA L'UTENTE.
+
+   ⛔ Una sola function: netlify/functions/capitolato.mjs (col token: 3 al
+      giorno PER UTENTE). Il conto del prezzo sta in js/capitolato.js
+      (window.capitolatoConto.confronta): qui non si rifa'.
+   ⛔ Testi >= 14 px. Colore solo dove c'e' la parola.
+
+   USO: window.capitolatoImpresa.monta(contenitore, {
+          token: async () => 'access_token di Supabase',
+          preventivi: async () => [{id, etichetta, testo}]   (facoltativo)
+          mettiNelPreventivo: function (id, voci) {...}        (facoltativo)
+          nomeImpresa: async () => 'Nome per il PDF'          (facoltativo) })
+   ===================================================================== */
+(function () {
+  'use strict';
+  if (typeof window === 'undefined') return;
+  if (window.capitolatoImpresa) return;
+
+  var TIPI = { privato: 'Casa privata', condominio: 'Condominio', ente: 'Ente pubblico' };
+  var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var migliaia = function (t) { return t.replace(/\B(?=(\d{3})+(?!\d))/g, '.'); };
+  var euro = function (x) { return migliaia(String(Math.round(x))) + ' €'; };
+  var euro2 = function (x) { var p = (Math.round(x * 100) / 100).toFixed(2).split('.'); return migliaia(p[0]) + ',' + p[1] + ' €'; };
+
+  /* ---------- i pezzi che servono, caricati al primo uso ---------- */
+  var prom = {};
+  function script(src, pronto) {
+    if (pronto()) return Promise.resolve(true);
+    if (prom[src]) return prom[src];
+    prom[src] = new Promise(function (ok) {
+      var s = document.createElement('script'); s.src = src;
+      s.onload = function () { ok(pronto()); };
+      s.onerror = function () { delete prom[src]; ok(false); };
+      document.head.appendChild(s);
+    });
+    return prom[src];
+  }
+  function conto() { return script('/js/capitolato.js', function () { return !!window.capitolatoConto; }); }
+  function jspdf() { return script('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js', function () { return !!(window.jspdf && window.jspdf.jsPDF); }); }
+
+  /* ---------- lo stile (una volta sola) ---------- */
+  function stile() {
+    if (document.getElementById('ck-stile')) return;
+    var st = document.createElement('style'); st.id = 'ck-stile';
+    st.textContent = ''
+      + '.ck{max-width:1400px}'
+      + '.ck-box{background:#fff;border:1px solid #E2E8F0;border-radius:14px;padding:22px 24px;margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,.06);color:#0a2a4d;text-align:left}'
+      + '.ck-box h3{margin:0 0 6px;font-size:22px;line-height:1.25;color:#0a2a4d}'
+      + '.ck-box p{margin:0 0 14px;font-size:16px;line-height:1.45;color:#475569}'
+      + '.ck-tipo{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}'
+      + '.ck-tipo button{padding:10px 18px;border-radius:10px;border:2px solid #CBD5E1;background:#fff;font-size:16px;font-weight:600;color:#0a2a4d;cursor:pointer;font-family:inherit}'
+      + '.ck-tipo button.sel{border-color:#0066ff;background:#E6F0FF;color:#0066ff}'
+      + '.ck-car{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 22px;border-radius:12px;border:0;background:#0066ff;color:#fff;font-size:17px;font-weight:700;cursor:pointer;font-family:inherit}'
+      + '.ck-car:disabled{opacity:.6;cursor:wait}'
+      + '.ck-b2{display:inline-flex;align-items:center;justify-content:center;padding:14px 22px;border-radius:12px;border:2px solid #0066ff;background:#fff;color:#0066ff;font-size:17px;font-weight:700;cursor:pointer;font-family:inherit}'
+      + '.ck-o{margin:18px 0 8px;font-size:16px;font-weight:700;color:#0a2a4d}'
+      + '.ck-riga{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid #E2E8F0;font-size:16px;color:#0a2a4d}'
+      + '.ck-riga b{font-size:17px}'
+      + '.ck-riga button{flex:0 0 auto;padding:9px 16px;border-radius:10px;border:1px solid #CBD5E1;background:#fff;color:#0a2a4d;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit}'
+      + '.ck-nota{font-size:15px;color:#64748b;margin-top:12px}'
+      + '.ck-av{font-size:16px;font-weight:600;color:#b91c1c;margin-top:12px}'
+      + '.ck-man{border:2px solid #f59e0b;background:#FFFBEB}'
+      + '.ck-tutto{border:2px solid #16a34a;background:#F0FDF4}'
+      + '.ck-basso{border:2px solid #DC2626;background:#FEF2F2}.ck-basso h3{color:#b91c1c}'
+      + '.ck ul,.ck ol{margin:0;padding-left:22px}.ck li{padding:4px 0;font-size:16px;color:#0a2a4d}'
+      + '.ck-pr{width:100%;border-collapse:collapse;margin-top:6px}'
+      + '.ck-pr th{text-align:left;font-size:14px;color:#64748b;padding:6px 8px;border-bottom:1px solid #E2E8F0;font-weight:600}'
+      + '.ck-pr td{padding:9px 8px;border-bottom:1px solid #f1f5f9;color:#0a2a4d;font-size:16px;vertical-align:top}'
+      + '.ck-pr small{display:block;font-size:14px;color:#64748b}'
+      + '.ck-pr .r{color:#b91c1c;font-weight:700}.ck-pr .m{color:#15803d;font-weight:700}.ck-pr .a{color:#0a2a4d;font-weight:700}'
+      + '.ck-metri label{display:block;font-size:16px;margin:10px 0;color:#0a2a4d}'
+      + '.ck-metri input{display:block;margin-top:6px;width:180px;max-width:100%;padding:10px 12px;font-size:16px;border:1px solid #CBD5E1;border-radius:10px}'
+      + '.ck-pic{font-size:14px;color:#64748b;margin:12px 0 0;padding-left:18px}.ck-pic li{font-size:14px;color:#64748b;padding:2px 0}'
+      + '.ck-due{display:grid;grid-template-columns:1fr 1fr;gap:16px}'
+      + '.ck-fine{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:10px}'
+      + '.ck-attesa{font-size:18px;font-weight:600;color:#0a2a4d}'
+      + '@media(max-width:700px){.ck-due{grid-template-columns:1fr}.ck-box{padding:16px}.ck-car,.ck-b2{width:100%}'
+      + '.ck-riga{flex-wrap:wrap}.ck-riga button{width:100%}.ck-pr th:nth-child(3),.ck-pr td:nth-child(3){display:none}}';
+    document.head.appendChild(st);
+  }
+
+  /* ---------- il controllo ---------- */
+  function monta(box, opts) {
+    if (!box) return;
+    opts = opts || {};
+    stile();
+    var S = { tipo: 'privato', ris: null, metri: {}, prevId: null, prevNome: '', lista: null, occupato: false };
+    box.classList.add('ck');
+
+    function modulo(avviso) {
+      var h = '<div class="ck-box"><h3>Controlla un preventivo</h3>'
+        + '<p>Ti diciamo le voci che mancano, se il prezzo è sotto il prezzario della Regione e ti diamo il capitolato da allegare.</p>'
+        + '<div class="ck-tipo">' + Object.keys(TIPI).map(function (k) { return '<button type="button" data-ck="tipo" data-v="' + k + '"' + (S.tipo === k ? ' class="sel"' : '') + '>' + TIPI[k] + '</button>'; }).join('') + '</div>'
+        + '<input type="file" accept="image/*,application/pdf" multiple hidden data-ck="file">'
+        + '<button type="button" class="ck-car" data-ck="carica">&#128247;&#65039; Carica foto o PDF del preventivo</button>';
+      if (S.lista && S.lista.length) {
+        h += '<div class="ck-o">Oppure uno dei tuoi preventivi:</div>'
+          + S.lista.map(function (p) { return '<div class="ck-riga"><span>' + p.etichetta + '</span><button type="button" data-ck="prev" data-id="' + esc(p.id) + '">Controlla</button></div>'; }).join('');
+      }
+      h += (avviso ? '<div class="ck-av" role="alert">' + esc(avviso) + '</div>' : '')
+        + '<div class="ck-nota">Fino a 3 controlli al giorno, gratis.</div></div>';
+      box.innerHTML = h;
+    }
+    function attesa() {
+      box.innerHTML = '<div class="ck-box"><div class="ck-attesa">Emilia sta leggendo il preventivo… ci vogliono circa 20 secondi.</div></div>';
+    }
+
+    function riquadroPrezzo(r) {
+      if (!r.voci || !r.voci.length) return '';
+      var c = window.capitolatoConto.confronta(r, S.metri), t = c.tot, h = '', cls = 'ck-box', tit;
+      if (r.confronto === 'non_riuscito') return '<div class="ck-box"><h3>Il prezzo</h3><p>Il confronto col prezzario adesso non è riuscito. Il resto è valido.</p></div>';
+      if (t.esito) {
+        if (t.esito.zona === 'basso') { cls += ' ck-basso'; tit = 'Il tuo prezzo è più basso del ' + Math.abs(t.esito.pct) + '%'; }
+        else if (t.esito.zona === 'alto') tit = 'Il tuo prezzo è più alto del ' + t.esito.pct + '%';
+        else tit = 'Il tuo prezzo è nella media';
+      } else tit = 'Il prezzo';
+      h += '<div class="' + cls + '" data-ck="prezzo"><h3>' + esc(tit) + '</h3>';
+      if (t.esito) {
+        h += '<p>Tu ' + euro(t.prev) + ', prezzario Regione ' + esc(r.regione) + ' ' + r.anno + ' ' + euro(t.rif) + ' (senza IVA).'
+          + (t.esito.zona === 'basso' ? ' Controlla di non lavorare in perdita.' : '') + '</p>';
+        if (t.parziale) h += '<p>Il totale conta solo le voci che si trovano nel prezzario.</p>';
+      } else {
+        var perche = { metri: 'Per confrontare il prezzo servono le misure: scrivile qui sotto.', corpo: 'Il preventivo ha un prezzo unico e non tutte le voci sono nel prezzario: il totale non si può confrontare.', nessuna: 'Nel preventivo non abbiamo trovato prezzi da confrontare col prezzario.' };
+        h += '<p>' + esc(perche[t.perche] || perche.nessuna) + '</p>';
+      }
+      if (c.chiediMetri.length) {
+        h += '<div class="ck-metri">' + c.chiediMetri.map(function (v) {
+          return '<label>' + esc(v.testo) + ' — quanti ' + esc(v.prezzario.unita) + '?<input type="text" inputmode="decimal" data-n="' + v.n + '" value="' + (S.metri[v.n] ? String(S.metri[v.n]).replace('.', ',') : '') + '"></label>';
+        }).join('') + '<button type="button" class="ck-b2" data-ck="rifai">Confronta il prezzo</button></div>';
+      }
+      var righe = c.voci.filter(function (x) { return x.v.prezzario; });
+      if (righe.length) {
+        h += '<table class="ck-pr"><tr><th>Voce</th><th>Tuo prezzo</th><th>Prezzario</th><th></th></tr>' + righe.map(function (x) {
+          var p = x.v.prezzario, e = x.esito;
+          var em = !e ? '' : e.zona === 'media' ? '<span class="m">nella media</span>' : e.zona === 'alto' ? '<span class="a">+' + e.pct + '%</span>' : '<span class="r">−' + Math.abs(e.pct) + '%</span>';
+          return '<tr><td>' + esc(x.v.testo) + '<small>voce ' + esc(p.codici.join(', ')) + ' · ' + euro2(p.prezzo) + ' al ' + esc(p.unita) + '</small></td>'
+            + '<td>' + (x.imp != null ? euro(x.imp) : '—') + '</td><td>' + (x.rif != null ? euro(x.rif) : '—') + '</td><td>' + em + '</td></tr>';
+        }).join('') + '</table>';
+      }
+      h += '<ul class="ck-pic"><li>Confronto indicativo, prezzi senza IVA.</li>'
+        + (r.tipo === 'ente' ? '<li>Per un ente pubblico il prezzario della Regione è il riferimento.</li>'
+          : '<li>Il prezzario è fatto per i lavori pubblici: per i privati di solito è più alto dei prezzi di mercato.</li>')
+        + (r.regione === 'Lazio' ? '<li>Per ora c\'è il prezzario del Lazio (' + r.anno + '). Le altre regioni arrivano presto.</li>' : '')
+        + '</ul></div>';
+      return h;
+    }
+
+    function disegna() {
+      var r = S.ris, h = '<div class="ck-fine"><button type="button" class="ck-b2" data-ck="nuovo">&larr; Controlla un altro preventivo</button></div>';
+      if (r.voci && r.voci.length) {
+        h += r.mancano.length
+          ? '<div class="ck-box ck-man"><h3>Nel preventivo ' + (r.mancano.length === 1 ? 'manca 1 voce' : 'mancano ' + r.mancano.length + ' voci') + '</h3><p>Aggiungile: così il cliente non discute dopo.</p><ul>'
+            + r.mancano.map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('') + '</ul></div>'
+          : '<div class="ck-box ck-tutto"><h3>Nel preventivo ci sono tutti i lavori</h3><p>Non manca nessuno dei passaggi qui sotto.</p></div>';
+      }
+      if (r.da_chiarire && r.da_chiarire.length) {
+        h += '<div class="ck-box ck-man"><h3>Il preventivo non dice come verrà fatto</h3><p>Scrivi questi dettagli: così il cliente non si immagina un lavoro diverso.</p><ul>'
+          + r.da_chiarire.map(function (d) { return '<li><b>' + esc(d.voce) + '</b> — non dice ' + esc(d.manca) + '.</li>'; }).join('') + '</ul></div>';
+      }
+      h += riquadroPrezzo(r);
+      h += '<div class="ck-due"><div class="ck-box"><h3>I lavori, in ordine</h3><ol>' + r.passaggi.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ol></div>'
+        + '<div class="ck-box"><h3>Come deve venire</h3><ul>' + r.come_deve_venire.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul></div></div>';
+      h += '<div class="ck-fine"><button type="button" class="ck-car" data-ck="pdf">Scarica il capitolato PDF per il cliente</button>'
+        + (S.prevId && typeof opts.mettiNelPreventivo === 'function' ? '<button type="button" class="ck-b2" data-ck="metti">Mettilo nel capitolato del preventivo ' + esc(S.prevNome) + '</button>' : '')
+        + '</div><div class="ck-nota">Oggi ti ' + (r.restano === 1 ? 'resta 1 controllo.' : 'restano ' + r.restano + ' controlli.') + '</div>';
+      box.innerHTML = h;
+    }
+
+    async function manda(corpo) {
+      if (S.occupato) return;
+      S.occupato = true; attesa();
+      try { box.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
+      var d;
+      try {
+        var tok = opts.token ? await opts.token() : '';
+        if (!tok) { S.occupato = false; return modulo('Sei uscito dal tuo account. Rientra e riprova.'); }
+        if (!(await conto())) { S.occupato = false; return modulo('Non riesco a partire: controlla la connessione e riprova.'); }
+        corpo.tipo = S.tipo; corpo.regione = 'Lazio';
+        var rs = await fetch('/.netlify/functions/capitolato', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tok }, body: JSON.stringify(corpo) });
+        d = await rs.json().catch(function () { return { error: 'Risposta non valida, riprova.' }; });
+      } catch (e) { d = { error: 'Connessione persa. Riprova.' }; }
+      S.occupato = false;
+      if (!d || !d.ok) return modulo((d && d.error) || 'Qualcosa non è andato, riprova.');
+      S.ris = d; S.metri = {};
+      disegna();
+    }
+
+    function testoDaVoci() {
+      var r = S.ris, v = [];
+      v.push({ titolo: 'I lavori, in ordine', cosa: r.passaggi.map(function (p, i) { return (i + 1) + '. ' + p; }).join('\n'), materiali: '', compreso: '', escluso: '' });
+      v.push({ titolo: 'Come deve venire il lavoro finito', cosa: r.come_deve_venire.map(function (p) { return '- ' + p; }).join('\n'), materiali: '', compreso: '', escluso: '' });
+      return v;
+    }
+
+    async function pdf() {
+      var r = S.ris; if (!r) return;
+      if (!(await jspdf())) { modulo('Il PDF non si è caricato: controlla la connessione.'); return; }
+      var L = window.capitolatoConto.latino;
+      var doc = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4' }), y = 18, M = 16, W = 178;
+      function riga(t, size, bold, colore) {
+        doc.setFont('helvetica', bold ? 'bold' : 'normal'); doc.setFontSize(size || 11); doc.setTextColor(colore || '#0a2a4d');
+        doc.splitTextToSize(L(t), W).forEach(function (l) { if (y > 280) { doc.addPage(); y = 18; } doc.text(l, M, y); y += (size || 11) * 0.45; });
+      }
+      var nome = '';
+      try { nome = opts.nomeImpresa ? String((await opts.nomeImpresa()) || '').trim() : ''; } catch (e) { nome = ''; }
+      riga('Capitolato dei lavori', 20, true, '#ff8800'); y += 1;
+      if (nome) riga(nome, 13, true);
+      riga((r.lavoro || '') + ' - ' + TIPI[r.tipo] + ' - ' + new Date().toLocaleDateString('it-IT'), 12, false); y += 4;
+      riga('I lavori, in ordine', 14, true); r.passaggi.forEach(function (p, i) { riga((i + 1) + '.  ' + p); }); y += 4;
+      riga('Come deve venire il lavoro finito', 14, true); r.come_deve_venire.forEach(function (p) { riga('-  ' + p); }); y += 10;
+      riga('Firma dell\'impresa  ______________________          Firma del cliente  ______________________', 11); y += 6;
+      riga('Preparato con TrovaImpresa - trovaimpresa.com', 9, false, '#5f6c7b');
+      doc.save('capitolato-' + String(r.lavoro || 'lavori').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.pdf');
+    }
+
+    box.addEventListener('click', async function (e) {
+      var t = e.target.closest('[data-ck]'); if (!t || !box.contains(t)) return;
+      var a = t.getAttribute('data-ck');
+      if (a === 'tipo') { S.tipo = t.getAttribute('data-v'); [].forEach.call(box.querySelectorAll('[data-ck="tipo"]'), function (x) { x.classList.toggle('sel', x === t); }); return; }
+      if (a === 'carica') { var f = box.querySelector('[data-ck="file"]'); if (f) f.click(); return; }
+      if (a === 'nuovo') { S.ris = null; S.prevId = null; return modulo(); }
+      if (a === 'pdf') return pdf();
+      if (a === 'metti') { if (S.prevId && opts.mettiNelPreventivo) opts.mettiNelPreventivo(S.prevId, testoDaVoci()); return; }
+      if (a === 'rifai') {
+        [].forEach.call(box.querySelectorAll('.ck-metri input'), function (i) {
+          var x = window.numeroItaliano ? window.numeroItaliano(i.value) : parseFloat(String(i.value).replace(/\./g, '').replace(',', '.'));
+          if (x > 0) S.metri[i.getAttribute('data-n')] = x; else delete S.metri[i.getAttribute('data-n')];
+        });
+        disegna();
+        var p = box.querySelector('[data-ck="prezzo"]'); if (p) try { p.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (er) {}
+        return;
+      }
+      if (a === 'prev') {
+        var id = t.getAttribute('data-id');
+        var p2 = (S.lista || []).find(function (x) { return String(x.id) === String(id); });
+        if (!p2) return;
+        var testo = '';
+        try { testo = typeof p2.testo === 'function' ? await p2.testo() : p2.testo; } catch (er) { testo = ''; }
+        if (!testo || testo.trim().length < 8) return modulo('Questo preventivo non ha voci da controllare.');
+        S.prevId = p2.id; S.prevNome = p2.corto || '';
+        return manda({ preventivo: testo });
+      }
+    });
+    box.addEventListener('change', async function (e) {
+      var inp = e.target; if (!inp || inp.getAttribute('data-ck') !== 'file') return;
+      var fs = [].slice.call(inp.files || [], 0, 4); if (!fs.length) return;
+      if (!(await conto())) return modulo('Non riesco a partire: controlla la connessione e riprova.');
+      var C = window.capitolatoConto, lista;
+      try { lista = await Promise.all(fs.map(function (f) { return /pdf$/i.test(f.type) || /\.pdf$/i.test(f.name) ? C.leggiPdf(f) : C.leggiFoto(f); })); }
+      catch (er) { return modulo(er && er.message === 'grande' ? 'Il PDF è troppo grande (più di 4 MB). Prova con le foto delle pagine.' : 'Non riesco ad aprire questo file. Prova con una foto.'); }
+      S.prevId = null;
+      manda({ file: lista.map(function (x) { return { tipo: x.tipo, dati: x.dati }; }) });
+    });
+
+    modulo();
+    if (typeof opts.preventivi === 'function') {
+      Promise.resolve().then(opts.preventivi).then(function (l) {
+        S.lista = Array.isArray(l) ? l : null;
+        if (!S.ris && !S.occupato && S.lista && S.lista.length) modulo();
+      }, function () {});
+    }
+  }
+
+  /* i PANNELLI (impresa, artigiano, professionisti): showSection('capitolato')
+     chiama questa. Monta una volta sola dentro #ck-pannello. `sb` e
+     `impresaCorrente` sono del pannello (const/let globali della pagina). */
+  function pannello() {
+    var box = document.getElementById('ck-pannello');
+    if (!box || box.getAttribute('data-montato')) return;
+    box.setAttribute('data-montato', '1');
+    monta(box, {
+      token: async function () {
+        try { var r = await sb.auth.getSession(); return (r && r.data && r.data.session && r.data.session.access_token) || ''; } catch (e) { return ''; }
+      },
+      nomeImpresa: function () {
+        try { return (impresaCorrente && (impresaCorrente.nome_attivita || impresaCorrente.nome)) || ''; } catch (e) { return ''; }
+      }
+    });
+  }
+
+  window.capitolatoImpresa = { monta: monta, pannello: pannello };
+  /* anche quando la scheda si riapre col tasto «indietro» (onpopstate non chiama showSection) */
+  function guarda() {
+    var sec = document.getElementById('sec-capitolato'); if (!sec || !window.MutationObserver) return;
+    new MutationObserver(function () { if (sec.classList.contains('active')) pannello(); }).observe(sec, { attributes: true, attributeFilter: ['class'] });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', guarda); else guarda();
+})();

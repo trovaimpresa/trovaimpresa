@@ -287,5 +287,10 @@
     });
     $('cp-pdf').addEventListener('click', function (e) { e.preventDefault(); pdf(); });
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', avvia); else avvia();
+  /* 19 dic 2026 — il capitolato PER LE IMPRESE (js/capitolato-impresa.js, gestionale e
+     pannelli) usa QUESTI pezzi: il conto e la lettura dei file stanno in un posto solo. */
+  window.capitolatoConto = { confronta: confronta, esito: esito, netto: netto, MEDIA_PCT: MEDIA_PCT, leggiFoto: leggiFoto, leggiPdf: leggiPdf, latino: latino };
+  /* la pagina capitolato.html c'e' solo li': altrove questo file da' solo i pezzi */
+  function parti() { if (document.getElementById('cp-modulo')) avvia(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', parti); else parti();
 })();

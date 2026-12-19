@@ -24,6 +24,14 @@
 //     che non e' un passaggio del lavoro viene buttata.
 //   - Il testo del cliente non finisce mai dentro le istruzioni.
 //
+// IMPRESE REGISTRATE (19 dic 2026, gestionale e pannelli — js/capitolato-impresa.js):
+//   arrivano con «Authorization: Bearer <token di Supabase>». Il token si
+//   controlla qui (auth.getUser): se vale, il tetto di 3 al giorno si conta
+//   PER UTENTE ('U:'+id al posto di telefono e indirizzo di rete), cosi' due
+//   impiegati nello stesso ufficio non si rubano le prove. Se il token non
+//   vale: 401, niente prove contate. Solo loro possono mandare «preventivo»:
+//   il testo di un preventivo scritto nel gestionale (niente foto).
+//
 // VARIABILI NETLIFY: ANTHROPIC_API_KEY, SUPABASE_URL, SUPABASE_SERVICE_KEY
 // (facoltative) CAPITOLATO_TETTO_DISPOSITIVO (3) · CAPITOLATO_TETTO_IP (10)
 //               CAPITOLATO_TETTO_GIORNO (300)
@@ -96,6 +104,11 @@ export function unitaNorma(u) {
 }
 /* «1.020,50» → 1020.5 ; «12.5» → 12.5 (solo se c'e' la virgola i punti sono migliaia) */
 const num = v => { const x = typeof v === 'string' ? (v.indexOf(',') >= 0 ? +v.replace(/[^0-9,]/g, '').replace(',', '.') : +v.replace(/[^0-9.]/g, '')) : +v; return isFinite(x) && x > 0 ? x : null; };
+/* il preventivo scritto nel gestionale: si tengono gli a capo (una riga = una voce) */
+export function testoPreventivo(v) {
+  return String(v == null ? '' : v).replace(/\r/g, '').replace(/[\u0000-\u0008\u000b-\u001f]/g, ' ')
+    .split('\n').map(r => r.replace(/\s+/g, ' ').trim()).filter(Boolean).join('\n').slice(0, 12000);
+}
 const testo = (v, n) => String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, n || 200);
 
 export function pulisciLettura(d) {
@@ -187,17 +200,28 @@ export default async function (req, context) {
 
   let corpo;
   try { corpo = JSON.parse((await req.text()) || '{}'); } catch { return rispondi(400, { error: 'Richiesta non valida.' }); }
+  const gettone = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '').trim();
   const tipo = TIPI[corpo.tipo] ? corpo.tipo : 'privato';
   const regione = REGIONI[corpo.regione] ? corpo.regione : 'Lazio';
   const scritto = testo(corpo.testo, 2000);
   const file = (Array.isArray(corpo.file) ? corpo.file : []).slice(0, 4).filter(f => f && typeof f.dati === 'string'
     && /^(image\/(jpeg|png|webp)|application\/pdf)$/.test(f.tipo || ''));
-  if (!file.length && scritto.length < 8) return rispondi(400, { error: 'Carica il preventivo oppure scrivi il lavoro in due righe.' });
+  if (!file.length && scritto.length < 8 && !(gettone && String(corpo.preventivo || '').trim().length >= 8)) return rispondi(400, { error: 'Carica il preventivo oppure scrivi il lavoro in due righe.' });
   if (file.reduce((s, f) => s + f.dati.length, 0) > MAX_BYTE) return rispondi(413, { error: 'Il file è troppo grande. Prova con una foto per pagina.' });
-  const dispositivo = testo(corpo.dispositivo, 60) || 'senza';
-  const ip = testo((context && context.ip) || req.headers.get('x-nf-client-connection-ip') || (req.headers.get('x-forwarded-for') || '').split(',')[0], 60) || 'sconosciuto';
+  let dispositivo = testo(corpo.dispositivo, 60) || 'senza';
+  let ip = testo((context && context.ip) || req.headers.get('x-nf-client-connection-ip') || (req.headers.get('x-forwarded-for') || '').split(',')[0], 60) || 'sconosciuto';
 
   const sb = createClient(URL_SB, SERVIZIO, { auth: { persistSession: false } });
+
+  // ---- impresa registrata? (token di Supabase) → il tetto si conta per utente
+  let utente = null;
+  if (gettone) {
+    try { const { data, error } = await sb.auth.getUser(gettone); if (!error && data && data.user) utente = data.user.id; } catch (e) { utente = null; }
+    if (!utente) return rispondi(401, { error: 'Sei uscito dal tuo account. Rientra e riprova.' });
+    dispositivo = ip = 'U:' + utente;
+  }
+  const preventivo = utente ? testoPreventivo(corpo.preventivo) : '';
+  const haPrev = !!(file.length || preventivo);
 
   // ---- il tetto di oggi, PRIMA dell'AI
   let conto;
@@ -219,8 +243,9 @@ export default async function (req, context) {
     const contenuto = file.map(f => f.tipo === 'application/pdf'
       ? { type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: f.dati } }
       : { type: 'image', source: { type: 'base64', media_type: f.tipo, data: f.dati } });
-    contenuto.push({ type: 'text', text: file.length ? ('Questo è il preventivo.' + (scritto ? ' Il cliente aggiunge: ' + scritto : '')) : ('Il lavoro, scritto dal cliente: ' + scritto) });
-    lettura = pulisciLettura(await chiediAI(MODELLO_LEGGE, istruzioniLettura(tipo, !!file.length), contenuto, 5000, 22000));
+    if (preventivo) contenuto.push({ type: 'text', text: 'Questo è il preventivo, scritto nel gestionale:\n' + preventivo });
+    contenuto.push({ type: 'text', text: file.length ? ('Questo è il preventivo.' + (scritto ? ' Il cliente aggiunge: ' + scritto : '')) : preventivo ? 'Leggi il preventivo qui sopra.' : ('Il lavoro, scritto dal cliente: ' + scritto) });
+    lettura = pulisciLettura(await chiediAI(MODELLO_LEGGE, istruzioniLettura(tipo, haPrev), contenuto, 5000, 22000));
   } catch (e) {
     console.error('[capitolato] lettura:', e && e.message);
     await restituisci();
@@ -230,7 +255,7 @@ export default async function (req, context) {
     await restituisci();
     return rispondi(422, { error: 'Non sembra un preventivo di lavori. Carica una foto chiara del preventivo, oppure scrivi il lavoro.' });
   }
-  if (!file.length) { lettura.voci = []; lettura.mancano = []; lettura.da_chiarire = []; lettura.totale = null; }
+  if (!haPrev) { lettura.voci = []; lettura.mancano = []; lettura.da_chiarire = []; lettura.totale = null; }
 
   // ---- 2. le voci VERE del prezzario e la scelta (se va male: capitolato senza confronto)
   let voci = lettura.voci.map(v => Object.assign({}, v, { prezzario: null }));
@@ -256,7 +281,7 @@ export default async function (req, context) {
   /* quali lavori arrivano (solo il nome, niente dati di persone): ogni mese
      Alex detta i passaggi dei lavori piu' chiesti. Se non riesce, pazienza. */
   const dettato = Object.keys(PASSAGGI_ALEX).some(k => PASSAGGI_ALEX[k].join('|') === lettura.passaggi.join('|'));
-  await sb.from('capitolato_lavori').insert({ lavoro: lettura.lavoro || '(senza nome)', tipo, con_preventivo: !!file.length, dettato_da_alex: dettato })
+  await sb.from('capitolato_lavori').insert({ lavoro: lettura.lavoro || '(senza nome)', tipo, con_preventivo: haPrev, dettato_da_alex: dettato })
     .then(() => {}, () => {});
 
   delete lettura.voci;
