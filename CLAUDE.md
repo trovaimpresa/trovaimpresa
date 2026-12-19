@@ -27,7 +27,12 @@ formazione, legge con fatica → risposte corte, passi numerati, numeri tra →�
    rifiutato: si lavora in un clone pubblico e si chiede ad Alex il permesso
    («pubblica»), poi si riprova.
 2. **Leggere** `LAVORI-APERTI.md` (corto: solo i lavori aperti).
-3. **La cartella di Alex** sul suo PC: `C:\Users\Utente\Downloads\trovaimpresa`
+3. **I banchi di prova anche dal telefono** (dal 19 dic 2026): stanno nel repo
+   PRIVATO `trovaimpresa/trovaimpresa-prove`. `add_repo` (push), clone in
+   `/home/claude/trovaimpresa-prove`, poi
+   `cp -r /home/claude/trovaimpresa-prove/prove-claude /home/claude/trovaimpresa/`.
+   Se un banco cambia, si aggiorna anche lì. Niente chiavi segrete in quel repo.
+   **La cartella di Alex** sul suo PC: `C:\Users\Utente\Downloads\trovaimpresa`
    (in Cowork `$HOME/mnt/trovaimpresa`). Serve per i banchi in `prove-claude/`
    (in `.gitignore`: NON c'è nel clone) e per allinearla dopo il push.
    ⛔ Se non è collegata si chiede l'accesso a QUELLA cartella, non si cerca in giro.
