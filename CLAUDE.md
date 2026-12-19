@@ -200,6 +200,7 @@ formazione, legge con fatica → risposte corte, passi numerati, numeri tra →�
 - Emoji: col selettore di variante (`⚒️`, `🖼️`); le emoji le disegna Windows → quadratini.
 - `type="number"` non protegge i soldi; i numeri col punto delle migliaia («1.500,50») vanno letti apposta.
 - **Soldi**: l'importo di riga si arrotonda a 2 decimali PRIMA di sommare; si somma quello che si stampa; la formula sta in un posto solo.
+- **Guadagno di un lavoro** (19 dic 2026): sta in DUE posti, il browser (`margineLavoro` + `caricaManodopera` in `js/gest-ore-spese.js`) e Emilia (`chat_guadagno_lavori` su Supabase). Si cambiano insieme e si prova con `node tools/banco-guadagno-lavori.mjs` (poi il suo `.sql` su Supabase: deve dire BANCO OK).
 - Una regola o una frase che sta in più posti si sistema in TUTTI (contarli con `grep`, togliendo i commenti).
 - Il codice già morto prima non si tocca; una funzione si toglie solo se il nome non compare più da nessuna parte.
 - CSS: `:not(#id)` pesa come un id; `css/mobile.css` con `max-width:100%` rompe i fumetti Leaflet.

@@ -1328,6 +1328,17 @@ const STRUMENTI = [
     description: 'Dà la LIQUIDITÀ dei prossimi 30 giorni del reparto aperto: quanti soldi dovrebbero ENTRARE (fatture emesse e non pagate, divise per scadenza: già scadute, entro 7 giorni, da 8 a 14, da 15 a 30) e quanti dovrebbero USCIRE (fatture dei fornitori da pagare, stessa divisione), più il saldo previsto.',
     input_schema: { type:'object', properties: {} }
   },
+  /* 19 dic 2026 — IL GUADAGNO DI OGNI LAVORO (chiesto da Alex): lo stesso conto
+     della scheda del lavoro, del Report e del Riepilogo, fatto dalla funzione
+     `chat_guadagno_lavori` su Supabase (sql/2026-12-19-chat-guadagno-lavori.sql).
+     Banco: tools/banco-guadagno-lavori.mjs (browser contro database). */
+  {
+    name: 'guadagno_lavori',
+    description: 'Dà QUANTO SI GUADAGNA O SI PERDE su ogni lavoro del reparto aperto, con lo stesso conto della scheda del lavoro e del Report: prezzo del lavoro + rimborso spese messo in fattura − spese (anche con la carta) − fatture dei fornitori − manodopera (ore × costo orario di chi le ha fatte). Prima i lavori che vanno peggio. Con `parola` cerca nel nome del lavoro o del cliente («Rossi», «bagno»). USALO per «quanto guadagno su…», «ci sto rimettendo?», «quali lavori sono in perdita», «quanto mi è rimasto del cantiere…», «quale lavoro rende di più».',
+    input_schema: { type:'object', properties: {
+      parola: { type:'string', description:'una parola del nome del lavoro o del cliente; vuota = tutti i lavori' },
+      quanti: { type:'integer', description:'quanti lavori al massimo (15 se non lo dici, massimo 30)' } } }
+  },
   {
     name: 'cerca_per_nome',
     description: 'Cerca una parola nel nome o nel titolo delle cose di un tipo, dentro il reparto aperto. Usalo quando l\'utente nomina un cliente, un lavoro o un documento.',
@@ -1335,7 +1346,7 @@ const STRUMENTI = [
   },
   {
     name: 'dentro_al_documento',
-    description: 'Dà quello che sta DENTRO un documento preciso: le righe di una fattura o di un preventivo, le spese di un lavoro, le voci di un computo. Serve l\'id del documento, che devi aver letto prima con elenco_cose o cerca_per_nome. Usalo per domande come «cosa c\'è dentro la fattura 14» o «quanto è costato quel cantiere».',
+    description: 'Dà quello che sta DENTRO un documento preciso: le righe di una fattura o di un preventivo, le spese di un lavoro, le voci di un computo. Serve l\'id del documento, che devi aver letto prima con elenco_cose o cerca_per_nome. Usalo per domande come «cosa c\'è dentro la fattura 14» o «quali spese ho messo in quel cantiere». Per «quanto ci guadagno / quanto mi è costato in tutto» usa `guadagno_lavori`.',
     input_schema: {
       type: 'object',
       properties: {
@@ -1657,10 +1668,19 @@ function letturaAnticipata(domanda) {
   if (/(\boggi\b|domani|stamattina|settiman|prossimi giorni|in calendario|calendario|agenda|in ritardo|da fare|devo fare|dimenticat)/.test(d)) {
     fuori.push({ name: 'agenda', input: {} });
   }
-  if (nonPagate || /(incass|fatturat|guadagn|soldi|liquidit|quanto (ho|mi)|preventiv\w* in attesa)/.test(d)) {
+  /* «su Rossi», «sul bagno», «col cliente Bianchi»: si parla di UNA cosa precisa (non dei lavori in generale) */
+  const unNome = /\b(su|sul|sulla|sullo|sull'|sui|sugli|col|con il|con la|nel|nella|nello) (?!(i |miei |tutti i |questi |quei )?lavori\b|quest)\S/.test(d);
+  if (nonPagate || /(incass|fatturat|soldi|liquidit|quanto (ho|mi)|preventiv\w* in attesa)/.test(d) || (/guadagn/.test(d) && !unNome && !/(lavor|cantier)/.test(d))) {
     fuori.push({ name: 'soldi_del_reparto', input: {} });
   }
   if (nonPagate) fuori.push({ name: 'elenco_cose', input: { cosa: 'fatture', stato: 'emessa', prima_le_prossime: true } });
+  /* 19 dic 2026 — il guadagno dei lavori. Si legge in anticipo SOLO la domanda
+     senza un nome («ci sto rimettendo?», «quali lavori sono in perdita?»): con
+     un nome («su Rossi», «sul bagno») la parola la sceglie l'AI (un giro), se no
+     arriverebbe l'elenco dei peggiori e Rossi potrebbe non esserci. */
+  if (/(rimett|in perdita|perdend|ci perdo|margin|quale lavor\w* rend|quali lavor\w* rend|lavor\w* (va|vanno) (male|bene)|guadagn\w* (sui|nei) (miei )?lavori)/.test(d) && !unNome) {
+    fuori.push({ name: 'guadagno_lavori', input: {} });
+  }
   const mq = /^quant[ie] (clienti|preventivi|lavori|fatture|fornitori|mezzi|computi) ho\b[ ?!.]*$/.exec(d);
   if (mq) fuori.push({ name: 'conta_cose', input: { cosa: mq[1] } });
   return fuori.slice(0, 3);
@@ -1986,6 +2006,8 @@ function istruzioniFisse(ruolo) {
     // 24 nov 2026 (studio, voce Chat) — «cosa deve fare Giulia?» prendeva le pratiche di tutti.
     'COSA DEVE FARE UNA PERSONA («cosa deve fare Giulia», «i lavori di Marco», «quante ore ha fatto»): 1) trova il suo id con `cerca_per_nome` su operatori; 2) `elenco_cose` su lavori con `persona` = quell\'id, `escludi_stato` «fatto» e `prima_le_prossime`; per le ore `elenco_cose` su ore con `persona`. ⛔ Non rispondere con le cose degli altri: se non ha niente, di\' che non ha niente assegnato.',
     '⛔ LIQUIDITÀ A 30 GIORNI («quanti soldi entrano e escono», «come sto messo», «riesco a pagare i fornitori?»): chiama `liquidita_30_giorni` e rispondi con questo schema, righe corte, importi in euro con i punti (1.250,00 €):\n**ENTRANO** (fatture da incassare)\n- già scadute: N fatture, X € ← sono i soldi da rincorrere\n- entro 7 giorni: …\n- da 8 a 14 giorni: …\n- da 15 a 30 giorni: …\n**ESCONO** (fornitori da pagare)\n- già scadute / entro 7 giorni / 8-14 / 15-30, uguale\n**SALDO PREVISTO a 30 giorni**: quello che dice il campo `saldo_previsto_30_giorni` (le scadute NON ci sono dentro, dillo).\nSaltare le righe a zero. Una riga finale di consiglio vera e semplice (per esempio «ti conviene sollecitare le fatture già scadute prima di pagare X»). ⛔ Dì sempre in una riga che sono le SCADENZE scritte nel gestionale, non il conto in banca: i soldi veri in banca non li vedi. Non inventare importi e non sommare a mano. GLI IMPORTI DELLE ENTRATE SONO QUELLI CHE ARRIVANO DAVVERO, al netto di un\'eventuale ritenuta: possono essere più bassi del totale scritto sulla fattura (es. 2.345 € incassati su una fattura da 2.745 € con ritenuta di 400 €). Se parli di una fattura precisa e i due numeri sono diversi, dì in mezza riga «incasso netto, dopo la ritenuta». Se ci sono fatture già scadute, offri di scrivere i solleciti.',
+    // 19 dic 2026 — il guadagno di ogni lavoro (chiesto da Alex: «su Rossi stai perdendo 300 €»)
+    '⛔ GUADAGNO DI UN LAVORO («quanto guadagno su Rossi», «ci sto rimettendo?», «quali lavori sono in perdita», «quanto mi è rimasto del bagno»): chiama `guadagno_lavori` (con `parola` se nomina un lavoro o un cliente). I numeri sono già fatti: NON rifare i conti e NON sommare a mano. Rispondi così, righe corte: prima la frase che conta, col segno chiaro («Su Bagno Rossi guadagni 1.250,00 €» oppure «Su Tetto Bianchi stai perdendo 300,00 €»), poi da dove viene, una voce per riga e solo quelle diverse da zero: prezzo, rimborso spese in fattura, spese, fatture dei fornitori, manodopera (con le ore). Qui NON mettere la parentesi con l\'imponibile: il prezzo del lavoro è quello scritto nella sua scheda. Se `senza_prezzo` è vero di\' che il lavoro non ha il prezzo scritto e che va messo nella scheda del lavoro, se no il conto esce in perdita. Se `ore_contate_alla_media` è più di zero di\' che quelle ore sono contate al costo medio della squadra perché manca chi le ha fatte o il suo costo orario (si scrive nella scheda della persona). Se nessun lavoro corrisponde alla parola, dillo e non inventare. Senza parola: di\' quanti lavori sono in perdita e nomina i peggiori (al massimo 5). Il dettaglio completo sta nella scheda del lavoro (riquadro sotto le spese) e nel Report.',
     'QUANTO VALE UN DOCUMENTO PRECISO invece sta in `fatture_totali` e `preventivi_totali`. Si legge la fattura (o il preventivo) e poi il suo totale, e si incrociano per id: `fatture_totali.fattura_id` e\' l\'`id` della fattura, `preventivi_totali.preventivo_id` e\' l\'`id` del preventivo. Lo stesso vale per le ore: `ore.operatore_id` e\' l\'`id` della persona della squadra, `ore.lavoro_id` e\' l\'`id` del lavoro.',
     'Quando dici una cifra, dì SEMPRE tutte e due: il totale con l\'IVA (quello che il cliente bonifica) e, fra parentesi, l\'imponibile. Esempio: «9.760,00 € (8.000,00 € imponibile)».',
     'Nelle fatture da incassare, se «gia_ricevuto» è più di zero il cliente ha già dato un acconto: dì quanto ha già dato e quanto RESTA da incassare («resta_da_incassare»), non solo il totale delle fatture. Accanto al resto NON mettere la parentesi con l\'imponibile: il resto non ha un imponibile suo.',
@@ -2682,6 +2704,13 @@ export default async function (req) {
              col client dell'ISCRITTO (dentro si prende chi chiede da auth.uid()) */
           var rl = await chiamaRpc(dati, 'chat_liquidita', { p_mestiere: mestiere_id });
           esito = rl.errore ? { errore: rl.errore } : (rl.dati || { errore: 'nessun conto' });
+        } else if (t.name === 'guadagno_lavori') {
+          /* ⛔ il conto lo fa `chat_guadagno_lavori` su Supabase, col client
+             dell'ISCRITTO (dentro: auth.uid() e il reparto deve essere suo).
+             Qui non si somma niente. */
+          var rg = await chiamaRpc(dati, 'chat_guadagno_lavori', { p_mestiere: mestiere_id,
+            p_parola: (inp.parola ? String(inp.parola).slice(0, 60) : null), p_quanti: inp.quanti || 15 });
+          esito = rg.errore ? { errore: rg.errore } : (rg.dati || { errore: 'nessun conto' });
         } else if (t.name === 'soldi_del_reparto') {
           /* ⛔ i conti li fa `chat_soldi` su Supabase, che a sua volta legge
              la vista `gest_fatture_totali`: la formula dei soldi resta in un
