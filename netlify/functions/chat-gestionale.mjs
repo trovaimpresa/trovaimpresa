@@ -1626,6 +1626,46 @@ const STRUMENTI_IN_MEMORIA = STRUMENTI.map(function (t, i) {
    Le date le conta il server (giorni_da_oggi), non il modello.
    ⚠️ Un pezzo che non risponde non ferma gli altri: si scrive il suo errore.
    --------------------------------------------------------------------- */
+/* 19 dic 2026 — accanto a ogni fattura dell'elenco il suo TOTALE e quanto
+   RESTA da incassare (dalla vista gest_fatture_totali, la formula sta li').
+   Senza, per un sollecito l'AI faceva un giro in piu' solo per l'importo. */
+async function conTotaliFatture(clientDati, uid, reparto, righe) {
+  if (!Array.isArray(righe) || !righe.length || !reparto) return righe;
+  try {
+    const ids = righe.map(function (x) { return String(x.id); }).filter(Boolean).slice(0, RIGHE_MAX);
+    const rt = await esegui(clientDati, { tabella: 'gest_fatture_totali', campi: 'fattura_id,totale_documento,resto',
+      filtri: { user_id: uid, mestiere_id: reparto }, dentro: { campo: 'fattura_id', valori: ids },
+      senzaCestino: false, limite: RIGHE_MAX, soloConta: false });
+    if (rt.errore || !rt.righe) return righe;
+    const per = {};
+    rt.righe.forEach(function (t) { per[String(t.fattura_id)] = t; });
+    return righe.map(function (x) {
+      const t = per[String(x.id)];
+      return t ? Object.assign({}, x, { totale: t.totale_documento, resta_da_incassare: t.resto }) : x;
+    });
+  } catch (e) { return righe; }
+}
+
+/* ⛔ 19 dic 2026 — LETTURA ANTICIPATA: quali attrezzi il server chiama da
+   solo PRIMA del primo giro di AI. Solo letture (mai moduli), al massimo 3.
+   Le domande «come faccio / dove si…» non leggono niente: sono di manuale. */
+function letturaAnticipata(domanda) {
+  const d = String(domanda || '').toLowerCase().replace(/\s+/g, ' ').trim();
+  if (!d || d.length > 300 || /^(come|dove|perch|cos[a'’ ]+(e|è|é)\b|che cos)/.test(d)) return [];
+  const fuori = [];
+  const nonPagate = /(non (sono |è |e' |ancora |mi )*(stat[ae] )?pagat|da incassare|mi devono|sollecit|chi (non )?mi (ha|deve))/.test(d);
+  if (/(\boggi\b|domani|stamattina|settiman|prossimi giorni|in calendario|calendario|agenda|in ritardo|da fare|devo fare|dimenticat)/.test(d)) {
+    fuori.push({ name: 'agenda', input: {} });
+  }
+  if (nonPagate || /(incass|fatturat|guadagn|soldi|liquidit|quanto (ho|mi)|preventiv\w* in attesa)/.test(d)) {
+    fuori.push({ name: 'soldi_del_reparto', input: {} });
+  }
+  if (nonPagate) fuori.push({ name: 'elenco_cose', input: { cosa: 'fatture', stato: 'emessa', prima_le_prossime: true } });
+  const mq = /^quant[ie] (clienti|preventivi|lavori|fatture|fornitori|mezzi|computi) ho\b[ ?!.]*$/.exec(d);
+  if (mq) fuori.push({ name: 'conta_cose', input: { cosa: mq[1] } });
+  return fuori.slice(0, 3);
+}
+
 async function agenda(clientDati, uid, reparto, oggi, base) {
   const ieri = giornoPiu(oggi, -1);
   const pezzi = {
@@ -1635,7 +1675,10 @@ async function agenda(clientDati, uid, reparto, oggi, base) {
     scadenze_prossime_30:  ['scadenze',        { escludiStato: 'fatta', dal: oggi, al: giornoPiu(oggi, 30), prossime: true }],
     promemoria_da_fare:    ['promemoria',      { escludiStato: 'fatto', al: giornoPiu(oggi, 7), prossime: true }],
     note_calendario_7:     ['note_calendario', { dal: oggi, al: giornoPiu(oggi, 7), prossime: true }],
-    richieste_non_aperte:  ['richieste_sito',  { vuoto: 'visto_il', quanti: 10 }]
+    richieste_non_aperte:  ['richieste_sito',  { vuoto: 'visto_il', quanti: 10 }],
+    /* 19 dic 2026 — anche i SOLDI da farsi dare sono «cose da fare»: prima
+       l'agenda vedeva solo il calendario e diceva «niente da fare». */
+    fatture_da_incassare:  ['fatture',         { stato: 'emessa', prossime: true, quanti: 10 }]
   };
   /* ⛔ 7 nov 2026 — allo studio tecnico serve sapere quali pratiche sono
      FERME AL COMUNE: integrazioni da mandare (le piu' urgenti) e quelle
@@ -1661,6 +1704,8 @@ async function agenda(clientDati, uid, reparto, oggi, base) {
       return r;
     }, function (e) { return { errore: (e && e.message) || 'non risponde' }; });
   }));
+  const iF = nomi.indexOf('fatture_da_incassare');
+  if (iF >= 0 && esiti[iF] && esiti[iF].righe) esiti[iF].righe = await conTotaliFatture(clientDati, uid, reparto, esiti[iF].righe);
   const fuori = { oggi: oggi };
   nomi.forEach(function (k, i) {
     const r = esiti[i];
@@ -1682,12 +1727,30 @@ async function agenda(clientDati, uid, reparto, oggi, base) {
   const tuttoVuoto = nomi.every(function (k) { return !Array.isArray(fuori[k]) || fuori[k].length === 0; });   /* un pezzo che non risponde non conta come pieno: i conti qui sotto decidono */
   if (tuttoVuoto) {
     try {
-      const conti = await Promise.all(['clienti', 'preventivi', 'lavori'].map(function (c) {
+      /* 19 dic 2026 — un reparto con 7 fatture pagate NON e' vuoto: si
+         contano anche fatture e computi, se no Emilia diceva «e' vuoto». */
+      const conti = await Promise.all(['clienti', 'preventivi', 'lavori', 'fatture', 'computi'].map(function (c) {
         return esegui(clientDati, costruisciLettura(c, uid, reparto, Object.assign({ soloConta: true }, base)));
       }));
       if (conti.every(function (r) { return !r.errore && r.quanti === 0; })) fuori.reparto_vuoto = true;
     } catch (e) { /* se il conto non riesce, l'agenda resta com'era */ }
   }
+  /* 19 dic 2026 — I DATI AZIENDA SI LEGGONO prima di consigliarli. Emilia
+     diceva «compila i Dati azienda» a chi li aveva gia' messi. Qui si
+     guarda cosa manca davvero (col gettone dell'iscritto, RLS accesa). */
+  try {
+    const ra = await clientDati.from('gest_azienda').select('nome,piva,cod_fiscale,indirizzo,citta,iban').eq('user_id', uid).maybeSingle();
+    const rl = await clientDati.from('imprese').select('logo_url').eq('user_id', uid).limit(1);
+    if (!ra.error) {
+      const az = ra.data || {}, manca = [];
+      if (!String(az.nome || '').trim()) manca.push('nome');
+      if (!String(az.piva || '').trim() && !String(az.cod_fiscale || '').trim()) manca.push('partita IVA');
+      if (!String(az.indirizzo || '').trim() || !String(az.citta || '').trim()) manca.push('indirizzo');
+      if (!String(az.iban || '').trim()) manca.push('IBAN');
+      if (!rl.error && !(rl.data && rl.data[0] && rl.data[0].logo_url)) manca.push('logo');
+      fuori.dati_azienda_mancanti = manca;   /* [] = sono a posto: non consigliarli */
+    }
+  } catch (e) { /* se non si leggono, non se ne parla */ }
   return fuori;
 }
 
@@ -1864,9 +1927,11 @@ function istruzioniFisse(ruolo) {
     '⛔ LE DATE NON SI CONFRONTANO A MENTE. Ogni riga con una data ti arriva col campo `giorni_da_oggi`: negativo = già passato (se non è fatto è IN RITARDO di tanti giorni), 0 = oggi, positivo = fra tanti giorni. Usa SOLO quello per dire «in ritardo», «oggi», «fra 3 giorni».',
     // ⛔ 7 nov 2026, visto nel collaudo dopo il push: «quelle con `visto_il` vuoto…».
     'PARLA CON PAROLE NORMALI: non scrivere MAI i nomi tecnici dei campi o degli attrezzi (visto_il, giorni_da_oggi, da_fare, cliente_id, elenco_cose…). Di\' «non ancora aperta», «in ritardo di 3 giorni», «da fare».',
-    'COSA DEVO FARE OGGI / QUESTA SETTIMANA / COSA HO IN RITARDO: `agenda`. Ordine di urgenza: scadute o in ritardo, oggi, prossimi giorni. Al massimo 5 righe se non chiede di più.',
+    'COSA DEVO FARE OGGI / QUESTA SETTIMANA / COSA HO IN RITARDO: `agenda`. Ordine di urgenza: scadute o in ritardo, oggi, prossimi giorni; poi le fatture emesse da farsi pagare (le più vecchie prima). Al massimo 5 righe se non chiede di più. Se non c\'è niente in calendario ma ci sono fatture, preventivi o lavori, dillo con quello che c\'è davvero: mai «il reparto è vuoto».',
+    // 19 dic 2026 — consigliava i Dati azienda a chi li aveva già compilati
+    'DATI AZIENDA: `agenda` ti dice `dati_azienda_mancanti`. Se è vuoto sono a posto: NON consigliarli. Se manca qualcosa, nomina SOLO quello che manca (es. «manca l\'IBAN») e digli di premere «Dati azienda» in alto. Se non c\'è il campo, non parlarne. Allo studio tecnico il pulsante si chiama «Dati dello studio».',
     // 18 dic 2026 — chi entra a mani vuote (registro vero: «Cosa devo fare?» → «niente»)
-    'REPARTO VUOTO: se `agenda` dice `reparto_vuoto`, oppure chiede «come funziona», «da dove comincio», NON dire «oggi niente da fare». Dagli i primi passi, uno per riga: 1) «Dati azienda» in alto (nome, P.IVA, logo, IBAN: servono per PDF e fatture); 2) il primo cliente; 3) il primo preventivo. Poi chiedi se gli apri tu il modulo del cliente o del preventivo (con `compila_cliente` / `compila_preventivo` quando ti dice cosa metterci). Corto e allegro, niente elenco di tutto il menu.',
+    'REPARTO VUOTO: se `agenda` dice `reparto_vuoto`, oppure chiede «come funziona», «da dove comincio», NON dire «oggi niente da fare». Dagli i primi passi, uno per riga: 1) «Dati azienda» in alto, SOLO se `dati_azienda_mancanti` non è vuoto (e nomina quello che manca); 2) il primo cliente; 3) il primo preventivo. Poi chiedi se gli apri tu il modulo del cliente o del preventivo (con `compila_cliente` / `compila_preventivo` quando ti dice cosa metterci). Corto e allegro, niente elenco di tutto il menu.',
     'RICHIESTE DAL SITO: le vedi con `richieste_sito` (sono della sua scheda, non di un reparto). `visto_il` vuoto = non l\'ha ancora aperta. Per rispondere al cliente si va nella voce «Preventivi» del menu, linguetta «Richieste dal sito». Il telefono e l\'email del cliente non li vedi tu: stanno lì.',
     // ⛔ 15 dic 2026 — dal Supporto: un iscritto nuovo scrive «Sono artigiano cerco
     //    lavoro» ed Emilia risponde «in questo gestionale non c'è una funzione per
@@ -2383,8 +2448,11 @@ export default async function (req) {
        - «medium» quando c'e' da ragionare davvero: una foto o un PDF allegato,
          i prezzi del computo, una richiesta lunga (piu' di 300 caratteri).
      Il fondatore puo' forzarlo per le prove (`prova_effort`): agli altri non vale. */
-  let effort = (pezzoAllegato || String(domanda).length > 300
-    || /metti i prezzi|computo/i.test(String(domanda))) ? 'medium' : 'low';
+  /* ⛔ 19 dic 2026 (sera) — MISURATO: 7 domande, low 6,5 s contro medium 6,7 s.
+     Nessun guadagno vero, e con low il sollecito era meno preciso. Si torna a
+     «medium» per tutti; il tempo si toglie coi GIRI (vedi «lettura anticipata»).
+     `prova_effort` resta per le prove del fondatore. */
+  let effort = 'medium';
   if (conDiario && ['low', 'medium', 'high'].indexOf(provaEffort) >= 0) effort = provaEffort;
   if (conDiario) diario.push({ cosa: 'effort', valore: effort });
 
@@ -2430,10 +2498,19 @@ export default async function (req) {
           } catch (e) { binario = null; }
           if (conDiario) diario.push({ cosa: 'binario', preso: !!binario, ms: Date.now() - T0 });
         }
+        /* ⛔ 19 dic 2026 — LA LETTURA ANTICIPATA (come il binario dei prezzi).
+           Misurato: ogni domanda coi dati faceva un giro di AI (1,5-3 s) solo
+           per dire «leggo l'agenda» o «leggo i soldi». Per le domande su oggi,
+           settimana, calendario e soldi il SERVER sa gia' cosa leggere: lo legge
+           e l'AI parte coi dati in mano. Se serve altro, lo chiede lei come prima. */
+        const anticipo = (!binario && !pezzoAllegato && uid) ? letturaAnticipata(domanda) : [];
+        if (conDiario && anticipo.length) diario.push({ cosa: 'anticipo', attrezzi: anticipo.map(function (x) { return x.name; }) });
         for (let giro = 0; giro < GIRI_MAX; giro++) {
           const _tg = Date.now();
           const g = (giro === 0 && binario) ? { tin: 0, tout: 0, cw: 0, cr: 0, testo: '',
             blocchi: [{ type: 'tool_use', id: 'toolu_binario_' + _tg, name: 'righe_senza_prezzo', input: { id: binario } }] }
+          : (giro === 0 && anticipo.length) ? { tin: 0, tout: 0, cw: 0, cr: 0, testo: '',
+            blocchi: anticipo.map(function (x, i) { return { type: 'tool_use', id: 'toolu_anticipo_' + _tg + '_' + i, name: x.name, input: x.input }; }) }
           : await unGiro({
             model: 'claude-sonnet-5-5',   /* 29 nov 2026: Sonnet 4.5 in pensione il 30 nov */
             // ⛔ 30 agosto 2026 — LA RISPOSTA NON SI TAGLIA PIU' A META'.
@@ -2482,6 +2559,7 @@ export default async function (req) {
         } else if (t.name === 'elenco_cose') {
           esito = await esegui(dati, costruisciLettura(inp.cosa, uid, mestiere_id, Object.assign({ quanti: inp.quanti }, base, filtri)));
           if (esito.righe) esito.righe = segnaGiorni(esito.righe, (ATTREZZI[inp.cosa] || {}).data, oggi);
+          if (esito.righe && inp.cosa === 'fatture') esito.righe = await conTotaliFatture(dati, uid, mestiere_id, esito.righe);
         } else if (t.name === 'cerca_per_nome') {
           esito = await esegui(dati, costruisciLettura(inp.cosa, uid, mestiere_id, Object.assign({ parola: inp.parola }, base)));
           if (esito.righe) esito.righe = segnaGiorni(esito.righe, (ATTREZZI[inp.cosa] || {}).data, oggi);
@@ -3093,4 +3171,4 @@ export { ATTREZZI, DOVE_SI_CERCA, STRUMENTI, costruisciLettura, FIGLI, costruisc
 export { inPiu, mettiInFila, formaParola, puntiVoce, formeDellaRiga, stessoMateriale, normaTesto, cercaNelPrezzario, stessaVariante, vicinaDi };
 export { radice, paroleDi, tentativiRicerca, vicinanza, ordinaPerVicinanza, contoComputo, stessaUnita, costruisciComputo, pulisciVoci, costruisciModulo, CASELLE_LAVORO, MODULI, calendarioProssimo, scegliNome, nomiDelReparto, esegui, istruzioni, chiamaRpc, unGiro };
 export { giornoGiusto, bottoneDi, FORN_CATS_OK };
-export { casellePratica, PRATICA_TIPI_OK, PRATICA_STATI_OK, istruzioniFisse, MANUALE_STUDIO, STUDIO_PEZZI_PERSI, istruzioniDelGiorno, sistemaPerClaude, segnaGiorni, giornoPiu, agenda, parolaPulita, STRUMENTI_IN_MEMORIA, PAROLE_RUOLO, conMemoria };
+export { letturaAnticipata, casellePratica, PRATICA_TIPI_OK, PRATICA_STATI_OK, istruzioniFisse, MANUALE_STUDIO, STUDIO_PEZZI_PERSI, istruzioniDelGiorno, sistemaPerClaude, segnaGiorni, giornoPiu, agenda, parolaPulita, STRUMENTI_IN_MEMORIA, PAROLE_RUOLO, conMemoria };
