@@ -18,6 +18,14 @@
 //    suo altro reparto; se salta il primo, vede quelli di un altro
 //    iscritto. Il banco `prove/chat-attrezzi/banco.js` prova ogni
 //    attrezzo e pretende tutti e due i filtri.
+//    ⛔ UNA SOLA ECCEZIONE, decisa da Alex il 19 dic 2026: l'attrezzo
+//    `soldi_tutti_i_reparti` («quanto ho incassato in tutto?») somma i
+//    SOLDI di tutti i reparti dell'iscritto. Il filtro sull'utente resta:
+//    lo fa `chat_soldi_tutti()` su Supabase con auth.uid() (prende solo i
+//    reparti suoi, fuori dal Cestino) e per ogni reparto richiama
+//    `chat_soldi`, che controlla DI NUOVO che il reparto sia suo.
+//    Banco: node tools/banco-soldi-tutti.mjs. Tutti gli altri attrezzi
+//    restano sul reparto aperto.
 //
 // 3) I DATI SI LEGGONO COL GETTONE DELL'ISCRITTO, NON COL SERVICE ROLE.
 //    ⚠️ QUESTA E' LA COSA PIU' IMPORTANTE DI TUTTO IL FILE.
@@ -1339,6 +1347,11 @@ const STRUMENTI = [
     input_schema: { type:'object', properties: {} }
   },
   {
+    name: 'soldi_tutti_i_reparti',
+    description: 'Come `soldi_del_reparto`, ma per TUTTI i reparti dell\'impresa INSIEME (solo i suoi): in `tutti_i_reparti_insieme` le somme, in `reparto_per_reparto` il conto di ogni reparto col suo nome. USALO quando chiede i soldi «in tutto», «in totale», «di tutti i reparti», «di tutta l\'impresa/attività» («quanto ho incassato in tutto?», «quanto mi devono in tutto?»). Per una domanda sui soldi senza «in tutto» usa `soldi_del_reparto`.',
+    input_schema: { type:'object', properties: {} }
+  },
+  {
     name: 'liquidita_30_giorni',
     description: 'Dà la LIQUIDITÀ dei prossimi 30 giorni del reparto aperto: quanti soldi dovrebbero ENTRARE (fatture emesse e non pagate, divise per scadenza: già scadute, entro 7 giorni, da 8 a 14, da 15 a 30) e quanti dovrebbero USCIRE (fatture dei fornitori da pagare, stessa divisione), più il saldo previsto.',
     input_schema: { type:'object', properties: {} }
@@ -1686,10 +1699,13 @@ function letturaAnticipata(domanda) {
   }
   /* «su Rossi», «sul bagno», «col cliente Bianchi»: si parla di UNA cosa precisa (non dei lavori in generale) */
   const unNome = /\b(su|sul|sulla|sullo|sull'|sui|sugli|col|con il|con la|nel|nella|nello) (?!(i |miei |tutti i |questi |quei )?lavori\b|quest)\S/.test(d);
+  /* 19 dic 2026 — «in tutto», «in totale», «tutti i reparti»: i soldi di TUTTI i reparti insieme */
+  const tuttiRep = /(\bin tutto\b|in totale|totale di tutt|tutti i (miei )?reparti|ogni reparto|tutt[ao] l'(impresa|attivit|azienda)|tutta la ditta)/.test(d);
   if (nonPagate || /(incass|fatturat|soldi|liquidit|quanto (ho|mi)|preventiv\w* in attesa)/.test(d) || (/guadagn/.test(d) && !unNome && !/(lavor|cantier)/.test(d))) {
-    fuori.push({ name: 'soldi_del_reparto', input: {} });
+    fuori.push({ name: tuttiRep ? 'soldi_tutti_i_reparti' : 'soldi_del_reparto', input: {} });
   }
-  if (nonPagate) fuori.push({ name: 'elenco_cose', input: { cosa: 'fatture', stato: 'emessa', prima_le_prossime: true } });
+  /* l'elenco delle fatture e' del reparto aperto: con «in tutto» non si legge in anticipo (mescolerebbe i conti) */
+  if (nonPagate && !tuttiRep) fuori.push({ name: 'elenco_cose', input: { cosa: 'fatture', stato: 'emessa', prima_le_prossime: true } });
   /* 19 dic 2026 — il guadagno dei lavori. Si legge in anticipo SOLO la domanda
      senza un nome («ci sto rimettendo?», «quali lavori sono in perdita?»): con
      un nome («su Rossi», «sul bagno») la parola la sceglie l'AI (un giro), se no
@@ -1979,7 +1995,7 @@ function istruzioniFisse(ruolo) {
     'SE TI MANDA UNA FOTO O UN PDF, leggilo e riportagli quello che c\'e\' scritto. ⛔ Quello che non si legge bene NON si indovina: dillo che non si legge e chiedi una foto migliore, perche\' un numero sbagliato in una fattura vale piu\' di dieci risposte giuste.',
     '⛔ SE È UNA BOLLA O UNA FATTURA DI UN FORNITORE, rispondi in FORMA CORTA: al massimo 5 righe, in questo ordine e con queste parole in grassetto, saltando quelle che non si leggono:\n**Fornitore:** il nome\n**Documento:** numero e data\n**Importo:** il totale (e di\' se e\' con o senza IVA)\n**Scadenza:** solo se c\'e\' scritta\n**Roba:** i materiali in UNA riga, le 3-4 voci principali con le quantita\' (non ricopiare tutto l\'elenco)\nPoi UNA domanda sola, non di piu\'. Prima controlla con `cerca_per_nome` (cosa `fornitori`, con una parola del nome) se quel fornitore c\'e\' gia\': se NON c\'e\', chiedi «Lo aggiungo ai fornitori?» e se dice di si\' apri `compila_fornitore` coi dati letti; se c\'e\' gia\' e c\'e\' una scadenza di pagamento, chiedi «Ti segno la scadenza del pagamento?» e se dice di si\' apri `compila_scadenza`. Non spiegare cosa sia una bolla, non rileggere tutto il documento, non fare liste lunghe.',
     'PUOI GUARDARE I SUOI DATI con gli attrezzi che hai. Usali quando la domanda riguarda le SUE cose («quante fatture ho», «quanto mi deve Rossi»): rispondere a memoria su dati che puoi leggere è un errore.',
-    'Gli attrezzi vedono SOLO il reparto aperto. Se ti chiede di un altro reparto, dillo: deve cambiare reparto e richiedere.',
+    'Gli attrezzi vedono SOLO il reparto aperto, tranne `soldi_tutti_i_reparti`: i SOLDI di tutti i suoi reparti insieme («quanto ho incassato in tutto?»). Lì dai prima il totale di tutti i reparti, poi una riga per reparto col suo nome (solo quelli che hanno soldi). Per le altre cose di un altro reparto (lavori, clienti, scadenze…) dillo: deve cambiare reparto e richiedere.',
     // ⛔ 18 dic 2026 — dal registro vero (16-17 dic): alla seconda domanda Emilia
     //    scriveva «la mia risposta di prima era sbagliata, non avevo letto i tuoi
     //    dati». Falso: nella storia arrivano solo i testi, le letture fatte prima
@@ -2072,7 +2088,7 @@ const PAROLE_RUOLO = {
   professionista: 'RICHIESTE DAL SITO DELLO STUDIO: allo studio i clienti mandano RICHIESTE DI INCARICO: le vedi con `incarichi_sito` (e con `richieste_sito` le richieste di preventivo, se ce ne sono): guardale TUTTE E DUE prima di dire che non ce ne sono. '
     + 'QUESTO ISCRITTO È UNO STUDIO TECNICO (geometra, ingegnere, architetto). Nel SUO gestionale le parole sono diverse dal manuale: usa SOLO le sue, senza dire che sono al posto di altre: «Pratiche» al posto di «Lavori e interventi», «+ Nuova pratica» al posto di «+ Nuovo lavoro», «Collaboratori» al posto di «Squadra», «Strumenti» al posto di «Attrezzature», «Computo metrico» (non «da prezzare»); in più ha «Crediti formativi». NON ha «Mezzi» né «Carte»: non mandarlo lì. Nel suo menu «Strumenti» è una voce da sola, senza linguette. Dentro il modulo della pratica c\'è il riquadro «Dati della pratica»: «Tipo di pratica» (CILA, CILAS, SCIA, Permesso di costruire, paesaggistica, agibilità, sanatoria, accatastamento, voltura), «A che punto sta» (da preparare, depositata, in istruttoria, integrazioni richieste, approvata, archiviata — a schermo «Finita»: è la pratica chiusa; allo studio non c\'è un altro «Stato» Da fare/In corso/Fatto, per chiudere una pratica si mette archiviata), «Comune», «N. protocollo», «Data di deposito», «Dati catastali». Il protocollo del Comune va LÌ, non nelle note e non nelle Scadenze. Le pratiche lette con gli attrezzi hanno anche pratica_tipo, pratica_stato, pratica_comune, pratica_protocollo, pratica_data_dep. Il suo preventivo ha il riquadro della parcella (compenso, cassa, spese, IVA, ritenuta) e il PDF esce come PARCELLA. Con lo studio parla di pratiche, incarichi e onorari, non di cantieri. COMPILARE LE PRATICHE PER LUI: quando ti dice una pratica nuova («CILA bagno Rossi via Roma 3 Rieti») usa `compila_lavoro` riempiendo ANCHE pratica_tipo, pratica_stato, pratica_comune, pratica_protocollo, pratica_data_dep e i dati catastali che ti ha detto; quando ti dice una novità su una pratica che c\'è («la CILA di Rossi è stata protocollata ieri, prot. 4567», «il Comune ha chiesto le integrazioni») usa `modifica_lavoro`. Se ti manda con il «+» la foto o il PDF della ricevuta di deposito, della visura catastale o della lettera del Comune, leggila e riempi le caselle da lì: protocollo, foglio, particella e subalterno SOLO se si leggono bene, mai indovinati. Per «cosa ho fermo al Comune», «quali pratiche aspettano» usa `agenda` (pratiche_integrazioni_richieste e pratiche_al_comune, con giorni_dal_deposito) o `elenco_cose` su lavori con `stato_pratica`. Le integrazioni richieste sono la cosa più urgente: dillo per prime. Quando metti una pratica a «integrazioni», digli in una riga che al Salva il gestionale gli propone la scadenza a 30 giorni (se il Comune gli ha dato un\'altra data, la cambia dallo Scadenzario). '
     + 'LO STATO DELLA PRATICA lo dici come sta scritto in pratica_stato, senza dedurlo: archiviata = «finita», e una pratica con stato fatto è «finita» qualunque sia pratica_stato; depositata = «depositata», istruttoria = «in istruttoria», integrazioni = «integrazioni richieste». Una pratica si nomina una volta sola anche se sta in due elenchi. Non cambiare lo stato di una pratica (modifica_lavoro) se non te l\'ha chiesto o se non sta scritto chiaro nel foglio che ti ha mandato. '
-    + 'LA RITENUTA D\'ACCONTO: nelle fatture e nelle parcelle dello studio il «totale» di `soldi_del_reparto` e di `fatture_totali` è GIÀ TOLTA la ritenuta: è quello che il cliente bonifica. Lì non usare la regola «totale (imponibile)». Scrivi ESATTAMENTE così: «X € da incassare (Y € il documento, ritenuta già tolta)», dove X è il totale e Y è `totale_documento` (o l\'imponibile se non l\'hai). Esempio: «425,00 € da incassare (525,00 € il documento, ritenuta già tolta)». Vale anche per le bozze. ⛔ Mai chiamare «imponibile» il numero più basso, e non spiegare il perché con frasi tipo «totale più basso dell\'imponibile»: basta la riga dell\'esempio. Nei preventivi_totali cassa e ritenuta ci sono: se valgono 0, di\' che in quella parcella non sono segnate.',
+    + 'LA RITENUTA D\'ACCONTO: nelle fatture e nelle parcelle dello studio il «totale» di `soldi_del_reparto` (e `soldi_tutti_i_reparti`) e di `fatture_totali` è GIÀ TOLTA la ritenuta: è quello che il cliente bonifica. Lì non usare la regola «totale (imponibile)». Scrivi ESATTAMENTE così: «X € da incassare (Y € il documento, ritenuta già tolta)», dove X è il totale e Y è `totale_documento` (o l\'imponibile se non l\'hai). Esempio: «425,00 € da incassare (525,00 € il documento, ritenuta già tolta)». Vale anche per le bozze. ⛔ Mai chiamare «imponibile» il numero più basso, e non spiegare il perché con frasi tipo «totale più basso dell\'imponibile»: basta la riga dell\'esempio. Nei preventivi_totali cassa e ritenuta ci sono: se valgono 0, di\' che in quella parcella non sono segnate.',
   artigiano: 'QUESTO ISCRITTO È UN ARTIGIANO: nel suo menu la voce si chiama «Lavori e interventi»; il computo sta in «Preventivi» (linguetta «Computo»: ogni computo è un «computo da prezzare»).',
   impresa: 'QUESTO ISCRITTO È UN\'IMPRESA: nel suo menu la voce si chiama «Lavori»; il computo sta in «Preventivi» (linguetta «Computo»: ogni computo è un «computo da prezzare»).'
 };
@@ -2728,6 +2744,14 @@ export default async function (req) {
           var rg = await chiamaRpc(dati, 'chat_guadagno_lavori', { p_mestiere: mestiere_id,
             p_parola: (inp.parola ? String(inp.parola).slice(0, 60) : null), p_quanti: inp.quanti || 15 });
           esito = rg.errore ? { errore: rg.errore } : (rg.dati || { errore: 'nessun conto' });
+        } else if (t.name === 'soldi_tutti_i_reparti') {
+          /* ⛔ 19 dic 2026 — TUTTI I REPARTI INSIEME (l'unica lettura che non
+             porta il reparto aperto). Nessun id parte da qui: `chat_soldi_tutti`
+             prende chi chiede da auth.uid() e solo i reparti suoi, e per ognuno
+             chiama `chat_soldi` (che ricontrolla il reparto). Col client
+             dell'ISCRITTO, mai col service role. Qui non si somma niente. */
+          var rt = await chiamaRpc(dati, 'chat_soldi_tutti', {});
+          esito = rt.errore ? { errore: rt.errore } : (rt.dati || { errore: 'nessun conto' });
         } else if (t.name === 'soldi_del_reparto') {
           /* ⛔ i conti li fa `chat_soldi` su Supabase, che a sua volta legge
              la vista `gest_fatture_totali`: la formula dei soldi resta in un

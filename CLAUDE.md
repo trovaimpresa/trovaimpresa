@@ -252,7 +252,7 @@ Gruppi di linguette in `js/gest-studio-unite.js` (`gruppi()`, 13 dic 2026))
 - Mezzi ↔ Carte (pieno) ↔ Report; scadenze di mezzi/fornitori/persone →
   Scadenzario, Calendario, email del mattino.
 - Tasse conta solo le fatture **pagate** di tutti i reparti (voluto).
-- Chat con AI legge e apre tutto, non scrive. Cestino unico per tutte le voci.
+- Chat con AI legge e apre tutto, non scrive; vede solo il reparto aperto, TRANNE i soldi di tutti i reparti insieme (`soldi_tutti_i_reparti` → `chat_soldi_tutti()`, 19 dic 2026; banco `tools/banco-soldi-tutti.mjs`). Cestino unico per tutte le voci.
 - Aperti: dal Lavoro non si vede il Computo (✗).
 
 **Studio tecnico** (unite con le linguette: «Collaboratori e agenda»,
