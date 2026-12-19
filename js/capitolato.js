@@ -168,9 +168,16 @@
         h += '<div class="cp-manca vt-col ok cp-tutto-ok"><h3>Nel preventivo ci sono tutti i lavori</h3><p>Non manca nessuno dei passaggi qui sotto.</p></div>';
       }
     }
+    if (r.da_chiarire && r.da_chiarire.length) {
+      h += '<div class="cp-chiari vt-col"><h3>Il preventivo non dice come verrà fatto</h3>'
+        + '<p>Fatti scrivere questi dettagli prima di firmare: se non sono scritti, l\'impresa può farli nel modo più semplice.</p><ul>'
+        + r.da_chiarire.map(function (d) { return '<li><b>' + esc(d.voce) + '</b> — non dice ' + esc(d.manca) + '.<small>Chiedi: ' + esc(d.domanda) + '</small></li>'; }).join('')
+        + '</ul></div>';
+    }
     h += '<div class="cp-due"><div class="vt-col"><h3>I lavori, in ordine</h3><ol>' + r.passaggi.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ol></div>'
       + '<div class="vt-col ok"><h3>Come deve venire</h3><ul>' + r.come_deve_venire.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul></div></div>';
     h += riquadroPrezzo(r);
+    h += '<p class="cp-tecnico">Serve a controllare il preventivo. Per lavori grandi non sostituisce il capitolato del tuo tecnico. <a href="/cerca-professionisti.html">Trova un geometra o un ingegnere &rarr;</a></p>';
     h += '<p class="cp-restano">Oggi puoi fare ancora ' + r.restano + (r.restano === 1 ? ' capitolato.' : ' capitolati.') + '</p>';
     $('cp-dentro').innerHTML = h;
   }
@@ -192,6 +199,10 @@
     if (r.voci && r.voci.length) {
       riga(r.mancano.length ? 'Nel preventivo mancano queste voci' : 'Nel preventivo ci sono tutti i lavori', 14, true);
       r.mancano.forEach(function (m) { riga('-  ' + m); }); spazio(4);
+      if (r.da_chiarire && r.da_chiarire.length) {
+        riga('Il preventivo non dice come verra\' fatto', 14, true);
+        r.da_chiarire.forEach(function (d) { riga('-  ' + d.voce + ': non dice ' + d.manca + '. Chiedi: ' + d.domanda); }); spazio(4);
+      }
     }
     riga('I lavori, in ordine', 14, true); r.passaggi.forEach(function (p, i) { riga((i + 1) + '.  ' + p); }); spazio(4);
     riga('Come deve venire', 14, true); r.come_deve_venire.forEach(function (p) { riga('-  ' + p); }); spazio(4);
