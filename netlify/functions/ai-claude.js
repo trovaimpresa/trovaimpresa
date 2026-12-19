@@ -360,7 +360,7 @@ exports.handler = async function(event) {
       const ns = nonSo(risposta);
       risposta = ns.testo;
       /* 16 dic 2026: nella Casella la domanda senza «[Scrive dal pannello: …]» davanti */
-      if (ns.nonSo) await registraNonSo({ dove: 'pannello', domanda: String(prompt || '').replace(/^\s*\[Scrive dal pannello:[^\]]*\]\s*/i, ''), risposta });
+      if (ns.nonSo) await registraNonSo({ dove: 'pannello', chi: utente && utente.email, domanda: String(prompt || '').replace(/^\s*\[Scrive dal pannello:[^\]]*\]\s*/i, ''), risposta });
     }
     await logRichiesta({ risposta, tokens_input: tin, tokens_output: tout, costo_usd });
 

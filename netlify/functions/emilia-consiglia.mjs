@@ -217,7 +217,7 @@ export default async function (req) {
   if (!out.capito) {
     /* 15 dic 2026, pezzo 5: «non lo so» → Casella di Emilia (lib/emilia-impara.js) */
     const ns = nonSo(out.aiuto || '');
-    if (ns.nonSo) await registraNonSo({ dove: 'consiglia', domanda: testo, risposta: ns.testo });
+    if (ns.nonSo) await registraNonSo({ dove: 'consiglia', chi: 'visitatore', domanda: testo, risposta: ns.testo });
     return rispondi(200, { ok: true, capito: false, aiuto: ns.testo });
   }
 

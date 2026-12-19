@@ -210,7 +210,7 @@ export default async function (req) {
     if (out && typeof out.testo === 'string') {
       const ns = nonSo(out.testo);
       out.testo = ns.testo;
-      if (ns.nonSo) { const ul = [...chat].reverse().find(m => m && m.role === 'user'); await registraNonSo({ dove: 'star', domanda: ul && typeof ul.content === 'string' ? ul.content : '', risposta: ns.testo }); }
+      if (ns.nonSo) { const ul = [...chat].reverse().find(m => m && m.role === 'user'); await registraNonSo({ dove: 'star', chi: 'visitatore', domanda: ul && typeof ul.content === 'string' ? ul.content : '', risposta: ns.testo }); }
     }
     const tin = gettoniIngresso(d.usage), tout = (d.usage && d.usage.output_tokens) || 0;
     await servizio.from('emilia_star_messaggi').insert({ sito, visitatore, token_in: tin, token_out: tout,

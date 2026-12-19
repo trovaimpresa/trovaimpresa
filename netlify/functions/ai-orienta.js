@@ -283,7 +283,7 @@ exports.handler = async function (event) {
     const df = difetto(uscita.aiuto);
     if (df.difetto || uscita.difetto === true) await registraDifetto({ dove: 'sito', user_id: null, storia: [], domanda: testo, risposta: df.testo });
     const ns = nonSo(df.testo);
-    if (!(df.difetto || uscita.difetto === true) && (ns.nonSo || uscita.nonso === true)) await registraNonSo({ dove: 'sito', domanda: testo, risposta: ns.testo });
+    if (!(df.difetto || uscita.difetto === true) && (ns.nonSo || uscita.nonso === true)) await registraNonSo({ dove: 'sito', chi: 'visitatore', domanda: testo, risposta: ns.testo });
     const aiuto = ns.testo.replace(/[<>]/g, ' ').split(/\n+/)
       .map(r => r.replace(/[ \t]+/g, ' ').trim()).filter(Boolean).slice(0, 7).join('\n').slice(0, 800);
     /* 16 dic: sugli avvisi il link porta alla pagina giusta, gia' sul riquadro */

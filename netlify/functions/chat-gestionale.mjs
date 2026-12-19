@@ -3013,7 +3013,7 @@ export default async function (req) {
         if (df.difetto) await registraDifetto({ dove: 'gestionale', user_id: uid, storia: storia, domanda: domanda, risposta: df.testo });
         else {
           const ns = nonSo(risposta);
-          if (ns.nonSo) await registraNonSo({ dove: 'gestionale', domanda: domanda, risposta: ns.testo.replace(/\[[a-z]+(?::[^\]]*)?\]/gi, '').trim() });
+          if (ns.nonSo) await registraNonSo({ dove: 'gestionale', chi: emailChi, domanda: domanda, risposta: ns.testo.replace(/\[[a-z]+(?::[^\]]*)?\]/gi, '').trim() });
         }
       }
 

@@ -95,11 +95,11 @@ export default async function (req) {
   const sb = createClient(URL_SB, SERVIZIO, { auth: { persistSession: false } });
 
   // ---- chi e': lo dice l'accesso
-  let uid;
+  let uid, emailChi = '';
   try {
     const { data: u, error } = await sb.auth.getUser(gettone);
     if (error || !u || !u.user) return rispondi(401, { error: 'Accesso scaduto: esci e rientra.' });
-    uid = u.user.id;
+    uid = u.user.id; emailChi = u.user.email || '';
   } catch { return rispondi(401, { error: 'Accesso scaduto: esci e rientra.' }); }
 
   const o = { nome: '', impresa: '', tipo: null, permessi: {} };
@@ -151,7 +151,7 @@ export default async function (req) {
     if (df.difetto) await registraDifetto({ dove: 'operaio', user_id: impresaId, storia: messaggi(corpo.storia, domanda).slice(0, -1), domanda, risposta: df.testo });
     const ns = nonSo(df.testo);   /* 15 dic, pezzo 5 */
     const t = ns.testo.trim().slice(0, 2000);
-    if (ns.nonSo && t) await registraNonSo({ dove: 'operaio', domanda, risposta: t });
+    if (ns.nonSo && t) await registraNonSo({ dove: 'operaio', chi: emailChi, domanda, risposta: t });
     if (!t) throw new Error('risposta vuota');
     const tin = gettoniIngresso(d.usage), tout = (d.usage && d.usage.output_tokens) || 0;
     await sb.from('emilia_operaio_messaggi').insert({ user_id: uid, impresa_id: impresaId, token_in: tin, token_out: tout,

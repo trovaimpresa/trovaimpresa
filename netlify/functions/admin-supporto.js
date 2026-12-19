@@ -304,7 +304,7 @@ exports.handler = async function (event) {
 
       if (action === 'nonso_lista') {
         const [d, r] = await Promise.all([
-          sb.from('emilia_non_so').select('id, dove, domanda, risposta, stato, bozza, created_at').in('stato', ['nuova', 'a_claude'])
+          sb.from('emilia_non_so').select('id, dove, domanda, risposta, stato, bozza, chi, created_at').in('stato', ['nuova', 'a_claude'])
             .order('created_at', { ascending: false }).limit(200),
           sb.from('emilia_manuale_righe').select('id, testo, created_at').eq('attiva', true).order('created_at', { ascending: false }).limit(200)
         ]);

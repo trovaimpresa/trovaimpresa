@@ -9,8 +9,8 @@
    2) Ogni Emilia, prima di mandare la risposta, chiama `nonSo(testo)`:
       toglie il segnalino (l'utente non lo vede mai) e dice se c'era.
    3) Se c'era: `registraNonSo()` scrive domanda e risposta in
-      emilia_non_so (sql/2026-12-15-emilia-non-so.sql). SENZA il nome di chi
-      ha chiesto: serve solo a migliorare il manuale.
+      emilia_non_so (sql/2026-12-15-emilia-non-so.sql). Dal 19 dic 2026 anche
+      CHI ha chiesto (colonna chi: email, o «visitatore»), voluto da Alex.
    4) Alex le vede in admin.html → Casella di Emilia → «Non sapeva
       rispondere», scrive la risposta giusta, e la riga va in
       emilia_manuale_righe: da lì la leggono tutte le Emilia.
@@ -86,7 +86,10 @@ async function registraNonSo(o) {
         dove: String(o.dove || 'sito').slice(0, 20),
         domanda,
         risposta: senzaSegnalini(o.risposta).slice(0, 1500) || null,
-        chiave
+        chiave,
+        /* 19 dic 2026: chi ha chiesto (email di chi è entrato, o «visitatore»):
+           Alex deve capire se è una prova o un'impresa vera */
+        chi: String((o && o.chi) || '').trim().toLowerCase().slice(0, 200) || null
       })
     }), 2000);
     return !!(r && (r.ok || r.status === 409));

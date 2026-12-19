@@ -8487,6 +8487,18 @@ function contatoreHtml() {
    In cima sempre le ultime arrivate.
    ===================================================================== */
 const NS_DOVE = { sito: 'Sito, la nuvoletta', pannello: 'Pannello', gestionale: 'Gestionale', star: 'TrovaImpresa Studio Web', operaio: 'App operaio', consiglia: 'Emilia ti consiglia' };
+/* 19 dic 2026 — CHI ha fatto la domanda (colonna emilia_non_so.chi).
+   Alex: «quelle sono tutte prove tue?» → si vede subito se è una prova. */
+function nsChi(chi) {
+  const c = String(chi || '').trim().toLowerCase();
+  const riga = (h, grigio) => '<br><span style="display:inline-block;margin-top:6px;font-size:15px' + (grigio ? ';color:#5a6b80' : '') + '">Chi: ' + h + '</span>';
+  if (!c) return riga('non salvato (domanda di prima del 19 dic)', true);
+  if (c === 'visitatore') return riga('<b>un visitatore del sito</b> (non iscritto)');
+  if (c === FONDATORE_ADMIN || /@trovaimpresa\.com$/.test(c) || c === 'pintoalessio@icloud.com')
+    return riga('<b>tu, account di prova</b> (' + esc(c) + ')');
+  const imp = (tutteImprese || []).find(i => String(i.email || '').trim().toLowerCase() === c);
+  return riga('<b>' + esc(c) + '</b>' + (imp ? ' — ' + esc(_nomeImp(imp)) : ''));
+}
 function emiliaNonSoHtml() {
   const quando = t => { const d = t ? new Date(t) : null; return d ? d.toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit', year: 'numeric' }) + ' alle ' + d.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' }) : ''; };
   const lista = NS_CACHE.slice().sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
@@ -8495,7 +8507,7 @@ function emiliaNonSoHtml() {
   h += lista.map(r => {
     const claude = r.stato === 'a_claude';
     return '<div class="em-riga em-ns" id="ns-' + Number(r.id) + '">'
-      + '<div class="em-chi"><span><b>' + esc(NS_DOVE[r.dove] || r.dove || '') + '</b><br>' + esc(quando(r.created_at)) + '</span>'
+      + '<div class="em-chi"><span><b>' + esc(NS_DOVE[r.dove] || r.dove || '') + '</b><br>' + esc(quando(r.created_at)) + nsChi(r.chi) + '</span>'
       +   '<span class="badge ' + (claude ? 'badge-v' : 'badge-rig') + '">' + (r.bozza ? 'Pronta da Claude' : claude ? 'Lo guarda Claude' : 'Nuova') + '</span></div>'
       + '<div class="em-et">Ha chiesto</div><div class="em-q">' + esc(r.domanda) + '</div>'
       + (r.risposta ? '<div class="em-et">Emilia ha risposto</div><div class="em-r">' + esc(r.risposta) + '</div>' : '')
