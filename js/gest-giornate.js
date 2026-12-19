@@ -46,6 +46,12 @@ let giorModifica = null;   /* chiave della riga di cui si cambia il testo */
 let giorVoce = "";
 let giorScelto = null;      /* 12 dic 2026: il giorno toccato nel calendario (vuoto = oggi) */
 function _gScelto(){ return giorScelto||_gOggi(); }
+/* 19 dic 2026 — PIU' GIORNI INSIEME: stesso lavoro su piu' giorni, si scrive una volta.
+   giorSt.scelti = i giorni toccati nel calendario (js/ti-calendario.js: tiCal.tocca).
+   Con piu' giorni la scheda porta c.giorni e al «Salva» diventa una scheda per giorno. */
+let giorSt = {scelti:[],toccato:false,ultimo:""};
+function _gScelti(){ return giorSt.scelti.length>1?giorSt.scelti.slice():null; }
+function _gStAzzera(){ giorSt={scelti:[],toccato:false,ultimo:""}; giorScelto=null; }
 let giorAggiungi = null;
 let giorIoNuovo = false;   /* il capo non e' ancora in Squadra: sta scrivendo il suo nome */
 let giorIoNome = "";
@@ -581,7 +587,8 @@ function giorDisegna(msg){
   h+=`<div class="gb"><h4>Racconta la giornata</h4>
     ${!giorProp&&window.tiCal?giorCalHTML():""}
     <textarea id="gior-voce" placeholder="${_gP("«Oggi io, Wahid e Luis a Campoloniano, rifatto il tetto»","«Oggi io e Giulia sopralluogo per la CILA Rossi, poi visure al catasto»")}">${esc(giorVoce)}</textarea>
-    <button type="button" class="gbig emilia-btn" data-gior="compila" ${giorOccupato?"disabled":""}>${giorOccupato?"Ci penso…":"Compila la giornata"}</button>
+    <button type="button" class="gbig emilia-btn" data-gior="compila" ${giorOccupato?"disabled":""}>${giorOccupato?"Ci penso…":(!giorProp&&_gScelti()?"Compila "+_gScelti().length+" giornate":"Compila la giornata")}</button>
+
     <div class="gmsg ${msg&&msg.k||""}" id="gior-msg">${esc(msg&&msg.t||"")}</div>
     ${!giorProp&&giorUltima?giorIeriHTML():""}
     ${giorProp?"":'<button type="button" class="glink" data-gior="mano" style="align-self:flex-start">Oppure scrivila a mano</button>'}
@@ -676,7 +683,7 @@ function giorDisegna(msg){
 function giorCalHTML(){
   const seg={};
   giorRighe.forEach(g=>{ const n=[...new Set(g.ore.map(o=>giorNomeOp(o.operatore_id)))]; seg[g.data]=[...new Set((seg[g.data]?seg[g.data].split(", "):[]).concat(n))].join(", "); });
-  return window.tiCal.html({ym:giorMese,scelto:_gScelto(),segnati:seg});
+  return window.tiCal.html({ym:giorMese,scelto:_gScelto(),scelti:_gScelti(),segnati:seg,multi:true});
 }
 function giorDisegnaProp(){
   if(!_gIo()&&giorOps.length<=1&&giorProp){
@@ -703,7 +710,9 @@ function giorDisegnaProp(){
   giorProp.forEach((c,i)=>{
     const nomi=giorOps.map(o=>o.nome).concat(giorNuovi);
     h+=`<div class="gcard" data-card="${i}">
-      <div class="grow"><div><div class="glab">Giorno</div><input type="date" data-f="data" value="${esc(c.data)}"></div>
+      <div class="grow">${c.giorni&&c.giorni.length>1
+        ?`<div><div class="glab">Giorni (${c.giorni.length})</div><div style="font-size:17px;padding:10px 0">${esc(c.giorni.map(d=>_gData(d)).join(", "))}</div></div>`
+        :`<div><div class="glab">Giorno</div><input type="date" data-f="data" value="${esc(c.data)}"></div>`}
       <div><div class="glab">Cantiere</div><input type="text" data-f="dove" list="gior-lavori" value="${esc(c.dove)}" placeholder="${_gP("Es. Campoloniano","Es. CILA Rossi")}"></div></div>
       <div><div class="glab">Chi ha lavorato</div><div class="gchips">${nomi.map(n=>{
         const on=c.chi.has(n)||(c.chi.has("IO")&&io&&io!=="-"&&giorNomeOp(io)===n);
@@ -820,7 +829,9 @@ async function giorCompila(){
       if(mo.length===1&&mo[0]!==GIOR_ORE_GIORNO) chi.forEach(n=>{ oreX[n]=mo[0]; }); }
     return {data:d,chi,dove,cosa,daAI:cosa,mezza,spese,oreX};
   });
-  giorDisegna({t:"Controlla qui sotto e premi «Salva».",k:"ok"});
+  /* 19 dic 2026: piu' giorni scelti e un racconto solo → la stessa scheda vale per tutti i giorni */
+  const gg=_gScelti(); if(gg&&giorProp.length===1){ giorProp[0].giorni=gg; giorProp[0].data=gg[0]; }
+  giorDisegna({t:gg&&giorProp.length===1?"Stesso lavoro su "+gg.length+" giorni. Controlla e premi «Salva».":"Controlla qui sotto e premi «Salva».",k:"ok"});
 }
 
 /* ---------------------------------------------------------------------
@@ -962,7 +973,9 @@ async function giorSalva(){
   if(giorModK) return giorModTutto();
   giorLeggiProp();
   const io=_gIo();
-  const schede=giorProp.map(c=>{
+  /* 19 dic 2026: la scheda di piu' giorni diventa una scheda per giorno (le spese restano sul primo) */
+  const tutte=giorProp.flatMap(c=>c.giorni&&c.giorni.length>1?c.giorni.map((d,k)=>({...c,data:d,giorni:null,spese:k?[]:c.spese})):[c]);
+  const schede=tutte.map(c=>{
     const nomi=[...c.chi].map(n=>n==="IO"?(io&&io!=="-"?giorNomeOp(io):null):n).filter(Boolean);
     const mezze=[...(c.mezza||[])].map(n=>n==="IO"?(io&&io!=="-"?giorNomeOp(io):null):n).filter(Boolean);
     const oreFisse={}; [...new Set(nomi)].forEach(n=>{ const v=_gOreX(c,n,io); if(v) oreFisse[n]=v; });
@@ -978,7 +991,7 @@ async function giorSalva(){
   try{ fatte=await giorScrivi(schede); }
   catch(e){ giorDisegna({t:e.message,k:"err"}); if(e.parziale) await renderGiornate(); return; }
   try{ sp=await giorScriviSpese(schede); }catch(e){ sp={n:0,ko:1}; }
-  giorProp=null; giorNuovi=[]; giorVoce=""; giorScelto=null;
+  giorProp=null; giorNuovi=[]; giorVoce=""; _gStAzzera();
   { const tv=document.getElementById("gior-voce"); if(tv) tv.value=""; }   /* 18 nov 2026: se no giorDisegna lo rileggeva dalla casella e il racconto restava li', pronto per un doppione */
   giorMese=schede[0].data.slice(0,7);
   await renderGiornate();
@@ -1412,15 +1425,23 @@ document.addEventListener("change",async e=>{
 });
 document.addEventListener("click",e=>{
   const c=e.target.closest&&e.target.closest("#giornate [data-tical]"); if(!c) return;
-  giorScelto=c.dataset.tical; giorDisegna();
+  window.tiCal.tocca(giorSt,c.dataset.tical); giorScelto=giorSt.scelti[0]; giorDisegna();
+});
+document.addEventListener("click",e=>{
+  const c=e.target.closest&&e.target.closest("#giornate [data-tical-sett],#giornate [data-tical-uno]"); if(!c) return;
+  if(!giorSt.scelti.length){ giorSt.scelti=[_gScelto()]; giorSt.ultimo=_gScelto(); }
+  if(c.dataset.ticalSett) window.tiCal.settimana(giorSt); else window.tiCal.uno(giorSt);
+  giorScelto=giorSt.scelti[0]; giorDisegna();
 });
 document.addEventListener("click",async e=>{
   const b=e.target.closest&&e.target.closest("#giornate [data-gior]"); if(!b) return;
   const a=b.dataset.gior;
   if(a==="prev"||a==="next"){ giorProp=null; giorModK=null; giorConferma=null; giorModifica=null; giorMese=_gSposta(giorMese,a==="next"?1:-1); renderGiornate(); return; }
   if(a==="compila"){ giorModK=null; return giorCompila(); }
-  if(a==="ieri"&&giorUltima){ giorLeggiProp(); giorNuovi=[]; giorModK=null; giorProp=giorUltima.schede.map(c=>({data:_gScelto(),chi:new Set(c.chi),dove:c.dove,cosa:"",mezza:new Set()})); giorDisegna({t:"Stessa squadra e stesso cantiere, con la data di "+(_gScelto()===_gOggi()?"oggi":_gData(_gScelto()))+". Controlla e premi «Salva».",k:"ok"}); return; }
-  if(a==="mano"){ giorLeggiProp(); giorNuovi=[]; giorModK=null; giorProp=[{data:_gScelto(),chi:new Set(),dove:"",cosa:"",mezza:new Set()}]; giorDisegna(); return; }
+  if(a==="ieri"&&giorUltima){ giorLeggiProp(); giorNuovi=[]; giorModK=null; giorProp=giorUltima.schede.map(c=>({data:_gScelto(),giorni:_gScelti(),chi:new Set(c.chi),dove:c.dove,cosa:"",mezza:new Set()})); giorDisegna({t:"Stessa squadra e stesso cantiere, "+(_gScelti()?"su "+_gScelti().length+" giorni":"con la data di "+(_gScelto()===_gOggi()?"oggi":_gData(_gScelto())))+". Controlla e premi «Salva».",k:"ok"}); return; }
+
+  if(a==="mano"){ giorLeggiProp(); giorNuovi=[]; giorModK=null; giorProp=[{data:_gScelto(),giorni:_gScelti(),chi:new Set(),dove:"",cosa:"",mezza:new Set()}]; giorDisegna(); return; }
+
   if(a==="annulla"){ giorProp=null; giorModK=null; giorNuovi=[]; giorAggiungi=null; giorDisegna(); return; }
   if(a==="mz"){
     giorLeggiProp(); const c=giorProp[+b.dataset.i]; const n=b.dataset.n; if(!c) return;

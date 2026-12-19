@@ -84,7 +84,15 @@
     if (!window.tiCal) return '<label class="gc-lab" for="gc-data">Giorno</label><input class="gc-in" id="gc-data" type="date" max="' + oggi() + '" value="' + e(GC.data) + '">';
     var ym = GC.calYm || GC.data.slice(0, 7), seg = GC.segn && GC.segn[ym];
     if (!seg && typeof window.mgSegnati === "function") { GC.segn = GC.segn || {}; GC.segn[ym] = {}; window.mgSegnati(ym).then(function (g) { if (GC) { GC.segn[ym] = g; if (RV.tipo === "completa" && RV.passo === 3) { leggi(); modulo(); } } }); }
-    return '<div style="margin-top:12px">' + window.tiCal.html({ ym: ym, scelto: GC.data, segnati: seg || {}, max: oggi(), nav: true }) + '</div>';
+    var st = gcSt();
+    return '<div style="margin-top:12px">' + window.tiCal.html({ ym: ym, scelto: GC.data, scelti: st ? st.scelti : null, segnati: seg || {}, max: oggi(), nav: true, multi: !!st }) + '</div>';
+  }
+  /* 19 dic 2026 — PIU' GIORNI INSIEME (stesso lavoro, si scrive una volta).
+     Non quando si corregge una giornata gia' mandata (GC.propId): quella e' una sola. */
+  function gcSt() {
+    if (!GC || GC.propId) return null;
+    if (!GC.st) GC.st = { scelti: [], toccato: false, ultimo: "" };
+    return GC.st;
   }
   function modulo() {
     var corpo = document.getElementById("rv-corpo"), tit = document.getElementById("rv-tit");
@@ -120,7 +128,8 @@
       + '</div>'
 
       + '<div class="gc-msg ' + e(GC.k) + '">' + e(GC.msg) + '</div>'
-      + '<button type="button" class="rv-ok" id="gc-manda"' + (GC.invio ? " disabled" : "") + '>' + (GC.invio ? "Mando…" : (GC.propId ? "Rimanda corretta al capo" : "Manda al capo")) + '</button>'
+      + '<button type="button" class="rv-ok" id="gc-manda"' + (GC.invio ? " disabled" : "") + '>' + (GC.invio ? "Mando…" : (GC.propId ? "Rimanda corretta al capo" : (GC.st && GC.st.scelti.length > 1 ? "Manda " + GC.st.scelti.length + " giornate al capo" : "Manda al capo"))
+) + '</button>'
       + (GC.invio || GC.propId ? '' : '<button type="button" class="gc-salva" id="gc-salva">💾 Salva per dopo</button>')
       + '<div class="gc-nota">Il capo la controlla e la approva. Fino ad allora non entra nei conti.</div>';
   }
@@ -174,7 +183,9 @@
   document.getElementById("rv-corpo").addEventListener("click", function (ev) {
     if (!(RV.tipo === "completa" && GC)) return;
     var tc = ev.target.closest("[data-tical],[data-tical-nav]");
-    if (tc) { leggi(); if (tc.dataset.tical) GC.data = tc.dataset.tical; else GC.calYm = window.tiCal.sposta(GC.calYm || GC.data.slice(0, 7), +tc.dataset.ticalNav); modulo(); return; }
+    if (tc) { leggi(); var s0 = gcSt(); if (tc.dataset.tical) { if (s0) { window.tiCal.tocca(s0, tc.dataset.tical); GC.data = s0.scelti[0]; } else GC.data = tc.dataset.tical; } else GC.calYm = window.tiCal.sposta(GC.calYm || GC.data.slice(0, 7), +tc.dataset.ticalNav); modulo(); return; }
+    var tw = ev.target.closest("[data-tical-sett],[data-tical-uno]"), s1 = tw && gcSt();
+    if (s1) { leggi(); if (!s1.scelti.length) { s1.scelti = [GC.data]; s1.ultimo = GC.data; } if (tw.dataset.ticalSett) window.tiCal.settimana(s1, oggi()); else window.tiCal.uno(s1); GC.data = s1.scelti[0]; modulo(); return; }
     var b = ev.target.closest("[data-gc]"); if (!b && !ev.target.closest("#gc-manda") && !ev.target.closest("#gc-salva")) return;
     leggi();
     if (ev.target.closest("#gc-manda")) { manda(); return; }
@@ -247,7 +258,14 @@
       };
       var r;
       if (GC.propId) { riga.stato = "da_vedere"; r = await sb.from("gest_giornate_proposte").update(riga).eq("id", GC.propId).select("id"); }
-      else r = await sb.from("gest_giornate_proposte").insert(riga).select("id");
+      else {
+        /* 19 dic 2026: piu' giorni = una giornata per giorno; foto, spese e bolle solo sul primo */
+        var gg = (gcSt() && GC.st.scelti.length > 1) ? GC.st.scelti.filter(function (d) { return d <= oggi(); }) : [GC.data];
+        var righe = gg.map(function (d, k) { var x = Object.assign({}, riga, { data: d }); if (k) x.extra = { spese: [], foto: [], bolle: [] }; return x; });
+        r = await sb.from("gest_giornate_proposte").insert(righe).select("id");
+        if (!r.error && r.data && r.data.length !== righe.length) r = { error: { message: "arrivate " + r.data.length + " su " + righe.length } };
+        GC.nGiorni = gg.length;
+      }
       if (r.error || !r.data || !r.data.length) throw new Error((r.error && r.error.message) || "non arrivata");
     } catch (err) {
       GC.invio = false; GC.msg = "Non mandata: " + err.message + ". Riprova: quello che hai scritto è ancora qui."; GC.k = "err"; modulo();
@@ -257,12 +275,14 @@
     if (GC.foto.length) pezzi.push(GC.foto.length + " foto");
     if (spese.length) pezzi.push(spese.length === 1 ? "1 spesa" : spese.length + " spese");
     if (GC.bolle.length) pezzi.push(GC.bolle.length === 1 ? "1 bolla" : GC.bolle.length + " bolle");
-    var bz = GC.bozzaId; GC = null;
+    var nG = GC.nGiorni || 1, bz = GC.bozzaId; GC = null;
     if (bz) bozzaVia(bz);
     if (typeof rvChiudi === "function") rvChiudi();
     try { if (window.mgSegnatiAzzera) window.mgSegnatiAzzera(); if (window.mgRidisegna) window.mgRidisegna(); if (window.opSpeseMese) window.opSpeseMese(); } catch (x) {}
-    if (typeof window.tiSpunta === "function") window.tiSpunta("Mandata al capo", pezzi.length ? { sotto: "Con " + pezzi.join(", ") } : null);
-    else if (typeof toast === "function") toast("Mandata al capo" + (pezzi.length ? ", con " + pezzi.join(", ") : ""));
+    var tit = nG > 1 ? nG + " giornate mandate al capo" : "Mandata al capo";
+    if (typeof window.tiSpunta === "function") window.tiSpunta(tit, pezzi.length ? { sotto: "Con " + pezzi.join(", ") } : null);
+    else if (typeof toast === "function") toast(tit + (pezzi.length ? ", con " + pezzi.join(", ") : ""));
+
   }
 
   /* 28 nov 2026 — «Salva per dopo»: la giornata resta sul telefono (foto e

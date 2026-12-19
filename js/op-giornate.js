@@ -59,7 +59,9 @@
     dopo.parentNode.appendChild(p);
     p.addEventListener("click", function (ev) {
       var b = ev.target.closest("button"); if (!b) return;
-      if (b.dataset.tical && racconta) { leggiModulo(); racconta.data = b.dataset.tical; disegna(); return; }
+      if (b.dataset.tical && racconta) { leggiModulo(); window.tiCal.tocca(racconta.st, b.dataset.tical); racconta.data = racconta.st.scelti[0]; disegna(); return; }
+      /* 19 dic 2026 — piu' giorni insieme: «Tutta la settimana» / «Un giorno solo» */
+      if ((b.dataset.ticalSett || b.dataset.ticalUno) && racconta) { leggiModulo(); if (!racconta.st.scelti.length) { racconta.st.scelti = [racconta.data]; racconta.st.ultimo = racconta.data; } if (b.dataset.ticalSett) window.tiCal.settimana(racconta.st, oggi()); else window.tiCal.uno(racconta.st); racconta.data = racconta.st.scelti[0]; disegna(); return; }
       if (b.dataset.ticalNav && racconta) { leggiModulo(); racconta.calYm = sposta(racconta.calYm || racconta.data.slice(0, 7), +b.dataset.ticalNav); disegna(); return; }
       if (b.dataset.mg === "prev" || b.dataset.mg === "next") { mese = sposta(mese, b.dataset.mg === "next" ? 1 : -1); disegna(); }
       if (b.dataset.mg === "segna" && typeof rvApri === "function") rvApri();
@@ -162,13 +164,13 @@
     var c = cantieri();
     var cym = racconta.calYm || racconta.data.slice(0, 7);
     if (!SEGN[cym]) segnati(cym).then(function () { if (racconta) disegna(); });
-    return '<div class="mg-form">' + (window.tiCal ? window.tiCal.html({ ym: cym, scelto: racconta.data, segnati: SEGN[cym] || {}, max: oggi(), nav: true })
+    return '<div class="mg-form">' + (window.tiCal ? window.tiCal.html({ ym: cym, scelto: racconta.data, scelti: racconta.st.scelti, segnati: SEGN[cym] || {}, max: oggi(), nav: true, multi: true })
         : '<label>Giorno<input type="date" id="mg-data" max="' + oggi() + '" value="' + e(racconta.data) + '"></label>')
       + '<div class="mg-due"><label style="flex:2;min-width:180px">Cantiere<input type="text" id="mg-dove" list="mg-cantieri" value="' + e(racconta.dove) + '" placeholder="Dove hai lavorato"></label></div>'
       + '<datalist id="mg-cantieri">' + c.map(function (x) { return '<option value="' + e(x) + '">'; }).join("") + '</datalist>'
       + '<label>Cosa hai fatto<textarea id="mg-cosa" placeholder="Puoi anche dettarlo col microfono">' + e(racconta.cosa) + '</textarea></label>'
       + '<div class="mg-msg ' + e(racconta.k || "") + '">' + e(racconta.msg || "") + '</div>'
-      + '<div class="mg-due"><button type="button" class="btn-fill" id="mg-manda" data-mg="manda">Manda al capo</button>'
+      + '<div class="mg-due"><button type="button" class="btn-fill" id="mg-manda" data-mg="manda">' + (racconta.st.scelti.length > 1 ? "Manda " + racconta.st.scelti.length + " giornate al capo" : "Manda al capo") + '</button>'
       + '<button type="button" class="btn-line" data-mg="annulla" style="flex:0 0 auto">Annulla</button></div></div>';
   }
   function leggiModulo() {
@@ -178,7 +180,7 @@
   }
   function apriRacconto(t) {
     var c = cantieri();
-    racconta = { data: oggi(), dove: c.length === 1 ? c[0] : "", cosa: t || "", msg: "", k: "" };
+    racconta = { data: oggi(), dove: c.length === 1 ? c[0] : "", cosa: t || "", msg: "", k: "", st: { scelti: [], toccato: false, ultimo: "" } };
     var p = pannello(); if (p) { p.classList.remove("hidden"); }
     mese = mese || oggi().slice(0, 7);
     disegna().then(function () { var p2 = document.getElementById("mie-giornate"); if (p2) p2.scrollIntoView({ behavior: "smooth", block: "start" }); var f = document.getElementById(c.length === 1 ? "mg-cosa" : "mg-dove"); if (f && !t) f.focus(); });
@@ -191,17 +193,20 @@
       : racconta.data > oggi() ? "Il giorno non può essere nel futuro."
       : !racconta.dove ? "Scrivi in quale cantiere hai lavorato." : "";
     if (err) { racconta.msg = err; racconta.k = "err"; disegna(); return; }
-    var r = await sb.from("gest_giornate_proposte").insert({
+    /* 19 dic 2026: piu' giorni scelti = una giornata per giorno, stesso cantiere e stesso testo */
+    var giorni = racconta.st.scelti.length > 1 ? racconta.st.scelti.filter(function (d) { return d <= oggi(); }) : [racconta.data];
+    var r = await sb.from("gest_giornate_proposte").insert(giorni.map(function (d) { return {
       user_id: MIO.impresaId, operatore_id: MIO.operatoreId,
-      data: racconta.data, dove: racconta.dove.slice(0, 120), cosa: (racconta.cosa || "").slice(0, 2000) || null
-    }).select("id");
-    if (r.error || !r.data || !r.data.length) {
+      data: d, dove: racconta.dove.slice(0, 120), cosa: (racconta.cosa || "").slice(0, 2000) || null
+    }; })).select("id");
+    if (r.error || !r.data || r.data.length !== giorni.length) {
       racconta.msg = "Non mandata: " + ((r.error && r.error.message) || "nessuna riga") + ". Riprova."; racconta.k = "err"; disegna(); return;
     }
     mese = racconta.data.slice(0, 7);
     racconta = null; SEGN = {};
     await disegna();
-    if (typeof toast === "function") { try { if (typeof window.tiSpunta === "function") window.tiSpunta("Mandata al capo"); else toast("Mandata al capo ✔"); } catch (x) {} }
+    if (typeof toast === "function") { try { var tit = giorni.length > 1 ? giorni.length + " giornate mandate al capo" : "Mandata al capo"; if (typeof window.tiSpunta === "function") window.tiSpunta(tit); else toast(tit + " ✔");
+ } catch (x) {} }
   }
 
   /* parte quando l'app sa chi sei, e si ridisegna quando chiudi

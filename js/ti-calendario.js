@@ -9,6 +9,13 @@
        max     "AAAA-MM-GG" i giorni dopo non si toccano (app operaio: niente futuro)
        nav     true = frecce ‹ › proprie (data-tical-nav="-1|1")
      Ogni giorno e' <button data-tical="AAAA-MM-GG">: il clic lo gestisce chi lo usa.
+   19 dic 2026 — PIU' GIORNI INSIEME (stesso lavoro, si scrive una volta):
+       scelti  ["AAAA-MM-GG",...] i giorni scelti (al posto di «scelto»)
+       multi   true = sotto il calendario «Tutta la settimana» (data-tical-sett)
+               e, con piu' giorni, «Un giorno solo» (data-tical-uno)
+     tiCal.tocca(st,d) / tiCal.settimana(st,max) / tiCal.uno(st) cambiano
+     st={scelti:[],toccato:false,ultimo:""}: il primo tocco sostituisce il
+     giorno di partenza, i tocchi dopo aggiungono o tolgono.
    Oggi: bordo arancio grosso + «oggi». Domeniche e feste: rosse, elenco sotto.
    ===================================================================== */
 (function () {
@@ -55,31 +62,57 @@
     + ".tical-feste b{display:inline-block;min-width:26px}"
     + ".tical-sel{font-size:17px;color:#0f172a}.tical-sel b{text-transform:capitalize}"
     + ".tical-ok{color:#15803d;font-weight:700}"
+    + ".tical-az{display:flex;flex-wrap:wrap;gap:8px}"
+    + ".tical-az button{min-height:44px;padding:10px 14px;border-radius:10px;border:1px solid #e2e8f0;background:#fff;font:inherit;font-size:16px;font-weight:700;color:#0f172a;cursor:pointer}"
+    + ".tical-gia{display:block;color:#dc2626;font-weight:700;margin-top:4px}"
     + "@media (min-width:900px){.tical .cg{font-size:23px}}";
   var st = document.createElement("style"); st.id = "tical-css"; st.textContent = css; document.head.appendChild(st);
 
   function html(o) {
     o = o || {};
-    var oggi = ymd(new Date()), ym = o.ym || oggi.slice(0, 7), scelto = o.scelto || "", segn = o.segnati || {}, max = o.max || "";
+    var oggi = ymd(new Date()), ym = o.ym || oggi.slice(0, 7), sc = (o.scelti && o.scelti.length) ? o.scelti.slice().sort() : (o.scelto ? [o.scelto] : []), scelto = sc[0] || "", segn = o.segnati || {}, max = o.max || "";
     var p = ym.split("-").map(Number), y = p[0], m = p[1], FE = feste(y);
     var nG = new Date(y, m, 0).getDate(), off = (new Date(y, m - 1, 1).getDay() + 6) % 7, c = "";
     for (var i = 0; i < off; i++) c += "<span></span>";
     for (var d = 1; d <= nG; d++) {
       var iso = ym + "-" + String(d).padStart(2, "0"), dom = (off + d - 1) % 7 === 6, fa = !!segn[iso], dopo = max && iso > max;
-      var cl = ["cg"]; if (dom || FE[iso]) cl.push("fest"); if (fa) cl.push("fatto"); if (iso === oggi) cl.push("oggi"); if (iso === scelto) cl.push("scelto");
+      var cl = ["cg"]; if (dom || FE[iso]) cl.push("fest"); if (fa) cl.push("fatto"); if (iso === oggi) cl.push("oggi"); if (sc.indexOf(iso) >= 0) cl.push("scelto");
       var lab = data(iso) + (iso === oggi ? ", oggi" : "") + (FE[iso] ? ", " + FE[iso] : "") + (fa ? ", già segnata" : "");
-      c += '<button type="button" class="' + cl.join(" ") + '" data-tical="' + iso + '" aria-pressed="' + (iso === scelto) + '" aria-label="' + esc(lab) + '"' + (dopo ? " disabled" : "") + ">" + d + (iso === oggi ? "<small>oggi</small>" : "") + (fa ? "<i></i>" : "") + "</button>";
+      c += '<button type="button" class="' + cl.join(" ") + '" data-tical="' + iso + '" aria-pressed="' + (sc.indexOf(iso) >= 0) + '" aria-label="' + esc(lab) + '"' + (dopo ? " disabled" : "") + ">" + d + (iso === oggi ? "<small>oggi</small>" : "") + (fa ? "<i></i>" : "") + "</button>";
     }
     var fm = Object.keys(FE).filter(function (k) { return k.slice(0, 7) === ym; }).sort();
     var gia = scelto && segn[scelto];
+    var giaD = sc.filter(function (k) { return !!segn[k]; });
     return '<div class="tical">'
-      + (o.nav ? '<div class="tical-nav"><button type="button" data-tical-nav="-1" aria-label="Mese prima">‹</button><b>' + esc(MESI[m - 1] + " " + y) + '</b><button type="button" data-tical-nav="1" aria-label="Mese dopo">›</button></div>' : '<div class="tical-lab">Giorno</div>')
+      + (o.nav ? '<div class="tical-nav"><button type="button" data-tical-nav="-1" aria-label="Mese prima">‹</button><b>' + esc(MESI[m - 1] + " " + y) + '</b><button type="button" data-tical-nav="1" aria-label="Mese dopo">›</button></div>' : '<div class="tical-lab">' + (o.multi ? "Giorno — tocca anche più giorni" : "Giorno") + '</div>')
       + '<div class="tical-box"><div class="tical-h">' + ["lun","mar","mer","gio","ven","sab","dom"].map(function (g, i) { return "<span" + (i === 6 ? ' class="fest"' : "") + ">" + g + "</span>"; }).join("") + '</div><div class="tical-g">' + c + "</div></div>"
       + '<div class="tical-leg"><span><i class="l-oggi"></i>Oggi</span><span><i class="l-fatto"></i>Già segnata</span><span><i class="l-fest"></i>Domenica e feste</span></div>'
       + (fm.length ? '<div class="tical-feste">' + fm.map(function (k) { return "<span><b>" + (+k.slice(8)) + "</b> " + esc(FE[k]) + "</span>"; }).join("") + "</div>" : "")
-      + (scelto ? '<div class="tical-sel">Scelto: <b>' + esc(data(scelto)) + "</b>" + (gia ? ' <span class="tical-ok">✔ già segnata' + (gia === true || gia === 1 ? "" : ": " + esc(gia)) + "</span>" : "") + "</div>" : "")
+      + (sc.length > 1
+        ? '<div class="tical-sel">Scelti <strong>' + sc.length + " giorni</strong>: " + esc(sc.map(corto).join(", "))
+          + (giaD.length ? '<span class="tical-gia">⚠ Già segnati: ' + giaD.map(function (k) { return +k.slice(8); }).join(", ") + "</span>" : "") + "</div>"
+        : (scelto ? '<div class="tical-sel">Scelto: <b>' + esc(data(scelto)) + "</b>" + (gia ? ' <span class="tical-ok">✔ già segnata' + (gia === true || gia === 1 ? "" : ": " + esc(gia)) + "</span>" : "") + "</div>" : ""))
+      + (o.multi ? '<div class="tical-az"><button type="button" data-tical-sett="1">📅 Tutta la settimana (lun–ven)</button>' + (sc.length > 1 ? '<button type="button" data-tical-uno="1">↺ Un giorno solo</button>' : "") + "</div>" : "")
       + "</div>";
   }
   function sposta(ym, n) { var p = ym.split("-").map(Number), y = p[0], m = p[1] + n; if (m < 1) { m = 12; y--; } if (m > 12) { m = 1; y++; } return y + "-" + String(m).padStart(2, "0"); }
-  window.tiCal = { html: html, feste: feste, pasqua: pasqua, oggi: function () { return ymd(new Date()); }, sposta: sposta };
+  function corto(iso) { var d = new Date(iso + "T12:00"); return GG[d.getDay()] + " " + d.getDate(); }
+  /* 19 dic 2026 — piu' giorni scelti: st = {scelti:[], toccato:false, ultimo:""} */
+  function metti(st, a) { var u = {}; st.scelti = a.filter(function (x) { if (u[x]) return false; u[x] = 1; return true; }).sort(); }
+  function tocca(st, d) {
+    if (!st.toccato) { st.toccato = true; metti(st, [d]); }
+    else if (st.scelti.indexOf(d) >= 0) { if (st.scelti.length > 1) metti(st, st.scelti.filter(function (x) { return x !== d; })); }
+    else metti(st, st.scelti.concat([d]));
+    st.ultimo = d; return st;
+  }
+  function settimana(st, max) {
+    var base = st.ultimo || st.scelti[0] || ymd(new Date()), d = new Date(base + "T12:00");
+    d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+    var FE = feste(d.getFullYear()), out = [];
+    for (var k = 0; k < 5; k++) { var iso = ymd(d); if (!FE[iso] && !(max && iso > max)) out.push(iso); d.setDate(d.getDate() + 1); }
+    st.toccato = true; metti(st, out.length ? out : [base]); if (!st.ultimo) st.ultimo = base; return st;
+  }
+  function uno(st) { metti(st, [st.ultimo || st.scelti[0] || ymd(new Date())]); return st; }
+  window.tiCal = { html: html, feste: feste, pasqua: pasqua, oggi: function () { return ymd(new Date()); }, sposta: sposta, tocca: tocca, settimana: settimana, uno: uno };
+
 })();
