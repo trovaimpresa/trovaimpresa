@@ -2131,6 +2131,7 @@ function conTempo(promessa, ms, etichetta) {
 
 export default async function (req) {
   if (req.method !== 'POST') return rispondi(405, { error: 'Method Not Allowed' });
+  const T_INIZIO = Date.now();   /* 19 dic 2026: per misurare quanto si aspetta PRIMA dell'AI */
 
   const SUPABASE_URL  = process.env.SUPABASE_URL;
   const SERVICE_KEY   = process.env.SUPABASE_SERVICE_KEY;
@@ -2150,9 +2151,9 @@ export default async function (req) {
      della risposta (vedi la nota al punto 6). */
   const oraDomanda = new Date().toISOString();
 
-  let domanda, conversazione_id, mestiere_id, sezione, allegato, ruoloDetto;
+  let domanda, conversazione_id, mestiere_id, sezione, allegato, ruoloDetto, provaEffort;
   try {
-    ({ domanda, conversazione_id, mestiere_id, sezione, allegato, ruolo: ruoloDetto } = JSON.parse((await req.text()) || '{}'));
+    ({ domanda, conversazione_id, mestiere_id, sezione, allegato, ruolo: ruoloDetto, prova_effort: provaEffort } = JSON.parse((await req.text()) || '{}'));
   } catch { return rispondi(400, { error: 'Body JSON non valido.' }); }
   if (!domanda || !String(domanda).trim()) return rispondi(400, { error: 'La domanda è vuota.' });
   if (!conversazione_id || !mestiere_id)   return rispondi(400, { error: 'Parametri mancanti.' });
@@ -2173,7 +2174,10 @@ export default async function (req) {
   if (!token) return rispondi(401, { error: 'Devi essere collegato. Rientra e riprova.' });
 
   const server = createClient(SUPABASE_URL, SERVICE_KEY);
-  await caricaAggiunte();   /* 15 dic 2026, pezzo 5: le righe aggiunte da Alex al manuale */
+  /* 19 dic 2026 (Emilia piu' veloce): prima si aspettavano una dopo l'altra le
+     letture di partenza (manuale, utente, reparto, piano, storia): ~1,1 s prima
+     che partisse l'AI. Adesso partono insieme e si aspettano dove servono. */
+  const promessaAggiunte = caricaAggiunte().catch(function (e) { console.error('[chat] aggiunte:', e && e.message); });
 
   // ---- 1. CHI STA CHIAMANDO (dal gettone, mai dal messaggio) ---------
   let uid = null, emailChi = '';
@@ -2188,6 +2192,15 @@ export default async function (req) {
   } catch (e) { console.error('[chat] accesso non verificato:', e && e.message); }
   if (!uid) return rispondi(401, { error: 'Sessione non valida. Rientra e riprova.' });
   const conDiario = ['pintoalessio@icloud.com', 'info@trovaimpresa.com'].indexOf(emailChi) >= 0;
+  /* partono subito, insieme al controllo del reparto (vedi sopra) */
+  const promessaStato = chiamaRpc(server, 'chat_stato', { p_user: uid });
+  const promessaStoria = server.from('gest_chat_messaggi')
+    .select('ruolo,testo')
+    .eq('user_id', uid).eq('conversazione_id', conversazione_id)
+    .order('created_at', { ascending: false })
+    .order('ruolo', { ascending: true })
+    .limit(STORIA_MAX)
+    .then(function (r) { return r; }, function (e) { return { error: e }; });
 
   // ---- 2. il client dei DATI: col gettone suo, RLS accesa ------------
   // ⛔ vedi la regola 3 in cima: i dati NON si leggono col service role.
@@ -2228,7 +2241,7 @@ export default async function (req) {
   // ---- 4. ha il Gestionale AI? e quanti messaggi gli restano? ------------------
   let stato = null;
   {
-    const r = await chiamaRpc(server, 'chat_stato', { p_user: uid });
+    const r = await promessaStato;
     if (r.errore) console.error('[chat] chat_stato:', r.errore);
     else if (r.dati && r.dati.length) stato = r.dati[0];
   }
@@ -2303,12 +2316,7 @@ export default async function (req) {
           in ordine decrescente, poi si gira), cosi' l'ordine e' sempre
           domanda → risposta anche per le chat vecchie gia' salvate;
        2) al momento di scrivere: due orari diversi (vedi punto 8). */
-    const r = await server.from('gest_chat_messaggi')
-      .select('ruolo,testo')
-      .eq('user_id', uid).eq('conversazione_id', conversazione_id)
-      .order('created_at', { ascending: false })
-      .order('ruolo', { ascending: true })
-      .limit(STORIA_MAX);
+    const r = await promessaStoria;   /* partita insieme al controllo del reparto */
     if (!r.error && r.data) storia = r.data.reverse()
       .filter(function(m) { return m.testo; })
       .map(function(m) {
@@ -2365,6 +2373,21 @@ export default async function (req) {
   //    qui sopra, e rispondono ancora col codice giusto (401, 402, 403).
   //    Il flusso parte solo quando e' tutto a posto: cosi' il browser vecchio
   //    che non capisce il flusso vede comunque gli errori come prima.
+  await promessaAggiunte;   /* il manuale serve alle istruzioni del primo giro */
+  if (conDiario) diario.push({ cosa: 'pronto', ms: Date.now() - T_INIZIO });
+
+  /* ⛔ 19 dic 2026 — QUANTO RAGIONA (effort). Con «medium» su ogni domanda un
+     «quanti clienti ho?» durava 5-7 s: l'AI pensava fra un attrezzo e l'altro
+     e scriveva piu' del necessario. Adesso:
+       - «low» per le domande normali (leggere, contare, spiegare, aprire un modulo);
+       - «medium» quando c'e' da ragionare davvero: una foto o un PDF allegato,
+         i prezzi del computo, una richiesta lunga (piu' di 300 caratteri).
+     Il fondatore puo' forzarlo per le prove (`prova_effort`): agli altri non vale. */
+  let effort = (pezzoAllegato || String(domanda).length > 300
+    || /metti i prezzi|computo/i.test(String(domanda))) ? 'medium' : 'low';
+  if (conDiario && ['low', 'medium', 'high'].indexOf(provaEffort) >= 0) effort = provaEffort;
+  if (conDiario) diario.push({ cosa: 'effort', valore: effort });
+
   const codifica = new TextEncoder();
   const flusso = new ReadableStream({
     async start(controller) {
@@ -2418,7 +2441,7 @@ export default async function (req) {
             //    costa di piu': si paga quello che scrive davvero.
             max_tokens: 6000,
             thinking: { type: 'between_tools' },   /* come prima: niente pensiero prima di rispondere */
-            output_config: { effort: 'medium' },
+            output_config: { effort: effort },   /* 19 dic 2026: vedi la nota sopra (low/medium) */
             system: sistemaPerClaude(sezione, nomeReparto, oggi, ruolo, storia.length > 0),
             tools: STRUMENTI_IN_MEMORIA,
             messages: conMemoria(messaggi)
