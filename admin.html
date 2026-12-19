@@ -2581,7 +2581,7 @@ let adminTok = false;
 const ADMIN_FN = /\/\.netlify\/functions\/(admin-[a-z-]+|invia-annuncio|invia-email-lead|stato-sistema|messaggio-tutte-background)(\?|$)/;
 (function gettoneSulleFunzioniAdmin(){
   const fetch0 = window.fetch.bind(window);
-  window.fetch = async function(url, opt){
+  async function conGettone(url, opt){
     try {
       if (adminTok && typeof url === 'string' && ADMIN_FN.test(url)) {
         const s = (await sb.auth.getSession()).data.session;
@@ -2594,6 +2594,97 @@ const ADMIN_FN = /\/\.netlify\/functions\/(admin-[a-z-]+|invia-annuncio|invia-em
       }
     } catch (e) {}
     return fetch0(url, opt);
+  }
+
+  /* ===== 19 dicembre 2026 — LE LETTURE VIAGGIANO IN PACCO =====
+     Il pannello si apriva in ~15 s: ~30 chiamate separate, e ognuna
+     rifaceva i controlli d'identità e il suo avvio a freddo.
+     Adesso le LETTURE partite nello stesso momento si mettono in un pacco
+     solo per netlify/functions/admin-apertura.js (un controllo d'identità,
+     poi le funzioni di sempre: stessi numeri).
+     - due letture uguali nello stesso momento → si chiede UNA volta sola
+       (prima l'elenco imprese arrivava 4 volte);
+     - una lettura fatta da poco si ripete dalla memoria (5 min), cosi' il
+       clic su una sezione gia' caricata in sottofondo e' subito pronto;
+     - qualunque scrittura (salva, cancella, manda) va diretta come prima e
+       svuota la memoria, cosi' non si vedono mai dati vecchi dopo un cambio.
+     ⚠️ ADMIN_LETTURE deve restare uguale all'elenco FUNZIONI di admin-apertura.js. */
+  const SUPP_L = ['list','difetti_lista','emilia_contatore','emilia_lista','nonso_lista','imprese_messaggi','scrivi_a_scelte'];
+  const ADMIN_LETTURE = {
+    'admin-dati': b => b.action === 'list',
+    'admin-supporto': b => SUPP_L.indexOf(b.action) > -1,
+    'admin-avvisi': b => ['bolli','crediti','siti'].indexOf(b.azione) > -1,
+    'admin-forum': b => b.action === 'list',
+    'admin-abbandoni': b => !b.elimina,
+    'admin-visite': 1, 'admin-cruscotto': 1, 'admin-utilizzo': 1, 'admin-chi-entra': 1,
+    'admin-ricerche': 1, 'admin-arrivi': 1, 'admin-clienti-cercano': 1, 'admin-clienti-categoria': 1,
+    'admin-download-app': 1, 'admin-statistiche-pubblicita': 1, 'admin-pagamenti': 1
+  };
+  const MEMORIA_MS = 5 * 60 * 1000;
+  const memoria = new Map();   /* chiave → { t, s, b } */
+  const inVolo = new Map();    /* chiave → Promise<{s,b}> */
+  let coda = [], timer = null;
+  window._adminSvuotaMemoria = function(){ memoria.clear(); };
+
+  function risposta(x){ return new Response(x.b, { status: x.s, headers: { 'Content-Type': 'application/json' } }); }
+
+  async function mandaPacco(pacco){
+    let ris = null;
+    try {
+      const r = await conGettone('/.netlify/functions/admin-apertura', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ u: adminU, p: adminP, chiamate: pacco.map(x => ({ fn: x.fn, body: x.body })) })
+      });
+      const j = await r.json().catch(() => null);
+      if (r.ok && j && j.success && Array.isArray(j.risposte) && j.risposte.length === pacco.length) ris = j.risposte;
+    } catch (e) {}
+    /* se il pacco non passa (funzione non ancora pubblicata, rete): ognuna da sola, come prima */
+    await Promise.all(pacco.map(async (x, i) => {
+      try {
+        if (ris) { x.ok({ s: ris[i].s, b: ris[i].b }); return; }
+        const r = await conGettone(x.url, x.opt);
+        x.ok({ s: r.status, b: await r.text() });
+      } catch (e) { x.ko(e); }
+    }));
+  }
+  function svuotaCoda(){
+    timer = null;
+    const tutta = coda; coda = [];
+    for (let i = 0; i < tutta.length; i += 20) mandaPacco(tutta.slice(i, i + 20));
+  }
+
+  window.fetch = function(url, opt){
+    const m = typeof url === 'string' && url.match(/\/\.netlify\/functions\/(admin-[a-z-]+)(\?|$)/);
+    if (m && m[1] !== 'admin-auth' && m[1] !== 'admin-apertura') {
+      let b = null;
+      try { if (opt && typeof opt.body === 'string') b = JSON.parse(opt.body); } catch (e) {}
+      const regola = ADMIN_LETTURE[m[1]];
+      const lettura = b && typeof b === 'object' && !Array.isArray(b) && regola && (regola === 1 || regola(b));
+      if (!lettura) { memoria.clear(); return conGettone(url, opt); }
+      const chiave = m[1] + '|' + opt.body;
+      const v = memoria.get(chiave);
+      /* dalla memoria: se ha meno di 1 minuto, oppure se nessuno l'ha ancora
+         usata (precaricata in sottofondo, aspetta il clic). Dopo il primo uso
+         un «Aggiorna» torna a chiedere davvero. */
+      if (v) {
+        const eta = Date.now() - v.t;
+        if (eta < 60000 || (!v.usato && eta < MEMORIA_MS)) { v.usato = true; return Promise.resolve(risposta(v)); }
+      }
+      let p = inVolo.get(chiave);
+      if (!p) {
+        p = new Promise((ok, ko) => {
+          coda.push({ fn: m[1], body: b, url: url, opt: opt, ok: ok, ko: ko });
+          if (!timer) timer = setTimeout(svuotaCoda, 15);
+        }).then(x => {
+          inVolo.delete(chiave);
+          if (x.s >= 200 && x.s < 300) memoria.set(chiave, { t: Date.now(), s: x.s, b: x.b, usato: false });
+          return x;
+        }, e => { inVolo.delete(chiave); throw e; });
+        inVolo.set(chiave, p);
+      }
+      return p.then(risposta);
+    }
+    return conGettone(url, opt);
   };
 })();
 function mostraCasellaPassword(){
@@ -2605,15 +2696,19 @@ async function entraDaFondatore(){
     const mail = String((s && s.user && s.user.email) || '').toLowerCase();
     if (mail !== FONDATORE_ADMIN) { mostraCasellaPassword(); return false; }
     adminTok = true;
+    /* 19 dic 2026: i numeri partono SUBITO, insieme al controllo (prima si
+       aspettava admin-auth, ~1 s, e solo dopo partiva tutto). Il pannello si
+       mostra solo se il controllo dice ok; se no casella della password. */
+    const tutto = caricaTutto();
     const res = await fetch('/.netlify/functions/admin-auth', {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}'
     });
     const j = await res.json();
-    if (!j || !j.ok) { adminTok = false; mostraCasellaPassword(); return false; }
+    if (!j || !j.ok) { adminTok = false; if (window._adminSvuotaMemoria) _adminSvuotaMemoria(); mostraCasellaPassword(); return false; }
     document.getElementById('login-screen').style.display = 'none';
     document.getElementById('admin-panel').style.display = 'block';
-    caricaTutto();
     controllaStatoSistema();
+    tutto.catch(function(){});
     return true;
   } catch (e) {
     adminTok = false; mostraCasellaPassword(); return false;
@@ -6019,6 +6114,39 @@ async function caricaTutto() {
      Un link con #nome-sezione apre quella sezione, se esiste. */
   var _h = location.hash.slice(1);
   if (_h && document.getElementById('sec-' + _h)) showSection(_h);
+  /* 19 dic 2026: Dashboard pronta → le altre sezioni si caricano DA SOLE in
+     sottofondo, cosi' al clic sono gia' pronte (Alex non deve mai aspettare
+     dopo un clic). Le letture viaggiano in pacco (vedi admin-apertura.js). */
+  setTimeout(preCaricaSezioni, 300);
+}
+
+/* Le sezioni che al clic chiedono dati al server. Solo LETTURE: niente che
+   segni come «visto» o cambi qualcosa (per questo Pubblicità si carica con
+   false = non segna i visti). Ognuna nel suo try: se una non va, le altre sì.
+   Ogni 4 minuti (solo con la scheda in vista) si ricaricano, cosi' al clic
+   i dati non sono mai vecchi. */
+let _preCaricoTimer = null;
+function preCaricaSezioni(){
+  if (!adminTok && !adminP) return;
+  var attiva = (document.querySelector('.section.active') || {}).id || '';
+  var lista = [
+    ['lead', caricaLead], ['subappalti', caricaSubappalti], ['forum', caricaForum],
+    ['offerte-lavoro', caricaOfferteLavoro], ['candidati', caricaCandidati], ['candidature', caricaCandidature],
+    ['arrivi', caricaArrivi], ['download-app', caricaDownloadApp], ['utilizzo', caricaUtilizzo],
+    ['chientra', caricaChiEntra], ['siti-web', caricaSitiWeb], ['crediti-ai', caricaCreditiAi],
+    ['bolli', caricaBolli], ['ricerche', caricaRicerche], ['clienti-cercano', caricaClientiCercano],
+    ['clienti-categoria', caricaCategorie], ['abbandoni', caricaAbbandoni], ['incassi', caricaPagamenti],
+    ['richieste', caricaRichieste], ['pubblicita-clienti', function(){ return caricaPubblicitaClienti(false); }]
+  ];
+  lista.forEach(function (x) {
+    if (attiva === 'sec-' + x[0]) return; /* quella aperta non la ridisegno sotto gli occhi */
+    try { var p = x[1](); if (p && p.catch) p.catch(function(){}); } catch (e) {}
+  });
+  clearTimeout(_preCaricoTimer);
+  _preCaricoTimer = setTimeout(function giro(){
+    if (document.visibilityState === 'visible') { if (window._adminSvuotaMemoria) _adminSvuotaMemoria(); preCaricaSezioni(); }
+    else _preCaricoTimer = setTimeout(giro, 60000);
+  }, 4 * 60 * 1000);
 }
 
 // QUANTE PERSONE HANNO APERTO IL SITO (caselle in cima alla dashboard)

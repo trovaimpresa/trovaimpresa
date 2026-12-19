@@ -11,6 +11,12 @@
    ⚠️ Sta in una cartella "lib" apposta: Netlify non la tratta come funzione.
    ===================================================================== */
 module.exports = async function frenoAdmin(event, esito) {
+  /* 19 dic 2026: il freno serve contro chi PROVA password. Il fondatore già
+     verificato col gettone di Supabase (lib/admin-fondatore.js) e le chiamate
+     dentro admin-apertura (identità già controllata) non provano niente:
+     si salta il viaggio al database. _fidato lo mette solo il nostro codice,
+     da internet non si può mandare. */
+  if (event && event._fidato === true) return false;
   const URL = process.env.SUPABASE_URL || 'https://nacvrsgkyfavykxjxszu.supabase.co';
   const KEY = process.env.SUPABASE_SERVICE_KEY;
   if (!KEY) return false;

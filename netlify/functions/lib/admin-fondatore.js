@@ -37,7 +37,7 @@ module.exports = async function adminFondatore(event) {
     if (corpo) { try { o = JSON.parse(corpo); } catch (e) { return event; } }
     if (!o || typeof o !== 'object' || Array.isArray(o)) return event;
     o.u = U; o.p = P;
-    return Object.assign({}, event, { body: JSON.stringify(o), isBase64Encoded: false });
+    return Object.assign({}, event, { body: JSON.stringify(o), isBase64Encoded: false, _fidato: true });
   } catch (e) {
     return event;
   }

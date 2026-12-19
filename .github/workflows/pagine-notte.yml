@@ -55,6 +55,13 @@ jobs:
       - name: Genera le pagine
         run: node genera-mestiere-citta.js
 
+      # 19 dic 2026: se di notte una pagina mestiere sparisce (nessuna impresa),
+      # le caselle della pagina citta' puntavano ancora li' → link nel vuoto →
+      # il controllo di Netlify fermava OGNI pubblicazione. Qui le caselle si
+      # rimettono a posto (pagina che c'e' → link; che non c'e' → ricerca).
+      - name: Caselle delle pagine citta' allineate
+        run: node aggiorna-categorie-citta.js --scrivi
+
       - name: Pubblica solo se e' cambiata qualche pagina
         run: |
           if git diff --quiet -- '*.html'; then
