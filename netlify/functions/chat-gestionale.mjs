@@ -157,7 +157,7 @@ const ATTREZZI = {
         telefono del cliente. Alla chat non servono e non devono uscire. */
   promemoria:      { tabella:'promemoria',       campi:'id,testo,data,ora,stato',  ordine:'data', data:'data', livello:'account', nome:'i promemoria (di tutto il gestionale, non di un reparto). stato: aperto o fatto' },
   note_calendario: { tabella:'gest_note',        campi:'id,data,testo',            ordine:'data', data:'data', cestino:false,   nome:'le note scritte sui giorni del calendario' },
-  richieste_sito:  { tabella:'preventivi_safe',  campi:'id,nome,citta,categoria_lavoro,tipo_lavoro,descrizione,urgenza,budget,data_preferita,created_at,risposta_at,visto_il',
+  richieste_sito:  { tabella:'preventivi_safe',  campi:'id,nome,citta,categoria_lavoro,tipo_lavoro,descrizione,mq,piano,note_aggiuntive,urgenza,budget,data_preferita,created_at,risposta_at,visto_il',
                      ordine:'created_at', data:'created_at', livello:'impresa', cestino:false,
                      nome:'le richieste di preventivo arrivate dai clienti del sito (di tutta l\'attivita\', non di un reparto). visto_il vuoto = non ancora aperta' },
   /* ⛔ 24 nov 2026 (studio, voce Richieste dal sito) — allo studio tecnico il
@@ -608,6 +608,21 @@ function costruisciModulo(tipo, dati, opzioni) {
     if (voci.length) campi.voci = voci;
   }
   return { tipo: tipo, campi: campi };
+}
+
+/* ⛔ 19 dic 2026 — IL PREVENTIVO DI UNA RICHIESTA DAL SITO.
+   L'id della richiesta arriva da Claude: prima di passarlo al browser si
+   controlla che la richiesta sia mandata alla SUA scheda (stesso filtro di
+   `richieste_sito` / `incarichi_sito`). Numero = richiesta di preventivo
+   (preventivi_safe), uuid = richiesta di incarico dello studio. Altro: niente. */
+function letturaRichiesta(id, uid, reparto, impresaId) {
+  const x = String(id == null ? '' : id).trim();
+  const cosa = /^\d{1,12}$/.test(x) ? 'richieste_sito' : (FORMA_ID.test(x) ? 'incarichi_sito' : '');
+  if (!cosa) return { errore: 'quell\'id di richiesta non va bene: rileggilo con richieste_sito' };
+  const q = costruisciLettura(cosa, uid, reparto, { impresaId: impresaId, quanti: 1 });
+  if (q.errore) return q;
+  q.filtri.id = x;
+  return q;
 }
 
 /* 10 nov 2026 — DUE UNITA' DI MISURA SONO LA STESSA? «mq», «m²», «m2», «MQ.»
@@ -1533,6 +1548,7 @@ const STRUMENTI = [
       type: 'object',
       properties: {
         titolo: { type:'string', description:'titolo breve, per esempio «Rifacimento bagno 6 mq — Rossi»' },
+        richiesta_id: { type:'string', description:'SOLO se il preventivo risponde a una richiesta arrivata dal sito: l\'`id` della richiesta come l\'hai letto con `richieste_sito` (o `incarichi_sito`). Il modulo si apre col cliente della richiesta e la nota «Richiesta arrivata da TrovaImpresa»; quando lui salva, la richiesta diventa «Preventivo fatto».' },
         voci: {
           type: 'array',
           description: 'le voci di costo, nell\'ordine di lavoro',
@@ -1953,6 +1969,7 @@ function istruzioniFisse(ruolo) {
     // 18 dic 2026 — chi entra a mani vuote (registro vero: «Cosa devo fare?» → «niente»)
     'REPARTO VUOTO: se `agenda` dice `reparto_vuoto`, oppure chiede «come funziona», «da dove comincio», NON dire «oggi niente da fare». Dagli i primi passi, uno per riga: 1) «Dati azienda» in alto, SOLO se `dati_azienda_mancanti` non è vuoto (e nomina quello che manca); 2) il primo cliente; 3) il primo preventivo. Poi chiedi se gli apri tu il modulo del cliente o del preventivo (con `compila_cliente` / `compila_preventivo` quando ti dice cosa metterci). Corto e allegro, niente elenco di tutto il menu.',
     'RICHIESTE DAL SITO: le vedi con `richieste_sito` (sono della sua scheda, non di un reparto). `visto_il` vuoto = non l\'ha ancora aperta. Per rispondere al cliente si va nella voce «Preventivi» del menu, linguetta «Richieste dal sito». Il telefono e l\'email del cliente non li vedi tu: stanno lì.',
+    'PREVENTIVO PER UNA RICHIESTA DAL SITO («fammi il preventivo per la richiesta di Rossi», «rispondi a quella del bagno»): 1) leggi la richiesta con `richieste_sito` (descrizione, mq, piano, note del cliente); 2) cerca i SUOI prezzi con `miei_prezzi`, una parola per lavoro; 3) apri il modulo con `compila_preventivo` passando `richiesta_id` = l\'id della richiesta. Le quantità le metti SOLO se la richiesta le dice (es. mq); qui NON chiedere le misure prima: il cliente non è in chat, le righe senza quantità restano vuote e le completa lui. Dopo, in poche righe: quante voci, quali prezzi sono SUOI e quali del gestionale da controllare, cosa manca (le misure). Non salvi niente: salva lui, e solo allora la richiesta diventa «Preventivo fatto». Se le richieste sono più di una e non dice quale, chiedi quale (nome e lavoro).',
     // ⛔ 15 dic 2026 — dal Supporto: un iscritto nuovo scrive «Sono artigiano cerco
     //    lavoro» ed Emilia risponde «in questo gestionale non c'è una funzione per
     //    trovare lavoro». Sbagliato: TUTTO TrovaImpresa serve a portargli clienti.
@@ -3029,6 +3046,20 @@ export default async function (req) {
                 delete m.campi[campo];
               }
             }
+            /* ⛔ 19 dic 2026 — preventivo per una richiesta dal sito: la
+               richiesta deve essere sua, se no il modulo NON si apre. */
+            let fermoR = null, notaR = '';
+            if (quale === 'preventivo' && inp.richiesta_id != null && String(inp.richiesta_id).trim()) {
+              const qr = letturaRichiesta(inp.richiesta_id, uid, mestiere_id, impresaId);
+              if (qr.errore) fermoR = qr.errore;
+              else {
+                const rr = await esegui(dati, qr);
+                if (rr.errore || !rr.righe || rr.righe.length !== 1) fermoR = 'quella richiesta non e\' fra le sue: rileggila con richieste_sito e usa il suo id';
+                else { m.campi.richiesta_id = String(rr.righe[0].id); notaR = ' Il modulo porta il cliente e la nota della richiesta di ' + (rr.righe[0].nome || 'cliente') + ': quando lo salva, la richiesta diventa «Preventivo fatto».'; }
+              }
+            }
+            if (fermoR) { esito = { errore: fermoR }; }
+            else {
             const gg = giornoGiusto(domanda, m.campi.data);
             if (gg.corretta) m.campi.data = gg.data;
             modulo = m;
@@ -3037,8 +3068,9 @@ export default async function (req) {
             const salvaCon = ' Il pulsante per salvarlo si chiama «' + bott + '»' + (bott === 'Salva' ? '' : ' (NON «Salva»)') + ': se lo nomini, chiamalo cosi\'.';
             esito = avvisi.length
               ? { ok: true, aperto: 'modulo del ' + quale + ' aperto.' + salvaCon, da_sistemare: avvisi }
-              : { ok: true, aperto: 'gli ho aperto il modulo del ' + quale + ', gia\' compilato.' + salvaCon };
+              : { ok: true, aperto: 'gli ho aperto il modulo del ' + quale + ', gia\' compilato.' + salvaCon + notaR };
             if (gg.corretta) esito.data_corretta = gg.nota;
+            }
           }
         } else {
           esito = { errore: 'attrezzo che non esiste' };
@@ -3199,5 +3231,5 @@ export default async function (req) {
 export { ATTREZZI, DOVE_SI_CERCA, STRUMENTI, costruisciLettura, FIGLI, costruisciLetturaFiglio, ripulisciAllegato, riassumiCapitolato };
 export { inPiu, mettiInFila, formaParola, puntiVoce, formeDellaRiga, stessoMateriale, normaTesto, cercaNelPrezzario, stessaVariante, vicinaDi };
 export { radice, paroleDi, tentativiRicerca, vicinanza, ordinaPerVicinanza, contoComputo, stessaUnita, costruisciComputo, pulisciVoci, costruisciModulo, CASELLE_LAVORO, MODULI, calendarioProssimo, scegliNome, nomiDelReparto, esegui, istruzioni, chiamaRpc, unGiro };
-export { giornoGiusto, bottoneDi, FORN_CATS_OK };
+export { giornoGiusto, bottoneDi, FORN_CATS_OK, letturaRichiesta };
 export { letturaAnticipata, casellePratica, PRATICA_TIPI_OK, PRATICA_STATI_OK, istruzioniFisse, MANUALE_STUDIO, STUDIO_PEZZI_PERSI, istruzioniDelGiorno, sistemaPerClaude, segnaGiorni, giornoPiu, agenda, parolaPulita, STRUMENTI_IN_MEMORIA, PAROLE_RUOLO, conMemoria };

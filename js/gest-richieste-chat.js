@@ -382,22 +382,10 @@
     if(!mid){toast("Apri prima un reparto");return;}
     const contatti=await dsContattiDi(r);
 
-    const nomeCli=[r.nome,r.cognome].filter(Boolean).join(" ").trim()||"Cliente dal sito";
-    let cliId=null, _dsGia=null;
+    const nomeCli=dsNomeCli(r);
     const telSec=String(contatti.telefono||"").replace(/\D/g,"");
-    if(telSec){
-      const {data:gia}=await sb.from("gest_clienti")
-        .select("id,nome,telefono").eq("user_id",sbUid).or(_cliOr(mid)).is("eliminato_il",null);
-      const trovato=(gia||[]).find(c=>String(c.telefono||"").replace(/\D/g,"")===telSec);
-      if(trovato){cliId=trovato.id;_dsGia=trovato;}
-    }else if(contatti.email){
-      /* 18 nov 2026: senza telefono (incarichi) ogni clic rifaceva il cliente */
-      const {data:giaE}=await sb.from("gest_clienti")
-        .select("id,nome,email").eq("user_id",sbUid).or(_cliOr(mid)).is("eliminato_il",null);
-      const em=String(contatti.email).trim().toLowerCase();
-      const trovE=(giaE||[]).find(c=>String(c.email||"").trim().toLowerCase()===em);
-      if(trovE){cliId=trovE.id;_dsGia=trovE;}
-    }
+    let _dsGia=await dsClienteGia(contatti,mid);
+    let cliId=_dsGia?_dsGia.id:null;
     if(!cliId){
       const {data:nuovo,error:eC}=await sb.from("gest_clienti").insert({
         user_id:sbUid, mestiere_id:mid, nome:nomeCli, tipo:"privato",
@@ -424,11 +412,10 @@
         toast("Ho usato il cliente che hai già con lo stesso "+(telSec?"telefono":"indirizzo email")+": «"+_n1+"». Se è un'altra persona, cambialo nella tendina «Cliente».");
     }
     closeSheet();
-    const desc=[_dsCosa(r),r.descrizione].filter(Boolean).join(" — ");
     await prevForm(null,{
       cliente_id:cliId,
       titolo:_dsCosa(r),
-      note:(r._inc?"Richiesta di incarico arrivata da TrovaImpresa il ":"Richiesta arrivata da TrovaImpresa il ")+fdate(_dsData(r))+".\n"+(desc||"")
+      note:dsNotaRichiesta(r)
     });
     /* 18 nov 2026 — «Preventivo fatto» SOLO quando il preventivo e' salvato.
        Prima lo stato cambiava appena si apriva il modulo: premendo Annulla la
@@ -440,6 +427,48 @@
     const _tit=$("#pv-tit"); if(_tit)_tit.dataset.dalsito=String(r.id);
     rinfresca("clienti");
   }
+  /* ⛔ 19 dic 2026 — tre pezzi che servono a «Crea il preventivo» E a Emilia
+     (preventivo da una richiesta, dalla chat): stanno in un posto solo. */
+  function dsNomeCli(r){return [r.nome,r.cognome].filter(Boolean).join(" ").trim()||"Cliente dal sito";}
+  function dsNotaRichiesta(r){
+    const desc=[_dsCosa(r),r.descrizione].filter(Boolean).join(" — ");
+    return (r._inc?"Richiesta di incarico arrivata da TrovaImpresa il ":"Richiesta arrivata da TrovaImpresa il ")+fdate(_dsData(r))+".\n"+(desc||"");
+  }
+  /* il cliente che c'e' gia' in rubrica: stesso telefono, o (senza telefono) stessa email. Solo lettura. */
+  async function dsClienteGia(contatti,mid){
+    const telSec=String((contatti&&contatti.telefono)||"").replace(/\D/g,"");
+    if(telSec){
+      const {data:gia}=await sb.from("gest_clienti")
+        .select("id,nome,telefono").eq("user_id",sbUid).or(_cliOr(mid)).is("eliminato_il",null);
+      return (gia||[]).find(c=>String(c.telefono||"").replace(/\D/g,"")===telSec)||null;
+    }
+    if(contatti&&contatti.email){
+      /* 18 nov 2026: senza telefono (incarichi) ogni clic rifaceva il cliente */
+      const {data:giaE}=await sb.from("gest_clienti")
+        .select("id,nome,email").eq("user_id",sbUid).or(_cliOr(mid)).is("eliminato_il",null);
+      const em=String(contatti.email).trim().toLowerCase();
+      return (giaE||[]).find(c=>String(c.email||"").trim().toLowerCase()===em)||null;
+    }
+    return null;
+  }
+  /* ⛔ 19 dic 2026 — EMILIA FA IL PREVENTIVO DI UNA RICHIESTA. Prepara il
+     modulo come «Crea il preventivo», ma NON SCRIVE NIENTE: se il cliente
+     non e' in rubrica non lo crea, apre la casella «+ Nuovo cliente» col
+     nome gia' scritto (e telefono/email pronti): preme «Aggiungi» lui.
+     L'id l'ha gia' controllato il server (deve essere della sua scheda). */
+  async function dsPrepDaChat(rid){
+    try{
+      let r=(dsCache||[]).find(x=>String(x.id)===String(rid));
+      if(!r){const l=await dsCarica();if(l){dsCache=l;r=l.find(x=>String(x.id)===String(rid));}}
+      if(!r)return null;
+      const contatti=await dsContattiDi(r);
+      const gia=await dsClienteGia(contatti,curMestiere());
+      return {id:String(r.id),nome:dsNomeCli(r),contatti:contatti,citta:r.citta||"",via:r.via||"",
+        preset:{cliente_id:gia?gia.id:null,titolo:_dsCosa(r),note:dsNotaRichiesta(r)}};
+    }catch(e){return null;}
+  }
+  window.dsPrepDaChat=dsPrepDaChat;
+
   async function dsPrevSalvato(pid,prevId){
     if(!pid)return;
     if(await dsSegna(pid,"preventivo",prevId?{preventivo_creato_id:prevId}:null)){

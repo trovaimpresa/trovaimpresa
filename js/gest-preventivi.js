@@ -860,8 +860,16 @@
       toast("Quel cliente c'era già: l'ho scelto");
       return;
     }
+    /* 19 dic 2026 — se il nome e' quello della richiesta dal sito (messo da
+       Emilia), il cliente nasce col telefono e l'email della richiesta, come
+       con «Crea il preventivo». Nome cambiato = altra persona: solo il nome. */
+    const riga={user_id:sbUid,mestiere_id:curMestiere(),nome:nome,tipo:"privato"};
+    if(campo.dataset.dalsitoNome&&campo.dataset.dalsitoNome===nome){
+      riga.telefono=campo.dataset.dalsitoTel||null; riga.email=campo.dataset.dalsitoEmail||null;
+      riga.citta=campo.dataset.dalsitoCitta||null; riga.indirizzo=campo.dataset.dalsitoVia||null;
+    }
     const {data,error}=await sb.from("gest_clienti")
-      .insert({user_id:sbUid,mestiere_id:curMestiere(),nome:nome,tipo:"privato"})
+      .insert(riga)
       .select("id,nome");
     if(error){toast("Non sono riuscito a creare il cliente: "+error.message);return;}
     if(!data||!data.length){toast("Cliente non creato: nessuna riga scritta. Riprova.");return;}

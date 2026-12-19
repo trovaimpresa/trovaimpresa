@@ -2134,11 +2134,36 @@
      Un prezzo che la chat non sa resta una casella vuota. */
   window.gestRiempiPreventivoDaChat=async function(d){
     try{
-      await prevForm(null,null,false);
+      /* 19 dic 2026 — il preventivo di una RICHIESTA DAL SITO: cliente, nota e
+         il segno della richiesta (dsPrepDaChat, js/gest-richieste-chat.js).
+         Niente si scrive: il cliente nuovo lo aggiunge lui con «Aggiungi». */
+      let pre=null;
+      if(d&&d.richiesta_id&&typeof window.dsPrepDaChat==="function"){
+        pre=await window.dsPrepDaChat(d.richiesta_id);
+        if(!pre)toast("Non trovo quella richiesta dal sito: ti apro il preventivo senza");
+      }
+      await prevForm(null,pre?pre.preset:null,false);
       const messi=[];
       const t=String((d&&d.titolo)||"").trim().slice(0,200);
       const el=$("#pv-tit");
       if(t&&el){ el.value=t; el.dispatchEvent(new Event("input",{bubbles:true})); }
+      if(pre&&el){
+        el.dataset.dalsito=pre.id;          /* a preventivo salvato → «Preventivo fatto» */
+        if(!pre.preset.cliente_id){
+          const box=$("#pv-cli-nuovo"), apri=$("#pv-cli-apri"), n=$("#pv-cli-nome");
+          if(box)box.style.display="";
+          if(apri)apri.style.display="none";
+          if(n){
+            n.value=pre.nome;
+            n.dataset.dalsitoNome=pre.nome;
+            n.dataset.dalsitoTel=String((pre.contatti&&pre.contatti.telefono)||"");
+            n.dataset.dalsitoEmail=String((pre.contatti&&pre.contatti.email)||"");
+            n.dataset.dalsitoCitta=pre.citta; n.dataset.dalsitoVia=pre.via;
+          }
+          const aiuto=box&&box.querySelector(".campo-aiuto");
+          if(aiuto)aiuto.textContent="Cliente della richiesta dal sito: premi «Aggiungi», entrano anche telefono ed email.";
+        }
+      }
       /* 27 nov 2026 — la chat segna «tuo» / «gestionale»: si controlla qui */
       if(ruoloUtente!=='professionista'&&d&&Array.isArray(d.voci)&&d.voci.some(v=>v&&v.fonte)){
         aiPzMiei=null;
