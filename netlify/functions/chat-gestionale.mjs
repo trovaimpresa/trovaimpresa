@@ -101,7 +101,10 @@ const ATTREZZI = {
      detto «nei tempi» un lavoro previsto due mesi prima). */
   lavori:       { tabella:'gest_lavori',            campi:'id,descrizione,dove,stato,data_prevista,data_fatto,importo,fatt_stato,cliente_id,operatore_id', ordine:'data_prevista', data:'data_prevista', nome:'i lavori' },
   preventivi:   { tabella:'gest_preventivi',        campi:'id,numero,titolo,stato,data,cliente_id',             ordine:'data',          data:'data',          nome:'i preventivi' },
-  fatture:      { tabella:'gest_fatture',           campi:'id,numero,anno,data,stato,cli_nome,cliente_id,data_pagata', ordine:'data',   data:'data',          nome:'le fatture' },
+  fatture:      { tabella:'gest_fatture',           campi:'id,numero,anno,data,stato,cli_nome,cliente_id,data_pagata,bollo', ordine:'data',   data:'data',          nome:'le fatture' },
+  /* 19 dic 2026 (collaudo di Emilia): senza «bollo» vedeva 97 € di imponibile e 99 € di
+     totale e non sapeva spiegare i 2 €: si correggeva avanti e indietro. Il bollo e' gia'
+     DENTRO il totale (marca da bollo da 2 € sulle fatture senza IVA sopra 77,47 €). */
   /* 17 nov 2026 (collaudo Chat) — coi RECAPITI: senza, a «che telefono ha
      Rossi?» rispondeva «non e' segnato nella scheda», ed era segnato. */
   clienti:      { tabella:'gest_clienti',           campi:'id,nome,tipo,citta,telefono,email,indirizzo,referente,note', ordine:'nome',     nome:'i clienti' },
