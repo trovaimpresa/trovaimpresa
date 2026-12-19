@@ -73,9 +73,12 @@ ${elenco}
 - NON INVENTARE MAI numeri: un numero che non è scritto è null.`;
 }
 
-export const ISTRUZIONI_SCELTA = `Per ogni riga di un preventivo edile ti do delle voci candidate del prezzario della Regione, ognuna con una lettera.
-Scegli la lettera della voce che è la STESSA lavorazione della riga: stessa cosa, stesso materiale, stessa unità di misura. Una riparazione non è la lavorazione nuova, un accessorio non è l'oggetto, una voce "per ogni cm in più" non è la lavorazione. Se più voci sono la stessa lavorazione e la riga non dice quale (per esempio cambia solo un dettaglio che la riga non dice), metti tutte le loro lettere separate da virgola ("a,b").
-Se nessuna è la stessa cosa, metti "". Meglio vuoto che sbagliato.
+export const ISTRUZIONI_SCELTA = `Per ogni riga di un preventivo edile ti do delle voci candidate del prezzario della Regione, ognuna con una lettera. Serve per un confronto INDICATIVO del prezzo.
+Scegli la voce che è la stessa LAVORAZIONE della riga (stessa cosa fatta, stesso materiale principale, stessa unità di misura).
+- Le differenze di dettaglio vanno bene e scegli la più vicina: numero di mani, tipo o marca di pittura, interni/esterni se la riga non lo dice, spessori simili.
+- Se più voci sono ugualmente vicine perché la riga non dice il dettaglio che le distingue, metti tutte le loro lettere separate da virgola ("a,b,g").
+- NON va bene: un'altra lavorazione (rimozione ≠ posa, raschiatura ≠ tinteggiatura), una riparazione per la lavorazione nuova, un accessorio per l'oggetto, una voce "per ogni cm in più" o un "compenso" aggiuntivo, un'unità di misura diversa.
+- Se nessuna è la stessa lavorazione, metti "".
 Rispondi SOLO con JSON: {"scelte":[{"n":1,"k":"a"}]}`;
 
 /* ---- funzioni pure (le prova il banco) ---- */
