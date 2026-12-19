@@ -1,0 +1,280 @@
+/* =====================================================================
+   CAPITOLATO TROVAIMPRESA — la pagina (capitolato.html), 19 dicembre 2026
+   - prende il preventivo (foto rimpicciolite qui, PDF com'e'), lo manda a
+     netlify/functions/capitolato.mjs e disegna la risposta;
+   - FA IL CONTO del confronto col prezzario: la function da' solo le voci
+     vere del prezzario (prezzo unitario), il conto e' qui e si prova col
+     banco (funzione pura `confronta`);
+   - se una voce ha il prezzo del prezzario ma il preventivo non dice i
+     metri, li chiede al cliente PRIMA del confronto;
+   - «Scarica il capitolato in PDF» con jsPDF.
+   ⛔ «Nella media» = entro il 10% sopra o sotto (MEDIA_PCT). Lo decide Alex.
+   ===================================================================== */
+(function () {
+  'use strict';
+  var MEDIA_PCT = 10;
+
+  /* ---------- il conto (puro) ---------- */
+  function netto(importo, r) {
+    if (!(importo > 0)) return null;
+    if (r && r.iva === 'inclusa' && r.aliquota_iva) return importo / (1 + r.aliquota_iva / 100);
+    return importo;
+  }
+  function esito(pct) {
+    if (pct == null || !isFinite(pct)) return null;
+    var p = Math.round(pct);
+    if (Math.abs(pct) <= MEDIA_PCT) return { zona: 'media', pct: p };
+    return { zona: pct > 0 ? 'alto' : 'basso', pct: p };
+  }
+  /* metri: { n: quantita scritta dal cliente } */
+  function confronta(r, metri) {
+    metri = metri || {};
+    var voci = (r.voci || []).map(function (v) {
+      var q = v.quantita || (metri[v.n] > 0 ? +metri[v.n] : null);
+      var rif = v.prezzario && q ? v.prezzario.prezzo * q : null;
+      var imp = netto(v.importo, r);
+      return { v: v, q: q, rif: rif, imp: imp, esito: rif && imp ? esito((imp - rif) / rif * 100) : null };
+    });
+    var chiediMetri = voci.filter(function (x) { return x.v.prezzario && !x.q; }).map(function (x) { return x.v; });
+    var conImporto = voci.filter(function (x) { return x.imp != null; });
+    var tot = { prev: null, rif: null, esito: null, perche: '' };
+    if (conImporto.length) {
+      var pari = voci.filter(function (x) { return x.imp != null && x.rif != null; });
+      if (pari.length) {
+        tot.prev = pari.reduce(function (s, x) { return s + x.imp; }, 0);
+        tot.rif = pari.reduce(function (s, x) { return s + x.rif; }, 0);
+        tot.parziale = pari.length < voci.length;
+        tot.esito = esito((tot.prev - tot.rif) / tot.rif * 100);
+      } else tot.perche = chiediMetri.length ? 'metri' : 'nessuna';
+    } else if (r.totale) {
+      /* prezzo unico: si confronta solo se TUTTE le voci hanno la voce del prezzario e le misure */
+      if (voci.length && voci.every(function (x) { return x.rif != null; })) {
+        tot.prev = netto(r.totale, r);
+        tot.rif = voci.reduce(function (s, x) { return s + x.rif; }, 0);
+        tot.esito = esito((tot.prev - tot.rif) / tot.rif * 100);
+      } else tot.perche = chiediMetri.length ? 'metri' : 'corpo';
+    } else tot.perche = 'nessuna';
+    return { voci: voci, chiediMetri: chiediMetri, tot: tot };
+  }
+  if (typeof module !== 'undefined' && module.exports) { module.exports = { confronta: confronta, esito: esito, netto: netto, MEDIA_PCT: MEDIA_PCT }; }
+  if (typeof document === 'undefined') return;
+
+  /* ---------- la pagina ---------- */
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  /* il punto delle migliaia SEMPRE (toLocaleString scrive «1560» senza punto) */
+  var migliaia = function (t) { return t.replace(/\B(?=(\d{3})+(?!\d))/g, '.'); };
+  var euro = function (x) { return migliaia(String(Math.round(x))) + ' €'; };
+  var euro2 = function (x) { var p = (Math.round(x * 100) / 100).toFixed(2).split('.'); return migliaia(p[0]) + ',' + p[1] + ' €'; };
+  var stato = { tipo: 'privato', file: [], scrivi: false, risposta: null, metri: {} };
+
+  function dispositivo() {
+    try {
+      var k = localStorage.getItem('ti_cap_disp');
+      if (!k) { k = Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem('ti_cap_disp', k); }
+      return k;
+    } catch (e) { return 'senza'; }
+  }
+  function avviso(t) { var a = $('cp-avviso'); a.textContent = t || ''; a.hidden = !t; }
+
+  /* la foto si rimpicciolisce (lato lungo 1800 px): un preventivo si legge
+     benissimo e il file passa da 4 MB a ~400 KB */
+  function leggiFoto(f) {
+    return new Promise(function (ok, ko) {
+      var url = URL.createObjectURL(f), img = new Image();
+      img.onload = function () {
+        var s = Math.min(1, 1800 / Math.max(img.width, img.height));
+        var c = document.createElement('canvas'); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        ok({ tipo: 'image/jpeg', dati: c.toDataURL('image/jpeg', 0.82).split(',')[1], nome: f.name });
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); ko(new Error('foto')); };
+      img.src = url;
+    });
+  }
+  function leggiPdf(f) {
+    return new Promise(function (ok, ko) {
+      if (f.size > 4 * 1024 * 1024) return ko(new Error('grande'));
+      var r = new FileReader();
+      r.onload = function () { ok({ tipo: 'application/pdf', dati: String(r.result).split(',')[1], nome: f.name }); };
+      r.onerror = function () { ko(new Error('pdf')); };
+      r.readAsDataURL(f);
+    });
+  }
+
+  function attesa(si) {
+    $('cp-vai').disabled = si;
+    $('cp-vai').textContent = si ? 'Emilia sta leggendo…' : 'Crea il capitolato';
+  }
+
+  /* ---------- disegna ---------- */
+  var TIPI = { privato: 'Casa privata', condominio: 'Condominio', ente: 'Ente pubblico' };
+  function riquadroPrezzo(r) {
+    if (!r.voci || !r.voci.length) return '';
+    var c = confronta(r, stato.metri), t = c.tot, h = '';
+    h += '<div class="cp-prezzo" id="cp-prezzo" style="margin:24px 0 0"><h3>Il prezzo, confrontato col prezzario della tua regione</h3>';
+    if (r.confronto === 'non_riuscito') {
+      h += '<p class="vt-vuoto">Il confronto col prezzario adesso non è riuscito. Il capitolato qui sopra è comunque valido.</p>';
+    } else if (t.esito) {
+      var parole = { media: 'nella media', alto: '+' + t.esito.pct + '% più alto', basso: t.esito.pct + '% più basso' };
+      h += '<div class="cp-num"><div>Il tuo preventivo<b>' + euro(t.prev) + '</b></div><div>Prezzario ' + esc(r.regione) + '<b>' + euro(t.rif) + '</b></div>'
+        + '<div class="cp-esito">Risultato<b>' + esc(parole[t.esito.zona].replace('-', '−')) + '</b></div></div>'
+        + '<div class="cp-barra"><span' + (t.esito.zona === 'basso' ? ' class="qui"' : '') + '>Più basso</span><span' + (t.esito.zona === 'media' ? ' class="qui"' : '') + '>Nella media</span><span' + (t.esito.zona === 'alto' ? ' class="qui"' : '') + '>Più alto</span></div>';
+      if (t.parziale) h += '<p class="cp-restano">Il totale conta solo le voci che si trovano nel prezzario.</p>';
+    } else {
+      var perche = { metri: 'Per confrontare il prezzo servono le misure: scrivile qui sotto.', corpo: 'Il preventivo ha un prezzo unico per tutto e non tutte le voci si trovano nel prezzario: il totale non si può confrontare.', nessuna: 'Nel preventivo non abbiamo trovato prezzi da confrontare con le voci del prezzario.' };
+      h += '<p class="vt-vuoto">' + esc(perche[t.perche] || perche.nessuna) + '</p>';
+    }
+    if (c.chiediMetri.length) {
+      h += '<div class="cp-metri" id="cp-metri">';
+      c.chiediMetri.forEach(function (v) {
+        h += '<label>' + esc(v.testo) + ' — quanti ' + esc(v.prezzario.unita) + '?<input type="text" inputmode="decimal" data-n="' + v.n + '" value="' + (stato.metri[v.n] ? String(stato.metri[v.n]).replace('.', ',') : '') + '"></label>';
+      });
+      h += '<button type="button" id="cp-rifai">Confronta il prezzo</button></div>';
+    }
+    var righe = c.voci.filter(function (x) { return x.v.prezzario; });
+    if (righe.length) {
+      h += '<ul class="cp-voci">';
+      righe.forEach(function (x) {
+        var p = x.v.prezzario, e = x.esito;
+        var forb = p.minimo !== p.massimo ? (euro2(p.minimo) + ' – ' + euro2(p.massimo)) : euro2(p.prezzo);
+        var em = !e ? '' : e.zona === 'media' ? '<em class="cp-ok">nella media</em>' : e.zona === 'alto' ? '<em class="cp-su">+' + e.pct + '% più alto</em>' : '<em class="cp-giu">−' + Math.abs(e.pct) + '% più basso</em>';
+        h += '<li><span>' + esc(x.v.testo) + '<small>Prezzario ' + esc(r.regione) + ' ' + r.anno + ': ' + forb + ' al ' + esc(p.unita) + ' · voce ' + esc(p.codici.join(', ')) + '</small></span>' + em + '</li>';
+      });
+      h += '</ul>';
+    }
+    h += '<ul class="cp-avvisi"><li>È un confronto indicativo, non un giudizio sull\'impresa.</li>';
+    if (r.tipo === 'ente') h += '<li>Per un ente pubblico il prezzario della Regione è il riferimento dei prezzi.</li>';
+    else h += '<li>Il prezzario della Regione è fatto per i lavori pubblici e dentro ha le spese generali e il guadagno dell\'impresa: per ' + (r.tipo === 'condominio' ? 'un condominio' : 'una casa privata') + ' di solito è più alto dei prezzi del privato.</li>';
+    h += '<li>Prezzi confrontati senza IVA.' + (r.iva === 'inclusa' && !r.aliquota_iva ? ' Il preventivo dice «IVA inclusa» ma non quanta: i suoi prezzi sono presi come sono scritti.' : '') + '</li>';
+    if (r.regione === 'Lazio') h += '<li>Per ora usiamo il prezzario del Lazio (' + r.anno + '). Le altre regioni arrivano presto.</li>';
+    h += '</ul></div>';
+    return h;
+  }
+
+  function disegna() {
+    var r = stato.risposta, h = '';
+    $('cp-nota').textContent = (r.voci && r.voci.length ? 'IL TUO PREVENTIVO' : 'IL TUO LAVORO') + ' · ' + String(r.lavoro || '').toUpperCase();
+    $('cp-titolo').textContent = 'Il tuo Capitolato TrovaImpresa';
+    $('cp-intro').textContent = r.voci && r.voci.length ? 'Abbiamo controllato il preventivo voce per voce.'
+      : 'Quando ricevi il preventivo, caricalo qui: ti diciamo cosa manca e se il prezzo è in linea.';
+    if (r.voci && r.voci.length) {
+      if (r.mancano.length) {
+        h += '<div class="cp-manca vt-col no"><h3>Nel preventivo ' + (r.mancano.length === 1 ? 'manca 1 voce' : 'mancano ' + r.mancano.length + ' voci') + '</h3>'
+          + '<p>Per fare bene questo lavoro servono anche queste. Chiedile all\'impresa prima di firmare.</p><ul>'
+          + r.mancano.map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('') + '</ul></div>';
+      } else {
+        h += '<div class="cp-manca vt-col ok cp-tutto-ok"><h3>Nel preventivo ci sono tutti i lavori</h3><p>Non manca nessuno dei passaggi qui sotto.</p></div>';
+      }
+    }
+    h += '<div class="cp-due"><div class="vt-col"><h3>I lavori, in ordine</h3><ol>' + r.passaggi.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ol></div>'
+      + '<div class="vt-col ok"><h3>Come deve venire</h3><ul>' + r.come_deve_venire.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul></div></div>';
+    h += riquadroPrezzo(r);
+    h += '<p class="cp-restano">Oggi puoi fare ancora ' + r.restano + (r.restano === 1 ? ' capitolato.' : ' capitolati.') + '</p>';
+    $('cp-dentro').innerHTML = h;
+  }
+
+  /* ---------- PDF ---------- */
+  function latino(t) { return String(t == null ? '' : t).replace(/[’‘]/g, "'").replace(/[“”«»]/g, '"').replace(/[–—−]/g, '-').replace(/€/g, 'EUR').replace(/…/g, '...').replace(/²/g, '2').replace(/³/g, '3').replace(/[^\x00-\xFF]/g, ''); }
+  function pdf() {
+    var r = stato.risposta;
+    if (!r) { avviso('Prima crea il capitolato, poi lo scarichi in PDF.'); $('cp-modulo').scrollIntoView({ behavior: 'smooth' }); return; }
+    if (!window.jspdf) { alert('Il PDF non è pronto, riprova tra un secondo.'); return; }
+    var doc = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4' }), y = 18, M = 16, W = 178;
+    function riga(t, size, bold, colore) {
+      doc.setFont('helvetica', bold ? 'bold' : 'normal'); doc.setFontSize(size || 11); doc.setTextColor(colore || '#0a2a4d');
+      doc.splitTextToSize(latino(t), W).forEach(function (l) { if (y > 280) { doc.addPage(); y = 18; } doc.text(l, M, y); y += (size || 11) * 0.45; });
+    }
+    function spazio(n) { y += n || 3; }
+    riga('Capitolato TrovaImpresa', 20, true, '#ff8800'); spazio(1);
+    riga(r.lavoro + ' - ' + TIPI[r.tipo] + ' - ' + new Date().toLocaleDateString('it-IT'), 12, true); spazio(4);
+    if (r.voci && r.voci.length) {
+      riga(r.mancano.length ? 'Nel preventivo mancano queste voci' : 'Nel preventivo ci sono tutti i lavori', 14, true);
+      r.mancano.forEach(function (m) { riga('-  ' + m); }); spazio(4);
+    }
+    riga('I lavori, in ordine', 14, true); r.passaggi.forEach(function (p, i) { riga((i + 1) + '.  ' + p); }); spazio(4);
+    riga('Come deve venire', 14, true); r.come_deve_venire.forEach(function (p) { riga('-  ' + p); }); spazio(4);
+    if (r.voci && r.voci.length) {
+      var c = confronta(r, stato.metri);
+      riga('Il prezzo, confrontato col prezzario ' + r.regione + ' ' + r.anno, 14, true);
+      if (c.tot.esito) {
+        var z = c.tot.esito; riga('Preventivo ' + euro(c.tot.prev) + ' - Prezzario ' + euro(c.tot.rif) + ' - ' + (z.zona === 'media' ? 'nella media' : (z.pct > 0 ? '+' : '') + z.pct + '% ' + (z.zona === 'alto' ? 'piu alto' : 'piu basso')), 11, true);
+      } else riga('Prezzo non confrontabile (mancano misure o voci nel prezzario).');
+      c.voci.filter(function (x) { return x.v.prezzario; }).forEach(function (x) {
+        riga('-  ' + x.v.testo + ': prezzario ' + euro2(x.v.prezzario.prezzo) + ' al ' + x.v.prezzario.unita + ' (voce ' + x.v.prezzario.codici.join(', ') + ')' + (x.esito ? ' - ' + (x.esito.zona === 'media' ? 'nella media' : (x.esito.pct > 0 ? '+' : '') + x.esito.pct + '%') : ''), 10);
+      });
+      spazio(2);
+      riga('Confronto indicativo, non un giudizio sull\'impresa. Prezzi senza IVA. Il prezzario della Regione e\' fatto per i lavori pubblici' + (r.tipo === 'ente' ? '.' : ': per i privati di solito e\' piu alto dei prezzi di mercato.'), 9, false, '#5f6c7b');
+    }
+    spazio(6); riga('Fatto gratis su trovaimpresa.com/capitolato', 9, false, '#5f6c7b');
+    doc.save('capitolato-trovaimpresa.pdf');
+  }
+
+  /* ---------- i pulsanti ---------- */
+  function avvia() {
+    $('cp-tipo').addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-tipo]'); if (!b) return;
+      stato.tipo = b.getAttribute('data-tipo');
+      [].forEach.call(this.querySelectorAll('button'), function (x) { x.classList.toggle('sel', x === b); });
+    });
+    $('cp-carica').addEventListener('click', function () { $('cp-file').click(); });
+    $('cp-file').addEventListener('change', function () {
+      var fs = [].slice.call(this.files || [], 0, 4); avviso('');
+      if (!fs.length) return;
+      Promise.all(fs.map(function (f) { return /pdf$/i.test(f.type) || /\.pdf$/i.test(f.name) ? leggiPdf(f) : leggiFoto(f); }))
+        .then(function (lista) {
+          stato.file = lista;
+          $('cp-file-nome').textContent = '✓ ' + (lista.length === 1 ? lista[0].nome : lista.length + ' foto caricate');
+          $('cp-file-nome').hidden = false;
+          $('cp-carica').innerHTML = '&#128247; Cambia foto o PDF';
+        })
+        .catch(function (e) { stato.file = []; avviso(e.message === 'grande' ? 'Il PDF è troppo grande (più di 4 MB). Prova con le foto delle pagine.' : 'Non riesco ad aprire questo file. Prova con una foto.'); });
+    });
+    $('cp-scrivi').addEventListener('click', function (e) {
+      e.preventDefault(); stato.scrivi = !stato.scrivi;
+      $('cp-scrivi-box').hidden = !stato.scrivi;
+      this.innerHTML = stato.scrivi ? 'Ho un preventivo: caricalo &rarr;' : 'Non hai un preventivo? Scrivi il lavoro &rarr;';
+      if (stato.scrivi) $('cp-testo').focus();
+    });
+    $('cp-modulo').addEventListener('submit', function (e) {
+      e.preventDefault(); avviso('');
+      var testo = ($('cp-testo').value || '').trim();
+      if (!stato.file.length && testo.length < 8) { avviso(stato.scrivi ? 'Scrivi il lavoro in due righe.' : 'Carica la foto o il PDF del preventivo.'); return; }
+      attesa(true);
+      $('cp-dentro').innerHTML = '<div class="cp-attesa">Emilia sta leggendo il preventivo… ci vogliono circa 20 secondi.</div>';
+      $('cp-nota').textContent = 'UN ATTIMO'; $('cp-intro').textContent = '';
+      $('risultato').scrollIntoView({ behavior: 'smooth' });
+      fetch('/.netlify/functions/capitolato', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ tipo: stato.tipo, regione: 'Lazio', file: stato.file.map(function (f) { return { tipo: f.tipo, dati: f.dati }; }), testo: stato.file.length ? '' : testo, dispositivo: dispositivo() })
+      }).then(function (r) { return r.json().catch(function () { return { error: 'Risposta non valida, riprova.' }; }); })
+        .then(function (d) {
+          attesa(false);
+          if (!d || !d.ok) {
+            $('cp-nota').textContent = 'NON È ANDATA';
+            $('cp-dentro').innerHTML = '<div class="cp-attesa">' + esc((d && d.error) || 'Qualcosa non è andato, riprova.') + '</div>';
+            return;
+          }
+          stato.risposta = d; stato.metri = {};
+          disegna();
+        })
+        .catch(function () {
+          attesa(false);
+          $('cp-nota').textContent = 'NON È ANDATA';
+          $('cp-dentro').innerHTML = '<div class="cp-attesa">Connessione persa. Riprova.</div>';
+        });
+    });
+    $('cp-dentro').addEventListener('click', function (e) {
+      if (e.target.id !== 'cp-rifai') return;
+      [].forEach.call(document.querySelectorAll('#cp-metri input'), function (i) {
+        var x = parseFloat(String(i.value).replace(/\./g, '').replace(',', '.'));
+        if (x > 0) stato.metri[i.getAttribute('data-n')] = x; else delete stato.metri[i.getAttribute('data-n')];
+      });
+      disegna();
+      var p = $('cp-prezzo'); if (p) p.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    $('cp-pdf').addEventListener('click', function (e) { e.preventDefault(); pdf(); });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', avvia); else avvia();
+})();
