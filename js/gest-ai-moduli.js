@@ -325,6 +325,7 @@
     if(f==="tuo") return '<div class="pr-fonte tuo">✔ prezzo tuo</div>';
     if(f==="ges") return '<div class="pr-fonte ges">⚠ prezzo del gestionale — da controllare</div>';
     if(f==="corretto") return '<div class="pr-fonte tuo">✔ prezzo corretto da te</div>';
+    if(f==="detto") return '<div class="pr-fonte tuo">✔ prezzo detto da te</div>';
     return "";
   }
   function aiPzBanner(){
@@ -2172,6 +2173,72 @@
       aiRiempiPreventivo(d,messi);
       return true;
     }catch(e){ return false; }
+  };
+
+  /* ============================================================
+     19 dic 2026 — IL PREVENTIVO A VOCE DAL CANTIERE (punto 3 di Emilia)
+     ============================================================
+     Prima: «preventivo bagno sei metri per Rossi» al microfono apriva il
+     preventivo con le voci DETTE e i prezzi VUOTI (comando_voce non
+     inventa). Adesso quello che ha detto passa dalla STESSA macchina del
+     pulsante «Genera con AI»: il suo listino (gest_prezzi_propri) va
+     all'AI, «✔ prezzo tuo» lo controlla aiPzVerifica, il resto e'
+     «⚠ del gestionale — da controllare». Scelta «Tutti e due», come il
+     pulsante. Allo studio tecnico e' la PARCELLA (niente listino).
+     ⚠️ Un prezzo DETTO al microfono vince: va all'AI come «PREZZI DETTI»
+        e se torna uguale si scrive «✔ prezzo detto da te».
+     ⚠️ Non salva niente: apre il modulo pieno, a salvare e' lui.
+     ⚠️ Costa il credito del preventivo (1), come «Genera con AI».
+     Restituisce: true = aperto; null = crediti finiti (l'avviso c'e' gia');
+     false = non e' riuscito (chi chiama apre quello di prima). */
+  /* le parole «vere» di una descrizione (minuscole, senza accenti, da 4 lettere) */
+  function aiParole(s){
+    return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+      .split(/[^a-z0-9]+/).filter(w=>w.length>=4).map(w=>w.slice(0,6));
+  }
+  window.gestPreventivoDaDettato=async function(testo,detti){
+    testo=String(testo||"").trim().slice(0,3000);
+    if(!testo||!window.AI||typeof window.AI.dati!=="function") return false;
+    const studio=ruoloUtente==='professionista';
+    /* detti = [{descrizione, prezzo}] presi da comando_voce (gest-voce.js) */
+    const prezziDetti=(Array.isArray(detti)?detti:[]).map(x=>({p:+(x&&x.prezzo),w:aiParole(x&&x.descrizione)}))
+      .filter(x=>isFinite(x.p)&&x.p>0);
+    let testoAI="", miei=[];
+    if(studio) testoAI=PARCELLA_CONTESTO;
+    else{
+      aiPzMiei=null;                    /* sempre il listino di adesso */
+      miei=await aiPzCaricaMiei();
+      testoAI=aiPzContesto(miei);
+    }
+    if(prezziDetti.length)
+      testoAI+="[PREZZI DETTI — li ha detti lui al microfono: dove il testo dice il prezzo di una voce, usa ESATTAMENTE quel prezzo e nella voce metti \"fonte\":\"detto\".]\n";
+    if(miei.length)
+      testoAI+="[MISURE MANCANTI: se una lavorazione del SUO listino non ha la misura, metti lo stesso il SUO prezzo (\"fonte\":\"tuo\") con quantita' 1, e nelle note scrivi che va misurata.]\n";
+    testoAI+="[DETTATO A VOCE dal cantiere: trascritto, numeri anche a parole («sei metri quadri» = 6 mq).]\n"+testo;
+    const d=await window.AI.dati('preventivo',testoAI);
+    if(d===null) return null;
+    if(!d||!Array.isArray(d.voci)||!d.voci.length) return false;
+    /* un prezzo 0 e' «non lo so»: casella VUOTA, si vede che manca */
+    d.voci.forEach(function(v){ if(v&&+v.prezzo_unitario===0) v.prezzo_unitario=null; });
+    if(!studio){
+      aiPzVerifica(d.voci,miei,miei.length?"entrambi":"gestionale");
+      /* ⛔ «detto» = stesso prezzo E stessa lavorazione di una voce detta
+         (19 dic, prova vera: col solo prezzo un battiscopa inventato a 22 €
+         passava per «detto», il massetto detto a 22 € no). */
+      d.voci.forEach(function(v){
+        if(!v) return;
+        const p=+v.prezzo_unitario;
+        if(!(isFinite(p)&&p>0)) return;
+        const w=aiParole(v.descrizione);
+        if(prezziDetti.some(x=>Math.abs(x.p-p)<0.005&&x.w.some(y=>w.indexOf(y)>=0))) v._fonte="detto";
+        else if(v._fonte==="detto") v._fonte="ges";
+      });
+    }
+    await prevForm(null,null,false);
+    const el=$("#pv-tit"), t=String(d.titolo||"").trim().slice(0,200);
+    if(t&&el){ el.value=t; el.dispatchEvent(new Event("input",{bubbles:true})); _aiIllumina(el); }
+    aiRiempiPreventivo(d,[]);
+    return true;
   };
 
   /* ============================================================

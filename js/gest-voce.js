@@ -528,11 +528,21 @@
     catch (e) { lavora = false; etichetta(); disegnaMsg((e && e.message) || 'Non ho capito. Riprova.', true); return; }
     lavora = false; etichetta();
     if (r === null) { chiudiBolla(); return; }   /* crediti finiti: la finestra l'ha gia' aperta l'AI */
-    try { await (PAG === 'nol' ? apriNoleggio(r || {}) : apri(r || {})); }
+    try { await (PAG === 'nol' ? apriNoleggio(r || {}) : apri(r || {}, t)); }
     catch (e) { disegnaMsg('Ho capito, ma il modulo non si è aperto. Riprova.', true); }
   }
 
   /* ---------------- fare ---------------- */
+  /* 19 dic 2026 — ha raccontato un LAVORO? Basta una voce, oppure un titolo
+     che dica qualcosa oltre a «preventivo» e al nome del cliente. */
+  var VUOTE = /^(preventiv\w*|nuov\w*|per|il|lo|la|i|gli|le|un|una|uno|di|del|della|al|alla|a|da|signor\w*|sig|ditta|cliente|fammi|fai|fare|lavoro|lavori)$/i;
+  function lavoroDetto(voci, tit, cli) {
+    if (voci && voci.length) return true;
+    var nomi = norm(cli || '').split(/\s+/);
+    return norm(tit || '').split(/[^a-z0-9àèéìòù]+/i).some(function (w) {
+      return w.length >= 4 && !VUOTE.test(w) && nomi.indexOf(w) < 0;
+    });
+  }
   var DATA = /^\d{4}-\d{2}-\d{2}$/;
   function pulisci(c) {
     var o = {}; c = c || {};
@@ -547,7 +557,7 @@
   }
   var PORTE = { lavoro: 'compilaLavoroDaChat', cliente: 'compilaClienteDaChat', scadenza: 'compilaScadenzaDaChat', fornitore: 'compilaFornitoreDaChat' };
 
-  async function apri(r) {
+  async function apri(r, t) {
     var az = String(r.azione || ''), c = r.campi || {};
     if (az === 'vai') {
       var s = sezioni().filter(function (x) { return x.k === r.sezione; })[0];
@@ -571,6 +581,28 @@
         return o;
       }).filter(Boolean);
       var tit = String(c.titolo || '').trim() || 'Preventivo';
+      /* ⛔ 19 dic 2026 — PREVENTIVO A VOCE DAL CANTIERE (punto 3 di Emilia).
+         Se ha raccontato un lavoro e qualche prezzo manca, le voci e i prezzi
+         li fa la macchina di «Genera con AI» coi SUOI prezzi
+         (gestPreventivoDaDettato, js/gest-ai-moduli.js). Se ha detto TUTTI i
+         prezzi, o nessun lavoro («fammi un preventivo per Rossi»), si fa come
+         prima: niente credito in piu'. */
+      var detti = voci.filter(function (v) { return v.prezzo_unitario > 0; }).map(function (v) { return { descrizione: v.descrizione, prezzo: v.prezzo_unitario }; });
+      var tuttiDetti = voci.length > 0 && detti.length === voci.length;
+      if (t && !tuttiDetti && lavoroDetto(voci, tit, c.cliente) && typeof window.gestPreventivoDaDettato === 'function') {
+        lavora = true; etichetta(); disegnaPenso();
+        var esito = false;
+        try { esito = await window.gestPreventivoDaDettato(t, detti); } catch (e) { esito = false; }
+        lavora = false; etichetta();
+        if (esito === null) { chiudiBolla(); return; }   /* crediti finiti: l'avviso c'e' gia' */
+        if (esito === true) {
+          chiudiBolla();
+          if (c.cliente) { var s0 = await aspetta('pv-cli', 3000); if (s0 && s0.tagName === 'SELECT') tendina(s0, c.cliente, 3000); }
+          avvisa('Controlla le voci e premi Crea preventivo');
+          return;
+        }
+        /* non e' riuscito: si apre quello di prima, con le voci dette */
+      }
       if (typeof window.AI.compilaPreventivoDaChat !== 'function' || !window.AI.compilaPreventivoDaChat({ titolo: tit, voci: voci }))
         return disegnaMsg('Il preventivo non riesco ad aprirlo. Ricarica la pagina e riprova.', true);
       chiudiBolla();
