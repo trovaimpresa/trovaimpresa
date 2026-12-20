@@ -102,6 +102,7 @@
       if (SUBITO && document.querySelector('nav.navbar')) telefono();
       else if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', telefono);
       else telefono();
+      socialPronta();
       return;
     }
 
@@ -243,10 +244,38 @@
       } catch (e) {}
     }
 
+    /* 20 dic 2026 — via la striscia bianca «Seguici»: Facebook e Instagram vanno nella barra in alto
+       (computer: accanto ad «Accedi ▾»; telefono: accanto a «Menu»). Se non c'e' dove metterle,
+       la striscia resta com'e'. La home ha le sue (index.html, accanto alle app). */
+    function socialInRiga() {
+      try {
+        var striscia = document.querySelector('.soc-sotto.soc-su');
+        if (!striscia || document.getElementById('ti-soc-riga') || document.getElementById('riga-unica-dic20')) return;
+        var link = [].slice.call(striscia.querySelectorAll('a[href*="facebook.com"],a[href*="instagram.com"]'));
+        if (!link.length) return;
+        var pc = window.matchMedia('(min-width:1100px)').matches;
+        var dopo = pc ? document.getElementById('ti-acc-riga') : document.querySelector('.tbm-top .tbm-mn');
+        if (!dopo) return;
+        var sp = document.createElement('span'); sp.id = 'ti-soc-riga';
+        link.forEach(function (l) { var c = l.cloneNode(true); [].forEach.call(c.querySelectorAll('[id]'), function (x) { x.id += '-r'; }); c.innerHTML = c.innerHTML.replace(/url\(#([^)]+)\)/g, 'url(#$1-r)'); sp.appendChild(c); });
+        dopo.parentNode.insertBefore(sp, dopo);
+        var st = document.createElement('style');
+        st.textContent = 'html body .soc-sotto.soc-su{display:none !important}' +
+          'html body #ti-soc-riga{order:8;flex:0 0 auto;display:inline-flex;align-items:center;gap:10px;margin-left:12px}' +
+          'html body #ti-soc-riga a{display:block !important;width:38px !important;height:38px !important;line-height:0;padding:0 !important;margin:0 !important;border:0 !important;background:none !important;flex:0 0 auto !important}' +
+          'html body #ti-soc-riga a:hover{transform:scale(1.08)}html body #ti-soc-riga svg{width:38px;height:38px;display:block}' +
+          '@media(min-width:1100px) and (max-width:1700px){html body #ti-soc-riga{gap:6px;margin-left:6px}html body #ti-soc-riga a,html body #ti-soc-riga svg{width:30px !important;height:30px !important}html body a#ti-acc-riga{padding:9px 14px !important;font-size:17px !important}html body .tb-bar #nav-prenota{padding:9px 12px !important;font-size:15px !important}}' +
+          '@media(max-width:1099px){html body #ti-soc-riga{order:0;margin:0 10px 0 auto;gap:8px}html body #ti-soc-riga a,html body #ti-soc-riga svg{width:34px !important;height:34px !important}}';
+        document.head.appendChild(st);
+      } catch (e) {}
+    }
+    function socialPronta() { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', socialInRiga); else socialInRiga(); }
+
     /* 18 dic 2026 (CLS computer): le guide la chiamano subito dopo la <nav class="navbar"> con
        data-subito: la barra larga c'e' gia' al primo disegno (salto 0,056 -> 0). Non sulla home. */
     if (SUBITO && document.querySelector('nav.navbar') && !/^\/(index(\.html)?)?$/.test(location.pathname)) { costruisci(); rigaUnica(); }
     else if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { costruisci(); rigaUnica(); });
     else { costruisci(); rigaUnica(); }
+    socialPronta();
   } catch (e) {}
 })();
