@@ -97,6 +97,34 @@ function bloccoMeta(M) {
   return righe.join('\n');
 }
 
+// I pezzi del corpo della scheda che la pagina riempie col JavaScript.
+// ⚠️ Devono restare uguali a profilo-impresa.html: se uno non si trova,
+// quel pezzo non si scrive (la pagina lo riempie comunque da sola).
+function scriviTestoScheda(html, d, M) {
+  const nome = String(M.nome || '').trim();
+  if (nome) {
+    html = html.replace('<div class="hero-nome" id="profile-name">Caricamento...</div>',
+      '<div class="hero-nome" id="profile-name">' + esc(nome) + '</div>');
+  }
+  const cit = String((d && d.citta) || '').trim(), pro = String((d && d.provincia) || '').trim();
+  const luogo = [cit, (pro && pro.toLowerCase() !== cit.toLowerCase()) ? pro : ''].filter(Boolean).join(', ');
+  if (luogo) {
+    html = html.replace(/(<div class="hero-loc" id="profile-city">[\s\S]*?<\/svg>) —<\/div>/,
+      (_t, a) => a + ' ' + esc(luogo) + '</div>');
+  }
+  const descr = String((d && d.descrizione) || '').trim();
+  if (descr) {
+    const prima = html;
+    html = html.replace('<p class="desc" id="profile-desc"></p>',
+      '<p class="desc" id="profile-desc">' + esc(descr) + '</p>');
+    if (html !== prima) {
+      html = html.replace('id="info-desc-wrap" style="display:none"', 'id="info-desc-wrap"')
+                 .replace('id="card-info" style="display:none;', 'id="card-info" style="');
+    }
+  }
+  return html;
+}
+
 export default async (request, context) => {
   const risposta = await context.next();
   try {
@@ -138,6 +166,15 @@ export default async (request, context) => {
        copie di una sola. Qui lo si scrive con l'id vero. */
     html = html.replace(/<link rel="canonical" href="[^"]*">/,
                         '<link rel="canonical" href="' + esc(M.url) + '">');
+
+    /* 20 dic 2026 — IL TESTO VERO GIA' NEL FILE. Search Console: 115 schede
+       «Rilevate, ma non indicizzate». Nel file che arrivava a Google c'era
+       scritto solo «Caricamento...»: nome, citta' e descrizione arrivavano
+       dopo, col JavaScript. Adesso li scrive gia' qui, negli STESSI posti dove
+       poi li riscrive la pagina: a schermo non cambia niente, Google invece
+       trova subito la scheda vera. Ogni sostituzione e' a parte: se un pezzo
+       della pagina cambia forma, quel pezzo resta com'era e basta. */
+    html = scriviTestoScheda(html, righe[0], M);
 
     const testate = new Headers(risposta.headers);
     testate.set('content-type', 'text/html; charset=utf-8');

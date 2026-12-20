@@ -4,6 +4,12 @@
    Crea una pagina .html per ogni voce + aggiorna sitemap.xml
    Rilancialo quando aggiungi voci: sovrascrive senza problemi.
    ============================================================ */
+/* ⛔ 20 DIC 2026 — NON RILANCIARE COSI' COM'E'.
+   Le pagine sono state ritoccate a mano dopo (canonical senza .html, og:image)
+   e il 20 dic: le 3 con iscritti (geometra, architetto, ingegnere-strutturale)
+   hanno il blocco «Quanto costa» + citta', le 14 senza iscritti sono in
+   noindex e fuori da sitemap-seo.xml. Rilanciarlo cancellerebbe tutto questo.
+   Il lavoro sta in docs/storia (cerca «pagine categoria»). */
 const fs = require('fs');
 const path = require('path');
 

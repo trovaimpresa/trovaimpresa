@@ -1667,6 +1667,9 @@ async function caricaProfilo(id){
       }catch(_e){}
     })();
     document.getElementById('profile-name').textContent=nome||'Scheda impresa';
+    /* 20 dic 2026: il nome ora puo' arrivare gia' scritto dal bordo della rete
+       (scheda-meta.js): chi aspetta la scheda caricata guarda questo segno, non il nome */
+    document.getElementById('profile-name').dataset.pronto='1';
     if(d.tipo){
       const categoria=d.tipo==='negozio'?(formattaTipoNegozio(d.tipo_negozio)||'Negozio'):(d.tipo.charAt(0).toUpperCase()+d.tipo.slice(1).toLowerCase());
       document.getElementById('profile-tipo-badge').textContent='🔧 '+categoria;
@@ -3032,8 +3035,8 @@ document.addEventListener('DOMContentLoaded',function(){
   var qs=new URLSearchParams(location.search); if(qs.get('richiesta')!=='1') return;
   qs.delete('richiesta'); try{history.replaceState(null,'',location.pathname+'?'+qs.toString()+location.hash);}catch(e){}
   var n=0,t=setInterval(function(){
-    var nome=(document.getElementById('profile-name')||{}).textContent||'';
-    if((nome.trim() && nome.indexOf('Caricamento')<0 && typeof apriRichiesta==='function') || ++n>40){ clearInterval(t); if(n<=40){ try{apriRichiesta();}catch(e){} try{window.emiliaRichiesta&&window.emiliaRichiesta.nellaScheda();}catch(e){} } }
+    var _pn=document.getElementById('profile-name');
+    if((_pn && _pn.dataset.pronto==='1' && typeof apriRichiesta==='function') || ++n>40){ clearInterval(t); if(n<=40){ try{apriRichiesta();}catch(e){} try{window.emiliaRichiesta&&window.emiliaRichiesta.nellaScheda();}catch(e){} } }
   },250);
 })();
 </script>
