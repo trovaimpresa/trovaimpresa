@@ -1461,13 +1461,14 @@ html.naz-scritta body :is(section.hcard,.ti-reel) *:not(a.o):not(.pb-btn):not(.p
           <a href="/sito-web" class="nav-a nav-sitoweb">Sito web</a>
           <a href="/bandi.html" class="nav-a nav-bandi">Bandi e fondi</a>
           <a href="/blog.html" class="nav-a nav-guide">Guide e costi</a>
+          <a href="/capitolato" class="nav-a">Capitolato</a>
           <a href="/lavoro-edilizia" class="nav-a">Lavoro Edilizia</a>
           <a href="/prezzi.html" class="nav-a">Prezzi</a>
           <a href="/pubblicita.html" class="nav-a nav-pub">Pubblicit&agrave;</a>
         </div>
     </nav>
 <!-- 18 dic 2026 (CLS): sul telefono la barra uguale nasce subito, non dopo (prima spingeva giu' la pagina) -->
-<script src="/js/barra-unica.js?v=6" data-subito></script>
+<script src="/js/barra-unica.js?v=7" data-subito></script>
 <!-- STRISCIA-SOCIAL inizio -->
 <style id="soc-stile">.soc-giu{border-top:1px solid #e5e9ef;border-bottom:0}.soc-sotto{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 16px;padding:8px 12px;background:#fff;border-bottom:1px solid #e5e9ef}.soc-sotto span.soc-t{font-size:18px;font-weight:700;color:#0a2a4d;text-align:center;line-height:1.3}.soc-sotto a{display:block;width:38px;height:38px;line-height:0}.soc-sotto a:hover{transform:scale(1.1)}.soc-sotto svg{width:38px;height:38px;display:block}</style><div class="soc-sotto soc-su"><span class="soc-t">Seguici: lì pubblichiamo i tuoi lavori e la tua attività</span><a href="https://www.facebook.com/profile.php?id=61575390415610" target="_blank" rel="noopener" aria-label="Facebook di TrovaImpresa" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#1877f2"/><path fill="#fff" d="M16.67 15.47l.53-3.47h-3.33V9.75c0-.95.47-1.88 1.96-1.88h1.51V4.92s-1.37-.23-2.68-.23c-2.74 0-4.53 1.66-4.53 4.67V12H6.07v3.47h3.06V24h3.74v-8.53z"/></svg></a><a href="https://www.instagram.com/trovaimpresa/" target="_blank" rel="noopener" aria-label="Instagram di TrovaImpresa" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="soc-igg-su" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#f09433"/><stop offset=".3" stop-color="#e6683c"/><stop offset=".55" stop-color="#dc2743"/><stop offset=".78" stop-color="#cc2366"/><stop offset="1" stop-color="#bc1888"/></linearGradient></defs><rect width="24" height="24" rx="6.5" fill="url(#soc-igg-su)"/><g fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><rect x="5.2" y="5.2" width="13.6" height="13.6" rx="4"/><circle cx="12" cy="12" r="3.2"/></g><circle cx="16.4" cy="7.6" r="1" fill="#fff"/></svg></a></div>
 <!-- STRISCIA-SOCIAL fine -->
@@ -1511,7 +1512,12 @@ html.naz-scritta body :is(section.hcard,.ti-reel) *:not(a.o):not(.pb-btn):not(.p
   <h1 class="hero-h1">Tutta l'edilizia <span class="ar">italiana</span></h1>
   <p class="hero-claim">Una vetrina per cercare l&rsquo;impresa che ti serve. Una vetrina per farti trovare dai clienti. E un gestionale con l&rsquo;AI per portare avanti i lavori.</p>
   <h2 class="hero-h2">Imprese, artigiani, professionisti e negozi per la casa, in tutta Italia</h2>
+  <!-- 20 dic 2026: il terzo bottone porta al Capitolato (controllo gratis del preventivo); largo come i due sopra -->
+  <div style="display:inline-grid;max-width:100%">
   <div class="hb-btns"><a class="o" href="#citta-scelta">Cerca un&rsquo;impresa gratis</a><a class="v" href="/#registrati">Sei un&rsquo;impresa? Iscriviti</a></div>
+  <div class="hb-btns" style="margin-top:12px"><a class="v hb-cap" href="/capitolato">Controlla il preventivo</a></div>
+  </div>
+  <style>.hb-cap{flex:1;text-align:center}@media(max-width:700px){.hb-cap{flex:0 0 auto}}</style>
   <div class="hb-chk"><span>Gratis per i clienti</span><span>Nessun vincolo</span><span>Ti trovano i clienti della tua zona</span></div>
   <div class="hb-app" data-app-store></div>
  </div>
