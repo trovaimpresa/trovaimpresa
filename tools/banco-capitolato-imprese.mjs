@@ -156,7 +156,10 @@ ok(r.status === 429 && restituiti.length === 1 && restituiti[0]._dispositivo ===
   const ce = cercheDi([{ n: 3, parole: ['guaina', 'membrana bituminosa'], unita: 'm²' }, { n: 4, parole: ['ponteggio'], unita: null }], 'Trento');
   ok(ce.length === 3 && ce[2].n === 3 + GIRO && ce[2].parole[0] === 'membrana bituminosa', 'X ricerca girata: «membrana bituminosa» per prima, solo per righe con 2+ parole');
   const un = uniscCandidati([1,2,3,4,5,6].map(i => ({ n: 3, codice: 'G' + i })).concat([{ n: 3 + GIRO, codice: 'G1' }, { n: 3 + GIRO, codice: 'M1' }, { n: 3 + GIRO, codice: 'M2' }]));
-  ok(un.map(c => c.codice).join() === 'G1,G2,G3,G4,G5,M1,M2,G6' && un.every(c => c.n === 3), 'X unione: 5 normali + le nuove girate, senza doppioni, n giusto');
+  ok(un.map(c => c.codice).join() === 'G1,G2,G3,G4,G5,G6,M1,M2' && un.every(c => c.n === 3), 'X unione senza punti: prima la ricerca normale, poi le girate, senza doppioni, n giusto');
+  const up = uniscCandidati([1,2,3,4,5,6,7,8].map(i => ({ n: 3, codice: 'G' + i, punti: 200 })).concat([{ n: 3 + GIRO, codice: 'M1', punti: 360 }, { n: 3 + GIRO, codice: 'M2', punti: 270 }]));
+  ok(up.length === 8 && up[0].codice === 'M1' && up[1].codice === 'M2', 'X unione per punti: le membrane (360) prima delle guaine dei cavi (200)');
+  ok(!stessoOggetto(['rasatura', 'rete'], 'Rasatura di vecchi intonaci civili, con: sovrapprezzo per armatura con rete', 'Rasatura armata con rete') && stessoOggetto(['rasatura', 'rete'], 'Rasatura armata con rete in fibra', 'Rasatura armata con rete'), 'X voce «sovrapprezzo» scartata se la riga non lo è');
 }
 
 // H ogni lavoro dettato da Alex ha un risultato per ogni passaggio

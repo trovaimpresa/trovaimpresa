@@ -238,9 +238,9 @@ Rispondi SOLO con questo JSON, senza testo attorno:
 
 Regole:
 ${passaggiFissi ? '- "passaggi" e "come_deve_venire": lasciali VUOTI []. I passaggi di questo lavoro sono già scritti:\n' + passaggiFissi.map((p, i) => '  ' + (i + 1) + '. ' + p).join('\n')
-    : `- "passaggi": i lavori VERI che fa un'impresa per QUESTO lavoro, in ordine, frasi cortissime e semplici (3-6 parole), da 4 a 14 passaggi. Solo passaggi che un'impresa fa davvero sempre. Niente consigli, niente cose facoltative.
+    : `- "passaggi": i lavori VERI che fa un'impresa per QUESTO lavoro, in ordine, frasi cortissime e semplici (3-6 parole), da 4 a 14 passaggi. Solo passaggi che un'impresa fa davvero sempre. Niente consigli, niente cose facoltative. Niente passaggi piccoli che stanno dentro un altro (aspettare che asciughi, controllare, misurare e tagliare stanno dentro la posa).
 - "come_deve_venire": da 3 a 6 frasi corte su come si riconosce il lavoro finito bene (cose che il cliente può controllare con gli occhi). Se nei passaggi c'è stuccare o rasare, una frase dice la differenza: stuccare = solo buchi e crepe, rasare = tutta la parete.`}
-- "mancano": SOLO se c'è un preventivo. Ricopia, parola per parola, i passaggi di questo lavoro che NESSUNA riga del preventivo fa. Un passaggio che fa parte normalmente di una riga scritta è COMPRESO e NON manca: le staffe, le giunte e la pendenza stanno dentro «fornitura e posa canali»; le mani di smalto stanno dentro «verniciatura»; la prima e la seconda mano stanno dentro «tinteggiatura due mani». Attenzione anche a "compreso", "incluso", "a regola d'arte". ⛔ Una riga comprende tutto quello che serve per farla: «fornitura e posa» comprende misure, fissaggi, tagli, sigillature e coprifili; «sostituzione» comprende togliere il vecchio; «ripristino» o «rifacimento» comprende togliere la parte rovinata e ricostruire; «tinteggiatura» o «verniciatura» comprende le mani e le protezioni; «tutto compreso» comprende tutto il lavoro scritto. Manca solo un passaggio che si fa a parte e che nessuna riga nomina (es. il fissativo, il passivante sui ferri, la prova con l'acqua). Se hai il dubbio, NON metterlo: se il dubbio conta, fai una domanda in "da_chiarire". Niente che non sia uno dei passaggi.
+- "mancano": SOLO se c'è un preventivo. Ricopia, parola per parola, i passaggi di questo lavoro che NESSUNA riga del preventivo fa. Un passaggio che fa parte normalmente di una riga scritta è COMPRESO e NON manca: le staffe, le giunte e la pendenza stanno dentro «fornitura e posa canali»; le mani di smalto stanno dentro «verniciatura»; la prima e la seconda mano stanno dentro «tinteggiatura due mani». Attenzione anche a "compreso", "incluso", "a regola d'arte". ⛔ Una riga comprende tutto quello che serve per farla: «fornitura e posa» comprende misure, fissaggi, tagli, sigillature e coprifili; «sostituzione» comprende togliere il vecchio; «ripristino» o «rifacimento» comprende togliere la parte rovinata e ricostruire; «tinteggiatura» o «verniciatura» comprende le mani e le protezioni; «tutto compreso» comprende tutto il lavoro scritto. Anche primer, pulizia del fondo, misure, tagli, attese e la pulizia del proprio lavoro stanno dentro la posa. Manca solo un passaggio che si fa a parte e che nessuna riga nomina (es. il fissativo, il passivante sui ferri, la prova con l'acqua). Se hai il dubbio, NON metterlo: se il dubbio conta, fai una domanda in "da_chiarire". Niente che non sia uno dei passaggi.
 - "da_chiarire": SOLO se c'è un preventivo, SOLO per le righe di QUESTO lavoro (mai per le ALTRE righe: lì le domande le fa il blocco di quel lavoro). Una domanda sola per argomento (canali e discendenti insieme). Il cliente si immagina il lavoro fatto al meglio, l'impresa può farlo nel modo più semplice se il preventivo non dice COME verrà fatto. Per le righe che NON dicono un dettaglio che cambia il risultato o il prezzo (finitura della superficie, materiale, spessore, marca o qualità, misure, colore, cosa è compreso: smaltimento, trasporto in discarica, ponteggio, pulizia finale, permessi), scrivi: "voce" = la riga in 2-5 parole, "manca" = cosa non dice, in minuscolo, come continuazione di «non dice …» (es. "la finitura della superficie"), "domanda" = la domanda corta e concreta da fare all'impresa, con le scelte possibili. Al massimo 4, i più importanti prima. ⛔ Mai un dettaglio che il preventivo scrive già. Mai consigli generici. ⛔ Mai una domanda su un passaggio che hai già messo in "mancano": il cliente lo vede già lì.
   ⛔ Regola di Alex sulla PITTURA (interni, esterni, facciate, scale, ringhiere, frontalini): se il preventivo non lo scrive, metti SEMPRE in "da_chiarire", prima degli altri: 1) come si stende: a rullo, a pennello o a spruzzo; 2) che pittura: per esterni al quarzo o ai silicati; per interni semilavabile, lavabile, traspirante o antimuffa; per il ferro che antiruggine e che smalto. ⛔ Chiedi SOLO quello che il preventivo NON scrive.
   ⛔ Regola di Alex STUCCARE / RASARE: stuccare = riempire solo buchi e crepe; rasare = coprire TUTTA la parete con uno strato sottile. Se il preventivo dice solo "stuccatura" delle pareti, chiedi: si stuccano solo buchi e crepe o si rasa tutta la parete? Nelle piastrelle "stuccatura" vuol dire riempire le fughe: lì non chiedere.
@@ -386,8 +386,10 @@ export function pulisciBlocco(d, blocco, voci, conPreventivo, haRighe) {
 const GENERICHE = /^(rimozion|demoliz|smontagg|stuccatur|rasatur|ripristin|fornitur|posa|oneri|trasport|tinteggiat|verniciat|pulizi|pitturaz|smaltiment|carico|noleggi|ricostruz|sostituz|riparaz|esecuzion|realizzaz)/;
 const radice = w => { const t = chiaveP(w).replace(/[àá]/g, 'a').replace(/[èé]/g, 'e').replace(/[ìí]/g, 'i').replace(/[òó]/g, 'o').replace(/[ùú]/g, 'u'); return t.length > 5 ? t.slice(0, Math.max(5, t.length - 3)) : t; };
 const PICCOLE = /^(con|per|del|dei|delle|della|sul|sulla|tipo|compreso|compresa|posa|fornitura|interni|interne|esterni|esterne|vari|varie|nuovo|nuova|nuovi|nuove)$/i;
-export function stessoOggetto(parole, descrizione) {
+export function stessoOggetto(parole, descrizione, riga) {
   const pp = (parole || []).map(String);
+  /* una voce «sovrapprezzo / maggiorazione / compenso» si aggiunge a un'altra: non e' la riga (rasatura armata → «sovrapprezzo per armatura») */
+  if (/sovrapprezz|maggiorazion|compenso aggiuntiv|per ogni cm in piu/i.test(String(descrizione || '')) && !/sovrapprezz|maggiorazion|compenso/i.test(String(riga || ''))) return false;
   if (pp.length < 2 || !GENERICHE.test(chiaveP(pp[0].split(/\s+/)[0]))) return true;
   const altre = [].concat(...pp.slice(1).map(x => x.split(/[^A-Za-zÀ-ÿ0-9]+/))).filter(w => w.length >= 4 && !PICCOLE.test(w)).map(radice);
   if (!altre.length) return true;
@@ -406,7 +408,7 @@ export function attacca(voci, candidati, scelte) {
     const lista = perN[v.n] || [];
     const prese = (scelta[v.n] || '').split(/[^a-z]+/).filter(Boolean)
       .map(k => lista[k.charCodeAt(0) - 97]).filter(Boolean)
-      .filter(c => +c.prezzo > 0 && (!v.unita || (unitaNorma(c.unita) || c.unita) === v.unita) && stessoOggetto(v.parole, c.descrizione));
+      .filter(c => +c.prezzo > 0 && (!v.unita || (unitaNorma(c.unita) || c.unita) === v.unita) && stessoOggetto(v.parole, c.descrizione, v.testo));
     const u = prese.length ? (unitaNorma(prese[0].unita) || prese[0].unita) : null;
     const stesse = prese.filter(c => (unitaNorma(c.unita) || c.unita) === u);
     if (!stesse.length) return Object.assign({}, v, { prezzario: null });
@@ -487,8 +489,7 @@ export function apriPacco(pacco, f, segreto, ora) {
 /* 20 dic 2026 sera (prove dal vivo): la ricerca parte dalla PRIMA parola. Se la
    prima e' «guaina», a Trento trova solo le guaine dei cavi elettrici e mai la
    «membrana bituminosa». Quindi, nella STESSA chiamata, si cerca anche con le
-   parole girate (la seconda per prima), con n + GIRO. Poi si uniscono: prima le
-   5 migliori della ricerca normale, poi fino a 3 nuove di quella girata. */
+   parole girate (la seconda per prima), con n + GIRO. Poi si uniscono per punti. */
 export const GIRO = 1000;
 export function cercheDi(voci, regione) {
   const v1 = (voci || []).filter(v => v.parole && v.parole.length);
@@ -500,14 +501,16 @@ export function cercheDi(voci, regione) {
   return cerche;
 }
 export function uniscCandidati(grezzi) {
+  /* si uniscono per PUNTI (la ricerca girata con «membrana bituminosa» prende piu' punti
+     delle guaine dei cavi); a pari punti prima la ricerca normale. Doppioni via, massimo 8. */
   const per = {};
-  (grezzi || []).forEach(c => { const n = +c.n, k = n > GIRO ? n - GIRO : n; (per[k] = per[k] || { a: [], b: [] })[n > GIRO ? 'b' : 'a'].push(c); });
+  (grezzi || []).forEach((c, i) => { const n = +c.n, k = n > GIRO ? n - GIRO : n; (per[k] = per[k] || []).push({ c, pt: +c.punti || 0, g: n > GIRO ? 1 : 0, i }); });
   const out = [];
   Object.keys(per).forEach(k => {
-    const a = per[k].a.slice(0, 5), visti = {}; a.forEach(c => { visti[c.codice] = 1; });
-    const b = per[k].b.filter(c => !visti[c.codice] && (visti[c.codice] = 1)).slice(0, 3);
-    const tutte = a.concat(b, per[k].a.slice(5).filter(c => !visti[c.codice])).slice(0, 8);
-    tutte.forEach(c => out.push(Object.assign({}, c, { n: +k })));
+    const visti = {};
+    per[k].sort((a, b) => b.pt - a.pt || a.g - b.g || a.i - b.i)
+      .filter(x => !visti[x.c.codice] && (visti[x.c.codice] = 1)).slice(0, 8)
+      .forEach(x => out.push(Object.assign({}, x.c, { n: +k })));
   });
   return out;
 }
