@@ -2,7 +2,7 @@
    CAPITOLATO TROVAIMPRESA PER LE IMPRESE — 19 dicembre 2026
    ---------------------------------------------------------------------
    Lo stesso controllo della pagina clienti (capitolato.html), dentro:
-   - il GESTIONALE: Preventivi › Capitolato › linguetta «Controlla col prezzario»
+   - il GESTIONALE: Preventivi › Capitolato › linguetta «Controlla il preventivo»
      (js/gest-capitolato.js lo monta in #cap-elenco);
    - i PANNELLI impresa / artigiano / professionisti: scheda «Controlla il tuo
      preventivo» (sezione #sec-capitolato).
@@ -10,7 +10,8 @@
    L'impresa carica il SUO preventivo (foto o PDF) — nel gestionale anche uno
    dei suoi preventivi — e riceve:
      1. le voci che MANCANO (giallo);
-     2. il PREZZO confrontato col prezzario della Regione (rosso se è più basso);
+     2. il PREZZO confrontato col prezzario della Regione (rosso se è più basso)
+        — SOLO per gli ENTI PUBBLICI (20 dic 2026, decisione di Alex);
      3. i lavori in ordine e come deve venire;
      4. il PDF del capitolato DA DARE AL CLIENTE: solo lavori e risultato.
         ⛔ Niente «mancano» e niente confronto prezzi nel PDF del cliente:
@@ -120,7 +121,7 @@
 
     function modulo(avviso) {
       var h = '<div class="ck-box"><h3>Controlla un preventivo</h3>'
-        + '<p>Ti diciamo le voci che mancano, se il prezzo è sotto il prezzario della Regione e ti diamo il capitolato da allegare.</p>'
+        + '<p>Ti diciamo le voci che mancano e ti diamo il capitolato da allegare. Per un ente pubblico, anche il prezzo confrontato col prezzario della Regione.</p>'
         + '<div class="ck-tipo">' + Object.keys(TIPI).map(function (k) { return '<button type="button" data-ck="tipo" data-v="' + k + '"' + (S.tipo === k ? ' class="sel"' : '') + '>' + TIPI[k] + '</button>'; }).join('') + '</div>'
         + '<input type="file" accept="image/*,application/pdf" multiple hidden data-ck="file">'
         + '<button type="button" class="ck-car" data-ck="carica">&#128247;&#65039; Carica foto o PDF del preventivo</button>';
@@ -137,7 +138,8 @@
     }
 
     function riquadroPrezzo(r) {
-      if (!r.voci || !r.voci.length) return '';
+      /* ⛔ 20 dic 2026: il prezzario solo per gli enti pubblici */
+      if (r.tipo !== 'ente' || !r.voci || !r.voci.length) return '';
       var c = window.capitolatoConto.confronta(r, S.metri), t = c.tot, h = '', cls = 'ck-box', tit;
       if (r.confronto === 'non_riuscito') return '<div class="ck-box"><h3>Il prezzo</h3><p>Il confronto col prezzario adesso non è riuscito. Il resto è valido.</p></div>';
       if (t.esito) {
@@ -169,8 +171,7 @@
         }).join('') + '</table>';
       }
       h += '<ul class="ck-pic"><li>Confronto indicativo, prezzi senza IVA.</li>'
-        + (r.tipo === 'ente' ? '<li>Per un ente pubblico il prezzario della Regione è il riferimento.</li>'
-          : '<li>Il prezzario è fatto per i lavori pubblici: per i privati di solito è più alto dei prezzi di mercato.</li>')
+        + '<li>Per un ente pubblico il prezzario della Regione è il riferimento.</li>'
         + (r.regione === 'Lazio' ? '<li>Per ora c\'è il prezzario del Lazio (' + r.anno + '). Le altre regioni arrivano presto.</li>' : '')
         + '</ul></div>';
       return h;

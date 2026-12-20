@@ -1615,7 +1615,7 @@
     var con=[],senza=[]; pv.forEach(function(p){ p._c=capInfo(p); (p._c.n?con:senza).push(p); });
     if(_capVista!=="fatti"&&_capVista!=="mancano"&&_capVista!=="prezzario") _capVista=con.length?"fatti":"mancano";
     var vb=el("cap-viste");
-    if(vb) vb.innerHTML=[["fatti","Con capitolato",con.length],["mancano","Senza capitolato",senza.length],["prezzario","Controlla col prezzario",0]].map(function(v){
+    if(vb) vb.innerHTML=[["fatti","Con capitolato",con.length],["mancano","Senza capitolato",senza.length],["prezzario","Controlla il preventivo",0]].map(function(v){
       return '<button class="vista'+(_capVista===v[0]?" on":"")+'" data-action="cap-vista" data-v="'+v[0]+'">'+v[1]+(v[2]?'<span class="v-cnt">'+v[2]+'</span>':"")+'</button>';
     }).join("");
     if(_capVista==="prezzario") return capControlla(box,pv,cli);

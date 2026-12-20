@@ -111,7 +111,9 @@
   /* ---------- disegna ---------- */
   var TIPI = { privato: 'Casa privata', condominio: 'Condominio', ente: 'Ente pubblico' };
   function riquadroPrezzo(r) {
-    if (!r.voci || !r.voci.length) return '';
+    /* ⛔ 20 dic 2026 (decisione di Alex): il prezzario solo per gli ENTI PUBBLICI.
+       Il privato e il condominio confrontano i preventivi delle imprese. */
+    if (r.tipo !== 'ente' || !r.voci || !r.voci.length) return '';
     var c = confronta(r, stato.metri), t = c.tot, h = '';
     h += '<div class="cp-prezzo" id="cp-prezzo" style="margin:24px 0 0"><h3>Il prezzo, confrontato col prezzario della tua regione</h3>';
     if (r.confronto === 'non_riuscito') {
@@ -145,8 +147,7 @@
       h += '</ul>';
     }
     h += '<ul class="cp-avvisi"><li>È un confronto indicativo, non un giudizio sull\'impresa.</li>';
-    if (r.tipo === 'ente') h += '<li>Per un ente pubblico il prezzario della Regione è il riferimento dei prezzi.</li>';
-    else h += '<li>Il prezzario della Regione è fatto per i lavori pubblici e dentro ha le spese generali e il guadagno dell\'impresa: per ' + (r.tipo === 'condominio' ? 'un condominio' : 'una casa privata') + ' di solito è più alto dei prezzi del privato.</li>';
+    h += '<li>Per un ente pubblico il prezzario della Regione è il riferimento dei prezzi.</li>';
     h += '<li>Prezzi confrontati senza IVA.' + (r.iva === 'inclusa' && !r.aliquota_iva ? ' Il preventivo dice «IVA inclusa» ma non quanta: i suoi prezzi sono presi come sono scritti.' : '') + '</li>';
     if (r.regione === 'Lazio') h += '<li>Per ora usiamo il prezzario del Lazio (' + r.anno + '). Le altre regioni arrivano presto.</li>';
     h += '</ul></div>';
@@ -203,7 +204,7 @@
     $('cp-nota').textContent = (r.voci && r.voci.length ? 'IL TUO PREVENTIVO' : 'IL TUO LAVORO') + ' · ' + String(r.lavoro || '').toUpperCase();
     $('cp-titolo').textContent = 'Il tuo Capitolato TrovaImpresa';
     $('cp-intro').textContent = r.voci && r.voci.length ? (tanti ? 'Abbiamo diviso il preventivo lavoro per lavoro e controllato ogni voce.' : 'Abbiamo controllato il preventivo voce per voce.')
-      : 'Quando ricevi il preventivo, caricalo qui: ti diciamo cosa manca e se il prezzo è in linea.';
+      : 'Quando ricevi il preventivo, caricalo qui: ti diciamo cosa manca.';
     h += blocchiHtml(r);
     h += riquadroPrezzo(r);
     h += '<p class="cp-tecnico">Serve a controllare il preventivo. Per lavori grandi non sostituisce il capitolato del tuo tecnico. <a href="/cerca-professionisti.html">Trova un geometra o un ingegnere &rarr;</a></p>';
@@ -239,7 +240,7 @@
       riga('I lavori, in ordine', 14, true); b.passaggi.forEach(function (p, i) { riga((i + 1) + '.  ' + p); }); spazio(4);
       riga('Come deve venire', 14, true); b.come_deve_venire.forEach(function (p) { riga('-  ' + p); }); spazio(tanti ? 8 : 4);
     });
-    if (r.voci && r.voci.length) {
+    if (r.tipo === 'ente' && r.voci && r.voci.length) {
       var c = confronta(r, stato.metri);
       riga('Il prezzo, confrontato col prezzario ' + r.regione + ' ' + r.anno, 14, true);
       if (c.tot.esito) {
@@ -249,7 +250,7 @@
         riga('-  ' + x.v.testo + ': prezzario ' + euro2(x.v.prezzario.prezzo) + ' al ' + x.v.prezzario.unita + ' (voce ' + x.v.prezzario.codici.join(', ') + ')' + (x.esito ? ' - ' + (x.esito.zona === 'media' ? 'nella media' : (x.esito.pct > 0 ? '+' : '') + x.esito.pct + '%') : ''), 10);
       });
       spazio(2);
-      riga('Confronto indicativo, non un giudizio sull\'impresa. Prezzi senza IVA. Il prezzario della Regione e\' fatto per i lavori pubblici' + (r.tipo === 'ente' ? '.' : ': per i privati di solito e\' piu alto dei prezzi di mercato.'), 9, false, '#5f6c7b');
+      riga('Confronto indicativo, non un giudizio sull\'impresa. Prezzi senza IVA. Il prezzario della Regione e\' fatto per i lavori pubblici.', 9, false, '#5f6c7b');
     }
     spazio(6); riga('Fatto gratis su trovaimpresa.com/capitolato', 9, false, '#5f6c7b');
     doc.save('capitolato-trovaimpresa.pdf');

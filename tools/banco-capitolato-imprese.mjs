@@ -19,11 +19,15 @@
 //  P. ogni blocco riceve a parte le SUE righe e le altre (prova dal vivo: le domande scappavano negli altri blocchi);
 //  Q. la stessa domanda in due blocchi resta solo nel primo;
 //  R. prezzario a pezzi da 4 righe, tutti insieme; un pezzo rotto non butta gli altri, e si dice il motivo.
+//  S. (20 dic 2026) il prezzario SOLO per l'ente pubblico: privato e condominio non lo chiamano nemmeno;
+//  T. (20 dic 2026) i prezzi SENZA NOMI in capitolato_prezzi: solo le colonne permesse, niente testo,
+//     niente telefono/ip/utente; cliente o impresa giusto; righe senza prezzo via; se non salva, pazienza.
 // Uso: node tools/banco-capitolato-imprese.mjs   → BANCO OK / ROSSO
 process.env.SUPABASE_URL = 'https://finto.supabase.co';
 process.env.SUPABASE_SERVICE_KEY = 'servizio';
 process.env.ANTHROPIC_API_KEY = 'chiave';
 
+let candidatiChiamati = 0, salvatiPrezzi = [], prezziRompi = false;
 const conti = {}; let segnati = [], restituiti = [], aiTesti = [];
 let LETTURA = { e_preventivo: true, lavoro: 'Pitturare casa', lavori: [{ lavoro: 'Pitturare casa', dettato: '' }], voci: [{ n: 1, testo: 'Tinteggiatura', quantita: 85, unita: 'm²', importo: 510, parole: ['tinteggiatura'] }], totale: 510, iva: 'esclusa', aliquota_iva: 22, a_corpo: false };
 let BLOCCO = () => ({ passaggi: ['Spostare i mobili', 'Prima mano'], come_deve_venire: ['Colore uguale'], mancano: ['Spostare i mobili', 'Una cosa inventata'], da_chiarire: [] });
@@ -42,8 +46,9 @@ globalThis.fetch = async (url, o = {}) => {
     return json([{ per_dispositivo: conti[k1], per_ip: conti[k2], totale: conti.T }]);
   }
   if (url.includes('/rpc/capitolato_restituisci')) { const b = JSON.parse(o.body); restituiti.push(b); conti['D:' + b._dispositivo]--; conti['IP:' + b._ip]--; conti.T--; return json(null); }
-  if (url.includes('/rpc/capitolato_candidati')) { const b = JSON.parse(o.body); return json(CANDIDATI ? b._cerche.map(c => ({ n: c.n, codice: 'X' + c.n, descrizione: 'voce ' + c.n, unita: 'm²', prezzo: 10 })) : []); }
+  if (url.includes('/rpc/capitolato_candidati')) { candidatiChiamati++; const b = JSON.parse(o.body); return json(CANDIDATI ? b._cerche.map(c => ({ n: c.n, codice: 'X' + c.n, descrizione: 'voce ' + c.n, unita: 'm²', prezzo: 10 })) : []); }
   if (url.includes('/rest/v1/capitolato_lavori')) return json(null, 201);
+  if (url.includes('/rest/v1/capitolato_prezzi')) { const b = JSON.parse(o.body); salvatiPrezzi.push(...(Array.isArray(b) ? b : [b])); return prezziRompi ? json({ message: 'giu' }, 500) : json(null, 201); }
   if (url.includes('api.anthropic.com')) {
     const b = JSON.parse(o.body); const t = b.messages[0].content.filter(c => c.type === 'text').map(c => c.text).join('\n');
     if (/scegli la voce/i.test(b.system)) {
@@ -148,7 +153,7 @@ ok(F.passaggi.join('|') === M.PASSAGGI_ALEX['Rifare la facciata'].join('|') && F
 ok(F.mancano.join('|') === 'Fissativo', 'M mancano: solo i passaggi veri, senza doppioni');
 ok(/Fissativo/.test(aiBlocchi.find(x => /Il lavoro: Facciata/.test(x.t)).s) , 'M l\'AI riceve i passaggi di Alex del suo blocco');
 ok(B.d.blocchi[3].passaggi.join('|') === 'Uno|Due|Tre|Quattro' && B.d.blocchi[3].mancano.join() === 'Due', 'M lavoro non dettato: passaggi dall\'AI');
-ok(Array.isArray(B.d.voci) && B.d.confronto === 'ok', 'J il prezzario arriva nella stessa risposta');
+ok(Array.isArray(B.d.voci) && B.d.confronto === 'solo_enti' && B.d.voci.every(v => v.prezzario === null), 'J privato: niente prezzario (solo_enti), le voci restano');
 // K
 let K = await chiama({ fase: 'blocchi', pacco: L.d.pacco.replace('Facciata', 'Facciatona'), firma: L.d.firma });
 ok(K.status === 403, 'K pacco cambiato → 403');
@@ -184,7 +189,7 @@ aiRompi = () => false;
   // R
   CANDIDATI = true; aiScelte = [];
   const v9 = Array.from({ length: 9 }, (_, i) => ({ n: i + 1, testo: 'riga ' + (i + 1), lavoro: 1, quantita: 10, unita: 'm²', importo: 100, parole: ['tinteggiatura'] }));
-  const pac9 = JSON.stringify({ ts: Date.now(), tipo: 'privato', regione: 'Lazio', haPrev: true, note: '', blocchi: [{ lavoro: 'Pitturare', dettato: '' }], voci: v9 });
+  const pac9 = JSON.stringify({ ts: Date.now(), tipo: 'ente', regione: 'Lazio', haPrev: true, note: '', blocchi: [{ lavoro: 'Pitturare', dettato: '' }], voci: v9 });
   let R9 = await blocchi({ pacco: pac9, firma: M.firma(pac9, 'servizio') });
   ok(aiScelte.length === 3 && aiScelte.map(a => a.length).join() === '4,4,1' && R9.d.voci.filter(v => v.prezzario).length === 9 && R9.d.confronto === 'ok', 'R 9 righe → 3 pezzi (4,4,1), tutte col prezzario');
   sceltaRompi = righe => righe[0].n === 5;
@@ -194,6 +199,61 @@ aiRompi = () => false;
   R9 = await blocchi({ pacco: pac9, firma: M.firma(pac9, 'servizio') });
   ok(R9.d.confronto === 'non_riuscito' && /529/.test(R9.d.motivo || ''), 'R tutti i pezzi rotti: non_riuscito col motivo');
   sceltaRompi = () => false; CANDIDATI = false;
+}
+// S — il prezzario SOLO per l'ente pubblico
+{
+  CANDIDATI = true;
+  const v2 = [{ n: 1, testo: 'Tinteggiatura', lavoro: 1, quantita: 10, unita: 'm²', importo: 100, parole: ['tinteggiatura'] }];
+  const pz = tipo => { const s = JSON.stringify({ ts: Date.now(), tipo, regione: 'Lazio', haPrev: true, da: 'cliente', totale: 100, note: '', blocchi: [{ lavoro: 'Pitturare', dettato: '' }], voci: v2 }); return { pacco: s, firma: M.firma(s, 'servizio') }; };
+  for (const tipo of ['privato', 'condominio']) {
+    candidatiChiamati = 0; aiScelte = [];
+    const R = await blocchi(pz(tipo));
+    ok(R.r.status === 200 && R.d.confronto === 'solo_enti' && candidatiChiamati === 0 && aiScelte.length === 0 && R.d.voci[0].prezzario === null, 'S ' + tipo + ': il prezzario non si chiama (niente database, niente AI)');
+  }
+  candidatiChiamati = 0; aiScelte = [];
+  const R = await blocchi(pz('ente'));
+  ok(R.d.confronto === 'ok' && candidatiChiamati === 1 && aiScelte.length === 1 && R.d.voci[0].prezzario && R.d.voci[0].prezzario.codici[0] === 'X1', 'S ente pubblico: il prezzario c\'è');
+  // la fase 'leggi' mette nel pacco il tipo scelto
+  LETTURA = Object.assign({}, LETTURA, { lavori: [{ lavoro: 'Pitturare', dettato: '' }] });
+  const Le = await leggi({ preventivo: PREV, tipo: 'ente' }, 'buono5');
+  ok(JSON.parse(Le.d.pacco).tipo === 'ente' && JSON.parse(Le.d.pacco).da === 'impresa', 'S il tipo «ente» arriva nel pacco (e da: impresa)');
+  CANDIDATI = false;
+}
+// T — i prezzi SENZA NOMI
+{
+  const PERMESSE = 'da,dettato,importo,lavoro,parole,quantita,regione,tipo,totale,unita';
+  const VOCI = [{ n: 1, testo: 'Tinteggiatura sig. Rossi via Roma 3 tel 3331234567', lavoro: 1, quantita: 85, unita: 'm²', importo: 510, parole: ['tinteggiatura', 'lavabile'] },
+    { n: 2, testo: 'Ponteggio', lavoro: 2, quantita: null, unita: null, importo: 300, parole: ['ponteggio'] },
+    { n: 3, testo: 'Sconto', lavoro: 1, quantita: null, unita: null, importo: null, parole: [] }];
+  LETTURA = Object.assign({}, LETTURA, { lavoro: 'Facciata', lavori: [{ lavoro: 'Facciata', dettato: 'Rifare la facciata' }, { lavoro: 'Ponteggio a parte', dettato: '' }], voci: VOCI, totale: 810 });
+  salvatiPrezzi = [];
+  const Lc = await leggi({ preventivo: PREV, tipo: 'condominio' }, 'buono6');
+  await blocchi(Lc.d);
+  const tutto = JSON.stringify(salvatiPrezzi);
+  ok(salvatiPrezzi.length === 3 && salvatiPrezzi.every(r => Object.keys(r).sort().join() === PERMESSE), 'T solo le colonne permesse (' + (salvatiPrezzi[0] ? Object.keys(salvatiPrezzi[0]).sort().join() : 'niente') + ')');
+  ok(!/Rossi|Roma|333|U:|utente|1\.2\.3\.4|tel-|Tinteggiatura sig/.test(tutto), 'T niente testo della riga, nomi, telefono, utente o indirizzo di rete');
+  ok(salvatiPrezzi[0].lavoro === 'Rifare la facciata' && salvatiPrezzi[0].dettato === 'Rifare la facciata' && salvatiPrezzi[0].importo === 510 && salvatiPrezzi[0].unita === 'm²' && salvatiPrezzi[0].quantita === 85 && salvatiPrezzi[0].totale === 810, 'T la prima voce: lavoro dettato, quantità, unità, importo, totale');
+  ok(salvatiPrezzi[1].lavoro === 'Ponteggio a parte' && salvatiPrezzi[1].dettato === null && salvatiPrezzi.every(r => r.tipo === 'condominio' && r.regione === 'Lazio' && r.da === 'impresa'), 'T blocco giusto per voce; tipo, regione e «impresa»');
+  // cliente: senza token
+  salvatiPrezzi = [];
+  const Lcl = await leggi({ file: [{ tipo: 'image/jpeg', dati: 'AAAA' }], tipo: 'privato', dispositivo: 'tel-77' });
+  await blocchi(Lcl.d);
+  ok(salvatiPrezzi.length === 3 && salvatiPrezzi.every(r => r.da === 'cliente' && r.tipo === 'privato') && !/tel-77|1\.2\.3\.4/.test(JSON.stringify(salvatiPrezzi)), 'T dal cliente: «cliente», niente telefono né ip');
+  // nessun prezzo da nessuna parte → niente righe
+  const Mm = M.righeMercato({ haPrev: true, tipo: 'privato', regione: 'Lazio', da: 'cliente', totale: null, blocchi: [{ lavoro: 'X', dettato: '' }], voci: [{ n: 1, testo: 'a', lavoro: 1, importo: null, parole: [] }] });
+  ok(Mm.length === 0, 'T righe senza nessun prezzo: non si salvano');
+  ok(M.righeMercato({ haPrev: false, voci: VOCI, blocchi: [{ lavoro: 'X' }], totale: 5 }).length === 0, 'T senza preventivo: niente righe');
+  // il salvataggio rotto non ferma il capitolato
+  prezziRompi = true; salvatiPrezzi = [];
+  const Lr = await leggi({ preventivo: PREV, tipo: 'privato' }, 'buono7');
+  const Br = await blocchi(Lr.d);
+  ok(Br.r.status === 200 && Br.d.blocchi.length === 2 && salvatiPrezzi.length === 3, 'T se il salvataggio non riesce, il capitolato arriva lo stesso');
+  prezziRompi = false;
+  // senza preventivo: niente salvato
+  salvatiPrezzi = [];
+  const Ls = await leggi({ testo: 'rifare la facciata del palazzo', dispositivo: 'tel-78' });
+  await blocchi(Ls.d);
+  ok(salvatiPrezzi.length === 0, 'T lavoro scritto a parole (senza preventivo): niente salvato');
 }
 // N
 LETTURA = Object.assign({}, LETTURA, { lavori: [{ lavoro: 'Bagno', dettato: 'Rifare il bagno' }] });

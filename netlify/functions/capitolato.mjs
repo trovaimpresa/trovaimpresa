@@ -35,7 +35,18 @@
 // A BLOCCHI (20 dic 2026): un preventivo con piu' lavori (condominio) diventa un
 //   blocco per lavoro, massimo 6, in DUE chiamate (fase 'leggi' + fase 'blocchi')
 //   per stare nei 30 s di Netlify. Vedi MAX_BLOCCHI qui sotto.
-//   Banco: node tools/banco-capitolato-imprese.mjs (parti A-O).
+//   Banco: node tools/banco-capitolato-imprese.mjs (parti A-T).
+//
+// SOLO ENTI PUBBLICI (20 dic 2026, decisione di Alex): il confronto col
+//   prezzario si fa SOLO quando il tipo e' «ente». Il privato confronta i
+//   preventivi delle imprese, il condominio pure: per loro il prezzario non si
+//   chiama nemmeno (meno tempo, meno costi) → confronto: 'solo_enti'.
+// PREZZI SENZA NOMI (20 dic 2026): per ogni voce si salva in capitolato_prezzi
+//   (sql/capitolato-prezzi.sql, tabella chiusa) SOLO lavoro, lavoro dettato,
+//   regione, tipo, parole tecniche, quantita', unita', importo, totale, data e
+//   se viene da cliente o impresa. ⛔ MAI il testo della riga, nomi, telefoni,
+//   impresa, dispositivo o indirizzo di rete. Servono per i prezzi veri di
+//   mercato piu' avanti; se il salvataggio non riesce, pazienza.
 //
 // VARIABILI NETLIFY: ANTHROPIC_API_KEY, SUPABASE_URL, SUPABASE_SERVICE_KEY
 // (facoltative) CAPITOLATO_TETTO_DISPOSITIVO (3) · CAPITOLATO_TETTO_IP (10)
@@ -330,6 +341,34 @@ function daCasa(req) {
   try { const h = new URL(g).hostname; return CASA.includes(h) || /\.netlify\.app$/.test(h); } catch (e) { return false; }
 }
 
+/* 20 dic 2026 — le righe dei PREZZI SENZA NOMI. Si prende SOLO quello che
+   serve per i prezzi di mercato: ⛔ niente testo della riga, niente nomi,
+   niente impresa, dispositivo o indirizzo di rete. Il nome del lavoro: quello
+   dettato da Alex se c'e', se no il nome del blocco. Solo righe con un prezzo
+   (importo della riga o totale del preventivo). */
+const TIPI_OK = ['privato', 'condominio', 'ente'];
+export function righeMercato(p) {
+  if (!p || !p.haPrev) return [];
+  const bl = Array.isArray(p.blocchi) ? p.blocchi : [];
+  const tot = num(p.totale);
+  return (Array.isArray(p.voci) ? p.voci : []).map(v => {
+    const b = bl[(v.lavoro || 1) - 1] || bl[0] || {};
+    const imp = num(v.importo);
+    return {
+      lavoro: testo(b.dettato || b.lavoro, 60) || '(senza nome)',
+      dettato: testo(b.dettato, 60) || null,
+      regione: testo(p.regione, 30) || null,
+      tipo: TIPI_OK.indexOf(p.tipo) >= 0 ? p.tipo : 'privato',
+      parole: lista(v.parole, 3, 30),
+      quantita: num(v.quantita),
+      unita: unitaNorma(v.unita),
+      importo: imp,
+      totale: tot,
+      da: p.da === 'impresa' ? 'impresa' : 'cliente'
+    };
+  }).filter(r => (r.importo != null && r.importo > 0) || (r.totale != null && r.totale > 0)).slice(0, 40);
+}
+
 /* il «pacco» della prima fase, firmato: la seconda fase si fida solo di questo */
 const VALIDO_MS = 15 * 60 * 1000;
 export function firma(pacco, segreto) { return createHmac('sha256', String(segreto)).update(String(pacco)).digest('hex'); }
@@ -364,6 +403,8 @@ async function faiBlocchi(sb, p) {
   };
   const prezzi = async () => {
     let voci = (p.voci || []).map(v => Object.assign({}, v, { prezzario: null }));
+    /* ⛔ il prezzario solo per gli enti pubblici: per gli altri non si chiama */
+    if (p.tipo !== 'ente') return { voci, confronto: 'solo_enti', motivo: '' };
     let confronto = voci.length ? 'ok' : 'nessuno', motivo = '';
     try {
       const cerche = (p.voci || []).filter(v => v.parole.length).map(v => ({ n: v.n, parole: v.parole }));
@@ -399,6 +440,9 @@ async function faiBlocchi(sb, p) {
      Alex detta i passaggi dei lavori piu' chiesti. Se non riesce, pazienza. */
   if (buoni.length) await sb.from('capitolato_lavori').insert(buoni.map((b, i) => ({ lavoro: b.lavoro || '(senza nome)', tipo: p.tipo, con_preventivo: p.haPrev, dettato_da_alex: !!p.blocchi.find(x => x.lavoro === b.lavoro && x.dettato) })))
     .then(() => {}, () => {});
+  /* i prezzi SENZA NOMI (vedi righeMercato): se non riesce, pazienza */
+  const mercato = righeMercato(p);
+  if (mercato.length) await sb.from('capitolato_prezzi').insert(mercato).then(() => {}, () => {});
   return Object.assign({ blocchi: buoni, voci: pr.voci, confronto: pr.confronto }, pr.motivo ? { motivo: pr.motivo } : {});
 }
 
@@ -476,7 +520,7 @@ export default async function (req, context) {
   }
   if (!haPrev) { lettura.voci = []; lettura.totale = null; lettura.note = ''; }
 
-  const pacco = JSON.stringify({ ts: Date.now(), tipo, regione, haPrev, voci: lettura.voci, note: lettura.note, blocchi: lettura.blocchi });
+  const pacco = JSON.stringify({ ts: Date.now(), tipo, regione, haPrev, da: utente ? 'impresa' : 'cliente', totale: lettura.totale, voci: lettura.voci, note: lettura.note, blocchi: lettura.blocchi });
   const testa = { ok: true, tipo, regione, anno: REGIONI[regione], restano, lavoro: lettura.lavoro, lavori: lettura.blocchi.map(b => b.lavoro),
     totale: lettura.totale, iva: lettura.iva, aliquota_iva: lettura.aliquota_iva, a_corpo: lettura.a_corpo };
   if (corpo.fase === 'leggi') return rispondi(200, Object.assign(testa, { voci: lettura.voci.map(v => Object.assign({}, v, { prezzario: null })), pacco, firma: firma(pacco, SERVIZIO) }));
