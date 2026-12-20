@@ -1580,6 +1580,13 @@ html.naz-scritta body :is(section.hcard,.ti-reel) *:not(a.o):not(.pb-btn):not(.p
   <div class="hb-btns" style="margin-top:12px"><a class="v hb-cap" href="/capitolato">Controlla il preventivo</a></div>
   </div>
   <style>.hb-cap{flex:1;text-align:center}@media(max-width:700px){.hb-cap{flex:0 0 auto}}</style>
+  <!-- 20 dic 2026 (Alex): le persone passate dal sito, prese dal database (funzione visite_totali,
+       sql/2026-12-20-visite-totali.sql), uguale alla pagina Iscriviti. Se non risponde resta nascosto. -->
+  <style>.visite{display:inline-flex;align-items:baseline;gap:12px;margin:18px 0 4px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:12px 24px}.visite[hidden]{display:none}.visite b{font-size:2.4rem;line-height:1;color:#ffd24a;font-weight:800}.visite span{font-size:1.1rem;color:#fff}@media(max-width:700px){.visite{flex-direction:column;align-items:center;gap:4px;padding:12px 20px}.visite b{font-size:2rem}.visite span{font-size:1rem;text-align:center}}</style>
+  <div><div class="visite" id="visite" hidden><b id="visite-n"></b><span>persone sono già passate da TrovaImpresa</span></div></div>
+  <script>(function(){try{fetch('https://nacvrsgkyfavykxjxszu.supabase.co/rest/v1/rpc/visite_totali',{method:'POST',headers:{'apikey':'sb_publishable_TnPNRwYVQu3IlwY4GpZsUg_okv0sI0R','Content-Type':'application/json'},body:'{}'})
+  .then(function(r){return r.ok?r.json():null}).then(function(n){n=Number(n);if(!(n>0))return;
+  document.getElementById('visite-n').textContent=String(Math.floor(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'.');document.getElementById('visite').hidden=false}).catch(function(){})}catch(e){}})();</script>
   <div class="hb-chk"><span>Gratis per i clienti</span><span>Nessun vincolo</span><span>Ti trovano i clienti della tua zona</span></div>
   <!-- 20 dic 2026 (Alex): tolta la striscia bianca «Seguici»; Facebook e Instagram stanno qui, accanto alle app -->
   <div class="hb-app-riga"><div class="hb-app" data-app-store></div>
