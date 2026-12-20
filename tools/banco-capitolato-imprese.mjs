@@ -24,7 +24,7 @@
 //     niente telefono/ip/utente; cliente o impresa giusto; righe senza prezzo via; se non salva, pazienza.
 //  U. (20 dic 2026 sera) LA PROVINCIA, obbligatoria: senza o inventata → 400 prima di contare la prova
 //     e prima dell'AI; la regione si ricava dalla provincia (anche se il browser ne manda un'altra);
-//     provincia e regione VERE in capitolato_prezzi; ente in una regione senza prezzario (Umbria) → niente prezzario ('manca_regione'); ente a Milano → Lombardia 2026 con le sue parole;
+//     provincia e regione VERE in capitolato_prezzi; ente in una regione senza prezzario (Veneto) → niente prezzario ('manca_regione'); ente a Milano → Lombardia 2026 con le sue parole;
 //     le tre liste (js/province-italia.js, lib/province-italia.js, js/geo-italia.js) uguali.
 //  V. (20 dic 2026 sera) RICERCA PIU' FURBA: alla ricerca arriva l'unità della riga; le parole della
 //     Regione si cambiano anche dentro le parole a più termini. La ricerca vera (SQL) ha il suo
@@ -288,14 +288,14 @@ aiRompi = () => false;
   }
   // la regione la decide la provincia, non il browser
   LETTURA = Object.assign({}, LETTURA, { lavori: [{ lavoro: 'Pitturare', dettato: '' }], voci: [{ n: 1, testo: 'Tinteggiatura', lavoro: 1, quantita: 85, unita: 'm²', importo: 510, parole: ['tinteggiatura'] }], totale: 510 });
-  const Lm = await leggi({ preventivo: PREV, tipo: 'ente', provincia: 'Perugia', regione: 'Lazio' }, 'buono8');
+  const Lm = await leggi({ preventivo: PREV, tipo: 'ente', provincia: 'Padova', regione: 'Lazio' }, 'buono8');
   const pm = JSON.parse(Lm.d.pacco);
-  ok(Lm.r.status === 200 && pm.provincia === 'Perugia' && pm.regione === 'Umbria' && Lm.d.regione === 'Umbria' && Lm.d.anno === null, 'U Perugia → Umbria (la «regione: Lazio» del browser non conta), anno null');
+  ok(Lm.r.status === 200 && pm.provincia === 'Padova' && pm.regione === 'Veneto' && Lm.d.regione === 'Veneto' && Lm.d.anno === null, 'U Padova → Veneto (la «regione: Lazio» del browser non conta), anno null');
   // ente in una regione senza prezzario: niente prezzario, mai quello del Lazio
   CANDIDATI = true; candidatiChiamati = 0; aiScelte = []; salvatiPrezzi = [];
   const Bm = await blocchi(Lm.d);
-  ok(Bm.r.status === 200 && Bm.d.confronto === 'manca_regione' && candidatiChiamati === 0 && aiScelte.length === 0 && Bm.d.voci[0].prezzario === null, 'U ente in Umbria: niente prezzario (manca_regione), database e AI non chiamati');
-  ok(salvatiPrezzi.length === 1 && salvatiPrezzi[0].provincia === 'Perugia' && salvatiPrezzi[0].regione === 'Umbria', 'U prezzi salvati con provincia e regione vere (Perugia, Umbria)');
+  ok(Bm.r.status === 200 && Bm.d.confronto === 'manca_regione' && candidatiChiamati === 0 && aiScelte.length === 0 && Bm.d.voci[0].prezzario === null, 'U ente in Veneto: niente prezzario (manca_regione), database e AI non chiamati');
+  ok(salvatiPrezzi.length === 1 && salvatiPrezzi[0].provincia === 'Padova' && salvatiPrezzi[0].regione === 'Veneto', 'U prezzi salvati con provincia e regione vere (Padova, Veneto)');
   // ente nel Lazio: il prezzario c'e' e si cerca col Lazio
   const Lr = await leggi({ preventivo: PREV, tipo: 'ente', provincia: 'Viterbo' }, 'buono9');
   let regChiesta = null; const fPrima = globalThis.fetch;
@@ -316,7 +316,8 @@ aiRompi = () => false;
   ok(corpoMi && corpoMi._cerche[0] && corpoMi._cerche[0].unita === 'm²', 'V la ricerca riceve l\'unità della riga (m²)');
   // W (20 dic 2026): le regioni nuove — ognuna col suo prezzario; Trento e Bolzano ognuna col SUO
   let nW = 20;
-  for (const [prov, reg, anno] of [['Napoli', 'Campania', 2026], ['Palermo', 'Sicilia', 2024], ['Cagliari', 'Sardegna', 2026], ['Potenza', 'Basilicata', 2026], ['Cosenza', 'Calabria', 2025], ['Aosta', "Valle d'Aosta", 2026], ['Trento', 'Trento', 2026], ['Bolzano', 'Bolzano', 2026]]) {
+  for (const [prov, reg, anno] of [['Napoli', 'Campania', 2026], ['Palermo', 'Sicilia', 2024], ['Cagliari', 'Sardegna', 2026], ['Potenza', 'Basilicata', 2026], ['Cosenza', 'Calabria', 2025], ['Aosta', "Valle d'Aosta", 2026], ['Trento', 'Trento', 2026], ['Bolzano', 'Bolzano', 2026],
+    ['Udine', 'Friuli-Venezia Giulia', 2026], ['Terni', 'Umbria', 2025], ['Pescara', 'Abruzzo', 2026], ['Genova', 'Liguria', 2026], ['Campobasso', 'Molise', 2026]]) {
     const Lw = await leggi({ preventivo: PREV, tipo: 'ente', provincia: prov }, 'buono' + (nW++));
     let regW = null; const fW = globalThis.fetch;
     globalThis.fetch = async (u, o) => { if (String(u).includes('/rpc/capitolato_candidati')) regW = JSON.parse(o.body)._regione; return fW(u, o); };
@@ -335,7 +336,7 @@ aiRompi = () => false;
 // V (20 dic 2026 sera): le parole lombarde si cambiano anche dentro le parole a più termini
 ok(M.paroleRegione('Lombardia', ['pavimento gres', 'intonaco']).join('|') === 'pavimentazione gres|intonacatura', 'V Lombardia: «pavimento gres» → «pavimentazione gres»');
 ok(M.paroleRegione('Lazio', ['pavimento gres']).join('|') === 'pavimento gres', 'V Lazio: le parole restano come sono');
-ok(M.paroleRegione('Calabria', ['tinteggiatura']).join('|') === 'verniciatura' && M.paroleRegione("Valle d'Aosta", ['tinteggiatura lavabile']).join('|') === 'pittura lavabile', 'W Calabria «verniciatura», Valle d\'Aosta «pittura» (come scrivono i loro prezzari)');
+ok(M.paroleRegione('Calabria', ['tinteggiatura']).join('|') === 'verniciatura' && M.paroleRegione("Valle d'Aosta", ['tinteggiatura lavabile']).join('|') === 'pittura lavabile' && M.paroleRegione('Friuli-Venezia Giulia', ['tinteggiatura']).join('|') === 'idropittura', 'W Calabria «verniciatura», Valle d\'Aosta «pittura» (come scrivono i loro prezzari)');
 // N
 LETTURA = Object.assign({}, LETTURA, { lavori: [{ lavoro: 'Bagno', dettato: 'Rifare il bagno' }] });
 segnati = []; aiBlocchi = [];

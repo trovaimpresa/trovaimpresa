@@ -70,7 +70,8 @@ const TETTO_IP = +(process.env.CAPITOLATO_TETTO_IP || 10);
 const TETTO_TOT = +(process.env.CAPITOLATO_TETTO_GIORNO || 300);
 /* i prezzari caricati in prezzario_regionale (elenco in sql/prezzario-regionale-caricamenti.md) */
 const REGIONI = { Lazio: 2023, Piemonte: 2026, Lombardia: 2026, 'Emilia-Romagna': 2026, Toscana: 2027, Marche: 2026, Puglia: 2026,
-  Campania: 2026, Sicilia: 2024, Sardegna: 2026, Basilicata: 2026, Calabria: 2025, "Valle d'Aosta": 2026, Trento: 2026, Bolzano: 2026 };
+  Campania: 2026, Sicilia: 2024, Sardegna: 2026, Basilicata: 2026, Calabria: 2025, "Valle d'Aosta": 2026, Trento: 2026, Bolzano: 2026,
+  'Friuli-Venezia Giulia': 2026, Umbria: 2025, Abruzzo: 2026, Liguria: 2026, Molise: 2026 };
 /* 20 dic 2026: Trento e Bolzano hanno ognuna il suo prezzario (un prezzario «Trentino-Alto Adige» non esiste) */
 const PROVINCE_PREZZARIO = { Trento: 'Trento', Bolzano: 'Bolzano' };
 export function regioneDi(provincia) { return provincia ? (PROVINCE_PREZZARIO[provincia] || PROVINCE[provincia] || null) : null; }
@@ -79,7 +80,9 @@ export function regioneDi(provincia) { return provincia ? (PROVINCE_PREZZARIO[pr
 const PAROLE_REGIONE = { Lombardia: { tinteggiatura: 'pitturazione', imbiancatura: 'pitturazione', intonaco: 'intonacatura', pavimento: 'pavimentazione' },
   /* 20 dic 2026: la Calabria scrive «Verniciatura per interni… con idropittura», la Valle d'Aosta «Pittura con idropittura» */
   Calabria: { tinteggiatura: 'verniciatura', imbiancatura: 'verniciatura' },
-  "Valle d'Aosta": { tinteggiatura: 'pittura', imbiancatura: 'pittura' } };
+  "Valle d'Aosta": { tinteggiatura: 'pittura', imbiancatura: 'pittura' },
+  /* il Friuli scrive «Idropittura lavabile…» */
+  'Friuli-Venezia Giulia': { tinteggiatura: 'idropittura', imbiancatura: 'idropittura' } };
 /* 20 dic 2026 sera: si cambia OGNI parola, anche dentro «pavimento gres» */
 export function paroleRegione(regione, parole) { const m = PAROLE_REGIONE[regione] || {}; return (parole || []).map(w => String(w).split(/\s+/).map(x => m[x.toLowerCase()] || x).join(' ')); }
 const CASA = ['trovaimpresa.com', 'www.trovaimpresa.com', 'trovaimpresa.it', 'www.trovaimpresa.it', 'trovaimpresa.netlify.app', 'localhost', '127.0.0.1'];
