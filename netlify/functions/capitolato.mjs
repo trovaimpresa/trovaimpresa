@@ -56,6 +56,17 @@ export const PASSAGGI_ALEX = {
   'Rifare il bagno': ['Smontaggio sanitari', 'Demolizione bagno', 'Rifare impianto idraulico', 'Rifare impianto elettrico', 'Chiusura tracce', 'Ripristino pareti', 'Rifacimento massetto', 'Rasatura e pittura', 'Mattonatura pavimento', 'Rivestimento', 'Stuccatura', 'Montaggio sanitari', 'Montaggio termosifone', 'Portare in discarica i calcinacci']
 };
 
+/* Il RISULTATO di ogni passaggio, scritto con Alex (20 dic 2026). Se i passaggi
+   sono i suoi, «Come deve venire» si prende da qui, non dall'AI. */
+export const RISULTATI_ALEX = {
+  'Rifare il bagno': ['Scarichi e tubi tappati, niente acqua che esce', 'Muri e pavimento puliti fino al vivo, niente pezzi vecchi rimasti', 'Tubi nuovi, provati in pressione prima di chiudere', 'Cavi nuovi nei tubi, prese lontane dall\'acqua', 'Tracce chiuse a filo muro, senza gobbe', 'Pareti dritte e a piombo', 'Massetto in piano, con la pendenza verso lo scarico', 'Pareti lisce, colore uniforme, niente macchie', 'Piastrelle in bolla, fughe dritte e uguali', 'Piastrelle a piombo, tagli puliti attorno a tubi e prese', 'Fughe piene e dello stesso colore, niente buchi', 'Sanitari fermi, siliconati, nessuna perdita', 'Termosifone in bolla, scalda tutto, nessuna perdita', 'Cantiere pulito, con il formulario della discarica']
+};
+export function risultatiAlex(passaggi) {
+  const k = Object.keys(PASSAGGI_ALEX).find(k => PASSAGGI_ALEX[k].join('|') === (passaggi || []).join('|'));
+  const r = k && RISULTATI_ALEX[k];
+  return r && r.length === PASSAGGI_ALEX[k].length ? PASSAGGI_ALEX[k].map((p, i) => p + ': ' + r[i].charAt(0).toLowerCase() + r[i].slice(1)) : null;
+}
+
 export function istruzioniLettura(tipo, conPreventivo) {
   const elenco = Object.keys(PASSAGGI_ALEX).map(k => '- ' + k + ': ' + PASSAGGI_ALEX[k].join(' → ')).join('\n');
   return `Sei Emilia di TrovaImpresa. Aiuti un cliente italiano a capire un lavoro edile prima di firmare.
@@ -285,6 +296,8 @@ export default async function (req, context) {
   await sb.from('capitolato_lavori').insert({ lavoro: lettura.lavoro || '(senza nome)', tipo, con_preventivo: haPrev, dettato_da_alex: dettato })
     .then(() => {}, () => {});
 
+  const risultati = risultatiAlex(lettura.passaggi);
+  if (risultati) lettura.come_deve_venire = risultati;
   delete lettura.voci;
   return rispondi(200, Object.assign({ ok: true, tipo, regione, anno: REGIONI[regione], restano, confronto, voci }, lettura));
 }
