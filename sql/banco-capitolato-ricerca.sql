@@ -12,7 +12,8 @@
 --  3. se la riga non chiede una demolizione, nessuna demolizione nelle prime 3;
 --     se la chiede, la prima e' una demolizione;
 --  4. niente percorsi tattili (per non vedenti) per un pavimento qualsiasi;
---  5. «gres» si cerca a inizio parola: non trova «progressivo»;
+--  5. «gres» si cerca a inizio parola: non trova «progressivo»; se fra le voci
+--     trovate ce n'e' una di gres, e' la prima;
 --  6. Lombardia: la demolizione dei tramezzi si trova anche se sta in fondo
 --     («— Lavoro: Demolizione»).
 -- ============================================================
@@ -26,7 +27,10 @@ righe(n, parole, lombarde, demol) as (values
   (5, '["intonaco","civile"]', '["intonacatura","civile"]', false),
   (6, '["rivestimento","gres porcellanato"]', '["rivestimento","gres porcellanato"]', false)),
 cerche as (
-  select r, jsonb_agg(jsonb_build_object('n', n, 'parole', (case when r = 'Lombardia' then lombarde else parole end)::jsonb, 'unita', 'm²') order by n) c
+  -- le parole della Regione come PAROLE_REGIONE in capitolato.mjs
+  select r, jsonb_agg(jsonb_build_object('n', n, 'parole', (case when r = 'Lombardia' then lombarde
+        when r = 'Calabria' then replace(parole, 'tinteggiatura', 'verniciatura')
+        when r = 'Valle d''Aosta' then replace(parole, 'tinteggiatura', 'pittura') else parole end)::jsonb, 'unita', 'm²') order by n) c
   from reg, righe group by r),
 trovate as (
   select r, x.*, row_number() over (partition by r, x.n order by x.punti desc, x.codice) pos,
@@ -55,7 +59,13 @@ errori as (
   -- 5. gres a inizio parola
   union all
   select r || ' riga ' || n || ': «gres» trovato dentro un''altra parola' from trovate
-   where n in (3, 6) and pos = 1 and d !~ '\mgres'
+   where n in (3, 6) and pos = 1 and d ~ '[a-z]gres' and d !~ '\mgres'
+  union all
+  -- se fra le 8 c'e' una voce di gres, la prima deve essere di gres
+  -- (la Sicilia un rivestimento in gres non ce l'ha: li' va bene la ceramica)
+  select t.r || ' riga ' || t.n || ': c''e'' una voce di gres ma non e'' la prima' from trovate t
+   where t.n in (3, 6) and t.pos = 1 and t.d !~ '\mgres'
+     and exists (select 1 from trovate z where z.r = t.r and z.n = t.n and z.d ~ '\mgres')
   -- 6. Lombardia: demolizione dei tramezzi
   union all
   select 'Lombardia: demolizione tramezzi non trovata' where not exists

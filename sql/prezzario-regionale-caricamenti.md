@@ -33,8 +33,8 @@ una voce): così una ricerca di 6 righe in Lombardia ci mette mezzo secondo inve
 | Basilicata | 2026 | 18.418 | regione.basilicata.it → INFRA_Prezzario_Regionale_Basilicata_2026-nuovo.xml (agosto) | Tolto A Noleggi; lettere accentate riparate (cp850) |
 | Calabria | 2025 | 6.468 | prezzario.calabriallpp.it (API gestione-prezzario.calabriallpp.it, anno 2025) | Il 2025 è prorogato; tolti AT, PR*, RU |
 | Valle d'Aosta | 2026 | 5.010 | regione.vda.it → allegati xlsx 02, 04, 06 (pk 126854/6/8) | Solo codici S (opere compiute) |
-| Trento | 2026 | 12.300 | elencoprezzi2026.provincia.tn.it → EPPAT_2026_Excel.xlsx | Solo «Lavori compiuti», «Sicurezza», «Costo posa/lavori comp.». In tabella regione = 'Trento' |
-| Bolzano | 2026 | 12.338 | prezzario.provincia.bz.it (API, anno 2026) | Tolti 01 (manodopera/noli/materiali), AA, ZA. In tabella regione = 'Bolzano' |
+| Trento | 2026 | 12.225 | elencoprezzi2026.provincia.tn.it → EPPAT_2026_Excel.xlsx | Solo «Lavori compiuti», «Sicurezza», «Costo posa/lavori comp.». In tabella regione = 'Trento' |
+| Bolzano | 2026 | 8.650 | prezzario.provincia.bz.it (API, anno 2026) | Tolti 01 (manodopera/noli/materiali), AA, ZA e i gruppi «Prezzi elementari»; in fondo «— Gruppo: …» (lì c'è il materiale, es. «grés»). In tabella regione = 'Bolzano' |
 
 **Trento e Bolzano**: la provincia di Trento usa il prezzario di Trento, quella di Bolzano il suo
 (`regioneDi()` in `capitolato.mjs`): un prezzario «Trentino-Alto Adige» non esiste.

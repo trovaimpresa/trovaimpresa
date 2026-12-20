@@ -72,10 +72,14 @@ $$;
 --   * le demolizioni scendono se la riga non chiede una demolizione;
 --   * la Lombardia scrive la lavorazione in fondo («— Lavoro: Demolizione»): vale anche li';
 --   * i percorsi tattili (per non vedenti) scendono se non si chiedono.
+-- 20 dic 2026 notte (regioni nuove):
+--   * ogni parola in piu' trovata vale 90 (prima 80): una voce che ha anche «gres»
+--     batte una che comincia solo con «pavimento» (Sicilia, Trento);
+--   * maggiorazioni e sovrapprezzi scendono se la riga non li chiede.
 create or replace function public.capitolato_candidati(_regione text, _cerche jsonb, _quante int default 6)
 returns table(n int, codice text, descrizione text, unita text, prezzo numeric, punti int)
 language plpgsql stable security definer set search_path = public, pg_catalog as $$
-declare c jsonb; parole text[]; p1 text; u text; vuole_demol boolean; vuole_tatt boolean;
+declare c jsonb; parole text[]; p1 text; u text; vuole_demol boolean; vuole_tatt boolean; vuole_sovr boolean;
 begin
   for c in select * from jsonb_array_elements(coalesce(_cerche,'[]'::jsonb)) loop
     -- ogni parola si spezza, si tolgono le parole vuote, si accorcia di 2 lettere
@@ -90,6 +94,7 @@ begin
     u := public.cap_unita(c->>'unita');
     vuole_demol := exists (select 1 from unnest(parole) w where w ~ '^(demol|rimoz|smont|scrost|asport|spicc)');
     vuole_tatt := exists (select 1 from unnest(parole) w where w ~ '^(tatti|ipove|vedent|cieco|ciech)');
+    vuole_sovr := exists (select 1 from unnest(parole) w where w ~ '^(maggior|sovrap|sovrpr)');
     return query
       with trovate as (
         select r.codice, r.descrizione, r.unita, r.prezzo, r.d_norma as d, r.inizio
@@ -100,10 +105,11 @@ begin
       ), punteggi as (
         select t.*,
           (case when t.d like p1 || '%' then 200 when left(t.d,90) like '%' || p1 || '%' or t.d like '%lavoro: ' || p1 || '%' then 120 else 0 end
-           + (select count(distinct w)::int * 80 from unnest(parole[2:]) w where w <> p1 and t.d ~ ('\m' || w))
+           + (select count(distinct w)::int * 90 from unnest(parole[2:]) w where w <> p1 and t.d ~ ('\m' || w))
            + case when u is not null and public.cap_unita(t.unita) = u then 150 else 0 end
            - case when not vuole_demol and (left(t.d,120) ~ '(demoliz|rimozion|smontagg|scrostatur)' or t.d ~ 'lavoro: (demoliz|rimozion|smontagg)') then 250 else 0 end
            - case when not vuole_tatt and t.d ~ '(tattil|ipovedent|non vedent)' then 300 else 0 end
+           - case when not vuole_sovr and left(t.d,40) ~ '(maggiorazion|sovrapprezz)' then 150 else 0 end
           )::int as pt
         from trovate t
       ), una_per_inizio as (
