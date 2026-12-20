@@ -69,10 +69,17 @@ const TETTO_DISP = +(process.env.CAPITOLATO_TETTO_DISPOSITIVO || 3);
 const TETTO_IP = +(process.env.CAPITOLATO_TETTO_IP || 10);
 const TETTO_TOT = +(process.env.CAPITOLATO_TETTO_GIORNO || 300);
 /* i prezzari caricati in prezzario_regionale (elenco in sql/prezzario-regionale-caricamenti.md) */
-const REGIONI = { Lazio: 2023, Piemonte: 2026, Lombardia: 2026, 'Emilia-Romagna': 2026, Toscana: 2027, Marche: 2026, Puglia: 2026 };
+const REGIONI = { Lazio: 2023, Piemonte: 2026, Lombardia: 2026, 'Emilia-Romagna': 2026, Toscana: 2027, Marche: 2026, Puglia: 2026,
+  Campania: 2026, Sicilia: 2024, Sardegna: 2026, Basilicata: 2026, Calabria: 2025, "Valle d'Aosta": 2026, Trento: 2026, Bolzano: 2026 };
+/* 20 dic 2026: Trento e Bolzano hanno ognuna il suo prezzario (un prezzario «Trentino-Alto Adige» non esiste) */
+const PROVINCE_PREZZARIO = { Trento: 'Trento', Bolzano: 'Bolzano' };
+export function regioneDi(provincia) { return provincia ? (PROVINCE_PREZZARIO[provincia] || PROVINCE[provincia] || null) : null; }
 /* parole che una Regione scrive in un altro modo (la Lombardia dice «pitturazione»,
    «intonacatura», «strato di pavimentazione»): si cambia solo la parola cercata */
-const PAROLE_REGIONE = { Lombardia: { tinteggiatura: 'pitturazione', imbiancatura: 'pitturazione', intonaco: 'intonacatura', pavimento: 'pavimentazione' } };
+const PAROLE_REGIONE = { Lombardia: { tinteggiatura: 'pitturazione', imbiancatura: 'pitturazione', intonaco: 'intonacatura', pavimento: 'pavimentazione' },
+  /* 20 dic 2026: la Calabria scrive «Verniciatura per interni… con idropittura», la Valle d'Aosta «Pittura con idropittura» */
+  Calabria: { tinteggiatura: 'verniciatura', imbiancatura: 'verniciatura' },
+  "Valle d'Aosta": { tinteggiatura: 'pittura', imbiancatura: 'pittura' } };
 /* 20 dic 2026 sera: si cambia OGNI parola, anche dentro «pavimento gres» */
 export function paroleRegione(regione, parole) { const m = PAROLE_REGIONE[regione] || {}; return (parole || []).map(w => String(w).split(/\s+/).map(x => m[x.toLowerCase()] || x).join(' ')); }
 const CASA = ['trovaimpresa.com', 'www.trovaimpresa.com', 'trovaimpresa.it', 'www.trovaimpresa.it', 'trovaimpresa.netlify.app', 'localhost', '127.0.0.1'];
@@ -391,7 +398,7 @@ export function righeMercato(p) {
       lavoro: testo(b.dettato || b.lavoro, 60) || '(senza nome)',
       dettato: testo(b.dettato, 60) || null,
       provincia: provinciaGiusta(p.provincia),
-      regione: provinciaGiusta(p.provincia) ? PROVINCE[p.provincia] : null,
+      regione: regioneDi(provinciaGiusta(p.provincia)),
       tipo: TIPI_OK.indexOf(p.tipo) >= 0 ? p.tipo : 'privato',
       parole: lista(v.parole, 3, 30),
       quantita: num(v.quantita),
@@ -505,7 +512,7 @@ export default async function (req, context) {
   const tipo = TIPI[corpo.tipo] ? corpo.tipo : 'privato';
   const provincia = provinciaGiusta(corpo.provincia);
   if (!provincia) return rispondi(400, { error: 'Scegli in che provincia è il lavoro.', provincia: true });
-  const regione = PROVINCE[provincia];
+  const regione = regioneDi(provincia);
   const scritto = testo(corpo.testo, 2000);
   const file = (Array.isArray(corpo.file) ? corpo.file : []).slice(0, 4).filter(f => f && typeof f.dati === 'string'
     && /^(image\/(jpeg|png|webp)|application\/pdf)$/.test(f.tipo || ''));
