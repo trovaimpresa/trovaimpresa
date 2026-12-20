@@ -11,6 +11,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Cerca Imprese Edili nella tua zona - TrovaImpresa</title>
+  <!-- 20 dic 2026: le ricerche con ?citta= ecc. non vanno su Google (363 pagine "scansionate ma non indicizzate"). Se il canonical punta ancora a se stessa e ci sono parametri: noindex, follow. Se cerca-imprese ha gia' girato il canonical su /imprese-citta, non si tocca. -->
+  <script>(function(){try{if(!location.search)return;var l=document.querySelector('link[rel=canonical]');var p=location.pathname.replace(/\.html$/,'').replace(/\/$/,'');if(l&&l.href.replace(/\/$/,'')!=='https://trovaimpresa.com'+p)return;var m=document.createElement('meta');m.name='robots';m.content='noindex, follow';document.head.appendChild(m);}catch(e){}})();</script>
   <meta name="description" content="Trova imprese edili verificate vicino a te per costruzioni e ristrutturazioni. Confronta recensioni reali e richiedi preventivi gratuiti senza impegno.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="TrovaImpresa">
