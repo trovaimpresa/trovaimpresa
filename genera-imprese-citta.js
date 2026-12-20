@@ -26,6 +26,8 @@ const IN_EVIDENZA = 6;           // quanti cartellini quando la citta' e' piena
 const MAX_ELENCO = 60;           // quanti nomi nell'elenco compatto
 const START = '<!-- IMPRESE-LOCALI-START -->';
 const END = '<!-- IMPRESE-LOCALI-END -->';
+const C_START = '<!-- CLIMA-COMUNI-START -->';
+const C_END = '<!-- CLIMA-COMUNI-END -->';
 
 // ---------- helpers ----------
 
@@ -208,6 +210,8 @@ if (require.main === module) (async () => {
     // Rimuovi sezione precedente se presente
     const reOld = new RegExp(`\\s*${START}[\\s\\S]*?${END}\\s*`, "");  // 4 nov: si mangia anche gli a capo intorno, se no ogni giro aggiunge una riga vuota
     html = html.replace(reOld, '\n\n  ');
+    const reClima = new RegExp(`\\s*${C_START}[\\s\\S]*?${C_END}\\s*`, "");
+    html = html.replace(reClima, '\n\n  ');
 
     // 4 nov 2026: senza imprese -> noindex + fuori da sitemap; con imprese -> di nuovo su Google
     html = segnaPagina(html, !imprese.length);
@@ -233,7 +237,16 @@ if (require.main === module) (async () => {
       errori++;
       continue;
     }
-    html = html.replace(anchor, `${sezioneHTML(citta, imprese).replace(START, START + bloccoClimaComuni(citta, CITTA))}\n\n  ${anchor}`);
+    /* 20 dic 2026 — LE IMPRESE IN CIMA. Prima stavano in fondo, dopo clima e
+       comuni: Google leggeva prima il testo uguale in tutte le 106 citta' e
+       scartava la pagina («scansionata, ma non indicizzata»). Adesso le imprese
+       stanno subito sotto il titolo; clima e comuni restano dov'erano. */
+    const cima = /\n\s*(<div class="section">\n  <h2>Trova professionisti a)/;
+    const blocco = sezioneHTML(citta, imprese);
+    const clima = bloccoClimaComuni(citta, CITTA);
+    if (clima) html = html.replace(anchor, `${C_START}${clima}\n  ${C_END}\n\n  ${anchor}`);
+    if (cima.test(html)) html = html.replace(cima, (_t, sez) => `\n\n  ${blocco}\n\n${sez}`);
+    else html = html.replace(anchor, `${blocco}\n\n  ${anchor}`);
 
     // Bonus: correggi l'URL .html nel JSON-LD LocalBusiness se presente
     html = html.replace(

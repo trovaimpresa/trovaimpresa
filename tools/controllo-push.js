@@ -210,7 +210,9 @@ function controllaDoveVannoIRinvii(){
     const a  = (b.match(/to\s*=\s*"([^"]+)"/) || [])[1];
     if (!da || !a) continue;
     if (/^(https?:|#)/i.test(a)) continue;          // fuori dal sito, o un'ancora
-    const meta = a.split('#')[0].split('?')[0].replace(/^\//, '');
+    /* 20 dic 2026: «forl%C3%AC» sul disco e' «forlì»: si decodifica prima di cercare il file */
+    let meta = a.split('#')[0].split('?')[0].replace(/^\//, '');
+    try { meta = decodeURIComponent(meta); } catch (_e) {}
     if (!meta) continue;                            // "/" e "/#registrati"
     if (a.indexOf('/.netlify/') === 0) continue;    // lo serve Netlify
     /* 4 nov 2026: «/imprese-:splat» porta a una pagina diversa per ogni

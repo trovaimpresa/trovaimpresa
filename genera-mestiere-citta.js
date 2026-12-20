@@ -1431,7 +1431,12 @@ function costruisciPagina(m, c, imprese, vicini, forum) {
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="canonical" href="${url}">${imprese.length ? '' : `
+<link rel="canonical" href="${url}">${imprese.length >= MIN_IN_GOOGLE ? '' : imprese.length ? `
+<!-- 20 dic 2026: una sola impresa. La stessa impresa stava gia' sulla pagina
+     citta' e su altre pagine mestiere: Google le vedeva come copie e le
+     scartava tutte («scansionata, ma non indicizzata»). La pagina resta per
+     chi ci arriva dal sito; torna su Google da sola con la seconda impresa. -->
+<meta name="robots" content="noindex, follow">` : `
 <!-- 25 set 2026: nessuna impresa di ${esc(c.nome)} per questo lavoro. La pagina resta
      per chi ci arriva dal sito, ma Google non la mette in indice finche' non
      si iscrive qualcuno: 1.689 pagine vuote tutte uguali gli facevano credere
@@ -1589,6 +1594,10 @@ ${bloccoGestionale(m)}
    Chi arriva a un indirizzo cancellato va a /imprese-<citta>
    (regole in netlify.toml, non forzate: se la pagina rinasce, vince lei). */
 const PIENE = new Set();
+/* 20 dic 2026: su Google solo le pagine con almeno 2 imprese. Con una sola,
+   la pagina era la fotocopia della pagina citta' (stessa impresa, stesso
+   testo): 218 pagine su 415. Restano online in noindex e tornano da sole. */
+const MIN_IN_GOOGLE = 2;
 
 (async () => {
   const generate = [];
@@ -1631,7 +1640,7 @@ const PIENE = new Set();
   for (const [m, c, imprese, vicini, file] of lavoro) {
     fs.writeFileSync(path.join(OUT, file), require('./tools/fascia-studio-web.js').metti(costruisciPagina(m, c, imprese, vicini, forum)), 'utf8'); // 17 dic 2026: fascia Studio Web in fondo
     generate.push(file);
-    inIndice.push(file);
+    if (imprese.length >= MIN_IN_GOOGLE) inIndice.push(file);
     conImprese++;
     console.log(`✓ ${file}: ${imprese.length} imprese`);
   }
@@ -1639,7 +1648,7 @@ const PIENE = new Set();
   // Sitemap separata: non tocca sitemap.xml ne' sitemap-seo.xml
   const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${inIndice.map(u => `  <url><loc>${BASE}/${u.replace(/\.html$/, '')}</loc><lastmod>${TODAY}</lastmod></url>`).join('\n')}
+${inIndice.map(u => `  <url><loc>${BASE}/${encodeURI(u.replace(/\.html$/, ''))}</loc><lastmod>${TODAY}</lastmod></url>`).join('\n')}
 </urlset>
 `;
   fs.writeFileSync(path.join(OUT, 'sitemap-mestieri.xml'), sitemap, 'utf8');
@@ -1652,6 +1661,7 @@ ${inIndice.map(u => `  <url><loc>${BASE}/${u.replace(/\.html$/, '')}</loc><lastm
   }
   console.log(`Scritte ${generate.length} pagine con imprese (su ${MESTIERI.length * CITTA.length} possibili)`);
   console.log(`Senza imprese, non scritte: ${senzaImprese}`);
+  console.log(`In Google (sitemap): ${inIndice.length} — con una sola impresa, noindex: ${generate.length - inIndice.length}`);
   console.log('Scritta anche sitemap-mestieri.xml');
   console.log('='.repeat(60));
 })();

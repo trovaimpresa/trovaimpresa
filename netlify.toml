@@ -1428,6 +1428,18 @@
   to = "/.netlify/functions/sitemap-forum"
   status = 200
 
+# 20 dic 2026 — FORLI' SENZA ACCENTO. La pagina si chiama «imprese-forlì»
+# (con l'accento): chi scriveva /imprese-forli finiva su «pagina non trovata».
+# Le pagine mestiere (/muratore-forli…) arrivano qui dalle regole qui sotto
+# e poi da qui alla pagina giusta. Solo la pagina citta': e' l'unica che c'e'
+# sempre (una regola verso una pagina che di notte sparisce fermerebbe il
+# controllo prima di pubblicare).
+[[redirects]]
+  from = "/imprese-forli"
+  to = "/imprese-forl%C3%AC"
+  status = 301
+  force = true
+
 # ⛔ 4 novembre 2026 — PAGINE MESTIERE+CITTA' VUOTE TOLTE (AdSense).
 # Chi apre un indirizzo tolto (es. /muratore-enna) va a /imprese-enna.
 # NON forzate apposta: se la pagina rinasce (un'impresa si iscrive e si
