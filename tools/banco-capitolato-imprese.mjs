@@ -26,6 +26,9 @@
 //     e prima dell'AI; la regione si ricava dalla provincia (anche se il browser ne manda un'altra);
 //     provincia e regione VERE in capitolato_prezzi; ente in una regione senza prezzario (Campania) → niente prezzario ('manca_regione'); ente a Milano → Lombardia 2026 con le sue parole;
 //     le tre liste (js/province-italia.js, lib/province-italia.js, js/geo-italia.js) uguali.
+//  V. (20 dic 2026 sera) RICERCA PIU' FURBA: alla ricerca arriva l'unità della riga; le parole della
+//     Regione si cambiano anche dentro le parole a più termini. La ricerca vera (SQL) ha il suo
+//     banco: sql/banco-capitolato-ricerca.sql (si lancia su Supabase, deve dire BANCO OK).
 // Uso: node tools/banco-capitolato-imprese.mjs   → BANCO OK / ROSSO
 process.env.SUPABASE_URL = 'https://finto.supabase.co';
 process.env.SUPABASE_SERVICE_KEY = 'servizio';
@@ -307,6 +310,8 @@ aiRompi = () => false;
   const Bmi = await blocchi(Lmi.d);
   globalThis.fetch = fPrima2;
   ok(Bmi.d.confronto === 'ok' && candidatiChiamati === 1 && corpoMi && corpoMi._regione === 'Lombardia' && Lmi.d.anno === 2026 && JSON.stringify(corpoMi._cerche).includes('pitturazione') && !JSON.stringify(corpoMi._cerche).includes('tinteggiatura'), 'U ente a Milano: prezzario della Lombardia 2026, «tinteggiatura» cercata come «pitturazione»');
+  // V (20 dic 2026 sera): alla ricerca arriva anche l'UNITA' della riga (m² pesa più di m)
+  ok(corpoMi && corpoMi._cerche[0] && corpoMi._cerche[0].unita === 'm²', 'V la ricerca riceve l\'unità della riga (m²)');
   CANDIDATI = false;
   // pacco firmato ma con una provincia inventata dentro: in tabella niente provincia/regione inventate
   const rm = M.righeMercato({ haPrev: true, tipo: 'privato', provincia: 'Atlantide', regione: 'Atlantide', da: 'cliente', totale: 100, blocchi: [{ lavoro: 'X', dettato: '' }], voci: [{ n: 1, lavoro: 1, importo: 100, parole: [] }] });
@@ -314,6 +319,9 @@ aiRompi = () => false;
   // niente dati personali con la provincia
   ok(!/tel-|1\.2\.3\.4|U:|utente|Rossi/.test(JSON.stringify(salvatiPrezzi)), 'U con la provincia: ancora niente telefono, ip, utente, nomi');
 }
+// V (20 dic 2026 sera): le parole lombarde si cambiano anche dentro le parole a più termini
+ok(M.paroleRegione('Lombardia', ['pavimento gres', 'intonaco']).join('|') === 'pavimentazione gres|intonacatura', 'V Lombardia: «pavimento gres» → «pavimentazione gres»');
+ok(M.paroleRegione('Lazio', ['pavimento gres']).join('|') === 'pavimento gres', 'V Lazio: le parole restano come sono');
 // N
 LETTURA = Object.assign({}, LETTURA, { lavori: [{ lavoro: 'Bagno', dettato: 'Rifare il bagno' }] });
 segnati = []; aiBlocchi = [];

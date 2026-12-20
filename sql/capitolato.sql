@@ -6,7 +6,8 @@
 --    CLIENTI, staccato dal gestionale. Si parte col Lazio (Tariffa 2023),
 --    copiato dalla tariffa che Alex ha gia' caricato nel suo Prezzario.
 --    Le altre regioni si aggiungono con altre righe (regione, anno, ...).
--- 2) capitolato_candidati: per ogni riga del preventivo le voci piu' vicine.
+-- 2) capitolato_candidati: per ogni riga del preventivo le voci piu' vicine
+--    (20 dic 2026 sera: ricerca piu' furba, banco in sql/banco-capitolato-ricerca.sql).
 -- 3) capitolato_uso + capitolato_segna/restituisci: il tetto di 3 al giorno.
 --
 -- ⚠️ Niente dati di persone: solo un numero a caso del telefono/computer,
@@ -39,32 +40,83 @@ language sql immutable as $$
   select lower(translate(coalesce(t,''), 'ÀÁÈÉÌÍÒÓÙÚàáèéìíòóùú’''', 'AAEEIIOOUUaaeeiioouu  '))
 $$;
 
--- _cerche = [{"n":1,"parole":["tinteggiatura","lavabile"]}, ...]
+-- 20 dic 2026 sera: il testo gia' pronto per la ricerca (senza accenti, minuscolo) e
+-- l'inizio senza numeri (le varianti di spessore/misura sono la stessa voce).
+-- Calcolati UNA volta quando si carica la voce: prima si ricalcolavano a ogni
+-- ricerca e la Lombardia ci metteva 13 s (Supabase taglia a 8 s).
+-- ⚠️ cap_norma non si puo' cambiare senza togliere prima queste due colonne.
+alter table public.prezzario_regionale
+  add column if not exists d_norma text generated always as (public.cap_norma(descrizione)) stored;
+alter table public.prezzario_regionale
+  add column if not exists inizio text generated always as (left(regexp_replace(public.cap_norma(descrizione), '[0-9]+([.,][0-9]+)?', '#', 'g'), 70)) stored;
+
+-- l'unita' scritta in modi diversi (mq, m2, m²...) diventa una sola
+create or replace function public.cap_unita(t text) returns text
+language sql immutable as $$
+  select case
+    when x in ('m²','m2','mq','mq.','metri quadri','metro quadro') then 'm2'
+    when x in ('m³','m3','mc','mc.','metri cubi','metro cubo') then 'm3'
+    when x in ('m','ml','m.','mt','metri','metro','metri lineari','metro lineare') then 'm'
+    when x in ('cad','cad.','n','nr','n.','pz','cadauno','a corpo','corpo') then 'cad'
+    else nullif(x,'') end
+  from (select lower(trim(coalesce(t,''))) x) s
+$$;
+
+-- _cerche = [{"n":1,"parole":["tinteggiatura","pittura lavabile"],"unita":"m²"}, ...]
+-- 20 dic 2026 sera — ricerca piu' furba:
+--   * le parole a piu' termini si spezzano e si cercano a inizio parola
+--     («gres porcellanato» -> gres + porcellanato; «gres» non trova «progressivo»);
+--   * l'unita' del preventivo pesa (m² prima di m);
+--   * una sola voce per inizio di descrizione uguale (niente 8 copie che cambiano
+--     solo lo spessore);
+--   * le demolizioni scendono se la riga non chiede una demolizione;
+--   * la Lombardia scrive la lavorazione in fondo («— Lavoro: Demolizione»): vale anche li';
+--   * i percorsi tattili (per non vedenti) scendono se non si chiedono.
 create or replace function public.capitolato_candidati(_regione text, _cerche jsonb, _quante int default 6)
 returns table(n int, codice text, descrizione text, unita text, prezzo numeric, punti int)
 language plpgsql stable security definer set search_path = public, pg_catalog as $$
-declare c jsonb; parole text[]; p1 text;
+declare c jsonb; parole text[]; p1 text; u text; vuole_demol boolean; vuole_tatt boolean;
 begin
   for c in select * from jsonb_array_elements(coalesce(_cerche,'[]'::jsonb)) loop
-    -- la parola si accorcia di 2 lettere (tinteggiatura -> tinteggiatu): prende anche plurali
-    select array_agg(left(public.cap_norma(x), greatest(4, length(x)-2)))
+    -- ogni parola si spezza, si tolgono le parole vuote, si accorcia di 2 lettere
+    select array_agg(left(w, greatest(4, length(w)-2)) order by o0, o1)
       into parole
-      from jsonb_array_elements_text(c->'parole') x where length(trim(x)) >= 3;
+      from jsonb_array_elements_text(c->'parole') with ordinality x(t, o0),
+           regexp_split_to_table(public.cap_norma(t), '[^a-z0-9]+') with ordinality s(w, o1)
+     where length(w) >= 3
+       and w not in ('con','per','del','dei','delle','della','dello','degli','alla','alle','sul','sulla','tipo','compreso','compresa','inclus','fino','sotto','sopra','mano','posa','fornitura');
     if parole is null or array_length(parole,1) is null then continue; end if;
     p1 := parole[1];
+    u := public.cap_unita(c->>'unita');
+    vuole_demol := exists (select 1 from unnest(parole) w where w ~ '^(demol|rimoz|smont|scrost|asport|spicc)');
+    vuole_tatt := exists (select 1 from unnest(parole) w where w ~ '^(tatti|ipove|vedent|cieco|ciech)');
     return query
-      select (c->>'n')::int, r.codice, r.descrizione, r.unita, r.prezzo,
-             (case when public.cap_norma(r.descrizione) like p1 || '%' then 300
-                   when left(public.cap_norma(r.descrizione),90) like '%' || p1 || '%' then 120 else 0 end
-              + (select count(*)::int * 80 from unnest(parole) w where public.cap_norma(r.descrizione) like '%' || w || '%'))::int as pt
-        from public.prezzario_regionale r
-       where r.regione = _regione
-         and left(public.cap_norma(r.descrizione),90) like '%' || p1 || '%'
-       order by pt desc, r.codice
+      with trovate as (
+        select r.codice, r.descrizione, r.unita, r.prezzo, r.d_norma as d, r.inizio
+          from public.prezzario_regionale r
+         where r.regione = _regione
+           and (left(r.d_norma,90) like '%' || p1 || '%'
+                or r.d_norma like '%lavoro: ' || p1 || '%')
+      ), punteggi as (
+        select t.*,
+          (case when t.d like p1 || '%' then 200 when left(t.d,90) like '%' || p1 || '%' or t.d like '%lavoro: ' || p1 || '%' then 120 else 0 end
+           + (select count(distinct w)::int * 80 from unnest(parole[2:]) w where w <> p1 and t.d ~ ('\m' || w))
+           + case when u is not null and public.cap_unita(t.unita) = u then 150 else 0 end
+           - case when not vuole_demol and (left(t.d,120) ~ '(demoliz|rimozion|smontagg|scrostatur)' or t.d ~ 'lavoro: (demoliz|rimozion|smontagg)') then 250 else 0 end
+           - case when not vuole_tatt and t.d ~ '(tattil|ipovedent|non vedent)' then 300 else 0 end
+          )::int as pt
+        from trovate t
+      ), una_per_inizio as (
+        select distinct on (inizio) * from punteggi order by inizio, pt desc, codice
+      )
+      select (c->>'n')::int, x.codice, x.descrizione, x.unita, x.prezzo, x.pt
+        from una_per_inizio x
+       order by x.pt desc, x.codice
        limit _quante;
   end loop;
 end $$;
 revoke all on function public.capitolato_candidati(text,jsonb,int) from public, anon, authenticated;
+revoke all on function public.cap_unita(text) from anon, authenticated;
 grant execute on function public.capitolato_candidati(text,jsonb,int) to service_role;
 
 create table if not exists public.capitolato_uso (

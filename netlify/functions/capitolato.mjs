@@ -73,7 +73,8 @@ const REGIONI = { Lazio: 2023, Piemonte: 2026, Lombardia: 2026, 'Emilia-Romagna'
 /* parole che una Regione scrive in un altro modo (la Lombardia dice «pitturazione»,
    «intonacatura», «strato di pavimentazione»): si cambia solo la parola cercata */
 const PAROLE_REGIONE = { Lombardia: { tinteggiatura: 'pitturazione', imbiancatura: 'pitturazione', intonaco: 'intonacatura', pavimento: 'pavimentazione' } };
-export function paroleRegione(regione, parole) { const m = PAROLE_REGIONE[regione] || {}; return (parole || []).map(w => m[String(w).toLowerCase()] || w); }
+/* 20 dic 2026 sera: si cambia OGNI parola, anche dentro «pavimento gres» */
+export function paroleRegione(regione, parole) { const m = PAROLE_REGIONE[regione] || {}; return (parole || []).map(w => String(w).split(/\s+/).map(x => m[x.toLowerCase()] || x).join(' ')); }
 const CASA = ['trovaimpresa.com', 'www.trovaimpresa.com', 'trovaimpresa.it', 'www.trovaimpresa.it', 'trovaimpresa.netlify.app', 'localhost', '127.0.0.1'];
 const TIPI = { privato: 'Casa privata', condominio: 'Condominio', ente: 'Ente pubblico' };
 /* la provincia del modulo: SOLO un nome dell'elenco, se no null */
@@ -442,7 +443,7 @@ async function faiBlocchi(sb, p) {
     if (!REGIONI[p.regione]) return { voci, confronto: 'manca_regione', motivo: '' };
     let confronto = voci.length ? 'ok' : 'nessuno', motivo = '';
     try {
-      const cerche = (p.voci || []).filter(v => v.parole.length).map(v => ({ n: v.n, parole: paroleRegione(p.regione, v.parole) }));
+      const cerche = (p.voci || []).filter(v => v.parole.length).map(v => ({ n: v.n, parole: paroleRegione(p.regione, v.parole), unita: v.unita || null }));  /* 20 dic: l'unita' pesa (m² prima di m) */
       if (cerche.length) {
         const { data: cand, error } = await sb.rpc('capitolato_candidati', { _regione: p.regione, _cerche: cerche, _quante: 8 });
         if (error) throw error;
