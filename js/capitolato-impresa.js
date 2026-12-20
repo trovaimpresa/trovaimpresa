@@ -167,7 +167,7 @@
       var r = S.ris, h = '<div class="ck-fine"><button type="button" class="ck-b2" data-ck="nuovo">&larr; Controlla un altro preventivo</button></div>';
       if (r.voci && r.voci.length) {
         h += r.mancano.length
-          ? '<div class="ck-box ck-man"><h3>Nel preventivo ' + (r.mancano.length === 1 ? 'manca 1 voce' : 'mancano ' + r.mancano.length + ' voci') + '</h3><p>Aggiungile: così il cliente non discute dopo.</p><ul>'
+          ? '<div class="ck-box ck-man"><h3>Nel preventivo ' + (r.mancano.length === 1 ? 'manca 1 voce' : 'mancano ' + r.mancano.length + ' voci') + '</h3><p>' + (r.mancano.length === 1 ? 'Aggiungila' : 'Aggiungile') + ': così il cliente non discute dopo.</p><ul>'
             + r.mancano.map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('') + '</ul></div>'
           : '<div class="ck-box ck-tutto"><h3>Nel preventivo ci sono tutti i lavori</h3><p>Non manca nessuno dei passaggi qui sotto.</p></div>';
       }

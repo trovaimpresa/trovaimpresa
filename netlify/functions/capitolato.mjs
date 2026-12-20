@@ -52,7 +52,8 @@ const MAX_BYTE = 5.5 * 1024 * 1024;            // tutti i file insieme, in base6
    QUESTI, parola per parola. Gli altri lavori li aggiunge Alex qui sotto. */
 export const PASSAGGI_ALEX = {
   'Pitturare (pareti e soffitti interni)': ['Spostare i mobili', 'Coprire pavimenti e mobili con i teli', 'Carteggiare le pareti', "Dare l'isolante", 'Prima mano', 'Seconda mano', 'Togliere i teli', 'Rimettere a posto i mobili'],
-  'Rifare il tetto (manto di tegole)': ['Montare il ponteggio', 'Scendere le tegole', 'Mettere la guaina', 'Rimettere le tegole', 'Fare il colmo']
+  'Rifare il tetto (manto di tegole)': ['Montare il ponteggio', 'Scendere le tegole', 'Mettere la guaina', 'Rimettere le tegole', 'Fare il colmo'],
+  'Rifare il bagno': ['Smontaggio sanitari', 'Demolizione bagno', 'Rifare impianto idraulico', 'Rifare impianto elettrico', 'Chiusura tracce', 'Ripristino pareti', 'Rifacimento massetto', 'Rasatura e pittura', 'Mattonatura pavimento', 'Rivestimento', 'Stuccatura', 'Montaggio sanitari', 'Montaggio termosifone', 'Portare in discarica i calcinacci']
 };
 
 export function istruzioniLettura(tipo, conPreventivo) {
