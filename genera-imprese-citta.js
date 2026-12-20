@@ -47,7 +47,7 @@ async function fetchImprese(citta) {
   // Adesso: citta' identica, provincia che INIZIA per quel nome (cosi' "Monza"
   // prende ancora "Monza e della Brianza", ma "Enna" non prende "Ravenna").
   const filtro = `or=(citta.ilike."${citta}",provincia.ilike."${citta}*")`;
-  const url = `${SUPABASE_URL}/rest/v1/imprese_pubbliche?select=id,nome,mestiere,tipo,citta,valutazione_media,piano,verificata,descrizione&${encodeURI(filtro)}&limit=1000`;
+  const url = `${SUPABASE_URL}/rest/v1/imprese_pubbliche?select=id,user_id,nome,mestiere,tipo,citta,provincia,valutazione_media,piano,verificata,descrizione,anni_esperienza&${encodeURI(filtro)}&limit=1000`;
   /* 4 nov 2026: con scadenza, e se la rete non c'e' (giro automatico del
      lunedi', o PC senza rete) si usa dati-imprese.json, la stessa scorta
      di genera-mestiere-citta.js. */
@@ -78,7 +78,7 @@ function cardHTML(i) {
   const rating = i.valutazione_media > 0
     ? `<svg style="width:1.05em;height:1.05em;vertical-align:-.15em;display:inline-block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg> ${Number(i.valutazione_media).toFixed(1)}` : '<svg style="width:1.05em;height:1.05em;vertical-align:-.15em;display:inline-block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg> Nuova';
   const desc = i.descrizione
-    ? `<p style="font-size:0.85rem;color:#666;margin:6px 0 0;line-height:1.4;">${esc(String(i.descrizione).slice(0, 120))}${i.descrizione.length > 120 ? '…' : ''}</p>` : '';
+    ? `<p style="font-size:0.85rem;color:#666;margin:6px 0 0;line-height:1.4;">${esc(String(i.descrizione).slice(0, 300))}${i.descrizione.length > 300 ? '…' : ''}</p>` : '';
   return `    <a href="/profilo-impresa?id=${esc(i.id)}" style="display:block;background:white;border-radius:12px;padding:18px;box-shadow:0 2px 12px rgba(0,0,0,0.07);text-decoration:none;color:#1a1a1a;">
       <div style="font-weight:700;font-size:1rem;">${esc(i.nome || 'Impresa')}${badge}${verificata}</div>
       <div style="font-size:0.85rem;color:#555;margin-top:4px;"><svg style="width:1.05em;height:1.05em;vertical-align:-.15em;display:inline-block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 18a1 1 0 0 0 1 1h18a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1z"/><path d="M10 10V5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v5"/><path d="M4 15v-3a6 6 0 0 1 6-6"/><path d="M14 6a6 6 0 0 1 6 6v3"/></svg> ${esc(i.mestiere || i.tipo || 'Edilizia')} · <svg style="width:1.05em;height:1.05em;vertical-align:-.15em;display:inline-block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg> ${esc(i.citta || '')} · ${rating}</div>${desc}
@@ -118,7 +118,7 @@ ${altri.map(i => `      <a href="/profilo-impresa?id=${esc(i.id)}" style="color:
   return `${START}
   <div class="section" id="imprese-locali">
     <h2>Imprese e artigiani attivi a ${esc(citta)}</h2>
-    <p>Queste attività della zona di ${esc(citta)} sono registrate su TrovaImpresa. Visita i profili per vedere foto dei lavori, recensioni e richiedere un preventivo gratuito.</p>${pieno ? `
+    <p>Apri il profilo per foto, recensioni e preventivo gratuito.</p>${pieno ? `
     <p style="font-size:0.9rem;color:#5b6b80;">Le prime in evidenza; sotto trovi tutte le altre.</p>` : ''}
     <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin:24px 0;">
 ${items}
@@ -168,7 +168,7 @@ function bloccoClimaComuni(nome, CITTA) {
   const comuni = pv && pv.comuni && pv.comuni.length ? `
   <div class="section" id="comuni-provincia">
     <h2>I ${pv.comuni.length} comuni della provincia di ${esc(pv.provincia)}</h2>
-    <p>Le imprese di questa pagina lavorano a ${esc(c.nome)} e nei comuni intorno. Se abiti in uno di questi, sei nel posto giusto:</p>
+    <p>Se abiti in uno di questi comuni, sei nel posto giusto:</p>
     <p style="line-height:1.9;color:#33465c;">${pv.comuni.map(esc).join(' · ')}</p>
   </div>` : '';
   return `${clima ? `
@@ -176,6 +176,183 @@ function bloccoClimaComuni(nome, CITTA) {
     <h2>Il clima a ${esc(c.nome)} e i lavori in casa</h2>
     ${clima}
   </div>` : ''}${comuni}`;
+}
+
+
+/* 20 dic 2026 — OGNI PAGINA CITTA' CON UN TESTO SUO.
+   Misurato prima del lavoro (tools/somiglianza-pagine-citta.js): fra due
+   pagine citta' il testo era uguale per il 59% — Google le scartava come
+   copie («scansionata, ma non indicizzata»). Qui si aggiungono pezzi VERI,
+   presi dal database, diversi in ogni citta':
+     - chi c'e' (mestieri contati, comuni dove hanno sede) → nell'intro
+     - le foto dei lavori delle imprese della citta' (lavori_foto, pubblico)
+     - le recensioni confermate (recensioni_pubbliche, come la scheda)
+     - le domande del Forum fatte da quella citta'
+   Un pezzo senza dati NON esce (niente riquadri vuoti). Se la rete non
+   c'e' (scorta dati-imprese.json, senza user_id) foto e recensioni saltano
+   e la pagina resta com'e'. Tutto fra PEZZI-CITTA-START/END. */
+const P_START = '<!-- PEZZI-CITTA-START -->';
+const P_END = '<!-- PEZZI-CITTA-END -->';
+const MAX_FOTO = 6;
+const HDR = { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` };
+
+async function leggiJson(url, opz = {}) {
+  try {
+    const r = await fetch(url, { ...opz, headers: { ...HDR, ...(opz.headers || {}) }, signal: AbortSignal.timeout(8000) });
+    if (!r.ok) return null;
+    return await r.json();
+  } catch (e) { return null; }
+}
+
+async function fotoDelleImprese(imprese) {
+  const perUtente = new Map(imprese.filter(i => i.user_id).map(i => [i.user_id, i]));
+  if (!perUtente.size) return [];
+  const ids = [...perUtente.keys()].map(encodeURIComponent).join(',');
+  const righe = await leggiJson(`${SUPABASE_URL}/rest/v1/lavori_foto?select=owner_id,foto,titolo,descrizione,created_at&pubblico=eq.true&owner_id=in.(${ids})&order=created_at.desc&limit=300`);
+  if (!Array.isArray(righe)) return [];
+  const url = f => /^https?:\/\//i.test(f) ? f : `${SUPABASE_URL}/storage/v1/object/public/foto-lavori/${f}`;
+  /* Al massimo 2 foto per impresa, a giro, le ultime per prime: cosi' una
+     sola impresa con 30 foto non riempie il riquadro. Prima quelle col titolo. */
+  const gruppi = new Map();
+  for (const r of righe) {
+    if (!r.foto) continue;
+    const g = gruppi.get(r.owner_id) || [];
+    g.push(r); gruppi.set(r.owner_id, g);
+  }
+  for (const g of gruppi.values()) g.sort((a, b) => (!!(b.titolo || '').trim() - !!(a.titolo || '').trim()) || String(b.created_at).localeCompare(String(a.created_at)));
+  const scelte = [];
+  for (let giro = 0; giro < 2 && scelte.length < MAX_FOTO; giro++) {
+    for (const [uid, g] of gruppi) {
+      if (g[giro] && scelte.length < MAX_FOTO) scelte.push({ ...g[giro], u: url(g[giro].foto), imp: perUtente.get(uid) });
+    }
+  }
+  return scelte;
+}
+
+async function recensioniDelleImprese(imprese) {
+  const conVoto = imprese.filter(i => Number(i.valutazione_media) > 0).slice(0, 15);
+  const tutte = [];
+  for (const i of conVoto) {
+    const r = await leggiJson(`${SUPABASE_URL}/rest/v1/rpc/recensioni_pubbliche`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ p_impresa_id: i.id }),
+    });
+    if (Array.isArray(r)) for (const x of r) if ((x.testo || '').trim()) tutte.push({ ...x, imp: i });
+  }
+  tutte.sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
+  return tutte.slice(0, 3);
+}
+
+let _forum = null;
+async function forumTutto() {
+  if (_forum) return _forum;
+  const r = await leggiJson(`${SUPABASE_URL}/rest/v1/bacheca_richieste?select=slug,titolo,mestiere,citta,n_risposte&indicizzabile=eq.true&stato=in.(pubblicata,chiusa)&order=confermato_il.desc&limit=500`);
+  _forum = Array.isArray(r) ? r : [];
+  return _forum;
+}
+
+const norm = s => String(s || '').trim().toLowerCase();
+function plurale(n, uno, tanti) { return n === 1 ? `1 ${uno}` : `${n} ${tanti}`; }
+function elencoE(a) { const u = a[a.length - 1] || ''; return a.length <= 1 ? u : a.slice(0, -1).join(', ') + (/^e/i.test(u) ? ' ed ' : ' e ') + u; }
+
+/* L'intro «Trova professionisti a X»: prima due paragrafi uguali in tutte
+   le 106 pagine; adesso dice chi c'e' davvero in quella citta'. */
+function introCitta(citta, imprese, nFoto, nRec) {
+  const mest = new Map();
+  for (const i of imprese) {
+    const m = String(i.mestiere || i.tipo || 'Edilizia').trim();
+    const k = norm(m);
+    if (k === 'altro') continue;   // «altro» non dice niente al cliente
+    const v = mest.get(k) || { nome: m, n: 0 }; v.n++; mest.set(k, v);
+  }
+  const top = [...mest.values()].sort((a, b) => b.n - a.n || a.nome.localeCompare(b.nome));
+  const mostra = top.slice(0, 6).map(x => `${esc(x.nome.toLowerCase())} (${x.n})`);
+  const altriM = top.length - mostra.length;
+  const comuni = [...new Set(imprese.map(i => String(i.citta || '').trim()).filter(c => c && norm(c) !== norm(citta)))];
+  const anni = imprese.map(i => Number(i.anni_esperienza)).filter(n => n > 0 && n < 70);
+  const media = anni.length >= 2 ? Math.round(anni.reduce((a, b) => a + b, 0) / anni.length) : 0;
+  const ver = imprese.filter(i => i.verificata).length;
+  const frasi = [];
+  frasi.push(`A ${esc(citta)} e provincia, su TrovaImpresa, ci sono <strong>${plurale(imprese.length, 'attività', 'attività')}</strong>${mostra.length ? `: ${elencoE(mostra)}${altriM > 0 ? ` e altri ${altriM} mestieri` : ''}` : ''}.`);
+  if (comuni.length) frasi.push(`Oltre che in città, hanno sede a ${elencoE(comuni.slice(0, 5).map(esc))}${comuni.length > 5 ? ` e in altri ${comuni.length - 5} comuni` : ''}.`);
+  const extra = [];
+  if (media) extra.push(`chi ha indicato gli anni di mestiere ne ha in media ${media}`);
+  if (ver) extra.push(ver === 1 ? '1 è verificata' : `${ver} sono verificate`);
+  if (nFoto) extra.push(`qui sotto trovi ${plurale(nFoto, 'foto', 'foto')} dei loro lavori`);
+  if (nRec) extra.push(`${plurale(nRec, 'recensione', 'recensioni')} di clienti`);
+  if (extra.length) frasi.push(extra[0].charAt(0).toUpperCase() + extra[0].slice(1) + (extra.length > 1 ? '; ' + extra.slice(1).join('; ') : '') + '.');
+  return `\n  <p>${frasi.join(' ')}</p>`;
+}
+
+function bloccoFoto(citta, foto) {
+  if (!foto.length) return '';
+  const card = f => {
+    const tit = String(f.titolo || '').trim();
+    const des = String(f.descrizione || '').trim();
+    const nome = f.imp.nome || 'Impresa';
+    const dove = String(f.imp.citta || citta).trim();
+    const alt = tit ? `${tit} — ${nome}, ${dove}` : `Lavoro di ${nome} a ${dove}`;
+    return `      <a href="/profilo-impresa?id=${esc(f.imp.id)}" style="display:block;background:white;border-radius:12px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,0.07);text-decoration:none;color:#1a1a1a;padding:0 !important;">
+        <img src="${esc(f.u)}" alt="${esc(alt)}" loading="lazy" decoding="async" width="400" height="300" style="display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;background:#eef2f7;">
+        <span style="display:block;padding:12px 14px;">${tit ? `<strong style="display:block;font-size:1rem;">${esc(tit.slice(0, 80))}</strong>` : ''}${des ? `<span style="display:block;font-size:0.9rem;color:#555;margin-top:3px;line-height:1.4;">${esc(des.slice(0, 110))}${des.length > 110 ? '…' : ''}</span>` : ''}<span style="display:block;font-size:0.9rem;color:#5b6b80;margin-top:4px;">${esc(nome)} · ${esc(dove)}</span></span>
+      </a>`;
+  };
+  return `
+  <div class="section" id="lavori-citta">
+    <h2>Lavori fatti dalle imprese di ${esc(citta)}</h2>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin:20px 0;">
+${foto.map(card).join('\n')}
+    </div>
+  </div>`;
+}
+
+function bloccoRecensioni(citta, rec) {
+  if (!rec.length) return '';
+  const stelle = x => { const v = [x.stelle_qualita, x.stelle_puntualita, x.stelle_prezzo, x.stelle_professionalita].map(Number).filter(n => n > 0); return v.length ? (v.reduce((a, b) => a + b, 0) / v.length) : 0; };
+  const nomeCorto = n => { const p = String(n || '').trim().split(/\s+/); return p[0] ? p[0] + (p[1] ? ' ' + p[1][0] + '.' : '') : 'Un cliente'; };
+  return `
+  <div class="section" id="recensioni-citta">
+    <h2>Cosa dicono i clienti a ${esc(citta)}</h2>
+${rec.map(x => { const s = stelle(x); const t = String(x.testo).trim(); return `    <blockquote style="margin:0 0 14px;padding:14px 18px;background:#f6f8fb;border-left:4px solid #0066ff;border-radius:8px;">
+      <p style="margin:0 0 6px;">«${esc(t.slice(0, 260))}${t.length > 260 ? '…' : ''}»</p>
+      <p style="margin:0;font-size:0.9rem;color:#5b6b80;">${esc(nomeCorto(x.nome_cliente))}${x.verificata ? ' · cliente verificato' : ''}${s ? ` · ${s.toFixed(1).replace('.', ',')} su 5` : ''} — su <a href="/profilo-impresa?id=${esc(x.imp.id)}#recensioni" style="color:#0066ff;padding:0 !important;background:none !important;box-shadow:none !important;border:0 !important;display:inline !important;">${esc(x.imp.nome || 'Impresa')}</a></p>
+    </blockquote>`; }).join('\n')}
+  </div>`;
+}
+
+function bloccoForum(citta, forum) {
+  const qui = forum.filter(x => norm(x.citta) === norm(citta)).slice(0, 5);
+  if (!qui.length) return '';
+  return `
+  <div class="section" id="forum-citta">
+    <h2>Domande fatte da ${esc(citta)} nel Forum</h2>
+    <ul style="margin:0 0 8px;padding-left:20px;line-height:1.8;">
+${qui.map(x => `      <li><a href="/forum-richiesta?s=${encodeURIComponent(x.slug)}" style="color:#b8470f;">${esc(x.titolo)}</a>${x.n_risposte > 0 ? ` <span style="color:#5b6b80;font-size:.9rem;">· ${plurale(x.n_risposte, 'risposta', 'risposte')}</span>` : ''}</li>`).join('\n')}
+    </ul>
+  </div>`;
+}
+
+/* I testi fissi uguali in tutte le 106 pagine: accorciati (anteprima
+   approvata da Alex il 20 dic 2026). Riscritti a ogni giro, quindi il
+   giro si puo' rifare quante volte si vuole. */
+function accorciaTestiFissi(html, citta, intro, imprese) {
+  /* La riga sotto il titolo: prima uguale in tutte («Trova i migliori professionisti…») */
+  const n = imprese.length;
+  const conta = new Map();
+  for (const i of imprese) { const m = String(i.mestiere || i.tipo || '').trim().toLowerCase(); if (m && m !== 'altro') conta.set(m, (conta.get(m) || 0) + 1); }
+  const top = [...conta].sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => esc(x[0]));
+  const sotto = `${n === 1 ? `Un'impresa` : `${n} fra imprese e artigiani`} di ${esc(citta)} e provincia${top.length ? ` (${top.join(', ')}${conta.size > 3 ? '…' : ''})` : ''}. Il preventivo lo chiedi a loro, gratis.`;
+  html = html.replace(/(<h1>\s*Imprese Edili e Artigiani a [^<]*<\/h1>\s*<p>)[^<]*(<\/p>)/, (_t, a, b) => `${a}${sotto}${b}`);
+  /* «Imprese edili in altre citta' della regione»: il titolo basta */
+  html = html.replace(/\s*<p>Cerchi imprese edili e artigiani anche fuori [^<]*<\/p>/, '');
+  html = html.replace(/(<h2>Trova professionisti a [^<]*<\/h2>)[\s\S]*?\s*(<h2>Categorie)/, (_t, h, c) => `${h}${intro}\n\n  ${c}`);
+  /* «Perché scegliere TrovaImpresa a X?»: quattro righe uguali in tutte le
+     pagine. Tolto; quello che diceva sta gia' nella riga sotto il titolo. */
+  html = html.replace(/\s*<h2>Perch[^<]*<\/h2>[\s\S]*?\s*(<div class="section" id="settore-locale">)/, (_t, c) => `\n\n  ${c}`);
+  html = html.replace(/(<h2>Quanto costano i lavori a [^<]*<\/h2>\s*<p>)[\s\S]*?(<\/p>)/,
+    (_t, a, b) => `${a}Prezzi veri di cantiere, medie nazionali: per capire se un preventivo a ${esc(citta)} è giusto.${b}`);
+  html = html.replace(/(<div class="section" id="imprese-locali">\s*<h2>[^<]*<\/h2>\s*<p>)Queste attività della zona di [^<]*? sono registrate su TrovaImpresa\. Visita i profili per vedere foto dei lavori, recensioni e richiedere un preventivo gratuito\.(<\/p>)/,
+    '$1Apri il profilo per foto, recensioni e preventivo gratuito.$2');
+  return html;
 }
 
 // ---------- main ----------
@@ -207,11 +384,15 @@ if (require.main === module) (async () => {
       continue;
     }
 
+    // 20 dic 2026: prima i pezzi della citta' (stanno attaccati sotto le imprese)
+    const rePezzi = new RegExp(`\\s*${P_START}[\\s\\S]*?${P_END}`, "");
+    html = html.replace(rePezzi, '');
     // Rimuovi sezione precedente se presente
     const reOld = new RegExp(`\\s*${START}[\\s\\S]*?${END}\\s*`, "");  // 4 nov: si mangia anche gli a capo intorno, se no ogni giro aggiunge una riga vuota
     html = html.replace(reOld, '\n\n  ');
     const reClima = new RegExp(`\\s*${C_START}[\\s\\S]*?${C_END}\\s*`, "");
     html = html.replace(reClima, '\n\n  ');
+
 
     // 4 nov 2026: senza imprese -> noindex + fuori da sitemap; con imprese -> di nuovo su Google
     html = segnaPagina(html, !imprese.length);
@@ -245,8 +426,14 @@ if (require.main === module) (async () => {
     const blocco = sezioneHTML(citta, imprese);
     const clima = bloccoClimaComuni(citta, CITTA);
     if (clima) html = html.replace(anchor, `${C_START}${clima}\n  ${C_END}\n\n  ${anchor}`);
-    if (cima.test(html)) html = html.replace(cima, (_t, sez) => `\n\n  ${blocco}\n\n${sez}`);
-    else html = html.replace(anchor, `${blocco}\n\n  ${anchor}`);
+    /* 20 dic 2026: foto, recensioni e Forum della citta' subito sotto le imprese */
+    const foto = await fotoDelleImprese(imprese);
+    const rec = await recensioniDelleImprese(imprese);
+    const pezzi = `${bloccoFoto(citta, foto)}${bloccoRecensioni(citta, rec)}${bloccoForum(citta, await forumTutto())}`;
+    const tuttoCima = pezzi ? `${blocco}\n\n  ${P_START}${pezzi}\n  ${P_END}` : blocco;
+    if (cima.test(html)) html = html.replace(cima, (_t, sez) => `\n\n  ${tuttoCima}\n\n${sez}`);
+    else html = html.replace(anchor, `${tuttoCima}\n\n  ${anchor}`);
+    html = accorciaTestiFissi(html, citta, introCitta(citta, imprese, foto.length, rec.length), imprese);
 
     // Bonus: correggi l'URL .html nel JSON-LD LocalBusiness se presente
     html = html.replace(
@@ -256,7 +443,7 @@ if (require.main === module) (async () => {
 
     fs.writeFileSync(fp, html, 'utf8');
     aggiornate++;
-    console.log(`✓ ${citta}: ${imprese.length} imprese inserite`);
+    console.log(`✓ ${citta}: ${imprese.length} imprese · ${foto.length} foto · ${rec.length} recensioni`);
   }
 
   console.log(`\nFatto. Aggiornate: ${aggiornate} · Senza imprese: ${vuote} · Errori: ${errori}`);
