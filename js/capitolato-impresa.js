@@ -53,7 +53,7 @@
     });
     return prom[src];
   }
-  function conto() { return script('/js/capitolato.js', function () { return !!window.capitolatoConto; }); }
+  function conto() { return script('/js/capitolato.js?v=2', function () { return !!(window.capitolatoConto && window.capitolatoConto.dueFasi); }); }
   function jspdf() { return script('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js', function () { return !!(window.jspdf && window.jspdf.jsPDF); }); }
 
   /* ---------- lo stile (una volta sola) ---------- */
@@ -92,8 +92,21 @@
       + '.ck-due{display:grid;grid-template-columns:1fr 1fr;gap:16px}'
       + '.ck-fine{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:10px}'
       + '.ck-attesa{font-size:18px;font-weight:600;color:#0a2a4d}'
+      /* 20 dic 2026 — a blocchi: un lavoro per blocco, chiuso, si apre col dito */
+      + '.ck-bl{background:#fff;border:1px solid #E2E8F0;border-radius:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.06);color:#0a2a4d}'
+      + '.ck-bl[open]{border:2px solid #0066ff}'
+      + '.ck-bl summary{list-style:none;display:flex;align-items:center;gap:12px;padding:18px 22px;cursor:pointer;font-size:20px;font-weight:700;min-height:44px}'
+      + '.ck-bl summary::-webkit-details-marker{display:none}'
+      + '.ck-bl summary:before{content:"";flex:0 0 auto;width:10px;height:10px;border-right:3px solid #0066ff;border-bottom:3px solid #0066ff;transform:rotate(-45deg);transition:transform .15s}'
+      + '.ck-bl[open] summary:before{transform:rotate(45deg)}'
+      + '.ck-bl-nome{flex:1 1 auto;min-width:0}'
+      + '.ck-bl-tag{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}'
+      + '.ck-bl-tag span{font-size:15px;font-weight:700;padding:5px 12px;border-radius:999px;white-space:nowrap}'
+      + '.ck-t-man{background:#FEF3C7;color:#92400e;border:1px solid #f59e0b}.ck-t-ok{background:#F0FDF4;color:#15803d;border:1px solid #16a34a}.ck-t-dom{background:#E6F0FF;color:#0066ff;border:1px solid #0066ff}'
+      + '.ck-bl-dentro{padding:0 18px 6px}'
       + '@media(max-width:700px){.ck-due{grid-template-columns:1fr}.ck-box{padding:16px}.ck-car,.ck-b2{width:100%}'
-      + '.ck-riga{flex-wrap:wrap}.ck-riga button{width:100%}.ck-pr th:nth-child(3),.ck-pr td:nth-child(3){display:none}}';
+      + '.ck-riga{flex-wrap:wrap}.ck-riga button{width:100%}.ck-pr th:nth-child(3),.ck-pr td:nth-child(3){display:none}'
+      + '.ck-bl summary{flex-wrap:wrap;padding:16px;font-size:18px}.ck-bl-tag{width:100%;justify-content:flex-start;padding-left:22px}.ck-bl-dentro{padding:0 10px 4px}}';
     document.head.appendChild(st);
   }
 
@@ -163,21 +176,49 @@
       return h;
     }
 
-    function disegna() {
-      var r = S.ris, h = '<div class="ck-fine"><button type="button" class="ck-b2" data-ck="nuovo">&larr; Controlla un altro preventivo</button></div>';
-      if (r.voci && r.voci.length) {
-        h += r.mancano.length
-          ? '<div class="ck-box ck-man"><h3>Nel preventivo ' + (r.mancano.length === 1 ? 'manca 1 voce' : 'mancano ' + r.mancano.length + ' voci') + '</h3><p>' + (r.mancano.length === 1 ? 'Aggiungila' : 'Aggiungile') + ': così il cliente non discute dopo.</p><ul>'
-            + r.mancano.map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('') + '</ul></div>'
+    /* 20 dic 2026 — A BLOCCHI: un blocco per ogni lavoro del preventivo.
+       Con un lavoro solo resta tutto com'era. */
+    function bloccoDentro(b, conPrev) {
+      var h = '';
+      if (b.incompleto) h += '<div class="ck-nota" style="margin:0 0 12px">Emilia non è riuscita a controllare questo lavoro: qui ci sono solo i passaggi.</div>';
+      if (conPrev && !b.incompleto) {
+        h += b.mancano.length
+          ? '<div class="ck-box ck-man"><h3>Nel preventivo ' + (b.mancano.length === 1 ? 'manca 1 voce' : 'mancano ' + b.mancano.length + ' voci') + '</h3><p>' + (b.mancano.length === 1 ? 'Aggiungila' : 'Aggiungile') + ': così il cliente non discute dopo.</p><ul>'
+            + b.mancano.map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('') + '</ul></div>'
           : '<div class="ck-box ck-tutto"><h3>Nel preventivo ci sono tutti i lavori</h3><p>Non manca nessuno dei passaggi qui sotto.</p></div>';
       }
-      if (r.da_chiarire && r.da_chiarire.length) {
+      if (b.da_chiarire && b.da_chiarire.length) {
         h += '<div class="ck-box ck-man"><h3>Il preventivo non dice come verrà fatto</h3><p>Scrivi questi dettagli: così il cliente non si immagina un lavoro diverso.</p><ul>'
-          + r.da_chiarire.map(function (d) { return '<li><b>' + esc(d.voce) + '</b> — non dice ' + esc(d.manca) + '.</li>'; }).join('') + '</ul></div>';
+          + b.da_chiarire.map(function (d) { return '<li><b>' + esc(d.voce) + '</b> — non dice ' + esc(d.manca) + '.</li>'; }).join('') + '</ul></div>';
       }
-      h += riquadroPrezzo(r);
-      h += '<div class="ck-due"><div class="ck-box"><h3>I lavori, in ordine</h3><ol>' + r.passaggi.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ol></div>'
-        + '<div class="ck-box"><h3>Come deve venire</h3><ul>' + r.come_deve_venire.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul></div></div>';
+      return h;
+    }
+    function passaggiHtml(b) {
+      return '<div class="ck-due"><div class="ck-box"><h3>I lavori, in ordine</h3><ol>' + b.passaggi.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ol></div>'
+        + '<div class="ck-box"><h3>Come deve venire</h3><ul>' + b.come_deve_venire.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul></div></div>';
+    }
+    function etichette(b, conPrev) {
+      var t = '';
+      if (conPrev && !b.incompleto) t += b.mancano.length ? '<span class="ck-t-man">' + (b.mancano.length === 1 ? 'manca 1' : 'mancano ' + b.mancano.length) + '</span>' : '<span class="ck-t-ok">c\'è tutto</span>';
+      if (b.da_chiarire && b.da_chiarire.length) t += '<span class="ck-t-dom">' + (b.da_chiarire.length === 1 ? '1 da chiarire' : b.da_chiarire.length + ' da chiarire') + '</span>';
+      return t;
+    }
+
+    function disegna() {
+      var r = S.ris, bl = r.blocchi || [], conPrev = !!(r.voci && r.voci.length);
+      var h = '<div class="ck-fine"><button type="button" class="ck-b2" data-ck="nuovo">&larr; Controlla un altro preventivo</button></div>';
+      if (bl.length === 1) {
+        h += bloccoDentro(bl[0], conPrev) + riquadroPrezzo(r) + passaggiHtml(bl[0]);
+      } else {
+        var man = bl.reduce(function (s, b) { return s + (b.incompleto ? 0 : b.mancano.length); }, 0);
+        h += '<div class="ck-box' + (conPrev && man ? ' ck-man' : '') + '"><h3>Nel preventivo ci sono ' + bl.length + ' lavori</h3><p>'
+          + (conPrev ? (man ? 'In tutto ' + (man === 1 ? 'manca 1 voce' : 'mancano ' + man + ' voci') + '. ' : 'Non manca nessun passaggio. ') : '') + 'Tocca un lavoro per aprirlo.</p></div>';
+        bl.forEach(function (b, i) {
+          h += '<details class="ck-bl" data-n="' + i + '"><summary><span class="ck-bl-nome">' + esc(b.lavoro) + '</span><span class="ck-bl-tag">' + etichette(b, conPrev) + '</span></summary>'
+            + '<div class="ck-bl-dentro">' + bloccoDentro(b, conPrev) + passaggiHtml(b) + '</div></details>';
+        });
+        h += riquadroPrezzo(r);
+      }
       h += '<div class="ck-fine"><button type="button" class="ck-car" data-ck="pdf">Scarica il capitolato PDF per il cliente</button>'
         + (S.prevId && typeof opts.mettiNelPreventivo === 'function' ? '<button type="button" class="ck-b2" data-ck="metti">Mettilo nel capitolato del preventivo ' + esc(S.prevNome) + '</button>' : '')
         + '</div><div class="ck-nota">Oggi ti ' + (r.restano === 1 ? 'resta 1 controllo.' : 'restano ' + r.restano + ' controlli.') + '</div>';
@@ -194,8 +235,10 @@
         if (!tok) { S.occupato = false; return modulo('Sei uscito dal tuo account. Rientra e riprova.'); }
         if (!(await conto())) { S.occupato = false; return modulo('Non riesco a partire: controlla la connessione e riprova.'); }
         corpo.tipo = S.tipo; corpo.regione = 'Lazio';
-        var rs = await fetch('/.netlify/functions/capitolato', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tok }, body: JSON.stringify(corpo) });
-        d = await rs.json().catch(function () { return { error: 'Risposta non valida, riprova.' }; });
+        corpo.fase = 'leggi';
+        d = await window.capitolatoConto.dueFasi(corpo, { 'Authorization': 'Bearer ' + tok }, function (msg) {
+          box.innerHTML = '<div class="ck-box"><div class="ck-attesa">' + esc(msg) + '</div></div>';
+        });
       } catch (e) { d = { error: 'Connessione persa. Riprova.' }; }
       S.occupato = false;
       if (!d || !d.ok) return modulo((d && d.error) || 'Qualcosa non è andato, riprova.');
@@ -204,9 +247,12 @@
     }
 
     function testoDaVoci() {
-      var r = S.ris, v = [];
-      v.push({ titolo: 'I lavori, in ordine', cosa: r.passaggi.map(function (p, i) { return (i + 1) + '. ' + p; }).join('\n'), materiali: '', compreso: '', escluso: '' });
-      v.push({ titolo: 'Come deve venire il lavoro finito', cosa: r.come_deve_venire.map(function (p) { return '- ' + p; }).join('\n'), materiali: '', compreso: '', escluso: '' });
+      var bl = S.ris.blocchi || [], tanti = bl.length > 1, v = [];
+      bl.forEach(function (b) {
+        var pre = tanti ? b.lavoro + ' — ' : '';
+        v.push({ titolo: pre + (tanti ? 'i lavori, in ordine' : 'I lavori, in ordine'), cosa: b.passaggi.map(function (p, i) { return (i + 1) + '. ' + p; }).join('\n'), materiali: '', compreso: '', escluso: '' });
+        v.push({ titolo: pre + (tanti ? 'come deve venire' : 'Come deve venire il lavoro finito'), cosa: b.come_deve_venire.map(function (p) { return '- ' + p; }).join('\n'), materiali: '', compreso: '', escluso: '' });
+      });
       return v;
     }
 
@@ -224,8 +270,13 @@
       riga('Capitolato dei lavori', 20, true, '#ff8800'); y += 1;
       if (nome) riga(nome, 13, true);
       riga((r.lavoro || '') + ' - ' + TIPI[r.tipo] + ' - ' + new Date().toLocaleDateString('it-IT'), 12, false); y += 4;
-      riga('I lavori, in ordine', 14, true); r.passaggi.forEach(function (p, i) { riga((i + 1) + '.  ' + p); }); y += 4;
-      riga('Come deve venire il lavoro finito', 14, true); r.come_deve_venire.forEach(function (p) { riga('-  ' + p); }); y += 10;
+      var bl = r.blocchi || [], tanti = bl.length > 1;
+      bl.forEach(function (b) {
+        if (tanti) { if (y > 250) { doc.addPage(); y = 18; } riga(b.lavoro, 16, true, '#ff8800'); y += 2; }
+        riga('I lavori, in ordine', 14, true); b.passaggi.forEach(function (p, i) { riga((i + 1) + '.  ' + p); }); y += 4;
+        riga('Come deve venire il lavoro finito', 14, true); b.come_deve_venire.forEach(function (p) { riga('-  ' + p); }); y += tanti ? 8 : 4;
+      });
+      y += 6;
       riga('Firma dell\'impresa  ______________________          Firma del cliente  ______________________', 11); y += 6;
       riga('Preparato con TrovaImpresa - trovaimpresa.com', 9, false, '#5f6c7b');
       doc.save('capitolato-' + String(r.lavoro || 'lavori').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.pdf');

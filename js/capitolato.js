@@ -153,29 +153,58 @@
     return h;
   }
 
-  function disegna() {
-    var r = stato.risposta, h = '';
-    $('cp-nota').textContent = (r.voci && r.voci.length ? 'IL TUO PREVENTIVO' : 'IL TUO LAVORO') + ' · ' + String(r.lavoro || '').toUpperCase();
-    $('cp-titolo').textContent = 'Il tuo Capitolato TrovaImpresa';
-    $('cp-intro').textContent = r.voci && r.voci.length ? 'Abbiamo controllato il preventivo voce per voce.'
-      : 'Quando ricevi il preventivo, caricalo qui: ti diciamo cosa manca e se il prezzo è in linea.';
-    if (r.voci && r.voci.length) {
-      if (r.mancano.length) {
-        h += '<div class="cp-manca vt-col no"><h3>Nel preventivo ' + (r.mancano.length === 1 ? 'manca 1 voce' : 'mancano ' + r.mancano.length + ' voci') + '</h3>'
+  /* 20 dic 2026 — A BLOCCHI: un blocco per ogni lavoro del preventivo.
+     Con un lavoro solo la pagina resta com'era. */
+  function bloccoDentro(b, conPrev) {
+    var h = '';
+    if (b.incompleto) h += '<p class="cp-bl-incompleto">Emilia non è riuscita a controllare questo lavoro: qui ci sono solo i passaggi.</p>';
+    if (conPrev && !b.incompleto) {
+      if (b.mancano.length) {
+        h += '<div class="cp-manca vt-col no"><h3>Nel preventivo ' + (b.mancano.length === 1 ? 'manca 1 voce' : 'mancano ' + b.mancano.length + ' voci') + '</h3>'
           + '<p>Per fare bene questo lavoro servono anche queste. Chiedile all\'impresa prima di firmare.</p><ul>'
-          + r.mancano.map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('') + '</ul></div>';
+          + b.mancano.map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('') + '</ul></div>';
       } else {
         h += '<div class="cp-manca vt-col ok cp-tutto-ok"><h3>Nel preventivo ci sono tutti i lavori</h3><p>Non manca nessuno dei passaggi qui sotto.</p></div>';
       }
     }
-    if (r.da_chiarire && r.da_chiarire.length) {
+    if (b.da_chiarire && b.da_chiarire.length) {
       h += '<div class="cp-chiari vt-col"><h3>Il preventivo non dice come verrà fatto</h3>'
         + '<p>Fatti scrivere questi dettagli prima di firmare: se non sono scritti, l\'impresa può farli nel modo più semplice.</p><ul>'
-        + r.da_chiarire.map(function (d) { return '<li><b>' + esc(d.voce) + '</b> — non dice ' + esc(d.manca) + '.<small>Chiedi: ' + esc(d.domanda) + '</small></li>'; }).join('')
+        + b.da_chiarire.map(function (d) { return '<li><b>' + esc(d.voce) + '</b> — non dice ' + esc(d.manca) + '.<small>Chiedi: ' + esc(d.domanda) + '</small></li>'; }).join('')
         + '</ul></div>';
     }
-    h += '<div class="cp-due"><div class="vt-col"><h3>I lavori, in ordine</h3><ol>' + r.passaggi.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ol></div>'
-      + '<div class="vt-col ok"><h3>Come deve venire</h3><ul>' + r.come_deve_venire.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul></div></div>';
+    h += '<div class="cp-due"><div class="vt-col"><h3>I lavori, in ordine</h3><ol>' + b.passaggi.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ol></div>'
+      + '<div class="vt-col ok"><h3>Come deve venire</h3><ul>' + b.come_deve_venire.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul></div></div>';
+    return h;
+  }
+  function etichette(b, conPrev) {
+    var t = '';
+    if (conPrev && !b.incompleto) t += b.mancano.length ? '<span class="cp-bl-man">' + (b.mancano.length === 1 ? 'manca 1' : 'mancano ' + b.mancano.length) + '</span>' : '<span class="cp-bl-ok">c\'è tutto</span>';
+    if (b.da_chiarire && b.da_chiarire.length) t += '<span class="cp-bl-dom">' + (b.da_chiarire.length === 1 ? '1 domanda' : b.da_chiarire.length + ' domande') + '</span>';
+    return t;
+  }
+  function blocchiHtml(r) {
+    var conPrev = !!(r.voci && r.voci.length), bl = r.blocchi || [];
+    if (bl.length === 1) return bloccoDentro(bl[0], conPrev);
+    var man = bl.reduce(function (s, b) { return s + (b.incompleto ? 0 : b.mancano.length); }, 0);
+    var h = '<div class="cp-lavori"><h3>Nel preventivo ci sono ' + bl.length + ' lavori</h3><p>'
+      + (conPrev ? (man ? 'In tutto mancano ' + man + (man === 1 ? ' voce' : ' voci') + '. ' : 'Non manca nessun passaggio. ') : '')
+      + 'Tocca un lavoro per aprirlo.</p></div>';
+    bl.forEach(function (b, i) {
+      h += '<details class="cp-blocco" data-n="' + i + '"><summary><span class="cp-bl-nome">' + esc(b.lavoro) + '</span><span class="cp-bl-tag">' + etichette(b, conPrev) + '</span></summary>'
+        + '<div class="cp-bl-dentro">' + bloccoDentro(b, conPrev) + '</div></details>';
+    });
+    return h;
+  }
+
+  function disegna() {
+    var r = stato.risposta, h = '';
+    var tanti = r.blocchi && r.blocchi.length > 1;
+    $('cp-nota').textContent = (r.voci && r.voci.length ? 'IL TUO PREVENTIVO' : 'IL TUO LAVORO') + ' · ' + String(r.lavoro || '').toUpperCase();
+    $('cp-titolo').textContent = 'Il tuo Capitolato TrovaImpresa';
+    $('cp-intro').textContent = r.voci && r.voci.length ? (tanti ? 'Abbiamo diviso il preventivo lavoro per lavoro e controllato ogni voce.' : 'Abbiamo controllato il preventivo voce per voce.')
+      : 'Quando ricevi il preventivo, caricalo qui: ti diciamo cosa manca e se il prezzo è in linea.';
+    h += blocchiHtml(r);
     h += riquadroPrezzo(r);
     h += '<p class="cp-tecnico">Serve a controllare il preventivo. Per lavori grandi non sostituisce il capitolato del tuo tecnico. <a href="/cerca-professionisti.html">Trova un geometra o un ingegnere &rarr;</a></p>';
     h += '<p class="cp-restano">Oggi puoi fare ancora ' + r.restano + (r.restano === 1 ? ' capitolato.' : ' capitolati.') + '</p>';
@@ -196,16 +225,20 @@
     function spazio(n) { y += n || 3; }
     riga('Capitolato TrovaImpresa', 20, true, '#ff8800'); spazio(1);
     riga(r.lavoro + ' - ' + TIPI[r.tipo] + ' - ' + new Date().toLocaleDateString('it-IT'), 12, true); spazio(4);
-    if (r.voci && r.voci.length) {
-      riga(r.mancano.length ? 'Nel preventivo mancano queste voci' : 'Nel preventivo ci sono tutti i lavori', 14, true);
-      r.mancano.forEach(function (m) { riga('-  ' + m); }); spazio(4);
-      if (r.da_chiarire && r.da_chiarire.length) {
-        riga('Il preventivo non dice come verra\' fatto', 14, true);
-        r.da_chiarire.forEach(function (d) { riga('-  ' + d.voce + ': non dice ' + d.manca + '. Chiedi: ' + d.domanda); }); spazio(4);
+    var conPrev = !!(r.voci && r.voci.length), bl = r.blocchi || [], tanti = bl.length > 1;
+    bl.forEach(function (b) {
+      if (tanti) { if (y > 250) { doc.addPage(); y = 18; } riga(b.lavoro, 16, true, '#ff8800'); spazio(2); }
+      if (conPrev && !b.incompleto) {
+        riga(b.mancano.length ? 'Nel preventivo mancano queste voci' : 'Nel preventivo ci sono tutti i lavori', 14, true);
+        b.mancano.forEach(function (m) { riga('-  ' + m); }); spazio(4);
       }
-    }
-    riga('I lavori, in ordine', 14, true); r.passaggi.forEach(function (p, i) { riga((i + 1) + '.  ' + p); }); spazio(4);
-    riga('Come deve venire', 14, true); r.come_deve_venire.forEach(function (p) { riga('-  ' + p); }); spazio(4);
+      if (b.da_chiarire && b.da_chiarire.length) {
+        riga('Il preventivo non dice come verra\' fatto', 14, true);
+        b.da_chiarire.forEach(function (d) { riga('-  ' + d.voce + ': non dice ' + d.manca + '. Chiedi: ' + d.domanda); }); spazio(4);
+      }
+      riga('I lavori, in ordine', 14, true); b.passaggi.forEach(function (p, i) { riga((i + 1) + '.  ' + p); }); spazio(4);
+      riga('Come deve venire', 14, true); b.come_deve_venire.forEach(function (p) { riga('-  ' + p); }); spazio(tanti ? 8 : 4);
+    });
     if (r.voci && r.voci.length) {
       var c = confronta(r, stato.metri);
       riga('Il prezzo, confrontato col prezzario ' + r.regione + ' ' + r.anno, 14, true);
@@ -220,6 +253,31 @@
     }
     spazio(6); riga('Fatto gratis su trovaimpresa.com/capitolato', 9, false, '#5f6c7b');
     doc.save('capitolato-trovaimpresa.pdf');
+  }
+
+  /* ---------- le due chiamate (20 dic 2026) ----------
+     1. 'leggi': Emilia legge il preventivo (qui si conta la prova);
+     2. 'blocchi': un blocco per lavoro + il prezzario. Se va male si riprova
+        UNA volta da sola (non conta prove: porta il pacco firmato). */
+  function chiama(corpo, testa) {
+    return fetch('/.netlify/functions/capitolato', { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, testa || {}), body: JSON.stringify(corpo) })
+      .then(function (r) { return r.json().catch(function () { return { error: 'Risposta non valida, riprova.', riprova: r.status >= 500 }; }); })
+      .catch(function () { return { error: 'Connessione persa. Riprova.', riprova: true }; });
+  }
+  function dueFasi(corpo, testa, scrivi) {
+    return chiama(corpo, testa).then(function (a) {
+      if (!a || !a.ok) return a;
+      var l = a.lavori || [];
+      if (scrivi) scrivi(l.length > 1 ? 'Emilia ha trovato ' + l.length + ' lavori: ' + l.join(', ') + '. Ora controlla ogni lavoro… ancora una ventina di secondi.'
+        : 'Emilia ha letto il preventivo. Ora controlla i passaggi… ancora una ventina di secondi.');
+      var seconda = { fase: 'blocchi', pacco: a.pacco, firma: a.firma };
+      return chiama(seconda, testa).then(function (b) { return b && !b.ok && b.riprova ? chiama(seconda, testa) : b; }).then(function (b) {
+        if (!b || !b.ok) return { error: (b && b.error) || 'Emilia non è riuscita a finire. Riprova.' };
+        var r = Object.assign({}, a, { blocchi: b.blocchi, voci: b.voci, confronto: b.confronto });
+        delete r.pacco; delete r.firma;
+        return r;
+      });
+    });
   }
 
   /* ---------- i pulsanti ---------- */
@@ -256,10 +314,8 @@
       $('cp-dentro').innerHTML = '<div class="cp-attesa">Emilia sta leggendo il preventivo… ci vogliono circa 20 secondi.</div>';
       $('cp-nota').textContent = 'UN ATTIMO'; $('cp-intro').textContent = '';
       $('risultato').scrollIntoView({ behavior: 'smooth' });
-      fetch('/.netlify/functions/capitolato', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ tipo: stato.tipo, regione: 'Lazio', file: stato.file.map(function (f) { return { tipo: f.tipo, dati: f.dati }; }), testo: stato.file.length ? '' : testo, dispositivo: dispositivo() })
-      }).then(function (r) { return r.json().catch(function () { return { error: 'Risposta non valida, riprova.' }; }); })
+      var corpo = { fase: 'leggi', tipo: stato.tipo, regione: 'Lazio', file: stato.file.map(function (f) { return { tipo: f.tipo, dati: f.dati }; }), testo: stato.file.length ? '' : testo, dispositivo: dispositivo() };
+      dueFasi(corpo, {}, function (msg) { $('cp-dentro').innerHTML = '<div class="cp-attesa">' + esc(msg) + '</div>'; })
         .then(function (d) {
           attesa(false);
           if (!d || !d.ok) {
@@ -269,11 +325,6 @@
           }
           stato.risposta = d; stato.metri = {};
           disegna();
-        })
-        .catch(function () {
-          attesa(false);
-          $('cp-nota').textContent = 'NON È ANDATA';
-          $('cp-dentro').innerHTML = '<div class="cp-attesa">Connessione persa. Riprova.</div>';
         });
     });
     $('cp-dentro').addEventListener('click', function (e) {
@@ -289,7 +340,7 @@
   }
   /* 19 dic 2026 — il capitolato PER LE IMPRESE (js/capitolato-impresa.js, gestionale e
      pannelli) usa QUESTI pezzi: il conto e la lettura dei file stanno in un posto solo. */
-  window.capitolatoConto = { confronta: confronta, esito: esito, netto: netto, MEDIA_PCT: MEDIA_PCT, leggiFoto: leggiFoto, leggiPdf: leggiPdf, latino: latino };
+  window.capitolatoConto = { confronta: confronta, esito: esito, netto: netto, MEDIA_PCT: MEDIA_PCT, leggiFoto: leggiFoto, leggiPdf: leggiPdf, latino: latino, dueFasi: dueFasi };
   /* la pagina capitolato.html c'e' solo li': altrove questo file da' solo i pezzi */
   function parti() { if (document.getElementById('cp-modulo')) avvia(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', parti); else parti();

@@ -8,19 +8,29 @@
 //  D. senza token il «preventivo» scritto viene ignorato (solo le imprese);
 //  E. la quarta prova dello stesso utente → 429 e si restituisce;
 //  F. i clienti (senza token) contano ancora per telefono/ip.
+//  20 dic 2026 — CAPITOLATO A BLOCCHI (due fasi, per stare nei 30 s di Netlify):
+//  I. fase 'leggi': una sola chiamata AI, torna i lavori, il pacco e la firma;
+//  J. fase 'blocchi': un blocco per lavoro, TUTTI INSIEME, e niente prove contate;
+//  K. pacco cambiato, firma sbagliata o scaduto → 403;
+//  L. al massimo 6 blocchi, doppioni via, nome dettato riconosciuto;
+//  M. blocco dettato: passaggi e risultati di Alex, «mancano» solo fra i passaggi;
+//  N. dettato senza preventivo: l'AI non serve;
+//  O. un blocco che fallisce: il dettato resta (incompleto), l'altro sparisce; tutti → 502.
 // Uso: node tools/banco-capitolato-imprese.mjs   → BANCO OK / ROSSO
 process.env.SUPABASE_URL = 'https://finto.supabase.co';
 process.env.SUPABASE_SERVICE_KEY = 'servizio';
 process.env.ANTHROPIC_API_KEY = 'chiave';
 
 const conti = {}; let segnati = [], restituiti = [], aiTesti = [];
-const LETTURA = { e_preventivo: true, lavoro: 'Pitturare casa', passaggi: ['Spostare i mobili', 'Prima mano'], come_deve_venire: ['Colore uguale'], mancano: ['Spostare i mobili'], voci: [{ n: 1, testo: 'Tinteggiatura', quantita: 85, unita: 'm²', importo: 510, parole: ['tinteggiatura'] }], totale: 510, iva: 'esclusa', aliquota_iva: 22, a_corpo: false };
+let LETTURA = { e_preventivo: true, lavoro: 'Pitturare casa', lavori: [{ lavoro: 'Pitturare casa', dettato: '' }], voci: [{ n: 1, testo: 'Tinteggiatura', quantita: 85, unita: 'm²', importo: 510, parole: ['tinteggiatura'] }], totale: 510, iva: 'esclusa', aliquota_iva: 22, a_corpo: false };
+let BLOCCO = () => ({ passaggi: ['Spostare i mobili', 'Prima mano'], come_deve_venire: ['Colore uguale'], mancano: ['Spostare i mobili', 'Una cosa inventata'], da_chiarire: [] });
+let aiBlocchi = [], aiAttesa = 0, aiRompi = () => false;
 globalThis.fetch = async (url, o = {}) => {
   url = String(url);
   const json = (d, st = 200) => new Response(JSON.stringify(d), { status: st, headers: { 'Content-Type': 'application/json' } });
   if (url.includes('/auth/v1/user')) {
     const a = (o.headers && (o.headers.Authorization || o.headers.authorization)) || (o.headers && o.headers.get && o.headers.get('Authorization')) || '';
-    return /buono/.test(a) ? json({ id: 'utente-1', aud: 'authenticated' }) : json({ msg: 'invalid' }, 401);
+    const m = a.match(/buono(\d*)/); return m ? json({ id: 'utente-' + (m[1] || '1'), aud: 'authenticated' }) : json({ msg: 'invalid' }, 401);
   }
   if (url.includes('/rpc/capitolato_segna')) {
     const b = JSON.parse(o.body); segnati.push(b);
@@ -32,7 +42,14 @@ globalThis.fetch = async (url, o = {}) => {
   if (url.includes('/rpc/capitolato_candidati')) return json([]);
   if (url.includes('/rest/v1/capitolato_lavori')) return json(null, 201);
   if (url.includes('api.anthropic.com')) {
-    const b = JSON.parse(o.body); aiTesti.push(b.messages[0].content.filter(c => c.type === 'text').map(c => c.text).join('\n'));
+    const b = JSON.parse(o.body); const t = b.messages[0].content.filter(c => c.type === 'text').map(c => c.text).join('\n');
+    if (/scegli la voce/i.test(b.system)) return json({ content: [{ type: 'text', text: '{"scelte":[]}' }] });
+    if (/UN lavoro edile/.test(b.system)) {
+      aiBlocchi.push({ t, s: b.system }); if (aiAttesa) await new Promise(r => setTimeout(r, aiAttesa));
+      if (aiRompi(t)) return json({ error: 'giu' }, 500);
+      return json({ content: [{ type: 'text', text: JSON.stringify(BLOCCO(t)) }] });
+    }
+    aiTesti.push(t);
     return json({ content: [{ type: 'text', text: JSON.stringify(LETTURA) }] });
   }
   throw new Error('fetch inatteso ' + url);
@@ -51,7 +68,7 @@ let r = await chiama({ preventivo: PREV, dispositivo: 'tel-1' }, 'buono'); let d
 ok(r.status === 200 && d.ok, 'A impresa col token: risposta 200');
 ok(segnati[0]._dispositivo === 'U:utente-1' && segnati[0]._ip === 'U:utente-1', 'A il tetto si conta per utente (U:utente-1)');
 ok(/scritto nel gestionale:\n.*Tinteggiatura pareti/s.test(aiTesti[0]), 'C il preventivo scritto arriva all\'AI con gli a capo');
-ok(d.mancano.length === 1 && d.voci.length === 1, 'C conta come preventivo (mancano e voci restano)');
+ok(d.mancano.length === 1 && d.mancano[0] === 'Spostare i mobili' && d.voci.length === 1, 'C conta come preventivo (mancano e voci restano; la voce inventata buttata)');
 ok(d.restano === 2, 'A restano 2');
 // B
 segnati = []; r = await chiama({ preventivo: PREV }, 'cattivo'); d = await r.json();
@@ -68,20 +85,21 @@ await chiama({ preventivo: PREV }, 'buono'); await chiama({ preventivo: PREV }, 
 restituiti = []; r = await chiama({ preventivo: PREV }, 'buono'); d = await r.json();
 ok(r.status === 429 && restituiti.length === 1 && restituiti[0]._dispositivo === 'U:utente-1', 'E la quarta prova dell\'utente: 429 e restituita');
 
-// G regola PITTURA: niente domanda su cosa il preventivo scrive già
+// G regola PITTURA: niente domanda su cosa il preventivo scrive già (ora sta nel blocco)
 {
-  const { pulisciLettura } = await import('../netlify/functions/capitolato.mjs');
+  const { pulisciBlocco } = await import('../netlify/functions/capitolato.mjs');
   const dom = [
     { voce: 'Tinteggiatura', manca: 'come si stende', domanda: 'a rullo, a pennello o a spruzzo?' },
     { voce: 'Tinteggiatura', manca: 'che pittura', domanda: 'semilavabile, lavabile, traspirante o antimuffa?' },
     { voce: 'Facciata', manca: 'che pittura', domanda: 'al quarzo o ai silicati?' }
   ];
-  const l1 = pulisciLettura({ voci: [{ testo: 'Tinteggiatura pareti con pittura lavabile a rullo' }, { testo: 'Pittura facciata' }], da_chiarire: dom });
+  const bl = { lavoro: 'Pitturare', dettato: '' };
+  const l1 = pulisciBlocco({ passaggi: ['a'], da_chiarire: dom }, bl, [{ testo: 'Tinteggiatura pareti con pittura lavabile a rullo' }, { testo: 'Pittura facciata' }], true);
   ok(l1.da_chiarire.length === 1 && /quarzo/.test(l1.da_chiarire[0].domanda), 'G «lavabile a rullo»: non chiede stesura né tipo interni, chiede la facciata');
-  const l2 = pulisciLettura({ voci: [{ testo: 'Tinteggiatura pareti' }], da_chiarire: dom });
+  const l2 = pulisciBlocco({ passaggi: ['a'], da_chiarire: dom }, bl, [{ testo: 'Tinteggiatura pareti' }], true);
   ok(l2.da_chiarire.length === 3, 'G preventivo che non dice niente: le 3 domande restano');
-  const l3 = pulisciLettura({ voci: [], da_chiarire: dom });
-  ok(l3.da_chiarire.length === 3, 'G senza preventivo il filtro non tocca niente');
+  const l3 = pulisciBlocco({ passaggi: ['a'], da_chiarire: dom }, bl, [], false);
+  ok(l3.da_chiarire.length === 0, 'G senza preventivo niente domande');
 }
 
 // H ogni lavoro dettato da Alex ha un risultato per ogni passaggio
@@ -92,5 +110,65 @@ ok(r.status === 429 && restituiti.length === 1 && restituiti[0]._dispositivo ===
   ok(k.length === 18 && !storti.length && Object.keys(RISULTATI_ALEX).length === 18, 'H 18 lavori, ognuno con i suoi risultati' + (storti.length ? ' — storti: ' + storti.join(', ') : ''));
 }
 
+// ---------- I-O: il capitolato A BLOCCHI ----------
+const M = await import('../netlify/functions/capitolato.mjs');
+const leggi = async (corpo, tok) => { const r = await chiama(Object.assign({ fase: 'leggi' }, corpo), tok); return { r, d: await r.json() }; };
+const blocchi = async (d) => { const r = await chiama({ fase: 'blocchi', pacco: d.pacco, firma: d.firma }); return { r, d: await r.json() }; };
+const CONDO = [{ lavoro: 'Facciata', dettato: 'rifare la FACCIATA' }, { lavoro: 'Grondaie', dettato: 'Rifare canali e discendenti (grondaie)' }, { lavoro: 'Ringhiere', dettato: 'Verniciare le ringhiere' }, { lavoro: 'Facciata', dettato: 'Rifare la facciata' }, { lavoro: 'Cancello automatico', dettato: 'cancello inventato' }, { lavoro: 'Frontalini', dettato: 'Rifare i frontalini dei balconi' }, { lavoro: 'Androne', dettato: "Rifare l'androne del condominio" }, { lavoro: 'Piazzale', dettato: 'Rifare il piazzale o il cortile' }, { lavoro: 'Terrazzo', dettato: '' }];
+LETTURA = Object.assign({}, LETTURA, { lavoro: 'Condominio', lavori: CONDO });
+BLOCCO = t => /Il lavoro: Facciata/.test(t) ? { passaggi: ['Inventato'], come_deve_venire: ['x'], mancano: ['Fissativo', 'Inventato', 'Fissativo'], da_chiarire: [{ voce: 'Tinteggiatura', manca: 'che pittura', domanda: 'al quarzo o ai silicati?' }] }
+  : { passaggi: ['Uno', 'Due', 'Tre', 'Quattro'], come_deve_venire: ['Bene'], mancano: ['Due'], da_chiarire: [] };
+// I
+segnati = []; aiTesti = []; aiBlocchi = [];
+let L = await leggi({ preventivo: PREV }, 'buono2');
+ok(L.r.status === 200 && aiTesti.length === 1 && aiBlocchi.length === 0, 'I leggi: una sola chiamata AI, nessun blocco ancora');
+ok(segnati.length === 1 && L.d.restano === 2, 'I leggi: la prova si conta qui (restano 2)');
+ok(typeof L.d.pacco === 'string' && /^[0-9a-f]{64}$/.test(L.d.firma) && L.d.voci.length === 1, 'I leggi: torna voci, pacco e firma');
+// L
+ok(L.d.lavori.length === 6, 'L al massimo 6 blocchi (doppione Facciata tolto) — sono ' + L.d.lavori.length);
+const P = JSON.parse(L.d.pacco);
+ok(P.blocchi[0].dettato === 'Rifare la facciata' && P.blocchi[3].dettato === '' && P.blocchi[3].lavoro === 'Cancello automatico', 'L dettato riconosciuto anche in maiuscolo, quello inventato diventa vuoto');
+// J
+segnati = []; aiBlocchi = []; aiAttesa = 300;
+let t0 = Date.now(); let B = await blocchi(L.d); const ms = Date.now() - t0; aiAttesa = 0;
+ok(B.r.status === 200 && B.d.blocchi.length === 6, 'J blocchi: 6 blocchi');
+ok(segnati.length === 0, 'J blocchi: nessuna prova contata');
+ok(aiBlocchi.length === 6 && ms < 900, 'J i 6 blocchi partono TUTTI INSIEME (' + ms + ' ms con 300 ms a chiamata)');
+ok(aiBlocchi.every(x => /Tinteggiatura/.test(x.t)), 'J ogni blocco vede tutte le righe del preventivo');
+// M
+const F = B.d.blocchi[0];
+ok(F.passaggi.join('|') === M.PASSAGGI_ALEX['Rifare la facciata'].join('|') && F.come_deve_venire.length === F.passaggi.length && /: /.test(F.come_deve_venire[0]), 'M facciata dettata: passaggi e risultati di Alex, quelli dell\'AI buttati');
+ok(F.mancano.join('|') === 'Fissativo', 'M mancano: solo i passaggi veri, senza doppioni');
+ok(/Fissativo/.test(aiBlocchi.find(x => /Il lavoro: Facciata/.test(x.t)).s) , 'M l\'AI riceve i passaggi di Alex del suo blocco');
+ok(B.d.blocchi[3].passaggi.join('|') === 'Uno|Due|Tre|Quattro' && B.d.blocchi[3].mancano.join() === 'Due', 'M lavoro non dettato: passaggi dall\'AI');
+ok(Array.isArray(B.d.voci) && B.d.confronto === 'ok', 'J il prezzario arriva nella stessa risposta');
+// K
+let K = await chiama({ fase: 'blocchi', pacco: L.d.pacco.replace('Facciata', 'Facciatona'), firma: L.d.firma });
+ok(K.status === 403, 'K pacco cambiato → 403');
+K = await chiama({ fase: 'blocchi', pacco: L.d.pacco, firma: 'a'.repeat(64) });
+ok(K.status === 403, 'K firma sbagliata → 403');
+const vecchio = JSON.stringify(Object.assign(JSON.parse(L.d.pacco), { ts: Date.now() - 16 * 60 * 1000 }));
+K = await chiama({ fase: 'blocchi', pacco: vecchio, firma: M.firma(vecchio, 'servizio') });
+ok(K.status === 403, 'K pacco scaduto (16 minuti) → 403');
+ok(!!M.apriPacco(L.d.pacco, L.d.firma, 'servizio', Date.now()), 'K il pacco buono si apre');
+// O
+aiRompi = t => /Il lavoro: (Facciata|Cancello)/.test(t);
+B = await blocchi(L.d);
+ok(B.r.status === 200 && B.d.blocchi.length === 5 && B.d.blocchi[0].incompleto === true && !B.d.blocchi.some(b => b.lavoro === 'Cancello automatico'), 'O blocco rotto: il dettato resta (incompleto), quello non dettato sparisce');
+aiRompi = t => !/Il lavoro: (Facciata|Grondaie|Ringhiere|Frontalini|Androne)/.test(t) || true;
+const soloNuovo = JSON.stringify(Object.assign(JSON.parse(L.d.pacco), { blocchi: [{ lavoro: 'Terrazzo', dettato: '' }] }));
+B = await blocchi({ pacco: soloNuovo, firma: M.firma(soloNuovo, 'servizio') });
+ok(B.r.status === 502 && B.d.riprova === true, 'O tutti i blocchi rotti → 502 con «riprova»');
+aiRompi = () => false;
+// N
+LETTURA = Object.assign({}, LETTURA, { lavori: [{ lavoro: 'Bagno', dettato: 'Rifare il bagno' }] });
+segnati = []; aiBlocchi = [];
+L = await leggi({ testo: 'devo rifare il bagno di casa', dispositivo: 'tel-50' });
+B = await blocchi(L.d);
+ok(L.d.voci.length === 0 && B.d.blocchi.length === 1 && aiBlocchi.length === 0 && B.d.blocchi[0].mancano.length === 0, 'N bagno senza preventivo: niente AI per il blocco, niente mancano');
+// legacy con più lavori: la forma di prima resta (il primo blocco in cima)
+LETTURA = Object.assign({}, LETTURA, { lavori: CONDO.slice(0, 2) });
+r = await chiama({ testo: 'facciata e grondaie', dispositivo: 'tel-51' }); d = await r.json();
+ok(r.status === 200 && d.blocchi.length === 2 && d.passaggi.join('|') === M.PASSAGGI_ALEX['Rifare la facciata'].join('|'), 'pagine vecchie (senza fase): tutto in una volta, il primo blocco anche in cima');
 console.log(rosse ? '\nBANCO ROSSO: ' + rosse : '\nBANCO OK');
 process.exit(rosse ? 1 : 0);

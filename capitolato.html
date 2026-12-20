@@ -718,6 +718,23 @@
 .cp-tecnico a{color:#ff8800;font-weight:700;white-space:nowrap}
 .cp-restano{margin:14px 0 0;font-size:18px;color:#d6e2f4}
 @media(max-width:860px){.cp-metri label{flex-direction:column;align-items:flex-start}.cp-voci li{flex-direction:column;gap:4px}}
+/* 20 dic 2026 — CAPITOLATO A BLOCCHI: un blocco chiuso per lavoro, si apre col dito */
+.cp-lavori{border:2px solid rgba(255,255,255,.55);border-radius:14px;background:rgba(10,42,77,.6);padding:22px 28px;margin:0 0 24px;color:#fff}
+.cp-lavori h3{margin:0 0 6px;font-size:26px}.cp-lavori p{margin:0;font-size:19px;color:#d6e2f4}
+.cp-blocco{border:2px solid rgba(255,255,255,.55);border-radius:14px;background:rgba(10,42,77,.6);margin:0 0 16px;color:#fff}
+.cp-blocco[open]{border-color:#ff8800;box-shadow:0 0 0 1px #ff8800}
+.cp-blocco summary{list-style:none;display:flex;align-items:center;gap:14px;padding:20px 24px;cursor:pointer;font-size:24px;font-weight:800;min-height:44px}
+.cp-blocco summary::-webkit-details-marker{display:none}
+.cp-blocco summary:before{content:"";flex:0 0 auto;width:12px;height:12px;border-right:3px solid #ff8800;border-bottom:3px solid #ff8800;transform:rotate(-45deg);transition:transform .15s}
+.cp-blocco[open] summary:before{transform:rotate(45deg)}
+.cp-bl-nome{flex:1 1 auto;min-width:0}
+.cp-bl-tag{flex:0 0 auto;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.cp-bl-tag span{font-size:17px;font-weight:800;padding:6px 12px;border-radius:999px;white-space:nowrap}
+.cp-bl-man{background:#ff8800;color:#0a2a4d}.cp-bl-dom{background:#7fb2ff;color:#0a2a4d}.cp-bl-ok{border:2px solid #3ddc84;color:#3ddc84}
+.cp-bl-dentro{padding:0 24px 24px}
+.cp-bl-dentro .cp-manca,.cp-bl-dentro .cp-chiari{margin:0 0 18px}
+.cp-bl-incompleto{margin:0 0 14px;font-size:18px;color:#d6e2f4}
+@media(max-width:860px){.cp-blocco summary{flex-wrap:wrap;font-size:21px;padding:18px}.cp-bl-tag{width:100%;justify-content:flex-start;padding-left:26px}.cp-bl-dentro{padding:0 14px 18px}.cp-lavori{padding:20px}}
 </style><section class="fascia vt-fascia" id="risultato">
   <div class="wrap">
     <span class="vt-nota" id="cp-nota">ESEMPIO &middot; PITTURARE CASA</span>
@@ -788,7 +805,7 @@
 </footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
-<script src="/js/capitolato.js?v=1" defer></script>
+<script src="/js/capitolato.js?v=2" defer></script>
 <script src="/cookie-banner.js"></script>
 
 <script src="/js/social-home.js?v=4" defer></script>
