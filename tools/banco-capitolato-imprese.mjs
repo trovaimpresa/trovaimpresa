@@ -16,6 +16,9 @@
 //  M. blocco dettato: passaggi e risultati di Alex, «mancano» solo fra i passaggi;
 //  N. dettato senza preventivo: l'AI non serve;
 //  O. un blocco che fallisce: il dettato resta (incompleto), l'altro sparisce; tutti → 502.
+//  P. ogni blocco riceve a parte le SUE righe e le altre (prova dal vivo: le domande scappavano negli altri blocchi);
+//  Q. la stessa domanda in due blocchi resta solo nel primo;
+//  R. prezzario a pezzi da 4 righe, tutti insieme; un pezzo rotto non butta gli altri, e si dice il motivo.
 // Uso: node tools/banco-capitolato-imprese.mjs   → BANCO OK / ROSSO
 process.env.SUPABASE_URL = 'https://finto.supabase.co';
 process.env.SUPABASE_SERVICE_KEY = 'servizio';
@@ -24,7 +27,7 @@ process.env.ANTHROPIC_API_KEY = 'chiave';
 const conti = {}; let segnati = [], restituiti = [], aiTesti = [];
 let LETTURA = { e_preventivo: true, lavoro: 'Pitturare casa', lavori: [{ lavoro: 'Pitturare casa', dettato: '' }], voci: [{ n: 1, testo: 'Tinteggiatura', quantita: 85, unita: 'm²', importo: 510, parole: ['tinteggiatura'] }], totale: 510, iva: 'esclusa', aliquota_iva: 22, a_corpo: false };
 let BLOCCO = () => ({ passaggi: ['Spostare i mobili', 'Prima mano'], come_deve_venire: ['Colore uguale'], mancano: ['Spostare i mobili', 'Una cosa inventata'], da_chiarire: [] });
-let aiBlocchi = [], aiAttesa = 0, aiRompi = () => false;
+let aiBlocchi = [], aiAttesa = 0, aiRompi = () => false, CANDIDATI = false, aiScelte = [], sceltaRompi = () => false;
 globalThis.fetch = async (url, o = {}) => {
   url = String(url);
   const json = (d, st = 200) => new Response(JSON.stringify(d), { status: st, headers: { 'Content-Type': 'application/json' } });
@@ -39,11 +42,15 @@ globalThis.fetch = async (url, o = {}) => {
     return json([{ per_dispositivo: conti[k1], per_ip: conti[k2], totale: conti.T }]);
   }
   if (url.includes('/rpc/capitolato_restituisci')) { const b = JSON.parse(o.body); restituiti.push(b); conti['D:' + b._dispositivo]--; conti['IP:' + b._ip]--; conti.T--; return json(null); }
-  if (url.includes('/rpc/capitolato_candidati')) return json([]);
+  if (url.includes('/rpc/capitolato_candidati')) { const b = JSON.parse(o.body); return json(CANDIDATI ? b._cerche.map(c => ({ n: c.n, codice: 'X' + c.n, descrizione: 'voce ' + c.n, unita: 'm²', prezzo: 10 })) : []); }
   if (url.includes('/rest/v1/capitolato_lavori')) return json(null, 201);
   if (url.includes('api.anthropic.com')) {
     const b = JSON.parse(o.body); const t = b.messages[0].content.filter(c => c.type === 'text').map(c => c.text).join('\n');
-    if (/scegli la voce/i.test(b.system)) return json({ content: [{ type: 'text', text: '{"scelte":[]}' }] });
+    if (/scegli la voce/i.test(b.system)) {
+      const righe = JSON.parse(t); aiScelte.push(righe.map(r => r.n));
+      if (sceltaRompi(righe)) return json({ error: 'scelta giu' }, 529);
+      return json({ content: [{ type: 'text', text: JSON.stringify({ scelte: righe.map(r => ({ n: r.n, k: 'a' })) }) }] });
+    }
     if (/UN lavoro edile/.test(b.system)) {
       aiBlocchi.push({ t, s: b.system }); if (aiAttesa) await new Promise(r => setTimeout(r, aiAttesa));
       if (aiRompi(t)) return json({ error: 'giu' }, 500);
@@ -160,6 +167,34 @@ const soloNuovo = JSON.stringify(Object.assign(JSON.parse(L.d.pacco), { blocchi:
 B = await blocchi({ pacco: soloNuovo, firma: M.firma(soloNuovo, 'servizio') });
 ok(B.r.status === 502 && B.d.riprova === true, 'O tutti i blocchi rotti → 502 con «riprova»');
 aiRompi = () => false;
+// P + L (numeri dei lavori dopo i doppioni)
+{
+  const lt = M.pulisciLettura({ lavori: [{ lavoro: 'Facciata', dettato: 'Rifare la facciata' }, { lavoro: 'Facciata bis', dettato: 'Rifare la facciata' }, { lavoro: 'Grondaie', dettato: '' }],
+    voci: [{ testo: 'Tinteggiatura facciata', lavoro: 1 }, { testo: 'Intonaco', lavoro: 2 }, { testo: 'Canali in rame', lavoro: 3 }, { testo: 'Ponteggio', lavoro: 9 }] });
+  ok(lt.blocchi.length === 2 && lt.voci.map(v => v.lavoro).join() === '1,1,2,1', 'L i numeri delle voci seguono i blocchi dopo i doppioni (' + lt.voci.map(v => v.lavoro).join() + ')');
+  const pac = JSON.stringify({ ts: Date.now(), tipo: 'condominio', regione: 'Lazio', haPrev: true, note: '', blocchi: lt.blocchi, voci: lt.voci });
+  aiBlocchi = []; BLOCCO = () => ({ passaggi: ['Uno', 'Due', 'Tre', 'Quattro'], come_deve_venire: ['x'], mancano: [], da_chiarire: [{ voce: 'Canali', manca: 'il materiale', domanda: 'rame?' }] });
+  const B2 = await blocchi({ pacco: pac, firma: M.firma(pac, 'servizio') });
+  const tf = aiBlocchi.find(x => /Il lavoro: Facciata/.test(x.t)).t, tg = aiBlocchi.find(x => /Il lavoro: Grondaie/.test(x.t)).t;
+  const mie = s => s.split('Le ALTRE righe')[0];
+  ok(/Tinteggiatura facciata/.test(mie(tf)) && /Ponteggio/.test(mie(tf)) && !/Canali in rame/.test(mie(tf)) && /ALTRE righe[\s\S]*Canali in rame/.test(tf), 'P la facciata ha le sue righe (col ponteggio) e i canali fra le ALTRE');
+  ok(/Canali in rame/.test(mie(tg)) && !/Tinteggiatura/.test(mie(tg)), 'P le grondaie hanno solo la loro riga fra le sue');
+  // Q
+  ok(B2.d.blocchi[0].da_chiarire.length === 1 && B2.d.blocchi[1].da_chiarire.length === 0, 'Q la stessa domanda resta solo nel primo blocco');
+  // R
+  CANDIDATI = true; aiScelte = [];
+  const v9 = Array.from({ length: 9 }, (_, i) => ({ n: i + 1, testo: 'riga ' + (i + 1), lavoro: 1, quantita: 10, unita: 'm²', importo: 100, parole: ['tinteggiatura'] }));
+  const pac9 = JSON.stringify({ ts: Date.now(), tipo: 'privato', regione: 'Lazio', haPrev: true, note: '', blocchi: [{ lavoro: 'Pitturare', dettato: '' }], voci: v9 });
+  let R9 = await blocchi({ pacco: pac9, firma: M.firma(pac9, 'servizio') });
+  ok(aiScelte.length === 3 && aiScelte.map(a => a.length).join() === '4,4,1' && R9.d.voci.filter(v => v.prezzario).length === 9 && R9.d.confronto === 'ok', 'R 9 righe → 3 pezzi (4,4,1), tutte col prezzario');
+  sceltaRompi = righe => righe[0].n === 5;
+  R9 = await blocchi({ pacco: pac9, firma: M.firma(pac9, 'servizio') });
+  ok(R9.d.confronto === 'ok' && R9.d.voci.filter(v => v.prezzario).length === 5 && /529/.test(R9.d.motivo || ''), 'R un pezzo rotto: le altre 5 righe restano, e c\'è il motivo');
+  sceltaRompi = () => true;
+  R9 = await blocchi({ pacco: pac9, firma: M.firma(pac9, 'servizio') });
+  ok(R9.d.confronto === 'non_riuscito' && /529/.test(R9.d.motivo || ''), 'R tutti i pezzi rotti: non_riuscito col motivo');
+  sceltaRompi = () => false; CANDIDATI = false;
+}
 // N
 LETTURA = Object.assign({}, LETTURA, { lavori: [{ lavoro: 'Bagno', dettato: 'Rifare il bagno' }] });
 segnati = []; aiBlocchi = [];
