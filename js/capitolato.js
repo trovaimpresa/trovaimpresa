@@ -39,16 +39,19 @@
     var conImporto = voci.filter(function (x) { return x.imp != null; });
     var tot = { prev: null, rif: null, esito: null, perche: '' };
     if (conImporto.length) {
-      var pari = voci.filter(function (x) { return x.imp != null && x.rif != null; });
+      /* 21 dic 2026 (decisione di Alex): la voce del prezzario che comprende una cosa in piu'
+         (avviso, es. il davanzale con l'isolante) resta nell'elenco ma NON entra nel totale */
+      var pari = voci.filter(function (x) { return x.imp != null && x.rif != null && !x.v.prezzario.avviso; });
+      tot.fuori = voci.filter(function (x) { return x.imp != null && x.rif != null && x.v.prezzario.avviso; }).map(function (x) { return x.v; });
       if (pari.length) {
         tot.prev = pari.reduce(function (s, x) { return s + x.imp; }, 0);
         tot.rif = pari.reduce(function (s, x) { return s + x.rif; }, 0);
-        tot.parziale = pari.length < voci.length;
+        tot.parziale = pari.length + tot.fuori.length < voci.length;
         tot.esito = esito((tot.prev - tot.rif) / tot.rif * 100);
       } else tot.perche = chiediMetri.length ? 'metri' : 'nessuna';
     } else if (r.totale) {
       /* prezzo unico: si confronta solo se TUTTE le voci hanno la voce del prezzario e le misure */
-      if (voci.length && voci.every(function (x) { return x.rif != null; })) {
+      if (voci.length && voci.every(function (x) { return x.rif != null && !x.v.prezzario.avviso; })) {
         tot.prev = netto(r.totale, r);
         tot.rif = voci.reduce(function (s, x) { return s + x.rif; }, 0);
         tot.esito = esito((tot.prev - tot.rif) / tot.rif * 100);
@@ -139,6 +142,7 @@
         + '<div class="cp-esito">Risultato<b>' + esc(parole[t.esito.zona].replace('-', '−')) + '</b></div></div>'
         + '<div class="cp-barra"><span' + (t.esito.zona === 'basso' ? ' class="qui"' : '') + '>Più basso</span><span' + (t.esito.zona === 'media' ? ' class="qui"' : '') + '>Nella media</span><span' + (t.esito.zona === 'alto' ? ' class="qui"' : '') + '>Più alto</span></div>';
       if (t.parziale) h += '<p class="cp-restano">Il totale conta solo le voci che si trovano nel prezzario.</p>';
+      (t.fuori || []).forEach(function (v) { h += '<p class="cp-restano">Nel totale non c\'è «' + esc(v.testo) + '»: la voce del prezzario ' + esc(v.prezzario.avviso) + '.</p>'; });
     } else {
       var perche = { metri: 'Per confrontare il prezzo servono le misure: scrivile qui sotto.', corpo: 'Il preventivo ha un prezzo unico per tutto e non tutte le voci si trovano nel prezzario: il totale non si può confrontare.', nessuna: 'Nel preventivo non abbiamo trovato prezzi da confrontare con le voci del prezzario.' };
       h += '<p class="vt-vuoto">' + esc(perche[t.perche] || perche.nessuna) + '</p>';
@@ -261,6 +265,7 @@
       riga('Il prezzo, confrontato col prezzario ' + r.regione + ' ' + r.anno, 14, true);
       if (c.tot.esito) {
         var z = c.tot.esito; riga('Preventivo ' + euro(c.tot.prev) + ' - Prezzario ' + euro(c.tot.rif) + ' - ' + (z.zona === 'media' ? 'nella media' : (z.pct > 0 ? '+' : '') + z.pct + '% ' + (z.zona === 'alto' ? 'piu alto' : 'piu basso')), 11, true);
+        (c.tot.fuori || []).forEach(function (v) { riga('Nel totale non c\'e "' + v.testo + '": la voce del prezzario ' + v.prezzario.avviso + '.', 10); });
       } else riga('Prezzo non confrontabile (mancano misure o voci nel prezzario).');
       c.voci.filter(function (x) { return x.v.prezzario; }).forEach(function (x) {
         riga('-  ' + x.v.testo + ': prezzario ' + euro2(x.v.prezzario.prezzo) + ' al ' + x.v.prezzario.unita + ' (voce ' + x.v.prezzario.codici.join(', ') + ')' + (x.v.prezzario.avviso ? ' - ' + x.v.prezzario.avviso : '') + (x.esito ? ' - ' + (x.esito.zona === 'media' ? 'nella media' : (x.esito.pct > 0 ? '+' : '') + x.esito.pct + '%') : ''), 10);

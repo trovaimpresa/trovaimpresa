@@ -260,6 +260,7 @@ ${passaggiFissi ? '- "passaggi" e "come_deve_venire": lasciali VUOTI []. I passa
 export const ISTRUZIONI_SCELTA = `Per ogni riga di un preventivo edile ti do delle voci candidate del prezzario della Regione, ognuna con una lettera. Serve per un confronto INDICATIVO del prezzo.
 Scegli la voce che è la stessa LAVORAZIONE della riga (stessa cosa fatta, stesso materiale principale, stessa unità di misura).
 - Le differenze di dettaglio vanno bene e scegli la più vicina: numero di mani, tipo o marca di pittura, interni/esterni se la riga non lo dice, spessori simili.
+- Se la riga NON chiede un prodotto speciale (ecobiocompatibile, naturale, antimuffa, antibatterica, termoriflettente, anticondensa, ignifuga, intumescente, fotocatalitica…), scegli SOLO le voci col prodotto normale e lascia fuori quelle col prodotto speciale.
 - Se più voci sono ugualmente vicine perché la riga non dice il dettaglio che le distingue, metti tutte le loro lettere separate da virgola ("a,b,g").
 - Deve essere anche lo stesso OGGETTO: rimozione di pavimento ≠ rimozione di infissi, stuccatura di pareti ≠ stuccatura di lastre di cartongesso, rasatura armata del cappotto ≠ rasatura di intonaci, macerie ≠ terre e rocce da scavo, guaina impermeabile ≠ guaina dei cavi elettrici.
 - NON va bene: un'altra lavorazione (rimozione ≠ posa, raschiatura ≠ tinteggiatura), una riparazione per la lavorazione nuova, un accessorio per l'oggetto, una voce "per ogni cm in più" o un "compenso" aggiuntivo, un'unità di misura diversa.
@@ -514,6 +515,14 @@ export function apriPacco(pacco, f, segreto, ora) {
    «membrana bituminosa». Quindi, nella STESSA chiamata, si cerca anche con le
    parole girate (la seconda per prima), con n + GIRO. Poi si uniscono per punti. */
 export const GIRO = 1000;
+/* 21 dic 2026: certe voci giuste non cominciano con la lavorazione («Intonaco… idoneo
+   per cappotto e rasatura armata», «Pulitura… mediante idropulitrice»): la ricerca
+   parte dalla prima parola e non le trovava mai. Una TERZA ricerca, con n + 2*GIRO,
+   mette davanti la parola con cui il prezzario comincia quella voce. */
+export const SINONIMI_RICERCA = [
+  [/^(idrolavagg|idropulit|lavaggio|lavare)/, () => ['pulitura', 'idropulitrice']],
+  [/^rasatur/, (tutte) => /armat|rete|cappott/.test(tutte) ? ['intonaco', 'rasatura armata'] : null]
+];
 export function cercheDi(voci, regione) {
   const v1 = (voci || []).filter(v => v.parole && v.parole.length);
   const cerche = v1.map(v => ({ n: v.n, parole: paroleRegione(regione, v.parole), unita: v.unita || null }));  /* 20 dic: l'unita' pesa (m² prima di m) */
@@ -521,13 +530,18 @@ export function cercheDi(voci, regione) {
     const g = v.parole.slice(1).concat(v.parole[0]);
     cerche.push({ n: v.n + GIRO, parole: paroleRegione(regione, g), unita: v.unita || null });
   });
+  v1.forEach(v => {
+    const p0 = String(v.parole[0]).toLowerCase(), tutte = v.parole.join(' ').toLowerCase();
+    const sin = SINONIMI_RICERCA.map(([re, f]) => re.test(p0) ? f(tutte) : null).find(Boolean);
+    if (sin) cerche.push({ n: v.n + 2 * GIRO, parole: paroleRegione(regione, sin.concat(v.parole.slice(1))), unita: v.unita || null });
+  });
   return cerche;
 }
 export function uniscCandidati(grezzi) {
   /* si uniscono per PUNTI (la ricerca girata con «membrana bituminosa» prende piu' punti
      delle guaine dei cavi); a pari punti prima la ricerca normale. Doppioni via, massimo 8. */
   const per = {};
-  (grezzi || []).forEach((c, i) => { const n = +c.n, k = n > GIRO ? n - GIRO : n; (per[k] = per[k] || []).push({ c, pt: +c.punti || 0, g: n > GIRO ? 1 : 0, i }); });
+  (grezzi || []).forEach((c, i) => { const n = +c.n, k = n % GIRO; (per[k] = per[k] || []).push({ c, pt: +c.punti || 0, g: Math.floor(n / GIRO), i }); });
   const out = [];
   Object.keys(per).forEach(k => {
     const visti = {};

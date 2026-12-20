@@ -380,6 +380,16 @@ aiRompi = () => false;
 ok(M.paroleRegione('Lombardia', ['pavimento gres', 'intonaco']).join('|') === 'pavimentazione gres|intonacatura', 'V Lombardia: «pavimento gres» → «pavimentazione gres»');
 ok(M.paroleRegione('Lazio', ['pavimento gres']).join('|') === 'pavimento gres', 'V Lazio: le parole restano come sono');
 ok(M.paroleRegione('Calabria', ['tinteggiatura']).join('|') === 'verniciatura' && M.paroleRegione("Valle d'Aosta", ['tinteggiatura lavabile']).join('|') === 'pittura lavabile' && M.paroleRegione('Friuli-Venezia Giulia', ['tinteggiatura']).join('|') === 'idropittura', 'W Calabria «verniciatura», Valle d\'Aosta «pittura» (come scrivono i loro prezzari)');
+// Z (21 dic 2026): voce normale se la riga non chiede un prodotto speciale (Palermo: niente «ecobiocompatibile»)
+ok(/Se la riga NON chiede un prodotto speciale \(ecobiocompatibile[^)]*\), scegli SOLO le voci col prodotto normale/.test(M.ISTRUZIONI_SCELTA), 'Z istruzioni: senza prodotto speciale si sceglie la voce normale');
+// Z: terza ricerca coi sinonimi (rasatura armata → «Intonaco…», idrolavaggio → «Pulitura… idropulitrice»)
+{
+  const ce = M.cercheDi([{ n: 5, parole: ['rasatura', 'armata', 'rete'], unita: 'm²' }, { n: 6, parole: ['idrolavaggio', 'facciata'], unita: 'm²' }, { n: 7, parole: ['rasatura', 'pareti'], unita: 'm²' }], 'Emilia-Romagna');
+  const terze = ce.filter(c => c.n > 2 * M.GIRO);
+  ok(terze.length === 2 && terze.some(c => c.n === 5 + 2 * M.GIRO && c.parole[0] === 'intonaco' && c.parole.includes('rasatura armata')) && terze.some(c => c.n === 6 + 2 * M.GIRO && c.parole[0] === 'pulitura' && c.parole.includes('facciata')), 'Z terza ricerca: «intonaco… rasatura armata» e «pulitura idropulitrice», non per la rasatura semplice');
+  const un = M.uniscCandidati([{ n: 5, codice: 'R1', punti: 530 }, { n: 5 + M.GIRO, codice: 'R2', punti: 440 }, { n: 5 + 2 * M.GIRO, codice: 'A08.016.033', punti: 530 }, { n: 5 + 2 * M.GIRO, codice: 'R1', punti: 540 }]);
+  ok(un.length === 3 && un.every(c => c.n === 5) && un.some(c => c.codice === 'A08.016.033'), 'Z unione: la terza ricerca torna sulla riga giusta, senza doppioni');
+}
 // N
 LETTURA = Object.assign({}, LETTURA, { lavori: [{ lavoro: 'Bagno', dettato: 'Rifare il bagno' }] });
 segnati = []; aiBlocchi = [];

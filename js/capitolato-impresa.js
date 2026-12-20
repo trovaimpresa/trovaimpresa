@@ -56,7 +56,7 @@
   }
   /* 20 dic 2026 — l'elenco delle province (per «In che provincia è il lavoro?») */
   function province() { return script('/js/province-italia.js?v=1', function () { return !!window.PROVINCE_ITALIA; }); }
-  function conto() { return script('/js/capitolato.js?v=4', function () { return !!(window.capitolatoConto && window.capitolatoConto.dueFasi); }); }
+  function conto() { return script('/js/capitolato.js?v=5', function () { return !!(window.capitolatoConto && window.capitolatoConto.dueFasi); }); }
   function jspdf() { return script('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js', function () { return !!(window.jspdf && window.jspdf.jsPDF); }); }
 
   /* ---------- lo stile (una volta sola) ---------- */
@@ -160,6 +160,7 @@
         h += '<p>Tu ' + euro(t.prev) + ', prezzario Regione ' + esc(r.regione) + ' ' + r.anno + ' ' + euro(t.rif) + ' (senza IVA).'
           + (t.esito.zona === 'basso' ? ' Controlla di non lavorare in perdita.' : '') + '</p>';
         if (t.parziale) h += '<p>Il totale conta solo le voci che si trovano nel prezzario.</p>';
+        (t.fuori || []).forEach(function (v) { h += '<p>Nel totale non c\'è «' + esc(v.testo) + '»: la voce del prezzario ' + esc(v.prezzario.avviso) + '.</p>'; });
       } else {
         var perche = { metri: 'Per confrontare il prezzo servono le misure: scrivile qui sotto.', corpo: 'Il preventivo ha un prezzo unico e non tutte le voci sono nel prezzario: il totale non si può confrontare.', nessuna: 'Nel preventivo non abbiamo trovato prezzi da confrontare col prezzario.' };
         h += '<p>' + esc(perche[t.perche] || perche.nessuna) + '</p>';
