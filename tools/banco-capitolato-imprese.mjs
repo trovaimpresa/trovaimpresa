@@ -29,6 +29,9 @@
 //  V. (20 dic 2026 sera) RICERCA PIU' FURBA: alla ricerca arriva l'unità della riga; le parole della
 //     Regione si cambiano anche dentro le parole a più termini. La ricerca vera (SQL) ha il suo
 //     banco: sql/banco-capitolato-ricerca.sql (si lancia su Supabase, deve dire BANCO OK).
+//  X. (20 dic 2026 sera, PROVE DAL VIVO) i passaggi DENTRO la riga non mancano mai (DENTRO_ALEX, frasi uguali
+//     ai passaggi); unità «t»; la voce del prezzario deve avere lo stesso OGGETTO (rimozione pavimento ≠ infissi);
+//     forbice oltre 1,5 volte → niente confronto; ricerca anche con le parole girate (guaina → membrana), una chiamata sola.
 //  W. (20 dic 2026) regioni nuove: Campania, Sicilia 2024, Sardegna, Basilicata, Calabria 2025, Valle d'Aosta;
 //     Trento e Bolzano ognuna col SUO prezzario (non «Trentino-Alto Adige»).
 // Uso: node tools/banco-capitolato-imprese.mjs   → BANCO OK / ROSSO
@@ -126,11 +129,41 @@ ok(r.status === 429 && restituiti.length === 1 && restituiti[0]._dispositivo ===
   ok(l3.da_chiarire.length === 0, 'G senza preventivo niente domande');
 }
 
+// X — le correzioni delle prove dal vivo (20 dic 2026 sera)
+{
+  const M = await import('../netlify/functions/capitolato.mjs');
+  const { PASSAGGI_ALEX, DENTRO_ALEX, pulisciBlocco, unitaNorma, stessoOggetto, attacca, cercheDi, uniscCandidati, GIRO } = M;
+  const storti = Object.keys(DENTRO_ALEX).filter(k => !PASSAGGI_ALEX[k] || DENTRO_ALEX[k].some(p => PASSAGGI_ALEX[k].indexOf(p) < 0));
+  ok(!storti.length, 'X DENTRO_ALEX: ogni frase è un passaggio vero' + (storti.length ? ' — storti: ' + storti.join(', ') : ''));
+  // frontalini «Ripristino frontalini»: battere e malta NON mancano, passivante sì
+  const fr = pulisciBlocco({ mancano: ['Battere il cemento che si stacca', 'Ricostruire con malta da ripristino', 'Passivante sui ferri'] }, { lavoro: 'Frontalini', dettato: 'Rifare i frontalini dei balconi' }, [], true, true);
+  ok(fr.mancano.join('|') === 'Passivante sui ferri', 'X frontalini: mancano solo i passaggi a parte (passivante), non battere/malta');
+  const fi = pulisciBlocco({ mancano: ['Misurare i vani', 'Schiuma e nastri sigillanti', 'Controtelaio (se serve)'] }, { lavoro: 'Finestre', dettato: 'Cambiare le finestre' }, [], true, true);
+  ok(fi.mancano.join('|') === 'Controtelaio (se serve)', 'X finestre: misure e schiuma stanno nella posa');
+  const vu = pulisciBlocco({ mancano: ['Misurare i vani'] }, { lavoro: 'Finestre', dettato: 'Cambiare le finestre' }, [], true, false);
+  ok(vu.mancano.join('|') === 'Misurare i vani', 'X senza righe sue il filtro DENTRO non vale');
+  ok(PASSAGGI_ALEX['Rifare il bagno'].indexOf('Impermeabilizzazione sotto la doccia') === 7, 'X bagno: impermeabilizzazione sotto la doccia dopo il massetto');
+  ok(unitaNorma('t') === 't' && unitaNorma('tonnellate') === 't' && unitaNorma('mq') === 'm²', 'X unità: «t» riconosciuta');
+  ok(!stessoOggetto(['rimozione', 'pavimento', 'sottofondo'], 'Rimozione di infissi di qualsiasi natura, in qualunque piano'), 'X rimozione pavimento ≠ rimozione infissi');
+  ok(stessoOggetto(['rimozione', 'pavimento'], 'Rimozione di pavimento in piastrelle compreso sottofondo'), 'X rimozione pavimento = rimozione pavimento');
+  ok(!stessoOggetto(['stuccatura', 'pareti'], 'STUCCATURA DELLE LASTRE PREFABBRICATE SU TUTTA LA SUPERFICIE'), 'X stuccatura pareti ≠ stuccatura lastre');
+  ok(stessoOggetto(['ponteggio', 'tubi giunti'], 'Ponteggi con sistema a telaio'), 'X prima parola non generica: nessun controllo');
+  ok(stessoOggetto(['tinteggiatura', 'pareti', 'interne'], 'Tinteggiatura con idropittura per interni, su pareti'), 'X tinteggiatura pareti: oggetto trovato');
+  const v = [{ n: 1, testo: 'Trasporto', unita: 'm³', parole: ['trasporto'] }];
+  const lontani = attacca(v, [{ n: 1, codice: 'A', descrizione: 'x', unita: 'm³', prezzo: 33 }, { n: 1, codice: 'B', descrizione: 'y', unita: 'm³', prezzo: 139 }], [{ n: 1, k: 'a,b' }]);
+  const vicini = attacca(v, [{ n: 1, codice: 'A', descrizione: 'x', unita: 'm³', prezzo: 30 }, { n: 1, codice: 'B', descrizione: 'y', unita: 'm³', prezzo: 40 }], [{ n: 1, k: 'a,b' }]);
+  ok(lontani[0].prezzario === null && vicini[0].prezzario && vicini[0].prezzario.prezzo === 35, 'X forbice 33-139 → niente confronto; 30-40 → media 35');
+  const ce = cercheDi([{ n: 3, parole: ['guaina', 'membrana bituminosa'], unita: 'm²' }, { n: 4, parole: ['ponteggio'], unita: null }], 'Trento');
+  ok(ce.length === 3 && ce[2].n === 3 + GIRO && ce[2].parole[0] === 'membrana bituminosa', 'X ricerca girata: «membrana bituminosa» per prima, solo per righe con 2+ parole');
+  const un = uniscCandidati([1,2,3,4,5,6].map(i => ({ n: 3, codice: 'G' + i })).concat([{ n: 3 + GIRO, codice: 'G1' }, { n: 3 + GIRO, codice: 'M1' }, { n: 3 + GIRO, codice: 'M2' }]));
+  ok(un.map(c => c.codice).join() === 'G1,G2,G3,G4,G5,M1,M2,G6' && un.every(c => c.n === 3), 'X unione: 5 normali + le nuove girate, senza doppioni, n giusto');
+}
+
 // H ogni lavoro dettato da Alex ha un risultato per ogni passaggio
 {
   const { PASSAGGI_ALEX, RISULTATI_ALEX, risultatiAlex } = await import('../netlify/functions/capitolato.mjs');
   const k = Object.keys(PASSAGGI_ALEX);
-  const storti = k.filter(n => !risultatiAlex(PASSAGGI_ALEX[n]) || PASSAGGI_ALEX[n].length > 14 || PASSAGGI_ALEX[n].length < 4);
+  const storti = k.filter(n => !risultatiAlex(PASSAGGI_ALEX[n]) || PASSAGGI_ALEX[n].length > 15 || PASSAGGI_ALEX[n].length < 4);
   ok(k.length === 24 && !storti.length && Object.keys(RISULTATI_ALEX).length === 24, 'H 24 lavori, ognuno con i suoi risultati' + (storti.length ? ' — storti: ' + storti.join(', ') : ''));
 }
 

@@ -96,7 +96,7 @@ const MAX_BYTE = 5.5 * 1024 * 1024;            // tutti i file insieme, in base6
 export const PASSAGGI_ALEX = {
   'Pitturare (pareti e soffitti interni)': ['Spostare i mobili', 'Coprire pavimenti e mobili con i teli', 'Carteggiare le pareti', "Dare l'isolante", 'Prima mano', 'Seconda mano', 'Togliere i teli', 'Rimettere a posto i mobili'],
   'Rifare il tetto (manto di tegole)': ['Montare il ponteggio', 'Scendere le tegole', 'Mettere la guaina', 'Rimettere le tegole', 'Fare il colmo'],
-  'Rifare il bagno': ['Smontaggio sanitari', 'Demolizione bagno', 'Rifare impianto idraulico', 'Rifare impianto elettrico', 'Chiusura tracce', 'Ripristino pareti', 'Rifacimento massetto', 'Rasatura e pittura', 'Mattonatura pavimento', 'Rivestimento', 'Stuccatura', 'Montaggio sanitari', 'Montaggio termosifone', 'Portare in discarica i calcinacci'],
+  'Rifare il bagno': ['Smontaggio sanitari', 'Demolizione bagno', 'Rifare impianto idraulico', 'Rifare impianto elettrico', 'Chiusura tracce', 'Ripristino pareti', 'Rifacimento massetto', 'Impermeabilizzazione sotto la doccia', 'Rasatura e pittura', 'Mattonatura pavimento', 'Rivestimento', 'Stuccatura', 'Montaggio sanitari', 'Montaggio termosifone', 'Portare in discarica i calcinacci'],
   'Rifare la facciata': ['Montare il ponteggio', 'Coprire infissi e balconi', "Battere l'intonaco che si stacca", "Rifare l'intonaco dove serve", 'Rasatura con rete', 'Fissativo', 'Prima mano', 'Seconda mano', 'Smontare il ponteggio', 'Pulizia e calcinacci in discarica'],
   'Pitturare le scale del condominio': ['Coprire gradini, corrimano e porte', 'Stuccare crepe e buchi', 'Carteggiare', 'Isolante', 'Prima mano', 'Seconda mano', 'Togliere le protezioni e pulire'],
   'Verniciare le ringhiere': ['Coprire pavimento e muro sotto', 'Togliere ruggine e vernice vecchia', 'Sgrassare', 'Antiruggine', 'Prima mano di smalto', 'Seconda mano di smalto', 'Togliere le protezioni'],
@@ -123,7 +123,7 @@ export const PASSAGGI_ALEX = {
 /* Il RISULTATO di ogni passaggio, scritto con Alex (20 dic 2026). Se i passaggi
    sono i suoi, «Come deve venire» si prende da qui, non dall'AI. */
 export const RISULTATI_ALEX = {
-  'Rifare il bagno': ['Scarichi e tubi tappati, niente acqua che esce', 'Muri e pavimento puliti fino al vivo, niente pezzi vecchi rimasti', 'Tubi nuovi, provati in pressione prima di chiudere', 'Cavi nuovi nei tubi, prese lontane dall\'acqua', 'Tracce chiuse a filo muro, senza gobbe', 'Pareti dritte e a piombo', 'Massetto in piano, con la pendenza verso lo scarico', 'Tutta la parete rasata (uno strato sottile ovunque, non solo sui buchi), liscia, colore uniforme', 'Piastrelle in bolla, fughe dritte e uguali', 'Piastrelle a piombo, tagli puliti attorno a tubi e prese', 'Fughe tra le piastrelle piene e dello stesso colore, niente buchi', 'Sanitari fermi, siliconati, nessuna perdita', 'Termosifone in bolla, scalda tutto, nessuna perdita', 'Cantiere pulito, con il formulario della discarica'],
+  'Rifare il bagno': ['Scarichi e tubi tappati, niente acqua che esce', 'Muri e pavimento puliti fino al vivo, niente pezzi vecchi rimasti', 'Tubi nuovi, provati in pressione prima di chiudere', 'Cavi nuovi nei tubi, prese lontane dall\'acqua', 'Tracce chiuse a filo muro, senza gobbe', 'Pareti dritte e a piombo', 'Massetto in piano, con la pendenza verso lo scarico', 'Guaina o membrana sotto la doccia e sui muri attorno, l\'acqua non passa', 'Tutta la parete rasata (uno strato sottile ovunque, non solo sui buchi), liscia, colore uniforme', 'Piastrelle in bolla, fughe dritte e uguali', 'Piastrelle a piombo, tagli puliti attorno a tubi e prese', 'Fughe tra le piastrelle piene e dello stesso colore, niente buchi', 'Sanitari fermi, siliconati, nessuna perdita', 'Termosifone in bolla, scalda tutto, nessuna perdita', 'Cantiere pulito, con il formulario della discarica'],
   'Pitturare (pareti e soffitti interni)': ['Mobili spostati, niente graffiato', 'Tutto coperto, nastro su prese e infissi', 'Pareti lisce; buchi e crepe stuccati (stuccare = riempire solo buchi e crepe, non tutta la parete)', 'Isolante su tutte le pareti, asciutto prima di pitturare', 'Colore steso ovunque, anche negli angoli', 'Colore pieno, niente aloni o righe', 'Niente macchie su pavimenti, infissi e prese', 'Stanza pulita, mobili al loro posto'],
   'Rifare il tetto (manto di tegole)': ['A norma, con parapetti e reti', 'Tegole buone da parte, rotte buttate', 'Sovrapposta e saldata, senza buchi né bolle', 'In fila, agganciate, rotte cambiate con nuove uguali', "Fermo e sigillato, l'acqua non entra"],
   'Rifare la facciata': ['A norma, con teli verso la strada', 'Niente sporco su finestre e pavimenti', "Resta solo l'intonaco sano", 'Rappezzi a filo, senza gobbe', 'Tutta la facciata coperta da uno strato sottile con la rete dentro, niente crepe', 'Steso su tutta la facciata', 'Colore steso ovunque', 'Colore uguale in tutte le zone, niente macchie', 'Buchi degli ancoraggi chiusi e pitturati', 'Strada e balconi puliti'],
@@ -154,6 +154,40 @@ export function risultatiAlex(passaggi) {
   return r && r.length === PASSAGGI_ALEX[k].length ? PASSAGGI_ALEX[k].map((p, i) => p + ': ' + r[i].charAt(0).toLowerCase() + r[i].slice(1)) : null;
 }
 
+/* 20 dic 2026 sera (prove dal vivo) — I PASSAGGI CHE STANNO DENTRO LA RIGA.
+   Se il preventivo ha almeno una riga di quel lavoro, questi passaggi sono
+   compresi nella lavorazione scritta («fornitura e posa», «ripristino»,
+   «tinteggiatura due mani»…) e NON finiscono mai in «Mancano»: prima l'AI li
+   segnava e il cliente litigava con l'impresa per niente. Se il dubbio c'e'
+   (mobili, protezioni, discarica) lo chiede «Da chiarire», non «Mancano».
+   ⛔ Ogni frase deve essere UGUALE a un passaggio di PASSAGGI_ALEX (lo controlla il banco). */
+export const DENTRO_ALEX = {
+  'Pitturare (pareti e soffitti interni)': ['Spostare i mobili', 'Coprire pavimenti e mobili con i teli', 'Prima mano', 'Seconda mano', 'Togliere i teli', 'Rimettere a posto i mobili'],
+  'Rifare il tetto (manto di tegole)': ['Scendere le tegole', 'Rimettere le tegole', 'Fare il colmo'],
+  'Rifare il bagno': ['Stuccatura'],
+  'Rifare la facciata': ['Coprire infissi e balconi', 'Prima mano', 'Seconda mano', 'Smontare il ponteggio'],
+  'Pitturare le scale del condominio': ['Coprire gradini, corrimano e porte', 'Prima mano', 'Seconda mano', 'Togliere le protezioni e pulire'],
+  'Verniciare le ringhiere': ['Coprire pavimento e muro sotto', 'Sgrassare', 'Prima mano di smalto', 'Seconda mano di smalto', 'Togliere le protezioni'],
+  'Rifare i frontalini dei balconi': ['Battere il cemento che si stacca', 'Pulire i ferri dalla ruggine', 'Ricostruire con malta da ripristino', 'Smontare e pulire'],
+  'Montare il ponteggio': ['Base su terreno piano con basette', 'Ancorare alla facciata', 'Tavole, parapetti e fermapiedi', 'Smontare'],
+  'Rifare la cucina': ['Stuccatura fughe', 'Allacci e prova'],
+  'Parete o controsoffitto in cartongesso': ['Tracciare', 'Montare guide e montanti', 'Avvitare le lastre', 'Nastro e stucco sui giunti'],
+  "Rifare l'impianto elettrico": ['Staccare la corrente e togliere il vecchio', 'Tubi e scatole', 'Passare i cavi'],
+  'Rifare il pavimento': ['Spostare i mobili', 'Posa con colla', 'Tagli e soglie', 'Stuccatura fughe'],
+  'Cappotto termico': ['Profilo di partenza in basso', 'Incollare i pannelli', 'Tasselli', 'Paraspigoli e rete agli angoli delle finestre', 'Smontare il ponteggio e pulire'],
+  'Rifare canali e discendenti (grondaie)': ['Canali e discendenti nuovi', 'Staffe (cicogne)', 'Pendenza dei canali', 'Giunte e testate', 'Montare i discendenti'],
+  'Rifare il piazzale o il cortile': ['Dare le pendenze', 'Giunti nel cemento'],
+  'Impermeabilizzare il terrazzo': ['Primer', 'Risvolti sui muri'],
+  "Rifare l'androne del condominio": ['Protezioni', 'Prima mano', 'Seconda mano'],
+  'Recinzione e cancello': ['Tracciare'],
+  'Cambiare le finestre': ['Misurare i vani', 'Montare le finestre nuove', 'Schiuma e nastri sigillanti', 'Silicone fuori e coprifili dentro'],
+  'Porte interne': ['Misurare i vani', 'Montare telaio e anta', 'Pulizia'],
+  'Caldaia e termosifoni': ["Chiudere gas e acqua, svuotare l'impianto", 'Montare la caldaia nuova', 'Accensione e prova'],
+  'Muri umidi (umidità che sale da terra)': ['Pulire il muro'],
+  "Rifare l'intonaco interno": ['Proteggere pavimenti e infissi', 'Paraspigoli sugli angoli'],
+  'Aprire un vano nel muro': ['Rifinire i bordi']
+};
+
 /* 20 dic 2026 — CAPITOLATO A BLOCCHI. Un preventivo grosso (condominio:
    facciata + canali + ringhiere…) si divide in un BLOCCO per ogni lavoro, al
    massimo 6. Per stare nei 30 secondi di Netlify il lavoro si fa in DUE chiamate:
@@ -181,8 +215,10 @@ Regole:
 ${nomi}
   ⛔ Le voci piccole NON sono un lavoro a parte: ponteggio, pulizia, trasporto, discarica, oneri della sicurezza, permessi stanno dentro il lavoro che servono (il ponteggio di una facciata sta nella facciata). Un ponteggio è un lavoro solo se il preventivo è SOLO il ponteggio.
   ⛔ Più righe dello stesso lavoro (battitura, intonaco, rasatura, tinteggiatura della facciata) sono UN lavoro.
+  ⛔ Davanzali, soglie, lattonerie, battiscopa, coprifili e zoccolini stanno dentro il lavoro principale (i davanzali di un cappotto stanno nel cappotto).
+  ⛔ "dettato" solo se è proprio quel lavoro: "Rifare il pavimento" solo per piastrelle, gres, marmo o cotto (PVC, parquet, laminato, resina → ""). Se il cliente descrive un GUASTO (piove dentro, perde, c'è una crepa, si stacca) e non dice cosa rifare, "dettato" = "" e "lavoro" = "Trovare e riparare …" (es. "Trovare e riparare l'infiltrazione dal tetto").
 - "voci": SOLO se c'è un preventivo, una per ogni riga di lavoro del preventivo, nell'ordine.
-  "testo": la riga com'è scritta, intera (anche "compreso", "incluso", materiali e misure). "lavoro": il numero (1, 2, 3…) del lavoro di "lavori" a cui serve la riga; ponteggio, pulizia, discarica e oneri vanno al lavoro principale. "quantita": il numero delle misure se scritto (es. 85 per 85 mq), altrimenti null. "unita": "m²", "m", "m³", "cad", "kg", "ora" oppure null. "importo": il prezzo TOTALE di quella riga in euro se scritto, altrimenti null (se c'è solo il prezzo unitario e la quantità, moltiplica). "parole": da 2 a 3 parole per cercare la voce nel prezzario della Regione, la PRIMA è la lavorazione come la chiama un tecnico ("tinteggiatura", "rasatura", "demolizione", "massetto", "pavimento", "rivestimento", "intonaco", "guaina", "manto", "ponteggio", "rimozione"), poi il materiale o il tipo ("lavabile", "gres", "tegole"). Se la riga non è una lavorazione (es. "IVA", "sconto", "totale"), non metterla.
+  "testo": la riga com'è scritta, intera (anche "compreso", "incluso", materiali e misure). "lavoro": il numero (1, 2, 3…) del lavoro di "lavori" a cui serve la riga; ponteggio, pulizia, discarica e oneri vanno al lavoro principale. "quantita": quanti mq, metri o pezzi fa QUELLA riga, se scritto (es. 85 per 85 mq), altrimenti null. ⛔ Un numero che conta i pezzi DENTRO la cosa non è la quantità: «quadro con 6 interruttori» = 1 quadro, quantita null. Se una riga a parte dice solo una misura (es. "circa 180 mq"), quella misura è della riga del lavoro: mettila lì, non fare una voce a parte. "unita": "m²", "m", "m³", "cad", "kg", "t", "ora" oppure null. "importo": il prezzo TOTALE di quella riga in euro se scritto, altrimenti null (se c'è solo il prezzo unitario e la quantità, moltiplica). "parole": da 2 a 3 parole per cercare la voce nel prezzario della Regione, la PRIMA è la lavorazione come la chiama un tecnico ("tinteggiatura", "rasatura", "demolizione", "massetto", "pavimento", "rivestimento", "intonaco", "guaina", "manto", "ponteggio", "rimozione"), poi il materiale o il tipo ("lavabile", "gres", "tegole"). Se la riga non è una lavorazione (es. "IVA", "sconto", "totale"), non metterla.
 - "note": SOLO se c'è un preventivo, le frasi del preventivo fuori dalle righe che dicono cosa è compreso o escluso, materiali, modo di lavorare (massimo 400 caratteri), altrimenti "".
 - "totale": il totale del preventivo in euro, null se non c'è. "iva": "inclusa", "esclusa" o "non_detta". "aliquota_iva": la percentuale se scritta (10, 22), altrimenti null.
 - "a_corpo": true se il preventivo dà un solo prezzo per tutto senza misure.
@@ -204,8 +240,8 @@ Regole:
 ${passaggiFissi ? '- "passaggi" e "come_deve_venire": lasciali VUOTI []. I passaggi di questo lavoro sono già scritti:\n' + passaggiFissi.map((p, i) => '  ' + (i + 1) + '. ' + p).join('\n')
     : `- "passaggi": i lavori VERI che fa un'impresa per QUESTO lavoro, in ordine, frasi cortissime e semplici (3-6 parole), da 4 a 14 passaggi. Solo passaggi che un'impresa fa davvero sempre. Niente consigli, niente cose facoltative.
 - "come_deve_venire": da 3 a 6 frasi corte su come si riconosce il lavoro finito bene (cose che il cliente può controllare con gli occhi). Se nei passaggi c'è stuccare o rasare, una frase dice la differenza: stuccare = solo buchi e crepe, rasare = tutta la parete.`}
-- "mancano": SOLO se c'è un preventivo. Ricopia, parola per parola, i passaggi di questo lavoro che NESSUNA riga del preventivo fa. Un passaggio che fa parte normalmente di una riga scritta è COMPRESO e NON manca: le staffe, le giunte e la pendenza stanno dentro «fornitura e posa canali»; le mani di smalto stanno dentro «verniciatura»; la prima e la seconda mano stanno dentro «tinteggiatura due mani». Attenzione anche a "compreso", "incluso", "a regola d'arte". Manca solo un passaggio che si fa a parte e che nessuna riga nomina (es. il fissativo, il passivante sui ferri, la prova con l'acqua). Se hai il dubbio, NON metterlo. Niente che non sia uno dei passaggi.
-- "da_chiarire": SOLO se c'è un preventivo, SOLO per le righe di QUESTO lavoro (mai per le ALTRE righe: lì le domande le fa il blocco di quel lavoro). Una domanda sola per argomento (canali e discendenti insieme). Il cliente si immagina il lavoro fatto al meglio, l'impresa può farlo nel modo più semplice se il preventivo non dice COME verrà fatto. Per le righe che NON dicono un dettaglio che cambia il risultato o il prezzo (finitura della superficie, materiale, spessore, marca o qualità, misure, colore, cosa è compreso: smaltimento, trasporto in discarica, ponteggio, pulizia finale, permessi), scrivi: "voce" = la riga in 2-5 parole, "manca" = cosa non dice, in minuscolo, come continuazione di «non dice …» (es. "la finitura della superficie"), "domanda" = la domanda corta e concreta da fare all'impresa, con le scelte possibili. Al massimo 4, i più importanti prima. ⛔ Mai un dettaglio che il preventivo scrive già. Mai consigli generici.
+- "mancano": SOLO se c'è un preventivo. Ricopia, parola per parola, i passaggi di questo lavoro che NESSUNA riga del preventivo fa. Un passaggio che fa parte normalmente di una riga scritta è COMPRESO e NON manca: le staffe, le giunte e la pendenza stanno dentro «fornitura e posa canali»; le mani di smalto stanno dentro «verniciatura»; la prima e la seconda mano stanno dentro «tinteggiatura due mani». Attenzione anche a "compreso", "incluso", "a regola d'arte". ⛔ Una riga comprende tutto quello che serve per farla: «fornitura e posa» comprende misure, fissaggi, tagli, sigillature e coprifili; «sostituzione» comprende togliere il vecchio; «ripristino» o «rifacimento» comprende togliere la parte rovinata e ricostruire; «tinteggiatura» o «verniciatura» comprende le mani e le protezioni; «tutto compreso» comprende tutto il lavoro scritto. Manca solo un passaggio che si fa a parte e che nessuna riga nomina (es. il fissativo, il passivante sui ferri, la prova con l'acqua). Se hai il dubbio, NON metterlo: se il dubbio conta, fai una domanda in "da_chiarire". Niente che non sia uno dei passaggi.
+- "da_chiarire": SOLO se c'è un preventivo, SOLO per le righe di QUESTO lavoro (mai per le ALTRE righe: lì le domande le fa il blocco di quel lavoro). Una domanda sola per argomento (canali e discendenti insieme). Il cliente si immagina il lavoro fatto al meglio, l'impresa può farlo nel modo più semplice se il preventivo non dice COME verrà fatto. Per le righe che NON dicono un dettaglio che cambia il risultato o il prezzo (finitura della superficie, materiale, spessore, marca o qualità, misure, colore, cosa è compreso: smaltimento, trasporto in discarica, ponteggio, pulizia finale, permessi), scrivi: "voce" = la riga in 2-5 parole, "manca" = cosa non dice, in minuscolo, come continuazione di «non dice …» (es. "la finitura della superficie"), "domanda" = la domanda corta e concreta da fare all'impresa, con le scelte possibili. Al massimo 4, i più importanti prima. ⛔ Mai un dettaglio che il preventivo scrive già. Mai consigli generici. ⛔ Mai una domanda su un passaggio che hai già messo in "mancano": il cliente lo vede già lì.
   ⛔ Regola di Alex sulla PITTURA (interni, esterni, facciate, scale, ringhiere, frontalini): se il preventivo non lo scrive, metti SEMPRE in "da_chiarire", prima degli altri: 1) come si stende: a rullo, a pennello o a spruzzo; 2) che pittura: per esterni al quarzo o ai silicati; per interni semilavabile, lavabile, traspirante o antimuffa; per il ferro che antiruggine e che smalto. ⛔ Chiedi SOLO quello che il preventivo NON scrive.
   ⛔ Regola di Alex STUCCARE / RASARE: stuccare = riempire solo buchi e crepe; rasare = coprire TUTTA la parete con uno strato sottile. Se il preventivo dice solo "stuccatura" delle pareti, chiedi: si stuccano solo buchi e crepe o si rasa tutta la parete? Nelle piastrelle "stuccatura" vuol dire riempire le fughe: lì non chiedere.
   ⛔ Regole di Alex sulle SCELTE. Chiedi SOLO quello che il preventivo NON scrive:
@@ -225,8 +261,9 @@ export const ISTRUZIONI_SCELTA = `Per ogni riga di un preventivo edile ti do del
 Scegli la voce che è la stessa LAVORAZIONE della riga (stessa cosa fatta, stesso materiale principale, stessa unità di misura).
 - Le differenze di dettaglio vanno bene e scegli la più vicina: numero di mani, tipo o marca di pittura, interni/esterni se la riga non lo dice, spessori simili.
 - Se più voci sono ugualmente vicine perché la riga non dice il dettaglio che le distingue, metti tutte le loro lettere separate da virgola ("a,b,g").
+- Deve essere anche lo stesso OGGETTO: rimozione di pavimento ≠ rimozione di infissi, stuccatura di pareti ≠ stuccatura di lastre di cartongesso, rasatura armata del cappotto ≠ rasatura di intonaci, macerie ≠ terre e rocce da scavo, guaina impermeabile ≠ guaina dei cavi elettrici.
 - NON va bene: un'altra lavorazione (rimozione ≠ posa, raschiatura ≠ tinteggiatura), una riparazione per la lavorazione nuova, un accessorio per l'oggetto, una voce "per ogni cm in più" o un "compenso" aggiuntivo, un'unità di misura diversa.
-- Se nessuna è la stessa lavorazione, metti "".
+- Se nessuna è la stessa lavorazione sullo stesso oggetto, metti "". Meglio nessuna voce che una voce sbagliata.
 Rispondi SOLO con JSON: {"scelte":[{"n":1,"k":"a"}]}`;
 
 /* ---- funzioni pure (le prova il banco) ---- */
@@ -238,6 +275,7 @@ export function unitaNorma(u) {
   if (/^(m|ml|mt|metri|metrilineari|metrolineare)$/.test(s)) return 'm';
   if (/^(cad|n|nr|n\.|pz|pezzi|numero|cadauno|a\.?corpo)$/.test(s)) return s.indexOf('corpo') >= 0 ? null : 'cad';
   if (/^(kg)$/.test(s)) return 'kg';
+  if (/^(t|ton|tonn|tonnellata|tonnellate)$/.test(s)) return 't';
   if (/^(ora|ore|h)$/.test(s)) return 'ora';
   return null;
 }
@@ -317,11 +355,13 @@ export function pulisciLettura(d) {
 
 /* la SECONDA fase, un blocco: se il lavoro e' dettato da Alex passaggi e
    risultati sono i suoi (l'AI non li tocca) */
-export function pulisciBlocco(d, blocco, voci, conPreventivo) {
+export function pulisciBlocco(d, blocco, voci, conPreventivo, haRighe) {
   const x = d && typeof d === 'object' ? d : {};
   const fissi = blocco.dettato ? PASSAGGI_ALEX[blocco.dettato] : null;
   const passaggi = fissi ? fissi.slice() : lista(x.passaggi, 16);
-  const ok = {}; passaggi.forEach(p => { ok[chiaveP(p)] = p; });
+  /* ⛔ i passaggi che stanno DENTRO la riga (DENTRO_ALEX) non mancano mai, se il lavoro ha almeno una riga sua */
+  const dentro = {}; if (fissi && haRighe !== false) (DENTRO_ALEX[blocco.dettato] || []).forEach(p => { dentro[chiaveP(p)] = 1; });
+  const ok = {}; passaggi.forEach(p => { if (!dentro[chiaveP(p)]) ok[chiaveP(p)] = p; });
   const come = (fissi && risultatiAlex(fissi)) || lista(x.come_deve_venire, 8);
   return {
     lavoro: blocco.lavoro,
@@ -339,6 +379,24 @@ export function pulisciBlocco(d, blocco, voci, conPreventivo) {
    candidate e con la stessa unita' (o la riga non ne dice una). Se l'AI ne
    sceglie piu' d'una (varianti che la riga non distingue) si tiene la forbice
    min-max e il prezzo medio. */
+/* 20 dic 2026 sera (prove dal vivo): Haiku a volte sceglie un altro OGGETTO
+   («rimozione di pavimento» → «rimozione di infissi»). Se la prima parola e'
+   una lavorazione generica, la voce del prezzario deve nominare almeno una delle
+   altre parole della riga (l'oggetto), se no si butta. */
+const GENERICHE = /^(rimozion|demoliz|smontagg|stuccatur|rasatur|ripristin|fornitur|posa|oneri|trasport|tinteggiat|verniciat|pulizi|pitturaz|smaltiment|carico|noleggi|ricostruz|sostituz|riparaz|esecuzion|realizzaz)/;
+const radice = w => { const t = chiaveP(w).replace(/[àá]/g, 'a').replace(/[èé]/g, 'e').replace(/[ìí]/g, 'i').replace(/[òó]/g, 'o').replace(/[ùú]/g, 'u'); return t.length > 5 ? t.slice(0, Math.max(5, t.length - 3)) : t; };
+const PICCOLE = /^(con|per|del|dei|delle|della|sul|sulla|tipo|compreso|compresa|posa|fornitura|interni|interne|esterni|esterne|vari|varie|nuovo|nuova|nuovi|nuove)$/i;
+export function stessoOggetto(parole, descrizione) {
+  const pp = (parole || []).map(String);
+  if (pp.length < 2 || !GENERICHE.test(chiaveP(pp[0].split(/\s+/)[0]))) return true;
+  const altre = [].concat(...pp.slice(1).map(x => x.split(/[^A-Za-zÀ-ÿ0-9]+/))).filter(w => w.length >= 4 && !PICCOLE.test(w)).map(radice);
+  if (!altre.length) return true;
+  const d = String(descrizione || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  return altre.some(r => new RegExp('(^|[^a-z])' + r).test(d));
+}
+/* forbice troppo larga (il massimo piu' di una volta e mezzo il minimo): la media
+   non vuol dire niente → meglio nessun confronto per quella riga */
+export const FORBICE_MAX = 1.5;
 export function attacca(voci, candidati, scelte) {
   const perN = {};
   (candidati || []).forEach(c => { (perN[c.n] = perN[c.n] || []).push(c); });
@@ -348,11 +406,12 @@ export function attacca(voci, candidati, scelte) {
     const lista = perN[v.n] || [];
     const prese = (scelta[v.n] || '').split(/[^a-z]+/).filter(Boolean)
       .map(k => lista[k.charCodeAt(0) - 97]).filter(Boolean)
-      .filter(c => +c.prezzo > 0 && (!v.unita || (unitaNorma(c.unita) || c.unita) === v.unita));
+      .filter(c => +c.prezzo > 0 && (!v.unita || (unitaNorma(c.unita) || c.unita) === v.unita) && stessoOggetto(v.parole, c.descrizione));
     const u = prese.length ? (unitaNorma(prese[0].unita) || prese[0].unita) : null;
     const stesse = prese.filter(c => (unitaNorma(c.unita) || c.unita) === u);
     if (!stesse.length) return Object.assign({}, v, { prezzario: null });
     const pr = stesse.map(c => +c.prezzo);
+    if (Math.max.apply(null, pr) > FORBICE_MAX * Math.min.apply(null, pr)) return Object.assign({}, v, { prezzario: null });
     const medio = Math.round(pr.reduce((a, b) => a + b, 0) / pr.length * 100) / 100;
     return Object.assign({}, v, { prezzario: {
       codici: stesse.map(c => c.codice), descrizione: testo(stesse[0].descrizione, 400), unita: u,
@@ -425,6 +484,34 @@ export function apriPacco(pacco, f, segreto, ora) {
   return p;
 }
 
+/* 20 dic 2026 sera (prove dal vivo): la ricerca parte dalla PRIMA parola. Se la
+   prima e' «guaina», a Trento trova solo le guaine dei cavi elettrici e mai la
+   «membrana bituminosa». Quindi, nella STESSA chiamata, si cerca anche con le
+   parole girate (la seconda per prima), con n + GIRO. Poi si uniscono: prima le
+   5 migliori della ricerca normale, poi fino a 3 nuove di quella girata. */
+export const GIRO = 1000;
+export function cercheDi(voci, regione) {
+  const v1 = (voci || []).filter(v => v.parole && v.parole.length);
+  const cerche = v1.map(v => ({ n: v.n, parole: paroleRegione(regione, v.parole), unita: v.unita || null }));  /* 20 dic: l'unita' pesa (m² prima di m) */
+  v1.filter(v => v.parole.length >= 2).forEach(v => {
+    const g = v.parole.slice(1).concat(v.parole[0]);
+    cerche.push({ n: v.n + GIRO, parole: paroleRegione(regione, g), unita: v.unita || null });
+  });
+  return cerche;
+}
+export function uniscCandidati(grezzi) {
+  const per = {};
+  (grezzi || []).forEach(c => { const n = +c.n, k = n > GIRO ? n - GIRO : n; (per[k] = per[k] || { a: [], b: [] })[n > GIRO ? 'b' : 'a'].push(c); });
+  const out = [];
+  Object.keys(per).forEach(k => {
+    const a = per[k].a.slice(0, 5), visti = {}; a.forEach(c => { visti[c.codice] = 1; });
+    const b = per[k].b.filter(c => !visti[c.codice] && (visti[c.codice] = 1)).slice(0, 3);
+    const tutte = a.concat(b, per[k].a.slice(5).filter(c => !visti[c.codice])).slice(0, 8);
+    tutte.forEach(c => out.push(Object.assign({}, c, { n: +k })));
+  });
+  return out;
+}
+
 /* seconda fase: i blocchi (tutti insieme) + il prezzario, nello stesso tempo */
 async function faiBlocchi(sb, p) {
   const tante = (p.blocchi || []).length > 1;
@@ -433,15 +520,16 @@ async function faiBlocchi(sb, p) {
     const fissi = b.dettato ? PASSAGGI_ALEX[b.dettato] : null;
     /* dettato e senza preventivo: non serve l'AI */
     if (fissi && !p.haPrev) return pulisciBlocco({}, b, [], false);
+    const mie = righeDi(b, true);
     const altre = tante ? righeDi(b, false) : '';
-    const dentro = 'Il lavoro: ' + b.lavoro + (p.haPrev ? '\n\nLe righe di QUESTO lavoro:\n' + (righeDi(b, true) || '(nessuna riga solo sua)')
+    const dentro = 'Il lavoro: ' + b.lavoro + (p.haPrev ? '\n\nLe righe di QUESTO lavoro:\n' + (mie || '(nessuna riga solo sua)')
       + (altre ? '\n\nLe ALTRE righe del preventivo (non sono di questo lavoro):\n' + altre : '') + (p.note ? '\n\nAltre frasi del preventivo: ' + p.note : '') : '');
     try {
       const d = await chiediAI(MODELLO_LEGGE, istruzioniBlocco(p.tipo, p.haPrev, fissi), [{ type: 'text', text: dentro }], 2500, 24000);
-      return pulisciBlocco(d, b, p.voci, p.haPrev);
+      return pulisciBlocco(d, b, p.voci, p.haPrev, !!mie);
     } catch (e) {
       console.error('[capitolato] blocco:', b.lavoro, e && e.message);
-      if (fissi) return Object.assign(pulisciBlocco({}, b, p.voci, false), { incompleto: true });
+      if (fissi) return Object.assign(pulisciBlocco({}, b, p.voci, false, !!mie), { incompleto: true });
       return null;
     }
   };
@@ -453,10 +541,11 @@ async function faiBlocchi(sb, p) {
     if (!REGIONI[p.regione]) return { voci, confronto: 'manca_regione', motivo: '' };
     let confronto = voci.length ? 'ok' : 'nessuno', motivo = '';
     try {
-      const cerche = (p.voci || []).filter(v => v.parole.length).map(v => ({ n: v.n, parole: paroleRegione(p.regione, v.parole), unita: v.unita || null }));  /* 20 dic: l'unita' pesa (m² prima di m) */
+      const cerche = cercheDi(p.voci, p.regione);
       if (cerche.length) {
-        const { data: cand, error } = await sb.rpc('capitolato_candidati', { _regione: p.regione, _cerche: cerche, _quante: 8 });
+        const { data: grezzi, error } = await sb.rpc('capitolato_candidati', { _regione: p.regione, _cerche: cerche, _quante: 8 });
         if (error) throw error;
+        const cand = uniscCandidati(grezzi);
         const perN = {};
         (cand || []).forEach(c => { (perN[c.n] = perN[c.n] || []).push(c); });
         const rr = p.voci.filter(v => perN[v.n]).map(v => ({
