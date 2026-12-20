@@ -30,7 +30,8 @@
       ['/gestionale', 'Gestionale Edilizia', 'Preventivi, lavori e fatture con l\'AI'],
       ['/capitolato', 'Capitolato', 'Controlla il tuo preventivo prima di mandarlo'],
       ['/sito-web', 'Sito web', 'Il sito della tua impresa, fatto da noi'],
-      ['/lavoro-edilizia', 'Lavoro Edilizia', 'Subappalti e offerte di lavoro'],
+      ['/subappalto', 'Subappalti', 'Imprese che cercano imprese e squadre'],
+      ['/lavoro-edilizia', 'Lavoro Edilizia', 'Offerte di lavoro e operai disponibili'],
       ['/bandi', 'Bandi e fondi', 'Contributi a fondo perduto e scadenze'],
       ['/forum', 'Forum Edilizia', 'Rispondi ai clienti e fatti conoscere'],
       ['/voto-impresa', 'Che voto ha il tuo sito?', 'Controllo gratis del tuo sito'],
@@ -45,7 +46,7 @@
     'html body .ma-voce > a.ma-trig{display:inline-flex !important;align-items:center;gap:8px;cursor:pointer;white-space:nowrap}' +
     'html body .ma-voce > a.ma-trig .ma-fr{font-size:.7em;transition:transform .15s}' +
     'html body .ma-voce.ma-su > a.ma-trig .ma-fr{transform:rotate(180deg)}' +
-    'html body .ma-tendina{position:absolute;left:0;top:100%;z-index:999999;width:440px;background:#fff;border:2px solid #0a2a4d;border-radius:12px;box-shadow:0 14px 34px rgba(10,42,77,.25);padding:8px;margin-top:6px;text-align:left}' +
+    'html body .ma-tendina{position:absolute;left:0;top:100%;z-index:999999;width:440px;background:#fff;border:2px solid #0a2a4d;border-radius:12px;box-shadow:0 14px 34px rgba(10,42,77,.25);padding:8px;margin-top:6px;text-align:left;max-height:calc(100vh - 160px);overflow-y:auto}' +
     'html body .ma-tendina[hidden]{display:none !important}' +
     'html body .ma-tendina a{display:block !important;margin:0 !important;padding:11px 14px !important;border:0 !important;border-radius:8px !important;background:#fff !important;color:#0a2a4d !important;text-decoration:none !important;white-space:normal !important;text-align:left !important}' +
     'html body .ma-tendina a:hover,html body .ma-tendina a:focus{background:#eaf2ff !important}' +
