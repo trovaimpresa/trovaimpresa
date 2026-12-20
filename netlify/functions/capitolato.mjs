@@ -387,7 +387,7 @@ export function pulisciBlocco(d, blocco, voci, conPreventivo, haRighe) {
 const GENERICHE = /^(rimozion|demoliz|smontagg|stuccatur|rasatur|ripristin|fornitur|posa|oneri|trasport|tinteggiat|verniciat|pulizi|pitturaz|smaltiment|carico|noleggi|ricostruz|sostituz|riparaz|esecuzion|realizzaz)/;
 const radice = w => { const t = chiaveP(w).replace(/[àá]/g, 'a').replace(/[èé]/g, 'e').replace(/[ìí]/g, 'i').replace(/[òó]/g, 'o').replace(/[ùú]/g, 'u'); return t.length > 5 ? t.slice(0, Math.max(5, t.length - 3)) : t; };
 const PICCOLE = /^(con|per|del|dei|delle|della|sul|sulla|tipo|compreso|compresa|posa|fornitura|interni|interne|esterni|esterne|vari|varie|nuovo|nuova|nuovi|nuove)$/i;
-const STESSO_OGGETTO = { paret: /intonac|muratur|(^|[^a-z])mur[io]/, stucc: /gesso|scagliol|stucc/ };
+const STESSO_OGGETTO = { paret: /intonac|muratur|(^|[^a-z])mur[io]/, stucc: /gesso|scagliol|stucc/, rete: /rasatura armata|armatura|armat[oa] con rete/ };  /* 21 dic: «rasatura con rete» = «rasatura armata» (Bologna A08.016.033) */
 const FINITURE = [
   [/^(rasatur|rasar)/, /rasatur|rasant|rasare/],
   [/^stuccatur/, /stucc/],
@@ -419,7 +419,13 @@ export const FORBICE_MAX = 1.5;
    l'avviso, cosi' chi legge sa perche' il prezzario e' piu' alto */
 export function avvisoVoce(riga, voci) {
   const r = String(riga || '').toLowerCase();
-  const d = (voci || []).map(c => String(c.descrizione || '').toLowerCase()).join(' ');
+  /* 21 dic 2026 (prove dal vivo Palermo e Bologna): nelle pitture «fondo isolante» / «due mani
+     di isolante» e' il PRIMER, non l'isolante termico → niente avviso */
+  const d = (voci || []).map(c => String(c.descrizione || '').toLowerCase())
+    .filter(x => !/^\s*(tinteggiat|pitturaz|verniciat|idropittur|pittura|imbiancat)/.test(x)).join(' ')
+    .replace(/(fondo|fissativo|primer|mani? di|strato di|ciclo di)\s+(\S+\s+)?isolant\w*/g, ' ')
+    .replace(/isolant\w*\s+(di fondo|fissativ\w*|acrilic\w*|murale|ancorant\w*|per pittur\w*)/g, ' ')
+    .replace(/isolament\w*\s+elettric\w*/g, ' ');
   if (/isolant|isolament|termoisol/.test(d) && !/isol|cappotto|termic/.test(r)) return "comprende anche l'isolante";
   return '';
 }
