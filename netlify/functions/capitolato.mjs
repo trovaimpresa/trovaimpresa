@@ -68,7 +68,12 @@ const MODELLO_SCEGLIE = 'claude-haiku-5-5';    // sceglie la voce del prezzario
 const TETTO_DISP = +(process.env.CAPITOLATO_TETTO_DISPOSITIVO || 3);
 const TETTO_IP = +(process.env.CAPITOLATO_TETTO_IP || 10);
 const TETTO_TOT = +(process.env.CAPITOLATO_TETTO_GIORNO || 300);
-const REGIONI = { Lazio: 2023 };               // le altre quando Alex scarica i file
+/* i prezzari caricati in prezzario_regionale (elenco in sql/prezzario-regionale-caricamenti.md) */
+const REGIONI = { Lazio: 2023, Piemonte: 2026, Lombardia: 2026, 'Emilia-Romagna': 2026, Toscana: 2027, Marche: 2026, Puglia: 2026 };
+/* parole che una Regione scrive in un altro modo (la Lombardia dice «pitturazione»,
+   «intonacatura», «strato di pavimentazione»): si cambia solo la parola cercata */
+const PAROLE_REGIONE = { Lombardia: { tinteggiatura: 'pitturazione', imbiancatura: 'pitturazione', intonaco: 'intonacatura', pavimento: 'pavimentazione' } };
+export function paroleRegione(regione, parole) { const m = PAROLE_REGIONE[regione] || {}; return (parole || []).map(w => m[String(w).toLowerCase()] || w); }
 const CASA = ['trovaimpresa.com', 'www.trovaimpresa.com', 'trovaimpresa.it', 'www.trovaimpresa.it', 'trovaimpresa.netlify.app', 'localhost', '127.0.0.1'];
 const TIPI = { privato: 'Casa privata', condominio: 'Condominio', ente: 'Ente pubblico' };
 /* la provincia del modulo: SOLO un nome dell'elenco, se no null */
@@ -437,7 +442,7 @@ async function faiBlocchi(sb, p) {
     if (!REGIONI[p.regione]) return { voci, confronto: 'manca_regione', motivo: '' };
     let confronto = voci.length ? 'ok' : 'nessuno', motivo = '';
     try {
-      const cerche = (p.voci || []).filter(v => v.parole.length).map(v => ({ n: v.n, parole: v.parole }));
+      const cerche = (p.voci || []).filter(v => v.parole.length).map(v => ({ n: v.n, parole: paroleRegione(p.regione, v.parole) }));
       if (cerche.length) {
         const { data: cand, error } = await sb.rpc('capitolato_candidati', { _regione: p.regione, _cerche: cerche, _quante: 8 });
         if (error) throw error;

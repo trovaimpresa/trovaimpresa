@@ -24,7 +24,7 @@
 //     niente telefono/ip/utente; cliente o impresa giusto; righe senza prezzo via; se non salva, pazienza.
 //  U. (20 dic 2026 sera) LA PROVINCIA, obbligatoria: senza o inventata → 400 prima di contare la prova
 //     e prima dell'AI; la regione si ricava dalla provincia (anche se il browser ne manda un'altra);
-//     provincia e regione VERE in capitolato_prezzi; ente fuori Lazio → niente prezzario ('manca_regione');
+//     provincia e regione VERE in capitolato_prezzi; ente in una regione senza prezzario (Campania) → niente prezzario ('manca_regione'); ente a Milano → Lombardia 2026 con le sue parole;
 //     le tre liste (js/province-italia.js, lib/province-italia.js, js/geo-italia.js) uguali.
 // Uso: node tools/banco-capitolato-imprese.mjs   → BANCO OK / ROSSO
 process.env.SUPABASE_URL = 'https://finto.supabase.co';
@@ -283,14 +283,14 @@ aiRompi = () => false;
   }
   // la regione la decide la provincia, non il browser
   LETTURA = Object.assign({}, LETTURA, { lavori: [{ lavoro: 'Pitturare', dettato: '' }], voci: [{ n: 1, testo: 'Tinteggiatura', lavoro: 1, quantita: 85, unita: 'm²', importo: 510, parole: ['tinteggiatura'] }], totale: 510 });
-  const Lm = await leggi({ preventivo: PREV, tipo: 'ente', provincia: 'Milano', regione: 'Lazio' }, 'buono8');
+  const Lm = await leggi({ preventivo: PREV, tipo: 'ente', provincia: 'Napoli', regione: 'Lazio' }, 'buono8');
   const pm = JSON.parse(Lm.d.pacco);
-  ok(Lm.r.status === 200 && pm.provincia === 'Milano' && pm.regione === 'Lombardia' && Lm.d.regione === 'Lombardia' && Lm.d.anno === null, 'U Milano → Lombardia (la «regione: Lazio» del browser non conta), anno null');
-  // ente fuori Lazio: niente prezzario, mai quello del Lazio
+  ok(Lm.r.status === 200 && pm.provincia === 'Napoli' && pm.regione === 'Campania' && Lm.d.regione === 'Campania' && Lm.d.anno === null, 'U Napoli → Campania (la «regione: Lazio» del browser non conta), anno null');
+  // ente in una regione senza prezzario: niente prezzario, mai quello del Lazio
   CANDIDATI = true; candidatiChiamati = 0; aiScelte = []; salvatiPrezzi = [];
   const Bm = await blocchi(Lm.d);
-  ok(Bm.r.status === 200 && Bm.d.confronto === 'manca_regione' && candidatiChiamati === 0 && aiScelte.length === 0 && Bm.d.voci[0].prezzario === null, 'U ente in Lombardia: niente prezzario (manca_regione), database e AI non chiamati');
-  ok(salvatiPrezzi.length === 1 && salvatiPrezzi[0].provincia === 'Milano' && salvatiPrezzi[0].regione === 'Lombardia', 'U prezzi salvati con provincia e regione vere (Milano, Lombardia)');
+  ok(Bm.r.status === 200 && Bm.d.confronto === 'manca_regione' && candidatiChiamati === 0 && aiScelte.length === 0 && Bm.d.voci[0].prezzario === null, 'U ente in Campania: niente prezzario (manca_regione), database e AI non chiamati');
+  ok(salvatiPrezzi.length === 1 && salvatiPrezzi[0].provincia === 'Napoli' && salvatiPrezzi[0].regione === 'Campania', 'U prezzi salvati con provincia e regione vere (Napoli, Campania)');
   // ente nel Lazio: il prezzario c'e' e si cerca col Lazio
   const Lr = await leggi({ preventivo: PREV, tipo: 'ente', provincia: 'Viterbo' }, 'buono9');
   let regChiesta = null; const fPrima = globalThis.fetch;
@@ -299,6 +299,14 @@ aiRompi = () => false;
   const Br = await blocchi(Lr.d);
   globalThis.fetch = fPrima;
   ok(Br.d.confronto === 'ok' && candidatiChiamati === 1 && regChiesta === 'Lazio' && Lr.d.anno === 2023, 'U ente a Viterbo: prezzario del Lazio 2023');
+  // ente a Milano: prezzario della Lombardia 2026, cercato con le parole lombarde
+  const Lmi = await leggi({ preventivo: PREV, tipo: 'ente', provincia: 'Milano' }, 'buono10');
+  let corpoMi = null; const fPrima2 = globalThis.fetch;
+  globalThis.fetch = async (u, o) => { if (String(u).includes('/rpc/capitolato_candidati')) corpoMi = JSON.parse(o.body); return fPrima2(u, o); };
+  candidatiChiamati = 0;
+  const Bmi = await blocchi(Lmi.d);
+  globalThis.fetch = fPrima2;
+  ok(Bmi.d.confronto === 'ok' && candidatiChiamati === 1 && corpoMi && corpoMi._regione === 'Lombardia' && Lmi.d.anno === 2026 && JSON.stringify(corpoMi._cerche).includes('pitturazione') && !JSON.stringify(corpoMi._cerche).includes('tinteggiatura'), 'U ente a Milano: prezzario della Lombardia 2026, «tinteggiatura» cercata come «pitturazione»');
   CANDIDATI = false;
   // pacco firmato ma con una provincia inventata dentro: in tabella niente provincia/regione inventate
   const rm = M.righeMercato({ haPrev: true, tipo: 'privato', provincia: 'Atlantide', regione: 'Atlantide', da: 'cliente', totale: 100, blocchi: [{ lavoro: 'X', dettato: '' }], voci: [{ n: 1, lavoro: 1, importo: 100, parole: [] }] });
