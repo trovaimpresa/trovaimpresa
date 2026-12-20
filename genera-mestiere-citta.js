@@ -785,7 +785,6 @@ function sezioneLocale(m, c) {
   if (!testo) return '';
   return `
   <h2>Il settore edile a ${esc(c.nome)}</h2>
-  <p>Perché ${esc(c.nome)} fa storia a sé, e cosa vuol dire per chi cerca ${esc(m.articolo)}${esc(m.nome.toLowerCase())} in zona.</p>
   ${testo}
 `;
 }
@@ -847,7 +846,7 @@ function bloccoGestionale(m) {
     : 'preventivi, lavori, ore, spese e fatture';
   return `
     <div class="gest-link" style="margin:24px auto 0;max-width:560px;padding-top:18px;border-top:1px solid rgba(255,255,255,.35);font-size:0.98rem;line-height:1.6;color:rgba(255,255,255,.92);">
-      <b style="color:#fff;">I clienti li hai già?</b> Con il <a href="${g[0]}" style="color:#fff;font-weight:800;text-decoration:underline;text-underline-offset:3px;">${g[1]}</a> di TrovaImpresa tieni ${cosa} in un posto solo, dal telefono e dal computer.
+      <b style="color:#fff;">I clienti li hai già?</b> ${cosa.charAt(0).toUpperCase() + cosa.slice(1)}: tutto nel <a href="${g[0]}" style="color:#fff;font-weight:800;text-decoration:underline;text-underline-offset:3px;">${g[1]}</a>.
     </div>`;
 }
 function regTesto(m) {
@@ -878,7 +877,7 @@ function caricaScorta() {
 
 async function impreseCitta(citta) {
   const filtro = `or=(citta.ilike."${citta}",provincia.ilike."${citta}*")`;
-  const url = `${SUPABASE_URL}/rest/v1/imprese_pubbliche?select=id,nome,mestiere,mestieri,tipo,citta,regione,valutazione_media,piano,verificata,descrizione,anni_esperienza,sopralluogo_gratuito,aperto_sabato,risponde_24h&${encodeURI(filtro)}&limit=200`;
+  const url = `${SUPABASE_URL}/rest/v1/imprese_pubbliche?select=id,user_id,nome,mestiere,mestieri,tipo,citta,regione,valutazione_media,piano,verificata,descrizione,anni_esperienza,sopralluogo_gratuito,aperto_sabato,risponde_24h&${encodeURI(filtro)}&limit=200`;
   /* ⚠️ 12 set 2026 — LO SCRIPT NON DEVE PIU' POTERSI PIANTARE.
      Senza scadenza, se la rete non risponde (non rifiuta: proprio non
      risponde) `fetch` aspetta per sempre e lo script resta fermo su una
@@ -922,6 +921,7 @@ function parole(m) {
       cercaTutti: (c) => `Vedi tutti i professionisti a ${esc(c.nome)}`,
       sonoQui: 'Questi professionisti della zona di',
       siOccupano: 'si occupano di questo tipo di incarichi. Visita i profili per vedere le referenze e chiedere un preventivo di onorario.',
+      apriProfilo: 'Apri il profilo per referenze e preventivo di onorario.',
       gratuiti: 'Primo contatto gratuito.'
     };
   }
@@ -935,6 +935,7 @@ function parole(m) {
     cercaTutti: (c) => `Vedi tutte le imprese a ${esc(c.nome)}`,
     sonoQui: 'Queste attività della zona di',
     siOccupano: 'si occupano di questo tipo di lavori. Visita i profili per vedere foto dei lavori, recensioni e chiedere un preventivo gratuito.',
+    apriProfilo: 'Apri il profilo per foto, recensioni e preventivo gratuito.',
     gratuiti: 'Preventivi gratuiti.'
   };
 }
@@ -1113,7 +1114,7 @@ ${altri.map(i => `      <a href="/profilo-impresa?id=${esc(i.id)}" style="color:
   };
   return `  <div class="section" id="imprese-locali">
     <h2>${esc(m.nome)} a ${esc(c.nome)}: chi trovi su TrovaImpresa</h2>
-    <p>${P.sonoQui} ${esc(c.nome)} ${P.siOccupano}</p>${pieno ? `
+    <p>${P.apriProfilo}</p>${pieno ? `
     <p style="font-size:0.9rem;color:#5b6b80;">I primi in evidenza; sotto trovi tutti gli altri.</p>` : ''}
     <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin:24px 0;">
 ${items}
@@ -1232,8 +1233,7 @@ function nomePrezzario(c) {
 }
 function rigaPrezzario(m, c) {
   if (m.ruolo === 'professionista') return '';
-  return `
-  <p>Se vuoi un riferimento ufficiale, per i lavori pubblici a ${esc(c.nome)} si usa ${esc(nomePrezzario(c))}: è la tariffa che la Regione aggiorna ogni anno. Fra privati non è obbligatoria, ma serve a capire se una voce del preventivo è fuori misura.</p>`;
+  return ` Il riferimento ufficiale a ${esc(c.nome)} è ${esc(nomePrezzario(c))}.`;
 }
 function sezioneComuni(m, c, imprese) {
   const pv = comuniProvincia(c);
@@ -1245,7 +1245,7 @@ function sezioneComuni(m, c, imprese) {
     .sort((a, b) => a.localeCompare(b, 'it'));
   const chi = m.ruolo === 'professionista' ? 'i professionisti' : 'le imprese';
   const rigaDove = dove.length
-    ? `<p>${chi.charAt(0).toUpperCase() + chi.slice(1)} qui sopra hanno sede a: <strong>${dove.map(esc).join(', ')}</strong>. Molti lavorano anche fuori dal loro comune: chiedi pure se arrivano da te.</p>`
+    ? `<p>${chi.charAt(0).toUpperCase() + chi.slice(1)} qui sopra hanno sede a: <strong>${dove.map(esc).join(', ')}</strong>.</p>`
     : '';
   return `
   <div class="section" id="comuni-provincia" style="padding:32px 0 0;">
@@ -1322,7 +1322,7 @@ function sezioneNumeri(m, c, imprese) {
   return `
   <div class="section" id="in-numeri" style="padding:32px 0 0;">
     <h2>${esc(m.nome)} a ${esc(c.nome)} in numeri</h2>
-    <p>Su TrovaImpresa, in questa pagina, ci sono <strong>${n} ${P}</strong>${comuni > 1 ? ` con sede in <strong>${comuni} comuni</strong> della provincia` : ''}.${pezzi.length ? ` Di questi, ${elencoE(pezzi)}.` : ''}${media ? ` Chi ha indicato gli anni di mestiere ne ha in media <strong>${media}</strong> (da ${Math.min(...anni)} a ${Math.max(...anni)}).` : ''} Dati presi dai profili degli iscritti.</p>
+    <p>Su TrovaImpresa, in questa pagina, ci sono <strong>${n} ${P}</strong>${comuni > 1 ? ` con sede in <strong>${comuni} comuni</strong> della provincia` : ''}.${pezzi.length ? ` Di questi, ${elencoE(pezzi)}.` : ''}${media ? ` Chi ha indicato gli anni di mestiere ne ha in media <strong>${media}</strong> (da ${Math.min(...anni)} a ${Math.max(...anni)}).` : ''}</p>
   </div>`;
 }
 
@@ -1348,12 +1348,14 @@ function domandeForum(m, c, tutte) {
   const nomi = new Set([norm(m.nome), ...(m.db || []).map(norm)]);
   const delMestiere = x => nomi.has(norm(x.mestiere));
   const qui = tutte.filter(x => norm(x.citta) === norm(c.nome));
-  const scelte = [...qui.filter(delMestiere), ...qui.filter(x => !delMestiere(x)), ...tutte.filter(x => norm(x.citta) !== norm(c.nome) && delMestiere(x))];
+  /* 20 dic 2026: solo le domande di QUESTA citta'. Prima, se non ce n'erano,
+     si prendevano quelle di altre citta': le stesse 4 su tutte le pagine. */
+  const scelte = [...qui.filter(delMestiere), ...qui.filter(x => !delMestiere(x))];
   const viste = new Set();
   const lista = scelte.filter(x => !viste.has(x.slug) && viste.add(x.slug)).slice(0, 4);
   if (!lista.length) return '';
   return `
-    <p style="margin:0 0 8px;font-weight:700;color:#12233a;">Domande già fatte nel Forum${qui.length ? ` (anche da ${esc(c.nome)})` : ''}:</p>
+    <p style="margin:0 0 8px;font-weight:700;color:#12233a;">Domande già fatte da ${esc(c.nome)} nel Forum:</p>
     <ul style="margin:0 0 16px;padding-left:20px;line-height:1.7;">
 ${lista.map(x => `      <li><a href="/forum-richiesta?s=${encodeURIComponent(x.slug)}" style="color:#b8470f;">${esc(x.titolo)}</a>${norm(x.citta) === norm(c.nome) ? ` <span style="color:#5b6b80;font-size:.9rem;">· ${esc(c.nome)}</span>` : ''}</li>`).join('\n')}
     </ul>`;
@@ -1372,9 +1374,58 @@ function scegli(arr, k, chiave) {
   let j = start; while (idx.size < k) { idx.add(j % n); j++; }
   return arr.filter((_, i) => idx.has(i));
 }
-function costruisciPagina(m, c, imprese, vicini, forum) {
+/* 20 dic 2026 — I PEZZI VERI DI OGNI PAGINA. Due pagine dello stesso
+   mestiere in citta' diverse erano uguali al 63%: cambiava solo il nome
+   della citta'. Adesso ogni pagina su Google porta le foto dei lavori e le
+   recensioni delle imprese che ci sono DENTRO, come le pagine citta'.
+   Le funzioni sono quelle di genera-imprese-citta.js (non riscritte).
+   Un pezzo senza dati non esce. Le recensioni si leggono una volta per
+   impresa, anche se l'impresa sta in piu' pagine. */
+const CITTA_GEN = require('./genera-imprese-citta.js');
+const _recImpresa = new Map();
+async function recensioniDi(imprese) {
+  const tutte = [];
+  for (const i of imprese) {
+    if (!(Number(i.valutazione_media) > 0)) continue;
+    const k = String(i.id);
+    if (!_recImpresa.has(k)) _recImpresa.set(k, await CITTA_GEN.recensioniDelleImprese([i]));
+    tutte.push(..._recImpresa.get(k));
+  }
+  tutte.sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
+  return tutte.slice(0, 3);
+}
+async function pezziVeri(m, c, imprese) {
+  const nome = m.nome.toLowerCase();
+  const foto = await CITTA_GEN.fotoDelleImprese(imprese);
+  const rec = await recensioniDi(imprese);
+  const f = CITTA_GEN.bloccoFoto(c.nome, foto)
+    .replace(/<h2>Lavori fatti dalle imprese di [^<]*<\/h2>/, `<h2>${esc(m.nome)} a ${esc(c.nome)}: i lavori fatti</h2>`)
+    .replace('id="lavori-citta"', 'id="lavori-mestiere"');
+  const r = CITTA_GEN.bloccoRecensioni(c.nome, rec)
+    .replace(/<h2>Cosa dicono i clienti a [^<]*<\/h2>/, `<h2>Cosa dicono i clienti a ${esc(c.nome)}</h2>`)
+    .replace('id="recensioni-citta"', 'id="recensioni-mestiere"');
+  return { html: f + r, nFoto: foto.length, nRec: rec.length };
+}
+
+/* 20 dic 2026: la riga sotto il titolo dice chi c'e' davvero (prima era
+   uguale in tutte le citta', cambiava solo il nome). */
+/* 20 dic 2026: nel riquadro prezzo solo la prima frase; il resto sta nella guida */
+function primaFrase(t) { const s = String(t || ''); const k = s.search(/[.!?](\s|$)/); return k > 0 && k < s.length - 1 ? s.slice(0, k + 1) : s; }
+function rigaHero(m, c, imprese) {
+  const P = parole(m);
+  const n = imprese.length;
+  const chi = m.ruolo === 'professionista' ? (n === 1 ? 'profilo' : 'profili') : (n === 1 ? 'impresa' : 'fra imprese e artigiani');
+  const norm = s => String(s || '').trim().toLowerCase();
+  const comuni = [...new Set(imprese.map(i => String(i.citta || '').trim()).filter(Boolean))];
+  const fuori = comuni.filter(x => norm(x) !== norm(c.nome));
+  const dove = fuori.length ? `, con sede ${comuni.length > fuori.length ? `in città e a ` : 'a '}${elencoE(fuori.slice(0, 3).map(esc))}${fuori.length > 3 ? ` e in altri ${fuori.length - 3} comuni` : ''}` : '';
+  if (!n) return `${esc(m.prezzo)}. ${P.gratuiti}`;
+  return `${n === 1 ? (m.ruolo === 'professionista' ? '1 profilo' : "Un'impresa") : `${n} ${chi}`} a ${esc(c.nome)} e provincia${dove}. ${P.gratuiti}`;
+}
+
+function costruisciPagina(m, c, imprese, vicini, forum, pezzi) {
   const chiave = m.slug + '|' + c.slug;
-  const faqScelte = scegli(m.faq, 2, chiave + 'f');
+  const faqScelte = scegli(m.faq, 1, chiave + 'f');   // 20 dic 2026: 1 (era 2), meno testo uguale fra citta'
   const P = parole(m);
   const url = urlPagina(m, c);
   const titolo = `${m.nome} a ${c.nome}: prezzi ${TODAY.slice(0, 4)} ${m.ruolo === 'professionista' ? 'e studi' : 'e imprese'} | TrovaImpresa`;
@@ -1408,8 +1459,8 @@ function costruisciPagina(m, c, imprese, vicini, forum) {
     ]
   };
 
-  const quando = scegli(m.quando, 2, chiave + 'q').map(v => `      <li>${v}</li>`).join('\n');
-  const chiedere = scegli(m.chiedere, 3, chiave + 'c').map(v => `      <li>${v}</li>`).join('\n');
+  const quando = scegli(m.quando, 1, chiave + 'q').map(v => `      <li>${v}</li>`).join('\n');
+  const chiedere = scegli(m.chiedere, 2, chiave + 'c').map(v => `      <li>${v}</li>`).join('\n');
   const faqHtml = faqScelte.map(f => `    <h3>${f.d}</h3>\n    <p>${f.r}</p>`).join('\n');
   /* ⚠️ 30 ago 2026 — questi link puntano SOLO alle città che questo
      script genera davvero. La prima versione usava l'elenco `vicine`
@@ -1489,12 +1540,10 @@ ${JSON.stringify(schemaBc, null, 2)}
 
 <div class="hero">
   <h1>${esc(m.nome)} a ${esc(c.nome)}</h1>
-  <p>${esc(m.prezzo)}, cosa chiedere prima di firmare e chi trovi nella zona di ${esc(c.nome)}. ${P.gratuiti}</p>
+  <p>${rigaHero(m, c, imprese)}</p>
   <a href="${P.cercaUrl(c)}" class="hero-btn"><svg style="width:1.05em;height:1.05em;vertical-align:-.15em;display:inline-block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg> ${P.chiediUn} a ${esc(c.nome)}</a>
   <div class="hero-iscriviti">
-    <p>Sei ${esc(m.articolo)}${esc(m.nome.toLowerCase())} a ${esc(c.nome)}? I clienti ti cercano proprio qui.</p>
     <a href="${regUrl(m)}">${regTesto(m)}</a>
-    <small>Iscrizione gratis, un minuto e sei caselle. Nessuna carta, nessun abbonamento.</small>
   </div>
 </div>
 
@@ -1502,15 +1551,14 @@ ${JSON.stringify(schemaBc, null, 2)}
   <h2>Quanto costa ${esc(m.articolo)}${esc(m.nome.toLowerCase())} a ${esc(c.nome)}</h2>
   <div class="prezzo-box">
     <div class="prezzo-cifra">${esc(m.prezzo)}</div>
-    <p>${m.prezzoDettaglio}</p>
+    <p>${primaFrase(m.prezzoDettaglio)}</p>
     <p style="margin-bottom:0;"><a href="${m.guida}" style="color:#0066ff;font-weight:700;">${esc(m.guidaNome)}: la guida completa →</a></p>
     ${m.fonte ? `<p style="margin:10px 0 0;font-size:0.82rem;color:#888;">${esc(m.fonte)}</p>` : ''}
   </div>
-  <p>${m.ruolo === 'professionista' ? 'Sono medie di mercato' : 'Sono medie nazionali, dalle nostre guide'}: a ${esc(c.nome)} possono stare un po' sopra o un po' sotto. ${m.ruolo === 'professionista' ? 'Un onorario' : 'Un preventivo'} molto sotto il minimo di solito ha qualcosa in meno dentro.</p>
-${rigaPrezzario(m, c)}
+  <p>${m.ruolo === 'professionista' ? 'Medie di mercato' : 'Medie nazionali, dalle nostre guide'}.${rigaPrezzario(m, c)}</p>
 ${sezioneLocale(m, c)}
 ${sezioneClima(m, c)}
-${m.tabella || ''}
+${m.tabella && (c.regione === 'Lazio' || !/Regione Lazio/.test(m.tabella)) ? m.tabella : ''}
 
   <h2>Quando serve ${esc(m.articolo)}${esc(m.nome.toLowerCase())}</h2>
   <ul>
@@ -1518,7 +1566,6 @@ ${quando}
   </ul>
 
   <h2>Cosa chiedere prima di firmare</h2>
-  <p>${P.ilPreventivo} più basso non è quasi mai il più conveniente: è quasi sempre quello a cui manca qualcosa. Queste sono le domande da fare prima di firmare.</p>
   <ul>
 ${chiedere}
   </ul>
@@ -1529,6 +1576,7 @@ ${faqHtml}
 
 <div class="section" style="padding-top:0;">
 ${bloccoImprese(m, c, imprese, vicini)}
+${pezzi ? pezzi.html : ''}
 ${sezioneNumeri(m, c, imprese)}
 ${sezioneComuni(m, c, imprese)}
 </div>
@@ -1541,7 +1589,6 @@ ${sezioneComuni(m, c, imprese)}
   <div id="forum-riquadro" style="margin:0 0 32px;padding:22px 22px 24px;border-radius:16px;background:#fff4ec;border:2px solid #e8733a;">
     <div style="font-size:.8rem;font-weight:800;letter-spacing:.06em;color:#b8470f;text-transform:uppercase;margin-bottom:6px;">Forum Edilizia</div>
     <h2 style="margin:0 0 8px;font-size:1.5rem;color:#12233a;font-family:inherit;">Hai un lavoro da fare a ${esc(c.nome)}? Chiedi alle imprese</h2>
-    <p style="margin:0 0 16px;line-height:1.55;color:#33465c;">Scrivi cosa ti serve: le imprese ti rispondono. Gratis, senza registrarti.</p>
 ${domandeForum(m, c, forum || [])}
     <a href="/forum#scrivi" style="display:inline-block;background:#e8733a;color:#fff;font-weight:700;text-decoration:none;padding:13px 26px;border-radius:30px;">Scrivi nel Forum Edilizia →</a>
   </div>
@@ -1559,7 +1606,6 @@ ${domandeForum(m, c, forum || [])}
 
   <div class="cta-box">
     <h2>Sei ${esc(m.articolo)}${esc(m.nome.toLowerCase())} a ${esc(c.nome)}?</h2>
-    <p>Registrati gratis su TrovaImpresa e inizia a ricevere richieste di lavoro dalla tua zona.</p>
     <a href="${regUrl(m)}" style="background:#e8733a;color:white;padding:14px 32px;border-radius:30px;font-weight:700;text-decoration:none;font-size:1rem;">Registrati gratis →</a>
 ${bloccoGestionale(m)}
   </div>
@@ -1637,8 +1683,12 @@ const MIN_IN_GOOGLE = 2;
   }
 
   const forum = await forumDomande();
+  let nFoto = 0, nRec = 0;
   for (const [m, c, imprese, vicini, file] of lavoro) {
-    fs.writeFileSync(path.join(OUT, file), require('./tools/fascia-studio-web.js').metti(costruisciPagina(m, c, imprese, vicini, forum)), 'utf8'); // 17 dic 2026: fascia Studio Web in fondo
+    /* i pezzi veri solo sulle pagine che stanno su Google (le altre: noindex, non toccate) */
+    const pezzi = imprese.length >= MIN_IN_GOOGLE ? await pezziVeri(m, c, imprese) : null;
+    if (pezzi) { nFoto += pezzi.nFoto ? 1 : 0; nRec += pezzi.nRec ? 1 : 0; }
+    fs.writeFileSync(path.join(OUT, file), require('./tools/fascia-studio-web.js').metti(costruisciPagina(m, c, imprese, vicini, forum, pezzi)), 'utf8'); // 17 dic 2026: fascia Studio Web in fondo
     generate.push(file);
     if (imprese.length >= MIN_IN_GOOGLE) inIndice.push(file);
     conImprese++;
@@ -1662,6 +1712,7 @@ ${inIndice.map(u => `  <url><loc>${BASE}/${encodeURI(u.replace(/\.html$/, ''))}<
   console.log(`Scritte ${generate.length} pagine con imprese (su ${MESTIERI.length * CITTA.length} possibili)`);
   console.log(`Senza imprese, non scritte: ${senzaImprese}`);
   console.log(`In Google (sitemap): ${inIndice.length} — con una sola impresa, noindex: ${generate.length - inIndice.length}`);
+  console.log(`Pagine su Google con foto dei lavori: ${nFoto} — con recensioni: ${nRec}`);
   console.log('Scritta anche sitemap-mestieri.xml');
   console.log('='.repeat(60));
 })();

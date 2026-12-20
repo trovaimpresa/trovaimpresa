@@ -357,7 +357,8 @@ function accorciaTestiFissi(html, citta, intro, imprese) {
 
 // ---------- main ----------
 
-module.exports = { cardHTML, sezioneHTML };
+/* 20 dic 2026: anche genera-mestiere-citta.js usa foto e recensioni da qui */
+module.exports = { cardHTML, sezioneHTML, fotoDelleImprese, recensioniDelleImprese, bloccoFoto, bloccoRecensioni };
 
 if (require.main === module) (async () => {
   const dir = __dirname;
