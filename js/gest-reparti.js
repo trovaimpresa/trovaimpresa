@@ -816,6 +816,7 @@
        veniva mai tradotta. Un ingegnere leggeva "Chi va in cantiere", "Mansione
        in cantiere", "Es. Muratore". Ordine: prima le frasi lunghe, poi le corte,
        se no la corta mangia la lunga. */
+    ['Meteo dei cantieri','Meteo delle pratiche'],   /* 20 dic 2026: js/gest-meteo.js (se no usciva «Meteo dei pratiche») */
     ['Il cantiere più vicino','La pratica più vicina'],
     ['cantieri aperti con un indirizzo','pratiche aperte con un indirizzo'],
     ['Dove sono i tuoi cantieri','Dove sono le tue pratiche'],

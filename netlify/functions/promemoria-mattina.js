@@ -395,7 +395,7 @@ function costruisciEmail(d) {
     <div style="color:#c9dcff;font-size:16px;margin-top:8px">${esc(nomeGiorno(d.oggi) + ' ' + dataIt(d.oggi))}${d.azienda ? ' &middot; ' + esc(d.azienda) : ''}</div>
   </div>
   ${cappelloHTML(d)}
-  ${sezione('#0066ff', 'Meteo dei cantieri', (d.meteo || []).map(x => riga(x.tit, x.sotto, x.ev, x.col)), d.pro ? 'Apri le pratiche' : 'Apri i lavori', SITO + '#lavori')}
+  ${sezione('#0066ff', d.pro ? 'Meteo delle pratiche' : 'Meteo dei cantieri', (d.meteo || []).map(x => riga(x.tit, x.sotto, x.ev, x.col)), d.pro ? 'Apri le pratiche' : 'Apri i lavori', SITO + '#lavori')}
   ${sezione('#0066ff', 'Te lo eri segnato', rProm, ultimoProm === 'oggi' ? 'Apri i promemoria' : null, SITO + '#promemoria')}
   ${sezione('#c62828', 'Promemoria ancora da fare', rPromVecchi, ultimoProm === 'vecchi' ? 'Apri i promemoria' : null, SITO + '#promemoria')}
   ${sezione('#c62828', 'Scaduta ieri', rAppena, ultimaScad === 'appena' ? 'Apri lo scadenzario' : null, SITO + '#scadenzario')}
