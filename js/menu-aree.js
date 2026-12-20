@@ -19,7 +19,7 @@
   var AREE = [
     { nome: 'Area clienti', tutto: '/area-clienti', voci: [
       ['/cerca-imprese', 'Cerca un\'impresa', 'Trovi chi fa il lavoro e lo chiami tu'],
-      ['/capitolato', 'Controlla il preventivo', 'Vedi cosa manca prima di firmare'],
+      ['/capitolato', 'Capitolato', 'Controlla il preventivo: cosa manca prima di firmare'],
       ['/blog', 'Guide e costi', 'Quanto costa un lavoro, coi prezzi veri'],
       ['/calcolatori', 'Calcolatori', 'Una stima del costo in un minuto'],
       ['/bonus-edilizi-2026', 'Bonus edilizi 2026', 'Quanto ti torna indietro dalle tasse'],
