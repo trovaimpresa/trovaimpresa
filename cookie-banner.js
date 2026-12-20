@@ -24,6 +24,19 @@
     }
   } catch (e) { /* il contatore non deve mai rompere il banner */ }
 
+  /* 20 dic 2026 — il menu in alto con solo «Area clienti ▾» e «Area imprese ▾»
+     (js/menu-aree.js). Stesso motivo del contatore: questo file sta gia' su
+     tutte le pagine pubbliche. Fuori le pagine private. */
+  try {
+    var pv = location.pathname || '/';
+    if (!/^\/(admin|pannello-|login-|gestionale-(app|negozio|noleggio|operatore|config|invito))/i.test(pv) &&
+        !document.querySelector('script[src*="menu-aree"]')) {
+      var ma = document.createElement('script');
+      ma.src = '/js/menu-aree.js?v=1';
+      (document.head || document.documentElement).appendChild(ma);
+    }
+  } catch (e) {}
+
   /* 18 dic 2026 (Alex, PageSpeed delle guide): sulle pagine col segno
      data-google-dopo (le guide) annunci, messaggio cookie e Analytics di
      Google partono al PRIMO tocco, scorrimento o rotella del mouse, non
