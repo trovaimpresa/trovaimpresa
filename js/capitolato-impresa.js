@@ -90,6 +90,7 @@
       + '.ck-pr th{text-align:left;font-size:14px;color:#64748b;padding:6px 8px;border-bottom:1px solid #E2E8F0;font-weight:600}'
       + '.ck-pr td{padding:9px 8px;border-bottom:1px solid #f1f5f9;color:#0a2a4d;font-size:16px;vertical-align:top}'
       + '.ck-pr small{display:block;font-size:14px;color:#64748b}'
+      + '.ck-pr .avv{display:block;color:#b45309;font-weight:700}'
       + '.ck-pr .r{color:#b91c1c;font-weight:700}.ck-pr .m{color:#15803d;font-weight:700}.ck-pr .a{color:#0a2a4d;font-weight:700}'
       + '.ck-metri label{display:block;font-size:16px;margin:10px 0;color:#0a2a4d}'
       + '.ck-metri input{display:block;margin-top:6px;width:180px;max-width:100%;padding:10px 12px;font-size:16px;border:1px solid #CBD5E1;border-radius:10px}'
@@ -173,7 +174,7 @@
         h += '<table class="ck-pr"><tr><th>Voce</th><th>Tuo prezzo</th><th>Prezzario</th><th></th></tr>' + righe.map(function (x) {
           var p = x.v.prezzario, e = x.esito;
           var em = !e ? '' : e.zona === 'media' ? '<span class="m">nella media</span>' : e.zona === 'alto' ? '<span class="a">+' + e.pct + '%</span>' : '<span class="r">−' + Math.abs(e.pct) + '%</span>';
-          return '<tr><td>' + esc(x.v.testo) + '<small>voce ' + esc(p.codici.join(', ')) + ' · ' + euro2(p.prezzo) + ' al ' + esc(p.unita) + '</small></td>'
+          return '<tr><td>' + esc(x.v.testo) + '<small>voce ' + esc(p.codici.join(', ')) + ' · ' + euro2(p.prezzo) + ' al ' + esc(p.unita) + '</small>' + (p.avviso ? '<b class="avv">La voce del prezzario ' + esc(p.avviso) + '</b>' : '') + '</td>'
             + '<td>' + (x.imp != null ? euro(x.imp) : '—') + '</td><td>' + (x.rif != null ? euro(x.rif) : '—') + '</td><td>' + em + '</td></tr>';
         }).join('') + '</table>';
       }

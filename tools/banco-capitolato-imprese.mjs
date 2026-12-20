@@ -58,7 +58,7 @@ globalThis.fetch = async (url, o = {}) => {
     return json([{ per_dispositivo: conti[k1], per_ip: conti[k2], totale: conti.T }]);
   }
   if (url.includes('/rpc/capitolato_restituisci')) { const b = JSON.parse(o.body); restituiti.push(b); conti['D:' + b._dispositivo]--; conti['IP:' + b._ip]--; conti.T--; return json(null); }
-  if (url.includes('/rpc/capitolato_candidati')) { candidatiChiamati++; const b = JSON.parse(o.body); return json(CANDIDATI ? b._cerche.map(c => ({ n: c.n, codice: 'X' + c.n, descrizione: 'voce ' + c.n, unita: 'm²', prezzo: 10 })) : []); }
+  if (url.includes('/rpc/capitolato_candidati')) { candidatiChiamati++; const b = JSON.parse(o.body); return json(CANDIDATI ? b._cerche.map(c => ({ n: c.n, codice: 'X' + c.n, descrizione: 'Tinteggiatura voce ' + c.n, unita: 'm²', prezzo: 10 })) : []); }
   if (url.includes('/rest/v1/capitolato_lavori')) return json(null, 201);
   if (url.includes('/rest/v1/capitolato_prezzi')) { const b = JSON.parse(o.body); salvatiPrezzi.push(...(Array.isArray(b) ? b : [b])); return prezziRompi ? json({ message: 'giu' }, 500) : json(null, 201); }
   if (url.includes('api.anthropic.com')) {
@@ -149,6 +149,13 @@ ok(r.status === 429 && restituiti.length === 1 && restituiti[0]._dispositivo ===
   ok(!stessoOggetto(['stuccatura', 'pareti'], 'STUCCATURA DELLE LASTRE PREFABBRICATE SU TUTTA LA SUPERFICIE'), 'X stuccatura pareti ≠ stuccatura lastre');
   ok(stessoOggetto(['ponteggio', 'tubi giunti'], 'Ponteggi con sistema a telaio'), 'X prima parola non generica: nessun controllo');
   ok(stessoOggetto(['tinteggiatura', 'pareti', 'interne'], 'Tinteggiatura con idropittura per interni, su pareti'), 'X tinteggiatura pareti: oggetto trovato');
+  /* Y — 20 dic 2026 sera: la stessa finitura, l'oggetto scritto in un altro modo, l'avviso dell'isolante */
+  ok(!stessoOggetto(['rasatura armata', 'rete', 'cappotto'], 'Armatura di intonaci e rivestimenti plastici mediante applicazione di rete in fibra di vetro: peso 80 g/mq'), 'Y rasatura armata ≠ solo la rete (Bologna)');
+  ok(stessoOggetto(['rasatura', 'stucco', 'pareti'], 'Preparazione alla tinteggiatura di superfici interne intonacate, rifinite mediante rasatura totale con gesso dolce'), 'Y rasatura con stucco = rasatura con gesso su intonaco (Palermo)');
+  ok(stessoOggetto(['tinteggiatura', 'pareti'], 'Pitturazione di pareti interne con idropittura'), 'Y Lombardia: «pitturazione» è la stessa finitura');
+  ok(!stessoOggetto(['tinteggiatura', 'pareti'], 'Rasante per pareti a base di calce'), 'Y tinteggiatura ≠ rasante');
+  ok(M.avvisoVoce('Davanzali in pietra', [{ descrizione: 'Davanzale in pietra naturale accoppiato ad isolante termico' }]) === "comprende anche l'isolante", 'Y davanzale: avviso dell\'isolante');
+  ok(M.avvisoVoce('Davanzale termico in pietra', [{ descrizione: 'Davanzale accoppiato ad isolante termico' }]) === '', 'Y davanzale termico: niente avviso');
   const v = [{ n: 1, testo: 'Trasporto', unita: 'm³', parole: ['trasporto'] }];
   const lontani = attacca(v, [{ n: 1, codice: 'A', descrizione: 'x', unita: 'm³', prezzo: 33 }, { n: 1, codice: 'B', descrizione: 'y', unita: 'm³', prezzo: 139 }], [{ n: 1, k: 'a,b' }]);
   const vicini = attacca(v, [{ n: 1, codice: 'A', descrizione: 'x', unita: 'm³', prezzo: 30 }, { n: 1, codice: 'B', descrizione: 'y', unita: 'm³', prezzo: 40 }], [{ n: 1, k: 'a,b' }]);

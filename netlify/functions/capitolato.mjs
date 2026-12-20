@@ -64,7 +64,7 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 import PROVINCE from './lib/province-italia.js';
 
 const MODELLO_LEGGE = 'claude-sonnet-5-5';     // legge foto e PDF
-const MODELLO_SCEGLIE = 'claude-haiku-5-5';    // sceglie la voce del prezzario
+const MODELLO_SCEGLIE = 'claude-sonnet-5-5';   // sceglie la voce del prezzario (20 dic 2026: Haiku sbagliava su voci vicine)
 const TETTO_DISP = +(process.env.CAPITOLATO_TETTO_DISPOSITIVO || 3);
 const TETTO_IP = +(process.env.CAPITOLATO_TETTO_IP || 10);
 const TETTO_TOT = +(process.env.CAPITOLATO_TETTO_GIORNO || 300);
@@ -386,19 +386,42 @@ export function pulisciBlocco(d, blocco, voci, conPreventivo, haRighe) {
 const GENERICHE = /^(rimozion|demoliz|smontagg|stuccatur|rasatur|ripristin|fornitur|posa|oneri|trasport|tinteggiat|verniciat|pulizi|pitturaz|smaltiment|carico|noleggi|ricostruz|sostituz|riparaz|esecuzion|realizzaz)/;
 const radice = w => { const t = chiaveP(w).replace(/[àá]/g, 'a').replace(/[èé]/g, 'e').replace(/[ìí]/g, 'i').replace(/[òó]/g, 'o').replace(/[ùú]/g, 'u'); return t.length > 5 ? t.slice(0, Math.max(5, t.length - 3)) : t; };
 const PICCOLE = /^(con|per|del|dei|delle|della|sul|sulla|tipo|compreso|compresa|posa|fornitura|interni|interne|esterni|esterne|vari|varie|nuovo|nuova|nuovi|nuove)$/i;
+const STESSO_OGGETTO = { paret: /intonac|muratur|(^|[^a-z])mur[io]/, stucc: /gesso|scagliol|stucc/ };
+const FINITURE = [
+  [/^(rasatur|rasar)/, /rasatur|rasant|rasare/],
+  [/^stuccatur/, /stucc/],
+  [/^(tinteggiat|imbiancat|pitturaz|verniciat)/, /tinteggiat|imbiancat|pitturaz|verniciat|pittura|idropittur/]
+];
 export function stessoOggetto(parole, descrizione, riga) {
   const pp = (parole || []).map(String);
   /* una voce «sovrapprezzo / maggiorazione / compenso» si aggiunge a un'altra: non e' la riga (rasatura armata → «sovrapprezzo per armatura») */
   if (/sovrapprezz|maggiorazion|compenso aggiuntiv|per ogni cm in piu/i.test(String(descrizione || '')) && !/sovrapprezz|maggiorazion|compenso/i.test(String(riga || ''))) return false;
-  if (pp.length < 2 || !GENERICHE.test(chiaveP(pp[0].split(/\s+/)[0]))) return true;
+  /* 20 dic 2026 sera: se la riga e' una lavorazione di FINITURA (rasatura, stuccatura,
+     tinteggiatura), la voce deve nominare la stessa lavorazione: «rasatura armata» →
+     «armatura con rete 80 g/mq» si butta (era solo la rete). Le parole della stessa
+     famiglia valgono (la Lombardia scrive «pitturazione», la Calabria «verniciatura»). */
+  const p0 = chiaveP(String(pp[0] || '').split(/\s+/)[0]);
+  const fam = FINITURE.find(f => f[0].test(p0));
+  if (fam && !fam[1].test(String(descrizione || '').toLowerCase())) return false;
+  if (pp.length < 2 || !GENERICHE.test(p0)) return true;
   const altre = [].concat(...pp.slice(1).map(x => x.split(/[^A-Za-zÀ-ÿ0-9]+/))).filter(w => w.length >= 4 && !PICCOLE.test(w)).map(radice);
   if (!altre.length) return true;
   const d = String(descrizione || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-  return altre.some(r => new RegExp('(^|[^a-z])' + r).test(d));
+  /* parole dell'oggetto che i prezzari scrivono in un altro modo: «pareti» = «superfici intonacate», «stucco» = «gesso» */
+  return altre.some(r => new RegExp('(^|[^a-z])' + r).test(d) || (STESSO_OGGETTO[r] && STESSO_OGGETTO[r].test(d)));
 }
 /* forbice troppo larga (il massimo piu' di una volta e mezzo il minimo): la media
    non vuol dire niente → meglio nessun confronto per quella riga */
 export const FORBICE_MAX = 1.5;
+/* 20 dic 2026 sera (decisione di Alex): la voce del prezzario comprende una cosa in piu'
+   che la riga non dice (davanzale da 282 €/m con l'isolante dentro) → si tiene, con
+   l'avviso, cosi' chi legge sa perche' il prezzario e' piu' alto */
+export function avvisoVoce(riga, voci) {
+  const r = String(riga || '').toLowerCase();
+  const d = (voci || []).map(c => String(c.descrizione || '').toLowerCase()).join(' ');
+  if (/isolant|isolament|termoisol/.test(d) && !/isol|cappotto|termic/.test(r)) return "comprende anche l'isolante";
+  return '';
+}
 export function attacca(voci, candidati, scelte) {
   const perN = {};
   (candidati || []).forEach(c => { (perN[c.n] = perN[c.n] || []).push(c); });
@@ -417,7 +440,7 @@ export function attacca(voci, candidati, scelte) {
     const medio = Math.round(pr.reduce((a, b) => a + b, 0) / pr.length * 100) / 100;
     return Object.assign({}, v, { prezzario: {
       codici: stesse.map(c => c.codice), descrizione: testo(stesse[0].descrizione, 400), unita: u,
-      prezzo: medio, minimo: Math.min.apply(null, pr), massimo: Math.max.apply(null, pr) } });
+      prezzo: medio, minimo: Math.min.apply(null, pr), massimo: Math.max.apply(null, pr), avviso: avvisoVoce(v.testo, stesse) } });
   });
 }
 

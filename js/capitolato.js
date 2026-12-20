@@ -157,7 +157,7 @@
         var p = x.v.prezzario, e = x.esito;
         var forb = p.minimo !== p.massimo ? (euro2(p.minimo) + ' – ' + euro2(p.massimo)) : euro2(p.prezzo);
         var em = !e ? '' : e.zona === 'media' ? '<em class="cp-ok">nella media</em>' : e.zona === 'alto' ? '<em class="cp-su">+' + e.pct + '% più alto</em>' : '<em class="cp-giu">−' + Math.abs(e.pct) + '% più basso</em>';
-        h += '<li><span>' + esc(x.v.testo) + '<small>Prezzario ' + esc(r.regione) + ' ' + r.anno + ': ' + forb + ' al ' + esc(p.unita) + ' · voce ' + esc(p.codici.join(', ')) + '</small></span>' + em + '</li>';
+        h += '<li><span>' + esc(x.v.testo) + '<small>Prezzario ' + esc(r.regione) + ' ' + r.anno + ': ' + forb + ' al ' + esc(p.unita) + ' · voce ' + esc(p.codici.join(', ')) + (p.avviso ? '<b class="cp-avv">La voce del prezzario ' + esc(p.avviso) + '</b>' : '') + '</small></span>' + em + '</li>';
       });
       h += '</ul>';
     }
@@ -263,7 +263,7 @@
         var z = c.tot.esito; riga('Preventivo ' + euro(c.tot.prev) + ' - Prezzario ' + euro(c.tot.rif) + ' - ' + (z.zona === 'media' ? 'nella media' : (z.pct > 0 ? '+' : '') + z.pct + '% ' + (z.zona === 'alto' ? 'piu alto' : 'piu basso')), 11, true);
       } else riga('Prezzo non confrontabile (mancano misure o voci nel prezzario).');
       c.voci.filter(function (x) { return x.v.prezzario; }).forEach(function (x) {
-        riga('-  ' + x.v.testo + ': prezzario ' + euro2(x.v.prezzario.prezzo) + ' al ' + x.v.prezzario.unita + ' (voce ' + x.v.prezzario.codici.join(', ') + ')' + (x.esito ? ' - ' + (x.esito.zona === 'media' ? 'nella media' : (x.esito.pct > 0 ? '+' : '') + x.esito.pct + '%') : ''), 10);
+        riga('-  ' + x.v.testo + ': prezzario ' + euro2(x.v.prezzario.prezzo) + ' al ' + x.v.prezzario.unita + ' (voce ' + x.v.prezzario.codici.join(', ') + ')' + (x.v.prezzario.avviso ? ' - ' + x.v.prezzario.avviso : '') + (x.esito ? ' - ' + (x.esito.zona === 'media' ? 'nella media' : (x.esito.pct > 0 ? '+' : '') + x.esito.pct + '%') : ''), 10);
       });
       spazio(2);
       riga('Confronto indicativo, non un giudizio sull\'impresa. Prezzi senza IVA. Il prezzario della Regione e\' fatto per i lavori pubblici.', 9, false, '#5f6c7b');
