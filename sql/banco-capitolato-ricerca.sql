@@ -1,7 +1,7 @@
 -- ============================================================
 -- BANCO della ricerca nel prezzario (capitolato_candidati) — 20 dic 2026 sera
 -- Si lancia su Supabase (SQL Editor o connettore): deve dire «BANCO OK».
--- Prova la ricerca VERA sui prezzari caricati (7 regioni), con le righe
+-- Prova la ricerca VERA sui prezzari caricati (15: 13 regioni + Trento e Bolzano), con le righe
 -- che si trovano nei preventivi: tinteggiatura, massetto, pavimento gres,
 -- demolizione, intonaco, rivestimento.
 -- Controlla:
@@ -16,7 +16,8 @@
 --  6. Lombardia: la demolizione dei tramezzi si trova anche se sta in fondo
 --     («— Lavoro: Demolizione»).
 -- ============================================================
-with reg(r) as (values ('Lazio'),('Piemonte'),('Lombardia'),('Emilia-Romagna'),('Toscana'),('Marche'),('Puglia')),
+with reg(r) as (values ('Lazio'),('Piemonte'),('Lombardia'),('Emilia-Romagna'),('Toscana'),('Marche'),('Puglia'),
+  ('Campania'),('Sicilia'),('Sardegna'),('Basilicata'),('Calabria'),('Valle d''Aosta'),('Trento'),('Bolzano')),
 righe(n, parole, lombarde, demol) as (values
   (1, '["tinteggiatura","lavabile"]', '["pitturazione","lavabile"]', false),
   (2, '["massetto","sabbia cemento"]', '["massetto","sabbia cemento"]', false),
