@@ -22,6 +22,10 @@
 //  S. (20 dic 2026) il prezzario SOLO per l'ente pubblico: privato e condominio non lo chiamano nemmeno;
 //  T. (20 dic 2026) i prezzi SENZA NOMI in capitolato_prezzi: solo le colonne permesse, niente testo,
 //     niente telefono/ip/utente; cliente o impresa giusto; righe senza prezzo via; se non salva, pazienza.
+//  U. (20 dic 2026 sera) LA PROVINCIA, obbligatoria: senza o inventata → 400 prima di contare la prova
+//     e prima dell'AI; la regione si ricava dalla provincia (anche se il browser ne manda un'altra);
+//     provincia e regione VERE in capitolato_prezzi; ente fuori Lazio → niente prezzario ('manca_regione');
+//     le tre liste (js/province-italia.js, lib/province-italia.js, js/geo-italia.js) uguali.
 // Uso: node tools/banco-capitolato-imprese.mjs   → BANCO OK / ROSSO
 process.env.SUPABASE_URL = 'https://finto.supabase.co';
 process.env.SUPABASE_SERVICE_KEY = 'servizio';
@@ -68,7 +72,10 @@ globalThis.fetch = async (url, o = {}) => {
 };
 
 const { default: f } = await import('../netlify/functions/capitolato.mjs');
-const chiama = (corpo, tok) => f(new Request('https://trovaimpresa.com/.netlify/functions/capitolato', {
+/* dal 20 dic 2026 la provincia e' obbligatoria: le prove vecchie usano Rieti; per provare «senza» si passa provincia: undefined di proposito con SENZA */
+const SENZA = Symbol('senza');
+const chiama = (corpo, tok) => { corpo = Object.assign({}, corpo); if (corpo.fase !== 'blocchi') { if (corpo.provincia === SENZA) delete corpo.provincia; else if (!('provincia' in corpo)) corpo.provincia = 'Rieti'; } return chiama0(corpo, tok); };
+const chiama0 = (corpo, tok) => f(new Request('https://trovaimpresa.com/.netlify/functions/capitolato', {
   method: 'POST', headers: Object.assign({ origin: 'https://trovaimpresa.com', 'content-type': 'application/json' }, tok ? { authorization: 'Bearer ' + tok } : {}), body: JSON.stringify(corpo)
 }), { ip: '1.2.3.4' });
 
@@ -221,7 +228,7 @@ aiRompi = () => false;
 }
 // T — i prezzi SENZA NOMI
 {
-  const PERMESSE = 'da,dettato,importo,lavoro,parole,quantita,regione,tipo,totale,unita';
+  const PERMESSE = 'da,dettato,importo,lavoro,parole,provincia,quantita,regione,tipo,totale,unita';
   const VOCI = [{ n: 1, testo: 'Tinteggiatura sig. Rossi via Roma 3 tel 3331234567', lavoro: 1, quantita: 85, unita: 'm²', importo: 510, parole: ['tinteggiatura', 'lavabile'] },
     { n: 2, testo: 'Ponteggio', lavoro: 2, quantita: null, unita: null, importo: 300, parole: ['ponteggio'] },
     { n: 3, testo: 'Sconto', lavoro: 1, quantita: null, unita: null, importo: null, parole: [] }];
@@ -233,7 +240,7 @@ aiRompi = () => false;
   ok(salvatiPrezzi.length === 3 && salvatiPrezzi.every(r => Object.keys(r).sort().join() === PERMESSE), 'T solo le colonne permesse (' + (salvatiPrezzi[0] ? Object.keys(salvatiPrezzi[0]).sort().join() : 'niente') + ')');
   ok(!/Rossi|Roma|333|U:|utente|1\.2\.3\.4|tel-|Tinteggiatura sig/.test(tutto), 'T niente testo della riga, nomi, telefono, utente o indirizzo di rete');
   ok(salvatiPrezzi[0].lavoro === 'Rifare la facciata' && salvatiPrezzi[0].dettato === 'Rifare la facciata' && salvatiPrezzi[0].importo === 510 && salvatiPrezzi[0].unita === 'm²' && salvatiPrezzi[0].quantita === 85 && salvatiPrezzi[0].totale === 810, 'T la prima voce: lavoro dettato, quantità, unità, importo, totale');
-  ok(salvatiPrezzi[1].lavoro === 'Ponteggio a parte' && salvatiPrezzi[1].dettato === null && salvatiPrezzi.every(r => r.tipo === 'condominio' && r.regione === 'Lazio' && r.da === 'impresa'), 'T blocco giusto per voce; tipo, regione e «impresa»');
+  ok(salvatiPrezzi[1].lavoro === 'Ponteggio a parte' && salvatiPrezzi[1].dettato === null && salvatiPrezzi.every(r => r.tipo === 'condominio' && r.regione === 'Lazio' && r.provincia === 'Rieti' && r.da === 'impresa'), 'T blocco giusto per voce; tipo, provincia, regione e «impresa»');
   // cliente: senza token
   salvatiPrezzi = [];
   const Lcl = await leggi({ file: [{ tipo: 'image/jpeg', dati: 'AAAA' }], tipo: 'privato', dispositivo: 'tel-77' });
@@ -254,6 +261,50 @@ aiRompi = () => false;
   const Ls = await leggi({ testo: 'rifare la facciata del palazzo', dispositivo: 'tel-78' });
   await blocchi(Ls.d);
   ok(salvatiPrezzi.length === 0, 'T lavoro scritto a parole (senza preventivo): niente salvato');
+}
+// U — LA PROVINCIA (obbligatoria, solo dall'elenco, la regione si ricava da lei)
+{
+  const { createRequire } = await import('node:module');
+  const req = createRequire(import.meta.url);
+  const LIB = req('../netlify/functions/lib/province-italia.js');
+  const fs = await import('node:fs');
+  const finestra = {}; new Function('window', fs.readFileSync(new URL('../js/province-italia.js', import.meta.url), 'utf8'))(finestra);
+  const geo = {}; new Function('window', fs.readFileSync(new URL('../js/geo-italia.js', import.meta.url), 'utf8'))(geo);
+  const daGeo = {}; for (const reg in geo.GEO_ITALIA) for (const pr in geo.GEO_ITALIA[reg]) daGeo[pr] = reg;
+  const ordina = o => JSON.stringify(Object.keys(o).sort().map(k => [k, o[k]]));
+  ok(Object.keys(LIB).length === 107 && ordina(LIB) === ordina(finestra.PROVINCE_ITALIA) && ordina(LIB) === ordina(daGeo), 'U le tre liste delle province sono uguali (' + Object.keys(LIB).length + ')');
+  ok(LIB['Forlì-Cesena'] === 'Emilia-Romagna' && LIB["L'Aquila"] === 'Abruzzo' && LIB.Rieti === 'Lazio', 'U nomi con accenti e apostrofi giusti');
+  // senza provincia, vuota, inventata, testo strano, nome «del prototipo» → 400, niente prova, niente AI
+  for (const [prov, nome] of [[SENZA, 'senza'], ['', 'vuota'], ['Atlantide', 'inventata'], ['rieti', 'minuscola'], ['Rieti; drop table', 'testo strano'], ['toString', 'toString'], ['__proto__', '__proto__'], [{ a: 1 }, 'oggetto'], [['Rieti'], 'lista']]) {
+    segnati = []; aiTesti = [];
+    const R = await chiama({ testo: 'pitturare tre stanze di casa', dispositivo: 'tel-u', provincia: prov });
+    const D = await R.json();
+    ok(R.status === 400 && D.provincia === true && segnati.length === 0 && aiTesti.length === 0, 'U provincia ' + nome + ': 400, nessuna prova contata, AI non chiamata');
+  }
+  // la regione la decide la provincia, non il browser
+  LETTURA = Object.assign({}, LETTURA, { lavori: [{ lavoro: 'Pitturare', dettato: '' }], voci: [{ n: 1, testo: 'Tinteggiatura', lavoro: 1, quantita: 85, unita: 'm²', importo: 510, parole: ['tinteggiatura'] }], totale: 510 });
+  const Lm = await leggi({ preventivo: PREV, tipo: 'ente', provincia: 'Milano', regione: 'Lazio' }, 'buono8');
+  const pm = JSON.parse(Lm.d.pacco);
+  ok(Lm.r.status === 200 && pm.provincia === 'Milano' && pm.regione === 'Lombardia' && Lm.d.regione === 'Lombardia' && Lm.d.anno === null, 'U Milano → Lombardia (la «regione: Lazio» del browser non conta), anno null');
+  // ente fuori Lazio: niente prezzario, mai quello del Lazio
+  CANDIDATI = true; candidatiChiamati = 0; aiScelte = []; salvatiPrezzi = [];
+  const Bm = await blocchi(Lm.d);
+  ok(Bm.r.status === 200 && Bm.d.confronto === 'manca_regione' && candidatiChiamati === 0 && aiScelte.length === 0 && Bm.d.voci[0].prezzario === null, 'U ente in Lombardia: niente prezzario (manca_regione), database e AI non chiamati');
+  ok(salvatiPrezzi.length === 1 && salvatiPrezzi[0].provincia === 'Milano' && salvatiPrezzi[0].regione === 'Lombardia', 'U prezzi salvati con provincia e regione vere (Milano, Lombardia)');
+  // ente nel Lazio: il prezzario c'e' e si cerca col Lazio
+  const Lr = await leggi({ preventivo: PREV, tipo: 'ente', provincia: 'Viterbo' }, 'buono9');
+  let regChiesta = null; const fPrima = globalThis.fetch;
+  globalThis.fetch = async (u, o) => { if (String(u).includes('/rpc/capitolato_candidati')) regChiesta = JSON.parse(o.body)._regione; return fPrima(u, o); };
+  candidatiChiamati = 0;
+  const Br = await blocchi(Lr.d);
+  globalThis.fetch = fPrima;
+  ok(Br.d.confronto === 'ok' && candidatiChiamati === 1 && regChiesta === 'Lazio' && Lr.d.anno === 2023, 'U ente a Viterbo: prezzario del Lazio 2023');
+  CANDIDATI = false;
+  // pacco firmato ma con una provincia inventata dentro: in tabella niente provincia/regione inventate
+  const rm = M.righeMercato({ haPrev: true, tipo: 'privato', provincia: 'Atlantide', regione: 'Atlantide', da: 'cliente', totale: 100, blocchi: [{ lavoro: 'X', dettato: '' }], voci: [{ n: 1, lavoro: 1, importo: 100, parole: [] }] });
+  ok(rm.length === 1 && rm[0].provincia === null && rm[0].regione === null, 'U provincia inventata nel pacco: in tabella provincia e regione vuote');
+  // niente dati personali con la provincia
+  ok(!/tel-|1\.2\.3\.4|U:|utente|Rossi/.test(JSON.stringify(salvatiPrezzi)), 'U con la provincia: ancora niente telefono, ip, utente, nomi');
 }
 // N
 LETTURA = Object.assign({}, LETTURA, { lavori: [{ lavoro: 'Bagno', dettato: 'Rifare il bagno' }] });

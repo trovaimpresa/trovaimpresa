@@ -6,7 +6,7 @@
 --
 -- ⛔ NIENTE DATI DI PERSONE: niente testo della riga o del preventivo, niente
 --    nomi, telefoni, impresa, utente, dispositivo, indirizzo di rete.
---    Solo: lavoro, lavoro dettato, regione, tipo, 2-3 parole tecniche
+--    Solo: lavoro, lavoro dettato, provincia, regione, tipo, 2-3 parole tecniche
 --    («tinteggiatura», «lavabile»), quantita', unita', importo, totale,
 --    giorno, se da cliente o da impresa.
 -- ⛔ Tabella CHIUSA: solo service_role (niente anon, niente authenticated).
@@ -31,7 +31,18 @@ alter table public.capitolato_prezzi enable row level security;
 revoke all on public.capitolato_prezzi from anon, authenticated;
 grant select, insert, delete on public.capitolato_prezzi to service_role;
 
+-- 20 dic 2026 (sera) — LA PROVINCIA: il modulo ora la chiede (obbligatoria) e la
+-- regione si ricava da lei. Prima la regione era sempre «Lazio», anche quando
+-- non lo era: quelle righe vecchie (senza provincia) restano, ma la regione
+-- finta si toglie (null = zona non conosciuta).
+alter table public.capitolato_prezzi add column if not exists provincia text;
+alter table public.capitolato_prezzi drop constraint if exists capitolato_prezzi_provincia_lunga;
+alter table public.capitolato_prezzi add constraint capitolato_prezzi_provincia_lunga
+  check (provincia is null or length(provincia) between 2 and 40);
+update public.capitolato_prezzi set regione = null where provincia is null and regione is not null;
+
 create index if not exists capitolato_prezzi_lavoro on public.capitolato_prezzi (lavoro, regione);
+create index if not exists capitolato_prezzi_provincia on public.capitolato_prezzi (lavoro, provincia);
 
 comment on table public.capitolato_prezzi is
   'Prezzi dei preventivi del Capitolato, SENZA NOMI (20 dic 2026). Solo service_role. Vedi sql/capitolato-prezzi.sql';

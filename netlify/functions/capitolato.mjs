@@ -47,6 +47,13 @@
 //   se viene da cliente o impresa. ⛔ MAI il testo della riga, nomi, telefoni,
 //   impresa, dispositivo o indirizzo di rete. Servono per i prezzi veri di
 //   mercato piu' avanti; se il salvataggio non riesce, pazienza.
+// LA PROVINCIA (20 dic 2026, decisione di Alex): il modulo chiede «In che
+//   provincia è il lavoro?» ed e' OBBLIGATORIA. Si accetta solo un nome di
+//   lib/province-italia.js (niente testo libero) e la REGIONE si ricava da li'
+//   (prima era sempre «Lazio»: i prezzi salvati non avevano la zona vera).
+//   Viaggia nel pacco firmato e finisce in capitolato_prezzi (colonna provincia).
+//   ⛔ Prezzario solo dove c'e' (REGIONI): un ente fuori da quelle regioni NON
+//   ha il confronto (confronto: 'manca_regione'), mai il prezzario di un'altra.
 //
 // VARIABILI NETLIFY: ANTHROPIC_API_KEY, SUPABASE_URL, SUPABASE_SERVICE_KEY
 // (facoltative) CAPITOLATO_TETTO_DISPOSITIVO (3) · CAPITOLATO_TETTO_IP (10)
@@ -54,6 +61,7 @@
 // =====================================================================
 import { createClient } from '@supabase/supabase-js';
 import { createHmac, timingSafeEqual } from 'node:crypto';
+import PROVINCE from './lib/province-italia.js';
 
 const MODELLO_LEGGE = 'claude-sonnet-5-5';     // legge foto e PDF
 const MODELLO_SCEGLIE = 'claude-haiku-5-5';    // sceglie la voce del prezzario
@@ -63,6 +71,8 @@ const TETTO_TOT = +(process.env.CAPITOLATO_TETTO_GIORNO || 300);
 const REGIONI = { Lazio: 2023 };               // le altre quando Alex scarica i file
 const CASA = ['trovaimpresa.com', 'www.trovaimpresa.com', 'trovaimpresa.it', 'www.trovaimpresa.it', 'trovaimpresa.netlify.app', 'localhost', '127.0.0.1'];
 const TIPI = { privato: 'Casa privata', condominio: 'Condominio', ente: 'Ente pubblico' };
+/* la provincia del modulo: SOLO un nome dell'elenco, se no null */
+export function provinciaGiusta(x) { return typeof x === 'string' && Object.prototype.hasOwnProperty.call(PROVINCE, x) ? x : null; }
 const MAX_BYTE = 5.5 * 1024 * 1024;            // tutti i file insieme, in base64
 
 /* I PASSAGGI DETTATI DA ALEX. Quando il lavoro e' uno di questi, Emilia usa
@@ -357,7 +367,8 @@ export function righeMercato(p) {
     return {
       lavoro: testo(b.dettato || b.lavoro, 60) || '(senza nome)',
       dettato: testo(b.dettato, 60) || null,
-      regione: testo(p.regione, 30) || null,
+      provincia: provinciaGiusta(p.provincia),
+      regione: provinciaGiusta(p.provincia) ? PROVINCE[p.provincia] : null,
       tipo: TIPI_OK.indexOf(p.tipo) >= 0 ? p.tipo : 'privato',
       parole: lista(v.parole, 3, 30),
       quantita: num(v.quantita),
@@ -405,6 +416,8 @@ async function faiBlocchi(sb, p) {
     let voci = (p.voci || []).map(v => Object.assign({}, v, { prezzario: null }));
     /* ⛔ il prezzario solo per gli enti pubblici: per gli altri non si chiama */
     if (p.tipo !== 'ente') return { voci, confronto: 'solo_enti', motivo: '' };
+    /* ⛔ il prezzario di quella regione non c'e' ancora: niente confronto (mai un'altra regione) */
+    if (!REGIONI[p.regione]) return { voci, confronto: 'manca_regione', motivo: '' };
     let confronto = voci.length ? 'ok' : 'nessuno', motivo = '';
     try {
       const cerche = (p.voci || []).filter(v => v.parole.length).map(v => ({ n: v.n, parole: v.parole }));
@@ -467,7 +480,9 @@ export default async function (req, context) {
 
   const gettone = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '').trim();
   const tipo = TIPI[corpo.tipo] ? corpo.tipo : 'privato';
-  const regione = REGIONI[corpo.regione] ? corpo.regione : 'Lazio';
+  const provincia = provinciaGiusta(corpo.provincia);
+  if (!provincia) return rispondi(400, { error: 'Scegli in che provincia è il lavoro.', provincia: true });
+  const regione = PROVINCE[provincia];
   const scritto = testo(corpo.testo, 2000);
   const file = (Array.isArray(corpo.file) ? corpo.file : []).slice(0, 4).filter(f => f && typeof f.dati === 'string'
     && /^(image\/(jpeg|png|webp)|application\/pdf)$/.test(f.tipo || ''));
@@ -520,8 +535,8 @@ export default async function (req, context) {
   }
   if (!haPrev) { lettura.voci = []; lettura.totale = null; lettura.note = ''; }
 
-  const pacco = JSON.stringify({ ts: Date.now(), tipo, regione, haPrev, da: utente ? 'impresa' : 'cliente', totale: lettura.totale, voci: lettura.voci, note: lettura.note, blocchi: lettura.blocchi });
-  const testa = { ok: true, tipo, regione, anno: REGIONI[regione], restano, lavoro: lettura.lavoro, lavori: lettura.blocchi.map(b => b.lavoro),
+  const pacco = JSON.stringify({ ts: Date.now(), tipo, provincia, regione, haPrev, da: utente ? 'impresa' : 'cliente', totale: lettura.totale, voci: lettura.voci, note: lettura.note, blocchi: lettura.blocchi });
+  const testa = { ok: true, tipo, provincia, regione, anno: REGIONI[regione] || null, restano, lavoro: lettura.lavoro, lavori: lettura.blocchi.map(b => b.lavoro),
     totale: lettura.totale, iva: lettura.iva, aliquota_iva: lettura.aliquota_iva, a_corpo: lettura.a_corpo };
   if (corpo.fase === 'leggi') return rispondi(200, Object.assign(testa, { voci: lettura.voci.map(v => Object.assign({}, v, { prezzario: null })), pacco, firma: firma(pacco, SERVIZIO) }));
 

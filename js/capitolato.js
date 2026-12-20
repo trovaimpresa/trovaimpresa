@@ -108,12 +108,27 @@
     $('cp-vai').textContent = si ? 'Emilia sta leggendo…' : 'Crea il capitolato';
   }
 
+  /* 20 dic 2026 — LA PROVINCIA (obbligatoria): l'elenco sta in js/province-italia.js.
+     La scelta si ricorda sul telefono (solo comodita': se non si puo', pazienza). */
+  var CHIAVE_PROV = 'ti-capitolato-provincia';
+  function provinceOpzioni(scelta) {
+    var P = window.PROVINCE_ITALIA || {};
+    return '<option value="">Scegli la provincia</option>' + Object.keys(P).map(function (k) {
+      return '<option value="' + esc(k) + '"' + (k === scelta ? ' selected' : '') + '>' + esc(k) + ' — ' + esc(P[k]) + '</option>';
+    }).join('');
+  }
+  function provinciaRicordata() { try { var x = localStorage.getItem(CHIAVE_PROV) || ''; return (window.PROVINCE_ITALIA || {}).hasOwnProperty(x) ? x : ''; } catch (e) { return ''; } }
+  function ricordaProvincia(x) { try { localStorage.setItem(CHIAVE_PROV, x || ''); } catch (e) {} }
+  function fraseMancaRegione(r) { return 'Il prezzario della Regione ' + (r.regione || '') + ' non c\'è ancora: arriva presto. Il resto del capitolato è valido.'; }
+
   /* ---------- disegna ---------- */
   var TIPI = { privato: 'Casa privata', condominio: 'Condominio', ente: 'Ente pubblico' };
   function riquadroPrezzo(r) {
     /* ⛔ 20 dic 2026 (decisione di Alex): il prezzario solo per gli ENTI PUBBLICI.
        Il privato e il condominio confrontano i preventivi delle imprese. */
     if (r.tipo !== 'ente' || !r.voci || !r.voci.length) return '';
+    /* 20 dic 2026 — il prezzario di quella regione non c'e' ancora: niente confronto */
+    if (r.confronto === 'manca_regione') return '<div class="cp-prezzo" id="cp-prezzo" style="margin:24px 0 0"><h3>Il prezzo</h3><p class="vt-vuoto">' + esc(fraseMancaRegione(r)) + '</p></div>';
     var c = confronta(r, stato.metri), t = c.tot, h = '';
     h += '<div class="cp-prezzo" id="cp-prezzo" style="margin:24px 0 0"><h3>Il prezzo, confrontato col prezzario della tua regione</h3>';
     if (r.confronto === 'non_riuscito') {
@@ -149,7 +164,6 @@
     h += '<ul class="cp-avvisi"><li>È un confronto indicativo, non un giudizio sull\'impresa.</li>';
     h += '<li>Per un ente pubblico il prezzario della Regione è il riferimento dei prezzi.</li>';
     h += '<li>Prezzi confrontati senza IVA.' + (r.iva === 'inclusa' && !r.aliquota_iva ? ' Il preventivo dice «IVA inclusa» ma non quanta: i suoi prezzi sono presi come sono scritti.' : '') + '</li>';
-    if (r.regione === 'Lazio') h += '<li>Per ora usiamo il prezzario del Lazio (' + r.anno + '). Le altre regioni arrivano presto.</li>';
     h += '</ul></div>';
     return h;
   }
@@ -240,7 +254,9 @@
       riga('I lavori, in ordine', 14, true); b.passaggi.forEach(function (p, i) { riga((i + 1) + '.  ' + p); }); spazio(4);
       riga('Come deve venire', 14, true); b.come_deve_venire.forEach(function (p) { riga('-  ' + p); }); spazio(tanti ? 8 : 4);
     });
-    if (r.tipo === 'ente' && r.voci && r.voci.length) {
+    if (r.tipo === 'ente' && r.voci && r.voci.length && r.confronto === 'manca_regione') {
+      riga('Il prezzo', 14, true); riga(fraseMancaRegione(r)); spazio(2);
+    } else if (r.tipo === 'ente' && r.voci && r.voci.length) {
       var c = confronta(r, stato.metri);
       riga('Il prezzo, confrontato col prezzario ' + r.regione + ' ' + r.anno, 14, true);
       if (c.tot.esito) {
@@ -288,6 +304,8 @@
       stato.tipo = b.getAttribute('data-tipo');
       [].forEach.call(this.querySelectorAll('button'), function (x) { x.classList.toggle('sel', x === b); });
     });
+    $('cp-prov').innerHTML = provinceOpzioni(provinciaRicordata());
+    $('cp-prov').addEventListener('change', function () { ricordaProvincia(this.value); avviso(''); });
     $('cp-carica').addEventListener('click', function () { $('cp-file').click(); });
     $('cp-file').addEventListener('change', function () {
       var fs = [].slice.call(this.files || [], 0, 4); avviso('');
@@ -310,12 +328,14 @@
     $('cp-modulo').addEventListener('submit', function (e) {
       e.preventDefault(); avviso('');
       var testo = ($('cp-testo').value || '').trim();
+      var prov = $('cp-prov').value;
+      if (!prov) { avviso('Scegli in che provincia è il lavoro.'); $('cp-prov').focus(); return; }
       if (!stato.file.length && testo.length < 8) { avviso(stato.scrivi ? 'Scrivi il lavoro in due righe.' : 'Carica la foto o il PDF del preventivo.'); return; }
       attesa(true);
       $('cp-dentro').innerHTML = '<div class="cp-attesa">Emilia sta leggendo il preventivo… ci vogliono circa 20 secondi.</div>';
       $('cp-nota').textContent = 'UN ATTIMO'; $('cp-intro').textContent = '';
       $('risultato').scrollIntoView({ behavior: 'smooth' });
-      var corpo = { fase: 'leggi', tipo: stato.tipo, regione: 'Lazio', file: stato.file.map(function (f) { return { tipo: f.tipo, dati: f.dati }; }), testo: stato.file.length ? '' : testo, dispositivo: dispositivo() };
+      var corpo = { fase: 'leggi', tipo: stato.tipo, provincia: prov, file: stato.file.map(function (f) { return { tipo: f.tipo, dati: f.dati }; }), testo: stato.file.length ? '' : testo, dispositivo: dispositivo() };
       dueFasi(corpo, {}, function (msg) { $('cp-dentro').innerHTML = '<div class="cp-attesa">' + esc(msg) + '</div>'; })
         .then(function (d) {
           attesa(false);
@@ -341,7 +361,8 @@
   }
   /* 19 dic 2026 — il capitolato PER LE IMPRESE (js/capitolato-impresa.js, gestionale e
      pannelli) usa QUESTI pezzi: il conto e la lettura dei file stanno in un posto solo. */
-  window.capitolatoConto = { confronta: confronta, esito: esito, netto: netto, MEDIA_PCT: MEDIA_PCT, leggiFoto: leggiFoto, leggiPdf: leggiPdf, latino: latino, dueFasi: dueFasi };
+  window.capitolatoConto = { confronta: confronta, esito: esito, netto: netto, MEDIA_PCT: MEDIA_PCT, leggiFoto: leggiFoto, leggiPdf: leggiPdf, latino: latino, dueFasi: dueFasi,
+    provinceOpzioni: provinceOpzioni, provinciaRicordata: provinciaRicordata, ricordaProvincia: ricordaProvincia, fraseMancaRegione: fraseMancaRegione };
   /* la pagina capitolato.html c'e' solo li': altrove questo file da' solo i pezzi */
   function parti() { if (document.getElementById('cp-modulo')) avvia(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', parti); else parti();

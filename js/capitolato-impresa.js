@@ -54,7 +54,9 @@
     });
     return prom[src];
   }
-  function conto() { return script('/js/capitolato.js?v=2', function () { return !!(window.capitolatoConto && window.capitolatoConto.dueFasi); }); }
+  /* 20 dic 2026 — l'elenco delle province (per «In che provincia è il lavoro?») */
+  function province() { return script('/js/province-italia.js?v=1', function () { return !!window.PROVINCE_ITALIA; }); }
+  function conto() { return script('/js/capitolato.js?v=4', function () { return !!(window.capitolatoConto && window.capitolatoConto.dueFasi); }); }
   function jspdf() { return script('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js', function () { return !!(window.jspdf && window.jspdf.jsPDF); }); }
 
   /* ---------- lo stile (una volta sola) ---------- */
@@ -72,6 +74,8 @@
       + '.ck-car{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 22px;border-radius:12px;border:0;background:#0066ff;color:#fff;font-size:17px;font-weight:700;cursor:pointer;font-family:inherit}'
       + '.ck-car:disabled{opacity:.6;cursor:wait}'
       + '.ck-b2{display:inline-flex;align-items:center;justify-content:center;padding:14px 22px;border-radius:12px;border:2px solid #0066ff;background:#fff;color:#0066ff;font-size:17px;font-weight:700;cursor:pointer;font-family:inherit}'
+      + '.ck-lab{display:block;font-size:16px;font-weight:700;color:#0a2a4d;margin:0 0 6px}'
+      + '.ck-sel{display:block;width:100%;max-width:420px;margin:0 0 16px;padding:11px 14px;border-radius:10px;border:2px solid #CBD5E1;background:#fff;color:#0a2a4d;font-size:16px;font-family:inherit;cursor:pointer}'
       + '.ck-o{margin:18px 0 8px;font-size:16px;font-weight:700;color:#0a2a4d}'
       + '.ck-riga{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid #E2E8F0;font-size:16px;color:#0a2a4d}'
       + '.ck-riga b{font-size:17px}'
@@ -116,13 +120,15 @@
     if (!box) return;
     opts = opts || {};
     stile();
-    var S = { tipo: 'privato', ris: null, metri: {}, prevId: null, prevNome: '', lista: null, occupato: false };
+    var S = { tipo: 'privato', provincia: '', ris: null, metri: {}, prevId: null, prevNome: '', lista: null, occupato: false };
     box.classList.add('ck');
 
     function modulo(avviso) {
       var h = '<div class="ck-box"><h3>Controlla un preventivo</h3>'
         + '<p>Ti diciamo le voci che mancano e ti diamo il capitolato da allegare. Per un ente pubblico, anche il prezzo confrontato col prezzario della Regione.</p>'
         + '<div class="ck-tipo">' + Object.keys(TIPI).map(function (k) { return '<button type="button" data-ck="tipo" data-v="' + k + '"' + (S.tipo === k ? ' class="sel"' : '') + '>' + TIPI[k] + '</button>'; }).join('') + '</div>'
+        + '<label class="ck-lab" for="ck-prov">In che provincia è il lavoro?</label>'
+        + '<select class="ck-sel" id="ck-prov" data-ck="prov">' + (window.capitolatoConto && window.capitolatoConto.provinceOpzioni ? window.capitolatoConto.provinceOpzioni(S.provincia) : '<option value="">Scegli la provincia</option>') + '</select>'
         + '<input type="file" accept="image/*,application/pdf" multiple hidden data-ck="file">'
         + '<button type="button" class="ck-car" data-ck="carica">&#128247;&#65039; Carica foto o PDF del preventivo</button>';
       if (S.lista && S.lista.length) {
@@ -140,6 +146,7 @@
     function riquadroPrezzo(r) {
       /* ⛔ 20 dic 2026: il prezzario solo per gli enti pubblici */
       if (r.tipo !== 'ente' || !r.voci || !r.voci.length) return '';
+      if (r.confronto === 'manca_regione') return '<div class="ck-box"><h3>Il prezzo</h3><p>' + esc(window.capitolatoConto.fraseMancaRegione(r)) + '</p></div>';
       var c = window.capitolatoConto.confronta(r, S.metri), t = c.tot, h = '', cls = 'ck-box', tit;
       if (r.confronto === 'non_riuscito') return '<div class="ck-box"><h3>Il prezzo</h3><p>Il confronto col prezzario adesso non è riuscito. Il resto è valido.</p></div>';
       if (t.esito) {
@@ -172,7 +179,6 @@
       }
       h += '<ul class="ck-pic"><li>Confronto indicativo, prezzi senza IVA.</li>'
         + '<li>Per un ente pubblico il prezzario della Regione è il riferimento.</li>'
-        + (r.regione === 'Lazio' ? '<li>Per ora c\'è il prezzario del Lazio (' + r.anno + '). Le altre regioni arrivano presto.</li>' : '')
         + '</ul></div>';
       return h;
     }
@@ -235,7 +241,8 @@
         var tok = opts.token ? await opts.token() : '';
         if (!tok) { S.occupato = false; return modulo('Sei uscito dal tuo account. Rientra e riprova.'); }
         if (!(await conto())) { S.occupato = false; return modulo('Non riesco a partire: controlla la connessione e riprova.'); }
-        corpo.tipo = S.tipo; corpo.regione = 'Lazio';
+        if (!S.provincia) { S.occupato = false; return modulo('Scegli in che provincia è il lavoro.'); }
+        corpo.tipo = S.tipo; corpo.provincia = S.provincia;
         corpo.fase = 'leggi';
         d = await window.capitolatoConto.dueFasi(corpo, { 'Authorization': 'Bearer ' + tok }, function (msg) {
           box.innerHTML = '<div class="ck-box"><div class="ck-attesa">' + esc(msg) + '</div></div>';
@@ -287,7 +294,7 @@
       var t = e.target.closest('[data-ck]'); if (!t || !box.contains(t)) return;
       var a = t.getAttribute('data-ck');
       if (a === 'tipo') { S.tipo = t.getAttribute('data-v'); [].forEach.call(box.querySelectorAll('[data-ck="tipo"]'), function (x) { x.classList.toggle('sel', x === t); }); return; }
-      if (a === 'carica') { var f = box.querySelector('[data-ck="file"]'); if (f) f.click(); return; }
+      if (a === 'carica') { if (!S.provincia) return modulo('Scegli in che provincia è il lavoro.'); var f = box.querySelector('[data-ck="file"]'); if (f) f.click(); return; }
       if (a === 'nuovo') { S.ris = null; S.prevId = null; return modulo(); }
       if (a === 'pdf') return pdf();
       if (a === 'metti') { if (S.prevId && opts.mettiNelPreventivo) opts.mettiNelPreventivo(S.prevId, testoDaVoci()); return; }
@@ -312,7 +319,10 @@
       }
     });
     box.addEventListener('change', async function (e) {
-      var inp = e.target; if (!inp || inp.getAttribute('data-ck') !== 'file') return;
+      var inp = e.target; if (!inp) return;
+      if (inp.getAttribute('data-ck') === 'prov') { S.provincia = inp.value; if (window.capitolatoConto) window.capitolatoConto.ricordaProvincia(S.provincia); return; }
+      if (inp.getAttribute('data-ck') !== 'file') return;
+      if (!S.provincia) { inp.value = ''; return modulo('Scegli in che provincia è il lavoro.'); }
       var fs = [].slice.call(inp.files || [], 0, 4); if (!fs.length) return;
       if (!(await conto())) return modulo('Non riesco a partire: controlla la connessione e riprova.');
       var C = window.capitolatoConto, lista;
@@ -323,6 +333,12 @@
     });
 
     modulo();
+    /* l'elenco delle province arriva un attimo dopo: si ridisegna il modulo con la provincia ricordata */
+    province().then(function () { return conto(); }).then(function (ok) {
+      if (!ok || S.ris || S.occupato) return;
+      S.provincia = S.provincia || window.capitolatoConto.provinciaRicordata();
+      modulo();
+    });
     if (typeof opts.preventivi === 'function') {
       Promise.resolve().then(opts.preventivi).then(function (l) {
         S.lista = Array.isArray(l) ? l : null;

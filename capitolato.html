@@ -608,6 +608,8 @@
       <label class="vt-lab">Il tuo preventivo</label>
       <p class="vt-lab" style="margin:0;font-size:20px">Il lavoro è per:</p>
       <div class="cp-tipo" id="cp-tipo"><button type="button" class="sel" data-tipo="privato">Casa privata</button><button type="button" data-tipo="condominio">Condominio</button><button type="button" data-tipo="ente">Ente pubblico</button></div>
+      <label class="vt-lab" for="cp-prov" style="font-size:20px">In che provincia è il lavoro?</label>
+      <select class="cp-prov" id="cp-prov" required><option value="">Scegli la provincia</option></select>
       <input type="file" id="cp-file" accept="image/*,application/pdf" multiple hidden>
       <button class="vt-car" type="button" id="cp-carica">&#128247; Carica foto o PDF</button>
       <p class="cp-file-nome" id="cp-file-nome" hidden></p>
@@ -682,6 +684,7 @@
 .cp-due ol li:last-child{border-bottom:none}
 .cp-due ol li:before{content:counter(n);position:absolute;left:0;top:8px;width:34px;height:34px;border-radius:50%;background:#ff8800;color:#0a2a4d;font-weight:800;font-size:19px;display:grid;place-items:center}
 @media(max-width:860px){.cp-due{grid-template-columns:1fr}}
+.cp-prov{font:inherit;font-size:21px;padding:14px 16px;border:2px solid #0a2a4d;border-radius:10px;color:#0a2a4d;background:#fff;width:100%;box-sizing:border-box;cursor:pointer}
 .cp-tipo{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.cp-tipo button{font:inherit;font-size:19px;font-weight:700;padding:14px 6px;border-radius:9px;border:2px solid #0a2a4d;background:#fff;color:#0a2a4d;cursor:pointer}.cp-tipo button.sel{background:#0a2a4d;color:#fff}@media(max-width:860px){.cp-tipo{grid-template-columns:1fr}}
 .cp-manca{border:2px solid #ff8800;box-shadow:0 0 0 1px #ff8800;border-radius:14px;background:rgba(10,42,77,.6);padding:24px 28px;margin:0 0 24px;color:#fff}.cp-manca h3{margin:0 0 6px;font-size:26px}.cp-manca p{margin:0 0 10px;font-size:19px;color:#d6e2f4}
 </style><style>
@@ -788,7 +791,8 @@
 </footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
-<script src="/js/capitolato.js?v=3" defer></script>
+<script src="/js/province-italia.js?v=1" defer></script>
+<script src="/js/capitolato.js?v=4" defer></script>
 <script src="/cookie-banner.js"></script>
 
 <script src="/js/social-home.js?v=4" defer></script>
