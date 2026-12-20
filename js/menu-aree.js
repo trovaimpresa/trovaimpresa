@@ -55,7 +55,9 @@
     /* computer: le due voci vicine, subito dopo il logo, scritte grandi */
     '@media(min-width:1100px){' +
       'html body .ma-casa.ma-casa.ma-casa{justify-content:flex-start !important;column-gap:clamp(24px,2.6vw,56px) !important}' +
-      'html body .ma-voce > a.ma-trig{font-size:clamp(18px,1.15vw,22px) !important;font-weight:800 !important;color:#0a2a4d !important}' +
+      'html body .ma-voce.ma-voce > a.ma-trig.ma-trig{font-size:clamp(18px,1.15vw,22px) !important;font-weight:800 !important;color:#0a2a4d !important}' +
+      /* dopo le due voci si spinge a destra quello che segue (Facebook, Instagram, «Accedi ▾»), come prima */
+      'html body .ma-voce + .ma-voce{margin-right:auto !important}' +
     '}' +
     /* telefono: la tendina si apre sotto la voce, dentro il menu, larga quanto il menu */
     '@media(max-width:1099px){' +
