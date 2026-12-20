@@ -15,8 +15,8 @@ for c in ordine:
     u=str(r[4] or r[3] or '').strip()
     if p<=0 or not u: continue
     segs=c.split('.'); d=br(c)
-    # madri dal livello 3 in giù (il livello 2 è solo il gruppo)
-    madri=['.'.join(segs[:i]) for i in range(3,len(segs))]
+    # madri dal livello 4 in giù
+    madri=['.'.join(segs[:i]) for i in range(4,len(segs))]   # il livello 3 è una categoria lunga: nasconde la voce
     pezzi=[br(m) for m in madri if m in R and br(m)]
     d=': '.join([x.rstrip(' :;,.') for x in pezzi]+[d]) if pezzi else d
     out.append({'codice':'FVG26_'+c,'descrizione':re.sub(r'\s+',' ',d),'unita':U.get(u.lower(),u),'prezzo':round(p,2)})

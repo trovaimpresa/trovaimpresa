@@ -35,7 +35,7 @@ una voce): così una ricerca di 6 righe in Lombardia ci mette mezzo secondo inve
 | Valle d'Aosta | 2026 | 5.010 | regione.vda.it → allegati xlsx 02, 04, 06 (pk 126854/6/8) | Solo codici S (opere compiute) |
 | Trento | 2026 | 12.225 | elencoprezzi2026.provincia.tn.it → EPPAT_2026_Excel.xlsx | Solo «Lavori compiuti», «Sicurezza», «Costo posa/lavori comp.». In tabella regione = 'Trento' |
 | Bolzano | 2026 | 8.650 | prezzario.provincia.bz.it (API, anno 2026) | Tolti 01 (manodopera/noli/materiali), AA, ZA e i gruppi «Prezzi elementari»; in fondo «— Gruppo: …» (lì c'è il materiale, es. «grés»). In tabella regione = 'Bolzano' |
-| Friuli-Venezia Giulia | 2026 | 8.203 | regione.fvg.it → 20260630_Prezzario_FVG_2026.1_descrizioni_brevi.xlsx (scaricato dal PC di Alex) | Solo descrizioni brevi: davanti le voci madri. Tolti B1, C, D, Y8 |
+| Friuli-Venezia Giulia | 2026 | 8.203 | regione.fvg.it → 20260630_Prezzario_FVG_2026.1_descrizioni_brevi.xlsx (scaricato dal PC di Alex) | Solo descrizioni brevi: davanti le voci madri dal livello 4 (il livello 3 è una categoria lunga che nascondeva la voce). Parola sua: «idropittura». Tolti B1, C, D, Y8 |
 | Umbria | 2025 | 15.225 | regione.umbria.it → «Elenco regionale dei prezzi 2025 - Capitoli … - Refusi stampa.xlsx» (PC di Alex) | L'ultimo in vigore |
 | Abruzzo | 2026 | 16.849 | regione.abruzzo.it → prezzario-abruzzo-2026-editabile.zip (3 file SIX) | Sito col certificato incompleto: aggiunto l'intermedio Sectigo DV R36, controllo del certificato acceso. Tolti AT, PREST, RU, PR |
 | Liguria | 2026 | 3.912 | appaltiliguria.regione.liguria.it/upload/prezzarioDTS/docs/2026/Prezzario_2026.xls | Il link diretto funziona senza sessione. Tolti AT, CM, PR, RU, 97, 99 |

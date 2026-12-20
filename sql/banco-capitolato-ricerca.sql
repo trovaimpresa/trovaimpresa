@@ -1,7 +1,7 @@
 -- ============================================================
 -- BANCO della ricerca nel prezzario (capitolato_candidati) — 20 dic 2026 sera
 -- Si lancia su Supabase (SQL Editor o connettore): deve dire «BANCO OK».
--- Prova la ricerca VERA sui prezzari caricati (15: 13 regioni + Trento e Bolzano), con le righe
+-- Prova la ricerca VERA sui prezzari caricati (20: 18 regioni + Trento e Bolzano), con le righe
 -- che si trovano nei preventivi: tinteggiatura, massetto, pavimento gres,
 -- demolizione, intonaco, rivestimento.
 -- Controlla:
@@ -18,7 +18,8 @@
 --     («— Lavoro: Demolizione»).
 -- ============================================================
 with reg(r) as (values ('Lazio'),('Piemonte'),('Lombardia'),('Emilia-Romagna'),('Toscana'),('Marche'),('Puglia'),
-  ('Campania'),('Sicilia'),('Sardegna'),('Basilicata'),('Calabria'),('Valle d''Aosta'),('Trento'),('Bolzano')),
+  ('Campania'),('Sicilia'),('Sardegna'),('Basilicata'),('Calabria'),('Valle d''Aosta'),('Trento'),('Bolzano'),
+  ('Friuli-Venezia Giulia'),('Umbria'),('Abruzzo'),('Liguria'),('Molise')),
 righe(n, parole, lombarde, demol) as (values
   (1, '["tinteggiatura","lavabile"]', '["pitturazione","lavabile"]', false),
   (2, '["massetto","sabbia cemento"]', '["massetto","sabbia cemento"]', false),
@@ -30,7 +31,8 @@ cerche as (
   -- le parole della Regione come PAROLE_REGIONE in capitolato.mjs
   select r, jsonb_agg(jsonb_build_object('n', n, 'parole', (case when r = 'Lombardia' then lombarde
         when r = 'Calabria' then replace(parole, 'tinteggiatura', 'verniciatura')
-        when r = 'Valle d''Aosta' then replace(parole, 'tinteggiatura', 'pittura') else parole end)::jsonb, 'unita', 'm²') order by n) c
+        when r = 'Valle d''Aosta' then replace(parole, 'tinteggiatura', 'pittura')
+        when r = 'Friuli-Venezia Giulia' then replace(parole, 'tinteggiatura', 'idropittura') else parole end)::jsonb, 'unita', 'm²') order by n) c
   from reg, righe group by r),
 trovate as (
   select r, x.*, row_number() over (partition by r, x.n order by x.punti desc, x.codice) pos,
