@@ -126,7 +126,7 @@ ok(r.status === 429 && restituiti.length === 1 && restituiti[0]._dispositivo ===
   const { PASSAGGI_ALEX, RISULTATI_ALEX, risultatiAlex } = await import('../netlify/functions/capitolato.mjs');
   const k = Object.keys(PASSAGGI_ALEX);
   const storti = k.filter(n => !risultatiAlex(PASSAGGI_ALEX[n]) || PASSAGGI_ALEX[n].length > 14 || PASSAGGI_ALEX[n].length < 4);
-  ok(k.length === 18 && !storti.length && Object.keys(RISULTATI_ALEX).length === 18, 'H 18 lavori, ognuno con i suoi risultati' + (storti.length ? ' — storti: ' + storti.join(', ') : ''));
+  ok(k.length === 24 && !storti.length && Object.keys(RISULTATI_ALEX).length === 24, 'H 24 lavori, ognuno con i suoi risultati' + (storti.length ? ' — storti: ' + storti.join(', ') : ''));
 }
 
 // ---------- I-O: il capitolato A BLOCCHI ----------
