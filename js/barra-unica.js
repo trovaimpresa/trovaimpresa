@@ -173,10 +173,80 @@
       if (pre) { pre.className = 'tb-btn'; pre.removeAttribute('style'); el.querySelector('.tb-top').appendChild(pre); }
     }
 
+    /* 20 dic 2026 — UNA RIGA SOLA SUL COMPUTER (deciso con Alex, come la home): niente striscia
+       bianca con logo + 5 «Accedi al …». Logo, menu e un solo «Accedi ▾» stanno nella stessa riga;
+       «Accedi ▾» apre l'elenco con gli stessi 5 link. Vale per: la barra fatta qui (.tb-bar), le
+       pagine con la barra «nav-std» (Gestionale, Capitolato, Sito web…) e Forum / Lavoro Edilizia
+       (.fs-nav). La home ha la sua (index.html, «riga-unica-dic20»). Il telefono non cambia. */
+    var CSSR = '@media(min-width:1100px){' +
+      'html body .navbar:has(.nav-std){flex-wrap:nowrap !important;padding:10px 40px !important;column-gap:clamp(8px,1vw,22px) !important;border-bottom:3px solid #0a2a4d}' +
+      'html body .navbar:has(.nav-std)::after{display:none !important}' +
+      'html body .navbar:has(.nav-std) .logo{width:clamp(170px,12vw,230px) !important;flex:0 0 clamp(170px,12vw,230px) !important}' +
+      'html body .navbar:has(.nav-std) .logo img{width:100% !important}' +
+      'html body .navbar .menu a.btn-accedi{display:none !important}' +
+      'html body .navbar .menu a.nav-std{font-size:clamp(15px,.98vw,19px) !important}' +
+      'html body .fs-nav .in{flex-wrap:nowrap !important;padding:10px 40px !important;border-bottom:3px solid #0a2a4d}' +
+      'html body .fs-nav .in::after{display:none !important}' +
+      'html body .fs-logo{width:clamp(170px,12vw,230px) !important;flex:0 0 clamp(170px,12vw,230px) !important}html body .fs-logo img{width:100% !important}' +
+      'html body .fs-links a.acc{display:none !important}' +
+      'html body .fs-links a:not(.acc):not(.isc){font-size:clamp(15px,.98vw,19px) !important}' +
+      'html body .fs-cerca{order:7 !important;margin-left:8px !important;flex:0 1 200px !important;min-width:0 !important}' +
+      'html body .fs-links a:not(.acc):not(.isc){padding-left:2px !important;padding-right:2px !important}' +
+      'html body .tb-bar{display:flex !important;align-items:center;column-gap:clamp(8px,1vw,22px);padding:10px 40px !important;border-bottom:3px solid #0a2a4d !important}' +
+      'html body .tb-bar .tb-top{display:contents}' +
+      'html body .tb-bar .tb-logo{order:1;width:clamp(170px,12vw,230px);flex:0 0 clamp(170px,12vw,230px)}html body .tb-bar .tb-logo img{width:100%}' +
+      'html body .tb-bar a.tb-btn:not(#nav-prenota){display:none !important}' +
+      'html body .tb-bar #nav-prenota{order:3}' +
+      'html body .tb-bar .tb-links{order:2;flex:1 1 auto;border-top:0;margin-top:0}' +
+      'html body .tb-bar .tb-links a{font-size:clamp(15px,.98vw,19px)}' +
+      'html body a#ti-acc-riga{order:9 !important;flex:0 0 auto !important;display:inline-flex !important;align-items:center;gap:8px;margin:0 0 0 8px !important;padding:11px 22px !important;border:2px solid #0a2a4d !important;border-radius:12px !important;background:#fff !important;color:#0a2a4d !important;font:800 19px/1.3 "DM Sans",sans-serif !important;text-decoration:none !important;white-space:nowrap !important;cursor:pointer;text-align:left !important}' +
+      'html body a#ti-acc-riga:hover{background:#0a2a4d !important;color:#fff !important}.ti-acc-riga svg{width:17px;height:17px;flex:0 0 auto}' +
+      '}' +
+      'html body #ti-acc-box{position:absolute !important;z-index:999999;min-width:330px;background:#fff;border:2px solid #0a2a4d;border-radius:12px;box-shadow:0 12px 30px rgba(10,42,77,.22);padding:8px;display:flex;flex-direction:column}' +
+      'html body #ti-acc-box[hidden]{display:none !important}' +
+      'html body #ti-acc-box a{display:block !important;order:0 !important;margin:0 !important;padding:13px 16px !important;border:0 !important;border-radius:8px !important;background:#fff !important;color:#0a2a4d !important;font:800 19px/1.3 "DM Sans",sans-serif !important;text-align:left !important;text-decoration:none !important;white-space:nowrap !important}' +
+      'html body #ti-acc-box a:hover,html body #ti-acc-box a:focus{background:#eaf2ff !important}';
+    function rigaUnica() {
+      try {
+        if (document.getElementById('riga-unica-dic20') || document.querySelector('.ti-acc-riga')) return;
+        if (!window.matchMedia('(min-width:1100px)').matches) return;
+        var barra = document.querySelector('.tb-bar') || document.querySelector('.navbar:has(.nav-std)') || document.querySelector('.fs-nav .in');
+        if (!barra) return;
+        var tutti = [].slice.call(barra.querySelectorAll('a')).filter(function (a) { return /^\s*Accedi\b/.test(a.textContent) && a.id !== 'nav-prenota'; });
+        if (tutti.length < 3) return;
+        var st = document.createElement('style'); st.id = 'riga-unica-css'; st.textContent = CSSR; document.head.appendChild(st);
+        var box = document.createElement('div'); box.className = 'ti-acc-box'; box.id = 'ti-acc-box'; box.hidden = true; box.setAttribute('role', 'menu');
+        tutti.forEach(function (a) {
+          var n = document.createElement('a'); n.href = a.getAttribute('href'); n.setAttribute('role', 'menuitem');
+          n.textContent = a.textContent.replace(/\s+/g, ' ').trim().replace(/^Accedi al gestionale\s*Accedi$/, 'Accedi al gestionale');
+          box.appendChild(n);
+        });
+        var trig = document.createElement('a'); trig.href = '/login-impresa'; trig.className = 'ti-acc-riga'; trig.id = 'ti-acc-riga';
+        trig.setAttribute('role', 'button'); trig.setAttribute('aria-haspopup', 'true'); trig.setAttribute('aria-expanded', 'false');
+        trig.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Accedi <span aria-hidden="true" style="font-size:.8em">&#9662;</span>';
+        var casa = barra.classList.contains('tb-bar') ? barra : tutti[0].parentNode;
+        casa.appendChild(trig); casa.appendChild(box);
+        function chiudi() { box.hidden = true; trig.setAttribute('aria-expanded', 'false'); }
+        function apri() {
+          /* l'elenco sta accanto al bottone (stesso genitore): cosi' anche sulle pagine «ingrandite»
+             (zoom) si apre proprio sotto, allineato a destra */
+          box.hidden = false;
+          box.style.left = Math.max(8, trig.offsetLeft + trig.offsetWidth - box.offsetWidth) + 'px';
+          box.style.top = (trig.offsetTop + trig.offsetHeight + 8) + 'px';
+          trig.setAttribute('aria-expanded', 'true');
+        }
+        trig.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); if (box.hidden) apri(); else chiudi(); });
+        document.addEventListener('click', function (e) { if (!box.contains(e.target)) chiudi(); });
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape') chiudi(); });
+        window.addEventListener('scroll', chiudi, { passive: true });
+        window.addEventListener('resize', chiudi);
+      } catch (e) {}
+    }
+
     /* 18 dic 2026 (CLS computer): le guide la chiamano subito dopo la <nav class="navbar"> con
        data-subito: la barra larga c'e' gia' al primo disegno (salto 0,056 -> 0). Non sulla home. */
-    if (SUBITO && document.querySelector('nav.navbar') && !/^\/(index(\.html)?)?$/.test(location.pathname)) costruisci();
-    else if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', costruisci);
-    else costruisci();
+    if (SUBITO && document.querySelector('nav.navbar') && !/^\/(index(\.html)?)?$/.test(location.pathname)) { costruisci(); rigaUnica(); }
+    else if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { costruisci(); rigaUnica(); });
+    else { costruisci(); rigaUnica(); }
   } catch (e) {}
 })();
