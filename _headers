@@ -193,6 +193,9 @@
 /js/gest-menu-corto.js
   Cache-Control: public, max-age=31536000, immutable
 
+/js/gest-meteo.js
+  Cache-Control: public, max-age=31536000, immutable
+
 /js/gest-mezzi.js
   Cache-Control: public, max-age=31536000, immutable
 
@@ -287,6 +290,9 @@
   Cache-Control: public, max-age=31536000, immutable
 
 /js/mappa-indirizzo.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/meteo-regole.js
   Cache-Control: public, max-age=31536000, immutable
 
 /js/preventivo-gratis-ponte.js

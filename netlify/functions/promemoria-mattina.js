@@ -49,6 +49,8 @@
 const { schedule } = require('@netlify/functions');
 const { createClient } = require('@supabase/supabase-js');
 const { avvisaTelefoni } = require('./lib/push-avvisi');
+// 20 dic 2026 — meteo dei cantieri: SOLO dentro la mail che parte gia' (lib/meteo-cantieri.js)
+const { meteoPerUtente } = require('./lib/meteo-cantieri');
 
 const SITO = 'https://trovaimpresa.com/gestionale-app.html';
 
@@ -393,6 +395,7 @@ function costruisciEmail(d) {
     <div style="color:#c9dcff;font-size:16px;margin-top:8px">${esc(nomeGiorno(d.oggi) + ' ' + dataIt(d.oggi))}${d.azienda ? ' &middot; ' + esc(d.azienda) : ''}</div>
   </div>
   ${cappelloHTML(d)}
+  ${sezione('#0066ff', 'Meteo dei cantieri', (d.meteo || []).map(x => riga(x.tit, x.sotto, x.ev, x.col)), d.pro ? 'Apri le pratiche' : 'Apri i lavori', SITO + '#lavori')}
   ${sezione('#0066ff', 'Te lo eri segnato', rProm, ultimoProm === 'oggi' ? 'Apri i promemoria' : null, SITO + '#promemoria')}
   ${sezione('#c62828', 'Promemoria ancora da fare', rPromVecchi, ultimoProm === 'vecchi' ? 'Apri i promemoria' : null, SITO + '#promemoria')}
   ${sezione('#c62828', 'Scaduta ieri', rAppena, ultimaScad === 'appena' ? 'Apri lo scadenzario' : null, SITO + '#scadenzario')}
@@ -442,11 +445,14 @@ function oggetto(d) {
       d.pro ? 'pratica in ritardo' : 'lavoro in ritardo',
       d.pro ? 'pratiche in ritardo' : 'lavori in ritardo'));
   }
+  /* 20 dic 2026: il meteo per ultimo, e solo se c'e' gia' altro da dire */
+  if ((d.meteo || []).length && pezzi.length) pezzi.push('meteo dei cantieri');
   return (d.completo ? 'La tua settimana — ' : 'TrovaImpresa — ') + pezzi.join(', ');
 }
 
 // ---------------------------------------------------------------------------
 const handler = async function () {
+  const INIZIO = Date.now();   // 20 dic 2026: il meteo si salta se il giro e' gia' lungo
   const SUPABASE_URL = process.env.SUPABASE_URL || 'https://nacvrsgkyfavykxjxszu.supabase.co';
   const SUPABASE_KEY = process.env.SUPABASE_SERVICE_KEY;
   if (!SUPABASE_KEY)               return { statusCode: 500, body: 'SUPABASE_SERVICE_KEY non configurata' };
@@ -950,8 +956,14 @@ const handler = async function () {
         forn: fornOra.concat(fornVecchie), squadra: squadraOra.concat(squadraVecchie),
         mezzi: mezziOra.concat(mezziVecchie), prevAtt: prevOra.concat(prevVecchi),
         totaleScaduto: fatture.reduce((s, f) => s + f.totale, 0),
-        cappello: null
+        cappello: null,
+        meteo: []
       };
+
+      /* 20 dic 2026 — METEO DEI CANTIERI. Arriva qui, DOPO la regola «se non
+         c'e' niente non parte niente»: il meteo da solo non manda email.
+         Oltre i 18 secondi di giro si salta (la function ne ha 30). */
+      if (Date.now() - INIZIO < 18000) d.meteo = await meteoPerUtente(sb, uid, oggi, pro);
 
       if (String(email).trim().toLowerCase() === CAPPELLO_AI_SOLO_A) {
         d.cappello = await frasiDelGiorno(d);

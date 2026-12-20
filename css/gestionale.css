@@ -2789,6 +2789,19 @@
   #riepilogo .ro-testo{ font-size:17px; }
 }
 
+/* 20 dic 2026 — AVVISO METEO DEI CANTIERI (js/gest-meteo.js): stessa fascia
+   di «Poi ci sono anche», bordo blu, icona del tempo a sinistra. */
+#riepilogo .rie-meteo{ border-left-color:#0066ff; }
+#riepilogo .rie-meteo .ro-riga{ justify-content:flex-start; }
+#riepilogo .rie-meteo .ro-testo{ flex:1 1 auto; }
+#riepilogo .ro-icona-meteo{ flex:0 0 auto; font-size:34px; line-height:1; width:44px; text-align:center; }
+#riepilogo .ro-testo .ro-nomi-corti{ display:none; }
+@media(max-width:760px){
+  #riepilogo .ro-icona-meteo{ font-size:28px; width:34px; }
+  #riepilogo .ro-testo .ro-nomi-lunghi{ display:none; }
+  #riepilogo .ro-testo .ro-nomi-corti{ display:block; }
+}
+
 /* --- Dati azienda: ora usa la finestra grande a due colonne, come persona,
        lavoro e preventivo. Qui resta solo il rosso della soglia patente. --- */
 .az-rosso{ color:var(--err); font-weight:800; }
