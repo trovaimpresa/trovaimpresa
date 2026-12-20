@@ -79,7 +79,7 @@ ${elenco}
   "testo": la riga com'è scritta (accorciata se lunga). "quantita": il numero delle misure se scritto (es. 85 per 85 mq), altrimenti null. "unita": "m²", "m", "m³", "cad", "kg", "ora" oppure null. "importo": il prezzo TOTALE di quella riga in euro se scritto, altrimenti null (se c'è solo il prezzo unitario e la quantità, moltiplica). "parole": da 2 a 3 parole per cercare la voce nel prezzario della Regione, la PRIMA è la lavorazione come la chiama un tecnico ("tinteggiatura", "rasatura", "demolizione", "massetto", "pavimento", "rivestimento", "intonaco", "guaina", "manto", "ponteggio", "rimozione"), poi il materiale o il tipo ("lavabile", "gres", "tegole"). Se la riga non è una lavorazione (es. "IVA", "sconto", "totale"), non metterla.
 - "totale": il totale del preventivo in euro, null se non c'è. "iva": "inclusa", "esclusa" o "non_detta". "aliquota_iva": la percentuale se scritta (10, 22), altrimenti null.
 - "a_corpo": true se il preventivo dà un solo prezzo per tutto senza misure.
-- "e_preventivo": false se il documento non è un preventivo di lavori edili o artigiani (es. una foto qualsiasi). In quel caso il resto vuoto.
+- "e_preventivo": ${conPreventivo ? 'false se il documento non è un preventivo di lavori edili o artigiani (es. una foto qualsiasi). In quel caso il resto vuoto.' : 'true se il cliente descrive un lavoro edile o artigiano (anche in poche parole); false solo se non parla di nessun lavoro.'}
 - NON INVENTARE MAI numeri: un numero che non è scritto è null.`;
 }
 
@@ -252,7 +252,7 @@ export default async function (req, context) {
     await restituisci();
     return rispondi(502, { error: 'Emilia non è riuscita a leggere. Non ti abbiamo contato la prova: riprova.' });
   }
-  if (!lettura.e_preventivo || !lettura.passaggi.length) {
+  if ((haPrev && !lettura.e_preventivo) || !lettura.passaggi.length) {
     await restituisci();
     return rispondi(422, { error: 'Non sembra un preventivo di lavori. Carica una foto chiara del preventivo, oppure scrivi il lavoro.' });
   }
