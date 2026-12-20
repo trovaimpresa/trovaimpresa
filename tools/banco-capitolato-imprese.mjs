@@ -68,5 +68,21 @@ await chiama({ preventivo: PREV }, 'buono'); await chiama({ preventivo: PREV }, 
 restituiti = []; r = await chiama({ preventivo: PREV }, 'buono'); d = await r.json();
 ok(r.status === 429 && restituiti.length === 1 && restituiti[0]._dispositivo === 'U:utente-1', 'E la quarta prova dell\'utente: 429 e restituita');
 
+// G regola PITTURA: niente domanda su cosa il preventivo scrive già
+{
+  const { pulisciLettura } = await import('../netlify/functions/capitolato.mjs');
+  const dom = [
+    { voce: 'Tinteggiatura', manca: 'come si stende', domanda: 'a rullo, a pennello o a spruzzo?' },
+    { voce: 'Tinteggiatura', manca: 'che pittura', domanda: 'semilavabile, lavabile, traspirante o antimuffa?' },
+    { voce: 'Facciata', manca: 'che pittura', domanda: 'al quarzo o ai silicati?' }
+  ];
+  const l1 = pulisciLettura({ voci: [{ testo: 'Tinteggiatura pareti con pittura lavabile a rullo' }, { testo: 'Pittura facciata' }], da_chiarire: dom });
+  ok(l1.da_chiarire.length === 1 && /quarzo/.test(l1.da_chiarire[0].domanda), 'G «lavabile a rullo»: non chiede stesura né tipo interni, chiede la facciata');
+  const l2 = pulisciLettura({ voci: [{ testo: 'Tinteggiatura pareti' }], da_chiarire: dom });
+  ok(l2.da_chiarire.length === 3, 'G preventivo che non dice niente: le 3 domande restano');
+  const l3 = pulisciLettura({ voci: [], da_chiarire: dom });
+  ok(l3.da_chiarire.length === 3, 'G senza preventivo il filtro non tocca niente');
+}
+
 console.log(rosse ? '\nBANCO ROSSO: ' + rosse : '\nBANCO OK');
 process.exit(rosse ? 1 : 0);

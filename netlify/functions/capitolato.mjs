@@ -58,7 +58,12 @@ export const PASSAGGI_ALEX = {
   'Pitturare le scale del condominio': ['Coprire gradini, corrimano e porte', 'Stuccare crepe e buchi', 'Carteggiare', 'Isolante', 'Prima mano', 'Seconda mano', 'Togliere le protezioni e pulire'],
   'Verniciare le ringhiere': ['Coprire pavimento e muro sotto', 'Togliere ruggine e vernice vecchia', 'Sgrassare', 'Antiruggine', 'Prima mano di smalto', 'Seconda mano di smalto', 'Togliere le protezioni'],
   'Rifare i frontalini dei balconi': ['Montare il ponteggio', 'Battere il cemento che si stacca', 'Pulire i ferri dalla ruggine', 'Passivante sui ferri', 'Ricostruire con malta da ripristino', 'Rifare il gocciolatoio', 'Rasatura', 'Pittura in due mani', 'Smontare e pulire'],
-  'Montare il ponteggio': ['Permesso del Comune se occupa la strada', 'Piano di montaggio (PiMUS)', 'Base su terreno piano con basette', 'Ancorare alla facciata', 'Tavole, parapetti e fermapiedi', 'Reti e teli', 'Smontare']
+  'Montare il ponteggio': ['Permesso del Comune se occupa la strada', 'Piano di montaggio (PiMUS)', 'Base su terreno piano con basette', 'Ancorare alla facciata', 'Tavole, parapetti e fermapiedi', 'Reti e teli', 'Smontare'],
+  "Rifare la cucina": ["Smontare la cucina vecchia", "Togliere il rivestimento vecchio", "Rifare impianto idraulico", "Rifare impianto elettrico", "Impianto del gas (se c'è)", "Chiusura tracce", "Rivestimento tra base e pensili", "Stuccatura fughe", "Rasatura e pittura", "Montaggio mobili e top", "Allacci e prova", "Portare in discarica i calcinacci"],
+  "Parete o controsoffitto in cartongesso": ["Tracciare", "Montare guide e montanti", "Passare cavi e scatole", "Isolante dentro (se previsto)", "Avvitare le lastre", "Nastro e stucco sui giunti", "Rasatura", "Pittura"],
+  "Rifare l'impianto elettrico": ["Staccare la corrente e togliere il vecchio", "Tracce nei muri", "Tubi e scatole", "Chiusura tracce", "Passare i cavi", "Quadro con salvavita", "Impianto di terra", "Prese e interruttori", "Prova e certificato", "Rasatura e pittura"],
+  "Rifare il pavimento": ["Spostare i mobili", "Togliere pavimento e battiscopa vecchi", "Sistemare il massetto", "Posa con colla", "Tagli e soglie", "Accorciare le porte se serve", "Stuccatura fughe", "Battiscopa", "Pulizia e calcinacci in discarica"],
+  "Cappotto termico": ["Montare il ponteggio", "Pulire la facciata", "Profilo di partenza in basso", "Incollare i pannelli", "Tasselli", "Paraspigoli e rete agli angoli delle finestre", "Rasatura con rete", "Fissativo", "Finitura colorata", "Davanzali e lattonerie", "Smontare il ponteggio e pulire"]
 };
 
 /* Il RISULTATO di ogni passaggio, scritto con Alex (20 dic 2026). Se i passaggi
@@ -71,7 +76,12 @@ export const RISULTATI_ALEX = {
   'Pitturare le scale del condominio': ['Niente macchie', 'Si riempiono solo crepe e buchi, non tutta la parete (questa non è una rasatura)', 'Pareti lisce', 'Steso ovunque', 'Colore steso ovunque', 'Colore uniforme, niente aloni', 'Scale pulite, passaggio sempre libero per chi abita'],
   'Verniciare le ringhiere': ['Niente macchie', 'Ferro pulito, niente che si stacca', 'Superficie pulita', 'Su tutto il ferro, anche sotto e negli angoli', 'Coperto ovunque', 'Colore uniforme, niente colature', 'Niente macchie su pavimento e muri'],
   'Rifare i frontalini dei balconi': ['A norma', 'Tolto tutto quello vuoto', 'Ferri puliti fino al metallo', 'Ferri coperti tutti', 'Spigoli dritti, a filo', "L'acqua cade giù, non corre sotto il balcone", 'Tutto il frontalino coperto da uno strato sottile, liscio, niente crepe', 'Colore uniforme, uguale alla facciata', 'Niente calcinacci in giro'],
-  'Montare il ponteggio': ['Permesso appeso in cantiere', 'Documento in cantiere', 'Ponteggio dritto e a piombo', 'Ben fermo, non si muove', 'Su tutti i piani, niente buchi', 'Niente cade sulla strada', 'Buchi degli ancoraggi chiusi']
+  'Montare il ponteggio': ['Permesso appeso in cantiere', 'Documento in cantiere', 'Ponteggio dritto e a piombo', 'Ben fermo, non si muove', 'Su tutti i piani, niente buchi', 'Niente cade sulla strada', 'Buchi degli ancoraggi chiusi'],
+  "Rifare la cucina": ["Acqua e gas chiusi, niente rotto", "Muro pulito fino al vivo", "Tubi provati prima di chiudere, scarico in pendenza", "Linee a parte per forno e piano cottura", "Tubo a norma, certificato dell'impiantista", "A filo muro, senza gobbe", "Piastrelle in bolla, tagli puliti attorno alle prese", "Fughe piene, stesso colore", "Tutta la parete rasata, colore uniforme", "Mobili in bolla, top siliconato al muro, ante allineate", "Niente perdite sotto il lavello, tutto funziona", "Cantiere pulito, con il formulario"],
+  "Parete o controsoffitto in cartongesso": ["Linee dritte e a squadra", "Montanti ogni 60 cm, a piombo", "Tutto passato prima di chiudere", "Riempie tutto, niente vuoti", "Viti a filo, giunti sfalsati, lastra verde in bagno", "I giunti non si vedono", "Liscia, niente righe con la luce di lato", "Colore uniforme"],
+  "Rifare l'impianto elettrico": ["Niente fili scoperti", "Dritte, solo in orizzontale o in verticale", "Scatole in bolla", "A filo muro", "Giallo-verde per la terra, blu per il neutro, misura giusta", "Un interruttore per zona, ognuno col nome", "Collegato e misurato", "In bolla, tutti alla stessa altezza", "Il salvavita scatta col tasto prova, dichiarazione di conformità consegnata", "Pareti come prima, niente segni delle tracce"],
+  "Rifare il pavimento": ["Niente graffiato", "Fondo pulito", "In piano e asciutto", "In bolla, fughe dritte, niente piastrelle che suonano vuote", "Tagli puliti, soglie a filo", "Si aprono senza strisciare", "Piene, stesso colore", "Dritto, ben attaccato, angoli puliti", "Casa pulita"],
+  "Cappotto termico": ["A norma, con teli verso la strada", "Resta solo il muro sano", "Dritto, in bolla", "Sfalsati, niente fessure, spessore come nel preventivo", "A filo del pannello, nel numero giusto", "Spigoli dritti, niente crepe agli angoli", "Su tutta la facciata, la rete non si vede", "Steso ovunque", "Colore uniforme, i pannelli sotto non si vedono", "L'acqua non entra dietro il cappotto", "Buchi chiusi, strada pulita"]
 };
 export function risultatiAlex(passaggi) {
   const k = Object.keys(PASSAGGI_ALEX).find(k => PASSAGGI_ALEX[k].join('|') === (passaggi || []).join('|'));
@@ -98,7 +108,7 @@ ${elenco}
 - "come_deve_venire": da 3 a 6 frasi corte su come si riconosce il lavoro finito bene (cose che il cliente può controllare con gli occhi) Se nei passaggi c'è stuccare o rasare, una frase dice la differenza: stuccare = solo buchi e crepe, rasare = tutta la parete.
 - "mancano": SOLO se c'è un preventivo. Ricopia, parola per parola, i "passaggi" che NON si trovano nel preventivo né scritti né compresi (attenzione a "compreso", "incluso", "fornitura e posa", "a regola d'arte": se il preventivo dice che è compreso, NON manca). Se hai il dubbio, NON metterlo. Niente che non sia uno dei "passaggi".
 - "da_chiarire": SOLO se c'è un preventivo. È la parte più importante: il cliente si immagina il lavoro fatto al meglio, l'impresa può farlo nel modo più semplice se il preventivo non dice COME verrà fatto. Per le righe del preventivo che NON dicono un dettaglio che cambia il risultato o il prezzo (finitura della superficie, materiale, spessore, marca o qualità, misure, colore, cosa è compreso: smaltimento, trasporto in discarica, ponteggio, pulizia finale, permessi), scrivi: "voce" = la riga in 2-5 parole, "manca" = cosa non dice, in minuscolo, come continuazione di «non dice …» (es. "la finitura della superficie"), "domanda" = la domanda corta e concreta da fare all'impresa, con le scelte possibili (es. "sarà antiscivolo, a spina di pesce o rigata, o liscia?"). Al massimo 6, i più importanti prima. ⛔ Mai un dettaglio che il preventivo scrive già. Mai consigli generici.
-  ⛔ Regola di Alex sulla PITTURA (interni, esterni, facciate, scale, ringhiere, frontalini): se il preventivo non lo scrive, metti SEMPRE in "da_chiarire", prima degli altri: 1) come si stende: a rullo, a pennello o a spruzzo; 2) che pittura: per esterni al quarzo o ai silicati; per interni semilavabile, lavabile, traspirante o antimuffa; per il ferro che antiruggine e che smalto.
+  ⛔ Regola di Alex sulla PITTURA (interni, esterni, facciate, scale, ringhiere, frontalini): se il preventivo non lo scrive, metti SEMPRE in "da_chiarire", prima degli altri: 1) come si stende: a rullo, a pennello o a spruzzo; 2) che pittura: per esterni al quarzo o ai silicati; per interni semilavabile, lavabile, traspirante o antimuffa; per il ferro che antiruggine e che smalto. ⛔ Chiedi SOLO quello che il preventivo NON scrive: se dice già come si stende (es. "a rullo") NON chiederlo; se dice già che pittura (es. "lavabile", "al quarzo") NON chiederlo.
   ⛔ Regola di Alex STUCCARE / RASARE (i clienti le confondono): stuccare = riempire solo buchi e crepe; rasare = coprire TUTTA la parete con uno strato sottile. Se il preventivo dice solo "stuccatura" (o "stuccature") delle pareti, metti in "da_chiarire": si stuccano solo buchi e crepe o si rasa tutta la parete? Nelle piastrelle "stuccatura" vuol dire riempire le fughe: lì non chiedere.
 - "voci": SOLO se c'è un preventivo, una per ogni riga di lavoro del preventivo, nell'ordine.
   "testo": la riga com'è scritta (accorciata se lunga). "quantita": il numero delle misure se scritto (es. 85 per 85 mq), altrimenti null. "unita": "m²", "m", "m³", "cad", "kg", "ora" oppure null. "importo": il prezzo TOTALE di quella riga in euro se scritto, altrimenti null (se c'è solo il prezzo unitario e la quantità, moltiplica). "parole": da 2 a 3 parole per cercare la voce nel prezzario della Regione, la PRIMA è la lavorazione come la chiama un tecnico ("tinteggiatura", "rasatura", "demolizione", "massetto", "pavimento", "rivestimento", "intonaco", "guaina", "manto", "ponteggio", "rimozione"), poi il materiale o il tipo ("lavabile", "gres", "tegole"). Se la riga non è una lavorazione (es. "IVA", "sconto", "totale"), non metterla.
@@ -137,6 +147,26 @@ export function testoPreventivo(v) {
 }
 const testo = (v, n) => String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, n || 200);
 
+/* ⛔ Regola PITTURA: se il preventivo scrive già come si stende o che pittura,
+   la domanda su quella cosa si butta (l'AI a volte la fa lo stesso). */
+const PIT_STESURA = /rullo|pennell|spruzz|airless/i;
+const PIT_TIPI = [
+  /quarz|silicat|silossan|acrilic/i,                 // esterni
+  /lavabil|traspir|antimuff|idropittur|tempera/i,     // interni
+  /antiruggin|smalt/i                                 // ferro
+];
+export function pitturaGiaScritta(d, voci) {
+  const prev = (voci || []).map(v => v.testo).join(' \n ');
+  if (!prev) return false;
+  const q = d.manca + ' ' + d.domanda;
+  const chiedeStesura = PIT_STESURA.test(q);
+  const tipiChiesti = PIT_TIPI.filter(r => r.test(q));
+  if (!chiedeStesura && !tipiChiesti.length) return false;
+  if (chiedeStesura && !PIT_STESURA.test(prev)) return false;
+  if (tipiChiesti.some(r => !r.test(prev))) return false;
+  return true;
+}
+
 export function pulisciLettura(d) {
   const x = d && typeof d === 'object' ? d : {};
   const lista = (a, n, m) => (Array.isArray(a) ? a : []).map(s => testo(s, m || 140)).filter(Boolean).slice(0, n);
@@ -160,7 +190,7 @@ export function pulisciLettura(d) {
     mancano: lista(x.mancano, 16).map(s => ok[chiave(s)]).filter(Boolean).filter((s, i, a) => a.indexOf(s) === i),
     da_chiarire: (Array.isArray(x.da_chiarire) ? x.da_chiarire : []).map(d => ({
       voce: testo(d && d.voce, 60), manca: testo(d && d.manca, 120), domanda: testo(d && d.domanda, 200)
-    })).filter(d => d.voce && d.manca && d.domanda).slice(0, 6),
+    })).filter(d => d.voce && d.manca && d.domanda).filter(d => !pitturaGiaScritta(d, voci)).slice(0, 6),
     voci,
     totale: num(x.totale),
     iva: ['inclusa', 'esclusa'].indexOf(x.iva) >= 0 ? x.iva : 'non_detta',
