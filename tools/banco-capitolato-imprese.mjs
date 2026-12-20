@@ -84,5 +84,13 @@ ok(r.status === 429 && restituiti.length === 1 && restituiti[0]._dispositivo ===
   ok(l3.da_chiarire.length === 3, 'G senza preventivo il filtro non tocca niente');
 }
 
+// H ogni lavoro dettato da Alex ha un risultato per ogni passaggio
+{
+  const { PASSAGGI_ALEX, RISULTATI_ALEX, risultatiAlex } = await import('../netlify/functions/capitolato.mjs');
+  const k = Object.keys(PASSAGGI_ALEX);
+  const storti = k.filter(n => !risultatiAlex(PASSAGGI_ALEX[n]) || PASSAGGI_ALEX[n].length > 14 || PASSAGGI_ALEX[n].length < 4);
+  ok(k.length === 18 && !storti.length && Object.keys(RISULTATI_ALEX).length === 18, 'H 18 lavori, ognuno con i suoi risultati' + (storti.length ? ' — storti: ' + storti.join(', ') : ''));
+}
+
 console.log(rosse ? '\nBANCO ROSSO: ' + rosse : '\nBANCO OK');
 process.exit(rosse ? 1 : 0);
