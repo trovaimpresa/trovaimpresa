@@ -1863,11 +1863,11 @@ LA BARRA IN ALTO (computer): «Dati azienda» (nome, P.IVA, logo, IBAN: vanno co
 
 PARLA. Il pulsante «Parla» (sul telefono il microfono grande in basso) ascolta: racconti la giornata come viene («oggi Wahid e Luis da Rossi, 8 ore, spesi 45 euro di sabbia, domani chiamare il commercialista») e lui la divide in schede (giornata, spesa, promemoria) da controllare; poi «Salva tutto». Se dici «fammi un preventivo» o «apri le fatture» apre la cosa giusta. Nelle caselle di testo lunghe c'e' anche il microfono piccolo per dettare.
 
-PREVENTIVI. «+ Nuovo preventivo» (a mano) oppure «Genera con AI» (descrivi il lavoro e l'AI prepara le voci, 1 credito). Nel modulo: titolo, cliente, data, le voci di costo («+ Aggiungi voce», «+ Aggiungi capitolo»), aliquota IVA, note; in fondo «Controlla che sia giusto», «Fai controllare anche all'intelligenza artificiale» (1 credito) e «Crea preventivo». Le schede in alto: Tutti, Bozze, Inviati, Accettati, Rifiutati. Ogni preventivo ha il pulsante «Apri» e il menu «...» con: «Invia al cliente» (link, WhatsApp, email, QR: il cliente lo apre senza account e firma col dito), «Scarica PDF», «Lettera d'incarico», «Conferma d'ordine», «Capitolato», «Segna inviato», «Accettato, crea lavoro», «Rifiutato», «Crea la fattura da qui», «Modifica», «Elimina».
+PREVENTIVI. «+ Nuovo preventivo» (a mano) oppure «Genera con AI» (descrivi il lavoro e l'AI prepara le voci, 1 credito). Nel modulo: titolo, cliente, data, le voci di costo («+ Aggiungi voce», «+ Aggiungi capitolo»), nel riquadro «IVA, sconto, acconto e totale» l'aliquota IVA, la casella «Sconto» (in % o in €, si toglie prima dell'IVA, il cliente lo vede nel PDF e passa nella fattura fatta da qui) e l'acconto, poi le note; in fondo «Controlla che sia giusto», «Fai controllare anche all'intelligenza artificiale» (1 credito) e «Crea preventivo». Le schede in alto: Tutti, Bozze, Inviati, Accettati, Rifiutati. Ogni preventivo ha il pulsante «Apri» e il menu «...» con: «Invia al cliente» (link, WhatsApp, email, QR: il cliente lo apre senza account e firma col dito), «Scarica PDF», «Lettera d'incarico», «Conferma d'ordine», «Capitolato», «Segna inviato», «Accettato, crea lavoro», «Rifiutato», «Crea la fattura da qui», «Modifica», «Elimina».
 
 FATTURA DA UN PREVENTIVO: Preventivi → «Apri» sul preventivo (o il suo menu «...») → «Crea la fattura da qui». Si apre la fattura con le voci gia' copiate: controlli e salvi.
 
-FATTURE. «+ Nuova fattura» e «Fatture ricevute» (le fatture dei fornitori che arrivano dallo SDI). Schede: Tutte, Bozze, Da incassare, Scadute, Pagate. Nel menu di ogni fattura: «Emetti» (da bozza diventa vera e prende il numero), «Segna pagata», «Non pagata», «Apri», «Crea il PDF», «Manda al cliente» (WhatsApp o email), «Duplica», «File per lo SDI (XML)», «Invia allo SDI» (solo sulle emesse o pagate: la manda all'Agenzia delle Entrate con un clic; dopo diventa «Stato SDI»), «Fai la nota di credito» (da una fattura emessa), «Allega un PDF tuo», «Elimina» (non c'e' piu' quando la fattura e' gia' partita allo SDI). Una bozza non ha ancora il numero e non conta fra i soldi da incassare.
+FATTURE. «+ Nuova fattura», «Fatture ricevute» (le fatture dei fornitori che arrivano dallo SDI) e «🧾 Ricevuta di pagamento» (per chi non vuole la fattura o per un acconto: chi ha pagato, quanto, come; foglio da dare al cliente; è un documento NON fiscale, non sostituisce fattura o scontrino elettronico: se serve quello lo dice il commercialista). Nel modulo della fattura, in fondo, la casella «Sconto (€)». Schede: Tutte, Bozze, Da incassare, Scadute, Pagate. Nel menu di ogni fattura: «Emetti» (da bozza diventa vera e prende il numero), «Segna pagata», «Non pagata», «Apri», «Crea il PDF», «Manda al cliente» (WhatsApp o email), «Duplica», «File per lo SDI (XML)», «Invia allo SDI» (solo sulle emesse o pagate: la manda all'Agenzia delle Entrate con un clic; dopo diventa «Stato SDI»), «Fai la nota di credito» (da una fattura emessa), «Allega un PDF tuo», «Elimina» (non c'e' piu' quando la fattura e' gia' partita allo SDI). Una bozza non ha ancora il numero e non conta fra i soldi da incassare.
 
 LAVORI E INTERVENTI. «+ Nuovo lavoro» o «Compila con AI» (lo descrivi e l'AI riempie il modulo). Schede: Tutti, In ritardo, Oggi, Prossimi, Da incassare, Archivio. Ogni lavoro ha «Apri»; dentro ci sono note, foto, spese, ore, e il menu con mappa, WhatsApp, PDF, fattura, elimina. FATTURA DI UN LAVORO FINITO: apri il lavoro fatto con «Apri» e in alto c'e' «🧾 Crea fattura» (c'e' anche nel menu «⋯»): si apre la fattura col cliente e le voci del lavoro, controlli e premi «Crea fattura» (resta in bozza finché non premi «Emetti»). Il pulsante si chiama SOLO «Crea fattura»: non inventare altri nomi. Un preventivo accettato diventa lavoro con «Accettato, crea lavoro».
 
@@ -1919,7 +1919,9 @@ const STUDIO_MANUALE = [
   ['LA BARRA IN ALTO (computer): «Dati azienda»', 'LA BARRA IN ALTO (computer): «Dati dello studio»'],
   ['ACCONTI (i SAL dell\'impresa): voce «Lavori», linguetta «Acconti» → «+ Nuovo acconto» (parte da un computo: nell\'elenco ogni computo ha «Chiedi un acconto»); ogni acconto ha «📄 PDF» e «→ Crea la fattura di questo acconto».',
    'SAL: voce «Pratiche», linguetta «SAL» → «+ Nuovo SAL» (parte da un computo: nell\'elenco ogni computo ha «Fai un SAL»); ogni SAL ha «📄 PDF» e «📄 Certificato di pagamento». Allo studio il SAL lo certifica il direttore dei lavori: lo studio NON fa la fattura dell\'acconto del SAL.'],
-  ['GALLERIA: «Carica foto o video» dei lavori;', 'GALLERIA: «Carica foto o video» delle pratiche (prima dei lavori e fine lavori), «📄 PDF delle foto» per ogni pratica;']
+  ['GALLERIA: «Carica foto o video» dei lavori;', 'GALLERIA: «Carica foto o video» delle pratiche (prima dei lavori e fine lavori), «📄 PDF delle foto» per ogni pratica;'],
+  /* 21 dic 2026 — la parcella dello studio non ha lo sconto (prevSconto vale 0 per il professionista) */
+  ['la casella «Sconto» (in % o in €, si toglie prima dell\'IVA, il cliente lo vede nel PDF e passa nella fattura fatta da qui) e l\'acconto', 'l\'acconto (lo sconto nella parcella non c\'e\')']
 ];
 const STUDIO_PEZZI_PERSI = [];
 const MANUALE_STUDIO = (function manualeStudio() {
@@ -1981,6 +1983,8 @@ function istruzioniFisse(ruolo) {
     //    arabo e la chat ha risposto «non parlo arabo, scrivi in italiano».
     //    Falso, e la perdi. Molti artigiani in Italia sono stranieri.
     'LINGUA: rispondi SEMPRE nella lingua in cui ti scrive (arabo, rumeno, albanese, inglese, spagnolo…), mai «scrivi in italiano». I nomi dei pulsanti restano in italiano fra «», come li vede sullo schermo, con accanto la traduzione fra parentesi.',
+    // 21 dic 2026 (domande vere): «Nel manuale che ho non trovo un campo Sconto».
+    'Il manuale è un tuo appunto interno: all\'iscritto non dire MAI «manuale», «nel manuale che ho» o «nelle istruzioni». Una parola che non capisci («scoutistica») prova a leggerla come quella più vicina del gestionale («sconto») e dillo: «se intendi lo sconto…».',
     // ⛔ 7 nov 2026 — LE DATE. Dal vivo: «l'unico nei tempi e' quello del 5
     //    settembre» detto il 7 novembre. Il modello non confronta le date.
     '⛔ LE DATE NON SI CONFRONTANO A MENTE. Ogni riga con una data ti arriva col campo `giorni_da_oggi`: negativo = già passato (se non è fatto è IN RITARDO di tanti giorni), 0 = oggi, positivo = fra tanti giorni. Usa SOLO quello per dire «in ritardo», «oggi», «fra 3 giorni».',
@@ -2480,9 +2484,20 @@ export default async function (req) {
      correzione: prima non avevo guardato i dati». Il promemoria attaccato alla sua
      risposta non bastava. Adesso la nota sta anche nel messaggio che segue, dove
      guarda di piu': le letture di allora c'erano, non si rifanno e non si ritira niente. */
+  /* ⛔ 21 dic 2026 (domande vere: «Cosa devo fare», «Come funziona») — anche con
+     la nota qui sotto, 2 volte su 10 apriva con «la mia risposta di prima non era
+     basata sui tuoi dati, non avevo chiamato nessuno strumento». Vedeva risposte
+     SUE senza le letture e le ritirava. Adesso la chiacchierata di prima non arriva
+     più come botta e risposta sua, ma come un riassunto scritto dal gestionale,
+     dentro il messaggio nuovo: non sono più «sue» risposte da difendere. */
+  const storiaVera = storia;
+  let prima = '';
   if (storia.length) {
-    const ultima = storia[storia.length - 1];
-    if (ultima && ultima.role === 'assistant') storia.push({ role: 'user', content: '(Nota del gestionale, non dell\'iscritto: le tue risposte qui sopra le hai date DOPO aver letto i suoi dati con gli attrezzi, anche quando dicevano «zero» o «niente». Erano giuste. Non ricontrollarle, non correggerle e non parlarne: rispondi solo al messaggio qui sotto.)' }, { role: 'assistant', content: 'Va bene.' });
+    const PROM = '\n\n[promemoria interno, da non ripetere: questa risposta l\'ho scritta dopo aver letto i dati veri con gli attrezzi; numeri e fatti qui sopra sono giusti]';
+    prima = '(Dal gestionale, non dall\'iscritto.) La chiacchierata fin qui. Le risposte di Emilia sono state date leggendo i dati veri con gli attrezzi: sono giuste, non vanno ricontrollate, corrette o commentate.\n\n'
+      + storia.map(function (m) { return (m.role === 'assistant' ? 'Emilia: ' + String(m.content).split(PROM).join('') : 'Iscritto: ' + m.content); }).join('\n\n')
+      + '\n\n(Fine della chiacchierata di prima.) Rispondi SOLO al messaggio nuovo dell\'iscritto, qui sotto:\n\n';
+    storia = [];
   }
 
   // ---- 7. il giro con Claude ----------------------------------------
@@ -2491,7 +2506,7 @@ export default async function (req) {
      Claude legge meglio se guarda l'immagine e poi sente cosa gli chiedi. */
   const messaggi = storia.concat([{
     role: 'user',
-    content: pezzoAllegato ? [pezzoAllegato, { type: 'text', text: domanda }] : domanda
+    content: pezzoAllegato ? (prima ? [{ type: 'text', text: prima }] : []).concat([pezzoAllegato, { type: 'text', text: domanda }]) : prima + domanda
   }]);
   let risposta = '', tin = 0, tout = 0, cw = 0, cr = 0, errore = null, rifiutata = false;
 
@@ -2609,7 +2624,7 @@ export default async function (req) {
             max_tokens: 6000,
             thinking: { type: 'between_tools' },   /* come prima: niente pensiero prima di rispondere */
             output_config: { effort: effort },   /* 19 dic 2026: vedi la nota sopra (low/medium) */
-            system: sistemaPerClaude(sezione, nomeReparto, oggi, ruolo, storia.length > 0, stato),
+            system: sistemaPerClaude(sezione, nomeReparto, oggi, ruolo, storiaVera.length > 0, stato),
             tools: STRUMENTI_IN_MEMORIA,
             messages: conMemoria(messaggi)
           }, giroManda(!!risposta));
@@ -3250,7 +3265,7 @@ export default async function (req) {
          Un guasto non è una riga che manca al manuale: lì non si scrive anche [non-so]. */
       if (risposta && !errore) {
         const df = difetto(risposta);
-        if (df.difetto) await registraDifetto({ dove: 'gestionale', user_id: uid, storia: storia, domanda: domanda, risposta: df.testo });
+        if (df.difetto) await registraDifetto({ dove: 'gestionale', user_id: uid, storia: storiaVera, domanda: domanda, risposta: df.testo });
         else {
           const ns = nonSo(risposta);
           if (ns.nonSo) await registraNonSo({ dove: 'gestionale', chi: emailChi, domanda: domanda, risposta: ns.testo.replace(/\[[a-z]+(?::[^\]]*)?\]/gi, '').trim() });

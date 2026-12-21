@@ -23,3 +23,12 @@ Chat con AI del gestionale (`netlify/functions/chat-gestionale.mjs`).
   Le risposte vanno comunque LETTE una per una: il controllo trova solo i difetti grossi.
 - Gli altri banchi `tools/*.mjs` che importano la chat: `node --import <file con register('./tools/banco-emilia-gestionale/aggancio.mjs')>`.
 - `risposte-prima.json` = giro 1, `risposte-dopo.json` = dopo le correzioni.
+
+## Domande VERE degli iscritti (21 dic 2026, sera)
+
+`domande-vere.json`: →26← domande prese da `gest_chat_messaggi`, `supporto_messaggi`,
+`emilia_non_so` (nomi, numeri ed email cambiati). Si fanno girare come le altre:
+`node tools/banco-emilia-gestionale/banco.mjs tools/banco-emilia-gestionale/domande-vere.json out.json 5`.
+`risposte-vere-prima.json` = prima delle correzioni, `risposte-vere-dopo.json` = dopo.
+Per rifarle: rileggere le tabelle (solo lettura, senza il fondatore e gli account di prova)
+e aggiungere qui le domande nuove che Emilia sbaglia.

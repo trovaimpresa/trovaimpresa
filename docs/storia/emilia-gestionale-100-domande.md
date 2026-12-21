@@ -35,3 +35,26 @@ aggiunto il reparto vuoto «giardiniere» (M4) e riprodotto 3 volte su 4. Il pro
 attaccato alla risposta non bastava: ora, se c'è storia, prima della domanda nuova
 va una nota «(Nota del gestionale…) le risposte qui sopra erano fatte coi dati» +
 «Va bene.». Dopo: 8 su 8 pulite; «sei sicura? ricontrolla» ricontrolla ancora.
+
+## 21 dic 2026 (sera) — le domande VERE degli iscritti
+
+Lette in sola lettura: →19← domande nella chat del gestionale, →4← nell'Emilia dei
+pannelli (un geometra), più i messaggi all'assistenza e `emilia_non_so`.
+Giuste allora: →14← su →23←. Le peggiori: telefonata promessa con numero e orari
+chiesti (pannelli, già corretto alle 17:40 con fa5140d), risposte di prima ritirate
+(«non avevo guardato i dati»), arabo rifiutato, «Chiedi una funzione»/«Assistenza
+diretta» che non esistono più, «cerco lavoro» senza strade, sconto e ricevuta di
+pagamento «che non esistono».
+
+Corretto:
+1. Manuale del gestionale: casella «Sconto» del preventivo (riquadro «IVA, sconto,
+   acconto e totale», % o €) e «🧾 Ricevuta di pagamento» in Fatture (non fiscale).
+   Allo studio la riga dello sconto si toglie (la parcella non ce l'ha).
+2. Regola: mai dire «manuale» all'iscritto; una parola storta («scoutistica») si
+   legge come la più vicina («sconto»).
+3. LA STORIA COME RIASSUNTO. Con le note di prima, «Come funziona» dopo una risposta
+   coi dati ritirava ancora la risposta 2 volte su 10 («non avevo chiamato nessuno
+   strumento»). Adesso la chiacchierata di prima arriva dentro il messaggio nuovo,
+   come riassunto scritto dal gestionale, non più come risposte «sue»: 0 su 10.
+   Il banco da 100 resta come prima (follow-up 99-100 giusti).
+Banco domande vere: →26← su →26← accettabili dopo le correzioni.
