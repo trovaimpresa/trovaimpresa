@@ -22,3 +22,12 @@ Cosa sbagliava e cosa è stato cambiato in `emilia-operaio.mjs` (solo istruzioni
    (assistenza, guasti, domande senza risposta).
 Restano piccole cose (consigli generici tipo «esci e rientra», «tre puntini» di
 Chrome): non sbagliate, non toccate per non allungare il prompt.
+
+## 21 dic 2026 sera — «Elimina il mio account» e controllo del lunedì
+
+- Emilia dell'app operai diceva che l'account non si può cancellare da soli: in
+  fondo all'app c'è «Elimina il mio account» (elimina-profilo.html?da=operaio,
+  si scrive ELIMINA). Aggiunto nelle istruzioni. Domande 43, 44, 45, 46 rifatte
+  (giuste), poi tutte e 100: nessun errore nuovo (`risposte-dopo.json`).
+- Controllo automatico del lunedì: `tools/controllo-emilia/LEGGIMI.md`.
+  Primo giro dal clone: 20 su 20; sabotaggio 3 su 3 accusato.

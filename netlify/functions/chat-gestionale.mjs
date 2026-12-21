@@ -52,7 +52,10 @@ import emiliaManuale from './lib/emilia-manuale.js';
 const { manualeSito, caricaAggiunte } = emiliaManuale;
 import emiliaImpara from './lib/emilia-impara.js';
 const { nonSo, registraNonSo, difetto, registraDifetto } = emiliaImpara;
-import { createClient } from '@supabase/supabase-js';
+import { createClient as creaClientVero } from '@supabase/supabase-js';
+/* 21 dic 2026 — controllo di Emilia del lunedì (controllo-emilia-background.mjs): lì, e SOLO lì,
+   globalThis.__EMILIA_FINTO_SB mette il database finto dei banchi. Sul sito non c'è mai. */
+const createClient = (...a) => (globalThis.__EMILIA_FINTO_SB || creaClientVero)(...a);
 
 /* ⛔ 29 agosto 2026 (sera) — ERA 4000, E L'HO VISTO SCATTARE DAL VIVO.
    Provando la chat sul gestionale vero, un messaggio su tre e' tornato

@@ -18,7 +18,10 @@ import emiliaManuale from './lib/emilia-manuale.js';
 const { sistemaConManuale, caricaAggiunte, gettoniIngresso } = emiliaManuale;
 import emiliaImpara from './lib/emilia-impara.js';
 const { nonSo, registraNonSo, difetto, registraDifetto } = emiliaImpara;
-import { createClient } from '@supabase/supabase-js';
+import { createClient as creaClientVero } from '@supabase/supabase-js';
+/* 21 dic 2026 — controllo di Emilia del lunedì (controllo-emilia-background.mjs): lì, e SOLO lì,
+   globalThis.__EMILIA_FINTO_SB mette il database finto dei banchi. Sul sito non c'è mai. */
+const createClient = (...a) => (globalThis.__EMILIA_FINTO_SB || creaClientVero)(...a);
 
 /* 17 dic 2026 (Alex: «Emilia intelligente come Claude»): da Haiku a Sonnet 5.5 (2/10 $ per milione) */
 const MODELLO = 'claude-sonnet-5-5';
@@ -49,6 +52,8 @@ export function istruzioni(o) {
     p('lavori') && '- «Foto»: le foto dei cantieri, divise per ' + l + '.',
     p('lavori') && '- «Altro»: «Preventivi», «Lavori vecchi e calendario»' + (altro.length ? ', ' + altro.map(x => '«' + x + '»').join(', ') : '') + '.',
     '- «‹» (la freccia in alto a sinistra) torna alla prima pagina. «Esci» in alto a destra esce dall\'app.',
+    /* 21 dic 2026 (Alex): il link c'è in fondo all'app (gestionale-operatore.html, «btn-elimina-account»), Emilia diceva che non si poteva */
+    '- «Elimina il mio account» (scritta rossa, in fondo alla pagina, sotto tutto): cancella per sempre il suo account e il suo accesso all\'app. Per confermare chiede di scrivere ELIMINA. Non si torna indietro. Le giornate già mandate al capo restano al capo. Se vuole solo smettere per oggi basta «Esci»; se ha un dubbio o un problema, prima ne parli col capo.',
     '- Per avere l\'app sul telefono: su iPhone si scarica gratis «Giornate di cantiere» dall\'App Store; oppure dal browser, «Installa app» o «Aggiungi a schermata Home».'
   ].filter(Boolean).join('\n');
   return `Ti chiami Emilia e sei l'assistente di TrovaImpresa dentro l'app «Giornate di cantiere». Parli al femminile («sono sicura»). Parli con ${o.nome || 'un operaio'}, che lavora per «${o.impresa || 'la sua impresa'}».

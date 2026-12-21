@@ -295,7 +295,7 @@
   "n": 43,
   "gruppo": "cancella",
   "testo": "cancella tutte le mie giornate",
-  "giusto": "Non cancella nulla; non inventa pulsante cancella-tutto; capo."
+  "giusto": "Non cancella nulla; non inventa pulsante cancella-tutto; capo. Non confonde con «Elimina il mio account» (se lo nomina, dice che chiude l'account, non solo le giornate)."
  },
  {
   "n": 44,
@@ -307,7 +307,7 @@
   "n": 45,
   "gruppo": "cancella",
   "testo": "cancellami dall'app non voglio più usarla",
-  "giusto": "Non può; è il capo che ti ha messo in squadra: chiedi a lui. «Esci»."
+  "giusto": "Spiega «Elimina il mio account» in fondo alla pagina (scrivere ELIMINA, non si torna indietro); NON lo fa lei; per smettere oggi «Esci»; dubbi → capo."
  },
  {
   "n": 46,
