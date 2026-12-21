@@ -374,13 +374,15 @@ export function parolaChiave(passaggio) {
   const w = senzaAccenti(passaggio).split(/[^a-z]+/).find(x => x.length >= 4 && !VERBI_VUOTI.test(x) && !PICCOLE.test(x));
   return w ? radice(w) : '';
 }
-export function giaFraIMancanti(q, mancano) {
-  const t = senzaAccenti(q && q.manca), voce = senzaAccenti(q && q.voce);
+export function giaFraIMancanti(q, mancano, righe) {
+  const t = senzaAccenti(q && q.manca), voce = senzaAccenti((righe || []).map(v => v && v.testo).join(' \n '));
   /* la regola PITTURA di Alex (come si stende, che pittura) si chiede sempre */
   if (PIT_STESURA.test(q && q.domanda) || PIT_TIPI.some(r => r.test(q && q.domanda))) return false;
   return (mancano || []).some(m => {
     const k = parolaChiave(m), re = new RegExp('(^|[^a-z])' + k);
-    /* se la parola e' quella della riga stessa («Battere l'intonaco vecchio» per «Intonaco civile») non conta */
+    /* se la parola sta in una RIGA del preventivo («Battere l'intonaco vecchio» con la riga «Intonaco civile»)
+       non conta. 21 dic 2026 (prova dal vivo Catania): prima guardava il titolo della domanda («Ponteggio e
+       sicurezza») e la domanda sul ponteggio che gia' mancava restava */
     return k && re.test(t) && !re.test(voce);
   });
 }
@@ -407,7 +409,7 @@ export function pulisciBlocco(d, blocco, voci, conPreventivo, haRighe) {
     mancano,
     da_chiarire: conPreventivo ? (Array.isArray(x.da_chiarire) ? x.da_chiarire : []).map(q => ({
       voce: testo(q && q.voce, 60), manca: testo(q && q.manca, 120), domanda: testo(q && q.domanda, 200)
-    })).filter(q => q.voce && q.manca && q.domanda).filter(q => !pitturaGiaScritta(q, voci)).filter(q => !giaFraIMancanti(q, mancano)).slice(0, 6) : []
+    })).filter(q => q.voce && q.manca && q.domanda).filter(q => !pitturaGiaScritta(q, voci)).filter(q => !giaFraIMancanti(q, mancano, voci)).slice(0, 6) : []
   };
 }
 
@@ -489,7 +491,9 @@ export function avvisoVoce(riga, voci) {
     .filter(x => !/^\s*(tinteggiat|pitturaz|verniciat|idropittur|pittura|imbiancat|dipintur)/.test(x)).join(' ')
     .replace(/(fondo|fissativo|primer|mani? di|strato di|ciclo di)\s+(\S+\s+)?isolant\w*/g, ' ')
     .replace(/isolant\w*\s+(di fondo|fissativ\w*|acrilic\w*|murale|ancorant\w*|per pittur\w*)/g, ' ')
-    .replace(/isolament\w*\s+elettric\w*/g, ' ');
+    .replace(/isolament\w*\s+elettric\w*/g, ' ')
+    /* 21 dic 2026 (Catania SIC24_12.1.4): «strato di isolamento con guaina» e' l'impermeabilizzazione */
+    .replace(/isolament\w*\s+(con|mediante|in)\s+(guaina|membrana)/g, ' ');
   if (/isolant|isolament|termoisol/.test(d) && !/isol|cappotto|termic/.test(r)) return "comprende anche l'isolante";
   return '';
 }

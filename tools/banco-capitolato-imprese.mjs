@@ -199,8 +199,11 @@ ok(r.status === 429 && restituiti.length === 1 && restituiti[0]._dispositivo ===
   const bl = M.pulisciBlocco({ passaggi: ['Montare il ponteggio', 'Scendere le tegole', 'Fare il colmo', 'Mettere la guaina'], mancano: ['Montare il ponteggio'],
     da_chiarire: [{ voce: 'Lavori in quota', manca: 'se il ponteggio è compreso', domanda: 'Il ponteggio è compreso?' },
       { voce: 'Guaina', manca: 'il tipo di guaina', domanda: 'Che guaina?' },
-      { voce: 'Ponteggio a corpo', manca: 'quanti mesi di ponteggio', domanda: 'x?' }] }, { lavoro: 'Tetto', dettato: '' }, [{ testo: 'Guaina' }], true, true);
-  ok(bl.da_chiarire.map(q => q.voce).join('|') === 'Guaina|Ponteggio a corpo', 'AA la domanda sul ponteggio che già manca si butta; resta se la riga stessa è il ponteggio; le altre restano');
+      { voce: 'Ponteggio e sicurezza', manca: 'se il ponteggio è compreso nel prezzo', domanda: 'x?' }] }, { lavoro: 'Tetto', dettato: '' }, [{ testo: 'Guaina' }], true, true);
+  ok(bl.da_chiarire.map(q => q.voce).join('|') === 'Guaina', 'AA la domanda sul ponteggio che già manca si butta, anche col titolo «Ponteggio e sicurezza» (Catania); le altre restano');
+  const bl2 = M.pulisciBlocco({ passaggi: ['Montare il ponteggio', 'a', 'b', 'c'], mancano: ['Montare il ponteggio'], da_chiarire: [{ voce: 'Ponteggio', manca: 'quanti mesi di ponteggio', domanda: 'x?' }] }, { lavoro: 'T', dettato: '' }, [{ testo: 'Ponteggio di facciata a corpo' }], true, true);
+  ok(bl2.da_chiarire.length === 1, 'AA se il ponteggio è una riga del preventivo la domanda resta');
+  ok(M.avvisoVoce('Fornitura e posa guaina impermeabilizzante', [{ descrizione: 'Fornitura e posa in opera di strato di isolamento con guaina prefabbricata a base di bitume' }]) === '', 'AA «isolamento con guaina» è impermeabilizzazione: niente avviso (Catania)');
   const pit = M.pulisciBlocco({ passaggi: ['Pittura in due mani', 'a', 'b', 'c'], mancano: ['Pittura in due mani'], da_chiarire: [{ voce: 'Frontalini', manca: 'la pittura finale', domanda: 'Al quarzo o ai silicati, a rullo o a spruzzo?' }] }, { lavoro: 'F', dettato: '' }, [{ testo: 'Frontalini' }], true, true);
   ok(pit.da_chiarire.length === 1, 'AA la regola PITTURA di Alex si chiede anche se la pittura manca');
   const dop = M.togliDoppioni([{ da_chiarire: [{ voce: 'Tetto', manca: 'se il ponteggio è compreso', domanda: 'a' }] }, { da_chiarire: [{ voce: 'Canali', manca: 'se il ponteggio o la piattaforma sono compresi', domanda: 'b' }, { voce: 'Canali', manca: 'lo spessore del rame', domanda: 'c' }] }]);
