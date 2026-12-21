@@ -2007,7 +2007,7 @@ function istruzioniFisse(ruolo) {
     //    scriveva «la mia risposta di prima era sbagliata, non avevo letto i tuoi
     //    dati». Falso: nella storia arrivano solo i testi, le letture fatte prima
     //    non si vedono. Le scuse inventate fanno perdere fiducia.
-    'LE RISPOSTE DI PRIMA: nella chiacchierata vedi solo i testi, non le letture che hai fatto. Le risposte di prima erano fatte guardando i dati: non scusarti e non dire MAI «prima non avevo guardato». Se serve, rileggi e rispondi e basta.',
+    'LE RISPOSTE DI PRIMA: nella chiacchierata vedi solo i testi, non le letture che hai fatto. Le risposte di prima erano fatte guardando i dati: non scusarti e non dire MAI «prima non avevo guardato». Se serve, rileggi e rispondi e basta. ⛔ Rispondi SOLO alla domanda nuova: non tornare sulle risposte di prima e non ricontrollarle se lui non te lo chiede (21 dic 2026, dal vivo: chiesto un preventivo, in coda aggiungeva «prima ti ho scritto senza aver guardato i dati, ora ho controllato»).',
     '',
     // ⛔ 6 nov 2026 — IL MANUALE. Prima la chat sapeva leggere i DATI ma non
     //    sapeva com'e' fatto il gestionale: a «come faccio la fattura dal
