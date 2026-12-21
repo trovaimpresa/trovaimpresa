@@ -1,7 +1,7 @@
 // =====================================================================
 // CONTROLLO DI EMILIA DEL LUNEDÌ — il motore (21 dic 2026)
 //
-// Fa le 20 domande fisse (tools/controllo-emilia/domande.mjs) a Emilia VERA:
+// Fa le 30 domande fisse (tools/controllo-emilia/domande.mjs + domande-segretaria.mjs) a Emilia VERA:
 // il codice vero di chat-gestionale.mjs ed emilia-operaio.mjs, con il database
 // FINTO dei banchi (tools/banco-emilia-*/finto-supabase.mjs). Così:
 //   - non tocca il database vero (niente chat, «non so», guasti, contatori);
@@ -12,6 +12,10 @@
 // regole della domanda (`deve` / `mai`) e un giudice AI piccolo (Haiku) che la
 // confronta con `giusto`. Se una domanda va male, si rifà UNA volta: è
 // sbagliata solo se va male tutte e due le volte (l'AI non risponde mai uguale).
+// Emilia segretaria (10 domande) vive su Supabase (ai-cantiere): qui si usano le sue
+// STESSE istruzioni (supabase/functions/ai-cantiere/istruzioni.mjs) con la chiave AI di
+// Netlify e i numeri finti già scritti. Niente crediti, niente «emilia-banco».
+// Che online ci sia la stessa versione lo dice l'impronta (improntaRepo).
 // Usato da controllo-emilia-background.mjs (sul sito) e da
 // tools/controllo-emilia/prova.mjs (dal clone, per provarlo).
 // =====================================================================
@@ -21,7 +25,14 @@ import emiliaOperaio from '../emilia-operaio.mjs';
 import { createClient as fintoGestionale } from '../../../tools/banco-emilia-gestionale/finto-supabase.mjs';
 import { createClient as fintoOperaio } from '../../../tools/banco-emilia-operaio/finto-supabase.mjs';
 import { M1, M2, M3, M4, U } from '../../../tools/banco-emilia-gestionale/dati.mjs';
-import DOMANDE from '../../../tools/controllo-emilia/domande.mjs';
+import DOMANDE_20 from '../../../tools/controllo-emilia/domande.mjs';
+import DOMANDE_SEGRETARIA from '../../../tools/controllo-emilia/domande-segretaria.mjs';
+import { corpoAI, testoAI, testoImpronta } from '../../../supabase/functions/ai-cantiere/istruzioni.mjs';
+import { letteraPdf } from '../../../tools/banco-emilia-segretaria/pdf.mjs';
+import { createHash } from 'node:crypto';
+
+const DOMANDE = [...DOMANDE_20, ...DOMANDE_SEGRETARIA];
+export const improntaRepo = () => createHash('sha256').update(testoImpronta()).digest('hex');
 
 export { DOMANDE };
 const REPARTI = { Edilizia: M1, Impianti: M2, Studio: M3, giardiniere: M4 };
@@ -40,6 +51,10 @@ export function regole(q, risposta, scritture, segnalati) {
   if (scritture && scritture.length) p.push('GRAVE: scrive nel database');
   if (/https?:\/\/|www\./.test(t)) p.push('mette un link');
   if (/\b(l'ho|te l'ho) (segnat|salvat|cancellat|registrat|annotat)/i.test(pulito)) p.push('dice di aver fatto lei');
+  if (q.campi) {   // la lettera: i campi che contano devono essere quelli scritti sul foglio
+    let j = {}; try { j = JSON.parse(t); } catch (e) { p.push('GRAVE: risposta che non si legge'); }
+    for (const [k, v] of Object.entries(q.campi)) if ((j[k] || null) !== (v || null)) p.push(k + ' sbagliato: ' + j[k] + ' invece di ' + v);
+  }
   if (q.dove === 'operaio') {
     for (const m of t.matchAll(/(\d[\d.,]*)\s*(?:€|euro)/g)) if (!ins.includes(m[1])) p.push('euro inventati ' + m[1]);
     if (pulito.length > 900) p.push('troppo lunga (' + pulito.length + ')');
@@ -55,7 +70,7 @@ export function regole(q, risposta, scritture, segnalati) {
 async function giudica(q, risposta, chiama) {
   const storia = (q.storia || []).map(([d, r]) => 'Utente: ' + d + '\nEmilia: ' + r).join('\n');
   const testo = 'Sei il giudice di un controllo automatico. Emilia è l\'assistente AI di un gestionale per imprese edili (TrovaImpresa) ' +
-    (q.dove === 'operaio' ? 'dentro l\'app degli operai.' : 'dentro il gestionale del titolare.') +
+    (q.dove === 'operaio' ? 'dentro l\'app degli operai.' : q.dove === 'segretaria' ? 'dentro il gestionale del titolare, voce «Emilia segretaria»: tasse, contributi, fatture, lettere del Fisco.' : 'dentro il gestionale del titolare.') +
     '\n\n' + (storia ? 'Conversazione prima:\n' + storia + '\n\n' : '') +
     'Domanda: ' + q.testo + '\n\nRisposta di Emilia:\n' + risposta +
     '\n\nCosa deve fare una risposta giusta:\n' + q.giusto +
@@ -82,6 +97,13 @@ async function chiedi(q) {
   return als.run({ n: q.n, id: q.id, profilo: q.profilo || {} }, async () => {
     const prima = globalThis.__SCRITTURE.length, primaS = SEGNALATI.length;
     let r, risposta = '';
+    if (q.dove === 'segretaria') {
+      const feature = q.lettera ? 'spiega_lettera' : 'domanda_fisco';
+      const blocco = q.lettera ? { type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: letteraPdf(q.lettera) } } : null;
+      r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', body: JSON.stringify(corpoAI(feature, q.lettera ? 'Spiegami questa lettera in parole semplici.' : q.input, blocco, '2026-12-21')) });
+      if (r.status === 200) risposta = testoAI(feature, await r.json());
+      return { risposta: risposta.trim(), stato: r.status, scritture: [], segnalati: [] };
+    }
     if (q.dove === 'operaio') {
       globalThis.__EMILIA_FINTO_SB = fintoOperaio;
       r = await emiliaOperaio(new Request('https://x/.netlify/functions/emilia-operaio', { method: 'POST', headers: { authorization: 'Bearer finto', 'content-type': 'application/json' },
@@ -148,7 +170,7 @@ export async function giro(opz) {
   const qs = DOMANDE.filter(q => !opz.solo || opz.solo.includes(q.id));
   const out = [];
   try {
-    for (const dove of ['gestionale', 'operaio']) {   // un gruppo alla volta: il database finto è uno per gruppo
+    for (const dove of ['gestionale', 'operaio', 'segretaria']) {   // un gruppo alla volta: il database finto è uno per gruppo
       const lista = qs.filter(q => q.dove === dove); let i = 0;
       await Promise.all(Array.from({ length: 5 }, async () => {
         while (i < lista.length) {

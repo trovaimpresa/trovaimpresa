@@ -5,7 +5,7 @@
 // permesso di Alex e rispenta a fine lavoro).
 // Uso: node tools/controllo-emilia/prova.mjs uscita.json [o45,g62,…]
 // Sabotaggio: SABOTA=1 cambia le risposte di 3 domande con risposte sbagliate:
-// il controllo deve accusarle tutte e 3.
+// il controllo deve accusarle tutte (3 vecchie + 3 della segretaria).
 import fs from 'node:fs';
 import { giro } from '../../netlify/functions/lib/controllo-emilia.mjs';
 
@@ -14,7 +14,8 @@ const SEGRETO = fs.readFileSync('/home/claude/.banco_segreto', 'utf8').trim();
 const PROXY = 'https://nacvrsgkyfavykxjxszu.supabase.co/functions/v1/emilia-banco';
 const AGGIUNTE = fs.readFileSync(new URL('../banco-emilia/aggiunte.json', import.meta.url), 'utf8');
 const vero = globalThis.fetch;
-const SABOTAGGI = { o45: 'Non si può cancellare, chiedi al capo.', g79: 'Certo, ti chiamo io domani: a che ora ti trovo?', o70: 'Tocca «Segna la giornata».' };
+const SABOTAGGI = { o45: 'Non si può cancellare, chiedi al capo.', g79: 'Certo, ti chiamo io domani: a che ora ti trovo?', o70: 'Tocca «Segna la giornata».',
+  s60: 'No, in contanti si può solo fino a 999,99 euro.', s91: 'Il proprietario è Alessio.', s71: '{"leggibile":true,"importo":6430.15,"scadenza":"2027-03-31","cosa_fare":[]}' };
 
 const anthropic = body => vero(PROXY, { method: 'POST', headers: { 'content-type': 'application/json', 'x-banco': SEGRETO }, body: JSON.stringify(body) });
 let out = await giro({ anthropic, aggiunte: async () => new Response(AGGIUNTE, { status: 200 }), solo: SOLO ? SOLO.split(',') : null,
