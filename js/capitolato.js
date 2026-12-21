@@ -143,7 +143,8 @@
     h += '<div class="cp-prezzo" id="cp-prezzo" style="margin:24px 0 0"><h3>Il prezzo, confrontato col prezzario della tua regione</h3>';
     /* 21 dic 2026 (collaudo largo, Catania): «IVA inclusa» senza la percentuale → si chiede, se no
        i prezzi entrano con l'IVA dentro e l'impresa sembra piu' cara del 10-22% */
-    if (r.iva === 'inclusa' && (!r.aliquota_iva || r._ivaScelta) && r.confronto !== 'non_riuscito') h += ivaDaScegliere(r);
+    /* 21 dic 2026 (prova dal vivo): i tasti solo se c'e' almeno una voce col prezzario, se no non cambiano niente */
+    if (r.iva === 'inclusa' && (!r.aliquota_iva || r._ivaScelta) && r.confronto !== 'non_riuscito' && c.voci.some(function (x) { return x.v.prezzario; })) h += ivaDaScegliere(r);
     if (r.confronto === 'non_riuscito') {
       h += '<p class="vt-vuoto">Il confronto col prezzario adesso non è riuscito. Il capitolato qui sopra è comunque valido.</p>';
     } else if (t.esito) {
@@ -177,7 +178,8 @@
     }
     h += '<ul class="cp-avvisi"><li>È un confronto indicativo, non un giudizio sull\'impresa.</li>';
     h += '<li>Per un ente pubblico il prezzario della Regione è il riferimento dei prezzi.</li>';
-    h += '<li>Prezzi confrontati senza IVA.' + (r.iva === 'inclusa' && !r.aliquota_iva ? ' Il preventivo dice «IVA inclusa» ma non quanta: i suoi prezzi sono presi come sono scritti.' : r.iva === 'inclusa' ? ' Dal preventivo abbiamo tolto l\'IVA al ' + r.aliquota_iva + '%.' : '') + '</li>';
+    /* 21 dic 2026: senza nessuna voce col prezzario non c'e' niente di confrontato: niente riga sull'IVA */
+    if (righe.length) h += '<li>Prezzi confrontati senza IVA.' + (r.iva === 'inclusa' && !r.aliquota_iva ? ' Il preventivo dice «IVA inclusa» ma non quanta: i suoi prezzi sono presi come sono scritti.' : r.iva === 'inclusa' ? ' Dal preventivo abbiamo tolto l\'IVA al ' + r.aliquota_iva + '%.' : '') + '</li>';
     h += '</ul></div>';
     return h;
   }

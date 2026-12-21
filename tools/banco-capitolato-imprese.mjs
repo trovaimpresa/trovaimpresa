@@ -152,11 +152,32 @@ ok(r.status === 429 && restituiti.length === 1 && restituiti[0]._dispositivo ===
   ok(np.solo_un_pezzo === false, 'P senza preventivo: mai «solo una parte»');
   ok(M.soloUnPezzo(9, 3) === false && M.soloUnPezzo(10, 8) === true && M.soloUnPezzo(4, 3) === false && M.soloUnPezzo(8, 6) === true, 'P soglia: più di metà, lavori da almeno 5 passaggi');
   ok(T.length >= 5, 'P terrazzo dettato');
+  // 21 dic 2026 (prova dal vivo Rieti): con «solo una parte» le domande non chiedono cose già nella lista
+  {
+    const tm = T.filter(p => !/^(Primer|Risvolti|Guaina)/.test(p));
+    const dom = [
+      { voce: 'Guaina terrazzo', manca: 'Non dice se si toglie il vecchio rivestimento', domanda: 'Il pavimento vecchio viene tolto prima di stendere la guaina?' },
+      { voce: 'Guaina terrazzo', manca: 'Non dice cosa va sopra la guaina', domanda: 'Dopo la guaina chi fa massetto e pavimento?' },
+      { voce: 'Guaina terrazzo', manca: 'Non dice che guaina', domanda: 'Che guaina è: bituminosa ardesiata o membrana liquida? Quanti strati?' }
+    ];
+    const ri = M.pulisciBlocco({ mancano: tm, solo_un_pezzo: true, da_chiarire: dom }, { lavoro: 'Terrazzo', dettato: 'Impermeabilizzare il terrazzo' }, [{ testo: 'Impermeabilizzazione terrazzo con guaina sotto pavimento' }], true, true);
+    ok(ri.solo_un_pezzo === true && ri.da_chiarire.length === 1 && /Che guaina/.test(ri.da_chiarire[0].domanda), 'P Rieti: «solo una parte» → via le domande su pavimento e massetto, resta «che guaina» (restano ' + ri.da_chiarire.length + ')');
+    // lavoro intero: la regola di prima non cambia (la riga che nomina il pavimento salva la domanda)
+    const intero = M.pulisciBlocco({ mancano: ['Soglie in marmo', 'Bocchettoni degli scarichi'], da_chiarire: [{ voce: 'Pavimento', manca: 'Non dice che pavimento', domanda: 'Il pavimento è antigelo?' }] }, { lavoro: 'Terrazzo', dettato: 'Impermeabilizzare il terrazzo' }, [{ testo: 'Pavimento da esterno' }], true, true);
+    ok(intero.solo_un_pezzo === false && intero.da_chiarire.length === 1, 'P lavoro intero: la domanda sul pavimento resta');
+    ok(M.paroleChiave('Togliere pavimento e massetto vecchi').join(',') === 'pavime,masse', 'P parole del passaggio: ' + M.paroleChiave('Togliere pavimento e massetto vecchi').join(','));
+    // le parole di cantiere diverse: «piastrelle» = pavimento, «sottofondo» = massetto
+    const sin = M.pulisciBlocco({ mancano: tm, solo_un_pezzo: true, da_chiarire: [{ voce: 'Guaina', manca: 'Non dice cosa sta sopra', domanda: 'Chi rimette le piastrelle?' }, { voce: 'Guaina', manca: 'Non dice cosa sta sotto', domanda: 'Il sottofondo chi lo rifà?' }] }, { lavoro: 'Terrazzo', dettato: 'Impermeabilizzare il terrazzo' }, [{ testo: 'Guaina' }], true, true);
+    ok(sin.da_chiarire.length === 0, 'P Rieti: «piastrelle» e «sottofondo» sono già fra i mancanti (restano ' + sin.da_chiarire.length + ')');
+  }
   // 21 dic 2026: i tasti IVA restano dopo la scelta (si cambia senza rifare la prova), in tutte e due le pagine
   const fs0 = await import('node:fs');
   const cj0 = fs0.readFileSync(new URL('../js/capitolato.js', import.meta.url), 'utf8'), ij0 = fs0.readFileSync(new URL('../js/capitolato-impresa.js', import.meta.url), 'utf8');
   ok(/!r\.aliquota_iva \|\| r\._ivaScelta/.test(cj0) && /aliquota_iva = \+iva; stato\.risposta\._ivaScelta = true/.test(cj0), 'I pagina cliente: tasti IVA restano dopo la scelta');
   ok(/!r\.aliquota_iva \|\| r\._ivaScelta/.test(ij0) && /S\.ris\._ivaScelta = true/.test(ij0), 'I pagina impresa: tasti IVA restano dopo la scelta');
+  // 21 dic 2026 (prova dal vivo): i tasti IVA solo se c'è almeno una voce col prezzario
+  ok(/r\._ivaScelta\) && r\.confronto !== 'non_riuscito' && c\.voci\.some\(function \(x\) \{ return x\.v\.prezzario; \}\)\) h \+= ivaDaScegliere/.test(cj0), 'I pagina cliente: tasti IVA solo con almeno un prezzo da confrontare');
+  ok(/r\._ivaScelta\) && c\.voci\.some\(function \(x\) \{ return x\.v\.prezzario; \}\)\) \{\s*var ivs/.test(ij0), 'I pagina impresa: tasti IVA solo con almeno un prezzo da confrontare');
   // le pagine: il riquadro «solo una parte» c'è in tutte e due, e il conto «mancano in tutto» non lo somma
   const fs = await import('node:fs');
   const cj = fs.readFileSync(new URL('../js/capitolato.js', import.meta.url), 'utf8'), ij = fs.readFileSync(new URL('../js/capitolato-impresa.js', import.meta.url), 'utf8');

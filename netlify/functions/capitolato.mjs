@@ -375,10 +375,26 @@ export function parolaChiave(passaggio) {
   const w = senzaAccenti(passaggio).split(/[^a-z]+/).find(x => x.length >= 4 && !VERBI_VUOTI.test(x) && !PICCOLE.test(x));
   return w ? radice(w) : '';
 }
-export function giaFraIMancanti(q, mancano, righe) {
+/* 21 dic 2026 (prova dal vivo Rieti, solo la guaina del terrazzo): con «solo una parte» la lista dice gia'
+   «se il lavoro e' tutto, mancano anche…», quindi ogni domanda su uno di quei passaggi e' doppia. La «manca»
+   dell'AI pero' usa altre parole («non dice cosa va sopra la guaina») e la parola giusta sta nella DOMANDA
+   («massetto e pavimento?»), e la riga del preventivo puo' nominare il pavimento: in quel caso si guardano
+   manca + domanda, TUTTE le parole del passaggio (con i sinonimi di cantiere) e la riga non salva la domanda. */
+const SINONIMI_SOLO = [[/^pavim/, /paviment|piastrell|mattonell/], [/^masse/, /massett|sottofond/], [/^disca|^calcin/, /discaric|calcinacc|macerie|smaltiment/], [/^sogli/, /sogli/], [/^batti/, /battiscop/]];
+export function paroleChiave(passaggio) {
+  return senzaAccenti(passaggio).split(/[^a-z]+/).filter(x => x.length >= 4 && !VERBI_VUOTI.test(x) && !PICCOLE.test(x) && !/^(vecch|nuov|tutt|dopo|prima|sopra|sotto|esterno|interno|acqua)/.test(x)).map(radice);
+}
+export function giaFraIMancanti(q, mancano, righe, solo) {
   const t = senzaAccenti(q && q.manca), voce = senzaAccenti((righe || []).map(v => v && v.testo).join(' \n '));
   /* la regola PITTURA di Alex (come si stende, che pittura) si chiede sempre */
   if (PIT_STESURA.test(q && q.domanda) || PIT_TIPI.some(r => r.test(q && q.domanda))) return false;
+  if (solo) {
+    const td = t + ' \n ' + senzaAccenti(q && q.domanda);
+    return (mancano || []).some(m => paroleChiave(m).some(k => {
+      const sin = SINONIMI_SOLO.find(([a]) => a.test(k));
+      return sin ? sin[1].test(td) : new RegExp('(^|[^a-z])' + k).test(td);
+    }));
+  }
   return (mancano || []).some(m => {
     const k = parolaChiave(m), re = new RegExp('(^|[^a-z])' + k);
     /* se la parola sta in una RIGA del preventivo («Battere l'intonaco vecchio» con la riga «Intonaco civile»)
@@ -413,16 +429,17 @@ export function pulisciBlocco(d, blocco, voci, conPreventivo, haRighe) {
   const ok = {}; passaggi.forEach(p => { if (!dentro[chiaveP(p)]) ok[chiaveP(p)] = p; });
   const come = (fissi && risultatiAlex(fissi)) || lista(x.come_deve_venire, 8);
   const mancano = conPreventivo ? lista(x.mancano, 16).map(s => ok[chiaveP(s)]).filter(Boolean).filter((s, i, a) => a.indexOf(s) === i) : [];
+  const solo = !!(conPreventivo && (soloUnPezzo(Object.keys(ok).length, mancano.length) || (x.solo_un_pezzo === true && mancano.length >= 2)));
   return {
     lavoro: blocco.lavoro,
     passaggi,
     come_deve_venire: come,
     /* ⛔ solo frasi che sono passaggi: il resto si butta */
     mancano,
-    solo_un_pezzo: !!(conPreventivo && (soloUnPezzo(Object.keys(ok).length, mancano.length) || (x.solo_un_pezzo === true && mancano.length >= 2))),
+    solo_un_pezzo: solo,
     da_chiarire: conPreventivo ? (Array.isArray(x.da_chiarire) ? x.da_chiarire : []).map(q => ({
       voce: testo(q && q.voce, 60), manca: testo(q && q.manca, 120), domanda: testo(q && q.domanda, 200)
-    })).filter(q => q.voce && q.manca && q.domanda).filter(q => !pitturaGiaScritta(q, voci)).filter(q => !giaFraIMancanti(q, mancano, voci)).slice(0, 6) : []
+    })).filter(q => q.voce && q.manca && q.domanda).filter(q => !pitturaGiaScritta(q, voci)).filter(q => !giaFraIMancanti(q, mancano, voci, solo)).slice(0, 6) : []
   };
 }
 

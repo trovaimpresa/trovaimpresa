@@ -158,7 +158,8 @@
       h += '<div class="' + cls + '" data-ck="prezzo"><h3>' + esc(tit) + '</h3>';
       /* 21 dic 2026: «IVA inclusa» senza la percentuale → si chiede (stessa cosa della pagina clienti) */
       /* dopo la scelta i tasti restano, con quello scelto acceso: si cambia senza rifare la prova */
-      if (r.iva === 'inclusa' && (!r.aliquota_iva || r._ivaScelta)) {
+      /* 21 dic 2026 (prova dal vivo): i tasti solo se c'e' almeno una voce col prezzario */
+      if (r.iva === 'inclusa' && (!r.aliquota_iva || r._ivaScelta) && c.voci.some(function (x) { return x.v.prezzario; })) {
         var ivs = r._ivaScelta ? r.aliquota_iva : 0;
         h += '<p>' + (ivs ? 'Il preventivo dice «IVA inclusa»: abbiamo tolto l\'IVA al ' + ivs + '%. Era un\'altra?' : 'Il preventivo dice «IVA inclusa» ma non quanta. Quale?') + '</p><div class="ck-tipo">'
           + [10, 22].map(function (v) { return '<button type="button" data-ck="iva" data-v="' + v + '"' + (ivs === v ? ' class="sel"' : '') + '>IVA ' + v + '%</button>'; }).join('') + '</div>';
