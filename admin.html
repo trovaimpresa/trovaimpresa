@@ -175,6 +175,20 @@ window.vistaTelAdmin=function(id){try{
   @media (max-width:600px) { .msg-filtri { grid-template-columns:1fr; } }
   .msg-btn-viola { background:#7b1fa2; } .msg-btn-viola:hover { background:#6a1b9a; }
   .msg-etich-tutte { display:inline-block; background:#f3e5f5; color:#6a1b9a; border-radius:8px; padding:2px 9px; font-size:13.5px; font-weight:800; }
+  /* 21 dic 2026 — Emilia dentro Messaggi */
+  .msg-linguette { padding:16px 16px 0; margin:0; }
+  .msg-emilia-box { padding:16px; }
+  .nav-badge.em-pallino { background:#7b3fa0; color:#fff; margin-left:6px; }
+  .em-tag { display:inline-flex; align-items:center; gap:5px; background:#f3e8fb; color:#5b2378; border:1px solid #dcc3ee; border-radius:999px; padding:2px 10px 2px 3px; font-size:13.5px; font-weight:800; margin-top:5px; }
+  .em-tag .em-mini { width:18px; height:18px; }
+  .dal-gest { font-size:13.5px; color:#5b6b80; font-weight:600; margin-top:2px; }
+  .em-bolla { align-self:flex-start; max-width:85%; background:#faf5fd; border:2px solid #b57edc; border-radius:14px; padding:14px 16px; }
+  .em-bolla.em-risolto { border-color:#9fd3b4; background:#f5fbf7; }
+  .em-bolla-testa { display:flex; align-items:center; gap:8px; justify-content:space-between; flex-wrap:wrap; font-size:15px; font-weight:800; color:#5b2378; margin-bottom:4px; }
+  .em-bolla-testa span { display:inline-flex; align-items:center; gap:7px; }
+  .em-bolla .em-q { font-size:16px; white-space:pre-wrap; overflow-wrap:anywhere; }
+  .em-bolla .em-r { white-space:pre-wrap; overflow-wrap:anywhere; }
+  .em-bolla .em-bott { margin-top:12px; }
   .msg-mini { background:#fff; border:1px solid var(--border); border-radius:8px; padding:4px 10px; font-size:14px; font-weight:700; cursor:pointer; color:#12233a; }
   .msg-mini.rosso { color:#c0392b; border-color:#e0b4b4; }
   .msg-ov { position:fixed; inset:0; background:rgba(10,42,77,.45); z-index:9000; display:flex; align-items:center; justify-content:center; padding:16px; }
@@ -1004,20 +1018,8 @@ body .stat-card,body .chart-card,body .table-wrap,body .cre-card,body .loc-card,
       <div class="nav-item" onclick="showSection('supporto',this)">
         <span class="nav-icon"><svg class="ti-ic ti-ic-solo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span> Messaggi
         <span class="nav-badge" id="badge-supporto" style="background:var(--rosso);display:none">0</span>
-      </div>
-      <!-- 15 agosto 2026 (13) — chi scrive dal SITO ha un problema col suo
-           profilo pubblico; chi scrive dal GESTIONALE ce l'ha aperto davanti e
-           non gli si salva una fattura. Due telefonate diverse, due liste. -->
-      <div class="nav-item" onclick="showSection('supporto-gest',this)">
-        <span class="nav-icon"><svg class="ti-ic ti-ic-solo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span> Supporto gestionale
-        <span class="nav-badge" id="badge-supporto-gest" style="background:var(--rosso);display:none">0</span>
-      </div>
-      <!-- 11 dic 2026 — CASELLA DI EMILIA: i problemi che Emilia (l'assistente
-           del gestionale) passa all'assistenza. Aperti / risolti, in cima gli ultimi.
-           Ogni mattina Claude li legge e scrive qui la sua nota. -->
-      <div class="nav-item" onclick="showSection('emilia',this)">
-        <span class="nav-icon"><span class="em-mini" aria-hidden="true">E</span></span> Casella di Emilia
-        <span class="nav-badge" id="badge-emilia" style="background:var(--rosso);display:none">0</span>
+        <!-- 21 dic 2026: Messaggi e Casella di Emilia uniti (Alex: «per me è troppo») -->
+        <span class="nav-badge em-pallino" id="badge-emilia" style="display:none" title="Cose di Emilia da guardare">0</span>
       </div>
       <div class="nav-item" onclick="showSection('scrivi-tutti',this)">
         <span class="nav-icon"><svg class="ti-ic ti-ic-solo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 6 10-6"/></svg></span> Scrivi alle imprese
@@ -1582,6 +1584,13 @@ body .stat-card,body .chart-card,body .table-wrap,body .cre-card,body .loc-card,
       <div class="msg-azioni">
         <button type="button" class="msg-btn msg-btn-blu" onclick="siVai()">Scrivi alle imprese</button>
       </div>
+      <div class="rqa-filtri msg-linguette">
+        <button type="button" class="rqa-f on" data-em-f="conv" onclick="emiliaFiltro('conv')">Conversazioni</button>
+        <button type="button" class="rqa-f" data-em-f="nonso" onclick="emiliaFiltro('nonso')">Emilia non sapeva</button>
+        <button type="button" class="rqa-f rqa-f-df" data-em-f="difetti" onclick="emiliaFiltro('difetti')">Difetti per Claude</button>
+        <button type="button" class="rqa-f" data-em-f="contatore" onclick="emiliaFiltro('contatore')">Quante domande</button>
+      </div>
+      <div id="lista-emilia" class="msg-emilia-box" style="display:none"></div>
       <div class="msg-griglia" style="display:grid;grid-template-columns:320px 1fr;gap:16px;padding:16px;align-items:start">
         <div style="background:#fff;border:1px solid var(--border);border-radius:14px;overflow:hidden;display:flex;flex-direction:column">
           <div style="padding:12px 14px;font-weight:700;border-bottom:1px solid var(--border)">Conversazioni</div>
@@ -1607,22 +1616,7 @@ body .stat-card,body .chart-card,body .table-wrap,body .cre-card,body .loc-card,
       </div>
     </div>
 
-    <!-- 11 dic 2026 — CASELLA DI EMILIA -->
-    <div class="section" id="sec-emilia">
-      <div class="em-testa-adm">
-        <span class="em-faccia-adm" aria-hidden="true">E</span>
-        <div><h2 style="margin:0">Casella di Emilia</h2>
-        <div class="em-sotto-adm">I problemi che Emilia ha passato all'assistenza, le domande a cui non sapeva rispondere e quante domande riceve ogni giorno.</div></div>
-      </div>
-      <div class="rqa-filtri">
-        <button type="button" class="rqa-f on" data-em-f="aperto" onclick="emiliaFiltro('aperto')">Aperti</button>
-        <button type="button" class="rqa-f" data-em-f="risolto" onclick="emiliaFiltro('risolto')">Risolti</button>
-        <button type="button" class="rqa-f" data-em-f="nonso" onclick="emiliaFiltro('nonso')">Non sapeva rispondere</button>
-        <button type="button" class="rqa-f rqa-f-df" data-em-f="difetti" onclick="emiliaFiltro('difetti')">Difetti per Claude</button>
-        <button type="button" class="rqa-f" data-em-f="contatore" onclick="emiliaFiltro('contatore')">Quante domande</button>
-      </div>
-      <div id="lista-emilia"><div class="loading">Caricamento...</div></div>
-    </div>
+    <div class="section" id="sec-emilia"></div>
 
     <div class="section" id="sec-supporto-gest">
       <div class="topbar">
@@ -2748,6 +2742,8 @@ async function adminLista(tabella) {
 
 // NAVIGAZIONE
 function showSection(id, el, fromPopstate) {
+  /* 21 dic 2026 — «Supporto gestionale» e «Casella di Emilia» stanno dentro «Messaggi» */
+  if (id === 'emilia' || id === 'supporto-gest') { id = 'supporto'; el = null; }
   document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
   document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
   document.getElementById('sec-' + id).classList.add('active');
@@ -2790,7 +2786,7 @@ function showSection(id, el, fromPopstate) {
   if (id === 'abbandoni') caricaAbbandoni();
   if (id === 'incassi') caricaPagamenti();
   if (id === 'richieste') caricaRichieste();
-  if (id === 'emilia') caricaEmilia();
+  if (id === 'supporto') { emiliaFiltro(EM_FILTRO || 'conv'); }
   if (id === 'scrivi-tutti') { contaDestinatari(); preparaProgramma(); caricaProgrammate(); siNTutte(); }
   if (id === 'email-inviate') caricaEmailInviate();
   if (!fromPopstate && (!history.state || history.state.section !== id)) history.pushState({section: id}, '');
@@ -3526,6 +3522,7 @@ async function caricaSupportoAdmin() {
     return;
   }
   _suppData = { messaggi: j.messaggi || [], utenti: j.utenti || {} };
+  try { await caricaEmilia(true); } catch (e) {}
   msgCaricaImprese().catch(() => {});
   ['sito', 'gestionale'].forEach(q => {
     renderConvList(q);
@@ -3540,7 +3537,7 @@ function convRaggruppate(q) {
   const map = {};
   _suppData.messaggi.forEach(m => {
     if (m.da_admin) return;                       // le tue risposte non classificano
-    if (_origine(m) !== q) return;
+    if (q !== 'sito' && _origine(m) !== q) return; // 21 dic 2026: «Messaggi» le ha tutte
     if (!map[m.user_id]) map[m.user_id] = { user_id: m.user_id, ultimo: m, nonLetti: 0, anche: false };
   });
   // 30 nov 2026 — nei «Messaggi» entrano anche le conversazioni che hai
@@ -3558,8 +3555,10 @@ function convRaggruppate(q) {
   Object.keys(map).forEach(uid => {
     const tutti = _suppData.messaggi.filter(m => m.user_id === uid);
     map[uid].ultimo = tutti[tutti.length - 1] || map[uid].ultimo;
-    map[uid].nonLetti = tutti.filter(m => !m.da_admin && !m.letto && _origine(m) === q).length;
-    map[uid].anche = tutti.some(m => !m.da_admin && _origine(m) !== q);
+    map[uid].nonLetti = tutti.filter(m => !m.da_admin && !m.letto && (q === 'sito' || _origine(m) === q)).length;
+    map[uid].anche = q !== 'sito' && tutti.some(m => !m.da_admin && _origine(m) !== q);
+    map[uid].gest = tutti.some(m => !m.da_admin && _origine(m) === 'gestionale');
+    map[uid].emilia = (EM_CACHE || []).filter(r => r.user_id === uid && r.stato !== 'risolto').length;
   });
   return Object.values(map).sort((a, b) => new Date(b.ultimo.created_at) - new Date(a.ultimo.created_at));
 }
@@ -3575,9 +3574,10 @@ function renderConvList(q) {
     return;
   }
   // in cima l'ultima cosa successa: conversazioni e messaggi «a tutte» insieme
+  // 21 dic 2026: quelle che Emilia ti ha passato e sono ancora aperte stanno sopra
   const righe = convs.map(c => ({ t: new Date(c.ultimo.created_at), c }))
     .concat(gruppi.map(g => ({ t: new Date(g.created_at), g })))
-    .sort((a, b) => b.t - a.t);
+    .sort((a, b) => ((b.c && b.c.emilia ? 1 : 0) - (a.c && a.c.emilia ? 1 : 0)) || (b.t - a.t));
   box.innerHTML = righe.map(r => {
     if (r.g) {
       const g = r.g;
@@ -3592,7 +3592,9 @@ function renderConvList(q) {
     const nome = esc(u.nome || 'Utente');
     const anteprima = esc((c.ultimo.messaggio || '').slice(0, 42));
     const badge = c.nonLetti ? '<span style="background:#c0392b;color:#fff;border-radius:10px;font-size:13.5px;font-weight:700;padding:1px 7px;margin-left:6px">' + c.nonLetti + '</span>' : '';
-    const anche = c.anche ? '<div style="font-size:13.5px;color:#b26a00;font-weight:600;margin-top:2px">' + esc(cfg.altra) + '</div>' : '';
+    const anche = (c.anche ? '<div style="font-size:13.5px;color:#b26a00;font-weight:600;margin-top:2px">' + esc(cfg.altra) + '</div>' : '')
+      + (q === 'sito' && c.gest ? '<div class="dal-gest">dal gestionale</div>' : '')
+      + (q === 'sito' && c.emilia ? '<div><span class="em-tag"><span class="em-mini" aria-hidden="true">E</span>Emilia ti passa ' + (c.emilia === 1 ? '1 domanda' : c.emilia + ' domande') + '</span></div>' : '');
     const active = (c.user_id === cfg.uid) ? 'background:var(--verde3)' : '';
     return '<div onclick="apriConversazioneAdmin(\'' + c.user_id + '\',\'' + q + '\')" style="padding:12px 14px;border-bottom:1px solid var(--border);cursor:pointer;' + active + '">'
       + '<div style="font-weight:700;font-size:14px">' + nome + badge + '</div>'
@@ -3645,8 +3647,12 @@ async function apriConversazioneAdmin(uid, q) {
       + (admin ? 'align-self:flex-end;background:var(--verde);color:#fff' : 'align-self:flex-start;background:#fff;color:#111;border:1px solid var(--border)');
     // sui messaggi arrivati dall'ALTRA parte si scrive da dove: se no, dentro
     // «Supporto gestionale» leggeresti frasi scritte dal sito senza saperlo
-    const da = (!admin && _origine(m) !== q)
-      ? '<div style="font-size:13.5px;color:#b26a00;font-weight:700;margin-top:5px">' + esc(SUPP[_origine(m)].etichetta) + '</div>' : '';
+    const da = (!admin && q !== 'sito' && _origine(m) !== q)
+      ? '<div style="font-size:13.5px;color:#b26a00;font-weight:700;margin-top:5px">' + esc(SUPP[_origine(m)].etichetta) + '</div>'
+      : (!admin && q === 'sito' && _origine(m) === 'gestionale' ? '<div class="dal-gest">dal gestionale</div>' : '');
+    /* 21 dic 2026 — un messaggio «Da Emilia — …» è una bolla lilla con lo stato e i pulsanti */
+    const em = (!admin && q === 'sito') ? (EM_CACHE || []).find(r => String(r.id) === String(m.id)) : null;
+    if (em) return emiliaBollaHtml(em, m) + da;
     /* 9 nov 2026 — un link in un messaggio arrivato: avviso giallo, non si apre a cuor leggero */
     const linkAvviso = (!admin && _haLinkAdmin(m.messaggio))
       ? '<div style="margin-top:8px;padding:8px 10px;border-radius:8px;background:#fff4d6;border:1px solid #f0c36d;color:#7a4b00;font-size:14px;font-weight:700;white-space:normal">⚠️ Contiene un link: non aprirlo se non sei sicuro di chi te lo manda</div>' : '';
@@ -3684,7 +3690,12 @@ async function rispondiSupportoAdmin(q) {
   const txt = (inp.value || '').trim();
   if (!txt) return;
   inp.value = '';
-  const j = await suppFetch('reply', { user_id: cfg.uid, messaggio: txt, origine: q });
+  let origine = q;
+  if (q === 'sito') {
+    const sue = _suppData.messaggi.filter(m => m.user_id === cfg.uid && !m.da_admin);
+    origine = sue.length ? _origine(sue[sue.length - 1]) : 'sito';
+  }
+  const j = await suppFetch('reply', { user_id: cfg.uid, messaggio: txt, origine });
   if (!j || !j.success) { alert('Errore invio: ' + ((j && j.error) || '')); inp.value = txt; return; }
   /* 27 set 2026 — la prima risposta di ogni quarto d'ora parte anche per email */
   if (j.email) rqaToast('Risposta mandata, e avvisato per email');
@@ -3716,7 +3727,7 @@ async function eliminaConvAdmin(q) {
 
 function aggiornaBadgeSupporto(q) {
   const cfg = SUPP[q];
-  const tot = _suppData.messaggi.filter(m => !m.da_admin && !m.letto && _origine(m) === q).length;
+  const tot = _suppData.messaggi.filter(m => !m.da_admin && !m.letto && (q === 'sito' || _origine(m) === q)).length;
   const b = document.getElementById(cfg.badge);
   if (!b) return;
   if (tot > 0) { b.textContent = tot; b.style.display = ''; } else { b.style.display = 'none'; }
@@ -8218,7 +8229,7 @@ async function rqaAvvisa(id) {
    aperto/risolto e la nota di Claude. Tutto passa da admin-supporto.js.
    In cima sempre gli ultimi arrivati.
    ===================================================================== */
-let EM_CACHE = [], EM_FILTRO = 'aperto', NS_CACHE = [], NS_RIGHE = [], DF_CACHE = [];
+let EM_CACHE = [], EM_FILTRO = 'conv', NS_CACHE = [], NS_RIGHE = [], DF_CACHE = [];
 function emiliaParti(t) {
   t = String(t || '');
   const q = (t.match(/ho chiesto: «([\s\S]*?)»\s*\n/) || [])[1] || '';
@@ -8249,12 +8260,14 @@ async function caricaEmilia(soloPallino) {
   const bd = document.getElementById('badge-emilia');
   if (bd) { bd.textContent = aperti + nuove + difetti; bd.style.display = (aperti + nuove + difetti) ? '' : 'none'; }
   if (soloPallino || !box) return;
+  box.style.display = '';
   document.querySelectorAll('[data-em-f]').forEach(b => {
     const k = b.dataset.emF;
     const n = k === 'aperto' ? aperti : k === 'nonso' ? NS_CACHE.length : k === 'difetti' ? DF_CACHE.filter(r => r.stato !== 'corretto').length : EM_CACHE.length - aperti;
     b.classList.toggle('on', k === EM_FILTRO);
-    b.textContent = k === 'contatore' ? 'Quante domande' : (k === 'aperto' ? 'Aperti' : k === 'nonso' ? 'Non sapeva rispondere' : k === 'difetti' ? 'Difetti per Claude' : 'Risolti') + ' (' + n + ')';
+    b.textContent = k === 'conv' ? 'Conversazioni' + (aperti ? ' (' + aperti + ' di Emilia)' : '') : k === 'contatore' ? 'Quante domande' : (k === 'aperto' ? 'Aperti' : k === 'nonso' ? 'Emilia non sapeva' : k === 'difetti' ? 'Difetti per Claude' : 'Risolti') + ' (' + n + ')';
   });
+  if (EM_FILTRO === 'conv') { box.style.display = 'none'; return; }
   if (EM_FILTRO === 'contatore') {
     const ok = await contatoreCarica();
     box.innerHTML = ok ? contatoreHtml() : '<div class="empty-table"><div class="eicon">⚠️</div>Non riesco a caricare il contatore. Riprova fra poco.</div>';
@@ -8289,7 +8302,39 @@ async function caricaEmilia(soloPallino) {
       + '</div></div>';
   }).join('');
 }
-function emiliaFiltro(f) { EM_FILTRO = f; caricaEmilia(); }
+function emiliaFiltro(f) {
+  EM_FILTRO = f;
+  const g = document.querySelector('#sec-supporto .msg-griglia');
+  if (g) g.style.display = f === 'conv' ? 'grid' : 'none';
+  const b = document.getElementById('lista-emilia');
+  if (b && f === 'conv') b.style.display = 'none';
+  caricaEmilia();
+}
+/* 21 dic 2026 — la domanda che Emilia passa, dentro la conversazione */
+function emiliaBollaHtml(r, m) {
+  const p = emiliaParti(r.messaggio || m.messaggio);
+  const ris = r.stato === 'risolto';
+  const id = Number(r.id);
+  return '<div class="em-bolla' + (ris ? ' em-risolto' : '') + '">'
+    + '<div class="em-bolla-testa"><span><span class="em-mini" aria-hidden="true">E</span>Emilia ti passa questa domanda</span>'
+    +   '<span class="badge ' + (ris ? 'badge-v' : 'badge-rig') + '">' + (ris ? 'Risolto' : 'Aperto') + '</span></div>'
+    + '<div class="em-et">Ha chiesto</div><div class="em-q">' + esc(p.q) + '</div>'
+    + (p.r ? '<div class="em-et">Emilia ha risposto</div><div class="em-r">' + esc(p.r) + '</div>' : '')
+    + (r.nota ? '<div class="em-claude"><b>Claude:</b> ' + esc(r.nota) + '</div>' : '')
+    + emiliaBozzaHtml(r)
+    + emiliaInsegnaHtml(r).replace(/<div class="em-et">Hai risposto<\/div><div class="em-alex">[\s\S]*?<\/div>/, '')
+    + '<div class="em-bott">'
+    +   (ris ? '<button class="u-btn" onclick="emiliaStato(' + id + ',\'aperto\')">Riapri</button>'
+             : '<button class="u-btn rqa-salva" onclick="emiliaStato(' + id + ',\'risolto\')">Segna risolto</button>')
+    + '</div></div>';
+}
+/* dopo un clic su una bolla: si ricarica Emilia e si ridisegna la conversazione aperta */
+async function emiliaRidisegna() {
+  if (EM_FILTRO !== 'conv') return caricaEmilia();
+  try { await caricaEmilia(true); } catch (e) {}
+  if (SUPP.sito.uid && String(SUPP.sito.uid).indexOf('g:') !== 0) apriConversazioneAdmin(SUPP.sito.uid, 'sito');
+  else renderConvList('sito');
+}
 /* =====================================================================
    17 dic 2026 — DIFETTI PER CLAUDE (idea di Alex: «Emilia risolve da sola,
    i codici passano da noi»). Le schede dei guasti che Emilia del gestionale
@@ -8355,8 +8400,8 @@ function emiliaUsaBozza(id) {
   emiliaApri(r.user_id);
   let giri = 0;
   const metti = () => {
-    const inp = document.getElementById(SUPP.gestionale.input);
-    if (inp && !inp.disabled && SUPP.gestionale.uid === r.user_id) {
+    const inp = document.getElementById(SUPP.sito.input);
+    if (inp && !inp.disabled && SUPP.sito.uid === r.user_id) {
       inp.value = r.bozza; inp.focus();
       try { inp.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {}
       rqaToast('Risposta di Claude pronta: controllala e premi Invia');
@@ -8405,7 +8450,7 @@ async function insPrepara(id) {
     + (j && j.success ? '' : '<div class="rqa-nota">L\'AI non ha risposto: c\'è la tua risposta così com\'è. Correggila se serve.</div>')
     + '<div class="em-bott">'
     +   '<button class="u-btn em-ns-agg" onclick="insConferma(' + id + ')">Sì, aggiungi al manuale</button>'
-    +   '<button class="u-btn" onclick="caricaEmilia()">Annulla</button>'
+    +   '<button class="u-btn" onclick="emiliaRidisegna()">Annulla</button>'
     + '</div>';
   document.getElementById('ins-t-' + id).value = riga;
 }
@@ -8417,7 +8462,7 @@ async function insConferma(id) {
   try { j = await suppFetch('manuale_da_casella', { id, testo }); } catch (e) {}
   if (!j || !j.success) { rqaToast((j && j.error) || 'Non sono riuscito a salvarla. Riprova.'); return; }
   rqaToast('Aggiunta: Emilia la sa da adesso');
-  caricaEmilia();
+  emiliaRidisegna();
 }
 
 /* =====================================================================
@@ -8569,12 +8614,13 @@ async function emiliaStato(id, stato) {
   try { j = await suppFetch('emilia_stato', { msg_id: id, stato }); } catch (e) {}
   if (!j || !j.success) { rqaToast('Non sono riuscito a salvarlo. Riprova.'); return; }
   rqaToast(stato === 'risolto' ? 'Segnato come risolto' : 'Riaperto');
-  caricaEmilia();
+  emiliaRidisegna();
 }
 function emiliaApri(uid) {
-  showSection('supporto-gest');
-  SUPP.gestionale.uid = uid;
-  setTimeout(() => { try { apriConversazioneAdmin(uid, 'gestionale'); } catch (e) {} }, 400);
+  showSection('supporto');
+  emiliaFiltro('conv');
+  SUPP.sito.uid = uid;
+  setTimeout(() => { try { apriConversazioneAdmin(uid, 'sito'); } catch (e) {} }, 400);
 }
 
 function aggiornaBadgeRichieste(data) {
