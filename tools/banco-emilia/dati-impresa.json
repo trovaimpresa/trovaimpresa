@@ -1,0 +1,9 @@
+{"nome":"Edil Marini Srl","citta":"Roma","mestiere":"Impresa edile",
+"req":{"foto":true,"logo":true,"piva":true,"sito":false,"citta":true,"foto_n":5,"mestiere":true,"telefono":true,"piva_testo":"","sito_testo":"","descrizione":false,"descrizione_n":40},
+"stato":{"sbloccato":true},
+"prev":[{"id":501,"nome":"Giulia","tipo_lavoro":"Rifacimento bagno","citta":"Roma","created_at":"2026-12-19T10:00:00Z"}],
+"rec":[{"nome_cliente":"Marco","stelle":5,"created_at":"2026-12-10T10:00:00Z","risposta_impresa":null},{"nome_cliente":"Anna","stelle":1,"created_at":"2026-12-15T10:00:00Z","risposta_impresa":null}],
+"foto":7,
+"scad":[{"titolo":"DURC","data_scadenza":"2026-12-30"}],
+"sito":[],
+"ctt":[{"tipo":"telefono","visitatore":"a","created_at":"2026-12-20T09:00:00Z"},{"tipo":"whatsapp","visitatore":"b","created_at":"2026-12-17T15:00:00Z"},{"tipo":"telefono","visitatore":"c","created_at":"2026-12-12T11:00:00Z"}]}

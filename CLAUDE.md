@@ -205,6 +205,7 @@ formazione, legge con fatica → risposte corte, passi numerati, numeri tra →�
 - Il codice già morto prima non si tocca; una funzione si toglie solo se il nome non compare più da nessuna parte.
 - CSS: `:not(#id)` pesa come un id; `css/mobile.css` con `max-width:100%` rompe i fumetti Leaflet.
 - **Cache lunga (13 dic 2026)**: i file js del gestionale (i `<script>` di `gestionale-app.html` + i `PEZZI` di `gest-comune.js`, tranne `app-invito.js`) stanno un anno sui telefoni. Il loro `?v=` è l'impronta del contenuto: **non si scrive a mano** → `node tools/versioni-js.js` prima del commit (lo rifà anche Netlify a ogni pubblicazione; scrive pure `_headers`). Un file js nuovo caricato con un nome calcolato (`"/js/"+x`) NON può stare in quell'elenco.
+- **Emilia (pannelli e sito)**: dopo ogni cambio a `ai-claude.js` (supporto), `ai-orienta.js`, `lib/emilia-manuale.js`, `lib/emilia-dati.js` si rifà il banco `tools/banco-emilia/` (100 domande, LEGGIMI.md). Un `[portami:x]` nuovo va in DUE posti: `EM_POSTI` di `js/pannelli-ai.js` e l'elenco in `ai-claude.js`.
 - Netlify taglia una function a **→30← s** (504): lavori lunghi a pezzi (es. prezzi AI a 20 righe) o background.
 
 **Database (Supabase)**

@@ -199,6 +199,11 @@ const EM_POSTI = {
   inserzioni:   { nome: 'Le tue inserzioni', url: 'le-mie-inserzioni.html' },
   forum:        { nome: 'Forum Edilizia', box: '.fx' },
   ricarica:     { nome: 'Ricarica crediti', url: '/ricarica-crediti.html' },
+  /* 21 dic 2026 (prove di Emilia): li prometteva («ti ci porto io») ma il
+     pulsante non usciva. Stessi nomi in ai-claude.js, azione 'supporto'. */
+  lavoro:       { nome: 'Lavoro Edilizia', url: '/lavoro-edilizia' },
+  subappalti:   { nome: 'Subappalti', url: '/subappalto.html' },
+  bandi:        { nome: 'Bandi e fondi', url: '/bandi.html' },
   /* ✦ 16 dic 2026 — pezzo 3: «Te la scrivo io». Porta al posto e preme lei
      «Emilia la scrive per te» (js/emilia-scrive.js). Salva/pubblica l'impresa. */
   rispondi:     { nome: 'la risposta alla recensione', card: 'recensioni', scrive: '#rec-lista [data-emilia-scrive="risp"]' },

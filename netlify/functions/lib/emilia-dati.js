@@ -160,7 +160,7 @@ async function datiPannello(supabase, impresaId) {
   }
 
   return 'I DATI DI QUESTO ISCRITTO, letti adesso dal database (solo lettura). ' +
-    'Usali SOLO quando servono alla domanda («cosa mi manca?», «ho richieste?», «come sta il mio profilo?», «ho scadenze?»): non elencarli tutti a ogni risposta. ' +
+    'Usali SOLO quando servono alla domanda («cosa mi manca?», «ho richieste?», «come sta il mio profilo?», «ho scadenze?»). ⛔ Se la domanda NON è su queste cose, NON nominarli affatto: niente «visto che sei qui», «intanto hai…», niente proposte di scrivere risposte o descrizioni (21 dic 2026). ' +
     'I numeri e i nomi li prendi SOLO da qui, mai inventati. Se chiede una cosa sua che qui non c\'è, di\' che da qui non la vedi e portalo dove si guarda. ' +
     'Le scadenze si correggono nel gestionale, non da qui. Tu non puoi cambiare niente: lo fa lui.\n- ' + righe.join('\n- ');
 }
