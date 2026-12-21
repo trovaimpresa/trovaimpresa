@@ -71,7 +71,7 @@ const TETTO_TOT = +(process.env.CAPITOLATO_TETTO_GIORNO || 300);
 /* i prezzari caricati in prezzario_regionale (elenco in sql/prezzario-regionale-caricamenti.md) */
 const REGIONI = { Lazio: 2023, Piemonte: 2026, Lombardia: 2026, 'Emilia-Romagna': 2026, Toscana: 2027, Marche: 2026, Puglia: 2026,
   Campania: 2026, Sicilia: 2024, Sardegna: 2026, Basilicata: 2026, Calabria: 2025, "Valle d'Aosta": 2026, Trento: 2026, Bolzano: 2026,
-  'Friuli-Venezia Giulia': 2026, Umbria: 2025, Abruzzo: 2026, Liguria: 2026, Molise: 2026 };
+  'Friuli-Venezia Giulia': 2026, Umbria: 2025, Abruzzo: 2026, Liguria: 2026, Molise: 2026, Veneto: 2026 };
 /* 20 dic 2026: Trento e Bolzano hanno ognuna il suo prezzario (un prezzario «Trentino-Alto Adige» non esiste) */
 const PROVINCE_PREZZARIO = { Trento: 'Trento', Bolzano: 'Bolzano' };
 export function regioneDi(provincia) { return provincia ? (PROVINCE_PREZZARIO[provincia] || PROVINCE[provincia] || null) : null; }
@@ -82,7 +82,10 @@ const PAROLE_REGIONE = { Lombardia: { tinteggiatura: 'pitturazione', imbiancatur
   Calabria: { tinteggiatura: 'verniciatura', imbiancatura: 'verniciatura' },
   "Valle d'Aosta": { tinteggiatura: 'pittura', imbiancatura: 'pittura' },
   /* il Friuli scrive «Idropittura lavabile…» */
-  'Friuli-Venezia Giulia': { tinteggiatura: 'idropittura', imbiancatura: 'idropittura' } };
+  'Friuli-Venezia Giulia': { tinteggiatura: 'idropittura', imbiancatura: 'idropittura' },
+  /* 21 dic 2026: il Veneto scrive «Dipintura con idropittura murale lavabile» (01.28.01, da 10,22 €/m²);
+     la sua «TINTEGGIATURA… DI LOCALI / ALLOGGI» (01.28.05) si misura sulla superficie in pianta */
+  Veneto: { tinteggiatura: 'dipintura', imbiancatura: 'dipintura' } };
 /* 20 dic 2026 sera: si cambia OGNI parola, anche dentro «pavimento gres» */
 export function paroleRegione(regione, parole) { const m = PAROLE_REGIONE[regione] || {}; return (parole || []).map(w => String(w).split(/\s+/).map(x => m[x.toLowerCase()] || x).join(' ')); }
 const CASA = ['trovaimpresa.com', 'www.trovaimpresa.com', 'trovaimpresa.it', 'www.trovaimpresa.it', 'trovaimpresa.netlify.app', 'localhost', '127.0.0.1'];
@@ -384,17 +387,20 @@ export function pulisciBlocco(d, blocco, voci, conPreventivo, haRighe) {
    («rimozione di pavimento» → «rimozione di infissi»). Se la prima parola e'
    una lavorazione generica, la voce del prezzario deve nominare almeno una delle
    altre parole della riga (l'oggetto), se no si butta. */
-const GENERICHE = /^(rimozion|demoliz|smontagg|stuccatur|rasatur|ripristin|fornitur|posa|oneri|trasport|tinteggiat|verniciat|pulizi|pitturaz|smaltiment|carico|noleggi|ricostruz|sostituz|riparaz|esecuzion|realizzaz)/;
+const GENERICHE = /^(rimozion|demoliz|smontagg|stuccatur|rasatur|ripristin|fornitur|posa|oneri|trasport|tinteggiat|dipintur|verniciat|pulizi|pitturaz|smaltiment|carico|noleggi|ricostruz|sostituz|riparaz|esecuzion|realizzaz)/;
 const radice = w => { const t = chiaveP(w).replace(/[àá]/g, 'a').replace(/[èé]/g, 'e').replace(/[ìí]/g, 'i').replace(/[òó]/g, 'o').replace(/[ùú]/g, 'u'); return t.length > 5 ? t.slice(0, Math.max(5, t.length - 3)) : t; };
 const PICCOLE = /^(con|per|del|dei|delle|della|sul|sulla|tipo|compreso|compresa|posa|fornitura|interni|interne|esterni|esterne|vari|varie|nuovo|nuova|nuovi|nuove)$/i;
 const STESSO_OGGETTO = { paret: /intonac|muratur|(^|[^a-z])mur[io]/, stucc: /gesso|scagliol|stucc/, rete: /rasatura armata|armatura|armat[oa] con rete/ };  /* 21 dic: «rasatura con rete» = «rasatura armata» (Bologna A08.016.033) */
 const FINITURE = [
   [/^(rasatur|rasar)/, /rasatur|rasant|rasare/],
   [/^stuccatur/, /stucc/],
-  [/^(tinteggiat|imbiancat|pitturaz|verniciat)/, /tinteggiat|imbiancat|pitturaz|verniciat|pittura|idropittur/]
+  [/^(tinteggiat|imbiancat|pitturaz|verniciat|dipintur)/, /tinteggiat|imbiancat|pitturaz|verniciat|pittura|idropittur|dipintur/]
 ];
 export function stessoOggetto(parole, descrizione, riga) {
   const pp = (parole || []).map(String);
+  /* 21 dic 2026 (Veneto 01.28.05): una voce misurata sulla «superficie pavimentata in pianta» non si
+     confronta con una riga a m² di pareti (21,53 €/m² di pavimento contro ~10 €/m² di parete) */
+  if (/superficie (pavimentata |calpestabile )?in pianta|superficie in pianta/i.test(String(descrizione || '')) && !/pianta|pavimentat|calpestabil/i.test(String(riga || ''))) return false;
   /* una voce «sovrapprezzo / maggiorazione / compenso» si aggiunge a un'altra: non e' la riga (rasatura armata → «sovrapprezzo per armatura») */
   if (/sovrapprezz|maggiorazion|compenso aggiuntiv|per ogni cm in piu/i.test(String(descrizione || '')) && !/sovrapprezz|maggiorazion|compenso/i.test(String(riga || ''))) return false;
   /* 20 dic 2026 sera: se la riga e' una lavorazione di FINITURA (rasatura, stuccatura,
@@ -426,7 +432,7 @@ export function avvisoVoce(riga, voci) {
   /* 21 dic 2026 (prove dal vivo Palermo e Bologna): nelle pitture «fondo isolante» / «due mani
      di isolante» e' il PRIMER, non l'isolante termico → niente avviso */
   const d = (voci || []).map(c => String(c.descrizione || '').toLowerCase())
-    .filter(x => !/^\s*(tinteggiat|pitturaz|verniciat|idropittur|pittura|imbiancat)/.test(x)).join(' ')
+    .filter(x => !/^\s*(tinteggiat|pitturaz|verniciat|idropittur|pittura|imbiancat|dipintur)/.test(x)).join(' ')
     .replace(/(fondo|fissativo|primer|mani? di|strato di|ciclo di)\s+(\S+\s+)?isolant\w*/g, ' ')
     .replace(/isolant\w*\s+(di fondo|fissativ\w*|acrilic\w*|murale|ancorant\w*|per pittur\w*)/g, ' ')
     .replace(/isolament\w*\s+elettric\w*/g, ' ');

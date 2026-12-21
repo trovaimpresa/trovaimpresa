@@ -24,7 +24,7 @@
 //     niente telefono/ip/utente; cliente o impresa giusto; righe senza prezzo via; se non salva, pazienza.
 //  U. (20 dic 2026 sera) LA PROVINCIA, obbligatoria: senza o inventata → 400 prima di contare la prova
 //     e prima dell'AI; la regione si ricava dalla provincia (anche se il browser ne manda un'altra);
-//     provincia e regione VERE in capitolato_prezzi; ente in una regione senza prezzario (Veneto) → niente prezzario ('manca_regione'); ente a Milano → Lombardia 2026 con le sue parole;
+//     provincia e regione VERE in capitolato_prezzi; ente a Padova → Veneto 2026 («dipintura»); ente a Milano → Lombardia 2026 con le sue parole;
 //     le tre liste (js/province-italia.js, lib/province-italia.js, js/geo-italia.js) uguali.
 //  V. (20 dic 2026 sera) RICERCA PIU' FURBA: alla ricerca arriva l'unità della riga; le parole della
 //     Regione si cambiano anche dentro le parole a più termini. La ricerca vera (SQL) ha il suo
@@ -149,6 +149,9 @@ ok(r.status === 429 && restituiti.length === 1 && restituiti[0]._dispositivo ===
   ok(!stessoOggetto(['stuccatura', 'pareti'], 'STUCCATURA DELLE LASTRE PREFABBRICATE SU TUTTA LA SUPERFICIE'), 'X stuccatura pareti ≠ stuccatura lastre');
   ok(stessoOggetto(['ponteggio', 'tubi giunti'], 'Ponteggi con sistema a telaio'), 'X prima parola non generica: nessun controllo');
   ok(stessoOggetto(['tinteggiatura', 'pareti', 'interne'], 'Tinteggiatura con idropittura per interni, su pareti'), 'X tinteggiatura pareti: oggetto trovato');
+  // 21 dic 2026: Veneto — «dipintura» e la voce misurata sulla superficie in pianta
+  ok(stessoOggetto(['dipintura', 'lavabile'], 'Dipintura con idropittura murale lavabile per interno/esterno', 'Tinteggiatura pareti con idropittura lavabile'), 'Y Veneto: dipintura lavabile = tinteggiatura');
+  ok(!stessoOggetto(['tinteggiatura', 'lavabile'], 'TINTEGGIATURA A DUE MANI CON IDROPITTURE LAVABILI DI LOCALI / ALLOGGI - (unità di misura = superficie pavimentata in pianta)', 'Tinteggiatura pareti con idropittura lavabile'), 'Y voce a superficie in pianta ≠ riga a m² di pareti');
   /* Y — 20 dic 2026 sera: la stessa finitura, l'oggetto scritto in un altro modo, l'avviso dell'isolante */
   ok(!stessoOggetto(['rasatura armata', 'rete', 'cappotto'], 'Armatura di intonaci e rivestimenti plastici mediante applicazione di rete in fibra di vetro: peso 80 g/mq'), 'Y rasatura armata ≠ solo la rete (Bologna)');
   ok(stessoOggetto(['rasatura', 'stucco', 'pareti'], 'Preparazione alla tinteggiatura di superfici interne intonacate, rifinite mediante rasatura totale con gesso dolce'), 'Y rasatura con stucco = rasatura con gesso su intonaco (Palermo)');
@@ -333,11 +336,14 @@ aiRompi = () => false;
   LETTURA = Object.assign({}, LETTURA, { lavori: [{ lavoro: 'Pitturare', dettato: '' }], voci: [{ n: 1, testo: 'Tinteggiatura', lavoro: 1, quantita: 85, unita: 'm²', importo: 510, parole: ['tinteggiatura'] }], totale: 510 });
   const Lm = await leggi({ preventivo: PREV, tipo: 'ente', provincia: 'Padova', regione: 'Lazio' }, 'buono8');
   const pm = JSON.parse(Lm.d.pacco);
-  ok(Lm.r.status === 200 && pm.provincia === 'Padova' && pm.regione === 'Veneto' && Lm.d.regione === 'Veneto' && Lm.d.anno === null, 'U Padova → Veneto (la «regione: Lazio» del browser non conta), anno null');
-  // ente in una regione senza prezzario: niente prezzario, mai quello del Lazio
+  ok(Lm.r.status === 200 && pm.provincia === 'Padova' && pm.regione === 'Veneto' && Lm.d.regione === 'Veneto' && Lm.d.anno === 2026, 'U Padova → Veneto (la «regione: Lazio» del browser non conta), prezzario Veneto 2026');
+  // 21 dic 2026: il Veneto ora c'e' → si cerca col Veneto (e mai col Lazio del browser) e «tinteggiatura» diventa «dipintura»
   CANDIDATI = true; candidatiChiamati = 0; aiScelte = []; salvatiPrezzi = [];
+  let corpoVe = null; const fVe = globalThis.fetch;
+  globalThis.fetch = async (u, o) => { if (String(u).includes('/rpc/capitolato_candidati')) corpoVe = JSON.parse(o.body); return fVe(u, o); };
   const Bm = await blocchi(Lm.d);
-  ok(Bm.r.status === 200 && Bm.d.confronto === 'manca_regione' && candidatiChiamati === 0 && aiScelte.length === 0 && Bm.d.voci[0].prezzario === null, 'U ente in Veneto: niente prezzario (manca_regione), database e AI non chiamati');
+  globalThis.fetch = fVe;
+  ok(Bm.r.status === 200 && Bm.d.confronto === 'ok' && candidatiChiamati === 1 && corpoVe && corpoVe._regione === 'Veneto' && JSON.stringify(corpoVe._cerche).includes('dipintura') && !JSON.stringify(corpoVe._cerche).includes('tinteggiatura'), 'U ente in Veneto: prezzario del Veneto, «tinteggiatura» cercata come «dipintura»');
   ok(salvatiPrezzi.length === 1 && salvatiPrezzi[0].provincia === 'Padova' && salvatiPrezzi[0].regione === 'Veneto', 'U prezzi salvati con provincia e regione vere (Padova, Veneto)');
   // ente nel Lazio: il prezzario c'e' e si cerca col Lazio
   const Lr = await leggi({ preventivo: PREV, tipo: 'ente', provincia: 'Viterbo' }, 'buono9');
@@ -360,7 +366,7 @@ aiRompi = () => false;
   // W (20 dic 2026): le regioni nuove — ognuna col suo prezzario; Trento e Bolzano ognuna col SUO
   let nW = 20;
   for (const [prov, reg, anno] of [['Napoli', 'Campania', 2026], ['Palermo', 'Sicilia', 2024], ['Cagliari', 'Sardegna', 2026], ['Potenza', 'Basilicata', 2026], ['Cosenza', 'Calabria', 2025], ['Aosta', "Valle d'Aosta", 2026], ['Trento', 'Trento', 2026], ['Bolzano', 'Bolzano', 2026],
-    ['Udine', 'Friuli-Venezia Giulia', 2026], ['Terni', 'Umbria', 2025], ['Pescara', 'Abruzzo', 2026], ['Genova', 'Liguria', 2026], ['Campobasso', 'Molise', 2026]]) {
+    ['Udine', 'Friuli-Venezia Giulia', 2026], ['Terni', 'Umbria', 2025], ['Pescara', 'Abruzzo', 2026], ['Genova', 'Liguria', 2026], ['Campobasso', 'Molise', 2026], ['Venezia', 'Veneto', 2026]]) {
     const Lw = await leggi({ preventivo: PREV, tipo: 'ente', provincia: prov }, 'buono' + (nW++));
     let regW = null; const fW = globalThis.fetch;
     globalThis.fetch = async (u, o) => { if (String(u).includes('/rpc/capitolato_candidati')) regW = JSON.parse(o.body)._regione; return fW(u, o); };
