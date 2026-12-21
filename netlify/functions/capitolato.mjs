@@ -404,6 +404,10 @@ export function stessoOggetto(parole, descrizione, riga) {
   const p0 = chiaveP(String(pp[0] || '').split(/\s+/)[0]);
   const fam = FINITURE.find(f => f[0].test(p0));
   if (fam && !fam[1].test(String(descrizione || '').toLowerCase())) return false;
+  /* 21 dic 2026 (prova dal vivo Bologna): rasatura «armata» / «con rete» → la voce deve dire
+     anche «rete». A08.016.033 (18,03) e' solo il rasante: il prezzo vero e' rasatura + rete
+     (27,22), quindi con quella voce il confronto usciva +39% invece di circa −8%. */
+  if (fam && /\brete\b|armat/i.test(String(riga || '') + ' ' + pp.join(' ')) && !/(^|[^a-z])rete([^a-z]|$)/.test(String(descrizione || '').toLowerCase())) return false;
   if (pp.length < 2 || !GENERICHE.test(p0)) return true;
   const altre = [].concat(...pp.slice(1).map(x => x.split(/[^A-Za-zÀ-ÿ0-9]+/))).filter(w => w.length >= 4 && !PICCOLE.test(w)).map(radice);
   if (!altre.length) return true;
@@ -526,8 +530,8 @@ export const GIRO = 1000;
    parte dalla prima parola e non le trovava mai. Una TERZA ricerca, con n + 2*GIRO,
    mette davanti la parola con cui il prezzario comincia quella voce. */
 export const SINONIMI_RICERCA = [
-  [/^(idrolavagg|idropulit|lavaggio|lavare)/, () => ['pulitura', 'idropulitrice']],
-  [/^rasatur/, (tutte) => /armat|rete|cappott/.test(tutte) ? ['intonaco', 'rasatura armata'] : null]
+  [/^(idrolavagg|idropulit|lavaggio|lavare)/, () => ['pulitura', 'idropulitrice']]
+  /* 21 dic: tolta la ricerca «intonaco… rasatura armata»: trovava solo il rasante senza rete */
 ];
 export function cercheDi(voci, regione) {
   const v1 = (voci || []).filter(v => v.parole && v.parole.length);

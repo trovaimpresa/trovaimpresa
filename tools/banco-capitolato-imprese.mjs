@@ -386,7 +386,7 @@ ok(/Se la riga NON chiede un prodotto speciale \(ecobiocompatibile[^)]*\), scegl
 {
   const ce = M.cercheDi([{ n: 5, parole: ['rasatura', 'armata', 'rete'], unita: 'm²' }, { n: 6, parole: ['idrolavaggio', 'facciata'], unita: 'm²' }, { n: 7, parole: ['rasatura', 'pareti'], unita: 'm²' }], 'Emilia-Romagna');
   const terze = ce.filter(c => c.n > 2 * M.GIRO);
-  ok(terze.length === 2 && terze.some(c => c.n === 5 + 2 * M.GIRO && c.parole[0] === 'intonaco' && c.parole.includes('rasatura armata')) && terze.some(c => c.n === 6 + 2 * M.GIRO && c.parole[0] === 'pulitura' && c.parole.includes('facciata')), 'Z terza ricerca: «intonaco… rasatura armata» e «pulitura idropulitrice», non per la rasatura semplice');
+  ok(terze.length === 1 && terze.some(c => c.n === 6 + 2 * M.GIRO && c.parole[0] === 'pulitura' && c.parole.includes('facciata')), 'Z terza ricerca: «pulitura idropulitrice» per l\'idrolavaggio, niente per le rasature');
   const un = M.uniscCandidati([{ n: 5, codice: 'R1', punti: 530 }, { n: 5 + M.GIRO, codice: 'R2', punti: 440 }, { n: 5 + 2 * M.GIRO, codice: 'A08.016.033', punti: 530 }, { n: 5 + 2 * M.GIRO, codice: 'R1', punti: 540 }]);
   ok(un.length === 3 && un.every(c => c.n === 5) && un.some(c => c.codice === 'A08.016.033'), 'Z unione: la terza ricerca torna sulla riga giusta, senza doppioni');
 }
@@ -395,8 +395,10 @@ ok(M.avvisoVoce('Tinteggiatura pareti interne con pittura lavabile', [{ descrizi
   && M.avvisoVoce('Tinteggiatura pareti', [{ descrizione: "Tinteggiatura di parete con due mani di pittura acrilica, applicata a pennello dopo due mani di isolante" }]) === ''
   && M.avvisoVoce('Tinteggiatura pareti', [{ descrizione: 'Tinteggiatura in tinta chiara, applicata su superfici interne, con imprimitura con isolante all acqua e mano a finire' }]) === ''
   && M.avvisoVoce('Davanzale in marmo', [{ descrizione: 'Davanzale in pietra con pannello isolante in polistirene' }]) === "comprende anche l'isolante", 'Z avviso: niente isolante per il primer delle pitture (Palermo, Bologna), si per il davanzale');
-ok(M.stessoOggetto(['rasatura', 'rete', 'fibra di vetro'], 'Intonaco a base di calce idoneo per cappotto e rasatura armata, ad alta adesivita', 'Rasatura armata con rete in fibra di vetro') === true
-  && M.stessoOggetto(['rasatura', 'rete'], 'Rasatura di vecchi intonaci civili, compresa la scartavetratura', 'Rasatura con rete') === false, 'Z rasatura con rete = «rasatura armata» (Bologna A08.016.033), non la rasatura semplice');
+ok(M.stessoOggetto(['rasatura', 'rete', 'fibra di vetro'], 'Intonaco a base di calce idoneo per cappotto e rasatura armata, ad alta adesivita', 'Rasatura armata con rete in fibra di vetro') === false
+  && M.stessoOggetto(['rasatura', 'rete'], 'Rasatura di vecchi intonaci civili, compresa la scartavetratura', 'Rasatura con rete') === false
+  && M.stessoOggetto(['rasatura', 'armata'], 'Rasatura armata di superfici con rasante cementizio e rete in fibra di vetro', 'Rasatura armata') === true
+  && M.stessoOggetto(['rasatura', 'pareti'], 'Rasatura di vecchi intonaci civili, compresa la scartavetratura', 'Rasatura pareti') === true, 'Z rasatura con rete: la voce deve avere la rete (Bologna A08.016.033 = rasante senza rete, no); la rasatura semplice resta');
 // N
 LETTURA = Object.assign({}, LETTURA, { lavori: [{ lavoro: 'Bagno', dettato: 'Rifare il bagno' }] });
 segnati = []; aiBlocchi = [];
