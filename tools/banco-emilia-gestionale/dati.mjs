@@ -5,6 +5,7 @@ export const ALTRO = '99999999-9999-4999-8999-999999999999';   // un altro iscri
 export const M1 = 'a1a1a1a1-0000-4000-8000-000000000001';      // reparto «Edilizia»
 export const M2 = 'a2a2a2a2-0000-4000-8000-000000000002';      // reparto «Impianti»
 export const M3 = 'a3a3a3a3-0000-4000-8000-000000000003';      // reparto dello studio tecnico
+export const M4 = 'a4a4a4a4-0000-4000-8000-000000000004';      // reparto VUOTO (come «giardiniere» del fondatore)
 const id = (p, n) => p + '0000000-0000-4000-8000-' + String(n).padStart(12, '0');
 
 const cli = { rossi: id('c', 1), condo: id('c', 2), bianchi: id('c', 3), verdi: id('c', 4), neri: id('c', 5), ferri: id('c', 6) };
@@ -25,7 +26,8 @@ export function tabelle() {
               { id: 901, user_id: ALTRO, nome: 'Altra Impresa Spa', tipo: 'impresa' }],
     gest_mestieri: [{ id: M1, user_id: U, nome: 'Edilizia', ordine: 1, eliminato_il: null, created_at: '2026-03-01' },
                     { id: M2, user_id: U, nome: 'Impianti', ordine: 2, eliminato_il: null, created_at: '2026-05-01' },
-                    { id: M3, user_id: U, nome: 'Studio', ordine: 3, eliminato_il: null, created_at: '2026-06-01' }],
+                    { id: M3, user_id: U, nome: 'Studio', ordine: 3, eliminato_il: null, created_at: '2026-06-01' },
+                    { id: M4, user_id: U, nome: 'giardiniere', ordine: 4, eliminato_il: null, created_at: '2026-07-01' }],
     gest_azienda: [{ user_id: U, nome: 'Edil Fontana di Marco Fontana', piva: '01234567890', cod_fiscale: '', indirizzo: 'Via Salaria 120', citta: 'Rieti', iban: '', giorni_pagamento: 30 }],
     gest_clienti: [
       { id: cli.rossi, ...base(M1), nome: 'Mario Rossi', tipo: 'privato', citta: 'Rieti', telefono: '333 1234567', email: 'mario.rossi@email.it', indirizzo: 'Via Roma 5', referente: '', note: '' },

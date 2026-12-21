@@ -45,8 +45,8 @@ globalThis.fetch = async (url, opz = {}) => {
 };
 
 const chat = (await import(pathToFileURL(path.join(REPO, 'netlify/functions/chat-gestionale.mjs')).href)).default;
-const { M1, M2, M3, U } = await import('./dati.mjs');
-const REPARTI = { Edilizia: M1, Impianti: M2, Studio: M3 };
+const { M1, M2, M3, M4, U } = await import('./dati.mjs');
+const REPARTI = { Edilizia: M1, Impianti: M2, Studio: M3, giardiniere: M4 };
 
 async function una(q) {
   return als.run(q.n, async () => {

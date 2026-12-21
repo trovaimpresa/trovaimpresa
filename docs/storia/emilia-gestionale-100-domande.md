@@ -27,3 +27,11 @@ Difetti trovati e sistemati in `chat-gestionale.mjs`:
   nessun nome.
 Giro finale: 98 su 100 (restano 2 piccole: nomina una guida «Quanto costa…» che
 esiste ma non sta nel manuale; un consiglio non chiesto sull'IBAN).
+
+Collaudo dal vivo (account fondatore, reparto «giardiniere» vuoto): dopo «nessuno
+ti deve soldi», alla domanda dopo aggiungeva «una correzione: prima non avevo
+guardato i dati» (falso). Il banco non lo vedeva perché il reparto finto era pieno:
+aggiunto il reparto vuoto «giardiniere» (M4) e riprodotto 3 volte su 4. Il promemoria
+attaccato alla risposta non bastava: ora, se c'è storia, prima della domanda nuova
+va una nota «(Nota del gestionale…) le risposte qui sopra erano fatte coi dati» +
+«Va bene.». Dopo: 8 su 8 pulite; «sei sicura? ricontrolla» ricontrolla ancora.

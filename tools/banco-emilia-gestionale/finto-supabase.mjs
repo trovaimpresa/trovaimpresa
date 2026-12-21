@@ -95,7 +95,7 @@ function costruttore(tabella, chi) {
 export function createClient(url, chiave, opz) {
   const chi = (opz && opz.global && opz.global.headers && opz.global.headers.Authorization) ? 'utente' : 'server';
   return {
-    auth: { getUser: async () => ({ data: { user: { id: U, email: 'prova.capo.impresa@trovaimpresa.com' } }, error: null }) },
+    auth: { getUser: async () => ({ data: { user: { id: U, email: process.env.BANCO_EMAIL || 'prova.capo.impresa@trovaimpresa.com' } }, error: null }) },
     from: (t) => costruttore(t, chi),
     rpc: (nome, a) => ({ then(ok, ko) { return Promise.resolve().then(() => { const d = rpc(T, nome, a || {}); if (d && d.errore) return { data: d, error: null }; return { data: d, error: null }; }).then(ok, ko); } })
   };
