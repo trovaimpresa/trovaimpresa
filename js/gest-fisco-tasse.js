@@ -423,7 +423,8 @@ function ftIncasso(f,t){ t=t||{}; const imp=+t.imponibile||0; return imp-(ftCass
 
     ftBollo(p, dati, add);
 
-    const oggi = todayStr();
+    /* 21 dic 2026 — dati.da: da che giorno partire (Chiedi all'AI guarda anche quelle passate da poco) */
+    const oggi = (dati && dati.da) || todayStr();
     const F = L.filter(x => x.d >= oggi).sort((a, b) => a.d < b.d ? -1 : 1);
     return tutte ? F : F.slice(0, 7);
   }

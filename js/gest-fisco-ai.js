@@ -57,11 +57,24 @@
         const st = ftStimaAnno(p, inc, sp.tot, (d.az || {}).cap);   /* 2 dic: con spese e CAP */
         if (st.totale != null && st.calcolabile) {
           righe.push((pr.doy >= 60 ? "Incassato previsto a fine " + Y + " (se continua così): " + eur(pr.val) + ". " : "")
-            + "Stima tasse e contributi dell'anno intero: " + eur(st.totale) + " (contributi " + eur(st.contrib.tot) + ", di cui fissi " + eur(st.contrib.fissi || 0) + "; " + st.cosa + " " + eur(st.imposta) + ").");
+            + "Stima tasse e contributi dell'anno intero: " + eur(st.totale) + " (contributi " + eur(st.contrib.tot) + ", di cui fissi " + eur(st.contrib.fissi || 0) + "; " + st.cosa + " " + eur(st.imposta)
+            + (st.addiz && st.addiz.tot > 0 ? "; addizionali di Regione e Comune " + eur(st.addiz.tot) : "") + ").");
           if (pr.val > 0) righe.push("Il gestionale gli consiglia di mettere da parte " + Math.ceil(st.totale / pr.val * 100) + " € ogni 100 € incassati.");
           const sc = ftScadenze(p, st, { ivaQ3: null, ivaMese: null, bollo: ftBolli(d.fatture) });
+          /* 21 dic 2026 — quelle passate da poco: «ho dimenticato l'acconto di novembre» */
+          const passate = ftScadenze(p, st, { ivaQ3: null, ivaMese: null, bollo: null, da: fvIsoPiu(-60) }, true).filter(s => s.d < todayStr() && !/dichiarazione/i.test(s.cosa));
+          if (passate.length) righe.push("Scadute da poco (il gestionale NON sa se le ha pagate):\n" + passate.map(s => "- " + s.d.split("-").reverse().join("/") + ": " + s.cosa + (s.imp > 0 ? ", circa " + eur(s.imp) : "")).join("\n"));
+          if (p.cassa === "cipag" || p.cassa === "inarcassa") righe.push("I contributi minimi del " + Y + " alla Cassa (" + eur(st.contrib.fissi) + ") si pagavano nel " + Y + ", nelle date scritte nelle regole: sono gia' passate se la data e' prima di oggi. Quelli nelle prossime scadenze del " + (Y + 1) + " sono dell'anno dopo.");
           if (sc.length) righe.push("Prossime scadenze calcolate dal gestionale (usa QUESTE date e cifre):\n" + sc.map(s => "- " + s.d.split("-").reverse().join("/") + ": " + s.cosa + (s.imp > 0 ? ", circa " + eur(s.imp) : "")).join("\n"));
         }
+        /* 21 dic 2026 — le societa' (prima l'AI non aveva nessuna stima) */
+        if (!st.calcolabile && st.totale != null) righe.push(st.srl
+          ? "Stima tasse della Srl sull'anno intero, sull'utile (incassi meno spese segnate) di " + eur(st.srl.utile) + ": IRES " + eur(st.srl.ires) + " + IRAP " + eur(st.srl.irap) + " = " + eur(st.totale) + ". Esclusi i contributi INPS dei soci e le tasse sui compensi dei soci."
+          : "Stima tasse sull'anno intero con la percentuale del commercialista: " + eur(st.totale) + ".");
+        /* lo stesso conto di «Quanto ti resta» (js/gest-fisco-vivere.js) */
+        const so = ftStima(p, inc, { spese: sp.tot, cap: (d.az || {}).cap });
+        if (so.totale != null && inc > 0) righe.push("Quanto ti resta in tasca nel " + Y + " finora: " + eur(inc) + " incassati − " + eur(sp.tot) + " spese segnate − " + eur(so.totale) + " tasse e contributi sui soli incassi fatti finora (stima; quella dell'anno intero e' un'altra cifra) = " + eur(inc - sp.tot - so.totale) + ".");
+        if (p.regime === "forfettario") righe.push("Soglie del forfettario, con l'incassato vero di oggi: " + (inc <= FT_SOGLIA_FORF ? "mancano " + eur(FT_SOGLIA_FORF - inc) + " a 85.000" : "85.000 GIA' SUPERATI di " + eur(inc - FT_SOGLIA_FORF)) + (inc <= FT_USCITA_FORF ? "; mancano " + eur(FT_USCITA_FORF - inc) + " a 100.000." : "; 100.000 GIA' SUPERATI."));
         if (st.calcolabile && p.regime === "forfettario" && !p.riduzione35 && inps)
           righe.push("Con la riduzione INPS del 35% i contributi dell'anno sarebbero circa " + eur(st.contrib.tot * 0.65) + " (risparmio circa " + eur(st.contrib.tot * 0.35) + ").");
       } else {

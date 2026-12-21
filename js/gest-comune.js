@@ -1103,7 +1103,7 @@
        «Chiedi all'AI» aspettano il file in renderFisco() prima di usarle.
        gestionale-sito.html non carica questo file: lì resta caricato normale. */
     "fisco-tasse":{
-      src:"/js/gest-fisco-tasse.js?v=df7a1319e0",
+      src:"/js/gest-fisco-tasse.js?v=d9aa3df7f7",
       fn:["fiscoTasse","ftCarica","ftNolFatture"],
       sezioni:["fisco"]
     }

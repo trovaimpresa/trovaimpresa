@@ -208,6 +208,7 @@ formazione, legge con fatica → risposte corte, passi numerati, numeri tra →�
 - **Emilia (pannelli e sito)**: dopo ogni cambio a `ai-claude.js` (supporto), `ai-orienta.js`, `lib/emilia-manuale.js`, `lib/emilia-dati.js` si rifà il banco `tools/banco-emilia/` (100 domande, LEGGIMI.md). Un `[portami:x]` nuovo va in DUE posti: `EM_POSTI` di `js/pannelli-ai.js` e l'elenco in `ai-claude.js`.
 - **Emilia del gestionale**: dopo ogni cambio a `chat-gestionale.mjs` (istruzioni, manuale, attrezzi) si rifà il banco `tools/banco-emilia-gestionale/` (100 domande, LEGGIMI.md) e si LEGGONO le risposte.
 - **Emilia dell'app operai**: dopo ogni cambio a `emilia-operaio.mjs` si rifà il banco `tools/banco-emilia-operaio/` (100 domande, LEGGIMI.md) e si LEGGONO le risposte.
+- **Emilia segretaria («Chiedi all'AI», lettere)**: dopo ogni cambio a `ai-cantiere` (`domanda_fisco`, `spiega_lettera`, REGOLE) o a `fiContesto` in `js/gest-fisco-ai.js` si rifà il banco `tools/banco-emilia-segretaria/` (100 domande, LEGGIMI.md) e si LEGGONO le risposte.
 - **Controllo di Emilia del lunedì** (21 dic 2026): 20 domande fisse ogni lunedì, email ad Alex SOLO se peggiora (`tools/controllo-emilia/LEGGIMI.md`). `globalThis.__EMILIA_FINTO_SB` in `chat-gestionale.mjs`/`emilia-operaio.mjs` serve solo lì: non toglierlo.
 - Netlify taglia una function a **→30← s** (504): lavori lunghi a pezzi (es. prezzi AI a 20 righe) o background.
 
