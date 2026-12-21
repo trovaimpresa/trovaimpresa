@@ -131,6 +131,39 @@ ok(r.status === 429 && restituiti.length === 1 && restituiti[0]._dispositivo ===
   ok(l3.da_chiarire.length === 0, 'G senza preventivo niente domande');
 }
 
+// P — PUNTO 8 (21 dic 2026): il preventivo fa solo UN PEZZO del lavoro dettato
+{
+  const M = await import('../netlify/functions/capitolato.mjs');
+  const B = M.PASSAGGI_ALEX['Rifare il bagno'], T = M.PASSAGGI_ALEX['Impermeabilizzare il terrazzo'];
+  // Padova: solo piastrelle → 11 mancano su 14 → solo un pezzo
+  const pad = M.pulisciBlocco({ mancano: B.filter(p => !/Mattonatura|Rivestimento|Stuccatura|Montaggio sanitari/.test(p)) }, { lavoro: 'Bagno', dettato: 'Rifare il bagno' }, [{ testo: 'Posa piastrelle pavimento e rivestimento bagni' }], true, true);
+  ok(pad.solo_un_pezzo === true && pad.mancano.length >= 10, 'P Padova: solo le piastrelle → «solo una parte» (mancano ' + pad.mancano.length + ')');
+  // Bolzano: solo doppia guaina → 3 mancano su 9, ma l'AI dice solo_un_pezzo
+  const bz = M.pulisciBlocco({ mancano: ['Massetto in cemento con la rete', 'Pavimento da esterno', 'Soglie in marmo'], solo_un_pezzo: true }, { lavoro: 'Terrazzo', dettato: 'Impermeabilizzare il terrazzo' }, [{ testo: 'Doppia guaina terrazzo' }], true, true);
+  ok(bz.solo_un_pezzo === true, 'P Bolzano: solo la guaina + AI «solo_un_pezzo» → «solo una parte»');
+  // bagno intero con 2 voci mancanti: resta «mancano»
+  const in2 = M.pulisciBlocco({ mancano: ['Montaggio termosifone', 'Portare in discarica i calcinacci'] }, { lavoro: 'Bagno', dettato: 'Rifare il bagno' }, [{ testo: 'Rifacimento bagno completo' }], true, true);
+  ok(in2.solo_un_pezzo === false && in2.mancano.length === 2, 'P bagno intero con 2 voci mancanti: resta «mancano 2»');
+  // l'AI dice solo_un_pezzo ma manca 1 voce sola: resta «manca 1»
+  const un = M.pulisciBlocco({ mancano: ['Soglie in marmo'], solo_un_pezzo: true }, { lavoro: 'Terrazzo', dettato: 'Impermeabilizzare il terrazzo' }, [{ testo: 'x' }], true, true);
+  ok(un.solo_un_pezzo === false, 'P l\'AI dice «un pezzo» ma manca 1 voce: resta «manca 1»');
+  // senza preventivo: mai
+  const np = M.pulisciBlocco({ mancano: B, solo_un_pezzo: true }, { lavoro: 'Bagno', dettato: 'Rifare il bagno' }, [], false);
+  ok(np.solo_un_pezzo === false, 'P senza preventivo: mai «solo una parte»');
+  ok(M.soloUnPezzo(9, 3) === false && M.soloUnPezzo(10, 8) === true && M.soloUnPezzo(4, 3) === false && M.soloUnPezzo(8, 6) === true, 'P soglia: più di metà, lavori da almeno 5 passaggi');
+  ok(T.length >= 5, 'P terrazzo dettato');
+  // 21 dic 2026: i tasti IVA restano dopo la scelta (si cambia senza rifare la prova), in tutte e due le pagine
+  const fs0 = await import('node:fs');
+  const cj0 = fs0.readFileSync(new URL('../js/capitolato.js', import.meta.url), 'utf8'), ij0 = fs0.readFileSync(new URL('../js/capitolato-impresa.js', import.meta.url), 'utf8');
+  ok(/!r\.aliquota_iva \|\| r\._ivaScelta/.test(cj0) && /aliquota_iva = \+iva; stato\.risposta\._ivaScelta = true/.test(cj0), 'I pagina cliente: tasti IVA restano dopo la scelta');
+  ok(/!r\.aliquota_iva \|\| r\._ivaScelta/.test(ij0) && /S\.ris\._ivaScelta = true/.test(ij0), 'I pagina impresa: tasti IVA restano dopo la scelta');
+  // le pagine: il riquadro «solo una parte» c'è in tutte e due, e il conto «mancano in tutto» non lo somma
+  const fs = await import('node:fs');
+  const cj = fs.readFileSync(new URL('../js/capitolato.js', import.meta.url), 'utf8'), ij = fs.readFileSync(new URL('../js/capitolato-impresa.js', import.meta.url), 'utf8');
+  ok(/b\.solo_un_pezzo && b\.mancano\.length\) \{\s*\/\*[^]*?fa solo una parte del lavoro/.test(cj) && /incompleto \|\| b\.solo_un_pezzo \? 0/.test(cj), 'P pagina cliente: riquadro e conto');
+  ok(/b\.solo_un_pezzo && b\.mancano\.length\s*\/\*[^]*?fa solo una parte del lavoro/.test(ij) && /incompleto \|\| b\.solo_un_pezzo \? 0/.test(ij), 'P pagina impresa: riquadro e conto');
+}
+
 // X — le correzioni delle prove dal vivo (20 dic 2026 sera)
 {
   const M = await import('../netlify/functions/capitolato.mjs');

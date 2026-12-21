@@ -82,7 +82,7 @@
       + '.ck-riga button{flex:0 0 auto;padding:9px 16px;border-radius:10px;border:1px solid #CBD5E1;background:#fff;color:#0a2a4d;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit}'
       + '.ck-nota{font-size:15px;color:#64748b;margin-top:12px}'
       + '.ck-av{font-size:16px;font-weight:600;color:#b91c1c;margin-top:12px}'
-      + '.ck-man{border:2px solid #f59e0b;background:#FFFBEB}'
+      + '.ck-man{border:2px solid #f59e0b;background:#FFFBEB}.ck-pezzo{border:2px solid #0066ff;background:#E6F0FF}'
       + '.ck-tutto{border:2px solid #16a34a;background:#F0FDF4}'
       + '.ck-basso{border:2px solid #DC2626;background:#FEF2F2}.ck-basso h3{color:#b91c1c}'
       + '.ck ul,.ck ol{margin:0;padding-left:22px}.ck li{padding:4px 0;font-size:16px;color:#0a2a4d}'
@@ -108,7 +108,7 @@
       + '.ck-bl-nome{flex:1 1 auto;min-width:0}'
       + '.ck-bl-tag{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}'
       + '.ck-bl-tag span{font-size:15px;font-weight:700;padding:5px 12px;border-radius:999px;white-space:nowrap}'
-      + '.ck-t-man{background:#FEF3C7;color:#92400e;border:1px solid #f59e0b}.ck-t-ok{background:#F0FDF4;color:#15803d;border:1px solid #16a34a}.ck-t-dom{background:#E6F0FF;color:#0066ff;border:1px solid #0066ff}'
+      + '.ck-t-man{background:#FEF3C7;color:#92400e;border:1px solid #f59e0b}.ck-t-ok{background:#F0FDF4;color:#15803d;border:1px solid #16a34a}.ck-t-dom{background:#E6F0FF;color:#0066ff;border:1px solid #0066ff}.ck-t-pezzo{background:#fff;color:#0066ff;border:2px solid #0066ff}'
       + '.ck-bl-dentro{padding:0 18px 6px}'
       + '@media(max-width:700px){.ck-due{grid-template-columns:1fr}.ck-box{padding:16px}.ck-car,.ck-b2{width:100%}'
       + '.ck-riga{flex-wrap:wrap}.ck-riga button{width:100%}.ck-pr th:nth-child(3),.ck-pr td:nth-child(3){display:none}'
@@ -157,7 +157,12 @@
       } else tit = 'Il prezzo';
       h += '<div class="' + cls + '" data-ck="prezzo"><h3>' + esc(tit) + '</h3>';
       /* 21 dic 2026: «IVA inclusa» senza la percentuale → si chiede (stessa cosa della pagina clienti) */
-      if (r.iva === 'inclusa' && !r.aliquota_iva) h += '<p>Il preventivo dice «IVA inclusa» ma non quanta. Quale?</p><div class="ck-tipo"><button type="button" data-ck="iva" data-v="10">IVA 10%</button><button type="button" data-ck="iva" data-v="22">IVA 22%</button></div>';
+      /* dopo la scelta i tasti restano, con quello scelto acceso: si cambia senza rifare la prova */
+      if (r.iva === 'inclusa' && (!r.aliquota_iva || r._ivaScelta)) {
+        var ivs = r._ivaScelta ? r.aliquota_iva : 0;
+        h += '<p>' + (ivs ? 'Il preventivo dice «IVA inclusa»: abbiamo tolto l\'IVA al ' + ivs + '%. Era un\'altra?' : 'Il preventivo dice «IVA inclusa» ma non quanta. Quale?') + '</p><div class="ck-tipo">'
+          + [10, 22].map(function (v) { return '<button type="button" data-ck="iva" data-v="' + v + '"' + (ivs === v ? ' class="sel"' : '') + '>IVA ' + v + '%</button>'; }).join('') + '</div>';
+      }
       if (t.esito) {
         h += '<p>Tu ' + euro(t.prev) + ', prezzario Regione ' + esc(r.regione) + ' ' + r.anno + ' ' + euro(t.rif) + ' (senza IVA).'
           + (t.esito.zona === 'basso' ? ' Controlla di non lavorare in perdita.' : '') + '</p>';
@@ -193,7 +198,11 @@
       var h = '';
       if (b.incompleto) h += '<div class="ck-nota" style="margin:0 0 12px">Emilia non è riuscita a controllare questo lavoro: qui ci sono solo i passaggi.</div>';
       if (conPrev && !b.incompleto) {
-        h += b.mancano.length
+        h += b.solo_un_pezzo && b.mancano.length
+          /* 21 dic 2026 (punto 8): il preventivo fa solo un pezzo del lavoro */
+          ? '<div class="ck-box ck-pezzo"><h3>Il preventivo fa solo una parte del lavoro</h3><p>Se il lavoro è tutto «' + esc(b.lavoro) + '», aggiungi anche queste. Se fai solo una parte, scrivilo nel preventivo: così il cliente non si aspetta il resto.</p><ul>'
+            + b.mancano.map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('') + '</ul></div>'
+          : b.mancano.length
           ? '<div class="ck-box ck-man"><h3>Nel preventivo ' + (b.mancano.length === 1 ? 'manca 1 voce' : 'mancano ' + b.mancano.length + ' voci') + '</h3><p>' + (b.mancano.length === 1 ? 'Aggiungila' : 'Aggiungile') + ': così il cliente non discute dopo.</p><ul>'
             + b.mancano.map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('') + '</ul></div>'
           : '<div class="ck-box ck-tutto"><h3>Nel preventivo ci sono tutti i lavori</h3><p>Non manca nessuno dei passaggi qui sotto.</p></div>';
@@ -210,7 +219,8 @@
     }
     function etichette(b, conPrev) {
       var t = '';
-      if (conPrev && !b.incompleto) t += b.mancano.length ? '<span class="ck-t-man">' + (b.mancano.length === 1 ? 'manca 1' : 'mancano ' + b.mancano.length) + '</span>' : '<span class="ck-t-ok">c\'è tutto</span>';
+      if (conPrev && !b.incompleto && b.solo_un_pezzo && b.mancano.length) t += '<span class="ck-t-pezzo">solo una parte</span>';
+      else if (conPrev && !b.incompleto) t += b.mancano.length ? '<span class="ck-t-man">' + (b.mancano.length === 1 ? 'manca 1' : 'mancano ' + b.mancano.length) + '</span>' : '<span class="ck-t-ok">c\'è tutto</span>';
       if (b.da_chiarire && b.da_chiarire.length) t += '<span class="ck-t-dom">' + (b.da_chiarire.length === 1 ? '1 da chiarire' : b.da_chiarire.length + ' da chiarire') + '</span>';
       return t;
     }
@@ -221,9 +231,11 @@
       if (bl.length === 1) {
         h += bloccoDentro(bl[0], conPrev) + riquadroPrezzo(r) + passaggiHtml(bl[0]);
       } else {
-        var man = bl.reduce(function (s, b) { return s + (b.incompleto ? 0 : b.mancano.length); }, 0);
+        var man = bl.reduce(function (s, b) { return s + (b.incompleto || b.solo_un_pezzo ? 0 : b.mancano.length); }, 0);
+        var pez = bl.filter(function (b) { return !b.incompleto && b.solo_un_pezzo && b.mancano.length; }).length;
         h += '<div class="ck-box' + (conPrev && man ? ' ck-man' : '') + '"><h3>Nel preventivo ci sono ' + bl.length + ' lavori</h3><p>'
-          + (conPrev ? (man ? 'In tutto ' + (man === 1 ? 'manca 1 voce' : 'mancano ' + man + ' voci') + '. ' : 'Non manca nessun passaggio. ') : '') + 'Tocca un lavoro per aprirlo.</p></div>';
+          + (conPrev ? (man ? 'In tutto ' + (man === 1 ? 'manca 1 voce' : 'mancano ' + man + ' voci') + '. ' : pez ? '' : 'Non manca nessun passaggio. ') : '')
+          + (conPrev && pez ? (pez === 1 ? '1 lavoro è fatto solo in parte. ' : pez + ' lavori sono fatti solo in parte. ') : '') + 'Tocca un lavoro per aprirlo.</p></div>';
         bl.forEach(function (b, i) {
           h += '<details class="ck-bl" data-n="' + i + '"><summary><span class="ck-bl-nome">' + esc(b.lavoro) + '</span><span class="ck-bl-tag">' + etichette(b, conPrev) + '</span></summary>'
             + '<div class="ck-bl-dentro">' + bloccoDentro(b, conPrev) + passaggiHtml(b) + '</div></details>';
@@ -301,7 +313,7 @@
       if (a === 'carica') { if (!S.provincia) return modulo('Scegli in che provincia è il lavoro.'); var f = box.querySelector('[data-ck="file"]'); if (f) f.click(); return; }
       if (a === 'nuovo') { S.ris = null; S.prevId = null; return modulo(); }
       if (a === 'pdf') return pdf();
-      if (a === 'iva') { if (S.ris) { S.ris.aliquota_iva = +t.getAttribute('data-v'); disegna(); } return; }
+      if (a === 'iva') { if (S.ris) { S.ris.aliquota_iva = +t.getAttribute('data-v'); S.ris._ivaScelta = true; disegna(); } return; }
       if (a === 'metti') { if (S.prevId && opts.mettiNelPreventivo) opts.mettiNelPreventivo(S.prevId, testoDaVoci()); return; }
       if (a === 'rifai') {
         [].forEach.call(box.querySelectorAll('.ck-metri input'), function (i) {

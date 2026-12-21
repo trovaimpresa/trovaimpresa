@@ -126,9 +126,12 @@
 
   /* ---------- disegna ---------- */
   var TIPI = { privato: 'Casa privata', condominio: 'Condominio', ente: 'Ente pubblico' };
-  function ivaDaScegliere() {
-    return '<div class="cp-iva"><span>Il preventivo dice «IVA inclusa» ma non quanta. Quale?</span>'
-      + '<button type="button" data-iva="10">IVA 10%</button><button type="button" data-iva="22">IVA 22%</button></div>';
+  /* 21 dic 2026 (collaudo dal vivo): dopo la scelta i tasti restano, con quello scelto acceso,
+     cosi' chi ha sbagliato cambia senza rifare la prova */
+  function ivaDaScegliere(r) {
+    var s = r && r._ivaScelta ? r.aliquota_iva : 0;
+    return '<div class="cp-iva' + (s ? ' cp-iva-fatta' : '') + '"><span>' + (s ? 'Il preventivo dice «IVA inclusa»: abbiamo tolto l\'IVA al ' + s + '%. Era un\'altra?' : 'Il preventivo dice «IVA inclusa» ma non quanta. Quale?') + '</span>'
+      + [10, 22].map(function (v) { return '<button type="button" data-iva="' + v + '"' + (s === v ? ' class="sel"' : '') + '>IVA ' + v + '%</button>'; }).join('') + '</div>';
   }
   function riquadroPrezzo(r) {
     /* ⛔ 20 dic 2026 (decisione di Alex): il prezzario solo per gli ENTI PUBBLICI.
@@ -140,7 +143,7 @@
     h += '<div class="cp-prezzo" id="cp-prezzo" style="margin:24px 0 0"><h3>Il prezzo, confrontato col prezzario della tua regione</h3>';
     /* 21 dic 2026 (collaudo largo, Catania): «IVA inclusa» senza la percentuale → si chiede, se no
        i prezzi entrano con l'IVA dentro e l'impresa sembra piu' cara del 10-22% */
-    if (r.iva === 'inclusa' && !r.aliquota_iva && r.confronto !== 'non_riuscito') h += ivaDaScegliere();
+    if (r.iva === 'inclusa' && (!r.aliquota_iva || r._ivaScelta) && r.confronto !== 'non_riuscito') h += ivaDaScegliere(r);
     if (r.confronto === 'non_riuscito') {
       h += '<p class="vt-vuoto">Il confronto col prezzario adesso non è riuscito. Il capitolato qui sopra è comunque valido.</p>';
     } else if (t.esito) {
@@ -185,7 +188,12 @@
     var h = '';
     if (b.incompleto) h += '<p class="cp-bl-incompleto">Emilia non è riuscita a controllare questo lavoro: qui ci sono solo i passaggi.</p>';
     if (conPrev && !b.incompleto) {
-      if (b.mancano.length) {
+      if (b.solo_un_pezzo && b.mancano.length) {
+        /* 21 dic 2026 (punto 8): il preventivo fa solo un pezzo del lavoro → non «mancano», ma «se il lavoro è tutto» */
+        h += '<div class="cp-manca vt-col cp-pezzo"><h3>Il preventivo fa solo una parte del lavoro</h3>'
+          + '<p>Se il lavoro è tutto «' + esc(b.lavoro) + '», mancano anche queste voci. Se all\'impresa chiedi solo questa parte, va bene così.</p><ul>'
+          + b.mancano.map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('') + '</ul></div>';
+      } else if (b.mancano.length) {
         h += '<div class="cp-manca vt-col no"><h3>Nel preventivo ' + (b.mancano.length === 1 ? 'manca 1 voce' : 'mancano ' + b.mancano.length + ' voci') + '</h3>'
           + '<p>Per fare bene questo lavoro servono anche queste. Chiedile all\'impresa prima di firmare.</p><ul>'
           + b.mancano.map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('') + '</ul></div>';
@@ -205,16 +213,19 @@
   }
   function etichette(b, conPrev) {
     var t = '';
-    if (conPrev && !b.incompleto) t += b.mancano.length ? '<span class="cp-bl-man">' + (b.mancano.length === 1 ? 'manca 1' : 'mancano ' + b.mancano.length) + '</span>' : '<span class="cp-bl-ok">c\'è tutto</span>';
+    if (conPrev && !b.incompleto && b.solo_un_pezzo && b.mancano.length) t += '<span class="cp-bl-pezzo">solo una parte</span>';
+    else if (conPrev && !b.incompleto) t += b.mancano.length ? '<span class="cp-bl-man">' + (b.mancano.length === 1 ? 'manca 1' : 'mancano ' + b.mancano.length) + '</span>' : '<span class="cp-bl-ok">c\'è tutto</span>';
     if (b.da_chiarire && b.da_chiarire.length) t += '<span class="cp-bl-dom">' + (b.da_chiarire.length === 1 ? '1 domanda' : b.da_chiarire.length + ' domande') + '</span>';
     return t;
   }
   function blocchiHtml(r) {
     var conPrev = !!(r.voci && r.voci.length), bl = r.blocchi || [];
     if (bl.length === 1) return bloccoDentro(bl[0], conPrev);
-    var man = bl.reduce(function (s, b) { return s + (b.incompleto ? 0 : b.mancano.length); }, 0);
+    var man = bl.reduce(function (s, b) { return s + (b.incompleto || b.solo_un_pezzo ? 0 : b.mancano.length); }, 0);
+    var pez = bl.filter(function (b) { return !b.incompleto && b.solo_un_pezzo && b.mancano.length; }).length;
     var h = '<div class="cp-lavori"><h3>Nel preventivo ci sono ' + bl.length + ' lavori</h3><p>'
-      + (conPrev ? (man ? 'In tutto mancano ' + man + (man === 1 ? ' voce' : ' voci') + '. ' : 'Non manca nessun passaggio. ') : '')
+      + (conPrev ? (man ? 'In tutto ' + (man === 1 ? 'manca 1 voce' : 'mancano ' + man + ' voci') + '. ' : pez ? '' : 'Non manca nessun passaggio. ') : '')
+      + (conPrev && pez ? (pez === 1 ? '1 lavoro è fatto solo in parte. ' : pez + ' lavori sono fatti solo in parte. ') : '')
       + 'Tocca un lavoro per aprirlo.</p></div>';
     bl.forEach(function (b, i) {
       h += '<details class="cp-blocco" data-n="' + i + '"><summary><span class="cp-bl-nome">' + esc(b.lavoro) + '</span><span class="cp-bl-tag">' + etichette(b, conPrev) + '</span></summary>'
@@ -255,7 +266,8 @@
     bl.forEach(function (b) {
       if (tanti) { if (y > 250) { doc.addPage(); y = 18; } riga(b.lavoro, 16, true, '#ff8800'); spazio(2); }
       if (conPrev && !b.incompleto) {
-        riga(b.mancano.length ? 'Nel preventivo mancano queste voci' : 'Nel preventivo ci sono tutti i lavori', 14, true);
+        if (b.solo_un_pezzo && b.mancano.length) { riga('Il preventivo fa solo una parte del lavoro', 14, true); riga('Se il lavoro e\' tutto, mancano anche queste voci:'); }
+        else riga(b.mancano.length ? 'Nel preventivo mancano queste voci' : 'Nel preventivo ci sono tutti i lavori', 14, true);
         b.mancano.forEach(function (m) { riga('-  ' + m); }); spazio(4);
       }
       if (b.da_chiarire && b.da_chiarire.length) {
@@ -363,7 +375,7 @@
     $('cp-dentro').addEventListener('click', function (e) {
       var iva = e.target.getAttribute && e.target.getAttribute('data-iva');
       if (iva && stato.risposta) {
-        stato.risposta.aliquota_iva = +iva;
+        stato.risposta.aliquota_iva = +iva; stato.risposta._ivaScelta = true;
         disegna();
         var q = $('cp-prezzo'); if (q) q.scrollIntoView({ behavior: 'smooth', block: 'start' });
         return;
