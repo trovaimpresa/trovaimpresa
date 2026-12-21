@@ -28,7 +28,8 @@ body.sn{background:#fff !important;font-size:18px;--sc:color-mix(in srgb,var(--c
 .sn .hero-contatti{display:grid !important;grid-template-columns:1fr 1fr;gap:12px;min-width:360px}
 .sn .hero-contatti .hero-cbtn{padding:15px 18px;font-size:18px;border-radius:14px;justify-content:center;gap:10px;box-shadow:none;color:var(--c1)}
 .sn .hero-contatti .hero-cbtn .ti-ic{width:22px;height:22px}
-.sn .hero-contatti .hero-cbtn:last-child:nth-child(2),.sn .hero-contatti .sn-solo{grid-column:1/-1}
+/* uno solo fra Chiama e WhatsApp: prende tutta la riga */
+.sn .hero-contatti:has(#hero-wa[style*="none"]) #hero-chiama,.sn .hero-contatti:has(#hero-chiama[style*="none"]) #hero-wa{grid-column:1/-1}
 .sn .sn-cta{grid-column:1/-1;border:0;border-radius:14px;background:var(--c2);color:var(--t2);font:inherit;font-size:20px;font-weight:800;padding:17px 28px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:11px}
 .sn .sn-cta.bianco{background:#fff;color:var(--c1)}
 .sn .hero-sito{border-radius:14px;padding:14px 22px;color:var(--c1);box-shadow:none}.sn .hero-sito-a{font-size:18px}.sn .hero-sito .ti-ic{width:26px;height:26px}
@@ -121,5 +122,5 @@ body.sn{background:#fff !important;font-size:18px;--sc:color-mix(in srgb,var(--c
  .sn.sn-su .cta-bar-mobile{display:none !important}
 }
 /* dentro «Crea il tuo profilo»: solo la scheda, niente finestre sopra */
-.sn-crea nav,.sn-crea #em-bolla,.sn-crea #em-nome,.sn-crea #em-box,.sn-crea #cookie-banner,.sn-crea #ti-app-invito,.sn-crea .cta-bar-mobile,.sn-crea .cnv-fascia,.sn-crea a.pub-link{display:none !important}
+.sn-crea nav,.sn-crea .tbm,.sn-crea #ti-video-promo,.sn-crea footer,.sn-crea #em-bolla,.sn-crea #em-nome,.sn-crea #em-box,.sn-crea #cookie-banner,.sn-crea #ti-app-invito,.sn-crea .cta-bar-mobile,.sn-crea .cnv-fascia,.sn-crea a.pub-link{display:none !important}
 @media(prefers-reduced-motion:reduce){.sn *{transition:none !important}}

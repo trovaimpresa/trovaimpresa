@@ -223,7 +223,7 @@
   /* ---- anteprima viva dentro «Crea il tuo profilo» ---- */
   var dentro = false; try { dentro = window.parent !== window && window.parent.location.origin === location.origin; } catch (e) {}
   if (dentro && new URLSearchParams(location.search).get('crea') === '1') {
-    document.documentElement.classList.add('sn-crea-h');
+    window.__barraUnica = 1; window.__menuAree = 1;   /* niente barra del sito dentro l'anteprima */
     document.addEventListener('DOMContentLoaded', function () { document.body.classList.add('sn-crea'); });
     var primo; window.snAnteprima = new Promise(function (r) { primo = r; });
     var foto = function (L) { window.fotoLavori = (L || []).filter(function (l) { return http(l.u); }); window.fotoLavoriUrls = window.fotoLavori.map(function (l) { return l.u; }); };
