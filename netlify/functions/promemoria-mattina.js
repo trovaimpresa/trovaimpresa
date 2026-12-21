@@ -50,7 +50,7 @@ const { schedule } = require('@netlify/functions');
 const { createClient } = require('@supabase/supabase-js');
 const { avvisaTelefoni } = require('./lib/push-avvisi');
 // 20 dic 2026 — meteo dei cantieri: SOLO dentro la mail che parte gia' (lib/meteo-cantieri.js)
-const { meteoPerUtente } = require('./lib/meteo-cantieri');
+const { meteoPerUtente, scriviRegistro: meteoRegistro } = require('./lib/meteo-cantieri');
 
 const SITO = 'https://trovaimpresa.com/gestionale-app.html';
 
@@ -1032,6 +1032,7 @@ const handler = async function () {
       }
     }
 
+    meteoRegistro();   // 21 dic 2026: una riga nel registro di Netlify (quanti posti, quale fonte, errori)
     return { statusCode: 200, body: JSON.stringify({
       ok: true, giorno: oggi, quadroCompleto: completo,
       emailInviate: inviate, telefoni, conCappello, nienteDaDire: niente,

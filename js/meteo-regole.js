@@ -66,34 +66,48 @@
     return c;
   }
 
+  /* La citta' scritta nell'indirizzo del lavoro, solo se l'indirizzo ha la
+     virgola («Via di Prova 2, Rieti»). Senza virgola («BONACINI DANIELA»,
+     «Casa Gentili») non e' un indirizzo: si lascia stare. */
+  function cittaDelLavoro(dove) {
+    if (String(dove || '').indexOf(',') < 0) return '';
+    var c = cittaDa(dove);
+    return /[a-zà-ù]/i.test(c) && c.length <= 40 ? c : '';
+  }
+
   /* I lavori aperti -> i posti da chiedere al meteo.
-     Lavori vicini (stesso quadrato di circa 10 km) = un posto solo.
-     Senza coordinate -> il posto dell'azienda (chiave 'azienda'). */
+     1) lavoro col punto sulla mappa -> quel punto (lavori vicini, circa 10 km,
+        = un posto solo);
+     2) senza punto, ma con la citta' nell'indirizzo -> quella citta'
+        (21 dic 2026: «Via di Prova 2, Rieti» prima veniva saltato);
+     3) senza niente -> la citta' dell'azienda (Dati azienda).
+     Una citta' con lo stesso nome di un punto sulla mappa non fa una riga
+     in piu': i suoi lavori vanno di la'. */
   function raggruppa(lavori, azienda) {
     var posti = {};
     (lavori || []).forEach(function (l) {
       if (!l || l.stato === 'fatto' || l.eliminato_il) return;
       var lat = +l.dove_lat, lon = +l.dove_lon, k, nome;
-      if (isFinite(lat) && isFinite(lon) && (lat || lon)) {
+      if (l.dove_lat != null && l.dove_lon != null && isFinite(lat) && isFinite(lon) && (lat || lon)) {
         k = lat.toFixed(1) + ',' + lon.toFixed(1);
         nome = cittaDa(l.dove);
       } else {
-        if (!azienda || !azienda.citta) return;
-        k = 'azienda'; nome = azienda.citta; lat = null; lon = null;
+        nome = cittaDelLavoro(l.dove) || (azienda && azienda.citta) || '';
+        if (!nome) return;
+        k = 'citta:' + nome.toLowerCase(); lat = null; lon = null;
       }
       var p = posti[k] || (posti[k] = { chiave: k, lat: lat, lon: lon, nome: '', lavori: [] });
       if (!p.nome && nome) p.nome = nome;
       p.lavori.push({ id: l.id, titolo: l.descrizione || 'Lavoro senza titolo' });
     });
-    /* il posto «azienda» con lo stesso nome di un posto vero (es. Rieti e
-       Rieti) non fa una riga in piu': i suoi lavori vanno di la'. */
-    var az = posti.azienda;
-    if (az) {
-      var gemello = Object.keys(posti).map(function (k) { return posti[k]; }).filter(function (p) {
-        return p !== az && p.nome && p.nome.toLowerCase() === String(az.nome).toLowerCase();
+    Object.keys(posti).forEach(function (k) {
+      if (k.indexOf('citta:') !== 0) return;
+      var c = posti[k];
+      var gemello = Object.keys(posti).map(function (x) { return posti[x]; }).filter(function (p) {
+        return p.lat != null && p.nome && p.nome.toLowerCase() === c.nome.toLowerCase();
       })[0];
-      if (gemello) { gemello.lavori = gemello.lavori.concat(az.lavori); delete posti.azienda; }
-    }
+      if (gemello) { gemello.lavori = gemello.lavori.concat(c.lavori); delete posti[k]; }
+    });
     return Object.keys(posti).map(function (k) { return posti[k]; });
   }
 
@@ -176,7 +190,7 @@
   }
 
   var M = { SOGLIE: SOGLIE, urlWttr: urlWttr, urlWttrCitta: urlWttrCitta, daWttr: daWttr, guaiDelGiorno: guaiDelGiorno, leggiPrevisione: leggiPrevisione,
-            cittaDa: cittaDa, raggruppa: raggruppa, frase: frase, righe: righe,
+            cittaDa: cittaDa, cittaDelLavoro: cittaDelLavoro, raggruppa: raggruppa, frase: frase, righe: righe,
             urlPrevisione: urlPrevisione, urlCitta: urlCitta };
   if (typeof module !== 'undefined' && module.exports) module.exports = M;
   else radice.MeteoRegole = M;

@@ -20,7 +20,7 @@ const L = [
   { id: 'e', descrizione: 'Cestino', stato: 'da_fare', dove_lat: 41.9, dove_lon: 12.5, eliminato_il: '2026-12-01' }];
 const P = R.raggruppa(L, { citta: 'Terni' });
 ok(P.length === 2, 'due posti (Rieti + azienda); fatto e cestino fuori');
-const rieti = P.find(p => p.nome === 'Rieti'), az = P.find(p => p.chiave === 'azienda');
+const rieti = P.find(p => p.nome === 'Rieti'), az = P.find(p => p.chiave === 'citta:terni');
 ok(rieti && rieti.lavori.length === 2, 'i due lavori vicini fanno un posto solo');
 ok(az && az.nome === 'Terni' && az.lavori[0].id === 'd', 'senza coordinate -> città dell\'azienda');
 ok(R.raggruppa([{ id: 'x', stato: 'da_fare' }], null).length === 0, 'senza coordinate e senza città: niente');
@@ -39,4 +39,12 @@ const wg = R.leggiPrevisione(wt, '2026-12-20')[0];
 ok(wg && wg.guai.map(x => x.tipo).join() === 'pioggia,vento,gelo', 'seconda fonte (wttr.in) letta come la prima');
 const doppio = R.raggruppa([{ id: 1, stato: 'da_fare', dove: 'Via A, Rieti', dove_lat: 42.4, dove_lon: 12.86 }, { id: 2, stato: 'da_fare' }], { citta: 'Rieti' });
 ok(doppio.length === 1 && doppio[0].lavori.length === 2, 'azienda a Rieti + lavoro a Rieti = una riga sola');
+// 21 dic 2026: la città dall'indirizzo quando manca il punto sulla mappa
+const P2 = R.raggruppa([
+  { id: 1, stato: 'da_fare', dove: 'Via di Prova 2, Rieti' },
+  { id: 2, stato: 'da_fare', dove: 'BONACINI DANIELA' },
+  { id: 3, stato: 'da_fare', dove: 'Piazza 1, 31010 Farra di Soligo (TV)' }], { citta: 'Reggio Emilia' });
+ok(P2.length === 3 && P2.some(p => p.nome === 'Rieti') && P2.some(p => p.nome === 'Farra di Soligo') && P2.some(p => p.nome === 'Reggio Emilia' && p.lavori[0].id === 2), 'città presa dall\'indirizzo; senza virgola -> città dell\'azienda');
+ok(R.raggruppa([{ id: 1, stato: 'da_fare', dove: 'Via di Prova 2, Rieti' }], null).length === 1, 'senza Dati azienda ma con indirizzo: il posto c\'è');
+ok(R.raggruppa([{ id: 1, stato: 'da_fare', dove: 'Via A, Rieti', dove_lat: 42.4, dove_lon: 12.86 }, { id: 2, stato: 'da_fare', dove: 'Via B, Rieti' }], null).length === 1, 'stessa città con e senza punto = una riga');
 console.log(ko ? 'BANCO METEO: ' + ko + ' ROSSI' : 'BANCO METEO OK'); process.exit(ko ? 1 : 0);
