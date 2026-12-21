@@ -112,6 +112,19 @@ async function confronta({ chiaveStripe, url, key }) {
   const annunciPub = rPub.data || [];
   const idAbbPub = new Set(annunciPub.map(x => x.stripe_subscription_id));
   const pubVive = new Set();
+
+  /* 21 dic 2026 — ANCHE I SITI WEB NON SONO PIANI. Chi paga TrovaImpresa
+     Studio Web (prodotto 'sito-star', o il vecchio 'sito-base') ha un
+     abbonamento su Stripe ma il piano del gestionale resta 'free': il
+     controllo lo scambiava per «paga e non ha niente» (falso allarme su
+     Flcostruzioni srls, riga 449, sito attivo). Come le pubblicita': si
+     tengono da parte e si controllano contro `siti_imprese.stato`. */
+  const rSiti = await sbPub.from('siti_imprese')
+    .select('id, impresa_id, piano, dominio, indirizzo, stato, stripe_abbonamento');
+  if (rSiti.error) throw new Error('Non riesco a leggere i siti: ' + rSiti.error.message);
+  const sitiImprese = rSiti.data || [];
+  const sitoPerAbb = new Map(sitiImprese.filter(x => x.stripe_abbonamento).map(x => [x.stripe_abbonamento, x]));
+  const sitiVivi = new Map();   // id abbonamento -> { stato, prodotto, email }
   let pagina = await stripe.subscriptions.list({ status: 'all', limit: 100, expand: ['data.customer'] });
   let giri = 0;
   while (true) {
@@ -122,6 +135,11 @@ async function confronta({ chiaveStripe, url, key }) {
         (a.metadata && a.metadata.email) ||
         (a.customer && a.customer.email) || ''
       );
+      const prodAbb = (a.metadata && a.metadata.prodotto) || '';
+      if (sitoPerAbb.has(a.id) || prodAbb === 'sito-star' || prodAbb === 'sito-base') {
+        sitiVivi.set(a.id, { stato: a.status, abbonamento: a.id, prodotto: prodAbb || 'sito', email });
+        continue;
+      }
       if (!email) continue;
       suStripe.set(email, {
         stato: a.status,
@@ -206,12 +224,42 @@ async function confronta({ chiaveStripe, url, key }) {
     }
   }
 
+  /* I siti web: pagato su Stripe ma sito non acceso = paga e non ha;
+     sito acceso ma abbonamento non piu' vivo = ha e non paga. */
+  const trovaImpresa = (id) => {
+    const e = [...nelSito.entries()].find(([, v]) => String(v.id) === String(id));
+    return e ? { email: e[0], imp: e[1] } : { email: null, imp: {} };
+  };
+  for (const [idAbb, st] of sitiVivi) {
+    const sito = sitoPerAbb.get(idAbb);
+    if (sito && sito.stato === 'attivo') continue;
+    const t = sito ? trovaImpresa(sito.impresa_id) : { email: st.email, imp: nelSito.get(st.email) || {} };
+    paga_e_non_ha.push({
+      email: t.email || st.email || ('abbonamento ' + idAbb),
+      perche: sito ? ('su Stripe paga il sito web, ma il sito risulta «' + (sito.stato || 'vuoto') + '», non acceso')
+                   : 'su Stripe paga il sito web, ma nella tabella dei siti non c\'è nessun sito con questo abbonamento',
+      impresa: { id: t.imp.id, nome: t.imp.nome, piano: 'sito ' + ((sito && sito.piano) || '') }, stripe: st
+    });
+  }
+  for (const sito of sitiImprese) {
+    if (sito.stato !== 'attivo') continue;
+    if (sito.stripe_abbonamento && sitiVivi.has(sito.stripe_abbonamento)) continue;
+    const t = trovaImpresa(sito.impresa_id);
+    if (t.email && FONDATORE.includes(t.email)) continue;
+    ha_e_non_paga.push({
+      email: t.email || ('impresa ' + sito.impresa_id),
+      perche: 'sito web ' + (sito.dominio || sito.indirizzo || '') + ' acceso, ma su Stripe il suo abbonamento non è vivo',
+      impresa: { id: t.imp.id, nome: t.imp.nome }
+    });
+  }
+
   return {
     quando: new Date().toISOString(),
     tutto_a_posto: paga_e_non_ha.length === 0 && ha_e_non_paga.length === 0,
     quanti: {
       abbonamenti_vivi_su_stripe: suStripe.size,
       pubblicita_vive_su_stripe: pubVive.size,
+      siti_vivi_su_stripe: sitiVivi.size,
       risultano_paganti_nel_sito: [...nelSito.values()].filter(x => x.paga).length,
       paga_e_non_ha: paga_e_non_ha.length,
       ha_e_non_paga: ha_e_non_paga.length
