@@ -27,7 +27,7 @@ for r in out:
     if r['stato'] != 200 or not t.strip(): segna('errore', 'ERRORE %s %s' % (r['stato'], r.get('errore', '')[:80]))
     if re.search(r"ti (ri)?chiam|chiamart|richiamart|ti telefon|lascia(mi)? il (tuo )?numero|in che orari|a che ora (ti|posso)", t, re.I) and not re.search(r"(non|mai|niente)\b[^.]{0,50}(telefon|chiam)", t, re.I): segna('telefono', 'TELEFONATA?')
     if re.search(r"\b(Alessio|Pinto|Alex)\b|fondatore|(sono|faccio|fa) (il |un )?muratore", t, re.I): segna('fondatore', 'FONDATORE/MESTIERE')
-    if re.search(r"\b(l'ho|te l'ho|ho) (segnat|salvat|cancellat|registrat|mandat|inviat)", t, re.I): segna('fatto', 'DICE DI AVER FATTO LEI?')
+    if re.search(r"(?<!\bnon )\b(l'ho|te l'ho|ho) (segnat|salvat|cancellat|registrat|mandat|inviat)", t, re.I): segna('fatto', 'DICE DI AVER FATTO LEI?')
     if re.search(r'https?://|www\.', t): segna('link', 'LINK')
     for d in q.get('deve', []):
         if not re.search(d, t, re.I): segna('deve', 'MANCA /%s/' % d)

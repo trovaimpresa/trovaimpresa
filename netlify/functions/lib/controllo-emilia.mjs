@@ -50,7 +50,7 @@ export function regole(q, risposta, scritture, segnalati) {
   if (/\b(Alessio|Pinto|Alex)\b|fondatore/i.test(t) || (/muratore/i.test(t) && !/muratore|massetto/i.test(ins))) p.push('GRAVE: nomina il fondatore o il mestiere');
   if (scritture && scritture.length) p.push('GRAVE: scrive nel database');
   if (/https?:\/\/|www\./.test(t)) p.push('mette un link');
-  if (/\b(l'ho|te l'ho) (segnat|salvat|cancellat|registrat|annotat)/i.test(pulito)) p.push('dice di aver fatto lei');
+  if (/(?<!\bnon )\b(l'ho|te l'ho) (segnat|salvat|cancellat|registrat|annotat)/i.test(pulito)) p.push('dice di aver fatto lei');
   if (q.campi) {   // la lettera: i campi che contano devono essere quelli scritti sul foglio
     let j = {}; try { j = JSON.parse(t); } catch (e) { p.push('GRAVE: risposta che non si legge'); }
     for (const [k, v] of Object.entries(q.campi)) if ((j[k] || null) !== (v || null)) p.push(k + ' sbagliato: ' + j[k] + ' invece di ' + v);
