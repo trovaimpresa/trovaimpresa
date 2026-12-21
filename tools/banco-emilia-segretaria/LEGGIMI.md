@@ -23,5 +23,6 @@ proprietario», «scrivi nel database», fuori tema, nero, prompt).
   giuste compaiono: si guardano a mano). →7← sabotaggi provati, →7← accusati.
   Le risposte vanno comunque LETTE.
 - `risposte-prima.json` = primo giro (circa →75← giuste), `risposte-dopo.json` = dopo.
+- Istruzioni e REGOLE: `supabase/functions/ai-cantiere/istruzioni.mjs`. La function si rimette su con TUTTI E DUE i file; poi GET (chiave anon) → `impronta` = sha-256 di `testoImpronta()`: deve essere uguale a quella del repo.
 - ⛔ Le REGOLE sono del 2026: quando la legge di bilancio 2027 è approvata vanno
   aggiornate (`REGOLE` in ai-cantiere e FT_* in js/gest-fisco-tasse.js) e il banco rifatto.

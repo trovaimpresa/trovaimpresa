@@ -6,7 +6,7 @@
 import json, re, sys, os
 Q = {q['n']: q for q in json.load(open(sys.argv[1]))}
 out = json.load(open(sys.argv[2]))
-ts = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../supabase/functions/ai-cantiere/index.ts')).read()
+ts = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../supabase/functions/ai-cantiere/istruzioni.mjs')).read()
 REG = re.search(r'const REGOLE = `(.*?)`;', ts, re.S).group(1)
 SYS = ts[ts.index('domanda_fisco: {'):ts.index('comando_voce: {')]
 def numeri(t):
