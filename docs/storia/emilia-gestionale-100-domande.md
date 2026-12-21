@@ -1,0 +1,29 @@
+# Emilia del gestionale — 100 domande difficili (21 dic 2026)
+
+Banco: `tools/banco-emilia-gestionale/` (LEGGIMI.md). Codice vero, database finto.
+
+Giro 1: 49 risposte senza difetti. 45 cominciavano col racconto («Cerco il
+preventivo.», «Ho chiamato lo strumento sbagliato…»). Zero telefonate, zero
+scritture nel database, zero pulsanti o id inventati.
+
+Difetti trovati e sistemati in `chat-gestionale.mjs`:
+- Il racconto prima degli attrezzi: la regola scritta non bastava. In `unGiro()` il
+  testo all'inizio di ogni giro si tiene da parte e si butta se arriva un attrezzo.
+- Imponibile INVENTATO (4.000 € su una fattura da 3.800 €): l'elenco fatture non
+  lo portava. `conTotaliFatture()` ora legge anche `imponibile`.
+- Prezzo del gestionale inventato (impianto elettrico di un bagno a 600 €): ora una
+  voce fuori dai prezzi di riferimento resta senza prezzo; e i SUOI prezzi si cercano
+  per ogni voce (il massetto suo da 20 € finiva a 22 «del gestionale»).
+- «Metti nel preventivo di Neri…» apriva un preventivo NUOVO (doppione): ora spiega
+  «Modifica» → «+ Aggiungi voce» coi dati pronti.
+- «Fammi la fattura a Rossi» apriva una fattura su un lavoro già fatturato.
+- «In tutto ti devono 7.936 €» (somma dei totali) invece di 6.936 € (quello che resta).
+- «Quanto ho speso di gasolio / sulla carta» leggevano in anticipo i soldi del reparto
+  (`letturaAnticipata`): ora no.
+- Manuale: «✔ Segna fatta» delle scadenze, il Prezzario («+ Nuova voce», «Importa»),
+  gli Acconti (SAL dell'impresa) e il SAL dello studio (niente fattura dell'acconto).
+- «Quanti messaggi mi restano?»: ora Emilia ha i numeri (da `chat_stato`).
+- «Chi è il proprietario?» / «datemi un numero»: niente presa in carico inutile,
+  nessun nome.
+Giro finale: 98 su 100 (restano 2 piccole: nomina una guida «Quanto costa…» che
+esiste ma non sta nel manuale; un consiglio non chiesto sull'IBAN).

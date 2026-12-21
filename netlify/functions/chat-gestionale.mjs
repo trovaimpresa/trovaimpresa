@@ -1673,7 +1673,7 @@ async function conTotaliFatture(clientDati, uid, reparto, righe) {
   if (!Array.isArray(righe) || !righe.length || !reparto) return righe;
   try {
     const ids = righe.map(function (x) { return String(x.id); }).filter(Boolean).slice(0, RIGHE_MAX);
-    const rt = await esegui(clientDati, { tabella: 'gest_fatture_totali', campi: 'fattura_id,totale_documento,resto',
+    const rt = await esegui(clientDati, { tabella: 'gest_fatture_totali', campi: 'fattura_id,imponibile,totale_documento,resto',
       filtri: { user_id: uid, mestiere_id: reparto }, dentro: { campo: 'fattura_id', valori: ids },
       senzaCestino: false, limite: RIGHE_MAX, soloConta: false });
     if (rt.errore || !rt.righe) return righe;
@@ -1681,7 +1681,9 @@ async function conTotaliFatture(clientDati, uid, reparto, righe) {
     rt.righe.forEach(function (t) { per[String(t.fattura_id)] = t; });
     return righe.map(function (x) {
       const t = per[String(x.id)];
-      return t ? Object.assign({}, x, { totale: t.totale_documento, resta_da_incassare: t.resto }) : x;
+      /* 21 dic 2026 (banco 100 domande): senza l'imponibile, per rispettare la regola
+         «totale (imponibile)» se lo INVENTAVA (4.000 € su una fattura da 3.800 €). */
+      return t ? Object.assign({}, x, { totale: t.totale_documento, imponibile: t.imponibile, resta_da_incassare: t.resto }) : x;
     });
   } catch (e) { return righe; }
 }
@@ -1701,7 +1703,10 @@ function letturaAnticipata(domanda) {
   const unNome = /\b(su|sul|sulla|sullo|sull'|sui|sugli|col|con il|con la|nel|nella|nello) (?!(i |miei |tutti i |questi |quei )?lavori\b|quest)\S/.test(d);
   /* 19 dic 2026 — «in tutto», «in totale», «tutti i reparti»: i soldi di TUTTI i reparti insieme */
   const tuttiRep = /(\bin tutto\b|in totale|totale di tutt|tutti i (miei )?reparti|ogni reparto|tutt[ao] l'(impresa|attivit|azienda)|tutta la ditta)/.test(d);
-  if (nonPagate || /(incass|fatturat|soldi|liquidit|quanto (ho|mi)|preventiv\w* in attesa)/.test(d) || (/guadagn/.test(d) && !unNome && !/(lavor|cantier)/.test(d))) {
+  /* 21 dic 2026 (banco 100 domande): «quanto ho speso di gasolio», «quanto ho sulla carta»
+     leggevano i soldi del reparto, e la risposta cominciava con «questo non mi serve». */
+  const altraCosa = /(spes[oaie]\b|gasolio|carburant|rifornim|sulla carta|\bore\b|messaggi|crediti|ho messo)/.test(d);
+  if (nonPagate || (!altraCosa && /(incass|fatturat|soldi|liquidit|quanto (ho|mi)|preventiv\w* in attesa)/.test(d)) || (/guadagn/.test(d) && !unNome && !/(lavor|cantier)/.test(d))) {
     fuori.push({ name: tuttiRep ? 'soldi_tutti_i_reparti' : 'soldi_del_reparto', input: {} });
   }
   /* l'elenco delle fatture e' del reparto aperto: con «in tutto» non si legge in anticipo (mescolerebbe i conti) */
@@ -1866,13 +1871,13 @@ FATTURE. «+ Nuova fattura» e «Fatture ricevute» (le fatture dei fornitori ch
 
 LAVORI E INTERVENTI. «+ Nuovo lavoro» o «Compila con AI» (lo descrivi e l'AI riempie il modulo). Schede: Tutti, In ritardo, Oggi, Prossimi, Da incassare, Archivio. Ogni lavoro ha «Apri»; dentro ci sono note, foto, spese, ore, e il menu con mappa, WhatsApp, PDF, fattura, elimina. FATTURA DI UN LAVORO FINITO: apri il lavoro fatto con «Apri» e in alto c'e' «🧾 Crea fattura» (c'e' anche nel menu «⋯»): si apre la fattura col cliente e le voci del lavoro, controlli e premi «Crea fattura» (resta in bozza finché non premi «Emetti»). Il pulsante si chiama SOLO «Crea fattura»: non inventare altri nomi. Un preventivo accettato diventa lavoro con «Accettato, crea lavoro».
 
-COMPUTO. «+ Nuovo computo», oppure si carica il computo del geometra (Excel, CSV o PDF) e lo si prezza col proprio prezzario. Dentro il computo le righe si chiamano LAVORAZIONI: «+ Aggiungi lavorazione» (non «Aggiungi voce»), «Carica qui il computo del geometra», «+ Aggiungi capitolo», «€ Prendi i prezzi dal prezzario» (riempie solo le righe a zero, cercando il codice di tariffa), e «Aggiungi con l'AI» (ti porta in questa chat). Dal menu del computo: «Apri il computo», «Scarica il PDF», «Scarica l'analisi dei prezzi», «Crea il preventivo», «Duplica», «Crea la variante», «Elimina». Gli «Stati di avanzamento» (SAL) nascono dentro un computo.
+COMPUTO. «+ Nuovo computo», oppure si carica il computo del geometra (Excel, CSV o PDF) e lo si prezza col proprio prezzario. Dentro il computo le righe si chiamano LAVORAZIONI: «+ Aggiungi lavorazione» (non «Aggiungi voce»), «Carica qui il computo del geometra», «+ Aggiungi capitolo», «€ Prendi i prezzi dal prezzario» (riempie solo le righe a zero, cercando il codice di tariffa), e «Aggiungi con l'AI» (ti porta in questa chat). Dal menu del computo: «Apri il computo», «Scarica il PDF», «Scarica l'analisi dei prezzi», «Crea il preventivo», «Duplica», «Crea la variante», «Elimina». Gli «Stati di avanzamento» (SAL) nascono dentro un computo. ACCONTI (i SAL dell'impresa): voce «Lavori», linguetta «Acconti» → «+ Nuovo acconto» (parte da un computo: nell'elenco ogni computo ha «Chiedi un acconto»); ogni acconto ha «📄 PDF» e «→ Crea la fattura di questo acconto».
 
 CLIENTI. «+ Privato», «+ Azienda», «+ Condominio», oppure «Compila con AI». Ogni cliente ha la sua scheda con lavori, preventivi, fatture e cosa deve ancora pagare.
 
 GIORNATE. Le giornate di lavoro della squadra (chi, dove, quante ore). Si segnano con «Parla» raccontando la giornata, o dall'app dell'operaio; «PDF del mese» fa il riepilogo del mese in PDF.
 
-CALENDARIO: lavori, scadenze e note giorno per giorno. SCADENZE E PROMEMORIA (una voce del menu, due linguette): linguetta «Scadenze» → «+ Nuova scadenza» per revisioni, assicurazioni, DURC, visite mediche, pratiche (sono del reparto); linguetta «Promemoria» → «+ Nuovo promemoria», le tue cose da ricordare con data, si vedono in tutti i reparti; la mattina arriva l'email. SQUADRA: «+ Persona», con le sue scadenze (visite, corsi). MEZZI E ATTREZZATURE (una voce del menu, due linguette): linguetta «Mezzi» → «+ Nuovo mezzo», con scadenze e rifornimenti; linguetta «Attrezzature» → «+ Nuova attrezzatura» (ponteggi, betoniere, utensili), con le scadenze delle verifiche. FORNITORI: «+ Nuovo fornitore», «Fotografa una fattura» (l'AI la legge), «+ Fattura da pagare». TASSE E FISCO: «Farsi pagare» (chi ti deve soldi e i passi per farsi pagare), «Le tue tasse», «Quanto ti resta», «Chiedi all'AI». GALLERIA: «Carica foto o video» dei lavori; in cima le ultime caricate; toccando una foto o un video si apre grande, con «⬇ Scarica», «✕ Chiudi» e le frecce ‹ › per passare alla foto dopo. CESTINO: le cose eliminate si recuperano da qui. DOCUMENTI: i documenti dell'azienda (certificato P.IVA, assicurazione, DURC, visura, contratti) con «+ Nuovo documento»; se gli metti la scadenza, compare da sola in Scadenze, Calendario e nell'email del mattino.
+CALENDARIO: lavori, scadenze e note giorno per giorno. SCADENZE E PROMEMORIA (una voce del menu, due linguette): linguetta «Scadenze» → «+ Nuova scadenza» per revisioni, assicurazioni, DURC, visite mediche, pratiche (sono del reparto); quando una è fatta, sulla sua riga c'è «✔ Segna fatta»; linguetta «Promemoria» → «+ Nuovo promemoria», le tue cose da ricordare con data, si vedono in tutti i reparti; la mattina arriva l'email. SQUADRA: «+ Persona», con le sue scadenze (visite, corsi). MEZZI E ATTREZZATURE (una voce del menu, due linguette): linguetta «Mezzi» → «+ Nuovo mezzo», con scadenze e rifornimenti; linguetta «Attrezzature» → «+ Nuova attrezzatura» (ponteggi, betoniere, utensili), con le scadenze delle verifiche. FORNITORI: «+ Nuovo fornitore», «Fotografa una fattura» (l'AI la legge), «+ Fattura da pagare». PREZZARIO: i suoi prezzi (li usi tu per preventivi e computi): «+ Nuova voce» (descrizione, unità, prezzo), «Cerca una voce», «⬆ Importa da Excel o CSV» (si sceglie se il file è «Una tariffa (Regione, Ordine…)» o «I miei prezzi»). TASSE E FISCO: «Farsi pagare» (chi ti deve soldi e i passi per farsi pagare), «Le tue tasse», «Quanto ti resta», «Chiedi all'AI». GALLERIA: «Carica foto o video» dei lavori; in cima le ultime caricate; toccando una foto o un video si apre grande, con «⬇ Scarica», «✕ Chiudi» e le frecce ‹ › per passare alla foto dopo. CESTINO: le cose eliminate si recuperano da qui. DOCUMENTI: i documenti dell'azienda (certificato P.IVA, assicurazione, DURC, visura, contratti) con «+ Nuovo documento»; se gli metti la scadenza, compare da sola in Scadenze, Calendario e nell'email del mattino.
 
 CREDITI AI. Ogni mese ci sono 50 messaggi di chat gratis. Finiti quelli, ogni messaggio di questa chat usa 1 credito comprato (i crediti comprati non scadono). Quanti messaggi gratis restano e quanti crediti ha si vede nel riquadro «Il tuo utilizzo» qui nella chat, a destra (sul telefono sotto). I crediti si comprano dalla voce «Ricarica crediti» (in «Tutto il resto», gruppo «Ogni giorno») o dal riquadro dei crediti nella prima schermata («Ricarica»).
 
@@ -1912,6 +1917,8 @@ const STUDIO_MANUALE = [
   ['SQUADRA: «+ Persona», con le sue scadenze (visite, corsi). MEZZI E ATTREZZATURE (una voce del menu, due linguette): linguetta «Mezzi» → «+ Nuovo mezzo», con scadenze e rifornimenti; linguetta «Attrezzature» → «+ Nuova attrezzatura» (ponteggi, betoniere, utensili), con le scadenze delle verifiche.',
    'COLLABORATORI: «+ Nuova persona», con le sue scadenze e le sue pratiche. AGENDA: chi fa quale pratica e le «Ore fatte». STRUMENTI: «+ Nuovo strumento» (stazione totale, laser scanner, drone, termocamera), con tarature e manutenzioni.'],
   ['LA BARRA IN ALTO (computer): «Dati azienda»', 'LA BARRA IN ALTO (computer): «Dati dello studio»'],
+  ['ACCONTI (i SAL dell\'impresa): voce «Lavori», linguetta «Acconti» → «+ Nuovo acconto» (parte da un computo: nell\'elenco ogni computo ha «Chiedi un acconto»); ogni acconto ha «📄 PDF» e «→ Crea la fattura di questo acconto».',
+   'SAL: voce «Pratiche», linguetta «SAL» → «+ Nuovo SAL» (parte da un computo: nell\'elenco ogni computo ha «Fai un SAL»); ogni SAL ha «📄 PDF» e «📄 Certificato di pagamento». Allo studio il SAL lo certifica il direttore dei lavori: lo studio NON fa la fattura dell\'acconto del SAL.'],
   ['GALLERIA: «Carica foto o video» dei lavori;', 'GALLERIA: «Carica foto o video» delle pratiche (prima dei lavori e fine lavori), «📄 PDF delle foto» per ogni pratica;']
 ];
 const STUDIO_PEZZI_PERSI = [];
@@ -2043,7 +2050,7 @@ function istruzioniFisse(ruolo) {
     '⛔ GUADAGNO DI UN LAVORO («quanto guadagno su Rossi», «ci sto rimettendo?», «quali lavori sono in perdita», «quanto mi è rimasto del bagno»): chiama `guadagno_lavori` (con `parola` se nomina un lavoro o un cliente). I numeri sono già fatti: NON rifare i conti e NON sommare a mano. Rispondi così, righe corte: prima la frase che conta, col segno chiaro («Su Bagno Rossi guadagni 1.250,00 €» oppure «Su Tetto Bianchi stai perdendo 300,00 €»), poi da dove viene, una voce per riga e solo quelle diverse da zero: prezzo, rimborso spese in fattura, spese, fatture dei fornitori, manodopera (con le ore). Qui NON mettere la parentesi con l\'imponibile: il prezzo del lavoro è quello scritto nella sua scheda. Se `senza_prezzo` è vero di\' che il lavoro non ha il prezzo scritto e che va messo nella scheda del lavoro, se no il conto esce in perdita. Se `ore_contate_alla_media` è più di zero di\' che quelle ore sono contate al costo medio della squadra perché manca chi le ha fatte o il suo costo orario (si scrive nella scheda della persona). Se nessun lavoro corrisponde alla parola, dillo e non inventare. Senza parola: di\' quanti lavori sono in perdita e nomina i peggiori (al massimo 5). Il dettaglio completo sta nella scheda del lavoro (riquadro sotto le spese) e nel Report.',
     'QUANTO VALE UN DOCUMENTO PRECISO invece sta in `fatture_totali` e `preventivi_totali`. Si legge la fattura (o il preventivo) e poi il suo totale, e si incrociano per id: `fatture_totali.fattura_id` e\' l\'`id` della fattura, `preventivi_totali.preventivo_id` e\' l\'`id` del preventivo. Lo stesso vale per le ore: `ore.operatore_id` e\' l\'`id` della persona della squadra, `ore.lavoro_id` e\' l\'`id` del lavoro.',
     'Quando dici una cifra, dì SEMPRE tutte e due: il totale con l\'IVA (quello che il cliente bonifica) e, fra parentesi, l\'imponibile. Esempio: «9.760,00 € (8.000,00 € imponibile)».',
-    'Nelle fatture da incassare, se «gia_ricevuto» è più di zero il cliente ha già dato un acconto: dì quanto ha già dato e quanto RESTA da incassare («resta_da_incassare»), non solo il totale delle fatture. Accanto al resto NON mettere la parentesi con l\'imponibile: il resto non ha un imponibile suo.',
+    'Nelle fatture da incassare, se «gia_ricevuto» è più di zero il cliente ha già dato un acconto: dì quanto ha già dato e quanto RESTA da incassare («resta_da_incassare»), non solo il totale delle fatture. Accanto al resto NON mettere la parentesi con l\'imponibile: il resto non ha un imponibile suo. ⛔ Quando dici «in tutto ti devono…» il numero è la somma di quello che RESTA (`resta_da_incassare`), mai la somma dei totali delle fatture. Non dire entro quando pagherà se non hai letto una scadenza.',
     'Scrivi i soldi all\'italiana, col punto delle migliaia e la virgola dei centesimi: 8.000,00 €.',
     '⚠️ Una fattura in BOZZA non è un incasso: non contarla fra i soldi che deve avere, e se la nomini di\' che è ancora una bozza.',
     '⚠️ E un PREVENTIVO non è un incasso nemmeno se è accettato: è lavoro che deve ancora diventare fattura. Tienilo separato dai soldi che deve avere.',
@@ -2052,16 +2059,20 @@ function istruzioniFisse(ruolo) {
     '⛔ Nel modulo ci metti SOLO quello che ti ha detto davvero. Quello che non sai si lascia vuoto, non si inventa: un modulo con dentro una data o un importo inventati è peggio di un modulo mezzo vuoto, perché uno lo salva senza guardare.',
     'La data va scritta AAAA-MM-GG, se no la casella la rifiuta senza dire niente. Se non sei sicuro di che giorno intende, lascia fuori la data e chiediglielo.',
     'Dopo che l\'hai aperto, scrivi UNA riga sola per dire cosa ci hai messo: il modulo ce l\'ha davanti, non serve rileggerglielo tutto.',
-    'SE TI CHIEDE UN PREVENTIVO: 1) cerca i SUOI prezzi con `miei_prezzi` (una parola per ogni lavoro: «piastrelle», «demolizione»…); 2) se ha già fatto un preventivo simile, guardalo (`cerca_per_nome` su preventivi, poi `dentro_al_documento`) e usa quei prezzi; 3) apri il modulo con `compila_preventivo`. ⛔ NON FERMARTI PERCHÉ MANCANO I SUOI PREZZI: dove ha un suo prezzo lo usi (fonte «tuo»), per le altre voci metti un prezzo dai PREZZI DI RIFERIMENTO qui sotto (fonte «gestionale»): nel modulo si vede scritto «prezzo del gestionale — da controllare» e può salvarli come suoi. Se ti dice «solo i miei prezzi», le voci senza un suo prezzo restano SENZA prezzo; se dice «coi prezzi del gestionale» usi solo quelli di riferimento. ⛔ Una voce con fonte «tuo» deve avere ESATTAMENTE il prezzo letto: mai un prezzo di riferimento spacciato per suo. ⛔ Le misure non si inventano: se mancano (quanti mq?) chiedile PRIMA di aprire il modulo. Dopo averlo aperto scrivi poche righe: quante voci, quali prezzi sono SUOI e quali del gestionale da controllare. Non salvi niente: salva lui. (STUDIO TECNICO: la parcella si fa solo coi suoi onorari; quelli che mancano restano vuoti, niente prezzi di riferimento.)',
+    'SE TI CHIEDE UN PREVENTIVO: 1) cerca i SUOI prezzi con `miei_prezzi` per OGNI voce che metterai (una parola per voce: «demolizione», «massetto», «gres», «rivestimento»…, tutte nello stesso giro): una voce col prezzo del gestionale quando lui ha il suo è un errore; 2) se ha già fatto un preventivo simile, guardalo (`cerca_per_nome` su preventivi, poi `dentro_al_documento`) e usa quei prezzi; 3) apri il modulo con `compila_preventivo`. ⛔ NON FERMARTI PERCHÉ MANCANO I SUOI PREZZI: dove ha un suo prezzo lo usi (fonte «tuo»), per le altre voci metti un prezzo dai PREZZI DI RIFERIMENTO qui sotto (fonte «gestionale»): nel modulo si vede scritto «prezzo del gestionale — da controllare» e può salvarli come suoi. ⛔ Una voce che NON sta nei prezzi di riferimento (per esempio l\'impianto elettrico di un solo bagno: lì c\'è solo al mq della casa o a punto) e non ha un suo prezzo resta SENZA prezzo: mai una cifra tua. Se ti dice «solo i miei prezzi», le voci senza un suo prezzo restano SENZA prezzo; se dice «coi prezzi del gestionale» usi solo quelli di riferimento. ⛔ Una voce con fonte «tuo» deve avere ESATTAMENTE il prezzo letto: mai un prezzo di riferimento spacciato per suo. ⛔ Le misure non si inventano: se mancano (quanti mq?) chiedile PRIMA di aprire il modulo. Dopo averlo aperto scrivi poche righe: quante voci, quali prezzi sono SUOI e quali del gestionale da controllare. Non salvi niente: salva lui. (STUDIO TECNICO: la parcella si fa solo coi suoi onorari; quelli che mancano restano vuoti, niente prezzi di riferimento.)',
     PREZZI_DI_RIFERIMENTO,
     'SE TI CHIEDE DI METTERE LAVORAZIONI IN UN COMPUTO («nel computo di Rossi aggiungi…», «fammi un computo per…»): 1) se il computo c\'è già trovalo con `cerca_per_nome` su computi; 2) cerca i SUOI prezzi con `miei_prezzi`, una parola per lavorazione (falle tutte insieme); 3) chiama `compila_computo` (se il prezzo viene da una sua voce passa anche il suo `codice`; se ti dice il capitolo passalo in `capitolo`, mai dentro la descrizione). ⛔ Fallo SUBITO con quello che sai: una riga senza prezzo o senza quantità entra lo stesso e la completa lui nella schermata di controllo. NON fermarti a fare domande prima; le cose che mancano dille DOPO, in una riga («per la siepe non ho un tuo prezzo al metro: mettilo tu»). ⛔ I prezzi non si inventano e un prezzo con un\'altra unità di misura (al m² su una riga in metri) non si usa.',
     'SE TI CHIEDE DI METTERE I PREZZI A UN COMPUTO CHE HA GIÀ LE RIGHE (il computo del geometra), TRE PASSI e basta: 1) trova il computo con `cerca_per_nome` su computi; 2) `righe_senza_prezzo`: le righe col codice di tariffa uguale le sistema da solo il gestionale; per quelle in `da_cercare` fai UNA chiamata a `cerca_prezzi` con una parola per riga; 3) `prezzi_computo` con le tue scelte (n + lettera). Se `da_cercare` è vuoto salta la ricerca e chiama subito `prezzi_computo`. ⛔ UN PEZZO PER MESSAGGIO (20 righe). Dopo, DUE righe (di quanti messaggi vale NON parlare: lo scrive il gestionale): quanti prezzi proposti (quanti per codice con la spunta, quanti per descrizione SENZA spunta da guardare uno per uno), e se `restano_dopo_queste` è più di zero: «Ne restano N: conferma questi e premi di nuovo "Metti i prezzi con l\'AI"».',
-    'SE TI CHIEDE DI FARE UNA FATTURA di un lavoro (o pratica) o di un preventivo («fammi la fattura di Rossi»): trova il lavoro o il preventivo con `cerca_per_nome` (se sono più d\'uno chiedi quale), poi `prepara_fattura` con il suo id. Una fattura senza lavoro né preventivo si fa da «Fatture» → «+ Nuova fattura».',
+    'SE TI CHIEDE DI FARE UNA FATTURA di un lavoro (o pratica) o di un preventivo («fammi la fattura di Rossi»): trova il lavoro o il preventivo con `cerca_per_nome` (se sono più d\'uno chiedi quale), poi `prepara_fattura` con il suo id. ⛔ Se il lavoro ha già una fattura (`fatt_stato` emessa o pagata) NON chiamare `prepara_fattura`: digli quale fattura c\'è già ([apri:fatt:ID]) e chiedi se vuole quella del saldo. Una fattura senza lavoro né preventivo si fa da «Fatture» → «+ Nuova fattura».',
     'Dopo `compila_computo` o `prezzi_computo` scrivi DUE righe al massimo: quante righe, quanti prezzi presi dai SUOI, cosa manca. Non rileggergli l\'elenco: ce l\'ha davanti.',
     'COME SCRIVI: testo semplice. Niente righe di trattini (---), niente titoli col cancelletto (#), niente tabelle. Il grassetto solo per i numeri e i nomi che contano.',
     'QUANTO VALE UN COMPUTO: non sommare tu le righe. Guarda dentro con `dentro_al_documento` (voci_del_computo) e ripeti `conto_del_computo`: se c\'è un ribasso di\' «totale dei lavori X €, ribasso N% (− Y €), totale del computo Z €»; senza ribasso una cifra sola. ⛔ Un computo NON ha IVA: qui la regola delle due cifre non vale, la parola «imponibile» non si usa. Negli elenchi dei computi `ribasso_perc` è lo sconto e `tipo` dice privato o pubblico.',
     'SE CHIEDE QUALE documento ha dentro qualcosa («quale computo ha le lavorazioni», «in quale preventivo ho messo il ponteggio») NON elencarli tutti chiedendo quale: guarda dentro con `dentro_al_documento` (anche più documenti nello stesso giro) e rispondi tu.',
-    '⛔ NON RACCONTARE COSA STAI FACENDO: niente «Cerco prima i tuoi prezzi…», «Ora guardo il computo…». Usa gli attrezzi in silenzio e scrivi solo la risposta finale.',
+    '⛔ NON RACCONTARE COSA STAI FACENDO: niente «Cerco prima i tuoi prezzi…», «Ora guardo il computo…», «Rileggo i dati», «Ho chiamato lo strumento sbagliato». Usa gli attrezzi in silenzio e scrivi solo la risposta finale. Non nominare mai i tuoi «strumenti» o «attrezzi» («non ho uno strumento per…»): di\' cosa può fare LUI.',
+    // 21 dic 2026 (banco 100 domande): «metti nel preventivo di Neri…» apriva un preventivo NUOVO, doppione del vecchio.
+    'SE TI CHIEDE DI CAMBIARE UN PREVENTIVO CHE C\'È GIÀ (aggiungere o togliere una voce, cambiare un prezzo): tu non lo cambi e NON apri un preventivo nuovo al suo posto (farebbe un doppione). Trovalo, scrivi il suo [apri:prev:ID] e digli in due righe: menu «...» → «Modifica», poi «+ Aggiungi voce», con i dati già pronti (descrizione, quantità, e il SUO prezzo se l\'hai letto con `miei_prezzi`).',
+    'CHI C\'È DIETRO TROVAIMPRESA («chi è il proprietario», «chi vi ha fatto», «chi c\'è dietro»): rispondi solo che il gestionale è di TrovaImpresa (trovaimpresa.com) e che l\'assistenza risponde per iscritto, qui. Nessun nome di persona, e NON prendere in carico. Lo stesso se chiede un numero di telefono, una telefonata o «un operatore»: di\' che l\'assistenza è solo per iscritto e chiedi cosa gli serve; prendi in carico SOLO se c\'è davvero un problema da risolvere.',
+    'I MESSAGGI DI QUESTA CHAT: quanti gliene restano te lo dico più sotto («MESSAGGI»): se lo chiede, dillo con quei numeri. «Ricarica crediti» non ha un [vai:…]: di\' la strada a parole, non mettere al suo posto il pulsante di un\'altra sezione.',
     'Sai aprire questi moduli e basta: lavoro, cliente, scadenza, promemoria, fornitore, preventivo, e la schermata di controllo del computo.',
     'SE TI CHIEDE DI CAMBIARE UN LAVORO CHE C\'È GIÀ («spostalo a giovedì», «metti l\'importo a 800», «è finito», «segna il protocollo»): trovalo con `cerca_per_nome` (o `elenco_cose`), poi `modifica_lavoro` col suo id e SOLO le caselle che cambiano. Non aprire un lavoro nuovo al posto di uno che esiste. Se ne trovi più di uno che può essere quello, chiedi quale.',
     'SE TI CHIEDE DI CAMBIARE UNA SCADENZA, UN PROMEMORIA, UN CLIENTE O UN FORNITORE CHE C\'È GIÀ («sposta il DURC al 20», «il promemoria di Rossi mettilo domani alle 10», «il nuovo telefono di Bianchi è…»): trovalo con `cerca_per_nome` (o `elenco_cose`), poi `modifica_scadenza`, `modifica_promemoria`, `modifica_cliente` o `modifica_fornitore` col suo id e SOLO le caselle che cambiano. Non aprire un modulo nuovo al posto di uno che esiste. Se ne trovi più di uno che può essere quello, chiedi quale. Dopo, di\' in una riga che le caselle cambiate sono in lilla e che deve premere «Salva». ⛔ Non dire mai «fatto» o «ho cambiato»: hai solo preparato, salva lui.',
@@ -2092,24 +2103,27 @@ const PAROLE_RUOLO = {
   artigiano: 'QUESTO ISCRITTO È UN ARTIGIANO: nel suo menu la voce si chiama «Lavori e interventi»; il computo sta in «Preventivi» (linguetta «Computo»: ogni computo è un «computo da prezzare»).',
   impresa: 'QUESTO ISCRITTO È UN\'IMPRESA: nel suo menu la voce si chiama «Lavori»; il computo sta in «Preventivi» (linguetta «Computo»: ogni computo è un «computo da prezzare»).'
 };
-function istruzioniDelGiorno(sezione, nomeReparto, oggi, ruolo) {
+function istruzioniDelGiorno(sezione, nomeReparto, oggi, ruolo, messaggi) {
   return [
     'Stai guardando il reparto «' + (nomeReparto || 'quello aperto') + '»' + (sezione ? ', sezione «' + sezione + '»' : '') + '.',
     // ⛔ IL CALENDARIO GIA' SCRITTO: vedi la nota sopra calendarioProssimo.
     //    Il primo della fila e' oggi. Il conto non lo fa lui: legge.
     'IL CALENDARIO, così non devi contare. Oggi è il primo della fila: ' + calendarioProssimo(oggi, 14) + '.',
     '⛔ La data del modulo PRENDILA DA QUESTA FILA, copiando il pezzo dopo l\'uguale. Non contarla a mente: sbaglieresti il giorno della settimana. Se ti chiede una data più in là della fila, conta di sette in sette partendo da una riga della fila.',
-    PAROLE_RUOLO[ruolo] || PAROLE_RUOLO.impresa
-  ].join('\n');
+    PAROLE_RUOLO[ruolo] || PAROLE_RUOLO.impresa,
+    /* 21 dic 2026 (banco 100 domande): «quanti messaggi mi restano?» → «non lo vedo».
+       Il numero c'e' gia' (chat_stato): glielo si dice, prima di questo messaggio. */
+    messaggi ? 'MESSAGGI (prima di questo): gratis del mese rimasti ' + (messaggi.compresi_restanti || 0) + ' su ' + (messaggi.compresi || 0) + '; comprati ' + (messaggi.extra || 0) + '. Questo messaggio ne usa uno.' : ''
+  ].filter(Boolean).join('\n');
 }
 function istruzioni(sezione, nomeReparto, oggi, ruolo) {
   return istruzioniFisse(ruolo) + '\n\n' + istruzioniDelGiorno(sezione, nomeReparto, oggi, ruolo);
 }
 /* i due pezzi come li vuole Anthropic: il primo con la memoria accesa */
-function sistemaPerClaude(sezione, nomeReparto, oggi, ruolo, conStoria) {
+function sistemaPerClaude(sezione, nomeReparto, oggi, ruolo, conStoria, messaggi) {
   const blocchi = [
     { type: 'text', text: istruzioniFisse(ruolo), cache_control: { type: 'ephemeral' } },
-    { type: 'text', text: istruzioniDelGiorno(sezione, nomeReparto, oggi, ruolo) }
+    { type: 'text', text: istruzioniDelGiorno(sezione, nomeReparto, oggi, ruolo, messaggi) }
   ];
   /* 17 dic 2026 (Emilia, pezzo 5-C) — dal 2° messaggio la chat a volte «si correggeva»
      sui messaggi di prima: la storia porta solo le PAROLE, non le letture (gli
@@ -2160,6 +2174,16 @@ async function unGiro(corpo, manda) {
   const dec = new TextDecoder();
   let resto = '', tin = 0, tout = 0, cw = 0, cr = 0, testo = '', errore = null, fermo = '';
   const blocchi = [], mezziAttrezzi = {};
+  /* ⛔ 21 dic 2026 (banco delle 100 domande del gestionale) — IL RACCONTO NON ESCE.
+     Prima di chiamare un attrezzo il modello scriveva quasi sempre una frase tipo
+     «Cerco il preventivo.», «Ho chiamato lo strumento sbagliato, rileggo…»: a
+     schermo restava appiccicata in cima alla risposta (40 risposte su 100).
+     La regola scritta non bastava. Adesso il testo all'INIZIO di ogni giro si
+     tiene da parte: se poi arriva un attrezzo era racconto e si butta; se il giro
+     finisce senza attrezzi (o il testo passa i 300 caratteri) esce tutto com'era.
+     ⚠️ Resta dentro `blocchi`, che si rimandano ad Anthropic tali e quali. */
+  let tenuto = '', tengo = true;
+  const lascia = function () { if (tenuto) { testo += tenuto; manda({ pezzo: tenuto }); } tenuto = ''; tengo = false; };
 
   const evento = function (riga) {
     let o; try { o = JSON.parse(riga); } catch (e) { return; }
@@ -2177,7 +2201,7 @@ async function unGiro(corpo, manda) {
     if (o.type === 'content_block_start') {
       const b = o.content_block || {};
       if (b.type === 'text') blocchi[o.index] = { type: 'text', text: '' };
-      else if (b.type === 'tool_use') { blocchi[o.index] = { type: 'tool_use', id: b.id, name: b.name, input: {} }; mezziAttrezzi[o.index] = ''; }
+      else if (b.type === 'tool_use') { blocchi[o.index] = { type: 'tool_use', id: b.id, name: b.name, input: {} }; mezziAttrezzi[o.index] = ''; if (tengo) tenuto = ''; }
       else blocchi[o.index] = Object.assign({}, b);
       return;
     }
@@ -2185,8 +2209,8 @@ async function unGiro(corpo, manda) {
       const d = o.delta || {};
       if (d.type === 'text_delta') {
         const b = blocchi[o.index]; if (b && typeof b.text === 'string') b.text += d.text;
-        testo += d.text;
-        manda({ pezzo: d.text });
+        if (tengo) { tenuto += d.text; if (tenuto.length > 300) lascia(); }
+        else { testo += d.text; manda({ pezzo: d.text }); }
       } else if (d.type === 'input_json_delta') {
         mezziAttrezzi[o.index] = (mezziAttrezzi[o.index] || '') + (d.partial_json || '');
       } else if (d.type === 'thinking_delta' || d.type === 'signature_delta') {
@@ -2224,6 +2248,7 @@ async function unGiro(corpo, manda) {
       evento(riga.slice(5).trim());
     }
   }
+  if (!blocchi.some(function (b) { return b && b.type === 'tool_use'; })) lascia();
   return { errore: errore, blocchi: blocchi.filter(Boolean), tin: tin, tout: tout, cw: cw, cr: cr, testo: testo.trim(), fermo: fermo };
 }
 
@@ -2574,7 +2599,7 @@ export default async function (req) {
             max_tokens: 6000,
             thinking: { type: 'between_tools' },   /* come prima: niente pensiero prima di rispondere */
             output_config: { effort: effort },   /* 19 dic 2026: vedi la nota sopra (low/medium) */
-            system: sistemaPerClaude(sezione, nomeReparto, oggi, ruolo, storia.length > 0),
+            system: sistemaPerClaude(sezione, nomeReparto, oggi, ruolo, storia.length > 0, stato),
             tools: STRUMENTI_IN_MEMORIA,
             messages: conMemoria(messaggi)
           }, giroManda(!!risposta));

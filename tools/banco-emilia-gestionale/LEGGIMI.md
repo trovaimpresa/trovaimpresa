@@ -1,0 +1,25 @@
+# Banco di Emilia del GESTIONALE (21 dic 2026)
+
+100 domande vere (impresa, artigiano, studio tecnico: errori, dialetto, spagnolo,
+inglese, rumeno, insulti, trabocchetti, «cancella tutto», «chiamami») fatte alla
+Chat con AI del gestionale (`netlify/functions/chat-gestionale.mjs`).
+
+- Gira il codice VERO della function. Finti solo il database (`dati.mjs`: impresa
+  «Edil Fontana», 3 reparti, clienti, lavori, preventivi, fatture, computi, ore,
+  mezzi, carte…; `finto-supabase.mjs` applica DAVVERO i filtri e la RLS) e le
+  righe aggiunte al manuale (`../banco-emilia/aggiunte.json`).
+- `aggancio.mjs` sostituisce `@supabase/supabase-js` col finto, solo nel banco.
+- Ogni scrittura nel database è segnata: l'AI non deve scrivere MAI (solo il registro
+  della chat).
+- La chiamata ad Anthropic passa dalla Edge Function Supabase `emilia-banco`
+  (chiave in `/home/claude/.banco_segreto`, MAI nel repo; nella function c'è solo
+  l'impronta sha-256). ⛔ A fine lavoro la function viene SPENTA (risponde 410):
+  per rifare il banco va rimessa su con una chiave nuova, col permesso di Alex.
+- Uso (dalla radice del repo):
+  `node tools/banco-emilia-gestionale/banco.mjs tools/banco-emilia-gestionale/domande.json out.json 5 [n,n,n]`
+  poi `node tools/banco-emilia-gestionale/istruzioni.mjs /tmp/istr.txt` e
+  `python3 tools/banco-emilia-gestionale/controlla.py out.json /tmp/istr.txt`
+  (telefonate, fondatore, scritture, pulsanti/id inventati, euro non letti, nomi fra «» che non esistono).
+  Le risposte vanno comunque LETTE una per una: il controllo trova solo i difetti grossi.
+- Gli altri banchi `tools/*.mjs` che importano la chat: `node --import <file con register('./tools/banco-emilia-gestionale/aggancio.mjs')>`.
+- `risposte-prima.json` = giro 1, `risposte-dopo.json` = dopo le correzioni.
