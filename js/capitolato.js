@@ -126,6 +126,10 @@
 
   /* ---------- disegna ---------- */
   var TIPI = { privato: 'Casa privata', condominio: 'Condominio', ente: 'Ente pubblico' };
+  function ivaDaScegliere() {
+    return '<div class="cp-iva"><span>Il preventivo dice «IVA inclusa» ma non quanta. Quale?</span>'
+      + '<button type="button" data-iva="10">IVA 10%</button><button type="button" data-iva="22">IVA 22%</button></div>';
+  }
   function riquadroPrezzo(r) {
     /* ⛔ 20 dic 2026 (decisione di Alex): il prezzario solo per gli ENTI PUBBLICI.
        Il privato e il condominio confrontano i preventivi delle imprese. */
@@ -134,6 +138,9 @@
     if (r.confronto === 'manca_regione') return '<div class="cp-prezzo" id="cp-prezzo" style="margin:24px 0 0"><h3>Il prezzo</h3><p class="vt-vuoto">' + esc(fraseMancaRegione(r)) + '</p></div>';
     var c = confronta(r, stato.metri), t = c.tot, h = '';
     h += '<div class="cp-prezzo" id="cp-prezzo" style="margin:24px 0 0"><h3>Il prezzo, confrontato col prezzario della tua regione</h3>';
+    /* 21 dic 2026 (collaudo largo, Catania): «IVA inclusa» senza la percentuale → si chiede, se no
+       i prezzi entrano con l'IVA dentro e l'impresa sembra piu' cara del 10-22% */
+    if (r.iva === 'inclusa' && !r.aliquota_iva && r.confronto !== 'non_riuscito') h += ivaDaScegliere();
     if (r.confronto === 'non_riuscito') {
       h += '<p class="vt-vuoto">Il confronto col prezzario adesso non è riuscito. Il capitolato qui sopra è comunque valido.</p>';
     } else if (t.esito) {
@@ -167,7 +174,7 @@
     }
     h += '<ul class="cp-avvisi"><li>È un confronto indicativo, non un giudizio sull\'impresa.</li>';
     h += '<li>Per un ente pubblico il prezzario della Regione è il riferimento dei prezzi.</li>';
-    h += '<li>Prezzi confrontati senza IVA.' + (r.iva === 'inclusa' && !r.aliquota_iva ? ' Il preventivo dice «IVA inclusa» ma non quanta: i suoi prezzi sono presi come sono scritti.' : '') + '</li>';
+    h += '<li>Prezzi confrontati senza IVA.' + (r.iva === 'inclusa' && !r.aliquota_iva ? ' Il preventivo dice «IVA inclusa» ma non quanta: i suoi prezzi sono presi come sono scritti.' : r.iva === 'inclusa' ? ' Dal preventivo abbiamo tolto l\'IVA al ' + r.aliquota_iva + '%.' : '') + '</li>';
     h += '</ul></div>';
     return h;
   }
@@ -354,6 +361,13 @@
         });
     });
     $('cp-dentro').addEventListener('click', function (e) {
+      var iva = e.target.getAttribute && e.target.getAttribute('data-iva');
+      if (iva && stato.risposta) {
+        stato.risposta.aliquota_iva = +iva;
+        disegna();
+        var q = $('cp-prezzo'); if (q) q.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
+      }
       if (e.target.id !== 'cp-rifai') return;
       [].forEach.call(document.querySelectorAll('#cp-metri input'), function (i) {
         var x = parseFloat(String(i.value).replace(/\./g, '').replace(',', '.'));

@@ -16,6 +16,8 @@
 --     trovate ce n'e' una di gres, e' la prima;
 --  6. Lombardia: la demolizione dei tramezzi si trova anche se sta in fondo
 --     («— Lavoro: Demolizione»).
+--  7. (21 dic 2026, collaudo largo) Trento: la terza ricerca «demolizione» di una riga
+--     «rimozione pavimento» trova «Demolizione… battiscopa e pavimenti… compreso il massetto» (22,08).
 -- ============================================================
 with reg(r) as (values ('Lazio'),('Piemonte'),('Lombardia'),('Emilia-Romagna'),('Toscana'),('Marche'),('Puglia'),
   ('Campania'),('Sicilia'),('Sardegna'),('Basilicata'),('Calabria'),('Valle d''Aosta'),('Trento'),('Bolzano'),
@@ -73,6 +75,11 @@ errori as (
   union all
   select 'Lombardia: demolizione tramezzi non trovata' where not exists
    (select 1 from trovate where r = 'Lombardia' and n = 4 and d ~ 'tramezz' and pos <= 3)
+  -- 7. Trento: «rimozione» → «demolizione» di pavimenti
+  union all
+  select 'Trento: la demolizione di pavimenti non si trova con la terza ricerca' where not exists
+   (select 1 from public.capitolato_candidati('Trento', '[{"n":2001,"parole":["demolizione","pavimento","piastrelle"],"unita":"m²"}]'::jsonb, 8) x
+     where x.codice = 'TN26_B.02.10.0090.005')
 )
 select case when count(*) = 0 then 'BANCO OK'
             else 'BANCO ROSSO: ' || count(*) || ' — ' || string_agg(e, ' | ') end as esito

@@ -156,6 +156,8 @@
         else tit = 'Il tuo prezzo è nella media';
       } else tit = 'Il prezzo';
       h += '<div class="' + cls + '" data-ck="prezzo"><h3>' + esc(tit) + '</h3>';
+      /* 21 dic 2026: «IVA inclusa» senza la percentuale → si chiede (stessa cosa della pagina clienti) */
+      if (r.iva === 'inclusa' && !r.aliquota_iva) h += '<p>Il preventivo dice «IVA inclusa» ma non quanta. Quale?</p><div class="ck-tipo"><button type="button" data-ck="iva" data-v="10">IVA 10%</button><button type="button" data-ck="iva" data-v="22">IVA 22%</button></div>';
       if (t.esito) {
         h += '<p>Tu ' + euro(t.prev) + ', prezzario Regione ' + esc(r.regione) + ' ' + r.anno + ' ' + euro(t.rif) + ' (senza IVA).'
           + (t.esito.zona === 'basso' ? ' Controlla di non lavorare in perdita.' : '') + '</p>';
@@ -299,6 +301,7 @@
       if (a === 'carica') { if (!S.provincia) return modulo('Scegli in che provincia è il lavoro.'); var f = box.querySelector('[data-ck="file"]'); if (f) f.click(); return; }
       if (a === 'nuovo') { S.ris = null; S.prevId = null; return modulo(); }
       if (a === 'pdf') return pdf();
+      if (a === 'iva') { if (S.ris) { S.ris.aliquota_iva = +t.getAttribute('data-v'); disegna(); } return; }
       if (a === 'metti') { if (S.prevId && opts.mettiNelPreventivo) opts.mettiNelPreventivo(S.prevId, testoDaVoci()); return; }
       if (a === 'rifai') {
         [].forEach.call(box.querySelectorAll('.ck-metri input'), function (i) {

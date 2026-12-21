@@ -32,6 +32,8 @@
 //  X. (20 dic 2026 sera, PROVE DAL VIVO) i passaggi DENTRO la riga non mancano mai (DENTRO_ALEX, frasi uguali
 //     ai passaggi); unità «t»; la voce del prezzario deve avere lo stesso OGGETTO (rimozione pavimento ≠ infissi);
 //     forbice oltre 1,5 volte → niente confronto; ricerca anche con le parole girate (guaina → membrana), una chiamata sola.
+//  AA. (21 dic 2026, collaudo largo) sola posa, ferri+passivante, guaina di risalita, pittura esterni, forbice
+//     larga → voci vicine alla mediana, «rimozione»↔«demolizione», domande già fra i mancanti o già in un altro blocco.
 //  W. (20 dic 2026) regioni nuove: Campania, Sicilia 2024, Sardegna, Basilicata, Calabria 2025, Valle d'Aosta;
 //     Trento e Bolzano ognuna col SUO prezzario (non «Trentino-Alto Adige»).
 // Uso: node tools/banco-capitolato-imprese.mjs   → BANCO OK / ROSSO
@@ -64,7 +66,7 @@ globalThis.fetch = async (url, o = {}) => {
   if (url.includes('api.anthropic.com')) {
     const b = JSON.parse(o.body); const t = b.messages[0].content.filter(c => c.type === 'text').map(c => c.text).join('\n');
     if (/scegli la voce/i.test(b.system)) {
-      const righe = JSON.parse(t); aiScelte.push(righe.map(r => r.n));
+      const pz = JSON.parse(t), righe = pz.righe; if (!Array.isArray(pz.tutte_le_righe)) throw new Error("manca tutte_le_righe"); aiScelte.push(righe.map(r => r.n));
       if (sceltaRompi(righe)) return json({ error: 'scelta giu' }, 529);
       return json({ content: [{ type: 'text', text: JSON.stringify({ scelte: righe.map(r => ({ n: r.n, k: 'a' })) }) }] });
     }
@@ -170,6 +172,41 @@ ok(r.status === 429 && restituiti.length === 1 && restituiti[0]._dispositivo ===
   const up = uniscCandidati([1,2,3,4,5,6,7,8].map(i => ({ n: 3, codice: 'G' + i, punti: 200 })).concat([{ n: 3 + GIRO, codice: 'M1', punti: 360 }, { n: 3 + GIRO, codice: 'M2', punti: 270 }]));
   ok(up.length === 8 && up[0].codice === 'M1' && up[1].codice === 'M2', 'X unione per punti: le membrane (360) prima delle guaine dei cavi (200)');
   ok(!stessoOggetto(['rasatura', 'rete'], 'Rasatura di vecchi intonaci civili, con: sovrapprezzo per armatura con rete', 'Rasatura armata con rete') && stessoOggetto(['rasatura', 'rete'], 'Rasatura armata con rete in fibra', 'Rasatura armata con rete'), 'X voce «sovrapprezzo» scartata se la riga non lo è');
+}
+
+// AA — 21 dic 2026, COLLAUDO LARGO (9 prove dal vivo: Trento, Bolzano, Catania, Cosenza, Milano, Napoli, Padova, Roma, Torino)
+{
+  const M = await import('../netlify/functions/capitolato.mjs');
+  const so = M.stessoOggetto;
+  ok(!so(['pavimento', 'parquet', 'rovere'], 'Posa in opera di pavimento in parquet prefinito: listoni o listoncini ad incastro posati a colla', 'Pavimento in parquet rovere prefinito incollato, mq 40'), 'AA sola posa ≠ fornitura e posa (Cosenza +488%)');
+  ok(so(['posa', 'parquet'], 'Posa in opera di pavimento in parquet prefinito', 'Solo posa parquet, legno fornito dal cliente'), 'AA sola posa = riga «solo posa»');
+  ok(so(['pavimento', 'gres'], 'Fornitura e posa in opera di pavimento in gres', 'Pavimento in gres'), 'AA fornitura e posa resta buona');
+  ok(!so(['ripristino', 'passivante', 'malta tixotropica'], 'Rifacimento di intonaco civile liscio a tre strati per il ripristino di frontalini semplici, costituito da rinzaffo e da uno strato di malta fine, spessore 25 mm', "Trattamento ferri d'armatura frontalini con passivante e ripristino con malta tixotropica"), 'AA ferri + passivante ≠ intonaco dei frontalini (Napoli)');
+  ok(so(['ripristino', 'passivante'], 'Ripristino di calcestruzzo ammalorato con trattamento dei ferri di armatura con boiacca passivante', 'Ripristino frontalini con passivante'), 'AA ferri + passivante = ripristino del calcestruzzo');
+  ok(!so(['impermeabilizzazione', 'guaina', 'bituminosa'], 'Impermeabilizzazione di sottofondi contro umidità di risalita, fornitura e posa in opera con guaina bituminosa', 'Impermeabilizzazione terrazzo con doppia guaina bituminosa'), 'AA guaina del terrazzo ≠ umidità di risalita (Bolzano)');
+  ok(!so(['tinteggiatura', 'idropittura', 'lavabile'], 'Tinteggiatura di pareti e soffitti esterni, mediante applicazione con rullo e/o pennello di due mani di pittura idropittura lavabile', 'Tinteggiatura pareti e soffitti con idropittura lavabile due mani')
+    && so(['tinteggiatura', 'esterni'], 'Tinteggiatura di pareti e soffitti esterni, mediante applicazione con rullo', 'Tinteggiatura facciata esterni')
+    && so(['tinteggiatura', 'pareti'], 'Tinteggiatura di pareti e soffitti interni ed esterni', 'Tinteggiatura pareti'), 'AA pittura esterni solo per righe di esterni (Trento)');
+  const v = [{ n: 1, testo: 'Tinteggiatura pareti', unita: 'm²', parole: ['tinteggiatura'] }];
+  const cand = (pp) => pp.map((p, i) => ({ n: 1, codice: 'C' + i, descrizione: 'Tinteggiatura interni', unita: 'm²', prezzo: p }));
+  const tre = M.attacca(v, cand([8.58, 5.67, 6.0]), [{ n: 1, k: 'a,b,c' }]);
+  const cinque = M.attacca(v, cand([13.76, 43.44, 42.33, 40.06, 41.15]), [{ n: 1, k: 'a,b,c,d,e' }]);
+  const due = M.attacca(v, cand([33, 139]), [{ n: 1, k: 'a,b' }]);
+  ok(tre[0].prezzario && tre[0].prezzario.prezzo === 5.84 && cinque[0].prezzario && cinque[0].prezzario.codici.length === 4 && due[0].prezzario === null, 'AA forbice larga: si tengono le voci vicine alla mediana se sono la maggioranza (5,84; 4 guaine), due lontane → niente');
+  const ce = M.cercheDi([{ n: 1, parole: ['rimozione', 'pavimento', 'piastrelle'], unita: 'm²' }, { n: 2, parole: ['demolizione', 'tramezzi'], unita: 'm²' }], 'Trento');
+  ok(ce.some(c => c.n === 1 + 2 * M.GIRO && c.parole[0] === 'demolizione' && c.parole.includes('pavimento')) && ce.some(c => c.n === 2 + 2 * M.GIRO && c.parole[0] === 'rimozione'), 'AA ricerca anche «demolizione» per «rimozione» e viceversa (Trento 22,08)');
+  ok(M.parolaChiave('Montare il ponteggio') === 'ponteg' && M.parolaChiave('Scarico a terra') === 'scari', 'AA parola chiave del passaggio senza il verbo');
+  const bl = M.pulisciBlocco({ passaggi: ['Montare il ponteggio', 'Scendere le tegole', 'Fare il colmo', 'Mettere la guaina'], mancano: ['Montare il ponteggio'],
+    da_chiarire: [{ voce: 'Lavori in quota', manca: 'se il ponteggio è compreso', domanda: 'Il ponteggio è compreso?' },
+      { voce: 'Guaina', manca: 'il tipo di guaina', domanda: 'Che guaina?' },
+      { voce: 'Ponteggio a corpo', manca: 'quanti mesi di ponteggio', domanda: 'x?' }] }, { lavoro: 'Tetto', dettato: '' }, [{ testo: 'Guaina' }], true, true);
+  ok(bl.da_chiarire.map(q => q.voce).join('|') === 'Guaina|Ponteggio a corpo', 'AA la domanda sul ponteggio che già manca si butta; resta se la riga stessa è il ponteggio; le altre restano');
+  const pit = M.pulisciBlocco({ passaggi: ['Pittura in due mani', 'a', 'b', 'c'], mancano: ['Pittura in due mani'], da_chiarire: [{ voce: 'Frontalini', manca: 'la pittura finale', domanda: 'Al quarzo o ai silicati, a rullo o a spruzzo?' }] }, { lavoro: 'F', dettato: '' }, [{ testo: 'Frontalini' }], true, true);
+  ok(pit.da_chiarire.length === 1, 'AA la regola PITTURA di Alex si chiede anche se la pittura manca');
+  const dop = M.togliDoppioni([{ da_chiarire: [{ voce: 'Tetto', manca: 'se il ponteggio è compreso', domanda: 'a' }] }, { da_chiarire: [{ voce: 'Canali', manca: 'se il ponteggio o la piattaforma sono compresi', domanda: 'b' }, { voce: 'Canali', manca: 'lo spessore del rame', domanda: 'c' }] }]);
+  ok(dop[0].da_chiarire.length === 1 && dop[1].da_chiarire.map(q => q.domanda).join() === 'c', 'AA il ponteggio si chiede una volta sola fra i blocchi (Catania tetto + canali)');
+  ok(M.pulisciLettura({ lavori: [{ lavoro: 'Bagno' }], voci: [{ testo: '1) togliere tutto il bagno vecchio' }, { testo: '12. impianto' }, { testo: '2,5 cm di massetto' }] }).voci.map(x => x.testo).join('|') === 'togliere tutto il bagno vecchio|impianto|2,5 cm di massetto', 'AA niente «1)» davanti alle righe, i numeri veri restano');
+  ok(/Se fa solo un pezzo/.test(M.istruzioniLettura('ente', true)) && /SOLA POSA/.test(M.ISTRUZIONI_SCELTA) && /DUE lavorazioni/.test(M.ISTRUZIONI_SCELTA) && /tutte_le_righe/.test(M.ISTRUZIONI_SCELTA), 'AA istruzioni: dettato solo per tutto il lavoro; sola posa, due lavorazioni, le altre righe');
 }
 
 // H ogni lavoro dettato da Alex ha un risultato per ogni passaggio

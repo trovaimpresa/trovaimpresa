@@ -219,6 +219,7 @@ ${nomi}
   ⛔ Le voci piccole NON sono un lavoro a parte: ponteggio, pulizia, trasporto, discarica, oneri della sicurezza, permessi stanno dentro il lavoro che servono (il ponteggio di una facciata sta nella facciata). Un ponteggio è un lavoro solo se il preventivo è SOLO il ponteggio.
   ⛔ Più righe dello stesso lavoro (battitura, intonaco, rasatura, tinteggiatura della facciata) sono UN lavoro.
   ⛔ Davanzali, soglie, lattonerie, battiscopa, coprifili e zoccolini stanno dentro il lavoro principale (i davanzali di un cappotto stanno nel cappotto).
+  ⛔ "dettato" solo se il preventivo fa TUTTO quel lavoro. Se fa solo un pezzo (solo le piastrelle dei bagni, solo la guaina del terrazzo, solo i sanitari), "dettato" = "" e "lavoro" dice il pezzo ("Piastrelle dei bagni", "Guaina del terrazzo").
   ⛔ "dettato" solo se è proprio quel lavoro: "Rifare il pavimento" solo per piastrelle, gres, marmo o cotto (PVC, parquet, laminato, resina → ""). Se il cliente descrive un GUASTO (piove dentro, perde, c'è una crepa, si stacca) e non dice cosa rifare, "dettato" = "" e "lavoro" = "Trovare e riparare …" (es. "Trovare e riparare l'infiltrazione dal tetto").
 - "voci": SOLO se c'è un preventivo, una per ogni riga di lavoro del preventivo, nell'ordine.
   "testo": la riga com'è scritta, intera (anche "compreso", "incluso", materiali e misure). "lavoro": il numero (1, 2, 3…) del lavoro di "lavori" a cui serve la riga; ponteggio, pulizia, discarica e oneri vanno al lavoro principale. "quantita": quanti mq, metri o pezzi fa QUELLA riga, se scritto (es. 85 per 85 mq), altrimenti null. ⛔ Un numero che conta i pezzi DENTRO la cosa non è la quantità: «quadro con 6 interruttori» = 1 quadro, quantita null. Se una riga a parte dice solo una misura (es. "circa 180 mq"), quella misura è della riga del lavoro: mettila lì, non fare una voce a parte. "unita": "m²", "m", "m³", "cad", "kg", "t", "ora" oppure null. "importo": il prezzo TOTALE di quella riga in euro se scritto, altrimenti null (se c'è solo il prezzo unitario e la quantità, moltiplica). "parole": da 2 a 3 parole per cercare la voce nel prezzario della Regione, la PRIMA è la lavorazione come la chiama un tecnico ("tinteggiatura", "rasatura", "demolizione", "massetto", "pavimento", "rivestimento", "intonaco", "guaina", "manto", "ponteggio", "rimozione"), poi il materiale o il tipo ("lavabile", "gres", "tegole"). Se la riga non è una lavorazione (es. "IVA", "sconto", "totale"), non metterla.
@@ -266,8 +267,14 @@ Scegli la voce che è la stessa LAVORAZIONE della riga (stessa cosa fatta, stess
 - Se la riga NON chiede un prodotto speciale (ecobiocompatibile, naturale, antimuffa, antibatterica, termoriflettente, anticondensa, ignifuga, intumescente, fotocatalitica…), scegli SOLO le voci col prodotto normale e lascia fuori quelle col prodotto speciale.
 - Se più voci sono ugualmente vicine perché la riga non dice il dettaglio che le distingue, metti tutte le loro lettere separate da virgola ("a,b,g").
 - Deve essere anche lo stesso OGGETTO: rimozione di pavimento ≠ rimozione di infissi, stuccatura di pareti ≠ stuccatura di lastre di cartongesso, rasatura armata del cappotto ≠ rasatura di intonaci, macerie ≠ terre e rocce da scavo, guaina impermeabile ≠ guaina dei cavi elettrici.
+- Lo stesso oggetto anche qui: ripristino del calcestruzzo con passivante sui ferri ≠ rifacimento di intonaco; guaina di tetto o terrazzo ≠ guaina contro l'umidità di risalita dei sottofondi.
+- Se la riga parla di pareti, soffitti, stanze, aule, uffici o corridoi e NON dice esterni o facciata, scegli solo voci per interni (o che non dicono interni/esterni).
+- SOLA POSA: una voce di sola «Posa in opera» (senza la fornitura del materiale) va bene SOLO se la riga dice «solo posa» o che il materiale lo dà il cliente.
+- Se la riga fa DUE lavorazioni diverse (es. «spicconatura e rifacimento intonaco»), una voce che ne fa una sola NON va bene.
+- Se la voce comprende anche un lavoro che il preventivo mette in un'ALTRA riga (le trovi in "tutte_le_righe"), NON va bene (es. «revisione del manto con dismissione delle tegole» quando lo smontaggio è una riga a parte).
 - NON va bene: un'altra lavorazione (rimozione ≠ posa, raschiatura ≠ tinteggiatura), una riparazione per la lavorazione nuova, un accessorio per l'oggetto, una voce "per ogni cm in più" o un "compenso" aggiuntivo, un'unità di misura diversa.
 - Se nessuna è la stessa lavorazione sullo stesso oggetto, metti "". Meglio nessuna voce che una voce sbagliata.
+Ti arrivano "righe" (con le candidate) e "tutte_le_righe" del preventivo.
 Rispondi SOLO con JSON: {"scelte":[{"n":1,"k":"a"}]}`;
 
 /* ---- funzioni pure (le prova il banco) ---- */
@@ -321,7 +328,7 @@ export function pulisciLettura(d) {
   const x = d && typeof d === 'object' ? d : {};
   const voci = (Array.isArray(x.voci) ? x.voci : []).slice(0, 40).map((v, i) => ({
     n: i + 1,
-    testo: testo(v && v.testo, 220),
+    testo: testo(v && v.testo, 220).replace(/^\(?\d{1,2}\s*[).\-:]\s+/, ''),  /* 21 dic: «1) togliere…» → «togliere…» */
     lavoro: Math.max(1, Math.round(+(v && v.lavoro)) || 1),
     quantita: num(v && v.quantita),
     unita: unitaNorma(v && v.unita),
@@ -357,6 +364,30 @@ export function pulisciLettura(d) {
   };
 }
 
+/* 21 dic 2026 (collaudo largo: 5 prove su 9) — la stessa cosa in «mancano» e in «da chiarire».
+   La parola che conta di un passaggio e' la prima che non e' un verbo da cantiere («Montare il
+   ponteggio» → ponteggio, «Scarico a terra» → scarico). Se il «non dice …» di una domanda la nomina,
+   la domanda si butta: il cliente la vede gia' fra le cose che mancano. */
+const VERBI_VUOTI = /^(montar|smonta|rifar|rifac|toglie|metter|fare|dare|pulir|passar|chiuder|stender|incollar|posar|sistemar|prepar|batter|controll|misurar|coprir|spostar|rimetter|portar|accorciar|tracciar|avvitar|ricostru|lasciar|scender|risalir|applicar|sigillar|verificar|staccar)/;
+const senzaAccenti = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+export function parolaChiave(passaggio) {
+  const w = senzaAccenti(passaggio).split(/[^a-z]+/).find(x => x.length >= 4 && !VERBI_VUOTI.test(x) && !PICCOLE.test(x));
+  return w ? radice(w) : '';
+}
+export function giaFraIMancanti(q, mancano) {
+  const t = senzaAccenti(q && q.manca), voce = senzaAccenti(q && q.voce);
+  /* la regola PITTURA di Alex (come si stende, che pittura) si chiede sempre */
+  if (PIT_STESURA.test(q && q.domanda) || PIT_TIPI.some(r => r.test(q && q.domanda))) return false;
+  return (mancano || []).some(m => {
+    const k = parolaChiave(m), re = new RegExp('(^|[^a-z])' + k);
+    /* se la parola e' quella della riga stessa («Battere l'intonaco vecchio» per «Intonaco civile») non conta */
+    return k && re.test(t) && !re.test(voce);
+  });
+}
+/* fra blocchi diversi: un argomento di cantiere (ponteggio, discarica, corrimano…) si chiede una volta sola */
+const TEMI_CANTIERE = [/ponteggi|trabattell|piattaform/, /discaric|smaltiment/, /corriman/, /suolo pubblico/, /oneri della sicurezza/];
+export function temiDi(q) { const t = senzaAccenti((q && q.manca) + ' ' + (q && q.voce)); return TEMI_CANTIERE.map((r, i) => r.test(t) ? i : -1).filter(i => i >= 0); }
+
 /* la SECONDA fase, un blocco: se il lavoro e' dettato da Alex passaggi e
    risultati sono i suoi (l'AI non li tocca) */
 export function pulisciBlocco(d, blocco, voci, conPreventivo, haRighe) {
@@ -367,15 +398,16 @@ export function pulisciBlocco(d, blocco, voci, conPreventivo, haRighe) {
   const dentro = {}; if (fissi && haRighe !== false) (DENTRO_ALEX[blocco.dettato] || []).forEach(p => { dentro[chiaveP(p)] = 1; });
   const ok = {}; passaggi.forEach(p => { if (!dentro[chiaveP(p)]) ok[chiaveP(p)] = p; });
   const come = (fissi && risultatiAlex(fissi)) || lista(x.come_deve_venire, 8);
+  const mancano = conPreventivo ? lista(x.mancano, 16).map(s => ok[chiaveP(s)]).filter(Boolean).filter((s, i, a) => a.indexOf(s) === i) : [];
   return {
     lavoro: blocco.lavoro,
     passaggi,
     come_deve_venire: come,
     /* ⛔ solo frasi che sono passaggi: il resto si butta */
-    mancano: conPreventivo ? lista(x.mancano, 16).map(s => ok[chiaveP(s)]).filter(Boolean).filter((s, i, a) => a.indexOf(s) === i) : [],
+    mancano,
     da_chiarire: conPreventivo ? (Array.isArray(x.da_chiarire) ? x.da_chiarire : []).map(q => ({
       voce: testo(q && q.voce, 60), manca: testo(q && q.manca, 120), domanda: testo(q && q.domanda, 200)
-    })).filter(q => q.voce && q.manca && q.domanda).filter(q => !pitturaGiaScritta(q, voci)).slice(0, 6) : []
+    })).filter(q => q.voce && q.manca && q.domanda).filter(q => !pitturaGiaScritta(q, voci)).filter(q => !giaFraIMancanti(q, mancano)).slice(0, 6) : []
   };
 }
 
@@ -401,6 +433,17 @@ export function stessoOggetto(parole, descrizione, riga) {
   /* 21 dic 2026 (Veneto 01.28.05): una voce misurata sulla «superficie pavimentata in pianta» non si
      confronta con una riga a m² di pareti (21,53 €/m² di pavimento contro ~10 €/m² di parete) */
   if (/superficie (pavimentata |calpestabile )?in pianta|superficie in pianta/i.test(String(descrizione || '')) && !/pianta|pavimentat|calpestabil/i.test(String(riga || ''))) return false;
+  /* 21 dic 2026 (collaudo largo): controlli che non dipendono dall'AI */
+  const D = String(descrizione || ''), R = String(riga || '');
+  /* Cosenza: «Posa in opera di pavimento in parquet prefinito» (14,46) contro legno + posa (85) = +488% falso */
+  if (/^\s*posa in opera/i.test(D) && !/fornitur/i.test(D.slice(0, 90)) && !/sol[oa] posa|(fornit|compr|dat)\w* (dal|da|del) (cliente|committente)|a carico del (cliente|committente)/i.test(R)) return false;
+  /* Napoli: ferri + passivante + malta ≠ «rifacimento di intonaco dei frontalini» */
+  if (/passivant|ferri d.armatura/i.test(R) && !/passivant|armatur|ferri|calcestruzz|\bcls\b/i.test(D)) return false;
+  /* Bolzano: guaina del terrazzo ≠ «impermeabilizzazione di sottofondi contro umidita' di risalita» */
+  if (/umidit\S* di risalita|risalita capillare|permeabilit\S* capillare/i.test(D) && !/risalit|capillar|fondazion|sottofond|controterra/i.test(R)) return false;
+  /* Trento: pittura di pareti e soffitti ESTERNI per una riga che non parla di esterni */
+  if (/^\s*(tinteggiat|pitturaz|dipintur|verniciat|imbiancat|pittura|idropittur)/i.test(D) && /\bestern[ie]\b|facciat/i.test(D.slice(0, 120)) && !/\binterni\b|\binterne\b|\binterno\b/i.test(D.slice(0, 120))
+    && !/estern|facciat|prospett|cappotto|balcon|frontalin|ringhier|recinz|cinta|cornicion/i.test(R + ' ' + pp.join(' '))) return false;
   /* una voce «sovrapprezzo / maggiorazione / compenso» si aggiunge a un'altra: non e' la riga (rasatura armata → «sovrapprezzo per armatura») */
   if (/sovrapprezz|maggiorazion|compenso aggiuntiv|per ogni cm in piu/i.test(String(descrizione || '')) && !/sovrapprezz|maggiorazion|compenso/i.test(String(riga || ''))) return false;
   /* 20 dic 2026 sera: se la riga e' una lavorazione di FINITURA (rasatura, stuccatura,
@@ -424,6 +467,17 @@ export function stessoOggetto(parole, descrizione, riga) {
 /* forbice troppo larga (il massimo piu' di una volta e mezzo il minimo): la media
    non vuol dire niente → meglio nessun confronto per quella riga */
 export const FORBICE_MAX = 1.5;
+/* 21 dic 2026 (collaudo largo, Trento pittura e Bolzano guaina): l'AI sceglie anche una voce lontana
+   (esterni 8,58 con interni 5,67-6,00; umidita' di risalita 13,76 con guaine da 40-43) e la forbice
+   buttava TUTTO. Ora: se la forbice e' troppo larga si tengono le voci entro 1,25 volte dalla mediana,
+   solo se sono la MAGGIORANZA (con due voci lontane non si sceglie: niente confronto). */
+export function vicineAllaMediana(voci) {
+  const pr = voci.map(c => +c.prezzo);
+  if (voci.length < 2 || Math.max.apply(null, pr) <= FORBICE_MAX * Math.min.apply(null, pr)) return voci;
+  const ord = pr.slice().sort((a, b) => a - b), med = ord[Math.floor((ord.length - 1) / 2)];
+  const tenute = voci.filter(c => Math.max(+c.prezzo, med) / Math.min(+c.prezzo, med) <= 1.25);
+  return tenute.length * 2 > voci.length ? tenute : [];
+}
 /* 20 dic 2026 sera (decisione di Alex): la voce del prezzario comprende una cosa in piu'
    che la riga non dice (davanzale da 282 €/m con l'isolante dentro) → si tiene, con
    l'avviso, cosi' chi legge sa perche' il prezzario e' piu' alto */
@@ -450,10 +504,11 @@ export function attacca(voci, candidati, scelte) {
       .map(k => lista[k.charCodeAt(0) - 97]).filter(Boolean)
       .filter(c => +c.prezzo > 0 && (!v.unita || (unitaNorma(c.unita) || c.unita) === v.unita) && stessoOggetto(v.parole, c.descrizione, v.testo));
     const u = prese.length ? (unitaNorma(prese[0].unita) || prese[0].unita) : null;
-    const stesse = prese.filter(c => (unitaNorma(c.unita) || c.unita) === u);
+    let stesse = prese.filter(c => (unitaNorma(c.unita) || c.unita) === u);
     if (!stesse.length) return Object.assign({}, v, { prezzario: null });
+    stesse = vicineAllaMediana(stesse);
     const pr = stesse.map(c => +c.prezzo);
-    if (Math.max.apply(null, pr) > FORBICE_MAX * Math.min.apply(null, pr)) return Object.assign({}, v, { prezzario: null });
+    if (!pr.length || Math.max.apply(null, pr) > FORBICE_MAX * Math.min.apply(null, pr)) return Object.assign({}, v, { prezzario: null });
     const medio = Math.round(pr.reduce((a, b) => a + b, 0) / pr.length * 100) / 100;
     return Object.assign({}, v, { prezzario: {
       codici: stesse.map(c => c.codice), descrizione: testo(stesse[0].descrizione, 400), unita: u,
@@ -536,7 +591,10 @@ export const GIRO = 1000;
    parte dalla prima parola e non le trovava mai. Una TERZA ricerca, con n + 2*GIRO,
    mette davanti la parola con cui il prezzario comincia quella voce. */
 export const SINONIMI_RICERCA = [
-  [/^(idrolavagg|idropulit|lavaggio|lavare)/, () => ['pulitura', 'idropulitrice']]
+  [/^(idrolavagg|idropulit|lavaggio|lavare)/, () => ['pulitura', 'idropulitrice']],
+  /* 21 dic 2026 (Trento): «rimozione di pavimento» li' si chiama «Demolizione… di pavimenti» (22,08), e viceversa */
+  [/^rimozion/, () => ['demolizione']],
+  [/^demoliz/, () => ['rimozione']]
   /* 21 dic: tolta la ricerca «intonaco… rasatura armata»: trovava solo il rasante senza rete */
 ];
 export function cercheDi(voci, regione) {
@@ -566,6 +624,21 @@ export function uniscCandidati(grezzi) {
       .forEach(x => out.push(Object.assign({}, x.c, { n: +k })));
   });
   return out;
+}
+
+/* la stessa domanda in due blocchi: resta nel primo.
+   21 dic 2026: il ponteggio del tetto e quello dei canali, il corrimano delle scale e delle ringhiere: una volta sola */
+export function togliDoppioni(buoni) {
+  const viste = {}, temiVisti = {};
+  buoni.forEach(b => { b.da_chiarire = b.da_chiarire.filter(q => {
+    const k = chiaveP(q.voce) + '|' + chiaveP(q.manca);
+    if (viste[k]) return false;
+    const t = temiDi(q);
+    if (t.length && t.every(i => temiVisti[i])) return false;
+    viste[k] = 1; t.forEach(i => { temiVisti[i] = 1; });
+    return true;
+  }); });
+  return buoni;
 }
 
 /* seconda fase: i blocchi (tutti insieme) + il prezzario, nello stesso tempo */
@@ -611,7 +684,7 @@ async function faiBlocchi(sb, p) {
         if (rr.length) {
           /* a pezzi da 4 righe, tutti insieme: piu' veloce e se un pezzo va male gli altri restano */
           const pezzi = []; for (let i = 0; i < rr.length; i += 4) pezzi.push(rr.slice(i, i + 4));
-          const esiti = await Promise.allSettled(pezzi.map(pz => chiediAI(MODELLO_SCEGLIE, ISTRUZIONI_SCELTA, [{ type: 'text', text: JSON.stringify(pz) }], 1500, 20000)));
+          const esiti = await Promise.allSettled(pezzi.map(pz => chiediAI(MODELLO_SCEGLIE, ISTRUZIONI_SCELTA, [{ type: 'text', text: JSON.stringify({ tutte_le_righe: p.voci.map(v => v.n + '. ' + v.testo), righe: pz }) }], 1500, 20000)));
           const scelte = [].concat(...esiti.filter(x => x.status === 'fulfilled').map(x => (x.value && x.value.scelte) || []));
           const rotti = esiti.filter(x => x.status === 'rejected');
           if (rotti.length) { motivo = String(rotti[0].reason && rotti[0].reason.message || '').slice(0, 120); console.error('[capitolato] prezzario a pezzi:', motivo); }
@@ -624,9 +697,7 @@ async function faiBlocchi(sb, p) {
   };
   const [blocchi, pr] = await Promise.all([Promise.all(p.blocchi.map(unBlocco)), prezzi()]);
   const buoni = blocchi.filter(b => b && b.passaggi.length);
-  /* la stessa domanda in due blocchi: resta nel primo */
-  const viste = {};
-  buoni.forEach(b => { b.da_chiarire = b.da_chiarire.filter(q => { const k = chiaveP(q.voce) + '|' + chiaveP(q.manca); return viste[k] ? false : (viste[k] = 1); }); });
+  togliDoppioni(buoni);
   /* quali lavori arrivano (solo il nome, niente dati di persone): ogni mese
      Alex detta i passaggi dei lavori piu' chiesti. Se non riesce, pazienza. */
   if (buoni.length) await sb.from('capitolato_lavori').insert(buoni.map((b, i) => ({ lavoro: b.lavoro || '(senza nome)', tipo: p.tipo, con_preventivo: p.haPrev, dettato_da_alex: !!p.blocchi.find(x => x.lavoro === b.lavoro && x.dettato) })))
