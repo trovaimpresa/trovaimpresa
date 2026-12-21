@@ -34,6 +34,7 @@
     var ua = (navigator && navigator.userAgent) || '';
     if (/bot|crawl|spider|slurp|preview|headless|lighthouse|pingdom|gtmetrix|semrush|ahrefs|mediapartners|adsbot|google-|googleother/i.test(ua)) return;
     if (navigator.webdriver) return;
+    if (window.snAnteprima) return;   // 21 dic 2026: anteprima dentro «Crea il tuo profilo»: non e' un cliente
     if (document.visibilityState === 'prerender') return;
 
     function taglia(s, n) {

@@ -116,6 +116,9 @@
     r.querySelector('.hr-btns').appendChild(btn(bottone, '', f));
     return r;
   }
+  /* 21 dic 2026 — «Crea il tuo profilo» (crea-profilo.html): la prima voce della vetrina, pulsante pieno */
+  var rCrea = rigaCarta('crea-profilo', '✨', 'Crea il tuo profilo', 'Colori, foto, prima e dopo', 'Crea');
+  rCrea.querySelector('.hr-b').classList.add('pieno');
   var rFoto = rigaCarta('foto-lavori', '📷', 'Foto dei lavori', '', 'Carica foto');
   rFoto.querySelector('.hr-n').style.display = '';
   var rPrez = rigaCarta('prezzi', '💶', 'I tuoi prezzi', 'Quanto costano i tuoi lavori', 'Apri');
@@ -133,7 +136,7 @@
   var rSch = riga('scheda', '🌐'); rSch.querySelector('.hr-n').style.display = 'none';
   rSch.addEventListener('click', clic('#card-vetrina'));
   rSch.querySelector('.hr-btns').appendChild(btn('Cambia', '', clic('#card-vetrina')));
-  [rFoto, rPrez, rRec, rQr, rPers, rVid, rVisib, rSch].forEach(function (r) { L2.appendChild(r); });
+  [rCrea, rFoto, rPrez, rRec, rQr, rPers, rVid, rVisib, rSch].forEach(function (r) { L2.appendChild(r); });
 
   /* ---------- i numeri: copiati dalle carte vecchie ---------- */
   function scrivi(r, n, titolo, sotto, rosso) {
@@ -200,7 +203,7 @@
     rSch.classList.toggle('rosso', /spenta/i.test(sl));
 
     /* le carte che il pannello non ha (es. prezzi in un pannello senza prezzi) non si mostrano */
-    [[rPrez, 'prezzi'], [rQr, 'qr-profilo'], [rPers, 'personalizza-pannello'], [rVid, 'video-azienda'], [rFoto, 'foto-lavori']].forEach(function (x) { x[0].style.display = carta(x[1]) ? '' : 'none'; });
+    [[rCrea, 'crea-profilo'], [rPrez, 'prezzi'], [rQr, 'qr-profilo'], [rPers, 'personalizza-pannello'], [rVid, 'video-azienda'], [rFoto, 'foto-lavori']].forEach(function (x) { x[0].style.display = carta(x[1]) ? '' : 'none'; });
     rSch.style.display = $('#card-vetrina') ? '' : 'none';
     rVisib.style.display = $('#card-visibile') ? '' : 'none';
     rVis.style.display = $('#cv-card') ? '' : 'none';

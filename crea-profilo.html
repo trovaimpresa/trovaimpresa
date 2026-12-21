@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>Crea il tuo profilo — TrovaImpresa</title>
+<link rel="icon" href="/favicon.ico">
+<link rel="stylesheet" href="/css/crea-profilo.css?v=1">
+</head>
+<body>
+<!-- 21 dic 2026 — «CREA IL TUO PROFILO»: l'impresa sceglie stile, colore, foto e ordine della sua scheda.
+     A destra (sul telefono in alto) c'e' la scheda VERA, profilo-impresa.html?crea=1, che cambia mentre tocca.
+     Niente va online finche' non preme «Pubblica». Codice: js/crea-profilo.js -->
+<div class="app">
+  <header class="top">
+    <a class="ind" id="ind" href="/pannello-impresa.html" aria-label="Torna al pannello"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Pannello</span></a>
+    <img class="lg" src="/img/trovaimpresa-logo-bianco.svg" alt="TrovaImpresa">
+    <h1>Il tuo profilo</h1>
+    <button type="button" class="bt b" id="guarda">Guarda</button>
+    <button type="button" class="bt o" id="pubblica" disabled>Pubblica</button>
+  </header>
+  <aside class="pan" id="pan"><div class="tabs" role="tablist" id="tabs"></div><div id="gg"></div></aside>
+  <main class="vis"><iframe id="scheda" title="La tua scheda, come la vede il cliente"></iframe>
+    <button type="button" class="bt o" id="modifica">Torna a modificare</button></main>
+</div>
+<div class="velo" id="velo"><p>Un attimo…</p></div>
+<div class="tst" id="tst" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/js/foto-upload.js?v=e8d17e9173"></script>
+<script src="/js/sito-web-comune.js?v=16"></script>
+<script src="/js/scheda-nuova.js?v=1"></script>
+<script src="/js/crea-profilo.js?v=1"></script>
+</body>
+</html>

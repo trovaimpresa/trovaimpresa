@@ -1,0 +1,125 @@
+/* 21 dic 2026 — LA SCHEDA NUOVA, COME UN MINI SITO (approvata da Alex dall'anteprima).
+   Vale solo con la classe .sn sul body, messa da js/scheda-nuova.js: se quel file non parte,
+   la scheda resta quella di prima. Colori e scritture: js/sito-web-comune.js (gli stessi di Studio Web). */
+body.sn{background:#fff !important;font-size:18px;--sc:color-mix(in srgb,var(--c1) 6%,#fff)}
+.sn .hero h1,.sn .hero-nome,.sn .main-layout .card-title,.sn .sn-tit,.sn .sn-fine h2{font-family:var(--ft),sans-serif !important;font-weight:var(--fp) !important}
+.sn i.snv{font-style:normal}
+.sn svg.sni{width:1.25em;height:1.25em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.sn :focus-visible{outline:3px solid #ff8800;outline-offset:2px}
+
+/* la parte in alto */
+.sn .hero{background:var(--c1) !important;color:#fff;border-radius:0 !important}
+.sn .hero-cover{max-height:560px;aspect-ratio:2.9/1;border-radius:0 !important}
+.sn .hero .hero-riga,.sn .hero.ha-mestieri .hero-riga{align-items:center;gap:26px;padding:28px 44px 32px}
+.sn .hero-avatar{align-self:center}
+.sn .hero-avatar.sn-ini{background:var(--c2);color:var(--t2);font-family:var(--ft),sans-serif;font-weight:var(--fp);font-size:56px}
+.sn .hero-left-col{align-self:center}
+.sn .hero-nome{font-size:46px;line-height:1.1;margin-bottom:8px;color:#fff !important}
+.sn .sn-frase{font-size:21px;line-height:1.4;margin:0 0 10px;max-width:40ch}
+.sn .hero-tipo,.sn .hero-mestieri{display:none !important}
+.sn .hero-loc{font-size:18px;font-weight:700;color:#fff;margin:0 0 10px;display:flex;flex-wrap:wrap;gap:6px 20px}
+.sn .hero-loc span{display:inline-flex;align-items:center;gap:7px}
+.sn .hero-badges .hb{font-size:15px;text-transform:none;letter-spacing:0}
+.sn .hero-num{margin-top:10px;gap:8px 20px}
+.sn .hero-num .hn{background:none;padding:0;gap:7px}
+.sn .hero-num .hn-i,.sn .hero-num .hn-i svg{color:#fff !important;font-size:22px}
+.sn .hero-num .hn-n{font-size:18px}.sn .hero-num .hn-l{font-size:17px;text-transform:none;letter-spacing:0;color:#fff}
+.sn .hero-num .hn.sn-no,.sn .hero-num.sn-no{display:none}
+.sn .hero-contatti{display:grid !important;grid-template-columns:1fr 1fr;gap:12px;min-width:360px}
+.sn .hero-contatti .hero-cbtn{padding:15px 18px;font-size:18px;border-radius:14px;justify-content:center;gap:10px;box-shadow:none;color:var(--c1)}
+.sn .hero-contatti .hero-cbtn .ti-ic{width:22px;height:22px}
+.sn .hero-contatti .hero-cbtn:last-child:nth-child(2),.sn .hero-contatti .sn-solo{grid-column:1/-1}
+.sn .sn-cta{grid-column:1/-1;border:0;border-radius:14px;background:var(--c2);color:var(--t2);font:inherit;font-size:20px;font-weight:800;padding:17px 28px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:11px}
+.sn .sn-cta.bianco{background:#fff;color:var(--c1)}
+.sn .hero-sito{border-radius:14px;padding:14px 22px;color:var(--c1);box-shadow:none}.sn .hero-sito-a{font-size:18px}.sn .hero-sito .ti-ic{width:26px;height:26px}
+.sn .hero-riga:has(.hero-sito:not([style*="none"])){flex-wrap:wrap}
+.sn-meta .hero.sn-cop{display:grid;grid-template-columns:1fr 1fr}
+.sn-meta .hero.sn-cop .hero-cover{order:2;aspect-ratio:auto;height:100%;min-height:470px;max-height:none}
+.sn-meta .hero.sn-cop .hero-riga{flex-direction:column;align-items:stretch;justify-content:center;padding:44px}
+.sn-meta .hero.sn-cop .hero-contatti,.sn-meta .hero.sn-cop .hero-sito{width:100%;max-width:none;align-self:stretch}
+.sn-meta .hero.sn-cop .hero-avatar,.sn-meta .hero.sn-cop .hero-left-col{align-self:flex-start;flex:none}
+.sn-colore .hero .hero-cover{display:none}.sn-colore .hero .hero-riga{padding:54px 44px}
+
+/* le parti, una sotto l'altra */
+.sn .main-layout{padding:0;gap:0}
+.sn .main-layout.ha-convenzioni{padding:20px;gap:20px}
+.sn .col-sinistra{display:block}
+.sn .main-layout .card,.sn .main-layout .contacts-card{background:#fff !important;border:0 !important;border-radius:0 !important;box-shadow:none !important;margin:0 !important;padding:46px 44px !important;transform:none !important}
+.sn .main-layout .card.sn-pari,.sn .main-layout .contacts-card.sn-pari{background:var(--sc) !important}
+.sn .main-layout .card-title{font-size:36px !important;line-height:1.12;color:var(--c1) !important;margin-bottom:24px !important}
+.sn .main-layout .card-title > svg,.sn .main-layout .card-title > .ti-ic{display:none !important}
+.sn .sn-nas{display:none !important}
+.sn .btn-prev,.sn .riga-rec{display:none !important}
+.sn .info-label{color:var(--c1) !important}
+.sn .desc{font-size:20px !important;line-height:1.6 !important;color:#1a1a1a !important;max-width:62ch;white-space:pre-line}
+.sn .info-item{background:#fff;border-color:#d6dde7}.sn .info-item .k{font-size:15px;text-transform:none;letter-spacing:0;color:#4a5563}.sn .info-item .v{font-size:17px}
+.sn #sn-servizi .cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:4px 28px}
+.sn #sn-servizi .cat{background:none !important;border:0;border-bottom:2px solid color-mix(in srgb,var(--c1) 18%,#fff);border-radius:0;padding:13px 0;font-size:19px;font-weight:700;color:#1a1a1a;gap:11px}
+.sn #sn-servizi .cat svg.sni{color:var(--c1)}
+.sn #sn-servizi .info-section{margin-top:26px}.sn #sn-servizi .info-section:first-of-type{margin-top:0}
+
+/* i lavori: foto grandi, prima e dopo */
+.sn .fgrid{display:grid !important;grid-template-columns:repeat(2,minmax(0,1fr));gap:34px 28px}
+.sn .fgrid > *{border-radius:0 !important;box-shadow:none !important;overflow:visible}
+.sn .fgrid.uno{grid-template-columns:minmax(0,760px)}
+.sn-f{display:block;width:100%;border:0;padding:0;background:#e7eef8;border-radius:14px;overflow:hidden;aspect-ratio:4/3;cursor:pointer;position:relative}
+.sn-f img,.sn-pd img{width:100%;height:100%;object-fit:cover;display:block}
+.sn-pd{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:4/3;background:#e7eef8;touch-action:pan-y}
+.sn-pd .a{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--x,50%)) 0 0)}
+.sn-pd .l{position:absolute;top:0;bottom:0;left:var(--x,50%);width:4px;margin-left:-2px;background:#fff}
+.sn-pd .l::after{content:"\2039\00a0\203a";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#fff;color:var(--c1);width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-size:24px;font-weight:800;line-height:1;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.sn-pd input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}
+.sn-pd:focus-within{outline:3px solid #ff8800;outline-offset:2px}
+.sn-pd em{position:absolute;bottom:12px;font-style:normal;font-size:16px;font-weight:800;background:rgba(0,0,0,.72);color:#fff;padding:4px 12px;border-radius:8px;pointer-events:none}.sn-pd em.p{left:12px}.sn-pd em.d{right:12px}
+.sn .sn-tit{font-size:26px;line-height:1.15;margin:16px 0 4px;color:#1a1a1a}
+.sn .sn-des{font-size:18px;line-height:1.5;margin:0;color:#1a1a1a}
+.sn .sn-lk{background:none;border:0;border-bottom:3px solid var(--c2);padding:8px 0 4px;margin-top:8px;min-height:44px;font:inherit;font-size:19px;font-weight:800;color:var(--c1);display:inline-flex;gap:9px;align-items:center;cursor:pointer}
+.sn .sn-piu{margin-top:30px}
+.sn #video-lavori-grid{padding:0 !important}
+.sn #card-video-lavori > *:not(#video-lavori-grid){padding-left:0 !important;padding-right:0 !important}
+
+/* recensioni */
+.sn #rec-altri{padding:0 !important;border:0 !important;border-radius:0 !important;box-shadow:none !important}
+.sn #recensioni .rec-altri{background:none !important}
+.sn #recensioni .rec-altri .card-title{display:none !important}
+.sn .rec-altri-link,.sn .rec-altri-link:hover{padding:0 0 18px;background:none}.sn .rec-altri-txt b{color:#1a1a1a;font-size:20px}.sn .rec-altri-txt small{font-size:17px;color:#3f4652}
+.sn .rec-altri-vai{background:var(--c1)}
+.sn #rec-tab-form{max-width:900px;margin-top:22px}
+.sn #rec-tab-form label,.sn .st-box label{color:var(--c1) !important}
+.sn .btn-rec,.sn .chat-btn{background:var(--c1);border-radius:12px;font-size:18px}
+.sn .chat-msg-cliente,.sn .chat-esempio .ce-tu{background:var(--c1)}
+.sn .contacts-card::before{content:"Contatti";display:block;font-family:var(--ft),sans-serif;font-weight:var(--fp);font-size:36px;line-height:1.12;color:var(--c1);margin-bottom:16px}
+.sn .contacts li{font-size:18px;padding:13px 0;background:none !important}.sn .contacts a{color:var(--c1)}
+.sn #card-chat-impresa{scroll-margin-top:80px}
+.sn .chat-box{max-width:900px}
+.sn #mappa-profilo{height:360px}
+.sn .pzs-cifra,.sn .gp-lista a{color:var(--c1)}.sn .pzs-btn{background:var(--c2);color:var(--t2)}
+.sn .pzs-lista,.sn .gp-lista,.sn .pzs-btn{max-width:900px}
+.sn-fine{background:var(--c1);color:#fff;text-align:center;padding:52px 28px}
+.sn-fine h2{font-size:36px;line-height:1.12;margin:0 0 22px}
+.sn-fine .sn-cta{margin:6px}
+
+@media(max-width:1199px) and (min-width:769px){.sn .hero-riga{flex-wrap:wrap}.sn .hero-contatti{width:100%}}
+@media(max-width:768px){
+ .sn .hero-cover{aspect-ratio:1.9/1;min-height:0}
+ .sn .hero .hero-riga,.sn .hero.ha-mestieri .hero-riga,.sn-colore .hero .hero-riga,.sn-meta .hero.sn-cop .hero-riga{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:15px;padding:20px !important}
+ .sn-meta .hero.sn-cop{display:block}.sn-meta .hero.sn-cop .hero-cover{height:auto;min-height:0;aspect-ratio:1.5/1}
+ .sn .hero-avatar{width:84px !important;height:84px !important;border-width:4px}.sn .hero-avatar.sn-ini{font-size:31px}
+ .sn .hero-left-col,.sn-meta .hero.sn-cop .hero-left-col{flex:1 1 200px;align-self:center}
+ .sn .hero-nome{font-size:29px;margin-bottom:5px}.sn .sn-frase{font-size:17px;line-height:1.35;margin-bottom:7px}
+ .sn .hero-loc{font-size:16px;margin-bottom:6px}.sn .hero-num{margin-top:4px}.sn .hero-num .hn-n,.sn .hero-num .hn-l{font-size:16px}
+ .sn .hero-contatti,.sn .hero-sito{width:100%;max-width:none;min-width:0}
+ .sn .main-layout .card,.sn .main-layout .contacts-card{padding:32px 20px !important}
+ .sn .contacts-card::before{font-size:28px}
+ .sn .main-layout .card-title,.sn-fine h2{font-size:28px !important;margin-bottom:18px !important}
+ .sn .fgrid{grid-template-columns:minmax(0,1fr)}
+ .sn .desc{font-size:18px !important}
+ .sn #sn-servizi .cats{grid-template-columns:1fr}.sn .info-grid{grid-template-columns:1fr 1fr}
+ .sn-fine{padding:38px 20px}.sn-fine .sn-cta{display:flex;width:100%;margin:12px 0 0}
+ .sn .main-layout.ha-convenzioni{padding:0}
+ /* la barra in fondo c'e' solo quando i pulsanti in alto non si vedono piu' */
+ .sn.sn-su .cta-bar-mobile{display:none !important}
+}
+/* dentro «Crea il tuo profilo»: solo la scheda, niente finestre sopra */
+.sn-crea nav,.sn-crea #em-bolla,.sn-crea #em-nome,.sn-crea #em-box,.sn-crea #cookie-banner,.sn-crea #ti-app-invito,.sn-crea .cta-bar-mobile,.sn-crea .cnv-fascia,.sn-crea a.pub-link{display:none !important}
+@media(prefers-reduced-motion:reduce){.sn *{transition:none !important}}

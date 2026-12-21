@@ -834,6 +834,8 @@ body:has(#sec-preventivo.open) #em-bolla,body:has(#sec-preventivo.open) #em-nome
 body{background:#e7eef8 !important}
 body .prezzo-box,body .seo-box,body .card,body .nol-card,body .piano-card,body .gest-box,body .highlight-box,body .misura-card,body .riepilogo-box,body .periodo-box,body .info-box,body .annuncio-card,body .card-offerta,body .gratis-box,body .imprese-box,body .mappa-box,body .duebox>div,body .cat-card,body .ti-promo-cli,body .ti-promo-imp,body .ti-riga,body .faq-item,body .faq details{border:2px solid #0a2a4d !important}
 </style>
+<!-- 21 dic 2026: la scheda nuova, come un mini sito (vedi js/scheda-nuova.js) -->
+<link rel="stylesheet" href="/css/scheda-nuova.css?v=1">
 <!-- App sul telefono (15 nov 2026) -->
 <link rel="manifest" href="/manifest-sito.json">
 <link rel="apple-touch-icon" href="/img/app/trovaimpresa-180.png">
@@ -1300,6 +1302,8 @@ function caricaLeaflet(){
 }
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/js/sito-web-comune.js?v=16"></script>
+<script src="/js/scheda-nuova.js?v=1"></script>
 <script>
 const SU='https://nacvrsgkyfavykxjxszu.supabase.co';
 const SK='sb_publishable_TnPNRwYVQu3IlwY4GpZsUg_okv0sI0R';
@@ -1430,12 +1434,16 @@ async function caricaProfilo(id){
          che i contatti non ce li ha proprio.
          ⚠️ La funzione torna UN oggetto, non un elenco: si rimette dentro un
          array di uno, cosi' il resto della pagina non cambia di una riga. */
+      let _u;
+      if(window.snAnteprima){ _u=await window.snAnteprima; }   /* «Crea il tuo profilo»: i dati li da' la pagina madre */
+      else{
       r=await fetch(`${SU}/rest/v1/rpc/scheda_impresa`,{
         method:'POST',
         headers:{'apikey':SK,'Content-Type':'application/json'},
         body:JSON.stringify({_id:Number(id)})});
       if(!r.ok)throw new Error(r.status);
-      const _u=await r.json();
+      _u=await r.json();
+      }
       data=_u?[_u]:[];
     }catch(e){
       _profiloKo('Non riesco a caricare questa scheda', true);
@@ -2035,6 +2043,8 @@ if(d.logo_url&&d.logo_url!=='/img/logo.png')document.getElementById('avatar-wrap
     }
     /* 31 agosto 2026: il banner non va piu' nella colonna del logo (era li'
        che i due si sovrapponevano). Adesso lo mette la copertina, piu' su. */
+    /* 21 dic 2026: i dati ci sono, si veste la scheda nuova */
+    if(window.schedaNuova)window.schedaNuova(d);
     // CERTIFICAZIONI
     const certs = Array.isArray(d.certificazioni) ? d.certificazioni : [];
     if (certs.length) {
@@ -2134,6 +2144,7 @@ function _visitatore(){
   }catch(e){ return ''; }   /* browser che vietano la memoria: si conta lo stesso, senza distinguere le persone */
 }
 function segnaContatto(tipo){
+  if(window.snAnteprima)return;   /* dentro «Crea il tuo profilo» non si conta */
   try{
     /* ⛔ 2 settembre 2026, difetto preso PRIMA di pubblicare: qui c'era
        `getImpresaId()`, che pero' e' dichiarata dentro la scatola della chat
@@ -2233,7 +2244,7 @@ async function caricaRecensioni(id){
       link.removeAttribute('href'); link.classList.add('spento');
       voto.innerHTML='<b>⭐</b>';
       tit.textContent='Ancora nessuna recensione';
-      sub.textContent='Hai lavorato con questa impresa? Sii il primo: lasciane una qui sopra.';
+      sub.textContent='Hai lavorato con questa impresa? Sii il primo a raccontare com\'è andata.';
     }
   }catch(e){console.error(e)}
 }
@@ -2592,6 +2603,7 @@ async function caricaVideoLavori(id){
 async function caricaFotoLavori(ownerId){
   const grid=document.getElementById('foto-lavori-grid');if(!grid)return;
   const card=grid.closest('.card');
+  if(window.snAnteprima){ window.fotoLavori=(window._snLavori||[]).filter(l=>/^https?:\/\//i.test(l.u||'')); window.fotoLavoriUrls=window.fotoLavori.map(l=>l.u); if(card)card.style.display=window.fotoLavori.length?'':'none'; if(window.snFoto)window.snFoto(); return; }
   if(!ownerId||!sc){if(card)card.style.display='none';return}
   /* ⭐ 12 set 2026 — l'ordine lo decide l'impresa dal suo pannello
      («⭐ Metti per prima»): `ordine` piu' alto viene per primo. Tutte a 0
@@ -2606,11 +2618,12 @@ async function caricaFotoLavori(ownerId){
   /* 2 settembre 2026: titolo e descrizione erano nel database (76 foto su 134) e
      non si vedevano da nessuna parte. Il titolo sta sotto la foto, tutti e due nella lightbox. */
   const escF=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  window.fotoLavori=lavori.map(l=>{const f=l.foto||'';if(!f)return null;const u=/^https?:\/\//i.test(f)?f:sc.storage.from('foto-lavori').getPublicUrl(f).data.publicUrl;return {u,titolo:(l.titolo||'').trim(),descrizione:(l.descrizione||'').trim()}}).filter(Boolean);
+  window.fotoLavori=lavori.map(l=>{const f=l.foto||'';if(!f)return null;const u=/^https?:\/\//i.test(f)?f:sc.storage.from('foto-lavori').getPublicUrl(f).data.publicUrl;return {id:l.id,u,titolo:(l.titolo||'').trim(),descrizione:(l.descrizione||'').trim()}}).filter(Boolean);
   window.fotoLavoriUrls=window.fotoLavori.map(l=>l.u);
   if(!window.fotoLavoriUrls.length){if(card)card.style.display='none';return}
   grid.innerHTML=window.fotoLavori.map((l,i)=>`<div class="fi" onclick="apriLightbox(${i})"><img src="${escF(l.u)}" alt="${escF(l.titolo||'Foto')}" loading="lazy">${l.titolo?`<div class="fi-tit">${escF(l.titolo)}</div>`:''}</div>`).join('');
   if(card)card.style.display='';
+  if(window.snFoto)window.snFoto();   /* 21 dic 2026: foto grandi, prima e dopo */
 }
 
 /* PRODOTTI E MARCHI DEL NEGOZIO (5 settembre 2026)
@@ -2997,7 +3010,7 @@ document.addEventListener('DOMContentLoaded',function(){
 <script src="/js/modal-fullscreen.js" defer></script>
 <script src="/js/spazi-elenco.js"></script>
 <script src="/js/spazi-laterali.js" data-spazi="profilo-sx-1,profilo-sx-2,profilo-dx-1,profilo-dx-2"></script>
-<script src="/js/conta-cliente.js" defer></script>
+<script src="/js/conta-cliente.js?v=2" defer></script>
 <script src="/js/prestazioni-catalogo.js?v=1"></script>
 <!-- Barra fissa su mobile: il preventivo e la chiamata sempre a portata di pollice (7/8/2026) -->
 <style>
