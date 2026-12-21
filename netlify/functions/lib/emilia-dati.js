@@ -51,7 +51,7 @@ async function datiPannello(supabase, impresaId) {
   const uid = i.user_id;
   const oggi = oggiRoma();
 
-  const [req, stato, prev, dalsito, rec, fotoTot, scad, sito] = await Promise.all([
+  const [req, stato, prev, dalsito, rec, fotoTot, scad, sito, ctt] = await Promise.all([
     prova(supabase.rpc('emilia_requisiti', { _id: impresaId })),
     prova(supabase.rpc('profilo_stato', { _id: impresaId })),
     prova(supabase.from('preventivi')
@@ -72,7 +72,14 @@ async function datiPannello(supabase, impresaId) {
     prova(supabase.from('siti_imprese')
       .select('stato, dominio, indirizzo, piano, periodo, prova_fino, attivato_il, sospeso_il')
       .eq('impresa_id', impresaId)
-      .order('created_at', { ascending: false }).limit(1))
+      .order('created_at', { ascending: false }).limit(1)),
+    /* 21 dic 2026 (caso MAR 2000): i tocchi dei clienti su Chiama/WhatsApp/Email/Sito
+       della scheda, ultimi 60 giorni. Senza, Emilia diceva «potrebbero essere visite». */
+    prova(supabase.from('contatti')
+      .select('tipo, visitatore, created_at')
+      .eq('impresa_id', impresaId)
+      .gte('created_at', piuGiorni(oggi, -60) + 'T00:00:00Z')
+      .order('created_at', { ascending: false }).limit(200))
   ]);
 
   const righe = [];
@@ -132,6 +139,16 @@ async function datiPannello(supabase, impresaId) {
     if (!scad.data.length) righe.push('Scadenze aperte nei prossimi 30 giorni: nessuna.');
     else righe.push('Scadenze aperte, già passate o nei prossimi 30 giorni: ' +
       scad.data.map(x => `${pulisci(x.titolo, 50)} il ${dataIt(x.data_scadenza)}${x.data_scadenza < oggi ? ' (GIÀ SCADUTA)' : (x.data_scadenza === oggi ? ' (OGGI)' : '')}`).join(' · ') + '.');
+  }
+
+  /* «Chiamate e messaggi»: chi ha toccato i tasti della scheda */
+  if (ctt && Array.isArray(ctt.data)) {
+    const NOMI = { telefono: 'Chiama', whatsapp: 'WhatsApp', email: 'Email', sito: 'Sito' };
+    const persone = new Set(ctt.data.map((x, k) => x.visitatore || ('n' + k))).size;
+    if (!ctt.data.length) righe.push('«Chiamate e messaggi» negli ultimi 60 giorni: nessun cliente ha toccato i tasti della scheda.');
+    else righe.push(`«Chiamate e messaggi» negli ultimi 60 giorni: ${persone} ${persone === 1 ? 'persona ha' : 'persone hanno'} toccato i tasti della scheda. I più recenti: ` +
+      ctt.data.slice(0, 5).map(x => `tasto «${NOMI[x.tipo] || 'contatto'}» il ${dataIt(x.created_at)}`).join(' · ') +
+      '. Nome e numero di questi clienti il sito NON li ha: chi tocca «Chiama» telefona dal suo telefono. Il numero si trova nelle chiamate ricevute (o su WhatsApp) di quei giorni.');
   }
 
   /* TrovaImpresa Studio Web */
