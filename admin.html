@@ -1325,11 +1325,6 @@ body .stat-card,body .chart-card,body .table-wrap,body .cre-card,body .loc-card,
           <div><div class="stat-num" id="stat-recensioni">–</div><div class="stat-lbl">Recensioni</div><div class="stat-conf" id="stat-rec-conf"></div></div>
           <span class="stat-freccia">›</span>
         </div>
-        <div class="stat-card apri" data-va="supporto">
-          <div class="stat-icon o">🆘</div>
-          <div><div class="stat-num" id="stat-supporto">–</div><div class="stat-lbl">Messaggi di assistenza</div></div>
-          <span class="stat-freccia">›</span>
-        </div>
         <div class="stat-card apri" data-va="imprese">
           <div class="stat-icon o"><svg class="ti-ic ti-ic-solo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M16 13H8"/><path d="M16 17H8"/></svg></div>
           <div><div class="stat-num" id="stat-incompleti">–</div><div class="stat-lbl">Profili da completare</div></div>
@@ -6454,7 +6449,7 @@ async function caricaImprese() {
   contaChiEntraDashboard();
   contaSchedeAperte();
   caricaCruscotto();
-  contaSupportoDashboard();
+  /* 21 dic 2026: tolto il riquadro «Messaggi di assistenza» (doppione del menu «Messaggi») */
   // _set non si arrabbia se un elemento non c'e' piu' (es. il badge di
   // "Da verificare", rimosso dal menu): prima un solo id mancante bloccava
   // tutta la funzione e la tabella restava su "Caricamento...".
