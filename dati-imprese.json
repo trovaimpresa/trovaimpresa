@@ -1,6 +1,6 @@
 {
   "_cosa_e": "Fotografia delle imprese per citta (e per regione), usata da genera-mestiere-citta.js quando la shell non arriva su internet. Presa da imprese_pubbliche con l MCP Supabase.",
-  "fotografia_del": "2026-12-14",
+  "fotografia_del": "2026-12-21",
   "citta": {
     "Roma": [
       {
@@ -49,7 +49,7 @@
         "valutazione_media": 0,
         "piano": "free",
         "verificata": false,
-        "descrizione": "Tappezzeria ricoperture divani poltrone letti imbottiti esperienza 40ennale tende classiche da interno e tende tevniche da ufficio"
+        "descrizione": "Siamo la Tappezzeria M.A.M di Marco Adriano Mele, a Roma. Con un'esperienza 40ennale ricopriamo divani, poltrone e letti imbottiti. Facciamo tende classiche da interno e tende tecniche da ufficio, oltre a tende da sole e zanzariere. Ti ascoltiamo e ti seguiamo nel lavoro, con la cura di chi conosce i"
       },
       {
         "id": 75,
@@ -126,7 +126,7 @@
         "valutazione_media": 0,
         "piano": "free",
         "verificata": false,
-        "descrizione": "Falegnameria generale restauro infissi serramenti vecchi mobili su misura librerie serramenti scale cucine porte"
+        "descrizione": "Siamo la Falegnameria artigiana snc di Santoni Marco, a Roma. Facciamo falegnameria generale: restauro infissi e serramenti, vecchi mobili, mobili su misura come librerie, scale, cucine e porte. Lavoriamo a Roma e ti seguiamo con cura. Raccontaci cosa ti serve e ti aiutiamo a trovare la soluzione giu"
       },
       {
         "id": 142,
@@ -336,6 +336,47 @@
         "piano": "free",
         "verificata": false,
         "descrizione": null
+      },
+      {
+        "id": 470,
+        "nome": "Roma service one",
+        "mestiere": "Impianti elettrici",
+        "mestieri": [
+          "Impianti elettrici"
+        ],
+        "tipo": "artigiano",
+        "citta": "Roma",
+        "regione": "Lazio",
+        "valutazione_media": 0,
+        "piano": "free",
+        "verificata": false,
+        "descrizione": null
+      },
+      {
+        "id": 477,
+        "nome": "Ristrutturazione di Gabriel e Doka srls",
+        "mestiere": "Ristrutturazione",
+        "mestieri": null,
+        "tipo": "impresa",
+        "citta": "Roma",
+        "regione": "Lazio",
+        "valutazione_media": 0,
+        "piano": "free",
+        "verificata": false,
+        "descrizione": "Ci occupiamo di ristrutturazione elettricità idraulica caldaia condizionatore e pittura abbiamo anche il geometra una impresa che mette la faccia prima di tutto"
+      },
+      {
+        "id": 500,
+        "nome": "Servizi e Servizi",
+        "mestiere": "Ristrutturazione",
+        "mestieri": null,
+        "tipo": "impresa",
+        "citta": "Roma",
+        "regione": "Lazio",
+        "valutazione_media": 0,
+        "piano": "free",
+        "verificata": false,
+        "descrizione": "Servizi e Servizi si occupa di edilizia a 360° e di ristrutturazione. Lavoriamo su Roma e provincia. Con noi tempi e costi sono GARANTITI, così sai cosa aspettarti fin dall'inizio. Ti seguiamo con chiarezza in ogni fase del lavoro."
       }
     ],
     "Milano": [
@@ -366,7 +407,7 @@
         "valutazione_media": 0,
         "piano": "free",
         "verificata": false,
-        "descrizione": null
+        "descrizione": "Si eseguono lavori di imbiancature, cartongesso, ristrutturazioni, pulizie e manutenzioni generali. Lavoriamo tra Milano sud e Pavia. Prezzi onesti, materiali doc e lavori accurati"
       },
       {
         "id": 161,
@@ -623,7 +664,7 @@
         "valutazione_media": 0,
         "piano": "free",
         "verificata": false,
-        "descrizione": null
+        "descrizione": "Impresa individuale con sede a Milano, specializzata in ristrutturazioni complete chiavi in mano di appartamenti, bagni e uffici. Offriamo un servizio completo e professionale che include lavori di muratura, tinteggiatura e imbiancatura, oltre all'installazione e manutenzione di impianti idraulici ed"
       },
       {
         "id": 344,
@@ -787,20 +828,7 @@
         "valutazione_media": 0,
         "piano": "free",
         "verificata": false,
-        "descrizione": null
-      },
-      {
-        "id": 438,
-        "nome": "Kwazulu Natal",
-        "mestiere": "Muratura e strutture",
-        "mestieri": null,
-        "tipo": "impresa",
-        "citta": "Rho",
-        "regione": "Lombardia",
-        "valutazione_media": 0,
-        "piano": "free",
-        "verificata": false,
-        "descrizione": null
+        "descrizione": "Ci occupiamo di coperture e tetti a Milano. Se hai un tetto da riparare o da rifare, ti seguiamo con calma, dal primo contatto fino al lavoro finito. Scrivici e ti diciamo con parole semplici cosa serve e come possiamo aiutarti."
       },
       {
         "id": 440,
@@ -846,6 +874,147 @@
         "piano": "free",
         "verificata": false,
         "descrizione": "Siamo specializzati in lavori idraulici interni ed esterni, impianti di riscaldamento e climatizzazione. Siamo specializzati in lavori idraulici interni ed esterni, impianti di riscaldamento e climatizzazione."
+      },
+      {
+        "id": 465,
+        "nome": "mgc costruzioni",
+        "mestiere": "Ristrutturazione",
+        "mestieri": null,
+        "tipo": "impresa",
+        "citta": "Morimondo",
+        "regione": "Lombardia",
+        "valutazione_media": 0,
+        "piano": "free",
+        "verificata": false,
+        "descrizione": "Siamo mgc costruzioni, un'impresa di ristrutturazione a Milano. Ci occupiamo di ristrutturazioni per chi vuole rendere più bella e comoda la propria casa. Ti ascoltiamo, capiamo di cosa hai bisogno e ti seguiamo passo passo, dall'inizio alla fine del lavoro."
+      },
+      {
+        "id": 469,
+        "nome": "Ahmed badawi",
+        "mestiere": "Edilizia / Muratura",
+        "mestieri": [
+          "Edilizia / Muratura"
+        ],
+        "tipo": "artigiano",
+        "citta": "Milano",
+        "regione": "Lombardia",
+        "valutazione_media": 0,
+        "piano": "free",
+        "verificata": false,
+        "descrizione": "Sono una persona seria, affidabile e puntuale. Lavoro con professionalità e attenzione, e il prezzo è trattabile in base al tipo di lavoro da svolgere."
+      },
+      {
+        "id": 476,
+        "nome": "Abdelhalim",
+        "mestiere": "Facciate e cappotto termico",
+        "mestieri": null,
+        "tipo": "impresa",
+        "citta": "Milano",
+        "regione": "Lombardia",
+        "valutazione_media": 0,
+        "piano": "free",
+        "verificata": false,
+        "descrizione": "Seguiamo i lavori, facciate Cappotto rasatura piastrellisti, cartongesso siamo disponibile alla vostra disposizione  aspettiamo le vostre proposte lavorativi prezzi migliori, un ultimo Lavoro con qualità, grazie"
+      },
+      {
+        "id": 478,
+        "nome": "RZ Impianti S.r.l.",
+        "mestiere": "Impianti elettrici",
+        "mestieri": [
+          "Impianti elettrici",
+          "Fotovoltaico / Pannelli solari"
+        ],
+        "tipo": "artigiano",
+        "citta": "San Giuliano Milanese",
+        "regione": "Lombardia",
+        "valutazione_media": 0,
+        "piano": "free",
+        "verificata": false,
+        "descrizione": "RZ Impianti è un'impresa di impianti elettrici con sede a San Giuliano Milanese (MI). Forniamo squadre di elettricisti con caposquadra in subappalto, a corpo, a misura o in sola manodopera, a imprese impiantistiche e general contractor in tutta Italia.\n\nLavoriamo su cantieri industriali, data center,"
+      },
+      {
+        "id": 480,
+        "nome": "Sajal rahman imbianchino",
+        "mestiere": "Pittura e tinteggiatura",
+        "mestieri": [
+          "Pittura e tinteggiatura"
+        ],
+        "tipo": "artigiano",
+        "citta": "Milano",
+        "regione": "Lombardia",
+        "valutazione_media": 0,
+        "piano": "free",
+        "verificata": false,
+        "descrizione": null
+      },
+      {
+        "id": 483,
+        "nome": "L'Immobile Costruzioni Srl",
+        "mestiere": "Ristrutturazione",
+        "mestieri": [
+          "Ristrutturazione"
+        ],
+        "tipo": "impresa",
+        "citta": "Gorgonzola",
+        "regione": "Lombardia",
+        "valutazione_media": 0,
+        "piano": "free",
+        "verificata": false,
+        "descrizione": "Impresa edile di Gorgonzola: ristrutturazioni complete di appartamenti e ville, facciate e coperture condominiali, cappotto termico, nuove costruzioni e serramenti in PVC a Milano, Monza e Brianza e Martesana. Fondatori con oltre 25 anni in cantiere, oltre 50 cantieri completati. Certificati ISO 9001"
+      },
+      {
+        "id": 484,
+        "nome": "O.S.IMPIANTI Srl",
+        "mestiere": "Impianti elettrici",
+        "mestieri": [
+          "Impianti elettrici"
+        ],
+        "tipo": "artigiano",
+        "citta": "Milano",
+        "regione": "Lombardia",
+        "valutazione_media": 0,
+        "piano": "free",
+        "verificata": false,
+        "descrizione": "Siamo un  azienda specializzata nell' installazione e manutenzione di impianti elettrici.\nEseguiamo impiantistica industriale ,impianti speciali , reti dati e cablaggio"
+      },
+      {
+        "id": 488,
+        "nome": "Zidan costruzioni srls",
+        "mestiere": "Facciate e cappotto termico",
+        "mestieri": null,
+        "tipo": "impresa",
+        "citta": "San Donato Milanese",
+        "regione": "Lombardia",
+        "valutazione_media": 0,
+        "piano": "free",
+        "verificata": false,
+        "descrizione": null
+      },
+      {
+        "id": 491,
+        "nome": "Vincenzo corona artigiano",
+        "mestiere": "Manutenzione edifici",
+        "mestieri": null,
+        "tipo": "impresa",
+        "citta": "Rho",
+        "regione": "Lombardia",
+        "valutazione_media": 0,
+        "piano": "free",
+        "verificata": false,
+        "descrizione": "Pronto intervento casa eseguo tutti i piccoli lavori in casa idraulico  sostituzione rubinetti sanitari box doccia \nelettricista sostituzione lampadina interruttore prese tapparelle.riparazione edile imbianchino sostituzione porte serratura vetri specchi  appendere quadri bastoni per le tende oggetti"
+      },
+      {
+        "id": 495,
+        "nome": "Edil Service Srls",
+        "mestiere": "Ristrutturazione",
+        "mestieri": null,
+        "tipo": "impresa",
+        "citta": "Milano",
+        "regione": "Lombardia",
+        "valutazione_media": 0,
+        "piano": "free",
+        "verificata": false,
+        "descrizione": "Edil Service ti segue nella ristrutturazione del tuo appartamento a Milano. Facciamo lavori di ristrutturazione edili e di impiantistica per appartamenti chiavi in mano, quindi ci occupiamo di tutto. Lavoriamo con te dal primo confronto fino alla consegna della casa. Contattaci per raccontarci il tuo"
       }
     ],
     "Torino": [
@@ -1127,6 +1296,60 @@
         "piano": "free",
         "verificata": false,
         "descrizione": "Installazione e sostituzione di antifurti per appartamenti, ville, negozi e uffici, anche con protezione perimetrale esterna. Sopralluogo gratuito su appuntamento e preventivo su misura a Torino, Asti e Cuneo e nelle rispettive province."
+      },
+      {
+        "id": 464,
+        "nome": "Mfm di matteoli feroldi massimo",
+        "mestiere": "Manutenzione edifici",
+        "mestieri": null,
+        "tipo": "impresa",
+        "citta": "Borgaro Torinese",
+        "regione": "Piemonte",
+        "valutazione_media": 0,
+        "piano": "free",
+        "verificata": false,
+        "descrizione": "Manutenzioni stabili civili e industriali facciate impermializzazzioni demolizioni ristrutturazzioni coperture lavaggi facciate lattoneria manutenzione giardini"
+      },
+      {
+        "id": 473,
+        "nome": "Geometra Rida Ennouri",
+        "mestiere": "geometra",
+        "mestieri": null,
+        "tipo": "professionista",
+        "citta": "Torino",
+        "regione": "Piemonte",
+        "valutazione_media": 5,
+        "piano": "free",
+        "verificata": false,
+        "descrizione": "Sono Rida Ennouri, geometra iscritto all'albo dei geometri di Torino. Ti offro un servizio attento e sono disponibile per ascoltare le tue esigenze. Lavoro a Torino con tariffe competitive. Ogni pratica la seguo con cura, dall'inizio alla fine, insieme a te."
+      },
+      {
+        "id": 487,
+        "nome": "Balaj Aurel Viorel",
+        "mestiere": "Impermeabilizzazione",
+        "mestieri": null,
+        "tipo": "impresa",
+        "citta": "Vestignè",
+        "regione": "Piemonte",
+        "valutazione_media": 0,
+        "piano": "free",
+        "verificata": false,
+        "descrizione": "Siamo un'impresa edile e ci occupiamo di impermeabilizzazione. Lavoriamo a Vestignè. Ti ascoltiamo, guardiamo il problema con te e ti spieghiamo cosa serve fare. Ti seguiamo passo dopo passo, dall'inizio alla fine del lavoro."
+      },
+      {
+        "id": 494,
+        "nome": "Iozzi Decorazioni",
+        "mestiere": "Pittura e tinteggiatura",
+        "mestieri": [
+          "Pittura e tinteggiatura"
+        ],
+        "tipo": "artigiano",
+        "citta": "Collegno",
+        "regione": "Piemonte",
+        "valutazione_media": 0,
+        "piano": "free",
+        "verificata": false,
+        "descrizione": "Siamo Iozzi Decorazioni e ci occupiamo di pittura e tinteggiatura. Lavoriamo a Collegno, in Torino e provincia. Lavoriamo principalmente da soli, così ti seguiamo dirett"
       }
     ],
     "Napoli": [
@@ -1328,7 +1551,7 @@
         "valutazione_media": 0,
         "piano": "free",
         "verificata": false,
-        "descrizione": null
+        "descrizione": "Global Service srl è una ditta di cottimisti che lavora ad Amatrice. Facciamo muratura generale, intonaco e cartongesso. Se hai un lavoro da fare, ti ascoltiamo con calma e ti spieghiamo come possiamo aiutarti. Ti seguiamo dall'inizio alla fine del lavoro."
       },
       {
         "id": 434,
@@ -1360,7 +1583,7 @@
         "valutazione_media": 0,
         "piano": "free",
         "verificata": false,
-        "descrizione": ""
+        "descrizione": "Mcdomotic è un'impresa di Palermo che si occupa di impianti elettrici. Facciamo impianti elettrici, fotovoltaico con pannelli solari, climatizzazione  e impianti elettrici domotici. Lavoriamo a Palermo e ti seguiamo con cura. Ti spieghiamo con chiarezza cosa facciamo e cosa ti serve."
       },
       {
         "id": 141,
@@ -1425,7 +1648,7 @@
         "valutazione_media": 0,
         "piano": "free",
         "verificata": false,
-        "descrizione": "Mi chiamo Claudio faccio imbiancatura e cartongesso. E in caso lavoretti di muratura"
+        "descrizione": "Mi chiamo Claudio sono di Genova e faccio imbiancatura e cartongesso. E in caso di bisogno piccoli lavoretti di muratura. Se avete bisogno contattatemi"
       },
       {
         "id": 267,
@@ -1678,6 +1901,21 @@
         "piano": "free",
         "verificata": false,
         "descrizione": "Disponibilità collaborazioni in subappalto – Impianti Elettrici ed Elettronici (Emilia-Romagna)\nDitta artigiana con sede a Imola (BO), regolarmente iscritta e abilitata ai sensi del D.M. 37/08 (Lettere A e B), valuta collaborazioni continuative o a cantiere in subappalto per aziende impiantistiche, i"
+      },
+      {
+        "id": 479,
+        "nome": "Edil Costrut Fiorello di Ungureanu Nelu",
+        "mestiere": "Pittura e tinteggiatura",
+        "mestieri": [
+          "Pittura e tinteggiatura"
+        ],
+        "tipo": "artigiano",
+        "citta": "Valsamoggia",
+        "regione": "Emilia-Romagna",
+        "valutazione_media": 0,
+        "piano": "free",
+        "verificata": false,
+        "descrizione": null
       }
     ],
     "Firenze": [
@@ -1742,6 +1980,21 @@
         "piano": "free",
         "verificata": false,
         "descrizione": "M.A. Impianti: oltre 20 anni di esperienza. Antenne TV/SAT, impianti elettrici, allarmi, videosorveglianza, reti LAN, fibra e Wi-Fi. Firenze e provincia. Preventivi e interventi rapidi."
+      },
+      {
+        "id": 498,
+        "nome": "florenciaecocleaning",
+        "mestiere": "Pulizie / Disinfestazioni",
+        "mestieri": [
+          "Pulizie / Disinfestazioni"
+        ],
+        "tipo": "artigiano",
+        "citta": "Signa",
+        "regione": "Toscana",
+        "valutazione_media": 0,
+        "piano": "free",
+        "verificata": false,
+        "descrizione": "Servizi di Pulizia Professionale\nLa nostra impresa offre servizi di pulizia per abitazioni private, condomini, uffici, negozi e locali commerciali.\nCi occupiamo della pulizia ordinaria e approfondita degli ambienti, utilizzando prodotti, attrezzature e macchinari professionali per garantire risultati"
       }
     ],
     "Bari": [
@@ -1968,6 +2221,36 @@
         "piano": "free",
         "verificata": false,
         "descrizione": "Impresa Edile Durak Bajram \nRestauri e Lavori Edili a 360° – Chiavi in Mano 🏠\nZona di Operatività: Venezia e provincia (Mestre, Venezia centro, terraferma e laguna) 🇮🇹\nPartita IVA: 03375050279 📋✅ cel. 3477712408\nBenvenuti nell’universo di Impresa Edile Durak Bajram, la tua ditta di fiducia nella magi"
+      },
+      {
+        "id": 467,
+        "nome": "Marco Rigo",
+        "mestiere": "Pavimenti e piastrelle",
+        "mestieri": [
+          "Pavimenti e piastrelle"
+        ],
+        "tipo": "artigiano",
+        "citta": "Noale",
+        "regione": "Veneto",
+        "valutazione_media": 0,
+        "piano": "free",
+        "verificata": false,
+        "descrizione": "Sono Marco Rigo e mi occupo di pavimenti in legno  Facciamo posa e restauro di pavimenti in legno, laminato e PVC. Ti seguo con calma in ogni passaggio, dal primo contatto alla fine del lavoro."
+      },
+      {
+        "id": 474,
+        "nome": "EdilBet",
+        "mestiere": "Pavimenti e piastrelle",
+        "mestieri": [
+          "Pavimenti e piastrelle"
+        ],
+        "tipo": "artigiano",
+        "citta": "Mirano",
+        "regione": "Veneto",
+        "valutazione_media": 0,
+        "piano": "free",
+        "verificata": false,
+        "descrizione": null
       }
     ],
     "Messina": [
@@ -2036,6 +2319,19 @@
         "piano": "free",
         "verificata": false,
         "descrizione": "Impresa edile e dinamica esegue lavori di scavi e movimentazione terra, muratura in generale e realizzazione di impianti fognari e acque bianche compreso posa pozzetti e linee corrugati."
+      },
+      {
+        "id": 485,
+        "nome": "costruzioni generali padoan srl",
+        "mestiere": "Costruzione nuova",
+        "mestieri": null,
+        "tipo": "impresa",
+        "citta": "Padova",
+        "regione": "Veneto",
+        "valutazione_media": 0,
+        "piano": "free",
+        "verificata": false,
+        "descrizione": "Siamo un'impresa edile a conduzione familiare, attiva in tutti i settori: nuove costruzioni residenziali, industriali e artigianali, pubbliche e ristrutturazioni. Lavoriamo a Padova."
       }
     ],
     "Trieste": [
@@ -2141,7 +2437,7 @@
         "valutazione_media": 0,
         "piano": "free",
         "verificata": false,
-        "descrizione": null
+        "descrizione": "Prestazione di servizi e manodopera per opere e lavori edili. ristrutturazioni, restauri. \nRistrutturazione bagni, cucine e appartamenti anche \"chiavi in mano\". \nFormazione di tracce per nuovo impianto idraulico ed elettrico.\nRasatura a nuovo dei muriecc.\nCartongesso e verniciatura.\n\nDemolizioni e sm"
       },
       {
         "id": 395,
@@ -2314,6 +2610,21 @@
         "piano": "free",
         "verificata": false,
         "descrizione": null
+      },
+      {
+        "id": 472,
+        "nome": "Mihail Burac",
+        "mestiere": "Serramenti / Infissi",
+        "mestieri": [
+          "Serramenti / Infissi"
+        ],
+        "tipo": "artigiano",
+        "citta": "Casale Monferrato",
+        "regione": "Piemonte",
+        "valutazione_media": 0,
+        "piano": "free",
+        "verificata": false,
+        "descrizione": null
       }
     ],
     "Ancona": [
@@ -2351,7 +2662,23 @@
         "descrizione": "Sono una ditta edile seria che fa tutti tipi di lavori edile, tetti, facciata, imbiancatura, interno, esterno pavimentazione.,,, con prezzi giusti e moderati"
       }
     ],
-    "Ascoli Piceno": [],
+    "Ascoli Piceno": [
+      {
+        "id": 468,
+        "nome": "Italbedile",
+        "mestiere": "Altro",
+        "mestieri": [
+          "Costruzione nuova"
+        ],
+        "tipo": "impresa",
+        "citta": "Cupra Marittima",
+        "regione": "Marche",
+        "valutazione_media": 0,
+        "piano": "free",
+        "verificata": false,
+        "descrizione": ""
+      }
+    ],
     "Asti": [
       {
         "id": 443,
@@ -2367,6 +2694,21 @@
         "piano": "free",
         "verificata": false,
         "descrizione": ""
+      },
+      {
+        "id": 493,
+        "nome": "Tabaku impianti idraulici termoidraulica",
+        "mestiere": "Idraulica",
+        "mestieri": [
+          "Idraulica"
+        ],
+        "tipo": "artigiano",
+        "citta": "Asti",
+        "regione": "Piemonte",
+        "valutazione_media": 0,
+        "piano": "free",
+        "verificata": false,
+        "descrizione": "Facciamo impianti idraulici termoidraulica riscaldamento condizionamento installazione caldaia scaldabagno riparazione perdite sturarare lattoneria ecc"
       }
     ],
     "Avellino": [],
@@ -2476,6 +2818,21 @@
         "piano": "free",
         "verificata": false,
         "descrizione": "Idraulico riparazioni e termoidraulico dal 2012 sostituzioni caldaie sopraluoghi gratuiti e prventivi rifacimento bagni e cucine chiavi in mano"
+      },
+      {
+        "id": 497,
+        "nome": "KARIMISTA edile",
+        "mestiere": "Edilizia / Muratura",
+        "mestieri": [
+          "Edilizia / Muratura"
+        ],
+        "tipo": "artigiano",
+        "citta": "Dalmine",
+        "regione": "Lombardia",
+        "valutazione_media": 0,
+        "piano": "free",
+        "verificata": false,
+        "descrizione": null
       }
     ],
     "Biella": [],
@@ -2492,6 +2849,21 @@
         "piano": "free",
         "verificata": false,
         "descrizione": null
+      },
+      {
+        "id": 496,
+        "nome": "Lightronic",
+        "mestiere": "Antennista / Allarmi",
+        "mestieri": [
+          "Antennista / Allarmi"
+        ],
+        "tipo": "artigiano",
+        "citta": "Brunico",
+        "regione": "Trentino-Alto Adige",
+        "valutazione_media": 0,
+        "piano": "free",
+        "verificata": false,
+        "descrizione": "Lightronic Bruneck – Leistungen und Bewertungen\nPlanung, Installation und Wartung von Alarmanlagen, Videoüberwachung und Türsprechanlagen in Südtirol. Bei Sanierungen werden vorhandene Komponenten geprüft. Kunden können hier ihre Erfahrungen teilen.\n\nLightronic Brunico – Servizi e recensioni\nProgetta"
       }
     ],
     "Brindisi": [],
@@ -2510,6 +2882,19 @@
         "piano": "free",
         "verificata": false,
         "descrizione": "impresa edile esegue ogni tipo di lavoro ; restauro appartamenti , bagni tinteggiature , guaine , etc"
+      },
+      {
+        "id": 486,
+        "nome": "Fmdristrutturazioni di delogu Fabrizio",
+        "mestiere": "Ristrutturazione",
+        "mestieri": null,
+        "tipo": "impresa",
+        "citta": "Quartu Sant'Elena",
+        "regione": "Sardegna",
+        "valutazione_media": 0,
+        "piano": "free",
+        "verificata": false,
+        "descrizione": "FMD RISTRUTTURAZIONI DI DELOGU FABRIZIO\n\nImpresa edile specializzata in ristrutturazioni e lavori di finitura, operativa a Cagliari e hinterland.\n\nCi occupiamo di ristrutturazioni complete e parziali di appartamenti, abitazioni e immobili commerciali.\n\nI nostri servizi:\n\n- Ristrutturazioni complete d"
       }
     ],
     "Caltanissetta": [
@@ -2593,7 +2978,24 @@
         "descrizione": "Ristrutturazioni appartamenti e negozi,  rifacimento bagni,  impiantistica, lavori di cartongesso e tinteggiatura.  Operiamo in tutta la campania."
       }
     ],
-    "Catanzaro": [],
+    "Catanzaro": [
+      {
+        "id": 137,
+        "nome": "Costruzione",
+        "mestiere": "Movimento terra",
+        "mestieri": [
+          "Movimento terra",
+          "Ristrutturazione completa"
+        ],
+        "tipo": "artigiano",
+        "citta": "Catanzaro",
+        "regione": "Calabria",
+        "valutazione_media": 0,
+        "piano": "free",
+        "verificata": false,
+        "descrizione": null
+      }
+    ],
     "Chieti": [
       {
         "id": 128,
@@ -2706,7 +3108,21 @@
         "descrizione": null
       }
     ],
-    "Cosenza": [],
+    "Cosenza": [
+      {
+        "id": 471,
+        "nome": "FIORE COSTRUZIONI GENERALI SRL",
+        "mestiere": "Movimento terra",
+        "mestieri": null,
+        "tipo": "impresa",
+        "citta": "San Marco Argentano",
+        "regione": "Calabria",
+        "valutazione_media": 0,
+        "piano": "free",
+        "verificata": false,
+        "descrizione": "Fiore Costruzioni Generali è un'impresa di San Marco Argentano che fa movimento terra ed edilizia. Lavoriamo su gallerie, autostrade, ponti, viadotti, ferrovie e manufatti, ma anche per lavori privati e di varie entità. Per il tuo lavoro, scrivici o chiamaci: ti rispondiamo con piacere."
+      }
+    ],
     "Cremona": [],
     "Crotone": [
       {
@@ -2874,6 +3290,19 @@
         "mestieri": null,
         "tipo": "impresa",
         "citta": "Strangolagalli",
+        "regione": "Lazio",
+        "valutazione_media": 0,
+        "piano": "free",
+        "verificata": false,
+        "descrizione": null
+      },
+      {
+        "id": 475,
+        "nome": "Pielle costruzione srls",
+        "mestiere": "Ristrutturazione",
+        "mestieri": null,
+        "tipo": "impresa",
+        "citta": "Monte San Giovanni Campano",
         "regione": "Lazio",
         "valutazione_media": 0,
         "piano": "free",
@@ -3186,22 +3615,6 @@
         "piano": "free",
         "verificata": false,
         "descrizione": null
-      },
-      {
-        "id": 415,
-        "nome": "S.M.C IMPIANTI ELETTRICI E TECNOLOGICI",
-        "mestiere": "Impianti elettrici",
-        "mestieri": [
-          "Impianti elettrici",
-          "Ristrutturazione completa"
-        ],
-        "tipo": "artigiano",
-        "citta": "Matera",
-        "regione": "Basilicata",
-        "valutazione_media": 0,
-        "piano": "free",
-        "verificata": false,
-        "descrizione": "LA NOSTRA AZIENDA DA OLTRE 30 ANNI NEL SETTORE IMPIANTI ELETTRICI E SI AVVALE DI COLLABORAZIONI CON ALTRE AZIENDE PER POTER REALIZZARE LAVORA CHIAVI IN MANO, OPERIAMO DAL CENTRO  SUD ITALIA, ED IN BASE ALLE LAVORAZIONI ANCHE CENTRO NORD ITALIA, RISPONDIAMO IN TEMPI BREVISSIMI AD OGNI VOSTRA ESIGENZA"
       }
     ],
     "Monza": [
@@ -3311,7 +3724,7 @@
         "valutazione_media": 0,
         "piano": "free",
         "verificata": false,
-        "descrizione": "Impresa edile,ristrutturazioni chiavi in mano bagni cucine appartamenti\nLavoriamo a Monza e Brianza \nChiama per un preventivo gratuito e senza impegno"
+        "descrizione": "EDIL PL di Pistis Lionello è un'impresa edile che fa ristrutturazioni chiavi in mano. Facciamo bagni, cucine e appartamenti. Lavoriamo a Monza e Brianza. Se hai in mente un bagno, una cucina o un appartamento da sistemare, chiamaci. Chiama per un preventivo senza impegno."
       },
       {
         "id": 417,
@@ -3373,6 +3786,21 @@
         "piano": "free",
         "verificata": false,
         "descrizione": null
+      },
+      {
+        "id": 481,
+        "nome": "Kwazulu-natal",
+        "mestiere": "Edilizia / Muratura",
+        "mestieri": [
+          "Edilizia / Muratura"
+        ],
+        "tipo": "artigiano",
+        "citta": "Novara",
+        "regione": "Piemonte",
+        "valutazione_media": 0,
+        "piano": "free",
+        "verificata": false,
+        "descrizione": "Siamo un artigiano edile e ci occupiamo anche di pulizie industriali. Lavoriamo a Novara: intonaci, rasature, demolizioni, massetti, imbiancature e verniciatura di ringhiere, cancelli e portoncini. Posiamo guaine, controlliamo le perdite sul tetto e sostituiamo le tegole rotte"
       }
     ],
     "Nuoro": [
@@ -4055,6 +4483,19 @@
         "piano": "free",
         "verificata": false,
         "descrizione": null
+      },
+      {
+        "id": 466,
+        "nome": "D'AURIA COSTRUZIONI SAS DI D'AURIA COSIMO",
+        "mestiere": "Ristrutturazione",
+        "mestieri": null,
+        "tipo": "impresa",
+        "citta": "Albenga",
+        "regione": "Liguria",
+        "valutazione_media": 0,
+        "piano": "free",
+        "verificata": false,
+        "descrizione": "D’Auria Costruzioni S.A.S. è un’impresa edile con sede ad Albenga, operante nelle province di Savona, Imperia e Genova.\n\nCi occupiamo di nuove costruzioni, ristrutturazioni complete e parziali di immobili residenziali, commerciali e industriali, lavori di carpenteria edile, strutture in cemento armat"
       }
     ],
     "Siena": [
@@ -4303,7 +4744,7 @@
         "valutazione_media": 0,
         "piano": "free",
         "verificata": false,
-        "descrizione": null
+        "descrizione": "Siamo G&S Color e ci occupiamo di pittura e tinteggiatura. Lavoriamo a Busto Arsizio e ti seguiamo passo dopo passo, dal primo contatto alla fine del lavoro. Ti ascoltiamo, ti spieghiamo con calma cosa faremo e ti teniamo informato. Ci fa piacere lavorare con te."
       },
       {
         "id": 429,
@@ -4808,6 +5249,48 @@
         ],
         "tipo": "impresa",
         "citta": "Sezze",
+        "regione": "Lazio",
+        "piano": "free"
+      },
+      {
+        "id": 470,
+        "nome": "Roma service one",
+        "mestiere": "Impianti elettrici",
+        "mestieri": [
+          "Impianti elettrici"
+        ],
+        "tipo": "artigiano",
+        "citta": "Roma",
+        "regione": "Lazio",
+        "piano": "free"
+      },
+      {
+        "id": 475,
+        "nome": "Pielle costruzione srls",
+        "mestiere": "Ristrutturazione",
+        "mestieri": null,
+        "tipo": "impresa",
+        "citta": "Monte San Giovanni Campano",
+        "regione": "Lazio",
+        "piano": "free"
+      },
+      {
+        "id": 477,
+        "nome": "Ristrutturazione di Gabriel e Doka srls",
+        "mestiere": "Ristrutturazione",
+        "mestieri": null,
+        "tipo": "impresa",
+        "citta": "Roma",
+        "regione": "Lazio",
+        "piano": "free"
+      },
+      {
+        "id": 500,
+        "nome": "Servizi e Servizi",
+        "mestiere": "Ristrutturazione",
+        "mestieri": null,
+        "tipo": "impresa",
+        "citta": "Roma",
         "regione": "Lazio",
         "piano": "free"
       }
@@ -5666,16 +6149,6 @@
         "piano": "free"
       },
       {
-        "id": 438,
-        "nome": "Kwazulu Natal",
-        "mestiere": "Muratura e strutture",
-        "mestieri": null,
-        "tipo": "impresa",
-        "citta": "Rho",
-        "regione": "Lombardia",
-        "piano": "free"
-      },
-      {
         "id": 440,
         "nome": "MILANO GRUPPO SOCIETA' A RESPONSABILITA' LIMITATA SEMPLIFICATA",
         "mestiere": "Ristrutturazione",
@@ -5770,6 +6243,129 @@
         "citta": "Cologno Monzese",
         "regione": "Lombardia",
         "piano": "free"
+      },
+      {
+        "id": 465,
+        "nome": "mgc costruzioni",
+        "mestiere": "Ristrutturazione",
+        "mestieri": null,
+        "tipo": "impresa",
+        "citta": "Morimondo",
+        "regione": "Lombardia",
+        "piano": "free"
+      },
+      {
+        "id": 469,
+        "nome": "Ahmed badawi",
+        "mestiere": "Edilizia / Muratura",
+        "mestieri": [
+          "Edilizia / Muratura"
+        ],
+        "tipo": "artigiano",
+        "citta": "Milano",
+        "regione": "Lombardia",
+        "piano": "free"
+      },
+      {
+        "id": 476,
+        "nome": "Abdelhalim",
+        "mestiere": "Facciate e cappotto termico",
+        "mestieri": null,
+        "tipo": "impresa",
+        "citta": "Milano",
+        "regione": "Lombardia",
+        "piano": "free"
+      },
+      {
+        "id": 478,
+        "nome": "RZ Impianti S.r.l.",
+        "mestiere": "Impianti elettrici",
+        "mestieri": [
+          "Impianti elettrici",
+          "Fotovoltaico / Pannelli solari"
+        ],
+        "tipo": "artigiano",
+        "citta": "San Giuliano Milanese",
+        "regione": "Lombardia",
+        "piano": "free"
+      },
+      {
+        "id": 480,
+        "nome": "Sajal rahman imbianchino",
+        "mestiere": "Pittura e tinteggiatura",
+        "mestieri": [
+          "Pittura e tinteggiatura"
+        ],
+        "tipo": "artigiano",
+        "citta": "Milano",
+        "regione": "Lombardia",
+        "piano": "free"
+      },
+      {
+        "id": 483,
+        "nome": "L'Immobile Costruzioni Srl",
+        "mestiere": "Ristrutturazione",
+        "mestieri": [
+          "Ristrutturazione"
+        ],
+        "tipo": "impresa",
+        "citta": "Gorgonzola",
+        "regione": "Lombardia",
+        "piano": "free"
+      },
+      {
+        "id": 484,
+        "nome": "O.S.IMPIANTI Srl",
+        "mestiere": "Impianti elettrici",
+        "mestieri": [
+          "Impianti elettrici"
+        ],
+        "tipo": "artigiano",
+        "citta": "Milano",
+        "regione": "Lombardia",
+        "piano": "free"
+      },
+      {
+        "id": 488,
+        "nome": "Zidan costruzioni srls",
+        "mestiere": "Facciate e cappotto termico",
+        "mestieri": null,
+        "tipo": "impresa",
+        "citta": "San Donato Milanese",
+        "regione": "Lombardia",
+        "piano": "free"
+      },
+      {
+        "id": 491,
+        "nome": "Vincenzo corona artigiano",
+        "mestiere": "Manutenzione edifici",
+        "mestieri": null,
+        "tipo": "impresa",
+        "citta": "Rho",
+        "regione": "Lombardia",
+        "piano": "free"
+      },
+      {
+        "id": 495,
+        "nome": "Edil Service Srls",
+        "mestiere": "Ristrutturazione",
+        "mestieri": null,
+        "tipo": "impresa",
+        "citta": "Milano",
+        "regione": "Lombardia",
+        "piano": "free"
+      },
+      {
+        "id": 497,
+        "nome": "KARIMISTA edile",
+        "mestiere": "Edilizia / Muratura",
+        "mestieri": [
+          "Edilizia / Muratura"
+        ],
+        "tipo": "artigiano",
+        "citta": "Dalmine",
+        "regione": "Lombardia",
+        "piano": "free"
       }
     ],
     "Liguria": [
@@ -5851,6 +6447,16 @@
         ],
         "tipo": "artigiano",
         "citta": "Genova",
+        "regione": "Liguria",
+        "piano": "free"
+      },
+      {
+        "id": 466,
+        "nome": "D'AURIA COSTRUZIONI SAS DI D'AURIA COSIMO",
+        "mestiere": "Ristrutturazione",
+        "mestieri": null,
+        "tipo": "impresa",
+        "citta": "Albenga",
         "regione": "Liguria",
         "piano": "free"
       }
@@ -6187,6 +6793,84 @@
         "citta": "Torino",
         "regione": "Piemonte",
         "piano": "free"
+      },
+      {
+        "id": 464,
+        "nome": "Mfm di matteoli feroldi massimo",
+        "mestiere": "Manutenzione edifici",
+        "mestieri": null,
+        "tipo": "impresa",
+        "citta": "Borgaro Torinese",
+        "regione": "Piemonte",
+        "piano": "free"
+      },
+      {
+        "id": 472,
+        "nome": "Mihail Burac",
+        "mestiere": "Serramenti / Infissi",
+        "mestieri": [
+          "Serramenti / Infissi"
+        ],
+        "tipo": "artigiano",
+        "citta": "Casale Monferrato",
+        "regione": "Piemonte",
+        "piano": "free"
+      },
+      {
+        "id": 473,
+        "nome": "Geometra Rida Ennouri",
+        "mestiere": "geometra",
+        "mestieri": null,
+        "tipo": "professionista",
+        "citta": "Torino",
+        "regione": "Piemonte",
+        "piano": "free"
+      },
+      {
+        "id": 481,
+        "nome": "Kwazulu-natal",
+        "mestiere": "Edilizia / Muratura",
+        "mestieri": [
+          "Edilizia / Muratura"
+        ],
+        "tipo": "artigiano",
+        "citta": "Novara",
+        "regione": "Piemonte",
+        "piano": "free"
+      },
+      {
+        "id": 487,
+        "nome": "Balaj Aurel Viorel",
+        "mestiere": "Impermeabilizzazione",
+        "mestieri": null,
+        "tipo": "impresa",
+        "citta": "Vestignè",
+        "regione": "Piemonte",
+        "piano": "free"
+      },
+      {
+        "id": 493,
+        "nome": "Tabaku impianti idraulici termoidraulica",
+        "mestiere": "Idraulica",
+        "mestieri": [
+          "Idraulica"
+        ],
+        "tipo": "artigiano",
+        "citta": "Asti",
+        "regione": "Piemonte",
+        "piano": "free"
+      },
+      {
+        "id": 494,
+        "nome": "Iozzi Decorazioni",
+        "mestiere": "Pittura e tinteggiatura",
+        "mestieri": [
+          "Pittura e tinteggiatura"
+        ],
+        "tipo": "artigiano",
+        "citta": "Collegno",
+        "regione": "Piemonte",
+        "piano": "free"
       }
     ],
     "Sardegna": [
@@ -6279,6 +6963,26 @@
         "mestieri": null,
         "tipo": "impresa",
         "citta": "Desulo",
+        "regione": "Sardegna",
+        "piano": "free"
+      },
+      {
+        "id": 486,
+        "nome": "Fmdristrutturazioni di delogu Fabrizio",
+        "mestiere": "Ristrutturazione",
+        "mestieri": null,
+        "tipo": "impresa",
+        "citta": "Quartu Sant'Elena",
+        "regione": "Sardegna",
+        "piano": "free"
+      },
+      {
+        "id": 499,
+        "nome": "Al.pe costruzioni s.r.l.s",
+        "mestiere": "Ristrutturazione",
+        "mestieri": null,
+        "tipo": "impresa",
+        "citta": "Decimoputzu",
         "regione": "Sardegna",
         "piano": "free"
       }
@@ -6489,6 +7193,18 @@
         "citta": "Pesaro",
         "regione": "Marche",
         "piano": "free"
+      },
+      {
+        "id": 468,
+        "nome": "Italbedile",
+        "mestiere": "Altro",
+        "mestieri": [
+          "Costruzione nuova"
+        ],
+        "tipo": "impresa",
+        "citta": "Cupra Marittima",
+        "regione": "Marche",
+        "piano": "free"
       }
     ],
     "Toscana": [
@@ -6695,6 +7411,18 @@
         ],
         "tipo": "artigiano",
         "citta": "Campiglia Marittima",
+        "regione": "Toscana",
+        "piano": "free"
+      },
+      {
+        "id": 498,
+        "nome": "florenciaecocleaning",
+        "mestiere": "Pulizie / Disinfestazioni",
+        "mestieri": [
+          "Pulizie / Disinfestazioni"
+        ],
+        "tipo": "artigiano",
+        "citta": "Signa",
         "regione": "Toscana",
         "piano": "free"
       }
@@ -7334,6 +8062,40 @@
         "citta": "Miane",
         "regione": "Veneto",
         "piano": "free"
+      },
+      {
+        "id": 467,
+        "nome": "Marco Rigo",
+        "mestiere": "Pavimenti e piastrelle",
+        "mestieri": [
+          "Pavimenti e piastrelle"
+        ],
+        "tipo": "artigiano",
+        "citta": "Noale",
+        "regione": "Veneto",
+        "piano": "free"
+      },
+      {
+        "id": 474,
+        "nome": "EdilBet",
+        "mestiere": "Pavimenti e piastrelle",
+        "mestieri": [
+          "Pavimenti e piastrelle"
+        ],
+        "tipo": "artigiano",
+        "citta": "Mirano",
+        "regione": "Veneto",
+        "piano": "free"
+      },
+      {
+        "id": 485,
+        "nome": "costruzioni generali padoan srl",
+        "mestiere": "Costruzione nuova",
+        "mestieri": null,
+        "tipo": "impresa",
+        "citta": "Padova",
+        "regione": "Veneto",
+        "piano": "free"
       }
     ],
     "Friuli-Venezia Giulia": [
@@ -7747,6 +8509,28 @@
         "citta": "Massa Lombarda",
         "regione": "Emilia-Romagna",
         "piano": "free"
+      },
+      {
+        "id": 479,
+        "nome": "Edil Costrut Fiorello di Ungureanu Nelu",
+        "mestiere": "Pittura e tinteggiatura",
+        "mestieri": [
+          "Pittura e tinteggiatura"
+        ],
+        "tipo": "artigiano",
+        "citta": "Valsamoggia",
+        "regione": "Emilia-Romagna",
+        "piano": "free"
+      },
+      {
+        "id": 492,
+        "nome": "Edilizia coperture Srl",
+        "mestiere": "Coperture e tetti",
+        "mestieri": null,
+        "tipo": "impresa",
+        "citta": "Rubiera",
+        "regione": "Emilia-Romagna",
+        "piano": "free"
       }
     ],
     "Abruzzo": [
@@ -7811,19 +8595,6 @@
         "piano": "free"
       },
       {
-        "id": 415,
-        "nome": "S.M.C IMPIANTI ELETTRICI E TECNOLOGICI",
-        "mestiere": "Impianti elettrici",
-        "mestieri": [
-          "Impianti elettrici",
-          "Ristrutturazione completa"
-        ],
-        "tipo": "artigiano",
-        "citta": "Matera",
-        "regione": "Basilicata",
-        "piano": "free"
-      },
-      {
         "id": 447,
         "nome": "ing. Marco Papaleo",
         "mestiere": "Muratura e strutture",
@@ -7836,43 +8607,20 @@
         "piano": "free"
       }
     ],
-    "Umbria": [
+    "Calabria": [
       {
-        "id": 237,
-        "nome": "Guglielmo Cataldi",
-        "mestiere": "interior_designer",
-        "mestieri": null,
-        "tipo": "professionista",
-        "citta": "Perugia",
-        "regione": "Umbria",
-        "piano": "free"
-      },
-      {
-        "id": 316,
-        "nome": "Lazu Alexandru",
-        "mestiere": "Idraulica",
+        "id": 137,
+        "nome": "Costruzione",
+        "mestiere": "Movimento terra",
         "mestieri": [
-          "Idraulica"
+          "Movimento terra",
+          "Ristrutturazione completa"
         ],
         "tipo": "artigiano",
-        "citta": "Gualdo Cattaneo",
-        "regione": "Umbria",
+        "citta": "Catanzaro",
+        "regione": "Calabria",
         "piano": "free"
       },
-      {
-        "id": 374,
-        "nome": "sole force srl",
-        "mestiere": "Muratura e strutture",
-        "mestieri": [
-          "Muratura e strutture"
-        ],
-        "tipo": "impresa",
-        "citta": "Magione",
-        "regione": "Umbria",
-        "piano": "free"
-      }
-    ],
-    "Calabria": [
       {
         "id": 294,
         "nome": "Decor&fantasy",
@@ -7918,6 +8666,88 @@
         "citta": "Tropea",
         "regione": "Calabria",
         "piano": "free"
+      },
+      {
+        "id": 471,
+        "nome": "FIORE COSTRUZIONI GENERALI SRL",
+        "mestiere": "Movimento terra",
+        "mestieri": null,
+        "tipo": "impresa",
+        "citta": "San Marco Argentano",
+        "regione": "Calabria",
+        "piano": "free"
+      }
+    ],
+    "Umbria": [
+      {
+        "id": 237,
+        "nome": "Guglielmo Cataldi",
+        "mestiere": "interior_designer",
+        "mestieri": null,
+        "tipo": "professionista",
+        "citta": "Perugia",
+        "regione": "Umbria",
+        "piano": "free"
+      },
+      {
+        "id": 316,
+        "nome": "Lazu Alexandru",
+        "mestiere": "Idraulica",
+        "mestieri": [
+          "Idraulica"
+        ],
+        "tipo": "artigiano",
+        "citta": "Gualdo Cattaneo",
+        "regione": "Umbria",
+        "piano": "free"
+      },
+      {
+        "id": 374,
+        "nome": "sole force srl",
+        "mestiere": "Muratura e strutture",
+        "mestieri": [
+          "Muratura e strutture"
+        ],
+        "tipo": "impresa",
+        "citta": "Magione",
+        "regione": "Umbria",
+        "piano": "free"
+      }
+    ],
+    "": [
+      {
+        "id": 312,
+        "nome": "Alessio Alecu",
+        "mestiere": "Ristrutturazione",
+        "mestieri": [
+          "Ristrutturazione"
+        ],
+        "tipo": "impresa",
+        "citta": "",
+        "regione": "",
+        "piano": "free"
+      },
+      {
+        "id": 324,
+        "nome": "Renovation gold di rausi giuseppe",
+        "mestiere": "Ristrutturazione completa",
+        "mestieri": [
+          "Ristrutturazione completa"
+        ],
+        "tipo": "artigiano",
+        "citta": "",
+        "regione": "",
+        "piano": "free"
+      },
+      {
+        "id": 325,
+        "nome": "Jomaa naoufel",
+        "mestiere": "Altro",
+        "mestieri": [],
+        "tipo": "impresa",
+        "citta": "",
+        "regione": "",
+        "piano": "free"
       }
     ],
     "Trentino-Alto Adige": [
@@ -7928,6 +8758,18 @@
         "mestieri": null,
         "tipo": "impresa",
         "citta": "Bolzano",
+        "regione": "Trentino-Alto Adige",
+        "piano": "free"
+      },
+      {
+        "id": 496,
+        "nome": "Lightronic",
+        "mestiere": "Antennista / Allarmi",
+        "mestieri": [
+          "Antennista / Allarmi"
+        ],
+        "tipo": "artigiano",
+        "citta": "Brunico",
         "regione": "Trentino-Alto Adige",
         "piano": "free"
       }
