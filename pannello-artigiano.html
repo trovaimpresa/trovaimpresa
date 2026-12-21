@@ -521,6 +521,7 @@
   .ctt-mese:first-child { margin-top:0; }
   .ctt-riga { display:flex; justify-content:space-between; gap:12px; padding:10px 0; border-bottom:1px solid rgba(0,0,0,0.08); font-size:14px; color:var(--dark); }
   .ctt-riga span:last-child { color:var(--light); font-weight:600; white-space:nowrap; }
+  .ctt-box { background:#eef4ff; border-left:4px solid #0066ff; border-radius:10px; padding:12px 14px; font-size:15px; line-height:1.45; color:#1a1a1a; margin-bottom:18px; }
   .ctt-vuoto { font-size:14px; color:var(--light); text-align:center; padding:24px 0; }
   .dash-stat-icon { font-size:1.6rem; margin-bottom:8px; }
   .dash-stat-num { font-family:'Playfair Display',serif; font-size:2rem; line-height:1; color:var(--dark); }
@@ -1500,7 +1501,7 @@ body .profilo-card,body .dash-quick-card,body .prev-card,body .candidatura-card{
         <div class="dash-stat-card cliccabile" onclick="apriModalContatti()" title="Vedi l'elenco">
           <div class="dash-stat-icon"><svg class="ti-ic ti-ic-solo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.3 1.8.6 2.7a2 2 0 0 1-.4 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.5 2.7.6a2 2 0 0 1 1.7 2z"/></svg></div>
           <div class="dash-stat-num" id="dash-stat-contatti">—</div>
-          <div class="dash-stat-lbl">Richieste di contatto</div>
+          <div class="dash-stat-lbl">Chiamate e messaggi</div>
           <div class="dash-stat-sub" id="dash-stat-contatti-sub">questo mese</div>
         </div>
       </div>
@@ -2332,8 +2333,8 @@ body .profilo-card,body .dash-quick-card,body .prev-card,body .candidatura-card{
   <div class="modal-ai" style="max-width:560px">
     <div class="modal-ai-header">
       <div>
-        <h2><svg class="ti-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.3 1.8.6 2.7a2 2 0 0 1-.4 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.5 2.7.6a2 2 0 0 1 1.7 2z"/></svg> Richieste di contatto</h2>
-        <p>Chi ha chiesto i tuoi contatti dalla scheda pubblica</p>
+        <h2><svg class="ti-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.3 1.8.6 2.7a2 2 0 0 1-.4 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.5 2.7.6a2 2 0 0 1 1.7 2z"/></svg> Chiamate e messaggi</h2>
+        <p style="font-size:14px">Clienti che dalla tua scheda hanno toccato Chiama, WhatsApp, Email o Sito</p>
       </div>
       <button class="modal-ai-close" onclick="chiudiModalContatti()">✕</button>
     </div>
@@ -2722,7 +2723,7 @@ body .profilo-card,body .dash-quick-card,body .prev-card,body .candidatura-card{
 <script src="/js/sito-web-pannello.js?v=35"></script>
 <!-- 12 dic 2026: riquadro «Che voto ha la tua impresa?» sotto la vetrina del sito -->
 <script src="/js/pannelli-pubblicita.js?v=5"></script>
-<script src="/js/pannelli-contatti.js?v=1"></script>
+<script src="/js/pannelli-contatti.js?v=2"></script>
 <script src="/js/pannelli-lavori.js?v=1"></script>
 <script src="/js/pannelli-preventivi.js?v=5"></script>
 <script src="/js/pannelli-ai.js?v=7"></script>
@@ -3853,7 +3854,7 @@ document.addEventListener('DOMContentLoaded', function () {
 <script src="/js/lavoro-card.js?v=3"></script>
 <script src="/js/chiedi-recensione.js" defer></script>
 <script src="/js/home-ordine.js?v=6" defer></script>
-<script src="/js/home-riquadri.js?v=2" defer></script>
+<script src="/js/home-riquadri.js?v=3" defer></script>
 <script src="/js/note-agenda.js?v=2" defer></script>
 <script src="/js/app-invito.js" defer></script>
 <script src="/js/visti-facebook.js?v=2" defer></script>

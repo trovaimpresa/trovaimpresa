@@ -166,11 +166,11 @@
       var n30 = persone(righe.filter(function (x) { return new Date(x.created_at).getTime() >= t30; }));
       var nm = persone(righe.filter(function (x) { return new Date(x.created_at) >= im; }));
       var tutte = persone(righe);
-      scrivi(rCon, n30, 'Richieste di contatto',
+      scrivi(rCon, n30, 'Chiamate e messaggi',
         n30 > 0 ? ('negli ultimi 30 giorni · questo mese ' + nm + ' · ' + tutte + ' in tutto')
           : (tutte > 0 ? 'Nessuno negli ultimi 30 giorni · ' + tutte + ' in tutto' : 'Ancora nessuno negli ultimi 30 giorni'));
     } else {
-      scrivi(rCon, 0, 'Richieste di contatto', testo($('#dash-stat-contatti-sub')) || '');
+      scrivi(rCon, 0, 'Chiamate e messaggi', testo($('#dash-stat-contatti-sub')) || '');
     }
 
     /* visite alla vetrina */

@@ -113,11 +113,16 @@ async function caricaContatti() {
    in cima. Nessun nome, nessun numero del cliente: non li abbiamo.
    Zero righe = «Ancora nessuno», non una tabella vuota. */
 let _contattiRighe = [];
-const _CTT_TIPO = { telefono: 'Numero mostrato', whatsapp: 'WhatsApp', email: 'Email', sito: 'Sito' };
+/* 21 dic 2026 (ok di Alex): «Numero mostrato» faceva credere di avere un
+   numero da scaricare (MAR 2000 ha scritto per chiedere i contatti). Si dice
+   quale tasto ha toccato il cliente, e in cima si spiega che nome e numero
+   del cliente il sito non li ha: ti chiama o ti scrive lui. */
+const _CTT_TIPO = { telefono: 'Tasto «Chiama»', whatsapp: 'Tasto «WhatsApp»', email: 'Tasto «Email»', sito: 'Tasto «Sito»' };
+const _CTT_BOX = '<div class="ctt-box"><b>Il sito non ti dà il loro nome né il numero.</b> Ti chiamano o ti scrivono loro, direttamente. Per trovarli guarda le <b>chiamate ricevute</b> e <b>WhatsApp</b> in quei giorni.</div>';
 function _contattiHTML(righe) {
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]));
   const lista = (righe || []).filter(r => r && r.created_at).slice().sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
-  if (!lista.length) return '<div class="ctt-vuoto">Ancora nessuno. Quando un cliente chiede il tuo numero dalla scheda, lo vedi qui.</div>';
+  if (!lista.length) return '<div class="ctt-vuoto">Ancora nessuno. Quando un cliente tocca «Chiama» o «WhatsApp» sulla tua scheda, lo vedi qui.</div>';
   const mesi = {}; const ordine = [];
   lista.forEach(r => {
     const d = new Date(r.created_at);
@@ -125,7 +130,7 @@ function _contattiHTML(righe) {
     if (!mesi[k]) { mesi[k] = { nome: d.toLocaleDateString('it-IT', { month: 'long', year: 'numeric' }), righe: [] }; ordine.push(k); }
     mesi[k].righe.push(r);
   });
-  return ordine.map(k => {
+  return _CTT_BOX + ordine.map(k => {
     const m = mesi[k]; const persone = _quantePersone(m.righe);
     const titolo = m.nome.charAt(0).toUpperCase() + m.nome.slice(1);
     return '<div class="ctt-mese">' + esc(titolo) + ' — ' + persone + (persone === 1 ? ' persona' : ' persone') + '</div>' +
