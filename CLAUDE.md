@@ -207,6 +207,7 @@ formazione, legge con fatica → risposte corte, passi numerati, numeri tra →�
 - **Cache lunga (13 dic 2026)**: i file js del gestionale (i `<script>` di `gestionale-app.html` + i `PEZZI` di `gest-comune.js`, tranne `app-invito.js`) stanno un anno sui telefoni. Il loro `?v=` è l'impronta del contenuto: **non si scrive a mano** → `node tools/versioni-js.js` prima del commit (lo rifà anche Netlify a ogni pubblicazione; scrive pure `_headers`). Un file js nuovo caricato con un nome calcolato (`"/js/"+x`) NON può stare in quell'elenco.
 - **Emilia (pannelli e sito)**: dopo ogni cambio a `ai-claude.js` (supporto), `ai-orienta.js`, `lib/emilia-manuale.js`, `lib/emilia-dati.js` si rifà il banco `tools/banco-emilia/` (100 domande, LEGGIMI.md). Un `[portami:x]` nuovo va in DUE posti: `EM_POSTI` di `js/pannelli-ai.js` e l'elenco in `ai-claude.js`.
 - **Emilia del gestionale**: dopo ogni cambio a `chat-gestionale.mjs` (istruzioni, manuale, attrezzi) si rifà il banco `tools/banco-emilia-gestionale/` (100 domande, LEGGIMI.md) e si LEGGONO le risposte.
+- **Emilia dell'app operai**: dopo ogni cambio a `emilia-operaio.mjs` si rifà il banco `tools/banco-emilia-operaio/` (100 domande, LEGGIMI.md) e si LEGGONO le risposte.
 - Netlify taglia una function a **→30← s** (504): lavori lunghi a pezzi (es. prezzi AI a 20 righe) o background.
 
 **Database (Supabase)**

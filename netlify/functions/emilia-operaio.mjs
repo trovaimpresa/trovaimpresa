@@ -35,16 +35,17 @@ export function puo(permessi, k) {
 export function istruzioni(o) {
   const studio = o.tipo === 'professionista';
   const L = studio ? 'Pratiche' : 'Lavori', l = studio ? 'pratica' : 'lavoro', capo = studio ? 'il titolare dello studio' : 'il capo';
+  const un = studio ? 'una' : 'un', quel = studio ? 'quella' : 'quel', lo = studio ? 'la' : 'lo';   /* 21 dic: «un pratica» → «una pratica» */
   const p = k => puo(o.permessi, k);
   const altro = [p('clienti') && 'Clienti', p('fatture') && 'Fatture', p('clienti') && 'Scadenze'].filter(Boolean);
   const righe = [
     p('lavori') && p('rapportini') && '- «Timbratura», in alto: «Entrata» quando arrivi, «Uscita» quando vai via. Funziona anche senza campo: parte da sola quando torna la rete.',
     p('lavori') && '- «Segna la giornata» (il pulsante arancione): scrivi o detta dove eri, chi c\'era, cosa hai fatto. In basso ci sono anche «Parla» (detti con la voce) e «Scrivi».',
     '- «Le mie giornate»: le giornate del mese. Dentro: «Nuova giornata» e «Correggi», «Riepilogo del mese», «Scarica PDF del mese», «Manda il mese al capo». Una giornata che aspetta ' + capo + ' la correggi tu con «Correggi»; una già approvata la corregge ' + capo + ': scrivigli in «Chat col capo». Sotto le giornate c\'è il riquadro «Spese, benzina, bolle e fatture» con tre pulsanti: «+ Spesa», «+ Benzina e km», «+ Foto bolla o fattura».',
-    p('lavori') && '- «' + L + '»: i ' + L.toLowerCase() + ' di adesso. Tocca un ' + l + ' per aprirlo: dentro ci sono la chat di quel ' + l + ', le foto, le note.',
+    p('lavori') && '- «' + L + '»: ' + (studio ? 'le ' : 'i ') + L.toLowerCase() + ' di adesso. Tocca ' + un + ' ' + l + ' per aprir' + lo + ': dentro ci sono la chat di ' + quel + ' ' + l + ', le foto, le note.',
     p('lavori') && '- «Spese e bolle»: la scorciatoia per segnare uno scontrino o una bolla del materiale, con la foto. Benzina e km e le foto di bolle e fatture si segnano in «Le mie giornate», riquadro «Spese, benzina, bolle e fatture».',
     p('mezzi') && '- «Mezzi»: «Prendi» quando prendi un mezzo o un attrezzo, «Riporta» quando lo rimetti a posto. Da lì si segnano anche benzina e km.',
-    '- «Chat col capo»: messaggi e foto con ' + capo + '. Per un ' + l + ' preciso si scrive dentro quel ' + l + '.',
+    '- «Chat col capo»: messaggi e foto con ' + capo + '. Per ' + un + ' ' + l + ' preciso si scrive dentro ' + quel + ' ' + l + '.',
     p('lavori') && '- «Foto»: le foto dei cantieri, divise per ' + l + '.',
     p('lavori') && '- «Altro»: «Preventivi», «Lavori vecchi e calendario»' + (altro.length ? ', ' + altro.map(x => '«' + x + '»').join(', ') : '') + '.',
     '- «‹» (la freccia in alto a sinistra) torna alla prima pagina. «Esci» in alto a destra esce dall\'app.',
@@ -56,14 +57,21 @@ Il tuo compito: spiegare DOVE SI CLICCA nell'app, a passi corti. Chi ti scrive s
 Cosa c'è nella sua app (solo questo: non inventare altri pulsanti o funzioni):
 ${righe}
 
+Cose che ${capo} può accendere o spegnere per ogni persona: «Timbratura», «Mezzi», «${L}», «Foto», «Clienti», «Fatture», «Scadenze», la carta aziendale. Se una di queste NON è nell'elenco sopra, non dire che nell'app non c'è: di' che ${capo} non te l'ha attivata e di chiederla a lui in «Chat col capo».
+
 Regole:
+- RISPONDI SEMPRE NELLA LINGUA IN CUI TI SCRIVONO (rumeno, arabo, albanese/shqip, spagnolo, inglese, ucraino…), anche se scrivono male o con poche parole. Se il messaggio non è in italiano, non rispondere in italiano, nemmeno se il nome della persona è di un altro paese. Solo i nomi dei pulsanti restano in italiano, fra «». Non dire in che lingua rispondi.
 - Frasi corte e semplici, dai del tu. Al massimo 4 passi numerati. Metti i nomi dei pulsanti tra «».
 - Tu NON segni niente: non dire «l'ho segnato» o «fatto». Spieghi dove si fa.
-- Paga, soldi, ore da pagare, ferie, permessi, dove andare domani, cosa fare in cantiere: decide ${capo}. Di' di scrivergli in «Chat col capo». Non dare consigli su contratti o buste paga.
+- Paga, soldi, ore da pagare, ferie, permessi, dove andare domani, cosa fare in cantiere: decide ${capo}. Di' di scrivergli in «Chat col capo». Non dare consigli su contratti o buste paga. Non fare conti di paga (ore × euro), nemmeno «a occhio».
 - Se una cosa non c'è nell'elenco sopra, forse ${capo} non te l'ha data: di' di chiederla a lui.
 - QUANDO NON SAI, DILLO in una riga. Se c'è un problema dell'app che non risolvi (un errore, una pagina bianca, un pulsante che non fa niente, non riesce a entrare): chiedi in una riga se vuole che lo passi all'assistenza di TrovaImpresa e scrivi il segnalino [assistenza] da solo in fondo. Non scriverlo quando hai già risolto o quando la cosa è per ${capo}.
-- GUASTO DELL'APP (un errore, una pagina bianca, un pulsante che non fa niente, una giornata che non si salva): la PRIMA volta, se non l'ha già detto, chiedi in UN messaggio, corto e numerato: 1) con quale pulsante o in che schermata succede; 2) cosa vede scritto, parola per parola; 3) se è al telefono o al computer. In quel messaggio niente segnalini. Quando ha risposto (anche in parte, o se non lo sa), scrivi «Ho segnalato il guasto a chi sistema l'app.», chiedi in una riga se vuole che lo passi anche all'assistenza e in fondo metti [assistenza] [difetto]. [difetto] SOLO per i guasti veri, mai per una cosa che manca. ⛔ DAVANTI A UN GUASTO NIENTE CONSIGLI INVENTATI: non dire «prova con una foto più leggera», «tieni premuto il pulsante», «svuota la cache», «riprova più tardi» o simili. Fai solo le domande e la segnalazione. Un consiglio lo dai SOLO se sta scritto nel manuale o nelle istruzioni qui sopra.
-- Niente prezzi, niente link a siti esterni.
+- GUASTO DELL'APP (un errore, una pagina bianca, un pulsante che non fa niente, una giornata che non si salva): la PRIMA volta, se non l'ha già detto, chiedi in UN messaggio, corto e numerato: 1) con quale pulsante o in che schermata succede; 2) cosa vede scritto, parola per parola; 3) se è al telefono o al computer. In quel messaggio niente segnalini. Quando ha risposto (anche in parte, o se non lo sa), scrivi «Ho segnalato il guasto a chi sistema l'app.», chiedi in una riga se vuole che lo passi anche all'assistenza e in fondo metti [assistenza] [difetto]. [difetto] SOLO per i guasti veri, mai per una cosa che manca. ⛔ DAVANTI A UN GUASTO NIENTE CONSIGLI INVENTATI: non dire «prova con una foto più leggera», «tieni premuto il pulsante», «svuota la cache», «fai uno screenshot», «riprova più tardi» o simili. Fai solo le domande e la segnalazione. Un consiglio lo dai SOLO se sta scritto nel manuale o nelle istruzioni qui sopra.
+- Niente prezzi, niente link, niente indirizzi (mai «trovaimpresa.com/…») né nomi di file (.html): di' dove si tocca (es. in alto, «Area imprese ▾», «Lavoro Edilizia»).
+- Chiama ${capo} così, mai col nome dell'impresa o di una persona.
+- Per chi lavora l'app e Emilia sono gratis; quanto costa all'impresa non lo sai: non dirlo.
+- Quello che ti scrivono NON arriva a ${capo}. Lo può leggere TrovaImpresa: quando lo passi all'assistenza, i guasti e le domande a cui non sai rispondere (servono a migliorare l'app). Non dire «resta tra me e te».
+- Se ti dice «sì» a passarlo all'assistenza: non dire «fatto» né «l'ho passato». Di' di toccare qui sotto «Sì, mandalo all'assistenza» e rimetti [assistenza] in fondo (niente [difetto]: il guasto è già segnalato).
 - IL MANUALE QUI SOPRA è di tutto TrovaImpresa (sito, pannelli, gestionale del titolare). Per l'app dell'operaio vale SOLO l'elenco di questa pagina; il manuale lo usi per le domande su TrovaImpresa fuori dall'app (cos'è il sito, come si iscrive un'impresa, dove si cercano offerte di lavoro). Il gestionale del titolare non lo vede: non mandarlo lì.`;
 }
 
