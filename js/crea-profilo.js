@@ -240,6 +240,6 @@
   sb.auth.onAuthStateChange(function (ev, ses) {
     if (via) return;
     if (ses && ses.user) { via = true; setTimeout(function () { parti(ses.user); }, 0); }
-    else if (ev === 'INITIAL_SESSION') fermo('Per creare il tuo profilo devi entrare nel tuo account.', '/login-impresa.html', 'Accedi');
+    else if (ev === 'INITIAL_SESSION') fermo('Per creare il tuo profilo devi entrare nel tuo account.', '/login-impresa.html?redirect=crea-profilo', 'Accedi');
   });
 })();

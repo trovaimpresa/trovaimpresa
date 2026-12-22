@@ -355,9 +355,15 @@ async function entraNelPannello(){
     // dalla password (login-impresa.html) arriva anche «vai»: il pannello che il login
     // avrebbe aperto comunque. Vale solo se e' uno dei quattro pannelli (niente indirizzi liberi).
     const vai = new URLSearchParams(location.search).get('vai');
-    const dest = (vai && Object.keys(PANNELLI).some(function(k){ return PANNELLI[k] === vai; }))
+    let dest = (vai && Object.keys(PANNELLI).some(function(k){ return PANNELLI[k] === vai; }))
       ? '/' + vai
       : (dalGestionale ? '/gestionale-app.html' : '/' + (PANNELLI[r.data.tipo] || 'pannello-impresa.html'));
+    /* 22 dic 2026: era partito da «Crea il tuo profilo» meno di un'ora fa (login-impresa.html) */
+    try {
+      const da = Number(localStorage.getItem('ti_dopo_accesso')) || 0;
+      localStorage.removeItem('ti_dopo_accesso');
+      if (Date.now() - da < 3600000 && r.data.tipo !== 'negozio') dest = '/crea-profilo.html';
+    } catch (e) {}
     try { await offriPasskey(); } catch (e) {}
     location.replace(dest);
   } catch (e) {

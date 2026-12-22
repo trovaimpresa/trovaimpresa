@@ -181,6 +181,18 @@ window.tiTornaPubblicita = function () {
 
     let mfaFactorId = null;
     let mfaChallengeId = null;
+    /* 22 dic 2026: chi arriva da «Crea il tuo profilo» (il pulsante della mail) dopo l'accesso
+       torna li', non nel pannello. Si tiene a mente un'ora, perche' «Senza password» e il volto
+       passano da conferma.html (che legge lo stesso appunto). */
+    try {
+      if (new URLSearchParams(window.location.search).get('redirect') === 'crea-profilo') localStorage.setItem('ti_dopo_accesso', String(Date.now()));
+      else localStorage.removeItem('ti_dopo_accesso');
+    } catch (e) {}
+    function dopoAccesso() {
+      if (new URLSearchParams(window.location.search).get('redirect') !== 'crea-profilo') return pannelloUtente;
+      try { localStorage.removeItem('ti_dopo_accesso'); } catch (e) {}
+      return '/crea-profilo.html';
+    }
     let pannelloUtente = 'pannello-impresa.html';
 
     document.getElementById('password').addEventListener('keydown', function(e) {
@@ -492,7 +504,7 @@ window.tiTornaPubblicita = function () {
             } catch (e) { proponi = false; }
             window.location.href = proponi
               ? '/conferma.html?accesso=1&sessione=1&vai=' + encodeURIComponent(pannelloUtente)
-              : pannelloUtente;
+              : dopoAccesso();
           }
         }
       } catch(err) {
@@ -526,7 +538,7 @@ window.tiTornaPubblicita = function () {
           else if (redirect === 'compra-vendi') window.location.href = '/lavoro-edilizia?s=mat#annunci'; /* 13 dic 2026 */
           else if (redirect === 'premium') window.location.href = 'prezzi.html?piano=premium';
           else if (redirect === 'pubblicita') window.location.href = window.tiTornaPubblicita() || '/pubblicita.html';
-        else window.location.href = pannelloUtente;
+        else window.location.href = dopoAccesso();
       } catch(err) {
         showError('❌ Codice non valido o scaduto.');
         btn.disabled = false;
