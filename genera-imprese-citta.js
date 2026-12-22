@@ -100,7 +100,7 @@ function sezioneHTML(citta, imprese) {
   const elenco = altri.length ? `
     <h3 style="font-family:'Playfair Display',serif;font-size:1.15rem;color:#0a2a4d;margin:30px 0 12px;">Tutti gli altri a ${esc(citta)}</h3>
     <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px 18px;margin-bottom:18px;">
-${altri.map(i => `      <a href="/profilo-impresa?id=${esc(i.id)}" style="color:#12233a;text-decoration:none;padding:7px 0 !important;background:none !important;box-shadow:none !important;border:0 !important;border-bottom:1px solid #e7ecf3 !important;border-radius:0 !important;font-size:0.95rem;">${esc(i.nome || 'Impresa')}${i.verificata ? ' <span style="color:#0066ff;">✓</span>' : ''}</a>`).join('\n')}
+${altri.map(i => `      <a href="/profilo-impresa?id=${esc(i.id)}" style="color:#12233a;text-decoration:none;padding:7px 0 !important;background:none !important;box-shadow:none !important;border:0 !important;border-bottom:1px solid #e7ecf3 !important;border-radius:0 !important;font-size:0.95rem;">${esc(i.nome || 'Impresa')}</a>`).join('\n')}
     </div>${avanzano ? `
     <p style="font-size:0.9rem;color:#5b6b80;">…e altre ${avanzano} su TrovaImpresa a ${esc(citta)}.</p>` : ''}` : '';
   const mostrate = grandi.concat(altri);

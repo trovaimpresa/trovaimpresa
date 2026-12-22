@@ -4264,12 +4264,6 @@ function caricaProfilo() {
   const iniziali = nome.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase() || '?';
   const sottotitolo = [i.tipo, [i.citta, i.regione].filter(Boolean).join(', ')].filter(Boolean).join(' · ') || '—';
   const mestieriStr = (i.mestieri || []).join(', ') || '—';
-  const statoBadge = i.verificata
-    ? '<span style="display:inline-block;background:var(--verde3);color:var(--verde2);font-weight:700;font-size:0.82rem;padding:6px 14px;border-radius:20px;white-space:nowrap">✅ Verificata</span>'
-    /* 6 settembre 2026, Alessio: «in attesa di verifica togliamolo».
-       Chi non e' ancora verificato adesso non vede niente al posto
-       del bollino verde, invece dell'etichetta arancione. */
-    : '';
   const riga = (k, v) => `<div style="display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--border);font-size:0.9rem"><span style="color:var(--mid);font-weight:600">${k}</span><span style="text-align:right;color:var(--dark)">${v || '—'}</span></div>`;
   const titoletto = (t) => `<div style="font-size:15px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--verde2);margin-bottom:6px">${t}</div>`;
 
@@ -4280,7 +4274,6 @@ function caricaProfilo() {
         <div style="font-family:'Playfair Display',serif;font-size:1.7rem;color:var(--dark);line-height:1.2">${nome}</div>
         <div style="color:var(--mid);font-size:0.95rem;margin-top:4px">${sottotitolo}</div>
       </div>
-      ${statoBadge}
     </div>
 
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:28px">

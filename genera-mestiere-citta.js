@@ -1097,7 +1097,7 @@ function bloccoImprese(m, c, imprese, vicini) {
   const elenco = altri.length ? `
     <h3 style="font-family:'Playfair Display',serif;font-size:1.15rem;color:#0a2a4d;margin:30px 0 12px;">Tutti gli altri a ${esc(c.nome)}</h3>
     <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px 18px;margin-bottom:18px;">
-${altri.map(i => `      <a href="/profilo-impresa?id=${esc(i.id)}" style="color:#12233a;text-decoration:none;padding:7px 0;border-bottom:1px solid #e7ecf3;font-size:0.95rem;">${esc(i.nome || 'Impresa')}${i.piano === 'premium' ? ' <svg style="width:1.05em;height:1.05em;vertical-align:-.15em;display:inline-block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12l4 6-10 12L2 9z"/><path d="M2 9h20"/><path d="m12 21 4-12-3-6"/><path d="m12 21-4-12 3-6"/></svg>' : ''}${i.verificata ? ' <span style="color:#0066ff;">✓</span>' : ''}</a>`).join('\n')}
+${altri.map(i => `      <a href="/profilo-impresa?id=${esc(i.id)}" style="color:#12233a;text-decoration:none;padding:7px 0;border-bottom:1px solid #e7ecf3;font-size:0.95rem;">${esc(i.nome || 'Impresa')}${i.piano === 'premium' ? ' <svg style="width:1.05em;height:1.05em;vertical-align:-.15em;display:inline-block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12l4 6-10 12L2 9z"/><path d="M2 9h20"/><path d="m12 21 4-12-3-6"/><path d="m12 21-4-12 3-6"/></svg>' : ''}</a>`).join('\n')}
     </div>${avanzano ? `
     <p style="font-size:0.9rem;color:#5b6b80;">…e altri ${avanzano} su TrovaImpresa a ${esc(c.nome)}.</p>` : ''}` : '';
 

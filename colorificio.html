@@ -56,6 +56,15 @@ body .prezzo-box,body .seo-box,body .card,body .nol-card,body .piano-card,body .
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="TrovaImpresa">
+<style>/* 22 dic 2026: la testata nasce gia' della misura giusta (come js/barra-unica.js): prima il logo appariva gigante finche' non arrivava la barra */
+body{margin:0}
+body>header{display:flex;align-items:center;box-sizing:border-box;padding:10px 40px;background:#fff;border-bottom:3px solid #0a2a4d}
+body>header>a>img{display:block;width:clamp(170px,12vw,230px);height:auto}
+body>header>nav{margin-left:auto}
+body>header>nav>a:not([class]){margin-left:20px;font:800 17px/1.3 "DM Sans",sans-serif;color:#0a2a4d;text-decoration:none}
+body>.soc-sotto.soc-su{display:none}
+@media(max-width:1099px){body>header{padding:8px 14px}body>header>a>img{width:150px}body>header>nav{display:none}}
+</style>
 </head>
 <body>
 <header>
