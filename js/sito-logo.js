@@ -429,5 +429,7 @@
     if (o.url && !o.qr) o.qr = await window.sitoQrPng(o.url, o.c1);
     return pdfDaSvg(window.sitoAdesivoSvg(o), 300, 100, nomeFile || 'adesivo-furgone.pdf');
   };
+  /* 22 dic 2026 — attrezzi in prestito a js/adesivo-cantiere.js (l'adesivo gratis dei pannelli) */
+  window.sitoAttrezzi = { esc: esc, nomeARighe: nomeARighe, pdfDaSvg: pdfDaSvg, carica: carica, FONT: FONT };
 
 })();

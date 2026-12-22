@@ -1575,3 +1575,11 @@
   status = 302
   force = true
 
+# ⛔ 22 dic 2026 — IL CODICE STAMPATO SUI CARTELLONI (js/adesivo-cantiere.js).
+# Questo indirizzo e' su adesivi veri, nei cantieri: NON TOGLIERLO MAI.
+# Si puo' cambiare dove porta (per questo e' 302), non il «/q/».
+[[redirects]]
+  from = "/q/:id"
+  to = "/profilo-impresa.html?id=:id&da=adesivo"
+  status = 302
+  force = true

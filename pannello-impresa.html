@@ -3466,7 +3466,7 @@ body .profilo-card,body .dash-quick-card,body .prev-card,body .candidatura-card{
 <script src="/js/pannelli-supporto.js?v=5"></script>
 <!-- 4 dic 2026: «Il tuo sito web» (servizio a pagamento) -->
 <script src="/js/sito-web-comune.js?v=16"></script>
-<script src="/js/sito-logo.js?v=4"></script>
+<script src="/js/sito-logo.js?v=5"></script>
 <script src="/js/dati-fattura-modulo.js?v=e62f1aa118"></script>
 <script src="/js/dominio-intestatario.js?v=4"></script>
 <script src="/js/sito-web-pannello.js?v=35"></script>
@@ -3476,7 +3476,8 @@ body .profilo-card,body .dash-quick-card,body .prev-card,body .candidatura-card{
 <script src="/js/pannelli-lavori.js?v=1"></script>
 <script src="/js/pannelli-preventivi.js?v=5"></script>
 <script src="/js/pannelli-ai.js?v=7"></script>
-<script src="/js/pannelli-qr.js?v=1"></script>
+<script src="/js/pannelli-qr.js?v=2"></script>
+<script src="/js/adesivo-cantiere.js?v=1"></script>
 <script src="/js/pannelli-vari.js?v=3"></script>
 <!-- 15 dic 2026: rimessa (sì di Alex) la card «Emilia può consigliarti», sotto «Il tuo sito web» -->
 <script src="/js/emilia-requisiti.js?v=2"></script>
@@ -3851,6 +3852,7 @@ async function apriModalQRCode() {
     return;
   }
   showSection('qrcode');
+  if (window.adesivoApri) window.adesivoApri();   /* 22 dic 2026: adesivo per il cartellone (js/adesivo-cantiere.js) */
   document.getElementById('qr-url-line').textContent = _qrTargetUrl();
   const colore = _qrColorDefault();
   _qrCodeCurrentColor = colore;
@@ -4624,7 +4626,7 @@ var sidebarMap = null;
 <script src="/js/lavoro-card.js?v=3"></script>
 <script src="/js/chiedi-recensione.js" defer></script>
 <script src="/js/home-ordine.js?v=7" defer></script>
-<script src="/js/home-riquadri.js?v=4" defer></script>
+<script src="/js/home-riquadri.js?v=5" defer></script>
 <script src="/js/note-agenda.js?v=2" defer></script>
 <script src="/js/app-invito.js" defer></script>
 <script src="/js/visti-facebook.js?v=2" defer></script>

@@ -96,6 +96,10 @@
         if (!giaFatto('ti_scheda_' + id, 30)) {
           manda({ tipo: 'scheda', impresa_id: parseInt(id, 10) });
         }
+        /* 22 dic 2026: arrivato inquadrando il codice (adesivo del cantiere o QR): trovaimpresa.com/q/<id> */
+        if (/[?&]da=adesivo(&|$)/.test(location.search) && !giaFatto('ti_codice_' + id, 30)) {
+          manda({ tipo: 'codice', impresa_id: parseInt(id, 10) });
+        }
       }
       return;
     }

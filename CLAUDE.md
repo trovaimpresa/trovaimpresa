@@ -225,6 +225,7 @@ formazione, legge con fatica → risposte corte, passi numerati, numeri tra →�
 - Crediti Netlify: ogni push costa; non far partire build inutili (già rotto una volta il 15 set).
 - «Google non ci trova» → prima cosa `grep robots <pagina>` e `noindex`. Una pagina in `noindex` nella sitemap non serve a niente. Le sitemap si mandano dal menu «Sitemap».
 - Prima di prendere un indirizzo nuovo, cercarlo in `netlify.toml` (può essere già un redirect).
+- **`/q/<id>` è STAMPATO sui cartelloni dei cantieri** (22 dic 2026, `js/adesivo-cantiere.js`): non togliere mai quel redirect. Dopo un cambio: `tools/banco-adesivo.js` + `tools/leggi-codice.py`.
 - `emailRedirectTo` non viene usato: il modello della mail di conferma su Supabase punta a mano a `conferma.html`.
 - «Scrivi a tutti» (Resend) manda a gruppi, non a una persona sola; la quota Resend finisce davvero.
 - Una promessa scritta su una pagina («30 giorni gratis», «giro la richiesta ad altre imprese») è un collaudo da fare: se nessuna funzione lo fa, è una bugia.

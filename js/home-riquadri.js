@@ -127,7 +127,7 @@
   br.appendChild(btn('Chiedila su WhatsApp', 'wa', clic('#cr-wa')));
   br.appendChild(btn('Copia il messaggio', '', clic('#cr-copia')));
   br.appendChild(btn('Vedi le mie recensioni', '', clic(function () { return carta('recensioni'); })));
-  var rQr = rigaCarta('qr-profilo', '🔲', 'QR Code profilo', 'Da stampare su biglietti e furgone', 'Apri');
+  var rQr = rigaCarta('qr-profilo', '🔲', 'QR Code profilo', 'Adesivo per il cantiere, biglietti, furgone', 'Apri');
   var rPers = rigaCarta('personalizza-pannello', '🎨', 'Personalizza pannello', 'Colori, nome, copertina', 'Apri');
   var rVid = rigaCarta('video-azienda', '🎬', 'Fai conoscere la tua azienda', 'Un video sulla tua scheda', 'Apri');
   var rVisib = riga('visibile', '📍'); rVisib.querySelector('.hr-n').style.display = 'none';

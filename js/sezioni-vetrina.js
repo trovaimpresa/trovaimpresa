@@ -351,7 +351,7 @@
   '#sec-qrcode .qr-usi{grid-column:2;grid-row:1}' +
   '#sec-qrcode .qr-usi h3{font-size:20px;font-weight:800;color:#0f172a;margin:0 0 6px}' +
   '#sec-qrcode .qr-usi p{font-size:16px;color:#475569;line-height:1.6;margin:0 0 14px}' +
-  '#sec-qrcode .qr-usi ul{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}' +
+  '#sec-qrcode .qr-usi ul{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}' +
   '#sec-qrcode .qr-usi li{display:flex;align-items:center;gap:10px;background:#f5f8fc;border:1px solid #e3e8ef;border-radius:14px;padding:12px 14px;font-size:15px;font-weight:700;color:#0a2a4d}' +
   '#sec-qrcode .qr-usi li svg{width:22px;height:22px;color:#0066ff;flex:0 0 22px}' +
   '.section .btn-salva-annuncio,.section .mpp-btn-save{display:inline-flex !important;align-items:center;justify-content:center;gap:8px}' +
@@ -1031,7 +1031,7 @@
     var c = document.querySelector('#sec-qrcode .profilo-card'); if (!c || c.querySelector('.qr-usi')) return;
     var d = document.createElement('div'); d.className = 'qr-usi';
     d.innerHTML = '<h3>Il tuo QR Code</h3><p>Chi lo inquadra col telefono arriva dritto alla tua scheda. Scaricalo e stampalo dove ti vedono i clienti.</p>'
-      + '<ul><li>' + svgEm('biglietto') + 'Biglietti da visita</li><li>' + svgEm('furgone') + 'Sul furgone</li><li>' + svgEm('cantiere') + 'Cartello di cantiere</li></ul>';
+      + '<ul><li>' + svgEm('biglietto') + 'Biglietti da visita</li><li>' + svgEm('furgone') + 'Sul furgone</li></ul>';
     c.insertBefore(d, c.firstChild.nextSibling);
   }
   function tutteLeSezioni() {

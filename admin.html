@@ -8502,6 +8502,8 @@ function contatoreHtml() {
       + riga('Imprese che hanno aperto la pagina', P.aperte)
       + riga('Imprese che hanno pubblicato', P.pubblicate)
       + riga('Lavori senza titolo', P.senza_titolo, 'su ' + P.lavori)
+      + riga('Imprese che hanno scaricato l\'adesivo', P.adesivo_imprese, P.adesivo_scarichi ? P.adesivo_scarichi + (P.adesivo_scarichi === 1 ? ' volta' : ' volte') + ' in tutto' : '')
+      + riga('Persone arrivate dal codice', P.codice_persone, P.codice_persone ? 'su ' + P.codice_imprese + (P.codice_imprese === 1 ? ' scheda' : ' schede') : '')
       + riga('Testi scritti da Emilia', P.testi, P.testi ? 'per ' + P.imprese_emilia + (P.imprese_emilia === 1 ? ' impresa' : ' imprese') + ' · ' + cent + ' centesimi di dollaro in tutto' : '')
       + '</tbody></table></div>';
   }
