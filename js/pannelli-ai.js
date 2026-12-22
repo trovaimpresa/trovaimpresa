@@ -183,6 +183,7 @@ async function chiediSupportoAI() {
 const EM_POSTI = {
   richieste:    { nome: 'Richieste di preventivo', card: 'preventivi-illimitati' },
   recensioni:   { nome: 'Le tue recensioni', card: 'recensioni' },
+  crea:         { nome: 'Crea il tuo profilo', url: '/crea-profilo.html' },
   foto:         { nome: 'Foto dei lavori', card: 'foto-lavori' },
   messaggi:     { nome: 'Messaggi', card: 'messaggi' },
   profilo:      { nome: 'Completa il tuo profilo', url: 'modifica-profilo.html' },

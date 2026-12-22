@@ -17,3 +17,8 @@ Il gestionale (`chat-gestionale.mjs`) è escluso: lavoro a parte.
   fondatore, cifre dei lavori, «Portami lì» inventati, risposte vuote).
 - `risposte-prima.json` = giro 1 (80 giuste su 100), `risposte-dopo.json` =
   dopo le correzioni (98 su 100).
+- 22 dic 2026: rifatto dopo il manuale nuovo (profilo a mini sito, adesivo).
+  `domande-profilo.json` = 15 domande in più su «Crea il tuo profilo», adesivo e
+  Studio Web: si girano insieme alle 100. In `risposte-dopo.json` ci sono 100 + 15
+  (13, 43, 44, 49 rifatte dopo gli ultimi ritocchi). «TELEFONATA» sulla 43 è un
+  falso allarme: dice che NON può far richiamare.

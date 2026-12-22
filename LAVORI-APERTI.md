@@ -10,7 +10,8 @@ Ultimo aggiornamento: 16 dic 2026 sera (Emilia, richieste a Claude) · prima: 15
 
 ## 🪧 PROFILO E ADESIVO DEL CANTIERE (22 dic 2026)
 - 22 dic: Emilia scrive i testi in «Crea il tuo profilo» (`js/crea-profilo.js`, `ai-claude.js` azione `profilo-testo`) e adesivo A4 gratis col codice in «QR Code profilo» (`js/adesivo-cantiere.js`, `/q/<id>`, `sql/2026-12-22-adesivo.sql` ESEGUITO). Numeri: Admin → Messaggi → «Quante domande».
-- RESTA: manuale di Emilia (`lib/emilia-manuale.js`: scheda a mini sito, «Crea il tuo profilo», l'aiuto di Emilia, l'adesivo) + banco `tools/banco-emilia` · mail alle imprese con foto senza titolo (438 lavori su 754), da decidere con Alex.
+- RESTA: mail alle imprese con foto senza titolo (438 lavori su 754), da decidere con Alex; nella mail si può parlare anche dell'adesivo.
+- Verifica in due passaggi: finestra e codice ci sono (`avviaMFA` in `js/pannelli-vari.js`) ma nessun pulsante la apre. Da decidere con Alex: rimettere il pulsante o togliere il codice. Emilia intanto dice che non si può attivare.
 
 ## 🚛 RIFIUTI DEL CANTIERE — bolle DDT e formulari FIR (16 dic 2026)
 - Versione LEGGERA scelta da Alex (anteprima approvata): nei «Documenti di questo lavoro» due pulsanti in più, «＋ Bolla del fornitore (DDT)» e «＋ Formulario rifiuti (FIR)», che salvano il file in `gest_foto` con `categoria` (niente tabelle nuove); l'etichetta si legge sotto il nome; riga «si fa sul sito RENTRI» + link https://www.rentri.gov.it/. Studio (professionista): pulsanti e riga nascosti. File: `js/gest-scadenze-pratiche.js`, `js/gest-finestre-eventi.js` (`window._lavDocCat`), `js/gest-carte-documenti.js`. Banco gestionale ZERO. Da pubblicare e collaudare dal vivo.
