@@ -54,8 +54,11 @@ body .prezzo-box,body .seo-box,body .card,body .nol-card,body .piano-card,body .
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="TrovaImpresa">
+<link rel="preload" href="/fonts/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>/* 22 dic 2026: la testata nasce gia' della misura giusta (come js/barra-unica.js): prima il logo appariva gigante finche' non arrivava la barra */
-body{margin:0}
+@font-face{font-family:'DM Sans';font-style:normal;font-weight:100 1000;font-display:optional;src:url(/fonts/dm-sans-latin-wght-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'DM Sans';font-style:normal;font-weight:100 1000;font-display:optional;src:url(/fonts/dm-sans-latin-ext-wght-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+body{margin:0;font-family:"DM Sans",sans-serif}
 body>header{display:flex;align-items:center;box-sizing:border-box;padding:10px 40px;background:#fff;border-bottom:3px solid #0a2a4d}
 body>header>a>img{display:block;width:clamp(170px,12vw,230px);height:auto}
 body>header>nav{margin-left:auto}
