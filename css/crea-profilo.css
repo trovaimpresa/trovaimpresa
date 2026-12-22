@@ -83,3 +83,8 @@ body.ved .vis{grid-column:1;grid-row:1/-1;padding:0}body.ved .vis iframe{border-
  .g .sc{display:flex;overflow-x:auto;padding:3px}.sc .op{flex:0 0 138px}.g8{gap:11px}
 }
 @media(prefers-reduced-motion:reduce){.tst{transition:none}}
+
+.esci{margin:auto;border:0;border-radius:20px;padding:30px;width:min(480px,calc(100vw - 32px));box-shadow:0 20px 60px rgba(10,42,77,.45);color:#1a1a1a}
+.esci::backdrop{background:rgba(10,42,77,.65)}
+.esci h2{font-size:26px;line-height:1.2;font-weight:800;color:#0a2a4d}.esci p{font-size:18px;margin:8px 0 22px}
+.esci .bt{display:block;width:100%;margin-top:12px;background:#e7eef8;color:#0a2a4d}.esci .bt.o{background:#ff8800}.esci .bt.via{background:none;color:#a61b1b}

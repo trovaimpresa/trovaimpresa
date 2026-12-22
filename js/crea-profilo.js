@@ -219,6 +219,17 @@
   }
   /* chi ha usato «Metti per prima» ha ordini sopra lo zero: il lavoro nuovo deve comunque venire in cima */
   function maxOrdine() { var m = L.reduce(function (x, l) { return Math.max(x, +l.ordine || 0); }, 0); return m ? m + 1 : 0; }
+  /* «Pannello» con modifiche non pubblicate: la finestra nostra al posto di quella di Chrome */
+  var dlg = document.createElement('dialog'); dlg.className = 'esci'; dlg.setAttribute('aria-labelledby', 'esci-t');
+  dlg.innerHTML = '<h2 id="esci-t">Hai modifiche non pubblicate</h2><p>I clienti non le vedono ancora.</p><button type="button" class="bt o" data-u="pub">Pubblica e torna al pannello</button><button type="button" class="bt" data-u="resta">Resta qui</button><button type="button" class="bt via" data-u="via">Esci senza pubblicare</button>';
+  document.body.appendChild(dlg);
+  $('ind').addEventListener('click', function (e) { if (!sporco || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); dlg.showModal(); });
+  dlg.addEventListener('click', async function (e) {
+    var u = e.target.dataset.u; if (!u) return;
+    dlg.close();
+    if (u === 'via') { sporco = false; location.href = $('ind').href; }
+    else if (u === 'pub') { if (inCorso) { dico('Aspetta: la foto si sta ancora caricando', true); return; } await pubblica(); if (!sporco) location.href = $('ind').href; }
+  });
   window.addEventListener('beforeunload', function (e) { if (sporco) { e.preventDefault(); e.returnValue = ''; } });
 
   /* ---- partenza ---- */

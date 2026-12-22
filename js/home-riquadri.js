@@ -100,7 +100,6 @@
   var rVis = riga('vis', '👀'); rVis.classList.add('arancio', 'largo'); rVis.style.cursor = 'default';
   var bv = rVis.querySelector('.hr-btns');
   bv.appendChild(btn('Copia il messaggio', 'pieno', clic(function () { var c = $('#cv-card .cv-btns'); return c && c.children[0]; })));
-  bv.appendChild(btn('Apri la mia pagina', '', clic(function () { var c = $('#cv-card .cv-btns'); return c && c.children[1]; })));
   bv.appendChild(btn('Vedi dove compari', '', clic(function () { var c = $('#cv-card .cv-btns'); return c && c.children[2]; })));
   var rEm = riga('em', 'E', 'em'); rEm.addEventListener('click', clic(function () { return carta('supporto'); }));
   rEm.querySelector('.hr-btns').appendChild(btn('Chiedi a Emilia', '', clic(function () { return carta('supporto'); })));
@@ -116,9 +115,11 @@
     r.querySelector('.hr-btns').appendChild(btn(bottone, '', f));
     return r;
   }
-  /* 21 dic 2026 — «Crea il tuo profilo» (crea-profilo.html): la prima voce della vetrina, pulsante pieno */
-  var rCrea = rigaCarta('crea-profilo', '✨', 'Crea il tuo profilo', 'Colori, foto, prima e dopo', 'Crea');
-  rCrea.querySelector('.hr-b').classList.add('pieno');
+  /* 22 dic 2026 — «Guarda la tua pagina» apre la sezione anteprima (dal 18 dic era rimasta senza riga);
+     «Modifica la tua pagina» = crea-profilo.html, prima «Crea il tuo profilo» */
+  var rAnt = rigaCarta('anteprima', '👀', 'Guarda la tua pagina', 'Come la vedono i clienti', 'Guardala');
+  rAnt.querySelector('.hr-b').classList.add('pieno');
+  var rCrea = rigaCarta('crea-profilo', '✨', 'Modifica la tua pagina', 'Colori, foto, prima e dopo', 'Modifica');
   var rFoto = rigaCarta('foto-lavori', '📷', 'Foto dei lavori', '', 'Carica foto');
   rFoto.querySelector('.hr-n').style.display = '';
   var rPrez = rigaCarta('prezzi', '💶', 'I tuoi prezzi', 'Quanto costano i tuoi lavori', 'Apri');
@@ -136,7 +137,7 @@
   var rSch = riga('scheda', '🌐'); rSch.querySelector('.hr-n').style.display = 'none';
   rSch.addEventListener('click', clic('#card-vetrina'));
   rSch.querySelector('.hr-btns').appendChild(btn('Cambia', '', clic('#card-vetrina')));
-  [rCrea, rFoto, rPrez, rRec, rQr, rPers, rVid, rVisib, rSch].forEach(function (r) { L2.appendChild(r); });
+  [rAnt, rCrea, rFoto, rPrez, rRec, rQr, rPers, rVid, rVisib, rSch].forEach(function (r) { L2.appendChild(r); });
 
   /* ---------- i numeri: copiati dalle carte vecchie ---------- */
   function scrivi(r, n, titolo, sotto, rosso) {
@@ -203,7 +204,7 @@
     rSch.classList.toggle('rosso', /spenta/i.test(sl));
 
     /* le carte che il pannello non ha (es. prezzi in un pannello senza prezzi) non si mostrano */
-    [[rCrea, 'crea-profilo'], [rPrez, 'prezzi'], [rQr, 'qr-profilo'], [rPers, 'personalizza-pannello'], [rVid, 'video-azienda'], [rFoto, 'foto-lavori']].forEach(function (x) { x[0].style.display = carta(x[1]) ? '' : 'none'; });
+    [[rAnt, 'anteprima'], [rCrea, 'crea-profilo'], [rPrez, 'prezzi'], [rQr, 'qr-profilo'], [rPers, 'personalizza-pannello'], [rVid, 'video-azienda'], [rFoto, 'foto-lavori']].forEach(function (x) { x[0].style.display = carta(x[1]) ? '' : 'none'; });
     rSch.style.display = $('#card-vetrina') ? '' : 'none';
     rVisib.style.display = $('#card-visibile') ? '' : 'none';
     rVis.style.display = $('#cv-card') ? '' : 'none';

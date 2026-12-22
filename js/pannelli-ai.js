@@ -183,7 +183,7 @@ async function chiediSupportoAI() {
 const EM_POSTI = {
   richieste:    { nome: 'Richieste di preventivo', card: 'preventivi-illimitati' },
   recensioni:   { nome: 'Le tue recensioni', card: 'recensioni' },
-  crea:         { nome: 'Crea il tuo profilo', url: '/crea-profilo.html' },
+  crea:         { nome: 'Modifica la tua pagina', url: '/crea-profilo.html' },
   foto:         { nome: 'Foto dei lavori', card: 'foto-lavori' },
   messaggi:     { nome: 'Messaggi', card: 'messaggi' },
   profilo:      { nome: 'Completa il tuo profilo', url: 'modifica-profilo.html' },
@@ -191,7 +191,7 @@ const EM_POSTI = {
   sitoweb:      { nome: 'Il tuo sito web', box: '#sw-vt' },
   gestionale:   { nome: 'Il tuo gestionale', url: '/gestionale-app.html' },
   prezzi:       { nome: 'I tuoi prezzi', card: 'prezzi' },
-  anteprima:    { nome: 'Anteprima del tuo pannello pubblico', card: 'anteprima' },
+  anteprima:    { nome: 'Guarda la tua pagina', card: 'anteprima' },
   personalizza: { nome: 'Personalizza pannello', card: 'personalizza-pannello' },
   qr:           { nome: 'QR Code profilo', card: 'qr-profilo' },
   video:        { nome: 'Fai conoscere la tua azienda', card: 'video-azienda' },

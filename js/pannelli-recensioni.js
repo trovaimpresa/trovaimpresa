@@ -24,7 +24,7 @@ function disegnaRecensioniSezione() {
   const box = document.getElementById('rec-lista');
   if (!box) return;
   if (!_recCache.length) {
-    box.innerHTML = '<div class="rec-vuoto">Nessuna recensione ancora.<br>Le recensioni le scrivono i clienti dalla tua scheda pubblica: mandagli il link della scheda (lo trovi in «Anteprima del tuo pannello pubblico»).</div>';
+    box.innerHTML = '<div class="rec-vuoto">Nessuna recensione ancora.<br>Le recensioni le scrivono i clienti dalla tua scheda pubblica: mandagli il link della scheda (lo trovi in «Guarda la tua pagina»).</div>';
     return;
   }
   box.innerHTML = _recCache.map(r => {
