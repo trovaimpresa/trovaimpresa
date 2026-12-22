@@ -5,7 +5,9 @@
      imprese.personalizzazione.scheda  → stile, colore, ordine, frase, foto «prima»
      imprese.personalizzazione.banner_url → la foto in alto (la stessa di sempre)
      imprese.nome_attivita / descrizione  → solo se cambiati
-     lavori_foto → titoli cambiati e lavori nuovi
+     lavori_foto → titoli, lavori nuovi, tolti, «Metti per prima», «Si vede»
+     prezzi_impresa, video_lavori → 22 dic 2026: prima stavano in tre sezioni del pannello
+   Unica cosa che vale SUBITO, con la sua domanda: pagina accesa/spenta (imprese.vetrina_attiva).
    Le foto si caricano appena scelte (deposito foto-lavori, cartella dell'impresa),
    ma finche' non si pubblica nessuna pagina le usa.
    Colori, scritte e stili: js/sito-web-comune.js. Le parti: js/scheda-nuova.js.
@@ -13,13 +15,13 @@
 (function () {
   var sb = window.supabase.createClient('https://nacvrsgkyfavykxjxszu.supabase.co', 'sb_publishable_TnPNRwYVQu3IlwY4GpZsUg_okv0sI0R');
   var PAN = { impresa: 'pannello-impresa.html', artigiano: 'pannello-artigiano.html', professionista: 'pannello-professionisti.html' };
-  var I = { su: '<path d="M6 15l6-6 6 6"/>', giu: '<path d="M6 9l6 6 6-6"/>', cam: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>', piu: '<path d="M12 5v14M5 12h14"/>' };
+  var I = { su: '<path d="M6 15l6-6 6 6"/>', giu: '<path d="M6 9l6 6 6-6"/>', cam: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>', piu: '<path d="M12 5v14M5 12h14"/>', ste: '<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z"/>' };
   function ic(k) { return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">' + I[k] + '</svg>'; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function $(id) { return document.getElementById(id); }
   function sfondo(u) { return u ? "background-image:url('" + esc(String(u).replace(/['\\\n]/g, encodeURIComponent)) + "')" : ''; }
 
-  var uid = null, D = null, S = {}, L = [], tab = 'stile', sporco = false, inCorso = 0, salvo = false, pronta = false;
+  var uid = null, D = null, S = {}, L = [], PZ = [], VI = [], pzMossi = false, tab = 'stile', sporco = false, inCorso = 0, salvo = false, pronta = false;
   /* ---- 22 dic 2026 — EMILIA SCRIVE I TESTI ----
      Nata dal «Scrivimelo tu» di Studio Web (js/sito-web-pannello.js): stessa proposta sotto il campo,
      stessi pulsanti. Emilia PROPONE e basta: nel campo entra con «Usa questo», online con «Pubblica».
@@ -80,7 +82,15 @@
   /* i numeri per l'admin: chi apre e chi pubblica (sql/2026-12-22-profilo-uso.sql). Se non va, la pagina non se ne accorge */
   function segna(che) { sb.rpc('profilo_segna', { _che: che }).then(function (r) { if (r.error) console.warn('[crea-profilo] conteggio', r.error.message); }, function () {}); }
 
-  var TAB = [['stile', 'Stile', 'Com’è la tua impresa?'], ['colore', 'Colore', 'Il tuo colore'], ['foto', 'Foto', 'Le tue foto'], ['testi', 'Nome', 'Nome e presentazione'], ['car', 'Scritte', 'Il tipo di scritta'], ['alto', 'In alto', 'La parte in alto'], ['sez', 'Sezioni', 'Sposta o nascondi']];
+  var TAB = [['stile', 'Stile', 'Com’è la tua impresa?'], ['colore', 'Colore', 'Il tuo colore'], ['foto', 'Foto', 'Le tue foto'], ['testi', 'Nome', 'Nome e presentazione'], ['prezzi', 'Prezzi', 'I tuoi prezzi'], ['video', 'Video', 'I tuoi video'], ['car', 'Scritte', 'Il tipo di scritta'], ['alto', 'In alto', 'La parte in alto'], ['sez', 'Sezioni', 'Sposta o nascondi'], ['accesa', 'Accesa', 'Chi vede la tua pagina']];
+  function spenta() { return D.vetrina_attiva === false; }
+  /* quello che il cliente vedrebbe adesso: fuori le righe tolte, quelle a meta' e le foto nascoste */
+  function http(u) { return /^https?:\/\//i.test(u || ''); }
+  function sivede(l) { return !l.via && l.pubblico !== false && http(l.foto); }
+  function pzBuono(p) { return !p.via && String(p.voce || '').trim().length >= 2 && p.prezzo > 0 && p.prezzo < 10000000; }
+  function viVuoto(v) { return !String(v.video_url || '').trim() && !String(v.descrizione || '').trim(); }
+  function viBuono(v) { return !v.via && !!window.estraiVideoEmbed(String(v.video_url || '').trim()); }
+  function pzVuoto(p) { return p.nuovo && !String(p.voce || '').trim() && !String(p.testo || '').trim() && !String(p.nota || '').trim(); }
 
   var tm; function dico(t, ko) { var e = $('tst'); e.textContent = t; e.className = 'tst on' + (ko ? ' ko' : ''); clearTimeout(tm); tm = setTimeout(function () { e.className = 'tst'; }, ko ? 6000 : 3000); }
   function fermo(t, link, scritta) { var v = $('velo'); v.hidden = false; v.innerHTML = '<div><p>' + esc(t) + '</p>' + (link ? '<a href="' + link + '">' + esc(scritta) + '</a>' : '') + '</div>'; }
@@ -89,14 +99,18 @@
   function manda(vai) {
     if (!pronta) return;
     var d = Object.assign({}, D, { personalizzazione: Object.assign({}, D.personalizzazione, { scheda: S }) });
-    $('scheda').contentWindow.postMessage({ ti: 'sn', d: d, lavori: L.map(function (l) { return { id: l.id, u: l.foto, titolo: l.titolo || '', descrizione: l.descrizione || '' }; }), vai: vai || '' }, location.origin);
+    $('scheda').contentWindow.postMessage({ ti: 'sn', d: d, lavori: L.filter(sivede).map(function (l) { return { id: l.id, u: l.foto, titolo: l.titolo || '', descrizione: l.descrizione || '' }; }),
+      prezzi: PZ.filter(pzBuono).map(function (p) { return { voce: p.voce, prezzo: p.prezzo, unita: p.unita, a_partire_da: p.a_partire_da, nota: p.nota }; }),
+      video: VI.filter(viBuono).map(function (v) { return { video_url: String(v.video_url).trim(), descrizione: v.descrizione || '' }; }), vai: vai || '' }, location.origin);
   }
   window.addEventListener('message', function (ev) {
     if (ev.origin !== location.origin || ev.source !== $('scheda').contentWindow || !ev.data || ev.data.ti !== 'sn-pronta') return;
-    pronta = true; manda();
+    pronta = true; manda(); if (parte()) setTimeout(function () { manda(parte()); }, 1200);   /* arrivato con #prezzi: la scheda si mostra li' */
   });
+  function parte() { return { foto: 'lavori', prezzi: 'prezzi', video: 'video' }[tab] || ''; }
+  function centra() { var z = $('tabs').querySelector('[aria-selected=true]'); $('tabs').scrollLeft = z.offsetLeft - ($('tabs').clientWidth - z.offsetWidth) / 2; }
   function cambiato(vai) { sporco = true; stato(); manda(vai); }
-  function stato() { var b = $('pubblica'); b.disabled = salvo || inCorso > 0 || !sporco; b.textContent = salvo ? 'Salvo…' : inCorso ? 'Carico…' : 'Pubblica'; }
+  function stato() { var b = $('pubblica'); b.disabled = salvo || inCorso > 0 || !sporco; b.textContent = salvo ? 'Salvo…' : inCorso ? 'Carico…' : 'Pubblica'; $('spe').hidden = !spenta(); }
 
   /* ---- il pannello delle scelte ---- */
   function coloreOra() {
@@ -105,8 +119,12 @@
   }
   function op(k, v, m, n, su) { return '<button type="button" class="op" data-k="' + k + '" data-x="' + v + '" aria-pressed="' + (su === v) + '">' + m + esc(n) + '</button>'; }
   function posto(u, etichetta, dati) { return '<label class="' + (u ? 'pieno' : '') + '" style="' + sfondo(u) + '"><input type="file" accept="image/*" data-f="' + dati + '" aria-label="' + esc(etichetta) + '"><b>' + ic('cam') + esc(etichetta) + '</b></label>'; }
+  /* una cosa tolta resta li', da rimettere, finche' non si pubblica */
+  function tolto(t, a) { return '<div class="lv tolto"><span>' + esc(t) + '</span><button type="button" data-a="' + a + '">Rimetti</button></div>'; }
+  function idee() { return D.tipo === 'professionista' ? IDEE_P : IDEE; }
+  var IDEE = ['Rifacimento bagno completo', 'Tinteggiatura', 'Posa pavimento', 'Rifacimento tetto', 'Impianto elettrico', 'Cappotto termico'], IDEE_P = ['Pratica CILA', 'Pratica SCIA', 'Attestato APE', 'Rilievo e planimetria', 'Direzione lavori', 'Perizia tecnica'];
   function pannello() {
-    var C = coloreOra(), car = window.SITO_CARATTERI[S.car] ? S.car : 'moderno', sez = window.snSezioni(S.sez), alto = S.alto || 'foto', noColore = !window.SITO_COLORI[S.colore] && !(D.personalizzazione || {}).colore_header;
+    var prima = L.filter(sivede)[0], C = coloreOra(), car = window.SITO_CARATTERI[S.car] ? S.car : 'moderno', sez = window.snSezioni(S.sez), alto = S.alto || 'foto', noColore = !window.SITO_COLORI[S.colore] && !(D.personalizzazione || {}).colore_header;
     var H = {
       stile: '<div class="gr g4 sc">' + window.SITO_STILI.map(function (s) { var c = window.SITO_COLORI[s.colore], f = window.SITO_CARATTERI[s.carattere]; return '<button type="button" class="op" data-st="' + s.k + '" aria-pressed="' + (S.colore === s.colore && S.car === s.carattere) + '"><div class="m" style="background:' + c.c1 + ';color:#fff;font-family:' + f.tit + ';font-weight:' + f.peso + '">Abc<i style="background:' + c.c2 + '"></i></div>' + esc(s.nome) + '</button>'; }).join('') + '</div>',
       colore: '<div class="gr g8">' + Object.keys(window.SITO_COLORI).map(function (k) { var c = window.SITO_COLORI[k]; return '<button type="button" class="cl" data-k="colore" data-x="' + k + '" title="' + c.nome + '" aria-label="' + c.nome + '" aria-pressed="' + (S.colore === k || (noColore && k === 'blu')) + '" style="background:linear-gradient(135deg,' + c.c1 + ' 62%,' + c.c2 + ' 62%)"></button>'; }).join('') + '</div>',
@@ -115,16 +133,33 @@
       foto: '<div class="up uno">' + posto((D.personalizzazione || {}).banner_url || D.foto_copertina_url, 'Foto in alto', 'cop') + '</div>' +
         '<label class="ag">' + ic('piu') + 'Aggiungi un lavoro<input type="file" accept="image/*" data-f="nuovo"></label>' +
         L.map(function (l, n) {
-          return '<div class="lv"><div class="up">' + posto((S.prima || {})[l.id], 'Prima', 'prima:' + n) + posto(l.foto, 'Dopo', 'dopo:' + n) + '</div>' +
+          if (l.via) return tolto('Foto tolta' + (l.titolo ? ': ' + l.titolo : ''), 'foto-si:' + n);
+          return '<div class="lv' + (l.pubblico === false ? ' off' : '') + '"><div class="up">' + posto((S.prima || {})[l.id], 'Prima', 'prima:' + n) + posto(l.foto, 'Dopo', 'dopo:' + n) + '</div>' +
             '<input type="text" data-t="' + n + '" maxlength="80" placeholder="Che lavoro è? Es. Bagno completo" aria-label="Titolo del lavoro" value="' + esc(l.titolo) + '"' + lilla('l:' + l.id) + '>' +
             '<textarea data-d="' + n + '" rows="2" maxlength="600" placeholder="Due righe sul lavoro" aria-label="Due righe sul lavoro"' + lilla('l:' + l.id) + '>' + esc(l.descrizione) + '</textarea>' + emRiga('l:' + l.id) +
-            ((S.prima || {})[l.id] ? '<button type="button" class="tg" data-tp="' + n + '">Togli il «prima»</button>' : '') + (l.nuovo ? '<button type="button" class="tg" data-tl="' + n + '">Togli il lavoro</button>' : '') + '</div>';
+            '<label class="ck"><input type="checkbox" data-pub="' + n + '"' + (l.pubblico === false ? '' : ' checked') + '>I clienti la vedono</label>' +
+            '<div class="az">' + (l === prima ? '<b class="st">' + ic('ste') + 'Prima foto</b>' : l.pubblico === false ? '' : '<button type="button" class="st" data-a="prima:' + n + '">' + ic('ste') + 'Metti per prima</button>') +
+            '<button type="button" class="tg" ' + (l.nuovo ? 'data-tl="' + n + '"' : 'data-a="foto-no:' + n + '"') + '>Togli il lavoro</button>' + ((S.prima || {})[l.id] ? '<button type="button" class="tg" data-tp="' + n + '">Togli il «prima»</button>' : '') + '</div></div>';
         }).join(''),
+      prezzi: PZ.map(function (p, n) {
+          if (p.via) return tolto('Prezzo tolto: ' + p.voce, 'pz-si:' + n);
+          return '<div class="lv"><label class="cp">Il lavoro<input type="text" data-pz="' + n + ':voce" maxlength="120" placeholder="Es. ' + idee()[0] + '" value="' + esc(p.voce) + '"></label>' +
+            '<div class="due"><label class="cp">Prezzo in euro<input type="text" inputmode="decimal" data-pz="' + n + ':testo" placeholder="Es. 6000" value="' + esc(p.testo) + '"></label><label class="cp">Come si conta<select data-pz="' + n + ':unita">' + Object.keys(window.PREZZI_UNITA).map(function (u) { return '<option value="' + u + '"' + (p.unita === u ? ' selected' : '') + '>' + window.PREZZI_UNITA[u] + '</option>'; }).join('') + '</select></label></div>' +
+            '<label class="ck"><input type="checkbox" data-pz="' + n + ':a_partire_da"' + (p.a_partire_da ? ' checked' : '') + '>Scrivi «da» davanti al prezzo</label>' +
+            '<label class="cp">Una riga in più, se vuoi<input type="text" data-pz="' + n + ':nota" maxlength="200" placeholder="Es. ' + (D.tipo === 'professionista' ? 'Diritti di segreteria esclusi' : 'Sanitari e piastrelle esclusi') + '" value="' + esc(p.nota) + '"></label>' +
+            '<div class="az"><button type="button" class="fr" data-a="pz-su:' + n + '" aria-label="Sposta su"' + (n ? '' : ' disabled') + '>' + ic('su') + '</button><button type="button" class="fr" data-a="pz-giu:' + n + '" aria-label="Sposta giù"' + (n < PZ.length - 1 ? '' : ' disabled') + '>' + ic('giu') + '</button><button type="button" class="tg" data-a="pz-no:' + n + '">Togli il prezzo</button></div></div>';
+        }).join('') + (PZ.filter(function (p) { return !p.via; }).length < 40 ? '<button type="button" class="ag" data-a="pz-nuovo">' + ic('piu') + 'Aggiungi un prezzo</button><div class="idee">' + idee().filter(function (t) { return !PZ.some(function (p) { return !p.via && p.voce === t; }); }).map(function (t) { return '<button type="button" data-a="pz-idea:' + idee().indexOf(t) + '">' + t + '</button>'; }).join('') + '</div>' : '<p class="nt">Hai 40 prezzi, il massimo.</p>'),
+      video: '<button type="button" class="ag" data-a="vi-nuovo">' + ic('piu') + 'Aggiungi un video</button>' + VI.map(function (v, n) {
+          if (v.via) return tolto('Video tolto' + (v.descrizione ? ': ' + v.descrizione : ''), 'vi-si:' + n);
+          return '<div class="lv"><label class="cp">Il link del video (YouTube o Vimeo)<input type="url" data-vi="' + n + ':video_url" placeholder="https://www.youtube.com/watch?v=…" value="' + esc(v.video_url) + '"></label>' +
+            '<textarea data-vi="' + n + ':descrizione" rows="2" maxlength="600" placeholder="Due righe sul video" aria-label="Due righe sul video">' + esc(v.descrizione) + '</textarea><div class="az"><button type="button" class="tg" data-a="vi-no:' + n + '">Togli il video</button></div></div>';
+        }).join(''),
+      accesa: '<div class="acc' + (spenta() ? ' no' : '') + '"><b>' + (spenta() ? 'La tua pagina è spenta' : 'La tua pagina è accesa') + '</b><p>' + (spenta() ? 'Non esci nelle ricerche. Il gestionale funziona lo stesso.' : D.is_test ? 'Questo è un account di prova: i clienti non la vedono.' : 'I clienti ti trovano nelle ricerche e possono scriverti.') + '</p><button type="button" class="bt ' + (spenta() ? 'o' : 'sp') + '" data-a="' + (spenta() ? 'accendi' : 'spegni') + '">' + (spenta() ? 'Accendi la pagina' : 'Spegni la pagina') + '</button></div>',
       sez: sez.map(function (s, n) { var nome = window.SN_SEZIONI.filter(function (x) { return x[0] === s[0]; })[0][1]; return '<div class="sz' + (s[1] ? '' : ' off') + '"><span>' + esc(nome) + '</span><button type="button" data-m="' + n + ',-1" aria-label="Sposta su ' + esc(nome) + '"' + (n ? '' : ' disabled') + '>' + ic('su') + '</button><button type="button" data-m="' + n + ',1" aria-label="Sposta giù ' + esc(nome) + '"' + (n < sez.length - 1 ? '' : ' disabled') + '>' + ic('giu') + '</button>' + (s[0] === 'rec' ? '<button type="button" class="on" disabled>Fissa</button>' : '<button type="button" class="on" data-o="' + n + '">' + (s[1] ? 'Si vede' : 'Nascosta') + '</button>') + '</div>'; }).join(''),
       testi: '<label class="fld">Nome<input type="text" data-i="nome" maxlength="80" value="' + esc(D.nome_attivita || D.nome) + '"></label><label class="fld">Una frase su di te<input type="text" data-i="frase" maxlength="90" placeholder="Es. Bagni e facciate a Rieti da 20 anni" value="' + esc(S.frase) + '"' + lilla('frase') + '></label>' + emRiga('frase') + '<label class="fld">Chi siamo<textarea data-i="descrizione" maxlength="3000"' + lilla('chi') + '>' + esc(D.descrizione) + '</textarea></label>' + emRiga('chi')
     };
     var sc = document.querySelector('.g.on .sc'), sx = sc ? sc.scrollLeft : 0, on = document.querySelector('.g.on'), gy = on ? on.scrollTop : 0, py = $('pan').scrollTop;
-    $('tabs').innerHTML = TAB.map(function (t) { return '<button type="button" role="tab" data-tab="' + t[0] + '" aria-selected="' + (t[0] === tab) + '">' + t[1] + '</button>'; }).join('');
+    $('tabs').innerHTML = TAB.map(function (t) { return '<button type="button" role="tab" data-tab="' + t[0] + '" aria-selected="' + (t[0] === tab) + '">' + (t[0] === 'accesa' && spenta() ? 'Spenta' : t[1]) + '</button>'; }).join('');
     $('gg').innerHTML = TAB.map(function (t) { return '<section class="g' + (t[0] === tab ? ' on' : '') + '" data-g="' + t[0] + '"><h2>' + t[2] + '</h2>' + H[t[0]] + '</section>'; }).join('');
     sc = document.querySelector('.g.on .sc'); if (sc) sc.scrollLeft = sx; on = document.querySelector('.g.on'); if (on) on.scrollTop = gy; $('pan').scrollTop = py;
   }
@@ -134,7 +169,8 @@
     if (b.id === 'guarda' || b.id === 'modifica') { document.body.classList.toggle('ved', b.id === 'guarda'); manda('su'); return; }
     if (b.id === 'pubblica') { pubblica(); return; }
     if (d.em) { var k = b.closest('[data-emk]').dataset.emk; if (d.em === 'si') emUsa(k); else if (d.em === 'no') { delete EM[k]; disegnaEm({ k: k }); } else emChiedi(k, d.em === 'altra'); return; }
-    if (d.tab) { tab = d.tab; pannello(); $('gg').querySelector('.g.on').scrollTop = 0; var z = $('tabs').querySelector('[aria-selected=true]'); $('tabs').scrollLeft = z.offsetLeft - ($('tabs').clientWidth - z.offsetWidth) / 2; return; }
+    if (d.tab) { tab = d.tab; pannello(); $('gg').querySelector('.g.on').scrollTop = 0; $('pan').scrollTop = 0; if (parte()) manda(parte()); centra(); return; }
+    if (d.a) { fai(d.a.split(':')[0], +d.a.split(':')[1]); return; }
     var vai = 'su';
     if (d.st) { var s = window.SITO_STILI.filter(function (x) { return x.k === d.st; })[0]; S.colore = s.colore; S.car = s.carattere; }
     else if (d.k) S[d.k] = d.x;
@@ -146,8 +182,26 @@
     pannello(); cambiato(vai);
   });
 
+  /* i pulsanti di foto, prezzi, video e pagina accesa/spenta (22 dic 2026) */
+  function fai(che, n) {
+    var vai = /^pz/.test(che) ? 'prezzi' : /^vi/.test(che) ? 'video' : 'lavori', fuoco = '';
+    if (che === 'accendi' || che === 'spegni') { chiediVetrina(che === 'accendi'); return; }
+    if (che === 'foto-no') L[n].via = true; else if (che === 'foto-si') L[n].via = false;
+    else if (che === 'prima') { var l = L.splice(n, 1)[0]; l.ordine = L.reduce(function (x, y) { return Math.max(x, +y.ordine || 0); }, 0) + 1; l.toccato = true; L.unshift(l); setTimeout(function () { document.querySelector('.g.on').scrollTop = 0; $('pan').scrollTop = 0; }, 0); }
+    else if (che === 'pz-nuovo' || che === 'pz-idea') { PZ.push({ nuovo: true, voce: che === 'pz-idea' ? idee()[n] : '', testo: '', prezzo: NaN, unita: 'lavoro', a_partire_da: true, nota: '' }); fuoco = '[data-pz="' + (PZ.length - 1) + (che === 'pz-idea' ? ':testo"]' : ':voce"]'); }
+    else if (che === 'pz-no') { if (PZ[n].nuovo) PZ.splice(n, 1); else PZ[n].via = true; } else if (che === 'pz-si') PZ[n].via = false;
+    else if (che === 'pz-su' || che === 'pz-giu') { var j = n + (che === 'pz-su' ? -1 : 1), p = PZ[n]; PZ[n] = PZ[j]; PZ[j] = p; pzMossi = true; }
+    else if (che === 'vi-nuovo') { VI.unshift({ nuovo: true, video_url: '', descrizione: '' }); fuoco = '[data-vi="0:video_url"]'; }
+    else if (che === 'vi-no') { if (VI[n].nuovo) VI.splice(n, 1); else VI[n].via = true; } else if (che === 'vi-si') VI[n].via = false;
+    pannello(); cambiato(fuoco ? '' : vai);
+    if (fuoco) { var e = document.querySelector(fuoco); e.focus({ preventScroll: true }); e.closest('.lv').scrollIntoView({ block: 'center' }); }
+  }
+
   var tt; document.addEventListener('input', function (ev) {
-    var t = ev.target, d = t.dataset; if (!D) return;
+    var t = ev.target, d = t.dataset, q; if (!D) return;
+    if (d.pub) { L[d.pub].pubblico = t.checked; L[d.pub].toccato = true; pannello(); cambiato('lavori'); return; }
+    if (d.pz) { q = d.pz.split(':'); var p = PZ[q[0]]; p[q[1]] = t.type === 'checkbox' ? t.checked : t.value; if (q[1] === 'testo') p.prezzo = window.prezzoLeggi(t.value); p.toccato = true; clearTimeout(tt); tt = setTimeout(function () { cambiato('prezzi'); }, 400); sporco = true; stato(); return; }
+    if (d.vi) { q = d.vi.split(':'); VI[q[0]][q[1]] = t.value; VI[q[0]].toccato = true; clearTimeout(tt); tt = setTimeout(function () { cambiato('video'); }, 400); sporco = true; stato(); return; }
     if (d.i === 'frase') S.frase = t.value.trim(); else if (d.i === 'nome') D.nome_attivita = t.value; else if (d.i === 'descrizione') D.descrizione = t.value;
     else if (d.t) { L[d.t].titolo = t.value; L[d.t].toccato = true; } else if (d.d) { L[d.d].descrizione = t.value; L[d.d].toccato = true; } else return;
     /* «scrivimelo» diventa «sistemalo» appena c'e' qualcosa di scritto */
@@ -176,7 +230,7 @@
     try {
       var u = await carica(file);
       if (f === 'cop') { D.personalizzazione = Object.assign({}, D.personalizzazione, { banner_url: u, banner_pos: null }); D._cop = true; if (S.alto === 'colore') S.alto = 'foto'; }
-      else if (f === 'nuovo') L.unshift({ id: 'nuovo-' + Date.now(), foto: u, titolo: '', descrizione: '', nuovo: true });
+      else if (f === 'nuovo') L.unshift({ id: 'nuovo-' + Date.now(), foto: u, titolo: '', descrizione: '', nuovo: true, ordine: maxOrdine() });
       else if (p[0] === 'prima') { S.prima = Object.assign({}, S.prima); S.prima[lav.id] = u; }
       else { lav.foto = u; lav.fotoNuova = true; }
       dico('Foto messa'); inCorso--; pannello(); cambiato(f === 'cop' ? 'su' : 'lavori');
@@ -189,20 +243,43 @@
     if (salvo || inCorso || !sporco) return;
     var nome = String(D.nome_attivita || '').trim();
     if (!nome && D._nome) { dico('Manca il nome dell’impresa', true); return; }
+    /* prima di scrivere si guarda che prezzi e video siano interi: se no si salverebbe a meta' */
+    PZ = PZ.filter(function (p) { return !pzVuoto(p); }); VI = VI.filter(function (v) { return !(v.nuovo && viVuoto(v)); });
+    var male = PZ.filter(function (p) { return !p.via && !pzBuono(p); })[0];
+    if (male) { tab = 'prezzi'; pannello(); dico(String(male.voce || '').trim().length < 2 ? 'Scrivi che lavoro è, vicino al prezzo' : 'Scrivi il prezzo di «' + male.voce.trim() + '» solo coi numeri, per esempio 6000', true); punta('[data-pz="' + PZ.indexOf(male) + (String(male.voce || '').trim().length < 2 ? ':voce"]' : ':testo"]')); return; }
+    male = VI.filter(function (v) { return !v.via && (v.nuovo || v.toccato) && !viBuono(v); })[0];
+    if (male) { tab = 'video'; pannello(); dico('Questo link non va: copia quello di un video YouTube o Vimeo', true); punta('[data-vi="' + VI.indexOf(male) + ':video_url"]'); return; }
     clearTimeout(tt); salvo = true; stato();
     try {
       /* prima i lavori: un «prima» si aggancia all'id vero della foto */
       for (var i = L.length - 1; i >= 0; i--) {
         var l = L[i];
-        if (l.nuovo) {
-          var n = await riga(sb.from('lavori_foto').insert({ owner_id: uid, foto: l.foto, titolo: String(l.titolo || '').trim(), descrizione: String(l.descrizione || '').trim(), pubblico: true, ordine: maxOrdine() }).select('*'), 'il lavoro nuovo');
+        if (l.via) { await togli(sb.from('lavori_foto').delete().eq('id', l.id).eq('owner_id', uid), 'le foto'); if (S.prima) delete S.prima[l.id]; L.splice(i, 1); }
+        else if (l.nuovo) {
+          var n = await riga(sb.from('lavori_foto').insert({ owner_id: uid, foto: l.foto, titolo: String(l.titolo || '').trim(), descrizione: String(l.descrizione || '').trim(), pubblico: l.pubblico !== false, ordine: l.ordine != null ? +l.ordine : maxOrdine() }).select('*'), 'il lavoro nuovo');
           if (S.prima && S.prima[l.id]) { S.prima[n.id] = S.prima[l.id]; delete S.prima[l.id]; }
           var ek = EM['l:' + l.id]; if (ek) { delete EM[ek.k]; ek.k = 'l:' + n.id; EM[ek.k] = ek; }
           L[i] = n;
         } else if (l.toccato || l.fotoNuova) {
-          await riga(sb.from('lavori_foto').update({ titolo: String(l.titolo || '').trim(), descrizione: String(l.descrizione || '').trim(), foto: l.foto }).eq('id', l.id).eq('owner_id', uid).select('id'), 'le foto');
+          await riga(sb.from('lavori_foto').update({ titolo: String(l.titolo || '').trim(), descrizione: String(l.descrizione || '').trim(), foto: l.foto, pubblico: l.pubblico !== false, ordine: +l.ordine || 0 }).eq('id', l.id).eq('owner_id', uid).select('id'), 'le foto');
           l.toccato = l.fotoNuova = false;
         }
+      }
+      /* i prezzi: prima quelli tolti (il tetto di 40 lo conta il database), poi gli altri */
+      for (i = PZ.length - 1; i >= 0; i--) if (PZ[i].via) { await togli(sb.from('prezzi_impresa').delete().eq('id', PZ[i].id).eq('owner_id', uid), 'i prezzi'); PZ.splice(i, 1); }
+      var ultimo = PZ.reduce(function (x, p) { return p.nuovo ? x : Math.max(x, +p.ordine || 0); }, -1);
+      for (i = 0; i < PZ.length; i++) {
+        var p = PZ[i], ord = pzMossi ? i : p.nuovo ? ++ultimo : +p.ordine || 0;
+        if (!p.nuovo && !p.toccato && ord === (+p.ordine || 0)) continue;
+        var r1 = { voce: p.voce.trim(), prezzo: p.prezzo, unita: p.unita, a_partire_da: !!p.a_partire_da, nota: String(p.nota || '').trim() || null, ordine: ord };
+        PZ[i] = prezzo(await riga(p.nuovo ? sb.from('prezzi_impresa').insert(r1).select('*') : sb.from('prezzi_impresa').update(r1).eq('id', p.id).eq('owner_id', uid).select('*'), 'i prezzi'));
+      }
+      pzMossi = false;
+      for (i = VI.length - 1; i >= 0; i--) {
+        var v = VI[i], r2 = { video_url: String(v.video_url || '').trim(), descrizione: String(v.descrizione || '').trim() };
+        if (v.via) { await togli(sb.from('video_lavori').delete().eq('id', v.id).eq('impresa_id', D.id), 'i video'); VI.splice(i, 1); }
+        else if (v.nuovo) VI[i] = await riga(sb.from('video_lavori').insert(Object.assign({ impresa_id: D.id }, r2)).select('*'), 'i video');
+        else if (v.toccato) VI[i] = await riga(sb.from('video_lavori').update(r2).eq('id', v.id).eq('impresa_id', D.id).select('*'), 'i video');
       }
       /* si riparte da quello che c'e' ADESSO nel database: il pannello puo' aver salvato altro */
       var ora = await riga(sb.from('imprese').select('personalizzazione').eq('id', D.id), 'il profilo');
@@ -213,10 +290,14 @@
       if (String(D.descrizione || '').trim() !== D._descr) agg.descrizione = String(D.descrizione || '').trim();
       await riga(sb.from('imprese').update(agg).eq('id', D.id).select('id'), 'il profilo');
       D.personalizzazione = P; D._cop = false; D._nome = nome || D._nome; D._descr = String(D.descrizione || '').trim();
-      LILLA = {}; sporco = false; dico('Fatto: la tua scheda è online'); segna('pubblicata');
+      LILLA = {}; sporco = false; dico(spenta() ? 'Salvato. La pagina è spenta: i clienti non la vedono' : D.is_test ? 'Salvato' : 'Fatto: la tua pagina è online'); segna('pubblicata');
     } catch (e) { dico(e.message || 'Non sono riuscito a salvare. Riprova.', true); }
     salvo = false; stato(); pannello(); manda();
   }
+  async function togli(q, che) { var r = await q; if (r.error) { console.error(che, r.error); throw new Error('Non sono riuscito a togliere ' + che + '. Riprova.'); } }
+  function punta(sel) { var e = document.querySelector(sel); if (e) { e.focus({ preventScroll: true }); e.closest('.lv').scrollIntoView({ block: 'center' }); } }
+  /* il prezzo si scrive come testo («1.500», «35,50») e si tiene anche come numero */
+  function prezzo(p) { p.prezzo = Number(p.prezzo); p.testo = String(p.prezzo).replace('.', ','); return p; }
   /* chi ha usato «Metti per prima» ha ordini sopra lo zero: il lavoro nuovo deve comunque venire in cima */
   function maxOrdine() { var m = L.reduce(function (x, l) { return Math.max(x, +l.ordine || 0); }, 0); return m ? m + 1 : 0; }
   /* «Pannello» con modifiche non pubblicate: la finestra nostra al posto di quella di Chrome */
@@ -230,6 +311,23 @@
     if (u === 'via') { sporco = false; location.href = $('ind').href; }
     else if (u === 'pub') { if (inCorso) { dico('Aspetta: la foto si sta ancora caricando', true); return; } await pubblica(); if (!sporco) location.href = $('ind').href; }
   });
+  /* pagina accesa / spenta: vale subito, quindi si chiede (le parole di js/pannelli-contatore.js) */
+  var dlv = document.createElement('dialog'); dlv.className = 'esci'; dlv.setAttribute('aria-labelledby', 'vet-t'); document.body.appendChild(dlv);
+  function chiediVetrina(accendi) {
+    dlv.innerHTML = accendi ? '<h2 id="vet-t">Accendi la tua pagina?</h2><p>Esci nelle ricerche e i clienti possono scriverti. È gratis.</p><button type="button" class="bt o" data-u="si">Accendi la pagina</button><button type="button" class="bt" data-u="no">Lascia stare</button>'
+      : '<h2 id="vet-t">Spegni la tua pagina?</h2><p>Sparisci dalle ricerche e il codice sul cartellone non porta più da te. Foto, recensioni e messaggi restano, e il gestionale funziona come prima.</p><button type="button" class="bt" data-u="no">Lasciala accesa</button><button type="button" class="bt via" data-u="si">Spegni la pagina</button>';
+    dlv.dataset.su = accendi ? '1' : ''; dlv.showModal();
+  }
+  dlv.addEventListener('click', async function (e) {
+    var u = e.target.dataset.u; if (!u) return; dlv.close(); if (u !== 'si') return;
+    var su = dlv.dataset.su === '1';
+    try {
+      var r = await riga(sb.from('imprese').update({ vetrina_attiva: su }).eq('id', D.id).select('vetrina_attiva'), 'la modifica'); D.vetrina_attiva = r.vetrina_attiva;
+      var senza = su && (!String(D.citta || '').trim() || !(String(D.mestiere || '').trim() || (Array.isArray(D.mestieri) && D.mestieri.filter(Boolean).length) || String(D.tipo_professionista || '').trim()));
+      dico(!su ? 'La tua pagina è spenta' : senza ? 'Pagina accesa. Mancano mestiere o città: scrivili in «Completa il tuo profilo»' : 'La tua pagina è accesa');
+    } catch (x) { dico('Non sono riuscito a cambiarla. Riprova fra un minuto.', true); }
+    stato(); pannello();
+  });
   window.addEventListener('beforeunload', function (e) { if (sporco) { e.preventDefault(); e.returnValue = ''; } });
 
   /* ---- partenza ---- */
@@ -241,10 +339,15 @@
     if (!r.data || !r.data.length) { fermo('Con questo account non c’è una scheda impresa.', '/iscriviti', 'Iscriviti gratis'); return; }
     D = r.data[0]; D._nome = String(D.nome_attivita || '').trim(); D._descr = String(D.descrizione || '').trim(); $('ind').href = '/' + (PAN[D.tipo] || PAN.impresa);
     var s = (D.personalizzazione || {}).scheda; S = s && typeof s === 'object' ? JSON.parse(JSON.stringify(s)) : {};
-    var f = await sb.from('lavori_foto').select('*').eq('owner_id', uid).eq('pubblico', true).order('ordine', { ascending: false }).order('created_at', { ascending: false });
+    var f = await sb.from('lavori_foto').select('*').eq('owner_id', uid).order('ordine', { ascending: false }).order('created_at', { ascending: false });
     if (f.error) { fermo('Non riesco a caricare le tue foto. Controlla la connessione.', location.pathname, 'Riprova'); return; }
-    L = (f.data || []).filter(function (l) { return /^https?:\/\//i.test(l.foto || ''); });
-    pannello(); stato(); $('velo').hidden = true; segna('aperta');
+    L = f.data || [];   /* 22 dic 2026: anche le nascoste e le righe rimaste senza foto, cosi' si possono togliere */
+    var q = await Promise.all([sb.from('prezzi_impresa').select('*').eq('owner_id', uid).order('ordine', { ascending: true }).order('created_at', { ascending: true }), sb.from('video_lavori').select('*').eq('impresa_id', D.id).order('created_at', { ascending: false })]);
+    if (q[0].error || q[1].error) { fermo('Non riesco a caricare prezzi e video. Controlla la connessione.', location.pathname, 'Riprova'); return; }
+    PZ = (q[0].data || []).map(prezzo); VI = q[1].data || [];
+    /* dal pannello e da Emilia si arriva gia' nel posto giusto: #foto, #prezzi, #video, #accesa */
+    var h = location.hash.slice(1); if (TAB.some(function (t) { return t[0] === h; })) tab = h;
+    pannello(); stato(); $('velo').hidden = true; centra(); segna('aperta');
     $('scheda').src = '/profilo-impresa.html?id=' + encodeURIComponent(D.id) + '&crea=1';
   }
   var via = false;

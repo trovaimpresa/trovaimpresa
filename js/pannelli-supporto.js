@@ -10,12 +10,68 @@
 // === ANTEPRIMA PUBBLICA: iframe del profilo pubblico dell'utente loggato ===
 function caricaAnteprima() {
   if (!impresaCorrente || impresaCorrente.id == null) return;
-  const url = 'profilo-impresa.html?id=' + encodeURIComponent(impresaCorrente.id);
-  const ifr = document.getElementById('anteprima-iframe');
-  if (ifr && ifr.getAttribute('src') !== url) ifr.src = url;
-  const nt = document.getElementById('anteprima-newtab');
-  if (nt) nt.href = url;
+  const base = 'profilo-impresa.html?id=' + encodeURIComponent(impresaCorrente.id);
+  anteprimaNascosta().then(function (perche) {
+    /* pagina che i clienti non vedono (spenta, di prova, email da confermare): la scheda
+       pubblica direbbe «non e' piu' disponibile». La si mostra lo stesso, coi dati dati da
+       qui (?crea=1, come in crea-profilo.html), e lo si dice. 22 dic 2026 */
+    const url = perche ? base + '&crea=1' : base;
+    const ifr = document.getElementById('anteprima-iframe');
+    if (ifr && ifr.getAttribute('src') !== url) ifr.src = url;
+    const nt = document.getElementById('anteprima-newtab');
+    if (nt) { nt.href = base; nt.style.setProperty('display', perche ? 'none' : '', perche ? 'important' : ''); }
+    anteprimaAvviso(perche);
+  });
 }
+/* '' = i clienti la vedono; se no la frase da mostrare. Si chiede alla stessa vista che usano
+   le ricerche e la scheda (imprese_pubbliche): cosi' la risposta e' sempre quella vera. */
+async function anteprimaNascosta() {
+  try {
+    const { data, error } = await sb.from('imprese_pubbliche').select('id').eq('id', impresaCorrente.id);
+    if (error || (data && data.length)) return '';
+    const { data: mie } = await sb.from('imprese').select('*').eq('id', impresaCorrente.id).limit(1);
+    const io = (mie && mie[0]) || impresaCorrente;
+    if (io.vetrina_attiva === false) return 'La tua pagina è spenta: i clienti non la vedono.';
+    if (io.is_test) return 'Questo è un account di prova: i clienti non vedono questa pagina.';
+    if (!io.email_confermata) return 'I clienti non la vedono ancora: conferma la tua email.';
+    return 'I clienti non vedono questa pagina.';
+  } catch (e) { return ''; }
+}
+function anteprimaAvviso(testo) {
+  const wrap = document.getElementById('anteprima-frame-wrap');
+  if (!wrap) return;
+  let a = document.getElementById('anteprima-avviso');
+  /* «Ecco come i clienti vedono…» sopra un avviso che dice il contrario: si spegne */
+  const intro = document.querySelector('#sec-anteprima .profilo-card > p');
+  if (intro) intro.style.display = testo ? 'none' : '';
+  if (!testo) { if (a) a.remove(); return; }
+  if (!a) { a = document.createElement('div'); a.id = 'anteprima-avviso'; wrap.parentNode.insertBefore(a, wrap); }
+  a.style.cssText = 'display:flex;flex-wrap:wrap;align-items:center;gap:12px;background:#a61b1b;color:#fff;border-radius:12px;padding:12px 18px;margin:0 0 14px;font-size:18px;font-weight:700;line-height:1.35';
+  a.textContent = testo;
+  if (/spenta/.test(testo)) {
+    const b = document.createElement('a');
+    b.href = '/crea-profilo.html#accesa'; b.textContent = 'Accendi';
+    b.style.cssText = 'margin-left:auto;background:#ff8800;color:#0a2a4d;border-radius:10px;padding:11px 22px;font-weight:800;text-decoration:none';
+    a.appendChild(b);
+  }
+}
+/* la scheda dentro la cornice dice «sono pronta»: le si danno i dati dell'impresa */
+window.addEventListener('message', async function (ev) {
+  const ifr = document.getElementById('anteprima-iframe');
+  if (!ifr || ev.origin !== location.origin || ev.source !== ifr.contentWindow || !ev.data || ev.data.ti !== 'sn-pronta') return;
+  try {
+    const io = impresaCorrente;
+    const r = await Promise.all([
+      sb.from('imprese').select('*').eq('id', io.id).limit(1),
+      sb.from('lavori_foto').select('*').eq('owner_id', io.user_id).eq('pubblico', true).order('ordine', { ascending: false }).order('created_at', { ascending: false }),
+      sb.from('prezzi_impresa').select('*').eq('owner_id', io.user_id).order('ordine', { ascending: true }).order('created_at', { ascending: true }),
+      sb.from('video_lavori').select('*').eq('impresa_id', io.id).order('created_at', { ascending: false })
+    ]);
+    ifr.contentWindow.postMessage({ ti: 'sn', d: (r[0].data && r[0].data[0]) || io,
+      lavori: (r[1].data || []).filter(l => l.foto).map(l => ({ id: l.id, u: l.foto, titolo: l.titolo || '', descrizione: l.descrizione || '' })),
+      prezzi: r[2].data || [], video: r[3].data || [], vai: '' }, location.origin);
+  } catch (e) { console.error('anteprima:', e); }
+});
 function ricaricaAnteprima() {
   const ifr = document.getElementById('anteprima-iframe');
   if (ifr && ifr.src) { ifr.src = ifr.src; } else { caricaAnteprima(); }

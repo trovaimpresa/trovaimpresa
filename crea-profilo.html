@@ -9,7 +9,7 @@
      fa arrivare su tutte le pagine, qui non devono partire: coprivano il tasto «Pubblica» (visto dal vivo il 21 dic) -->
 <script>window.__barraUnica = 1; window.__menuAree = 1;</script>
 <link rel="icon" href="/favicon.ico">
-<link rel="stylesheet" href="/css/crea-profilo.css?v=3">
+<link rel="stylesheet" href="/css/crea-profilo.css?v=4">
 </head>
 <body>
 <!-- 21 dic 2026 — «CREA IL TUO PROFILO»: l'impresa sceglie stile, colore, foto e ordine della sua scheda.
@@ -19,12 +19,12 @@
   <header class="top">
     <a class="ind" id="ind" href="/pannello-impresa.html" aria-label="Torna al pannello"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Pannello</span></a>
     <img class="lg" src="/img/trovaimpresa-logo-bianco.svg" alt="TrovaImpresa">
-    <h1>Il tuo profilo</h1>
+    <h1>La tua pagina</h1>
     <button type="button" class="bt b" id="guarda">Guarda</button>
     <button type="button" class="bt o" id="pubblica" disabled>Pubblica</button>
   </header>
   <aside class="pan" id="pan"><div class="tabs" role="tablist" id="tabs"></div><div id="gg"></div></aside>
-  <main class="vis"><iframe id="scheda" title="La tua scheda, come la vede il cliente"></iframe>
+  <main class="vis"><div class="spe" id="spe" hidden><span><b>La tua pagina è spenta.</b> I clienti non la vedono.</span><button type="button" class="bt o" data-a="accendi">Accendi</button></div><iframe id="scheda" title="La tua scheda, come la vede il cliente"></iframe>
     <button type="button" class="bt o" id="modifica">Torna a modificare</button></main>
 </div>
 <div class="velo" id="velo"><p>Un attimo…</p></div>
@@ -32,7 +32,10 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/js/foto-upload.js?v=7462540c94"></script>
 <script src="/js/sito-web-comune.js?v=16"></script>
-<script src="/js/scheda-nuova.js?v=2"></script>
-<script src="/js/crea-profilo.js?v=5"></script>
+<!-- le regole dei prezzi e dei link dei video: le stesse dei pannelli -->
+<script src="/js/prezzi-impresa.js"></script>
+<script src="/js/pannelli-lavori.js?v=1"></script>
+<script src="/js/scheda-nuova.js?v=3"></script>
+<script src="/js/crea-profilo.js?v=6"></script>
 </body>
 </html>

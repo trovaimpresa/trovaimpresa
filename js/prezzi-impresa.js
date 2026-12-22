@@ -167,6 +167,8 @@
     return /^\d+(\.\d{1,2})?$/.test(s) ? Number(s) : NaN;
   }
 
+  window.prezzoLeggi = leggiPrezzo;   /* la usa anche «Modifica la tua pagina» (js/crea-profilo.js) */
+
   function pulisciForm() {
     inModifica = null;
     $('pz-voce').value = ''; $('pz-prezzo').value = ''; $('pz-nota').value = '';

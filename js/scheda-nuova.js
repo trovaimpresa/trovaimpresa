@@ -95,7 +95,7 @@
     
     ['card-prezzi-impresa', 'card-video-lavori', 'card-foto-lavori', 'card-mappa-profilo', 'card-certificazioni', 'card-prodotti-marchi', 'card-vetrina-prodotti', 'card-guide-prezzi'].forEach(function (i) { var e = $(i); if (e) new MutationObserver(fasce).observe(e, { attributes: true, attributeFilter: ['style'] }); });
     titolo('card-foto-lavori', prof() ? 'I miei lavori' : 'I nostri lavori'); titolo('card-info', 'Chi siamo'); titolo('recensioni', 'Recensioni');
-    titolo('card-prezzi-impresa', 'I nostri prezzi'); titolo('card-mappa-profilo', 'Dove siamo'); titolo('scrivi-title', '');
+    titolo('card-prezzi-impresa', 'I nostri prezzi'); titolo('card-mappa-profilo', 'Dove siamo'); titolo('card-video-lavori', 'I nostri video'); titolo('scrivi-title', '');
     if (info) { var l = info.querySelector('#info-desc-wrap .info-label'); if (l) l.classList.add('sn-nas'); }
   }
 
@@ -215,7 +215,7 @@
       if (!d || d.tipo === 'negozio' || !window.sitoVariabili) return;
       D = d; var s = (d.personalizzazione || {}).scheda; S = (s && typeof s === 'object') ? s : {};
       document.body.classList.add('sn');
-      monta(); veste(); ordina(); window.snFoto();
+      monta(); veste(); if (window.snExtra) window.snExtra(); ordina(); window.snFoto();
       if (typeof window.adattaNomeHero === 'function') window.adattaNomeHero();
     } catch (e) { console.error('scheda nuova:', e); }
   };
@@ -227,9 +227,13 @@
     document.addEventListener('DOMContentLoaded', function () { document.body.classList.add('sn-crea'); });
     var primo; window.snAnteprima = new Promise(function (r) { primo = r; });
     var foto = function (L) { window.fotoLavori = (L || []).filter(function (l) { return http(l.u); }); window.fotoLavoriUrls = window.fotoLavori.map(function (l) { return l.u; }); };
+    /* 22 dic 2026: anche prezzi e video arrivano dalla pagina madre. Si ridisegnano solo se cambiano,
+       se no i filmati ricomincerebbero a ogni lettera scritta */
+    var visti = {}, metti = function (k, v, fn) { var t = JSON.stringify(v || []); if (visti[k] === t || typeof window[fn] !== 'function') return; visti[k] = t; window[fn](v || []); }, ultimo = null;
+    window.snExtra = function () { if (ultimo) { metti('prezzi', ultimo.prezzi, 'mostraPrezziImpresa'); metti('video', ultimo.video, 'mostraVideoLavori'); } };
     window.addEventListener('message', function (ev) {
       if (ev.origin !== location.origin || ev.source !== window.parent || !ev.data || ev.data.ti !== 'sn') return;
-      var m = ev.data; window._snLavori = m.lavori;
+      var m = ultimo = ev.data; window._snLavori = m.lavori;
       if (primo) { primo(m.d); primo = null; if (!D) return; }
       if (!D) return;
       foto(m.lavori);

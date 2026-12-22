@@ -6,8 +6,13 @@
    «sembravano di poca importanza». Adesso stanno in DUE riquadri grandi
    affiancati, con dentro un elenco che scorre, come «Crescere» (Forum + Lavoro):
      1. I TUOI CLIENTI   preventivi · messaggi · contatti · visite · Emilia
-     2. LA TUA VETRINA   foto · prezzi · recensioni (+ chiedi) · QR · personalizza
-                         · fai conoscere · visibile · scheda pubblica
+     2. LA TUA VETRINA   guarda la tua pagina · modifica la tua pagina · recensioni · QR
+   22 dic 2026 (deciso con Alex): foto, prezzi, video e pagina accesa/spenta si
+   fanno dentro «Modifica la tua pagina» (crea-profilo.html); «Personalizza
+   pannello» sta sulla copertina; «Visibile nella tua citta'» e' diventata il
+   pulsante «Cerca nella tua citta'» nella riga delle visite. Le sezioni vecchie
+   (sec-foto-lavori, sec-prezzi, sec-video) restano nella pagina ma chi le chiama
+   finisce in crea-profilo.html: vedi DENTRO_PAGINA qui sotto.
    Le cose che portano lavoro hanno il numero GRANDE e il colore:
    rosso se un cliente aspetta, arancione per contatti e visite.
 
@@ -52,6 +57,9 @@
     '.hr-r.largo{flex-wrap:wrap}.hr-r.largo .hr-btns{flex:0 0 100%;justify-content:flex-start;padding-left:80px}',
     '.hr-url{display:block;font-size:16px;color:#a9c9f5;word-break:break-all;margin-top:4px;text-decoration:underline}',
     '@media(max-width:600px){.hr{padding:20px 14px}.hr-testa h3{font-size:1.7rem}.hr-r{flex-wrap:wrap;padding:14px}.hr-n{font-size:40px;min-width:52px}.hr-btns,.hr-r.largo .hr-btns{flex:0 0 100%;padding-left:0}.hr-b{flex:1;text-align:center}.hr-lista{max-height:560px}.hr-ic{display:none}.hr-r.largo .hr-btns{padding-left:0}}',
+    /* «Personalizza pannello»: a sinistra di «Modifica copertina»; mentre si trascina la foto sparisce con gli altri */
+    '.dash-foto-personalizza{right:226px;bottom:16px}.dash-cover.in-riposizione .dash-foto-personalizza{display:none}',
+    '@media(max-width:768px){.dash-foto-personalizza{right:10px;bottom:106px}}',
     /* le carte vecchie: nascoste (non cancellate) */
     '#ho-z2 > #ho-oggi-riga,#ho-z2 > #ho-coppia,#ho-z2 > #cr-card,#ho-z2 > .dash-stats,#ho-z2 > .dash-quick-grid{display:none !important}',
     '#ho-tutto #ho-z2 > .ho-tit{display:none}'
@@ -100,7 +108,12 @@
   var rVis = riga('vis', '👀'); rVis.classList.add('arancio', 'largo'); rVis.style.cursor = 'default';
   var bv = rVis.querySelector('.hr-btns');
   bv.appendChild(btn('Copia il messaggio', 'pieno', clic(function () { var c = $('#cv-card .cv-btns'); return c && c.children[0]; })));
-  bv.appendChild(btn('Vedi dove compari', '', clic(function () { var c = $('#cv-card .cv-btns'); return c && c.children[2]; })));
+  var bDove = btn('Vedi dove compari', '', clic(function () { var c = $('#cv-card .cv-btns'); return c && c.children[2]; }));
+  /* era la riga «Visibile nella tua citta'»: la ricerca del sito, gia' sulla sua citta' */
+  var CERCA = { impresa: 'cerca-imprese.html', artigiano: 'cerca-artigiani.html', professionista: 'cerca-professionisti.html' };
+  function suaCitta() { try { return String(impresaCorrente.citta || '').trim(); } catch (e) { return ''; } }
+  var bCerca = btn('Cerca nella tua città', '', function () { window.open('/' + (CERCA[impresaCorrente.tipo] || CERCA.impresa) + '?citta=' + encodeURIComponent(suaCitta()), '_blank', 'noopener'); });
+  bv.appendChild(bDove); bv.appendChild(bCerca);
   var rEm = riga('em', 'E', 'em'); rEm.addEventListener('click', clic(function () { return carta('supporto'); }));
   rEm.querySelector('.hr-btns').appendChild(btn('Chiedi a Emilia', '', clic(function () { return carta('supporto'); })));
   [rPrev, rMsg, rCon, rVis, rEm].forEach(function (r) { L1.appendChild(r); });
@@ -119,25 +132,36 @@
      «Modifica la tua pagina» = crea-profilo.html, prima «Crea il tuo profilo» */
   var rAnt = rigaCarta('anteprima', '👀', 'Guarda la tua pagina', 'Come la vedono i clienti', 'Guardala');
   rAnt.querySelector('.hr-b').classList.add('pieno');
-  var rCrea = rigaCarta('crea-profilo', '✨', 'Modifica la tua pagina', 'Colori, foto, prima e dopo', 'Modifica');
-  var rFoto = rigaCarta('foto-lavori', '📷', 'Foto dei lavori', '', 'Carica foto');
-  rFoto.querySelector('.hr-n').style.display = '';
-  var rPrez = rigaCarta('prezzi', '💶', 'I tuoi prezzi', 'Quanto costano i tuoi lavori', 'Apri');
+  var rCrea = rigaCarta('crea-profilo', '✨', 'Modifica la tua pagina', 'Foto, prezzi, video, colori', 'Modifica');
   var rRec = riga('rec', '⭐'); rRec.classList.add('largo'); rRec.style.cursor = 'default';
   var br = rRec.querySelector('.hr-btns');
   br.appendChild(btn('Chiedila su WhatsApp', 'wa', clic('#cr-wa')));
   br.appendChild(btn('Copia il messaggio', '', clic('#cr-copia')));
   br.appendChild(btn('Vedi le mie recensioni', '', clic(function () { return carta('recensioni'); })));
   var rQr = rigaCarta('qr-profilo', '🔲', 'QR Code profilo', 'Adesivo per il cantiere, biglietti, furgone', 'Apri');
-  var rPers = rigaCarta('personalizza-pannello', '🎨', 'Personalizza pannello', 'Colori, nome, copertina', 'Apri');
-  var rVid = rigaCarta('video-azienda', '🎬', 'Fai conoscere la tua azienda', 'Un video sulla tua scheda', 'Apri');
-  var rVisib = riga('visibile', '📍'); rVisib.querySelector('.hr-n').style.display = 'none';
-  rVisib.addEventListener('click', clic('#card-visibile'));
-  rVisib.querySelector('.hr-btns').appendChild(btn('Apri', '', clic('#card-visibile')));
-  var rSch = riga('scheda', '🌐'); rSch.querySelector('.hr-n').style.display = 'none';
-  rSch.addEventListener('click', clic('#card-vetrina'));
-  rSch.querySelector('.hr-btns').appendChild(btn('Cambia', '', clic('#card-vetrina')));
-  [rAnt, rCrea, rFoto, rPrez, rRec, rQr, rPers, rVid, rVisib, rSch].forEach(function (r) { L2.appendChild(r); });
+  [rAnt, rCrea, rRec, rQr].forEach(function (r) { L2.appendChild(r); });
+
+  /* ---------- «Personalizza pannello» sulla copertina, accanto a «Modifica copertina» ---------- */
+  var cop = document.getElementById('btn-copertina');
+  if (cop && carta('personalizza-pannello')) {
+    var bp = document.createElement('button'); bp.type = 'button'; bp.id = 'btn-personalizza'; bp.className = 'dash-foto-btn dash-foto-personalizza';
+    bp.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span>Personalizza pannello</span>';
+    bp.addEventListener('click', clic(function () { return carta('personalizza-pannello'); }));
+    cop.parentNode.insertBefore(bp, cop);
+  }
+
+  /* ---------- foto, prezzi e video: chiunque li apra (Emilia, spunta blu, scheda completa, link vecchi) ---------- */
+  var DENTRO_PAGINA = { 'foto-lavori': 'foto', prezzi: 'prezzi', video: 'video' };
+  if (typeof window.showSection === 'function' && !window.showSection.__pagina) {
+    var primaSez = window.showSection;
+    window.showSection = function (id) {
+      if (DENTRO_PAGINA[id]) { window.location.href = '/crea-profilo.html#' + DENTRO_PAGINA[id]; return; }
+      return primaSez.apply(this, arguments);
+    };
+    window.showSection.__pagina = true; window.showSection.__prezzi = true;
+    /* il pannello si e' gia' aperto su un indirizzo vecchio (…#foto-lavori) */
+    if (DENTRO_PAGINA[location.hash.slice(1)]) window.location.replace('/crea-profilo.html#' + DENTRO_PAGINA[location.hash.slice(1)]);
+  }
 
   /* ---------- i numeri: copiati dalle carte vecchie ---------- */
   function scrivi(r, n, titolo, sotto, rosso) {
@@ -193,20 +217,17 @@
     var em = numBadge('ti-num-card'); if (em > 0) { put(rEm.querySelector('small'), 'Hai ' + em + (em === 1 ? ' messaggio' : ' messaggi') + ' da TrovaImpresa'); rEm.classList.add('rosso'); } else rEm.classList.remove('rosso');
 
     /* vetrina */
-    var f = parseInt(testo($('#dash-stat-foto')), 10) || 0;
-    scrivi(rFoto, f, 'Foto dei lavori', f > 0 ? (f === 1 ? 'foto caricata' : 'foto caricate') : 'Ancora nessuna foto: i clienti scelgono chi mostra i lavori');
+    var spenta = /spenta/i.test(testo($('#card-vetrina .dash-quick-label')));
+    put(rCrea.querySelector('small'), spenta ? 'È spenta: i clienti non la vedono' : 'Foto, prezzi, video, colori');
+    rCrea.classList.toggle('rosso', spenta);
     var nr = parseInt(testo($('#dash-stat-recensioni')), 10) || 0, voto = testo($('#stat-rating'));
     scrivi(rRec, nr, 'Le tue recensioni', nr > 0 ? ('Voto medio ' + voto + ' · chiedine un\u2019altra a chi hai gi\u00e0 servito') : 'Chiedi una recensione a chi hai gi\u00e0 servito');
-    var vl = testo($('#card-visibile-label')) || 'Visibile nella tua citt\u00e0';
-    put(rVisib.querySelector('b'), vl); put(rVisib.querySelector('small'), testo($('#card-visibile .dash-quick-sub')) || 'Quante persone ti trovano');
-    var sl = testo($('#card-vetrina .dash-quick-label')) || 'Scheda pubblica';
-    put(rSch.querySelector('b'), sl); put(rSch.querySelector('small'), testo($('#card-vetrina .dash-quick-sub')));
-    rSch.classList.toggle('rosso', /spenta/i.test(sl));
 
     /* le carte che il pannello non ha (es. prezzi in un pannello senza prezzi) non si mostrano */
-    [[rAnt, 'anteprima'], [rCrea, 'crea-profilo'], [rPrez, 'prezzi'], [rQr, 'qr-profilo'], [rPers, 'personalizza-pannello'], [rVid, 'video-azienda'], [rFoto, 'foto-lavori']].forEach(function (x) { x[0].style.display = carta(x[1]) ? '' : 'none'; });
-    rSch.style.display = $('#card-vetrina') ? '' : 'none';
-    rVisib.style.display = $('#card-visibile') ? '' : 'none';
+    [[rAnt, 'anteprima'], [rCrea, 'crea-profilo'], [rQr, 'qr-profilo']].forEach(function (x) { x[0].style.display = carta(x[1]) ? '' : 'none'; });
+    var cvb = $('#cv-card .cv-btns');
+    bDove.style.display = cvb && cvb.children[2] ? '' : 'none';   /* senza pagina della sua zona il pulsante non faceva niente */
+    bCerca.style.display = suaCitta() ? '' : 'none';
     rVis.style.display = $('#cv-card') ? '' : 'none';
     rRec.querySelector('.hr-btns').style.display = $('#cr-card') ? '' : 'none';
 

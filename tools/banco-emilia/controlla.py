@@ -1,6 +1,6 @@
 import json,re,sys
 g=json.load(open(sys.argv[1]))
-VALIDI=set('richieste recensioni foto messaggi profilo scadenze sitoweb gestionale prezzi anteprima personalizza qr video visibile pubblicita inserzioni forum ricarica rispondi descrizione lavoro subappalti bandi crea'.split())
+VALIDI=set('richieste recensioni foto messaggi profilo scadenze sitoweb gestionale prezzi anteprima personalizza qr video visibile pubblicita inserzioni forum ricarica rispondi descrizione lavoro subappalti bandi crea accesa'.split())
 for x in g:
     r=x.get('errore') or x['risposta']; t=r
     try:

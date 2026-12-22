@@ -22,3 +22,6 @@ Il gestionale (`chat-gestionale.mjs`) è escluso: lavoro a parte.
   Studio Web: si girano insieme alle 100. In `risposte-dopo.json` ci sono 100 + 15
   (13, 43, 44, 49 rifatte dopo gli ultimi ritocchi). «TELEFONATA» sulla 43 è un
   falso allarme: dice che NON può far richiamare.
+- 22 dic 2026 sera: rifatto dopo lo spostamento di foto, prezzi, video e pagina accesa/spenta
+  dentro «Modifica la tua pagina». `domande-pagina.json` = 12 domande in piu' (anche coi nomi
+  vecchi delle card). In `risposte-dopo.json` ci sono 100 + 15 + 12.
