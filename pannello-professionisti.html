@@ -3658,7 +3658,9 @@ function showSection(id, el, fromPopstate) {
 // Anteprima pubblica e Assistenza: il codice e' in /js/pannelli-supporto.js
 function showSectionById(id, fromPopstate) {
   const navItem = [...document.querySelectorAll('.nav-item')].find(n => n.getAttribute('onclick')?.includes(`'${id}'`));
-  if (navItem) showSection(id, navItem, fromPopstate);
+  /* 22 dic 2026: come nel pannello impresa. Prima, senza la voce nel menu, non succedeva NIENTE
+     (morti «Carica le foto» di Emilia e «Leggile» di «Compila il profilo»). */
+  if (document.getElementById('sec-' + id)) showSection(id, navItem || null, fromPopstate);
 }
 
 history.replaceState({goHome: true}, '');
@@ -4848,6 +4850,7 @@ document.addEventListener('DOMContentLoaded', function () {
 <script src="/js/chiedi-recensione.js" defer></script>
 <script src="/js/home-ordine.js?v=7" defer></script>
 <script src="/js/home-riquadri.js?v=5" defer></script>
+<script src="/js/spunta-profilo.js?v=1" defer></script>
 <script src="/js/note-agenda.js?v=2" defer></script>
 <script src="/js/app-invito.js" defer></script>
 <script src="/js/visti-facebook.js?v=2" defer></script>

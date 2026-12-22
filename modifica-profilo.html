@@ -2451,6 +2451,17 @@ body .prezzo-box,body .seo-box,body .card,body .nol-card,body .piano-card,body .
     return { nome: d.nome_attivita || d.nome || '', mestiere: d.mestiere || d.categoria || lavori[0] || '',
       citta: (c && c.value) || d.citta || '', lavori: lavori.slice(0, 12) };
   };
+  /* 22 dic 2026 — dalla fascia «Ti manca 1 cosa per la spunta blu» si arriva dritti al campo: #vai-piva, #vai-citta... */
+  (function () {
+    const m = /^#vai-(piva|telefono|citta|mestiere|descrizione)$/.exec(location.hash); if (!m) return;
+    const id = m[1] === 'piva' ? 'f-partita_iva' : 'f-' + m[1];
+    (function aspetta(n) {
+      const c = (typeof impresaData !== 'undefined' && impresaData) &&
+        [...document.querySelectorAll('[id="' + id + '"],[id^="' + id + '-"]')].find(e => e.offsetParent !== null);
+      if (!c) { if (n < 40) setTimeout(() => aspetta(n + 1), 250); return; }
+      setTimeout(() => { c.scrollIntoView({ block: 'center' }); c.style.outline = '4px solid #ff8800'; c.style.outlineOffset = '3px'; try { c.focus({ preventScroll: true }); } catch (e) {} c.addEventListener('change', () => { c.style.outline = ''; }, { once: true }); }, 500);
+    })(0);
+  })();
   if (location.hash === '#emilia-descr') {
     /* aspetta che la pagina abbia letto la scheda, poi Emilia scrive */
     (function aspetta(n) {

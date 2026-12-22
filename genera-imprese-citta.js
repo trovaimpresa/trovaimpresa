@@ -47,7 +47,7 @@ async function fetchImprese(citta) {
   // Adesso: citta' identica, provincia che INIZIA per quel nome (cosi' "Monza"
   // prende ancora "Monza e della Brianza", ma "Enna" non prende "Ravenna").
   const filtro = `or=(citta.ilike."${citta}",provincia.ilike."${citta}*")`;
-  const url = `${SUPABASE_URL}/rest/v1/imprese_pubbliche?select=id,user_id,nome,mestiere,tipo,citta,provincia,valutazione_media,piano,verificata,descrizione,anni_esperienza&${encodeURI(filtro)}&limit=1000`;
+  const url = `${SUPABASE_URL}/rest/v1/imprese_pubbliche?select=id,user_id,nome,mestiere,tipo,citta,provincia,valutazione_media,piano,profilo_completo,descrizione,anni_esperienza&${encodeURI(filtro)}&limit=1000`;
   /* 4 nov 2026: con scadenza, e se la rete non c'e' (giro automatico del
      lunedi', o PC senza rete) si usa dati-imprese.json, la stessa scorta
      di genera-mestiere-citta.js. */
@@ -73,14 +73,15 @@ async function fetchImprese(citta) {
 
 function cardHTML(i) {
   const badge = ''; /* 24 ott 2026: niente piu' targhetta Premium */
-  const verificata = i.verificata
-    ? '<span style="color:#0066ff;font-size:12px;font-weight:700;margin-left:6px;">✓ Verificata</span>' : '';
+  /* 22 dic 2026: la spunta blu «Profilo completo» (js/spunta-profilo.js). Chi non e' completo: niente. */
+  const spunta = i.profilo_completo === true
+    ? '<span style="display:flex;align-items:center;gap:7px;margin:5px 0 3px;font-size:16px;font-weight:700;color:#0a2a4d;"><span style="display:inline-flex;box-sizing:border-box;flex:none;width:26px;height:26px;padding:4px;border-radius:50%;background:#0a2a4d;"><svg viewBox="0 0 24 24" width="100%" height="100%" aria-hidden="true"><path d="M5.5 12.6l4.3 4.3L18.7 7.6" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Profilo completo</span>' : '';
   const rating = i.valutazione_media > 0
     ? `<svg style="width:1.05em;height:1.05em;vertical-align:-.15em;display:inline-block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg> ${Number(i.valutazione_media).toFixed(1)}` : '<svg style="width:1.05em;height:1.05em;vertical-align:-.15em;display:inline-block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg> Nuova';
   const desc = i.descrizione
     ? `<p style="font-size:0.85rem;color:#666;margin:6px 0 0;line-height:1.4;">${esc(String(i.descrizione).slice(0, 300))}${i.descrizione.length > 300 ? '…' : ''}</p>` : '';
   return `    <a href="/profilo-impresa?id=${esc(i.id)}" style="display:block;background:white;border-radius:12px;padding:18px;box-shadow:0 2px 12px rgba(0,0,0,0.07);text-decoration:none;color:#1a1a1a;">
-      <div style="font-weight:700;font-size:1rem;">${esc(i.nome || 'Impresa')}${badge}${verificata}</div>
+      <div style="font-weight:700;font-size:1rem;">${esc(i.nome || 'Impresa')}${badge}${spunta}</div>
       <div style="font-size:0.85rem;color:#555;margin-top:4px;"><svg style="width:1.05em;height:1.05em;vertical-align:-.15em;display:inline-block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 18a1 1 0 0 0 1 1h18a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1z"/><path d="M10 10V5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v5"/><path d="M4 15v-3a6 6 0 0 1 6-6"/><path d="M14 6a6 6 0 0 1 6 6v3"/></svg> ${esc(i.mestiere || i.tipo || 'Edilizia')} · <svg style="width:1.05em;height:1.05em;vertical-align:-.15em;display:inline-block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg> ${esc(i.citta || '')} · ${rating}</div>${desc}
     </a>`;
 }
@@ -270,13 +271,13 @@ function introCitta(citta, imprese, nFoto, nRec) {
   const comuni = [...new Set(imprese.map(i => String(i.citta || '').trim()).filter(c => c && norm(c) !== norm(citta)))];
   const anni = imprese.map(i => Number(i.anni_esperienza)).filter(n => n > 0 && n < 70);
   const media = anni.length >= 2 ? Math.round(anni.reduce((a, b) => a + b, 0) / anni.length) : 0;
-  const ver = imprese.filter(i => i.verificata).length;
+  const ver = imprese.filter(i => i.profilo_completo === true).length;
   const frasi = [];
   frasi.push(`A ${esc(citta)} e provincia, su TrovaImpresa, ci sono <strong>${plurale(imprese.length, 'attività', 'attività')}</strong>${mostra.length ? `: ${elencoE(mostra)}${altriM > 0 ? ` e altri ${altriM} mestieri` : ''}` : ''}.`);
   if (comuni.length) frasi.push(`Oltre che in città, hanno sede a ${elencoE(comuni.slice(0, 5).map(esc))}${comuni.length > 5 ? ` e in altri ${comuni.length - 5} comuni` : ''}.`);
   const extra = [];
   if (media) extra.push(`chi ha indicato gli anni di mestiere ne ha in media ${media}`);
-  if (ver) extra.push(ver === 1 ? '1 è verificata' : `${ver} sono verificate`);
+  if (ver) extra.push(ver === 1 ? '1 ha il profilo completo' : `${ver} hanno il profilo completo`);
   if (nFoto) extra.push(`qui sotto trovi ${plurale(nFoto, 'foto', 'foto')} dei loro lavori`);
   if (nRec) extra.push(`${plurale(nRec, 'recensione', 'recensioni')} di clienti`);
   if (extra.length) frasi.push(extra[0].charAt(0).toUpperCase() + extra[0].slice(1) + (extra.length > 1 ? '; ' + extra.slice(1).join('; ') : '') + '.');

@@ -8,11 +8,11 @@
   <title>Cerca Artigiani Edili nella tua zona — TrovaImpresa</title>
   <!-- 20 dic 2026: le ricerche con ?citta= ecc. non vanno su Google (363 pagine "scansionate ma non indicizzate"). Se il canonical punta ancora a se stessa e ci sono parametri: noindex, follow. Se cerca-imprese ha gia' girato il canonical su /imprese-citta, non si tocca. -->
   <script>(function(){try{if(!location.search)return;var l=document.querySelector('link[rel=canonical]');var p=location.pathname.replace(/\.html$/,'').replace(/\/$/,'');if(l&&l.href.replace(/\/$/,'')!=='https://trovaimpresa.com'+p)return;var m=document.createElement('meta');m.name='robots';m.content='noindex, follow';document.head.appendChild(m);}catch(e){}})();</script>
-  <meta name="description" content="Trova artigiani edili verificati vicino a te: muratori, idraulici, elettricisti, imbianchini e altri 30 mestieri. Confronta recensioni e richiedi preventivi gratuiti.">
+  <meta name="description" content="Trova artigiani edili vicino a te: muratori, idraulici, elettricisti, imbianchini e altri 30 mestieri. Confronta recensioni e richiedi preventivi gratuiti.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="TrovaImpresa">
   <meta property="og:title" content="Cerca Artigiani Edili nella tua zona — TrovaImpresa">
-  <meta property="og:description" content="Artigiani edili verificati vicino a te: confronta recensioni e richiedi preventivi gratuiti.">
+  <meta property="og:description" content="Artigiani edili vicino a te: confronta recensioni e richiedi preventivi gratuiti.">
   <meta property="og:url" content="https://trovaimpresa.com/cerca-artigiani">
   <meta property="og:image" content="https://trovaimpresa.com/logo.png">
   <meta property="og:image:width" content="1200">
@@ -317,7 +317,6 @@ body .prezzo-box,body .seo-box,body .card,body .nol-card,body .piano-card,body .
 
     <div class="filter-group">
       <div class="filter-label">Altro</div>
-      <label class="check-option"><input type="checkbox" id="soloVerificati" onchange="cerca()"> Solo verificati</label>
       <label class="check-option"><input type="checkbox" id="conFoto" onchange="cerca()"> Con foto lavori</label>
       <label class="check-option"><input type="checkbox" id="rispondeIn24h" onchange="cerca()"> Risponde in 24h</label>
       <label class="check-option"><input type="checkbox" id="preventivoOnline" onchange="cerca()"> Preventivo online</label>
@@ -346,6 +345,7 @@ body .prezzo-box,body .seo-box,body .card,body .nol-card,body .piano-card,body .
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/geo-italia.js"></script>
+<script src="/js/spunta-profilo.js?v=1"></script>
 <script src="js/ricerca-mai-vuota.js?v=1"></script>
 <script src="js/vicini-altro-tipo.js?v=4dic"></script>
 <script src="js/zona-citta.js?v=1"></script>
@@ -470,7 +470,6 @@ body .prezzo-box,body .seo-box,body .card,body .nol-card,body .piano-card,body .
 
   function aggiornaChipAttivi() {
     const citta = document.getElementById('cittaInput').value.trim();
-    const verificati = document.getElementById('soloVerificati').checked;
     const chips = [];
     const regione = document.getElementById('regioneSelect').value;
     /* il filtro mestiere e' una tendina: prima questo cercava dei pulsanti che
@@ -483,7 +482,6 @@ body .prezzo-box,body .seo-box,body .card,body .nol-card,body .piano-card,body .
     if (citta) chips.push({ label: '📍 ' + citta, reset: () => { document.getElementById('cittaInput').value = ''; cerca(); } });
     if (regione) chips.push({ label: '🗺 ' + regione, reset: () => { document.getElementById('regioneSelect').value = ''; cerca(); } });
     if (valutazioneMin > 0) chips.push({ label: '★ ' + valutazioneMin + '+', reset: () => document.querySelector('.star-option[data-min="0"]').click() });
-    if (verificati) chips.push({ label: '✔ Verificati', reset: () => { document.getElementById('soloVerificati').checked = false; cerca(); } });
     window._chipResets = chips.map(c => c.reset);
     document.getElementById('activeFilters').innerHTML = chips.map((c, i) =>
       `<span class="filter-chip" onclick="window._chipResets[${i}]()">🔍 ${c.label} ×</span>`).join('');
@@ -543,7 +541,6 @@ body .prezzo-box,body .seo-box,body .card,body .nol-card,body .piano-card,body .
     window._zonaVicine = '';
     const citta = document.getElementById('cittaInput').value.trim();
     const cittaSafe = citta.replace(/[,()]/g, '').trim();
-    const soloVerificati = document.getElementById('soloVerificati').checked;
     const conFoto = document.getElementById('conFoto').checked;
     const rispondeIn24h = document.getElementById('rispondeIn24h').checked;
     const preventivoOnline = document.getElementById('preventivoOnline').checked;
@@ -575,7 +572,6 @@ body .prezzo-box,body .seo-box,body .card,body .nol-card,body .piano-card,body .
       if (regione) q = q.eq('regione', regione);
       if (provinciaSel) q = q.eq('provincia', provinciaSel);
       if (valutazioneMin > 0) q = q.gte('valutazione_media', valutazioneMin);
-      if (soloVerificati) q = q.eq('verificata', true);
       if (conFoto) q = q.not('foto_urls', 'is', null).neq('foto_urls', '[]');
       if (rispondeIn24h) q = q.eq('risponde_24h', true);
       if (preventivoOnline) q = q.eq('preventivo_online', true);
@@ -602,7 +598,6 @@ body .prezzo-box,body .seo-box,body .card,body .nol-card,body .piano-card,body .
             let v = supabaseClient.from('imprese_pubbliche').select('*').eq('tipo', 'artigiano');
             if (mestiereScelto !== 'tutti') v = v.contains('mestieri', [mestiereScelto]);
             if (valutazioneMin > 0) v = v.gte('valutazione_media', valutazioneMin);
-            if (soloVerificati) v = v.eq('verificata', true);
             if (conFoto) v = v.not('foto_urls', 'is', null).neq('foto_urls', '[]');
             if (rispondeIn24h) v = v.eq('risponde_24h', true);
             if (preventivoOnline) v = v.eq('preventivo_online', true);
@@ -801,7 +796,7 @@ body .prezzo-box,body .seo-box,body .card,body .nol-card,body .piano-card,body .
     const distBadge = i._distKm !== null ? `<span style="display:inline-block;background:#e8f5ec;color:#0066ff;font-size:12px;font-weight:700;padding:2px 8px;border-radius:10px;margin-left:6px;">📍 ${i._distKm}km</span>` : '';
     const fzBadge = i._fuoriZona ? '<span style="display:inline-block;background:#f3e8ff;color:#7b1fa2;font-size:12.5px;font-weight:700;padding:3px 9px;border-radius:10px;margin-left:6px;">anche nella tua regione</span>' : '';
     const ratingBadge = `<span style="display:inline-block;background:#e8f5ec;color:#0066ff;font-size:12px;font-weight:700;padding:2px 8px;border-radius:10px;margin-left:6px;">⭐ ${i.valutazione_media>0?Number(i.valutazione_media).toFixed(1):'Nuovo'}</span>`;
-    return `<a class="card" href="profilo-impresa.html?id=${i.id}"><div class="card-header"><div class="card-logo">${logo}</div><div><div class="card-name">${_sx(i.nome||'Artigiano')}${badge}</div>${desc}<div class="card-tipo">🔧 ${_sx(i.mestiere||i.tipo||'Artigiano')}</div></div></div><div class="card-citta">📍 ${_sx(i.citta||'')}${distBadge}${ratingBadge}${fzBadge}</div></a>`;
+    return `<a class="card" href="profilo-impresa.html?id=${i.id}"><div class="card-header"><div class="card-logo">${logo}</div><div><div class="card-name">${_sx(i.nome||'Artigiano')}${window.spuntaProfilo?spuntaProfilo(i):''}</div>${desc}<div class="card-tipo">🔧 ${_sx(i.mestiere||i.tipo||'Artigiano')}</div></div></div><div class="card-citta">📍 ${_sx(i.citta||'')}${distBadge}${ratingBadge}${fzBadge}</div></a>`;
   }
 
   // Cascata Regione → Provincia

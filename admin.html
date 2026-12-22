@@ -1346,7 +1346,7 @@ body .stat-card,body .chart-card,body .table-wrap,body .cre-card,body .loc-card,
           <input id="imp-search" class="search-input" placeholder="🔍 Cerca impresa..." oninput="applicaFiltriImprese()">
           <select id="imp-filtro-tipo" onchange="applicaFiltriImprese()" style="padding:8px;border:1px solid var(--border);border-radius:8px"><option value="">Tutti i tipi</option><option value="impresa">Impresa</option><option value="artigiano">Artigiano</option><option value="professionista">Professionista</option><option value="negozio">Negozio</option></select>
           <select id="imp-filtro-origine" onchange="applicaFiltriImprese()" style="padding:8px;border:1px solid var(--border);border-radius:8px"><option value="">Tutte le provenienze</option><option value="sito">Dal sito</option><option value="gestionale">Dal gestionale</option></select>
-          <select id="imp-filtro-stato" onchange="applicaFiltriImprese()" style="padding:8px;border:1px solid var(--border);border-radius:8px"><option value="">Tutti gli stati</option><option value="verificata">Verificate</option><option value="attesa">Non verificate</option><option value="controllo">⚠ Da controllare</option></select>
+          <select id="imp-filtro-stato" onchange="applicaFiltriImprese()" style="padding:8px;border:1px solid var(--border);border-radius:8px"><option value="">Tutti gli stati</option><option value="completo">Profilo completo</option><option value="incompleto">Da completare</option><option value="controllo">⚠ Da controllare</option></select>
         </div>
       </div>
       <div class="table-wrap">
@@ -1357,7 +1357,7 @@ body .stat-card,body .chart-card,body .table-wrap,body .cre-card,body .loc-card,
               <th>Tipo</th>
               <th>Città</th>
               <th>Mestieri</th>
-              <th>Verifica</th>
+              <th>Profilo</th>
               <th>Data</th>
               <th>Azioni</th>
             </tr>
@@ -6518,9 +6518,9 @@ function renderImprese(lista) {
       <td><span class="badge ${(i.tipo||'').toLowerCase()==='artigiano'?'badge-art':'badge-imp'}">${esc(i.tipo) || '–'}</span></td>
       <td>📍 ${esc(i.citta) || '–'}</td>
       <td>${esc(_mestieri(i).slice(0,2).join(', '))}${_mestieri(i).length>2?' +altri':''}</td>
-      <td>${i.verificata
-            ? '<span class="badge badge-v">✅ Verificata</span>'
-            : '<span style="color:var(--light);font-weight:600">Non verificata</span>'}${
+      <td>${i.profilo_completo === true
+            ? '<span class="badge" style="background:#0a2a4d;color:#fff">✓ Profilo completo</span>'
+            : '<span style="color:var(--light);font-weight:600">Da completare</span>'}${
           /* 10 nov 2026 — esito del controllo P.IVA (netlify/functions/verifica-piva.js) */
           i.piva_stato==='non_valida' ? '<br><small style="color:#c0392b;font-weight:700">P.IVA sbagliata o cessata</small>'
           : i.piva_stato==='non_trovata' ? '<br><small style="color:var(--light)">P.IVA non nel registro imprese</small>'
@@ -7233,8 +7233,8 @@ function applicaFiltriImprese() {
     const testo = ((i.nome_attivita || '') + ' ' + (i.citta || '') + ' ' + (i.email || '')).toLowerCase();
     if (q && !testo.includes(q)) return false;
     if (ft && (i.tipo || '').toLowerCase() !== ft.toLowerCase()) return false;
-    if (fs === 'verificata' && !i.verificata) return false;
-    if (fs === 'attesa' && i.verificata) return false;
+    if (fs === 'completo' && i.profilo_completo !== true) return false;
+    if (fs === 'incompleto' && i.profilo_completo === true) return false;
     if (fs === 'controllo' && !_motiviControllo(i).length) return false;
     return true;
   });
@@ -7342,20 +7342,8 @@ function apriDettaglio(id) {
     <div class="modal-row"><span class="modal-key">Dal:</span><span class="modal-val">${esc(i.anno_fondazione)||'–'}</span></div>
     <div class="modal-row"><span class="modal-key">Costo:</span><span class="modal-val">${esc(i.costo)||'–'}</span></div>
     <div class="modal-row"><span class="modal-key">Descrizione:</span><span class="modal-val">${esc(i.descrizione)||'–'}</span></div>
-    <div class="modal-row"><span class="modal-key">Stato:</span><span class="modal-val"><span class="badge ${i.verificata?'badge-v':'badge-att'}">${i.verificata?'✅ Verificata':'Non verificata'}</span></span></div>
+    <div class="modal-row"><span class="modal-key">Stato:</span><span class="modal-val"><span class="badge ${i.profilo_completo===true?'badge-v':'badge-att'}">${i.profilo_completo===true?'✓ Profilo completo':'Da completare'}</span></span></div>
     <div class="modal-row"><span class="modal-key">Registrato:</span><span class="modal-val">${new Date(i.created_at).toLocaleString('it-IT')}</span></div>
-    ${!i.verificata ? `
-    <div style="margin-top:20px;padding:16px 18px;background:#f2fbf5;border:2px solid #b5e2c5;border-radius:12px">
-      <div style="font-weight:800;font-size:16px;margin-bottom:6px">Questa attività ti sembra vera?</div>
-      <div style="font-size:14.5px;color:#5b6b80;line-height:1.6;margin-bottom:12px">
-        Controlla partita IVA, telefono e città. Se ti convince, mettile il bollino: i clienti lo vedranno nelle ricerche.
-      </div>
-      <button class="action-btn btn-verifica" style="width:100%;padding:13px;font-size:0.95rem"
-        onclick="verificaImpresa('${i.id}');chiudiModal()">✅ Sì, verifica questa impresa</button>
-    </div>` : `
-    <div style="margin-top:20px;padding:14px 18px;background:#f2fbf5;border:2px solid #b5e2c5;border-radius:12px;font-weight:700">
-      ✅ Questa impresa è già verificata
-    </div>`}
     ${i.user_id ? `
     <div style="margin-top:22px;padding-top:18px;border-top:2px solid var(--border,#e2e8f0)">
       <div style="font-weight:800;font-size:16px;margin-bottom:6px">✉️ Scrivi un messaggio dentro il sito</div>

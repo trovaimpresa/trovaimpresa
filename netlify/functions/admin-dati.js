@@ -107,6 +107,12 @@ exports.handler = async function(event) {
         .select('*')
         .order(COLONNA_ORDINE[table] || 'created_at', { ascending: false });
       if (error) throw error;
+      /* 22 dic 2026 — «Profilo completo» si'/no accanto a ogni impresa. Se non va, l'elenco esce lo stesso. */
+      if (table === 'imprese') {
+        const { data: si, error: e2 } = await supabaseAdmin.rpc('profili_completi');
+        if (e2) console.error('[admin-dati] profili_completi:', e2.message);
+        else { const ok = new Set((si || []).map(Number)); (data || []).forEach(r => { r.profilo_completo = ok.has(Number(r.id)); }); }
+      }
       return { statusCode: 200, headers: corsHeaders, body: JSON.stringify({ success: true, data }) };
     }
 

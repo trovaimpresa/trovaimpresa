@@ -1304,6 +1304,7 @@ function caricaLeaflet(){
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/js/sito-web-comune.js?v=16"></script>
 <script src="/js/scheda-nuova.js?v=2"></script>
+<script src="/js/spunta-profilo.js?v=1"></script>
 <script>
 const SU='https://nacvrsgkyfavykxjxszu.supabase.co';
 const SK='sb_publishable_TnPNRwYVQu3IlwY4GpZsUg_okv0sI0R';
@@ -1770,13 +1771,16 @@ if(d.logo_url&&d.logo_url!=='/img/logo.png')document.getElementById('avatar-wrap
       return ((10-(somma%10))%10)===parseInt(p.charAt(10),10) ? p : null;
     }
     const b=[];
-    if(d.verificata)b.push('<span class="hb hb-v">✓ Verificata</span>');
     const _piva=_pivaValida(d.partita_iva);
     if(_piva)b.push('<span class="hb hb-g">🧾 P. IVA '+_piva+'</span>');
     if(d.albo_verificato)b.push('<span class="hb hb-v">🎓 Albo verificato</span>');
     if(d.rc_scadenza && new Date(d.rc_scadenza) > new Date())b.push('<span class="hb hb-g">🛡️ RC professionale</span>');
     if(d.anno_fondazione&&d.anno_fondazione>1900)b.push(`<span class="hb hb-g">Dal ${d.anno_fondazione}</span>`);
     document.getElementById('profile-badges').innerHTML=b.join('');
+    /* 22 dic 2026 — la spunta blu «Profilo completo»: si'/no dal database (profilo_completo).
+       Se la chiamata non va, semplicemente non si vede. */
+    if(!window.snAnteprima&&window.spuntaScheda)fetch(`${SU}/rest/v1/rpc/profilo_completo`,{method:'POST',headers:{'apikey':SK,'Content-Type':'application/json'},body:JSON.stringify({_id:Number(d.id)})})
+      .then(r=>r.ok?r.json():false).then(si=>{const pb=document.getElementById('profile-badges');if(si===true&&pb&&!pb.querySelector('.ti-spunta'))pb.insertAdjacentHTML('afterbegin',spuntaScheda());}).catch(()=>{});
     // Professionista: CTA dedicato "Affida un incarico" (flusso incarico/onorario con documenti)
     if(d.tipo==='professionista'){
       window._incaricoProf={id:d.id,nome:(nomeDaMostrare(d)||'Professionista')};
