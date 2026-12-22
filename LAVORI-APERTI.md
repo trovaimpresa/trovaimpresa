@@ -10,8 +10,8 @@ Ultimo aggiornamento: 16 dic 2026 sera (Emilia, richieste a Claude) · prima: 15
 
 ## 🪧 PROFILO E ADESIVO DEL CANTIERE (22 dic 2026)
 - 22 dic: Emilia scrive i testi in «Crea il tuo profilo» (`js/crea-profilo.js`, `ai-claude.js` azione `profilo-testo`) e adesivo A4 gratis col codice in «QR Code profilo» (`js/adesivo-cantiere.js`, `/q/<id>`, `sql/2026-12-22-adesivo.sql` ESEGUITO). Numeri: Admin → Messaggi → «Quante domande».
-- RESTA: mail «Il tuo profilo è quello che i clienti vedono di te» a →339← iscritti (testo e anteprima fatti il 22 dic, immagini in `img/email/`): NON spedita. Aspetta il secondo ok di Alex; consigliato giovedì 7 gen 2027 mattina. Il pulsante porta a `/crea-profilo.html` anche dopo l'accesso (`ti_dopo_accesso`).
-- 22 dic 2026 SPUNTA BLU «Profilo completo» (`js/spunta-profilo.js`, `sql/2026-12-22-spunta-profilo.sql` ESEGUITO): blu ai clienti (ricerche, scheda, pagine città/mestiere), grigia SOLO nel pannello con la fascia «Ti manca 1 cosa». Resta: email alle imprese con la grigia (testo da far vedere, invio solo col sì di Alex).
+- RESTA: mail «Il tuo profilo è quello che i clienti vedono di te» a →339← iscritti (testo e anteprima fatti il 22 dic, immagini in `img/email/`): mail unica (spunta blu, cosa manca, foto senza titolo, adesivo) IN CODA per lunedì 28 dic 2026 ore 8:30 (`email_campagne` id 5). Non toccarla. Il pulsante porta a `/crea-profilo.html` anche dopo l'accesso (`ti_dopo_accesso`).
+- 22 dic 2026 SPUNTA BLU «Profilo completo» (`js/spunta-profilo.js`, `sql/2026-12-22-spunta-profilo.sql` ESEGUITO): blu ai clienti (ricerche, scheda, pagine città/mestiere), grigia SOLO nel pannello con la fascia «Ti manca 1 cosa». L'email alle imprese è dentro la mail unica in coda per il 28 dic.
 - Verifica in due passaggi: finestra e codice ci sono (`avviaMFA` in `js/pannelli-vari.js`) ma nessun pulsante la apre. Da decidere con Alex: rimettere il pulsante o togliere il codice. Emilia intanto dice che non si può attivare.
 
 ## 🚛 RIFIUTI DEL CANTIERE — bolle DDT e formulari FIR (16 dic 2026)
