@@ -16,11 +16,16 @@ const MATERIALI = ['gres', 'porcellanat', 'ceramic', 'piastrell', 'mattonell', '
 const PREZZI = ['€', 'euro\\b', 'prezz', 'scont', 'gratis', 'gratuit', 'economic', 'cost[oi]\\b', 'convenient', 'risparmi'];
 const TEMPI = ['giorn[oi]\\b', 'giornat', 'settiman', 'mes[ei]\\b', 'ann[oi]\\b', 'ore\\b', 'minut[oi]\\b', 'veloc', 'rapid', 'puntual', 'tempi\\b', 'in poco tempo', 'subito\\b', 'garanzi', 'garantit', 'certificat'];
 
-function inventate(testo, fonte) {
+/* 22 dic 2026, prova dal vivo: su «rifatto bagno» scriveva «da zero», «dal progetto alla fine»,
+   «dalle tubature alla posa». Per la FOTO di un lavoro contano anche le fasi e le vanterie. */
+const FASI = ['da zero', 'progett', 'tubatur', 'tubazion', 'impiant', 'pos[ae]\\b', 'demoli', 'scav[oi]\\b', 'massett', 'intonac', 'rasatur', 'tinteggi', 'imbianc', 'pittur', 'scaric', 'sanitari', 'rivestiment', 'paviment', 'isolament',
+  'arred', 'montagg', 'install', 'finitur', 'dettagl', 'regola d', 'chiavi in mano', 'su misura', 'complet', 'nuov[oaie]\\b', 'modern', 'elegant', 'funzional', 'luminos', 'spazios', 'ogni fase', 'dalla? .{3,25} alla? ', 'client[ei]\\b', 'soddisf'];
+
+function inventate(testo, fonte, foto) {
   const T = piano(testo), F = piano(fonte), via = [];
   const cifreF = new Set(F.match(/\d+(?:[.,]\d+)*/g) || []);
   (T.match(/\d+(?:[.,]\d+)*/g) || []).forEach(n => { if (!cifreF.has(n)) via.push(n); });
-  MATERIALI.concat(PREZZI, TEMPI).forEach(r => {
+  MATERIALI.concat(PREZZI, TEMPI, foto ? FASI : []).forEach(r => {
     const re = new RegExp((/^[a-z]/.test(r) ? '(?<![a-z])' : '') + r + '[a-z]*');
     const m = T.match(re);
     if (m && !re.test(F)) via.push(m[0].trim());

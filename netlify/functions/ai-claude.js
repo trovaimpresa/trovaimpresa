@@ -285,9 +285,12 @@ exports.handler = async function(event) {
         CAMPI.frase = 'la FRASE sotto il nome dell\'impresa, in alto nella sua scheda: UNA frase sola, massimo 90 caratteri, che dica cosa fa l\'impresa e dove.';
         CAMPI.chi = 'il testo «Chi siamo» della scheda dell\'impresa: frasi brevi, massimo ' + lungo + ' caratteri, che dicano cosa fa, dove e come lavora.';
         CAMPI.lavoro = 'il testo sotto la FOTO di un lavoro già fatto dall\'impresa. Rispondi con DUE righe e basta. Prima riga: il titolo del lavoro, massimo 50 caratteri, senza punto. Seconda riga: la descrizione, una o due frasi brevi, massimo 170 caratteri.';
-        IN_PIU.lavoro = 'La foto NON la vedi: sai solo le parole scritte dall\'impresa. Non dire materiali, colori, misure, marche, tempi, prezzi, luogo, com\'era prima o cosa ha detto il cliente, se non è scritto. ' +
-          'Se le parole sono poche, resta semplice: di\' che lavoro è e che lo avete fatto voi. Meglio una frase corta e vera che una lunga e inventata. La seconda riga non ripete il titolo parola per parola.';
-        if (d.campo === 'lavoro') { if (!t(d.testo, 600)) return rispondi(400, { error: 'Scrivi due parole su questo lavoro.' }); d = { campo: 'lavoro', nome: d.nome, mestiere: d.mestiere, testo: d.testo, prima: d.prima }; }
+        IN_PIU.lavoro = 'La foto NON la vedi: sai SOLO le parole scritte dall\'impresa. TIENI tutte quelle parole (se scrive «piccolo», «piccolo» resta) e non aggiungere NIENTE sul lavoro: ' +
+          'niente materiali, colori, misure, tempi, prezzi, luogo, niente fasi o lavorazioni («da zero», «dal progetto alla fine», «tubature», «posa», «impianto»), niente vanterie («a regola d\'arte», «su misura»), niente com\'era prima. ' +
+          'Con poche parole la descrizione è UNA frase corta che dice che quel lavoro lo avete fatto voi, più al massimo un invito a scriverti per un lavoro simile. La seconda riga non ripete il titolo parola per parola. ' +
+          'ESEMPI GIUSTI. Parole «rifatto bagno» → «Bagno rifatto» / «Questo bagno lo abbiamo rifatto noi. Se ne hai uno da rifare, scrivici.» · Parole «muro in pietra giardino» → «Muro in pietra in giardino» / «Il muro in pietra di questo giardino lo abbiamo fatto noi. Ne vuoi uno così? Scrivici.» · ' +
+          'Parole «bagno piccolo con vasca» → «Bagno piccolo con vasca» / «Un bagno piccolo in cui abbiamo fatto stare la vasca. Se ne hai uno simile, scrivici.»';
+        if (d.campo === 'lavoro') { if (!t(d.testo, 600)) return rispondi(400, { error: 'Scrivi due parole su questo lavoro.' }); d = { campo: 'lavoro', nome: d.nome, testo: d.testo, prima: d.prima }; }
         else if (d.campo !== 'frase' && d.campo !== 'chi') return rispondi(400, { error: 'Campo sconosciuto.' });
         campoProfilo = d.campo;
         maxProfilo = d.campo === 'frase' ? 90 : lungo;
@@ -365,14 +368,14 @@ exports.handler = async function(event) {
     /* 22 dic 2026 — la seconda serratura: cifre, prezzi, tempi e materiali che l'impresa
        non ha scritto (lib/emilia-non-inventa.js). Si riprova UNA volta, poi si dice di no. */
     if (perProfilo) {
-      let via = inventate(risposta, fonte);
+      let via = inventate(risposta, fonte, campoProfilo === 'lavoro');
       if (via.length) {
         apiBody.messages = [{ role: 'user', content: apiBody.messages[0].content + '\nATTENZIONE: queste parole l\'impresa NON le ha scritte, quindi sono vietate: ' + via.join(', ') + '. Scrivi il testo senza parlarne.' }];
         response = await chiedi();
         data = await response.json();
         tin += data.usage?.input_tokens || 0; tout += data.usage?.output_tokens || 0;
         risposta = response.ok ? (data.content || []).filter(x => x && x.type === 'text').map(x => x.text).join('\n').replace(/\*\*/g, '').trim().replace(/^[«"“']+|[»"”']+$/g, '').trim() : '';
-        via = inventate(risposta, fonte);
+        via = inventate(risposta, fonte, campoProfilo === 'lavoro');
       }
       if (via.length || !risposta) risposta = '';
     }

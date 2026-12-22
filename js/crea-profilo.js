@@ -61,7 +61,8 @@
     try {
       var se = await sb.auth.getSession(), tk = se.data && se.data.session && se.data.session.access_token;
       if (!tk) throw new Error('La sessione è scaduta. Rientra e riprova.');
-      var r = await fetch('/.netlify/functions/ai-claude', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tk }, body: JSON.stringify({ azione: 'profilo-testo', prompt: JSON.stringify(dati) }) });
+      var manda1 = function () { return fetch('/.netlify/functions/ai-claude', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tk }, body: JSON.stringify({ azione: 'profilo-testo', prompt: JSON.stringify(dati) }) }); };
+      var r = await manda1(); if (!r.ok && !/json/.test(r.headers.get('content-type') || '')) r = await manda1();   /* non ha risposto la nostra function ma la rete in mezzo (visto dal vivo il 22 dic): si riprova una volta da soli */
       var j = await r.json().catch(function () { return null; });
       if (r.status === 429) throw new Error('Per oggi Emilia ha scritto abbastanza. Torna domani, o scrivilo tu.');
       if (!r.ok || !j || !j.risposta) throw new Error(((r.status === 422 || r.status === 401) && j && j.error) || 'Emilia non è riuscita a scrivere. Riprova.');

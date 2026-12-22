@@ -36,6 +36,12 @@ let ko = 0, n = 0; function ok(t, c, e) { n++; if (!c) { ko++; console.log('ROSS
   ok('frase entro 90, parola intera', r.b.risposta.length <= 90 && /[a-zà-ù.]$/.test(r.b.risposta) && !/\bo$/.test(r.b.risposta), r);
   const lungo = 'Facciamo tetti. '.repeat(80); r = await giro('profilo-testo', { campo: 'chi', testo: lungo }, ['Facciamo tetti.']);
   ok('chi siamo lungo arriva intero', chiamate[0].messages[0].content.includes(lungo.trim()), 0);
+  // i testi veri usciti dal vivo il 22 dic: questi NON devono piu' passare
+  [['rifatto bagno', "Bagno rifatto a regola d'arte\nAbbiamo rifatto il bagno da zero. Ti seguiamo dal progetto alla fine dei lavori."],
+   ['Bagno piccolo con vasca', "Bagno con vasca rinnovato\nAbbiamo seguito il lavoro del bagno con vasca, dalle tubature alla posa. Ti aiutiamo con ogni fase dell'impianto idraulico."]].forEach(([f, x]) => ok('dal vivo: ' + f, inventate(x, f, true).length, x));
+  [['rifatto bagno', 'Bagno rifatto\nQuesto bagno lo abbiamo rifatto noi. Se ne hai uno da rifare, scrivici.'], ['muro in pietra giardino', 'Muro in pietra in giardino\nIl muro in pietra di questo giardino lo abbiamo fatto noi. Ne vuoi uno così? Scrivici.'],
+   ['bagno piccolo con vasca', 'Bagno piccolo con vasca\nUn bagno piccolo in cui abbiamo fatto stare la vasca. Se ne hai uno simile, scrivici.'], ['posa pavimento e tinteggiatura', 'Posa del pavimento e tinteggiatura\nLa posa e la tinteggiatura le abbiamo fatte noi.'],
+   ['camera soppalco legno 3 giorni', 'Camera con soppalco in legno\nUn lavoro fatto da noi: camera con soppalco in legno, in 3 giorni.']].forEach(([f, x]) => ok('buono: ' + f, !inventate(x, f, true).length, inventate(x, f, true)));
   // i due tetti non si toccano
   righe = Array.from({ length: 30 }, () => ({ impresa_id: 9, azione: 'profilo-testo' }));
   r = await giro('profilo-testo', lav, ['x']); ok('30 testi → stop', r.s === 429 && !chiamate.length, r);
