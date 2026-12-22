@@ -297,6 +297,7 @@
     "2026-11-20-sal-impresa.sql": "gest_sal.impresa_esecutrice",
     "2026-11-24-fattura-ente-pubblico.sql": "gest_fatture.scissione gest_fatture.cig gest_fatture.cup gest_fatture.rif_pa",
     "2026-11-24-mezzi-uscite.sql": "gest_mezzi.km_attuali gest_mezzi_uscite.km_uscita gest_mezzi_uscite.rientro_il",
+    "2026-12-22-mezzi-app-operaio-2.sql": "gest_mezzi.foto_path gest_mezzi_uscite.segnato_dopo gest_mezzi_uscite.pulito gest_rifornimenti.foto_path gest_mezzi_interventi.tipo",
     "2026-11-24-mezzi-tagliando-km.sql": "gest_mezzi.tagliando_ogni_km gest_mezzi.tagliando_ultimo_km",
     "2026-11-24-incarichi-preventivo.sql": "incarichi_richieste.preventivo_creato_id",
     "2026-11-25-carta-paga-fattura.sql": "gest_carte_movimenti.fattura_forn_id",

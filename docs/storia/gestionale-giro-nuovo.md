@@ -252,3 +252,14 @@ Da sapere: la frase di Squadra «Mandagli l'app» è giusta (il pulsante si chia
 
 - 29 nov 2026 (sera) — Noleggio sul telefono: le →36← rosse «esce dallo schermo di →51← px» erano un falso allarme del banco (lo zoom .88 della pagina: 375÷0,88−375). Il banco ora misura `scrollWidth − clientWidth`. Difetto vero: menu «Rimanda» dei promemoria usciva a destra (`gestionale-noleggio.html`, riga `.nol-rim-pop`). App operaio: →10← pulsanti da 39-42 px portati a 50 nel codice (=44 veri con lo zoom .88), una regola in `gestionale-operatore.html`. Banco: Noleggio e app ZERO difetti a 375 e 360.
 - 1 dic 2026 (sera): gestionale-sito.html basta da sola (Dati azienda, Documenti, SDI ricevute, Spese di famiglia, fattura a mano via fattura-a-mano.js nella coda di fatture_pubblicita). Dettagli in LAVORI-APERTI.md.
+
+## 22 dicembre 2026 — I mezzi nell'app dell'operaio, seconda parte
+
+Alex ha mandato le foto dell'app del suo capo (ImmiGreer) e approvato l'anteprima.
+- La voce «Mezzi» si vede sempre a chi ha il permesso, anche con zero mezzi (nascosta sembrava un guasto).
+- Foto del mezzo (la mette il titolare in Modifica mezzo), foto e «pulito» al rientro, benzina con scontrino
+  (entra nei Rifornimenti del titolare; se l'operaio ha UNA carta sua, la carta si scala), meccanico / gommista / pulizia
+  (`gest_mezzi_interventi`), «Ho già fatto il giro» (`segnato_dopo`: il titolare legge «scritto dopo»), scheda con scadenze e i propri giri.
+- Meccanico, gommista e pulizia NON entrano in Report e Tasse: lì conta la fattura, se no si conterebbe due volte.
+- File: `gestionale-foto`, `<impresa>/mezzi/<mezzo>/scheda/` e `/<operatore>/` (regola in `gest_puo_file`).
+- SQL eseguito: `sql/2026-12-22-mezzi-app-operaio-2.sql`. Banco: `node tools/banco-mezzi-operaio.js` (78 prove).

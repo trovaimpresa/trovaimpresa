@@ -378,7 +378,7 @@
     const lista=$("#rf-lista"), box=$("#rf-riassunto");
     if(!lista||!rifMezzoId)return;
     const [{data:rf},{data:tot}]=await Promise.all([
-      sb.from("gest_rifornimenti").select("id,data,pagamento,distributore,operatore_id,importo,litri,km,movimento_id")
+      sb.from("gest_rifornimenti").select("id,data,pagamento,distributore,operatore_id,importo,litri,km,movimento_id,foto_path")
         .eq("mezzo_id",rifMezzoId).order("data",{ascending:false}).order("id",{ascending:false}),
       sb.from("gest_mezzi_carburante").select("*").eq("mezzo_id",rifMezzoId).maybeSingle()
     ]);
@@ -400,6 +400,8 @@
       return;
     }
     const fmtData=d=>d?new Date(d).toLocaleDateString("it-IT",{day:"2-digit",month:"2-digit",year:"numeric"}):"—";
+    /* 22 dic 2026 — lo scontrino fotografato dall'operaio (js/op-mezzi.js) */
+    const _urlF=(typeof mzFirma==="function")?await mzFirma(rifCache.map(r=>r.foto_path)):{};
     const chi=id=>{const o=rifOperatori.find(x=>String(x.id)===String(id));return o?o.nome:""};
     lista.innerHTML=rifCache.map(r=>{
       const p=RIF_PAG[r.pagamento]||RIF_PAG.contanti;
@@ -408,7 +410,7 @@
       return `<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--border)">
         <div style="min-width:0">
           <div style="font-weight:600;color:#0a2a4d">${eur2(r.importo)}${extra?' <span style="font-weight:400;color:var(--testo-2)">— '+extra+'</span>':''}</div>
-          <div style="font-size:0.85rem;color:#999">${sotto}</div>
+          <div style="font-size:0.85rem;color:#999">${sotto}</div>${r.foto_path&&_urlF[r.foto_path]?mzMini(r.foto_path,_urlF):""}
         </div>
         <button data-action="del-rifornimento" data-id="${r.id}" title="Elimina" style="background:transparent;border:none;cursor:pointer;color:#c0392b;font-size:1.1rem">🗑️</button>
       </div>`;
@@ -494,6 +496,7 @@
     const {data,error}=await sb.from("gest_rifornimenti").delete().eq("id",id).eq("user_id",sbUid).select("id");
     if(error){toast("Errore: "+error.message);return;}
     if(!data||!data.length){toast("Non eliminato: nessuna riga rimossa");return;}
+    if(r&&r.foto_path)try{await sb.storage.from("gestionale-foto").remove([r.foto_path]);}catch(_){}
     if(r&&r.movimento_id){await sb.from("gest_carte_movimenti").delete().eq("id",r.movimento_id).eq("user_id",sbUid);renderCarte();}
     renderRifornimenti();renderMezzi();toast("Pieno eliminato");
   }

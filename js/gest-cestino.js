@@ -1207,6 +1207,14 @@
       (perBucket[b]=perBucket[b]||[]).push(path);
     };
     metti(x.tab,x.path);
+    /* 22 dic 2026 — le foto di un mezzo stanno in <io>/mezzi/<mezzo>/<chi>/ */
+    if(x.tab==="gest_mezzi"&&x.id){
+      try{
+        const st=sb.storage.from("gestionale-foto"), base=sbUid+"/mezzi/"+x.id;
+        const {data:cart}=await st.list(base,{limit:200});
+        for(const d of (cart||[])){ const {data:ff}=await st.list(base+"/"+d.name,{limit:1000}); (ff||[]).forEach(f=>{if(f.id)metti("gest_foto",base+"/"+d.name+"/"+f.name);}); }
+      }catch(e){}
+    }
     (x.files||[]).forEach(function(p){metti(x.tab,p);});
     (elenco||[]).forEach(r=>metti(r.tabella,r.path));
     for(const b in perBucket){

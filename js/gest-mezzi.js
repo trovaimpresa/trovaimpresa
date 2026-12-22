@@ -94,7 +94,7 @@
        se la colonna manca si rilegge senza, poi la versione corta come prima */
     const _colErr=r=>r.error&&/column|schema cache/i.test(r.error.message||"");
     const [rmz,{data:vw},{data:cb},rsx,rnl,rlm,rop,rtar,rusc]=await Promise.all([
-      _leggiMezzi(_MZCOL+",operatore_id,km_attuali,tagliando_ogni_km,tagliando_ultimo_km").then(r=>_colErr(r)?_leggiMezzi(_MZCOL+",operatore_id,km_attuali"):r).then(r=>_colErr(r)?_leggiMezzi(_MZCOL+",operatore_id"):r).then(r=>_colErr(r)?_leggiMezzi(_MZCOL):r).then(r=>_colErr(r)?_leggiMezzi(_MZCORTO):r),
+      _leggiMezzi(_MZCOL+",operatore_id,km_attuali,tagliando_ogni_km,tagliando_ultimo_km,foto_path").then(r=>_colErr(r)?_leggiMezzi(_MZCOL+",operatore_id,km_attuali,tagliando_ogni_km,tagliando_ultimo_km"):r).then(r=>_colErr(r)?_leggiMezzi(_MZCOL+",operatore_id,km_attuali"):r).then(r=>_colErr(r)?_leggiMezzi(_MZCOL+",operatore_id"):r).then(r=>_colErr(r)?_leggiMezzi(_MZCOL):r).then(r=>_colErr(r)?_leggiMezzi(_MZCORTO):r),
       sb.from("gest_mezzi_scadenze").select("mezzo_id,aperte,scadute,prossima_data,prossimo_titolo,prossimo_tipo").eq("user_id",sbUid),
       /* i totali carburante: se la tabella non c'e' ancora, cb resta vuoto e non cambia niente */
       sb.from("gest_mezzi_carburante").select("mezzo_id,spesa_totale,km_litro").eq("user_id",sbUid),
@@ -426,6 +426,7 @@
             <datalist id="m-tipo-sugg">${tipoSugg}</datalist></div>
           <div class="field"><label>${attrezzo?"Matricola":"Targa"}</label><input id="m-targa" value="${esc(m.targa||"")}" placeholder="${attrezzo?"Es. MT-4471":"Es. AB123CD"}"></div></div>
         <div class="field"><label>Stato</label><select id="m-stato">${statoOpts}</select></div>
+        ${(STRU||attrezzo)?"":mzFotoHTML(m)}
         </div>
         <div class="sh-b">
         <div class="sh-tit">Chi ce l'ha</div>
@@ -469,8 +470,9 @@
       +`<button class="btn b-cancel" data-action="close">Annulla</button>
        <button class="btn-primary b-save" data-action="save-mezzo" data-id="${m.id||""}">${isNew?"Crea":"Salva"}</button>`);
     ctrAscolta('mezzo');
+    if(!STRU&&!attrezzo)mzFotoAscolta(m);
     /* 24 nov 2026 — il registro delle uscite sotto le note (solo i mezzi gia' salvati) */
-    if(!isNew&&!attrezzo)mzRegistro(m.id);
+    if(!isNew&&!attrezzo){mzRegistro(m.id);mzInterventi(m.id);}
   }
   /* 27 nov 2026 (giro nuovo, sessione 5) — due tocchi veloci su «Crea» facevano
      DUE mezzi uguali (provato dal vivo). Finche' il primo non risponde, il secondo aspetta. */
@@ -556,6 +558,7 @@
       const rt=await sb.from("gest_mezzi").update(_tagCampi).eq("id",data[0].id).eq("user_id",sbUid).select("id");
       if(rt.error||!rt.data||!rt.data.length)_tarMsg=" — il tagliando però non è salvato"+(rt.error&&/column|schema cache/i.test(rt.error.message||"")?": manca sql/2026-11-24-mezzi-tagliando-km.sql":", riprova");
     }
+    if($("#m-foto-file")){ const _fm=await mzFotoSalva(data[0].id); if(_fm)_tarMsg=(_tarMsg||"")+_fm; }
     closeSheet();renderMezzi();renderAttrezzature();
     try{ rinfresca("riepilogo"); }catch(_){}  /* 24 nov: tagliando e uscite cambiano l'Assistente */
     if(_senzaChi){toast("Salvato, ma «Chi ce l'ha» no: manca sql/2026-11-20-strumenti-chi-ce-l-ha.sql");return;}
@@ -739,22 +742,129 @@
     const box=document.createElement("div"); box.className="sh-b"; box.id="mz-registro";
     box.innerHTML='<div class="sh-tit">Uscite e rientri</div><p class="sh-nota" style="margin-top:0">Sto leggendo…</p>';
     col.appendChild(box);
-    const r=await Promise.resolve(sb.from("gest_mezzi_uscite").select("id,chi_nome,lavoro_id,motivo,km_uscita,km_rientro,uscita_il,rientro_il")
+    const r=await Promise.resolve(sb.from("gest_mezzi_uscite").select("id,chi_nome,lavoro_id,motivo,km_uscita,km_rientro,uscita_il,rientro_il,pulito,foto,segnato_dopo")
       .eq("user_id",sbUid).eq("mezzo_id",mezzoId).is("eliminato_il",null).order("uscita_il",{ascending:false}).limit(30)).then(x=>x,()=>null);
     if(!document.body.contains(box))return;
     if(!r||r.error){box.innerHTML='<div class="sh-tit">Uscite e rientri</div><p class="sh-nota" style="margin-top:0">Non riesco a leggere le uscite: riprova fra poco.</p>';return;}
     const L=r.data||[];
     if(!L.length){box.innerHTML='<div class="sh-tit">Uscite e rientri</div><p class="sh-nota" style="margin-top:0">Ancora nessuna uscita. Dalla scheda del mezzo premi «→ Esce».</p>';return;}
     let tot=0;
+    const url=await mzFirma([].concat(...L.map(x=>x.foto||[])));
+    if(!document.body.contains(box))return;
     const righe=L.map(x=>{
       const kf=(x.km_rientro!=null&&x.km_uscita!=null)?(+x.km_rientro-(+x.km_uscita)):null;
       if(kf!=null)tot+=kf;
       const quando=new Date(x.uscita_il).toLocaleDateString("it-IT");
       const km=x.rientro_il?(kf!=null?mzKmTesto(kf):"km non scritti"):"<b style=\"color:var(--info)\">fuori adesso</b>";
-      return `<div class="mz-reg"><span class="mz-reg-d">${esc(quando)}</span><span class="mz-reg-c">${esc(x.chi_nome||"—")}${x.motivo?" · "+esc(x.motivo):""}</span><span class="mz-reg-k">${km}</span></div>`;
+      return `<div class="mz-reg"><span class="mz-reg-d">${esc(quando)}</span><span class="mz-reg-c">${esc(x.chi_nome||"—")}${x.motivo?" · "+esc(x.motivo):""}${mzRegExtra(x,url)}</span><span class="mz-reg-k">${km}</span></div>`;
     }).join("");
     box.innerHTML='<div class="sh-tit">Uscite e rientri</div>'+righe
       +(tot?`<p class="sh-nota">${L.length===1?"In questa uscita":"In tutto, in queste "+L.length+" uscite"}: ${mzKmTesto(tot)}.</p>`:"");
+  }
+
+  /* ═══ 22 DICEMBRE 2026 — FOTO, PULITO, MECCANICO ══════════════════════
+     Quello che arriva dall'app dell'operaio (js/op-mezzi.js) si vede qui:
+     foto e «pulito» di ogni giro, «scritto dopo» se il giro l'ha segnato a
+     cose fatte, e le spese di meccanico, gommista e pulizia
+     (gest_mezzi_interventi, sql/2026-12-22-mezzi-app-operaio-2.sql).
+     File: gestionale-foto, <io>/mezzi/<mezzo>/scheda/ la foto del mezzo.
+     ⚠️ Queste spese stanno sulla scheda del mezzo: NON entrano in Report e
+        Tasse (li' conta la fattura del meccanico, se no si conta due volte).
+     ═════════════════════════════════════════════════════════════════════ */
+  const MZ_TIPI={meccanico:"Meccanico",gommista:"Gommista",pulizia:"Pulizia"};
+  async function mzFirma(paths){
+    const P=[...new Set((paths||[]).filter(Boolean))], out={}; if(!P.length)return out;
+    try{ const {data}=await sb.storage.from("gestionale-foto").createSignedUrls(P,3600);
+      (data||[]).forEach(u=>{ if(u&&u.path&&u.signedUrl)out[u.path]=u.signedUrl; }); }catch(e){}
+    return out;
+  }
+  function mzMini(path,url){ return url[path]?`<a href="${esc(url[path])}" target="_blank" rel="noopener" style="display:inline-block;margin:6px 6px 0 0"><img src="${esc(url[path])}" alt="Foto" style="width:64px;height:48px;object-fit:cover;border-radius:8px;display:block"></a>`:""; }
+  function mzRegExtra(x,url){
+    const p=[];
+    if(x.pulito===true)p.push('<span style="color:var(--ok,#1c7a43);font-weight:700">pulito</span>');
+    if(x.pulito===false)p.push('<span style="color:var(--attesa);font-weight:700">non pulito</span>');
+    if(x.segnato_dopo){ const h=t=>new Date(t).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"}); p.push("scritto dopo, dalle "+h(x.uscita_il)+" alle "+h(x.rientro_il)); }
+    const f=(x.foto||[]).map(k=>mzMini(k,url)).join("");
+    return (p.length?'<br><small style="font-size:.9rem">'+p.join(" · ")+"</small>":"")+(f?"<br>"+f:"");
+  }
+  function mzFotoHTML(m){
+    return `<div class="field"><label>Foto</label>
+      <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+        <div id="m-foto-box" style="width:150px;height:112px;border-radius:12px;overflow:hidden;background:var(--info-bg,#e8effa);display:flex;align-items:center;justify-content:center;color:var(--testo-2)">${m.foto_path?"Carico…":"Nessuna foto"}</div>
+        <button type="button" class="btn" id="m-foto-btn">${m.foto_path?"Cambia foto":"Aggiungi foto"}</button>
+        <input type="file" id="m-foto-file" accept="image/*" style="display:none"></div></div>`;
+  }
+  let _mzFoto=null;
+  function mzFotoAscolta(m){
+    _mzFoto=null;
+    const f=$("#m-foto-file"), b=$("#m-foto-btn"), box=$("#m-foto-box"); if(!f||!b||!box)return;
+    const metti=u=>{ box.innerHTML=""; const i=document.createElement("img"); i.src=u; i.alt="Foto del mezzo"; i.style.cssText="width:100%;height:100%;object-fit:cover"; box.appendChild(i); };
+    b.addEventListener("click",()=>f.click());
+    f.addEventListener("change",()=>{ const x=f.files&&f.files[0]; if(!x)return; _mzFoto=x; metti(URL.createObjectURL(x)); b.textContent="Cambia foto"; });
+    if(m.foto_path)mzFirma([m.foto_path]).then(u=>{ if(_mzFoto||!document.body.contains(box))return; if(u[m.foto_path])metti(u[m.foto_path]); else box.textContent="Foto non trovata"; });
+  }
+  /* torna "" se e' andata, se no la frase da aggiungere all'avviso */
+  async function mzFotoSalva(id){
+    const x=_mzFoto; if(!x)return ""; _mzFoto=null;
+    const male=" — la foto però non è salvata: riprova da Modifica";
+    try{
+      const p=await preparaFileUpload(x); if(p.errore)return " — la foto però no: "+p.errore;
+      const path=sbUid+"/mezzi/"+id+"/scheda/"+Date.now()+"_"+p.nome.replace(/[^a-zA-Z0-9._-]/g,"_").slice(-50);
+      const {error}=await sb.storage.from("gestionale-foto").upload(path,p.file,{contentType:p.file.type||undefined}); if(error)return male;
+      const vecchia=(mezziCache.find(z=>String(z.id)===String(id))||{}).foto_path;
+      const r=await sb.from("gest_mezzi").update({foto_path:path}).eq("id",id).eq("user_id",sbUid).select("id");
+      if(r.error||!r.data||!r.data.length){ try{await sb.storage.from("gestionale-foto").remove([path]);}catch(_){} return male; }
+      if(vecchia)try{ await sb.storage.from("gestionale-foto").remove([vecchia]); }catch(_){}
+      return "";
+    }catch(e){ return male; }
+  }
+
+  async function mzInterventi(mezzoId){
+    const col=document.querySelector("#sheet .sh-cols .sh-col:last-child"); if(!col)return;
+    let box=$("#mz-interventi");
+    if(!box){ box=document.createElement("div"); box.className="sh-b"; box.id="mz-interventi"; col.appendChild(box); }
+    box.dataset.mezzo=mezzoId;
+    const tit='<div class="sh-tit">Meccanico, gommista e pulizia</div>';
+    const r=await Promise.resolve(sb.from("gest_mezzi_interventi").select("id,tipo,data,cosa,importo,km,chi_nome,foto_path")
+      .eq("user_id",sbUid).eq("mezzo_id",mezzoId).order("data",{ascending:false}).order("created_at",{ascending:false}).limit(50)).then(x=>x,()=>null);
+    if(!document.body.contains(box))return;
+    if(!r||r.error){box.innerHTML=tit+'<p class="sh-nota" style="margin-top:0">Non riesco a leggere: riprova fra poco.</p>';return;}
+    const L=r.data||[], url=await mzFirma(L.map(x=>x.foto_path)); if(!document.body.contains(box))return;
+    const tot=L.reduce((s,x)=>s+Math.round((+x.importo||0)*100),0)/100;
+    box.innerHTML=tit+L.map(x=>`<div class="mz-reg"><span class="mz-reg-d">${esc(x.data.split("-").reverse().join("/"))}</span>
+      <span class="mz-reg-c"><b>${esc(MZ_TIPI[x.tipo]||x.tipo)}</b>${x.cosa?" · "+esc(x.cosa):""}${x.km!=null?" · "+mzKmTesto(x.km):""}${x.chi_nome?" · "+esc(x.chi_nome):""}${x.foto_path?"<br>"+mzMini(x.foto_path,url):""}</span>
+      <span class="mz-reg-k">${x.importo!=null?eur2(x.importo):"—"} <button type="button" data-action="mz-int-via" data-id="${esc(x.id)}" aria-label="Elimina" title="Elimina" style="background:transparent;border:0;cursor:pointer;color:#c0392b;font-size:1.1rem">🗑️</button></span></div>`).join("")
+      +(tot?`<p class="sh-nota">In tutto: <b>${eur2(tot)}</b>.</p>`:"")
+      +`<div class="row2" style="margin-top:12px"><div class="field"><label>Dove</label><select id="mz-int-tipo">${Object.keys(MZ_TIPI).map(k=>`<option value="${k}">${MZ_TIPI[k]}</option>`).join("")}</select></div>
+         <div class="field"><label>Giorno</label><input type="date" id="mz-int-data" value="${todayStr()}"></div></div>
+        <div class="field"><label>Cosa ha fatto</label><input id="mz-int-cosa" maxlength="300" placeholder="Es. pastiglie dei freni"></div>
+        <div class="row2"><div class="field"><label>Costo €</label><input id="mz-int-eur" type="text" inputmode="decimal" placeholder="Es. 120,00"></div>
+         <div class="field"><label>Km</label><input id="mz-int-km" type="text" inputmode="numeric" placeholder="Es. 177.117"></div></div>
+        <button type="button" class="btn" data-action="mz-int-salva">+ Aggiungi</button>`;
+  }
+  let _mzIntSalvo=false;
+  async function mzIntSalva(){
+    const box=$("#mz-interventi"); if(!box||_mzIntSalvo)return;
+    const id=box.dataset.mezzo, t=$("#mz-int-eur").value.trim(), imp=t?_numIt("#mz-int-eur"):null, km=mzLeggiKm("#mz-int-km");
+    if(t&&(imp==null||imp<0)){campoManca($("#mz-int-eur"),"Scrivi solo il numero, es. 120 oppure 120,50");return;}
+    if(km.errore){campoManca($("#mz-int-km"),"Scrivi solo il numero dei km, es. 177.117");return;}
+    _mzIntSalvo=true;
+    try{
+      const {data,error}=await sb.from("gest_mezzi_interventi").insert({user_id:sbUid,mezzo_id:id,chi_nome:"Titolare",tipo:$("#mz-int-tipo").value,
+        data:$("#mz-int-data").value||todayStr(),cosa:$("#mz-int-cosa").value.trim()||null,importo:imp,km:km.vuoto?null:km.n}).select("id");
+      if(error||!data||!data.length){toast("Non salvato: "+((error&&error.message)||"riprova"));return;}
+      const m=mezziCache.find(x=>String(x.id)===String(id)), ora=m?mzKm(m):null;
+      if(!km.vuoto&&m&&(ora==null||km.n>ora)){ try{ await sb.from("gest_mezzi").update({km_attuali:km.n}).eq("id",id).eq("user_id",sbUid).select("id"); m.km_attuali=km.n; }catch(_){} }
+      toast(MZ_TIPI[$("#mz-int-tipo").value]+": aggiunto ✔"); await mzInterventi(id);
+    }finally{ _mzIntSalvo=false; }
+  }
+  async function mzIntVia(rid){
+    const box=$("#mz-interventi"); if(!box)return;
+    if(!(await window.chiediVia("questa spesa del mezzo",false)))return;
+    const {data,error}=await sb.from("gest_mezzi_interventi").delete().eq("id",rid).eq("user_id",sbUid).select("id,foto_path");
+    if(error||!data||!data.length){toast("Non eliminata: "+((error&&error.message)||"riprova"));return;}
+    if(data[0].foto_path)try{ await sb.storage.from("gestionale-foto").remove([data[0].foto_path]); }catch(_){}
+    toast("Eliminata"); mzInterventi(box.dataset.mezzo);
   }
 
   if(!window.__mzUsciteAscolto){
@@ -766,6 +876,8 @@
       else if(a==="mz-rientra"){e.preventDefault();e.stopPropagation();mzRientraForm(id);}
       else if(a==="mz-esce-salva"){e.preventDefault();mzEsceSalva(id);}
       else if(a==="mz-rientra-salva"){e.preventDefault();mzRientraSalva(id);}
+      else if(a==="mz-int-salva"){e.preventDefault();mzIntSalva();}
+      else if(a==="mz-int-via"){e.preventDefault();mzIntVia(id);}
     });
   }
 

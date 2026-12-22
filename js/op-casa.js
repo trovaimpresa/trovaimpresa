@@ -187,6 +187,7 @@
     B.classList.toggle("oh-sez", !!sez);
     B.classList.toggle("oh-sez-giornate", sez === "giornate");
     B.classList.toggle("oh-sez-altro", sez === "altro");
+    B.classList.toggle("oh-sez-mezzi", sez === "mezzi");   /* 22 dic 2026 — js/op-mezzi.js */
     B.classList.toggle("oh-sez-emilia", sez === "emilia");   /* 11 dic 2026 — js/op-emilia.js */
     var alt = $("#oh-altro"); if (alt) alt.style.display = sez === "altro" ? "" : "none";
     var b = $("#oh-back");
@@ -300,7 +301,7 @@
         sp.addEventListener("click", function (ev) {
           var a = ev.target.closest("[data-spa]"); if (!a) return;
           var k = a.getAttribute("data-spa");
-          if (k === "benzina" && document.querySelector('#oh-grid [data-oh="mezzi"]')) { apri("mezzi"); return; }
+          if (k === "benzina" && document.querySelector('#oh-grid [data-oh="mezzi"]') && (!window.opMezziQuanti || window.opMezziQuanti())) { apri("mezzi"); return; }
           if (k === "spesa" && typeof puo === "function" && puo("pagamenti") && typeof rvApri === "function") {
             rvApri(); setTimeout(function () { var v = document.querySelector('#rv-corpo [data-tipo="spesa"]'); if (v) v.click(); else window.opGiornataCompleta(""); }, 60); return;
           }
@@ -533,6 +534,7 @@
     })();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", parti); else parti();
+  window.addEventListener("op-mezzi-pronti", function () { if (!SEZ && document.body.classList.contains("oh-on")) disegna(); });
   window.opCasa = casa;
   window.opCasaApri = apri;
 })();
