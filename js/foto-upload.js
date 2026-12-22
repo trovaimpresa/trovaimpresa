@@ -118,3 +118,54 @@
 
   window.preparaFileUpload = preparaFileUpload;
 })();
+
+/* ============================================================
+   22 dicembre 2026 — LA FOTOCAMERA NELLE APP ANDROID
+   Dentro le nostre app Android (Capacitor) una casella
+   accept="image/*" apre SOLO la galleria: la fotocamera parte soltanto se
+   la casella ha «capture», e con «capture» pero' la galleria sparisce.
+   Allora prima si chiede: «Scatta una foto» o «Scegli dalla galleria».
+   Vale per tutte le caselle con image/* delle pagine che caricano questo
+   file (lavori, mezzi, bolle, chat…). Su iPhone e nel browser non cambia
+   niente: li' la scelta la da' gia' il telefono.
+   Banco: node tools/banco-foto-android.js
+   ============================================================ */
+(function(){
+  if(!/TrovaImpresaApp-Android/.test(navigator.userAgent||"")) return;
+  var via = null;                                      /* la casella che stiamo aprendo noi */
+  function chiudi(){ var o=document.getElementById("tif-foto"); if(o) o.remove(); }
+  function apri(inp, scatta){
+    chiudi();
+    if(scatta) inp.setAttribute("capture","environment");
+    via = inp;
+    try{ inp.click(); }finally{ via = null; }
+    if(scatta) setTimeout(function(){ inp.removeAttribute("capture"); }, 1500);
+  }
+  function chiedi(inp){
+    chiudi();
+    var file = /pdf/.test(inp.accept||"");
+    var o = document.createElement("div"); o.id="tif-foto"; o.setAttribute("role","dialog"); o.setAttribute("aria-modal","true"); o.setAttribute("aria-label","Aggiungi una foto");
+    o.style.cssText="position:fixed;inset:0;z-index:2147483000;background:rgba(10,42,77,.55);display:flex;align-items:flex-end;justify-content:center";
+    var b = "display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:62px;margin:0 0 12px;border-radius:14px;font:800 20px Inter,system-ui,sans-serif;cursor:pointer;";
+    var s = '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+    o.innerHTML='<div style="background:#fff;width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:20px 16px calc(12px + env(safe-area-inset-bottom,0px));box-sizing:border-box">'
+      +'<button type="button" data-f="scatta" style="'+b+'background:#1a3f7d;color:#fff;border:0">'+s+'<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/></svg>Scatta una foto</button>'
+      +'<button type="button" data-f="scegli" style="'+b+'background:#fff;color:#1a3f7d;border:2px solid #1a3f7d">'+s+'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>'+(file?"Scegli foto o PDF":"Scegli dalla galleria")+'</button>'
+      +'<button type="button" data-f="no" style="'+b+'background:none;color:#4b5563;border:0;margin:0;font-weight:700">Annulla</button></div>';
+    o.addEventListener("click",function(e){
+      e.stopPropagation();
+      var t = e.target.closest("[data-f]"), f = t && t.getAttribute("data-f");
+      if(f==="scatta") apri(inp,true); else if(f==="scegli") apri(inp,false);
+      else if(f==="no" || e.target===o) chiudi();
+    });
+    document.body.appendChild(o);
+    o.querySelector("button").focus();
+  }
+  document.addEventListener("click",function(e){
+    var i = e.target;
+    if(!i || i.tagName!=="INPUT" || i.type!=="file" || i===via) return;
+    if(i.hasAttribute("capture") || !/image\/\*/.test(i.accept||"")) return;   /* chi chiede gia' la fotocamera, e i loghi */
+    e.preventDefault(); e.stopImmediatePropagation();
+    chiedi(i);
+  },true);
+})();
