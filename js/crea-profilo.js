@@ -20,6 +20,65 @@
   function sfondo(u) { return u ? "background-image:url('" + esc(String(u).replace(/['\\\n]/g, encodeURIComponent)) + "')" : ''; }
 
   var uid = null, D = null, S = {}, L = [], tab = 'stile', sporco = false, inCorso = 0, salvo = false, pronta = false;
+  /* ---- 22 dic 2026 — EMILIA SCRIVE I TESTI ----
+     Nata dal «Scrivimelo tu» di Studio Web (js/sito-web-pannello.js): stessa proposta sotto il campo,
+     stessi pulsanti. Emilia PROPONE e basta: nel campo entra con «Usa questo», online con «Pubblica».
+     Le regole (niente materiali, tempi, prezzi inventati) e il tetto al giorno stanno nel server:
+     netlify/functions/ai-claude.js, azione 'profilo-testo'.
+     EM[chiave] = la proposta di quel campo; chiave = 'frase', 'chi' o 'l:' + id del lavoro.
+     Si ridisegna SOLO il suo riquadro (disegnaEm): rifare tutto il pannello toglierebbe
+     il cursore a chi intanto sta scrivendo da un'altra parte. */
+  var EM = {}, LILLA = {};
+  var STELLA = '<svg class="em-st" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1.5c.6 4.7 2.2 8.3 10.5 10.5C14.2 14.2 12.6 17.8 12 22.5 11.4 17.8 9.8 14.2 1.5 12 9.8 9.8 11.4 6.2 12 1.5Z"/></svg>';
+  function emLavoro(k) { return L.filter(function (l) { return 'l:' + l.id === k; })[0]; }
+  function emTesto(k) {
+    if (k === 'frase') return String(S.frase || '').trim();
+    if (k === 'chi') return String(D.descrizione || '').trim();
+    var l = emLavoro(k); return l ? [l.titolo, l.descrizione].map(function (x) { return String(x || '').trim(); }).filter(Boolean).join('. ') : '';
+  }
+  function emDentro(k) {
+    var p = EM[k] || {}, h = '<button type="button" class="em-bt" data-em="chiedi"' + (p.attesa ? ' disabled' : '') + '>' + STELLA + '<span>' + (p.attesa ? 'Emilia sta scrivendo…' : emTesto(k) ? 'Emilia, sistemalo tu' : 'Emilia, scrivimelo tu') + '</span></button>';
+    if (p.err) h += '<p class="em-ko" role="alert">' + esc(p.err) + '</p>';
+    if (p.testo || p.titolo) h += '<div class="em-box"><b class="em-tit">Emilia ti propone</b>' + (p.titolo ? '<p class="em-t">' + esc(p.titolo) + '</p>' : '') + (p.testo ? '<p>' + esc(p.testo) + '</p>' : '') +
+      '<div class="em-bot"><button type="button" class="si" data-em="si">Usa questo</button><button type="button" data-em="altra"' + (p.attesa ? ' disabled' : '') + '>Un’altra</button><button type="button" class="no" data-em="no">No<i>, grazie</i></button></div>' +
+      '<small>Emilia è un’AI: può sbagliare, controlla.</small></div>';
+    return h;
+  }
+  function emRiga(k) { return '<div class="em" data-emk="' + esc(k) + '">' + emDentro(k) + '</div>'; }
+  function emTrova(k) { return [].filter.call(document.querySelectorAll('[data-emk]'), function (e) { return e.dataset.emk === k; })[0]; }
+  function disegnaEm(p, vedi) { var e = emTrova(p.k); if (!e) return; e.innerHTML = emDentro(p.k); var x = e.querySelector('.em-box') || e; if (vedi && e.offsetParent) x.scrollIntoView({ block: window.innerWidth <= 900 && x !== e ? 'start' : 'nearest' }); }
+  async function emChiedi(k, altra) {
+    var vecchia = EM[k] || {}; if (vecchia.attesa) return;
+    var testo = emTesto(k), lav = k.indexOf('l:') === 0;
+    /* p resta lo stesso oggetto anche se, mentre Emilia scrive, il lavoro nuovo prende l'id vero */
+    var p = EM[k] = { k: k };
+    if (lav && !testo) { p.err = 'Scrivi due parole su questo lavoro, al resto ci pensa Emilia.'; disegnaEm(p, true); var i = emTrova(k).parentNode.querySelector('input[type=text]'); if (i) i.focus(); return; }
+    p.attesa = true; if (altra) { p.titolo = vecchia.titolo; p.testo = vecchia.testo; } disegnaEm(p);
+    var mest = Array.isArray(D.mestieri) ? D.mestieri.filter(Boolean) : [];
+    if (D.specializzazioni) mest = mest.concat(String(D.specializzazioni).split(/[,;\n]/).map(function (x) { return x.trim(); }).filter(Boolean));
+    var dati = { campo: lav ? 'lavoro' : k, nome: D.nome_attivita || D.nome || '', mestiere: D.mestiere || mest[0] || '', testo: testo, prima: altra ? [vecchia.titolo, vecchia.testo].filter(Boolean).join('. ') : '' };
+    if (!lav) { dati.citta = D.citta || ''; dati.lavori = mest.slice(0, 12); if (k === 'frase') dati.chi = String(D.descrizione || '').slice(0, 600); else dati.frase = S.frase || ''; }
+    try {
+      var se = await sb.auth.getSession(), tk = se.data && se.data.session && se.data.session.access_token;
+      if (!tk) throw new Error('La sessione è scaduta. Rientra e riprova.');
+      var r = await fetch('/.netlify/functions/ai-claude', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tk }, body: JSON.stringify({ azione: 'profilo-testo', prompt: JSON.stringify(dati) }) });
+      var j = await r.json().catch(function () { return null; });
+      if (r.status === 429) throw new Error('Per oggi Emilia ha scritto abbastanza. Torna domani, o scrivilo tu.');
+      if (!r.ok || !j || !j.risposta) throw new Error(((r.status === 422 || r.status === 401) && j && j.error) || 'Emilia non è riuscita a scrivere. Riprova.');
+      p.titolo = lav ? j.titolo : ''; p.testo = lav ? j.descrizione : j.risposta;
+    } catch (e) { p.err = e instanceof TypeError ? 'Connessione assente. Riprova.' : e.message; }
+    p.attesa = false; disegnaEm(p, true);
+  }
+  function emUsa(k) {
+    var p = EM[k], l = emLavoro(k); if (!p) return;
+    if (k === 'frase') S.frase = p.testo; else if (k === 'chi') D.descrizione = p.testo;
+    else if (l) { l.titolo = p.titolo; l.descrizione = p.testo; l.toccato = true; }
+    LILLA[k] = true; delete EM[k]; pannello(); cambiato(k === 'frase' ? 'su' : l ? 'lavori' : 'chi');
+  }
+  function lilla(k) { return LILLA[k] ? ' class="em-scritto"' : ''; }
+  /* i numeri per l'admin: chi apre e chi pubblica (sql/2026-12-22-profilo-uso.sql). Se non va, la pagina non se ne accorge */
+  function segna(che) { sb.rpc('profilo_segna', { _che: che }).then(function (r) { if (r.error) console.warn('[crea-profilo] conteggio', r.error.message); }, function () {}); }
+
   var TAB = [['stile', 'Stile', 'Com’è la tua impresa?'], ['colore', 'Colore', 'Il tuo colore'], ['foto', 'Foto', 'Le tue foto'], ['testi', 'Nome', 'Nome e presentazione'], ['car', 'Scritte', 'Il tipo di scritta'], ['alto', 'In alto', 'La parte in alto'], ['sez', 'Sezioni', 'Sposta o nascondi']];
 
   var tm; function dico(t, ko) { var e = $('tst'); e.textContent = t; e.className = 'tst on' + (ko ? ' ko' : ''); clearTimeout(tm); tm = setTimeout(function () { e.className = 'tst'; }, ko ? 6000 : 3000); }
@@ -56,11 +115,12 @@
         '<label class="ag">' + ic('piu') + 'Aggiungi un lavoro<input type="file" accept="image/*" data-f="nuovo"></label>' +
         L.map(function (l, n) {
           return '<div class="lv"><div class="up">' + posto((S.prima || {})[l.id], 'Prima', 'prima:' + n) + posto(l.foto, 'Dopo', 'dopo:' + n) + '</div>' +
-            '<input type="text" data-t="' + n + '" maxlength="80" placeholder="Che lavoro è? Es. Bagno completo" aria-label="Titolo del lavoro" value="' + esc(l.titolo) + '">' +
+            '<input type="text" data-t="' + n + '" maxlength="80" placeholder="Che lavoro è? Es. Bagno completo" aria-label="Titolo del lavoro" value="' + esc(l.titolo) + '"' + lilla('l:' + l.id) + '>' +
+            '<textarea data-d="' + n + '" rows="2" maxlength="600" placeholder="Due righe sul lavoro" aria-label="Due righe sul lavoro"' + lilla('l:' + l.id) + '>' + esc(l.descrizione) + '</textarea>' + emRiga('l:' + l.id) +
             ((S.prima || {})[l.id] ? '<button type="button" class="tg" data-tp="' + n + '">Togli il «prima»</button>' : '') + (l.nuovo ? '<button type="button" class="tg" data-tl="' + n + '">Togli il lavoro</button>' : '') + '</div>';
         }).join(''),
       sez: sez.map(function (s, n) { var nome = window.SN_SEZIONI.filter(function (x) { return x[0] === s[0]; })[0][1]; return '<div class="sz' + (s[1] ? '' : ' off') + '"><span>' + esc(nome) + '</span><button type="button" data-m="' + n + ',-1" aria-label="Sposta su ' + esc(nome) + '"' + (n ? '' : ' disabled') + '>' + ic('su') + '</button><button type="button" data-m="' + n + ',1" aria-label="Sposta giù ' + esc(nome) + '"' + (n < sez.length - 1 ? '' : ' disabled') + '>' + ic('giu') + '</button>' + (s[0] === 'rec' ? '<button type="button" class="on" disabled>Fissa</button>' : '<button type="button" class="on" data-o="' + n + '">' + (s[1] ? 'Si vede' : 'Nascosta') + '</button>') + '</div>'; }).join(''),
-      testi: '<label class="fld">Nome<input type="text" data-i="nome" maxlength="80" value="' + esc(D.nome_attivita || D.nome) + '"></label><label class="fld">Una frase su di te<input type="text" data-i="frase" maxlength="90" placeholder="Es. Bagni e facciate a Rieti da 20 anni" value="' + esc(S.frase) + '"></label><label class="fld">Chi siamo<textarea data-i="descrizione" maxlength="3000">' + esc(D.descrizione) + '</textarea></label>'
+      testi: '<label class="fld">Nome<input type="text" data-i="nome" maxlength="80" value="' + esc(D.nome_attivita || D.nome) + '"></label><label class="fld">Una frase su di te<input type="text" data-i="frase" maxlength="90" placeholder="Es. Bagni e facciate a Rieti da 20 anni" value="' + esc(S.frase) + '"' + lilla('frase') + '></label>' + emRiga('frase') + '<label class="fld">Chi siamo<textarea data-i="descrizione" maxlength="3000"' + lilla('chi') + '>' + esc(D.descrizione) + '</textarea></label>' + emRiga('chi')
     };
     var sc = document.querySelector('.g.on .sc'), sx = sc ? sc.scrollLeft : 0, on = document.querySelector('.g.on'), gy = on ? on.scrollTop : 0, py = $('pan').scrollTop;
     $('tabs').innerHTML = TAB.map(function (t) { return '<button type="button" role="tab" data-tab="' + t[0] + '" aria-selected="' + (t[0] === tab) + '">' + t[1] + '</button>'; }).join('');
@@ -72,6 +132,7 @@
     var b = ev.target.closest('button'); if (!b || !D) return; var d = b.dataset;
     if (b.id === 'guarda' || b.id === 'modifica') { document.body.classList.toggle('ved', b.id === 'guarda'); manda('su'); return; }
     if (b.id === 'pubblica') { pubblica(); return; }
+    if (d.em) { var k = b.closest('[data-emk]').dataset.emk; if (d.em === 'si') emUsa(k); else if (d.em === 'no') { delete EM[k]; disegnaEm({ k: k }); } else emChiedi(k, d.em === 'altra'); return; }
     if (d.tab) { tab = d.tab; pannello(); $('gg').querySelector('.g.on').scrollTop = 0; var z = $('tabs').querySelector('[aria-selected=true]'); $('tabs').scrollLeft = z.offsetLeft - ($('tabs').clientWidth - z.offsetWidth) / 2; return; }
     var vai = 'su';
     if (d.st) { var s = window.SITO_STILI.filter(function (x) { return x.k === d.st; })[0]; S.colore = s.colore; S.car = s.carattere; }
@@ -87,7 +148,10 @@
   var tt; document.addEventListener('input', function (ev) {
     var t = ev.target, d = t.dataset; if (!D) return;
     if (d.i === 'frase') S.frase = t.value.trim(); else if (d.i === 'nome') D.nome_attivita = t.value; else if (d.i === 'descrizione') D.descrizione = t.value;
-    else if (d.t) { L[d.t].titolo = t.value; L[d.t].toccato = true; } else return;
+    else if (d.t) { L[d.t].titolo = t.value; L[d.t].toccato = true; } else if (d.d) { L[d.d].descrizione = t.value; L[d.d].toccato = true; } else return;
+    /* «scrivimelo» diventa «sistemalo» appena c'e' qualcosa di scritto */
+    var ke = d.i === 'frase' ? 'frase' : d.i === 'descrizione' ? 'chi' : d.t || d.d ? 'l:' + L[d.t || d.d].id : '', ee = ke && emTrova(ke);
+    if (ee && !(EM[ke] || {}).attesa) { if (EM[ke]) EM[ke].err = ''; var pk = ee.querySelector('.em-ko'); if (pk) pk.remove(); ee.querySelector('.em-bt span').textContent = emTesto(ke) ? 'Emilia, sistemalo tu' : 'Emilia, scrivimelo tu'; }
     clearTimeout(tt); tt = setTimeout(function () { cambiato(); }, 250);
     sporco = true; stato();
   });
@@ -130,11 +194,12 @@
       for (var i = L.length - 1; i >= 0; i--) {
         var l = L[i];
         if (l.nuovo) {
-          var n = await riga(sb.from('lavori_foto').insert({ owner_id: uid, foto: l.foto, titolo: String(l.titolo || '').trim(), descrizione: '', pubblico: true, ordine: maxOrdine() }).select('*'), 'il lavoro nuovo');
+          var n = await riga(sb.from('lavori_foto').insert({ owner_id: uid, foto: l.foto, titolo: String(l.titolo || '').trim(), descrizione: String(l.descrizione || '').trim(), pubblico: true, ordine: maxOrdine() }).select('*'), 'il lavoro nuovo');
           if (S.prima && S.prima[l.id]) { S.prima[n.id] = S.prima[l.id]; delete S.prima[l.id]; }
+          var ek = EM['l:' + l.id]; if (ek) { delete EM[ek.k]; ek.k = 'l:' + n.id; EM[ek.k] = ek; }
           L[i] = n;
         } else if (l.toccato || l.fotoNuova) {
-          await riga(sb.from('lavori_foto').update({ titolo: String(l.titolo || '').trim(), foto: l.foto }).eq('id', l.id).eq('owner_id', uid).select('id'), 'le foto');
+          await riga(sb.from('lavori_foto').update({ titolo: String(l.titolo || '').trim(), descrizione: String(l.descrizione || '').trim(), foto: l.foto }).eq('id', l.id).eq('owner_id', uid).select('id'), 'le foto');
           l.toccato = l.fotoNuova = false;
         }
       }
@@ -147,7 +212,7 @@
       if (String(D.descrizione || '').trim() !== D._descr) agg.descrizione = String(D.descrizione || '').trim();
       await riga(sb.from('imprese').update(agg).eq('id', D.id).select('id'), 'il profilo');
       D.personalizzazione = P; D._cop = false; D._nome = nome || D._nome; D._descr = String(D.descrizione || '').trim();
-      sporco = false; dico('Fatto: la tua scheda è online');
+      LILLA = {}; sporco = false; dico('Fatto: la tua scheda è online'); segna('pubblicata');
     } catch (e) { dico(e.message || 'Non sono riuscito a salvare. Riprova.', true); }
     salvo = false; stato(); pannello(); manda();
   }
@@ -167,7 +232,7 @@
     var f = await sb.from('lavori_foto').select('*').eq('owner_id', uid).eq('pubblico', true).order('ordine', { ascending: false }).order('created_at', { ascending: false });
     if (f.error) { fermo('Non riesco a caricare le tue foto. Controlla la connessione.', location.pathname, 'Riprova'); return; }
     L = (f.data || []).filter(function (l) { return /^https?:\/\//i.test(l.foto || ''); });
-    pannello(); stato(); $('velo').hidden = true;
+    pannello(); stato(); $('velo').hidden = true; segna('aperta');
     $('scheda').src = '/profilo-impresa.html?id=' + encodeURIComponent(D.id) + '&crea=1';
   }
   var via = false;

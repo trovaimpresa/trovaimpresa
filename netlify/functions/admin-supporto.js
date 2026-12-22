@@ -242,7 +242,10 @@ exports.handler = async function (event) {
       const g = Math.min(Math.max(parseInt(giorni, 10) || 30, 1), 60);
       const { data, error } = await sb.rpc('emilia_contatore', { _giorni: g });
       if (error) throw error;
-      return { statusCode: 200, headers: corsHeaders, body: JSON.stringify({ success: true, righe: data || [] }) };
+      /* 22 dic 2026: «Crea il tuo profilo» (sql/2026-12-22-profilo-uso.sql). Se non risponde, il resto si vede lo stesso */
+      const pr = await sb.rpc('profilo_conta');
+      if (pr.error) console.error('[admin-supporto] profilo_conta', pr.error.message);
+      return { statusCode: 200, headers: corsHeaders, body: JSON.stringify({ success: true, righe: data || [], profilo: pr.error ? null : pr.data }) };
     }
     if (action === 'emilia_stato') {
       if (!msg_id || !['aperto', 'risolto'].includes(stato)) {

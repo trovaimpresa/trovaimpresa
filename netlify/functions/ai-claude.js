@@ -29,9 +29,13 @@ const { createClient } = require('@supabase/supabase-js');
 const { sistemaConManuale, caricaAggiunte } = require('./lib/emilia-manuale.js');
 const { nonSo, registraNonSo, difetto, registraDifetto } = require('./lib/emilia-impara.js');
 const { datiPannello } = require('./lib/emilia-dati.js');
+const { inventate, titoloERighe, taglia } = require('./lib/emilia-non-inventa.js');
 
 const TEMPO_ACCESSO = 4000;   // ms — tetto sui controlli d'accesso
 const TETTO_GIORNO = 30;      // chiamate al giorno per impresa
+/* 22 dic 2026 — «Crea il tuo profilo» (azione 'profilo-testo') ha il SUO tetto: chi scrive
+   i testi di tante foto non deve restare senza Emilia in chat, ne' il contrario. */
+const TETTO_PROFILO = 30;     // testi al giorno per impresa
 
 const rispondi = (codice, corpo) => ({
   statusCode: codice,
@@ -169,18 +173,21 @@ exports.handler = async function(event) {
 
     // ---- 4. il tetto giornaliero, sull'impresa VERA -------------------
     const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
-    const { count, error: cntErr } = await supabase
+    const perProfilo = azione === 'profilo-testo';
+    let conta = supabase
       .from('ai_richieste')
       .select('*', { count: 'exact', head: true })
       .eq('impresa_id', impresaId)
       .gte('creato_il', since);
+    conta = perProfilo ? conta.eq('azione', 'profilo-testo').is('errore', null) : conta.neq('azione', 'profilo-testo');
+    const { count, error: cntErr } = await conta;
 
     if (cntErr) {
       await logRichiesta({ errore: 'Errore conteggio: ' + cntErr.message });
       return rispondi(500, { error: cntErr.message });
     }
 
-    if ((count ?? 0) >= TETTO_GIORNO) {
+    if ((count ?? 0) >= (perProfilo ? TETTO_PROFILO : TETTO_GIORNO)) {
       await logRichiesta({ errore: 'Limite giornaliero raggiunto' });
       return rispondi(429, { error: 'Limite giornaliero raggiunto' });
     }
@@ -241,7 +248,8 @@ exports.handler = async function(event) {
        Il browser manda SOLO i dati (JSON nel prompt); le regole stanno QUI,
        cosi' nessuno le toglie dal browser. L'AI scrive una proposta e basta:
        nel sito entra solo se l'impresa preme «Usa questo» e poi Salva. */
-    if (azione === 'sito-testo') {
+    let fonte = '', campoProfilo = '', maxProfilo = 0;   /* solo per 'profilo-testo' */
+    if (azione === 'sito-testo' || perProfilo) {
       let d = null;
       try { d = JSON.parse(prompt); } catch { d = null; }
       if (!d || typeof d !== 'object') return rispondi(400, { error: 'Dati mancanti.' });
@@ -269,12 +277,28 @@ exports.handler = async function(event) {
         annuncio: 'Usa SOLO quello che c\'è in «Cosa offre», nel tipo di annuncio e nel testo dell\'impresa: NON inventare marca, misure, stato, anni d\'uso, quantità o accessori. ' +
           'Se mancano informazioni importanti (stato, quantità, dove si ritira) chiudi con una frase che inviti a chiedere i dettagli. Parla come impresa, in modo pratico.'
       };
+      /* 22 dic 2026 — «Crea il tuo profilo»: stessi campi e stesse regole, piu' la foto di un lavoro.
+         Per la foto si mandano SOLO le parole scritte li': quello che sta nel resto del profilo
+         (zona, materiali, anni) non e' detto che valga per quel lavoro. */
+      if (perProfilo) {
+        const lungo = Math.min(3000, Math.max(550, String(d.testo || '').length));
+        CAMPI.frase = 'la FRASE sotto il nome dell\'impresa, in alto nella sua scheda: UNA frase sola, massimo 90 caratteri, che dica cosa fa l\'impresa e dove.';
+        CAMPI.chi = 'il testo «Chi siamo» della scheda dell\'impresa: frasi brevi, massimo ' + lungo + ' caratteri, che dicano cosa fa, dove e come lavora.';
+        CAMPI.lavoro = 'il testo sotto la FOTO di un lavoro già fatto dall\'impresa. Rispondi con DUE righe e basta. Prima riga: il titolo del lavoro, massimo 50 caratteri, senza punto. Seconda riga: la descrizione, una o due frasi brevi, massimo 170 caratteri.';
+        IN_PIU.lavoro = 'La foto NON la vedi: sai solo le parole scritte dall\'impresa. Non dire materiali, colori, misure, marche, tempi, prezzi, luogo, com\'era prima o cosa ha detto il cliente, se non è scritto. ' +
+          'Se le parole sono poche, resta semplice: di\' che lavoro è e che lo avete fatto voi. Meglio una frase corta e vera che una lunga e inventata. La seconda riga non ripete il titolo parola per parola.';
+        if (d.campo === 'lavoro') { if (!t(d.testo, 600)) return rispondi(400, { error: 'Scrivi due parole su questo lavoro.' }); d = { campo: 'lavoro', nome: d.nome, mestiere: d.mestiere, testo: d.testo, prima: d.prima }; }
+        else if (d.campo !== 'frase' && d.campo !== 'chi') return rispondi(400, { error: 'Campo sconosciuto.' });
+        campoProfilo = d.campo;
+        maxProfilo = d.campo === 'frase' ? 90 : lungo;
+        fonte = [d.nome, d.mestiere, d.citta, d.frase, d.chi, d.testo].concat(Array.isArray(d.lavori) ? d.lavori : []).join(' \n ');
+      }
       const campo = CAMPI[d.campo] ? d.campo : null;
       if (!campo) return rispondi(400, { error: 'Campo sconosciuto.' });
       apiBody.model = 'claude-haiku-5-5';
       delete apiBody.thinking;
       apiBody.output_config = { effort: 'low' };
-      apiBody.max_tokens = 1200;
+      apiBody.max_tokens = perProfilo ? 2500 : 1200;
       apiBody.system = 'Scrivi i testi (sito web, scheda, risposte ai clienti, annunci) di una piccola impresa italiana (edilizia, artigiani, professionisti tecnici). ' +
         'Italiano semplice e caldo, frasi corte, prima persona plurale («facciamo», «ti seguiamo»), dando del tu al cliente. ' +
         'REGOLE CHE NON SI SGARRANO: ' +
@@ -303,13 +327,13 @@ exports.handler = async function(event) {
         campo === 'annuncio' ? 'Tipo di annuncio: ' + ({ vendo: 'vendo', regalo: 'regalo', noleggio: 'noleggio' }[d.tipo] || 'vendo') + (d.genere ? ' · ' + t(d.genere, 30) : '') : '',
         campo === 'annuncio' ? 'Cosa offre: ' + t(d.cosa, 120) + (d.citta ? ' · si ritira a ' + t(d.citta, 60) : '') : '',
         parseInt(d.max, 10) > 0 && parseInt(d.max, 10) < 480 ? 'Il testo deve stare in ' + parseInt(d.max, 10) + ' caratteri al massimo.' : '',
-        d.testo ? 'TESTO DELL\'IMPRESA DA SISTEMARE: ' + String(d.testo).slice(0, 600) : 'Il campo e\' vuoto: scrivilo da zero.',
+        d.testo ? 'TESTO DELL\'IMPRESA DA SISTEMARE: ' + String(d.testo).slice(0, perProfilo ? 3000 : 600) : 'Il campo e\' vuoto: scrivilo da zero.',
         d.prima ? 'Proposta di prima, che NON e\' piaciuta: scrivine una diversa. «' + String(d.prima).slice(0, 600) + '»' : ''
       ].filter(Boolean);
       apiBody.messages = [{ role: 'user', content: righe.join('\n') }];
     }
 
-    const response = await fetch('https://api.anthropic.com/v1/messages', {
+    const chiedi = () => fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -318,7 +342,8 @@ exports.handler = async function(event) {
       },
       body: JSON.stringify(apiBody)
     });
-    const data = await response.json();
+    let response = await chiedi();
+    let data = await response.json();
 
     if (!response.ok) {
       const msg = data.error?.message || ('Anthropic HTTP ' + response.status);
@@ -327,16 +352,30 @@ exports.handler = async function(event) {
     }
 
     let risposta = (data.content || []).filter(x => x && x.type === 'text').map(x => x.text).join('\n').trim();
-    if (azione === 'sito-testo') {   /* via virgolette, grassetti e trattini che l'AI a volte mette */
+    if (azione === 'sito-testo' || perProfilo) {   /* via virgolette, grassetti e trattini che l'AI a volte mette */
       risposta = risposta.replace(/\*\*/g, '').split('\n').map(r => r.replace(/^\s*(?:[-*•]|\d+[.)])\s+/, '').trim()).filter(Boolean).join('\n')
         .replace(/^[«"“']+|[»"”']+$/g, '').trim();
     }
     /* 15 dic 2026: il manuale e' in memoria (cache): chi lo scrive la prima
        volta paga 1,25 volte, chi lo rilegge 0,1. Si conta in gettoni «pieni». */
-    const tin = (data.usage?.input_tokens || 0)
+    let tin = (data.usage?.input_tokens || 0)
       + Math.round((data.usage?.cache_creation_input_tokens || 0) * 1.25)
       + Math.round((data.usage?.cache_read_input_tokens || 0) * 0.1);
-    const tout = data.usage?.output_tokens || 0;
+    let tout = data.usage?.output_tokens || 0;
+    /* 22 dic 2026 — la seconda serratura: cifre, prezzi, tempi e materiali che l'impresa
+       non ha scritto (lib/emilia-non-inventa.js). Si riprova UNA volta, poi si dice di no. */
+    if (perProfilo) {
+      let via = inventate(risposta, fonte);
+      if (via.length) {
+        apiBody.messages = [{ role: 'user', content: apiBody.messages[0].content + '\nATTENZIONE: queste parole l\'impresa NON le ha scritte, quindi sono vietate: ' + via.join(', ') + '. Scrivi il testo senza parlarne.' }];
+        response = await chiedi();
+        data = await response.json();
+        tin += data.usage?.input_tokens || 0; tout += data.usage?.output_tokens || 0;
+        risposta = response.ok ? (data.content || []).filter(x => x && x.type === 'text').map(x => x.text).join('\n').replace(/\*\*/g, '').trim().replace(/^[«"“']+|[»"”']+$/g, '').trim() : '';
+        via = inventate(risposta, fonte);
+      }
+      if (via.length || !risposta) risposta = '';
+    }
     /* 7 nov 2026 — il costo si conta con le tariffe del modello che ha
        risposto davvero. Prima era sempre Sonnet (3/15 $ per milione) anche
        quando girava Haiku (1/5): l'assistenza risultava pagata tre volte
@@ -364,6 +403,11 @@ exports.handler = async function(event) {
       if (ns.nonSo) await registraNonSo({ dove: 'pannello', chi: utente && utente.email, domanda: String(prompt || '').replace(/^\s*\[Scrive dal pannello:[^\]]*\]\s*/i, ''), risposta });
     }
     await logRichiesta({ risposta, tokens_input: tin, tokens_output: tout, costo_usd });
+    if (perProfilo) {
+      if (!risposta) return rispondi(422, { error: 'Mi servono due parole in più per non inventare niente. Aggiungile e riprova.' });
+      if (campoProfilo === 'lavoro') return rispondi(200, Object.assign({ risposta }, titoloERighe(risposta)));
+      risposta = taglia(risposta.replace(campoProfilo === 'frase' ? /\s*\n\s*/g : /\n{2,}/g, campoProfilo === 'frase' ? ' ' : '\n'), maxProfilo);
+    }
 
     return rispondi(200, { risposta });
   } catch (err) {

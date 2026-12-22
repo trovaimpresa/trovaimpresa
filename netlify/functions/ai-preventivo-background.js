@@ -198,6 +198,7 @@ exports.handler = async function(event) {
       .from('ai_richieste')
       .select('*', { count: 'exact', head: true })
       .eq('impresa_id', impresaId)
+      .neq('azione', 'profilo-testo')   /* «Crea il tuo profilo» ha il suo tetto (ai-claude.js) */
       .gte('creato_il', since);
 
     if (cntErr) {

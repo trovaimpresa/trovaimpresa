@@ -565,6 +565,7 @@ window.vistaTelAdmin=function(id){try{
 .ct-zero{color:#9aa6b5;font-size:18px}
 .ct-voce{display:block;font-size:14px;color:#6d2e8f;font-weight:700;margin-top:2px}
 .ct-g{white-space:nowrap}
+.ct-di{font-size:16px;color:#4a5b70}
 .ct-somma td{background:#f3f8ff;border-top:2px solid #cfe0ff}
 .ct-nota{font-size:15px;line-height:1.55;margin-top:14px}
 @media (max-width:700px){.rqa-filtri{flex-wrap:wrap}.ct-tab th,.ct-tab td{padding:12px 9px}.ct-tab th{font-size:13px;letter-spacing:.2px}.ct-giorni td.ct-g,.ct-giorni th:first-child{position:sticky;left:0;background:#fff;z-index:1}.ct-giorni th:first-child{background:var(--bg)}}
@@ -8469,13 +8470,14 @@ async function insConferma(id) {
    mai sb.from con la chiave pubblica. In cima sempre i giorni più recenti.
    La voce si conta da js/emilia-voce.js → netlify/functions/emilia-segna.js.
    ===================================================================== */
-let EM_CONT = [], EM_CONT_GG = 7;
+let EM_CONT = [], EM_CONT_GG = 7, EM_PROF = null;
 const CONT_POSTI = [['sito', 'Sito, nuvoletta'], ['pannelli', 'Pannelli'], ['gestionale', 'Gestionale'], ['star', 'TrovaImpresa Studio Web'], ['operaio', 'App operaio'], ['consiglia', 'Emilia ti consiglia']];
 async function contatoreCarica() {
   let j = null;
   try { j = await suppFetch('emilia_contatore', { giorni: 30 }); } catch (e) {}
   if (!j || !j.success) return false;
   EM_CONT = j.righe || [];
+  EM_PROF = j.profilo || null;
   return true;
 }
 function contatoreGiorni(n) { EM_CONT_GG = n; caricaEmilia(); }
@@ -8491,7 +8493,19 @@ function contatoreHtml() {
   CONT_POSTI.forEach(([p]) => { tot[p] = { d: 0, v: 0, c: 0 }; giorni.forEach(g => { const c = cella(g, p); tot[p].d += c.domande; tot[p].v += c.a_voce; tot[p].c += c.in_casella; }); });
   const tutti = { d: 0, v: 0, c: 0 };
   CONT_POSTI.forEach(([p]) => { tutti.d += tot[p].d; tutti.v += tot[p].v; tutti.c += tot[p].c; });
-  let h = '<div class="rqa-filtri ct-per">'
+  /* 22 dic 2026 — «Crea il tuo profilo»: chi apre, chi pubblica, lavori senza titolo (profilo_conta) */
+  let prof = '';
+  if (EM_PROF) {
+    const P = EM_PROF, riga = (t, n, di) => '<tr><td><b>' + t + '</b></td><td>' + num(n) + (di ? ' <span class="ct-di">' + di + '</span>' : '') + '</td></tr>';
+    const cent = (P.costo_usd * 100).toLocaleString('it-IT', { maximumFractionDigits: 1 });
+    prof = '<h3 class="ct-tit">Crea il tuo profilo</h3><div class="table-wrap ct-wrap"><table class="ct-tab"><tbody>'
+      + riga('Imprese che hanno aperto la pagina', P.aperte)
+      + riga('Imprese che hanno pubblicato', P.pubblicate)
+      + riga('Lavori senza titolo', P.senza_titolo, 'su ' + P.lavori)
+      + riga('Testi scritti da Emilia', P.testi, P.testi ? 'per ' + P.imprese_emilia + (P.imprese_emilia === 1 ? ' impresa' : ' imprese') + ' · ' + cent + ' centesimi di dollaro in tutto' : '')
+      + '</tbody></table></div>';
+  }
+  let h = prof + '<div class="rqa-filtri ct-per" style="margin-top:24px">'
     + [[7, 'Ultimi 7 giorni'], [30, 'Ultimi 30 giorni']].map(([n, t]) =>
         '<button type="button" class="rqa-f' + (EM_CONT_GG === n ? ' on' : '') + '" onclick="contatoreGiorni(' + n + ')">' + t + '</button>').join('')
     + '</div>';
