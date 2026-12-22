@@ -72,6 +72,16 @@ async function gpcRiempiImmagini() {
 }
 
 /* con «Approva»: spese e foto entrano nel lavoro di quel giorno */
+/* 22 dic 2026 — quello che e' gia' entrato si segna sulla proposta: se le foto
+   (o le spese) non partono, la giornata resta «Da approvare» e il secondo
+   «Approva» riprende da li', senza scrivere due volte ore e spese. */
+async function gpcSegna(p, cosa) {
+  let x = p.extra; if (typeof x === "string") { try { x = JSON.parse(x); } catch (e) { x = {}; } }
+  p.extra = Object.assign({}, x || {}, cosa);
+  const r = await sb.from("gest_giornate_proposte").update({ extra: p.extra }).eq("id", p.id).eq("user_id", sbUid).select("id");
+  return !r.error && !!r.data && r.data.length > 0;
+}
+function gpcFatto(p, k) { let x = p.extra; if (typeof x === "string") { try { x = JSON.parse(x); } catch (e) { x = {}; } } return !!(x && x[k]); }
 async function gpcApprovaExtra(p, nome) {
   const x = gpcExtra(p);
   if (!x.spese.length && !x.foto.length && !x.bolle.length) return "";
@@ -80,12 +90,13 @@ async function gpcApprovaExtra(p, nome) {
   if (!lav) lav = (giorLav || []).find(l => _gNorm(_gNomeLav(l)) === _gNorm(p.dove));
   if (!lav) throw new Error("non trovo il cantiere: foto e spese non salvate");
   const pezzi = [];
-  if (x.spese.length) {
+  if (x.spese.length && !gpcFatto(p, "fatte_spese")) {
     const righe = x.spese.map(v => ({ user_id: sbUid, lavoro_id: lav.id, descrizione: String(v.cosa || "Spesa").slice(0, 200), importo: Math.round((+v.importo || 0) * 100) / 100, data: p.data, inserito_da: nome, creato_da: p.operatore_id || null }))
       .filter(r => r.importo > 0);
     if (righe.length) {
       const r = await sb.from("gest_spese").insert(righe).select("id");
       if (r.error || !r.data || r.data.length !== righe.length) throw new Error("spese non salvate (" + ((r.error && r.error.message) || "nessuna riga") + ")");
+      await gpcSegna(p, { fatte_spese: true });
       pezzi.push(righe.length === 1 ? "1 spesa" : righe.length + " spese");
     }
   }

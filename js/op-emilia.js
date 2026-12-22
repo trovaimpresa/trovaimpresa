@@ -169,7 +169,9 @@
       }
       fondo();
     } catch (e) {
-      attesa.textContent = (e && e.message) || "Non c'è campo. Riprova quando torna la rete.";
+      /* 22 dic 2026 — senza rete: in italiano, e la domanda torna nella casella */
+      if (/^Accesso/.test((e && e.message) || "")) attesa.textContent = e.message;
+      else { attesa.textContent = "Manca la rete. Riprova quando torna."; if (!t.value) t.value = testo; }
     } finally {
       b.disabled = false;
     }

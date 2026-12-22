@@ -35,6 +35,8 @@
     + "#mie-giornate .mg-r{border-top:1px solid var(--line);padding:10px 0}"
     + "#mie-giornate .mg-r small{display:block;font-size:15px;color:var(--muted);font-weight:bold}"
     + "#mie-giornate .mg-r div{font-size:17px;overflow-wrap:anywhere}"
+    + "#mie-giornate .mg-r .mg-tmb{font-size:16px;font-weight:bold;color:#1b5e20;margin-top:3px}"
+    + "#mie-giornate .mg-tot .mg-ore-t{margin-top:6px;font-weight:bold;color:#1b5e20}"
     + "#mie-giornate .mg-vuoto{color:var(--muted);font-size:16px;padding:6px 0}"
     + "#mie-giornate .mg-att{display:inline-block;font-size:14px;font-weight:bold;border-radius:6px;padding:2px 8px;margin-left:6px;background:#FEF3C7;color:#92400E}"
     + "#mie-giornate .mg-att.no{background:#FEE2E2;color:#991B1B}"
@@ -93,6 +95,32 @@
     } catch (x) {}
     SEGN[m] = g; return g;
   }
+  window.mgMese = function () { return mese || ym(new Date()); };
+
+  /* 22 dic 2026 (Alex) — LE TIMBRATURE nelle giornate e nel PDF per il capo.
+     giorno -> {t:"7:30 – 12:00, 13:00 – 17:00 · 8h 30m", min}. L'uscita dopo
+     mezzanotte vale per il giorno dell'entrata. */
+  function hm(d) { return d.getHours() + ":" + String(d.getMinutes()).padStart(2, "0"); }
+  function hh(min) { return Math.floor(min / 60) + "h " + String(min % 60).padStart(2, "0") + "m"; }
+  function gg(d) { return ym(d) + "-" + String(d.getDate()).padStart(2, "0"); }
+  async function timbri(m) {
+    var p = m.split("-").map(Number), da = new Date(p[0], p[1] - 1, 1), a = new Date(p[0], p[1], 1, 16), out = {};
+    var r = await sb.from("gest_timbrature").select("tipo,quando,ora_telefono").eq("user_id", MIO.impresaId).eq("creato_da", MIO.operatoreId)
+      .is("eliminato_il", null).gte("quando", da.toISOString()).lt("quando", a.toISOString()).order("quando", { ascending: true });
+    if (r.error) return out;
+    var L = (r.data || []).map(function (x) { return { tipo: x.tipo, d: new Date(x.ora_telefono || x.quando) }; }).sort(function (x, y) { return x.d - y.d; });
+    var ap = null, metti = function (g, t, min) { if (g.slice(0, 7) !== m) return; var o = out[g] = out[g] || { p: [], min: 0 }; o.p.push(t); o.min += min; };
+    var sola = function (d) { metti(gg(d), hm(d) + (gg(d) === oggi() ? " – adesso" : " – uscita non segnata"), 0); };
+    L.forEach(function (x) {
+      if (x.tipo === "entrata") { if (ap && gg(ap) !== gg(x.d)) sola(ap); if (!ap || gg(ap) !== gg(x.d)) ap = x.d; return; }
+      if (ap && x.d - ap < 16 * 3600000) metti(gg(ap), hm(ap) + " – " + hm(x.d), Math.round((x.d - ap) / 60000));
+      else { if (ap) sola(ap); metti(gg(x.d), "entrata non segnata – " + hm(x.d), 0); }
+      ap = null;
+    });
+    if (ap) sola(ap);
+    Object.keys(out).forEach(function (g) { out[g].t = out[g].p.join(", ") + (out[g].min ? " · " + hh(out[g].min) : ""); });
+    return out;
+  }
   window.mgSegnati = segnati;
   window.mgSegnatiAzzera = function () { SEGN = {}; };
   async function disegna(){
@@ -108,7 +136,9 @@
       if (!mese) mese = ym(new Date());
       var a = mese + "-01", b = sposta(mese, 1) + "-01";
       var r = await sb.rpc("gest_mie_giornate", { p_impresa: MIO.impresaId, p_da: a, p_a: b });
-      if (r.error) { p.innerHTML = '<div class="label">Le mie giornate</div><div class="mg-vuoto">Non riesco a leggerle adesso. Riprova fra un attimo.</div>'; return; }
+      if (r.error) {
+        /* 22 dic 2026 — senza rete sparivano anche le frecce del mese e i pulsanti: ora resta il mese, con la scritta */
+        p.innerHTML = '<div class="label">Le mie giornate</div><div class="mg-mese"><button type="button" data-mg="prev" aria-label="Mese prima">‹</button><b>' + e(nomeMese(mese)) + '</b><button type="button" data-mg="next" aria-label="Mese dopo">›</button></div><div class="mg-vuoto">Manca la rete: non riesco a leggere le giornate.</div>'; return; }
       var ore = r.data || [];
       /* le giornate che ha mandato lui e che il capo non ha ancora approvato */
       var mie = [];
@@ -128,20 +158,26 @@
       ore.forEach(function (o) { giorni[o.data] = 1; });
       SEGN[mese] = {}; ore.forEach(function (o) { SEGN[mese][o.data] = true; }); mie.forEach(function (m) { if (m.stato === "da_vedere") SEGN[mese][m.data] = true; });
       var n = Object.keys(giorni).length;
+      var T = scrive ? await timbri(mese) : {}, messo = {};
+      var tmb = function (d) { if (!T[d] || messo[d]) return ""; messo[d] = 1; return '<div class="mg-tmb">Timbratura ' + e(T[d].t) + '</div>'; };
+      var minT = Object.keys(T).reduce(function (s, d) { return s + T[d].min; }, 0);
       var attesa = mie.map(function (m) {
         /* 28 nov 2026 — finche' il capo non l'approva, si corregge o si butta */
         MG_MIE[m.id] = m;
-        return '<div class="mg-r"><small>' + e(giorno(m.data)) + (m.stato === "scartata" ? '<span class="mg-att no">il capo l\'ha scartata</span>' : '<span class="mg-att">aspetta il capo</span>') + '</small><div>' + e(m.dove) + (m.cosa ? " — " + e(m.cosa) : "") + '</div>'
+        return '<div class="mg-r" data-g="' + e(giorno(m.data)) + '"><small>' + e(giorno(m.data)) + (m.stato === "scartata" ? '<span class="mg-att no">il capo l\'ha scartata</span>' : '<span class="mg-att">aspetta il capo</span>') + '</small><div>' + e(m.dove) + (m.cosa ? " — " + e(m.cosa) : "") + '</div>' + (m.stato === "scartata" ? "" : tmb(m.data))
           + '<div class="mg-corr"><button type="button" data-mg="corr" data-id="' + e(m.id) + '">Correggi</button><button type="button" data-mg="butta" data-id="' + e(m.id) + '">Butta via</button></div></div>';
       }).join("");
       var righe = ore.map(function (o) {
         var t = note[o.rapportino_id] || "";
         var mezza = (+o.ore || 0) < 8 ? " (" + String(+o.ore).replace(".", ",") + " ore)" : "";
-        return '<div class="mg-r"><small>' + e(giorno(o.data)) + '</small><div>' + e(o.cantiere || "Cantiere") + (t ? " — " + e(t) : "") + e(mezza) + '</div></div>';
-      }).join("");
+        return { d: o.data, h: '<div class="mg-r" data-g="' + e(giorno(o.data)) + '"><small>' + e(giorno(o.data)) + '</small><div>' + e(o.cantiere || "Cantiere") + (t ? " — " + e(t) : "") + e(mezza) + '</div>' + tmb(o.data) + '</div>' };
+      });
+      /* timbrato ma senza la giornata: si vede lo stesso, al suo posto */
+      Object.keys(T).forEach(function (d) { if (!messo[d]) righe.push({ d: d, h: '<div class="mg-r" data-g="' + e(giorno(d)) + '"><small>' + e(giorno(d)) + '</small><div>Giornata non segnata</div>' + tmb(d) + '</div>' }); });
+      righe = righe.map(function (x, i) { x.i = i; return x; }).sort(function (x, y) { return y.d.localeCompare(x.d) || x.i - y.i; }).map(function (x) { return x.h; }).join("");
       p.innerHTML = '<div class="label">Le mie giornate</div>'
         + '<div class="mg-mese"><button type="button" data-mg="prev" aria-label="Mese prima">‹</button><b>' + e(nomeMese(mese)) + '</b><button type="button" data-mg="next" aria-label="Mese dopo">›</button></div>'
-        + '<div class="mg-tot"><span>Hai lavorato</span><b>' + n + (n === 1 ? " giorno" : " giorni") + '</b><span>' + (mese === ym(new Date()) ? "questo mese" : "in " + e(nomeMese(mese).toLowerCase())) + '</span></div>'
+        + '<div class="mg-tot"><span>Hai lavorato</span><b>' + n + (n === 1 ? " giorno" : " giorni") + '</b><span>' + (mese === ym(new Date()) ? "questo mese" : "in " + e(nomeMese(mese).toLowerCase())) + '</span>' + (minT ? '<span class="mg-ore-t">Ore timbrate: ' + hh(minT) + '</span>' : "") + '</div>'
         + attesa + (righe || (attesa ? '' : '<div class="mg-vuoto">Nessuna giornata segnata in questo mese.</div>'))
         /* 7 nov 2026 — chi puo' scrivere ha gia' «Segna la giornata» grande in alto:
            qui era un doppione. Resta «Racconta la tua giornata» per chi non puo'. */
@@ -149,8 +185,9 @@
                   : (racconta ? modulo() : '<button type="button" class="btn-fill" data-mg="racconta" style="margin-top:12px">Racconta la tua giornata</button>'));
     } catch (err) {
       p.innerHTML = '<div class="label">Le mie giornate</div><div class="mg-vuoto">Non riesco a leggerle adesso.</div>';
-    } finally { gira = false; }
+    } finally { gira = false; if (speseDi !== mese && window.opSpeseMese) { speseDi = mese; setTimeout(window.opSpeseMese, 30); /* dopo che il riquadro e' tornato nella pagina */ } }
   }
+  var speseDi = ym(new Date());
 
   /* ---- 3 nov 2026: l'operaio senza «Rapportini» racconta la SUA giornata.
      Va in gest_giornate_proposte, «aspetta il capo»: il capo la approva in

@@ -1,22 +1,55 @@
 // [SPOSTATO] op-agenda-giorno.js: era dentro op-core.js, righe 269-627, spostato identico.
 
+/* 22 dic 2026 — boot() parte a OGNI ritorno nell'app (supabase manda SIGNED_IN
+   quando la pagina torna davanti, anche dopo la fotocamera): rifaceva tutto da
+   capo e buttava l'operaio fuori dal lavoro che stava scrivendo.
+   Adesso la partenza vera e' una; le volte dopo si rinfrescano solo i dati. */
+let _bootFatto=null,_bootCorso=null;
 async function boot(session){
-  if(!session){gateEntra();return;}
+  if(!session){_bootFatto=null;gateEntra();return;}
+  const chi=session.user.id;
+  if(_bootCorso===chi)return;
+  if(_bootFatto===chi){
+    _bootCorso=chi;
+    try{ if(await bootRinfresca())return; }finally{ _bootCorso=null; }
+  }
+  _bootCorso=chi;
+  try{ _bootFatto=null; if(await bootParti(session)!==false)_bootFatto=chi; }finally{ _bootCorso=null; }
+}
+/* torna true se basta cosi'; false = non e' piu' in squadra, si riparte da capo */
+async function bootRinfresca(){
+  const {data:m,error}=await sb.from("gest_membri").select("permessi").eq("membro_id",MIO.uid).eq("stato","attivo");
+  if(error)return true;                      /* niente rete: resta tutto com'e' */
+  if(!m||!m.length)return false;
+  MIO.permessi=m[0].permessi||{};
+  if(!qualcosaDaVedere())return false;
+  renderNav();
+  if(puo("lavori")){
+    await loadLavori();
+    if(curLavoro){const l=LAVORI.find(x=>x.id===curLavoro.id);if(l)curLavoro=l;}
+    if($("#view-lavoro").classList.contains("hidden")){renderDay();if(window.opRender)opRender();}
+    else if(window.opChatBadge)opChatBadge();
+    tmbManda();
+  }
+  return true;
+}
+async function bootParti(session){
+  if(!session){gateEntra();return false;}
   MIO.uid=session.user.id;
   const {data:membri,error}=await sb.from("gest_membri")
     .select("impresa_id,operatore_id,ruolo,stato,permessi").eq("membro_id",MIO.uid).eq("stato","attivo");
-  if(error){gate("Non riesco a caricare. Riprova tra poco.");return;}
+  if(error){gateRete();return false;}
   if(!membri||!membri.length){
     /* 28 nov 2026 — c'e' un invito che ti aspetta (il capo ha scritto la tua
        email nella tua scheda)? Si va alla schermata Accetta / Rifiuta, anche
        se sei titolare di un'impresa tua: si puo' essere capo e operaio. */
     try{
       const {data:inv}=await sb.rpc("gest_inviti_per_me",{_codice:null});
-      if(Array.isArray(inv)&&inv.length){location.href="gestionale-invito.html"+(location.search||"");return;}
+      if(Array.isArray(inv)&&inv.length){location.href="gestionale-invito.html"+(location.search||"");return false;}
     }catch(_){}
-    if(await forseSonoIlCapo()){gateCapo();return;}
+    if(await forseSonoIlCapo()){gateCapo();return false;}
     /* chi non e' ne' capo ne' in squadra: va dove si mette il codice */
-    location.href="gestionale-invito.html"+(location.search||"");return;
+    location.href="gestionale-invito.html"+(location.search||"");return false;
   }
   MIO.impresaId=membri[0].impresa_id;
   /* ⛔ 5 SETTEMBRE 2026 — QUI SI LEGGEVA LA TABELLA, E DA OGGI NON SI PUO'.
@@ -59,7 +92,7 @@ async function boot(session){
     gate(attivi.length
       ? ("Per adesso hai solo: "+attivi.join(", ")+". Da sole queste spunte non aprono nessuna schermata: chiedi al tuo capo anche Lavori, Clienti, Fatture o Pagamenti.")
       : "Il tuo capo non ti ha ancora dato nessun permesso. Chiediglielo e riapri questa pagina.");
-    return;
+    return false;
   }
   renderNav();
   if(puo("lavori")){
@@ -102,7 +135,10 @@ async function boot(session){
 async function loadLavori(){
   let q=sb.from("gest_lavori").select("*").eq("user_id",MIO.impresaId);
   if(MIO.operatoreId && MIO.ruolo!=='segretaria')q=q.eq("operatore_id",MIO.operatoreId); /* segretaria: niente filtro operatore → tutte le pratiche dello studio */
-  const {data}=await q.order("data_prevista",{ascending:true});
+  const {data,error}=await q.order("data_prevista",{ascending:true});
+  /* 22 dic 2026 — senza rete si tiene l'elenco che c'era: diceva «il capo non ti ha ancora dato lavori» */
+  MIO.lavoriKo=!!error;
+  if(error)return;
   LAVORI=data||[];
   const ids=[...new Set(LAVORI.map(l=>l.cliente_id).filter(Boolean))];
   if(ids.length){

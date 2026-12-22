@@ -39,7 +39,7 @@
   var css = ""
     + "body.oh-on #app-nav{display:none!important}"
     + "body.oh-casa #op-tabs,body.oh-casa [id^='op-p-'],body.oh-casa #mie-giornate,body.oh-casa #opc-btn{display:none!important}"
-    + "body.oh-sez #tmb-card,body.oh-sez #btn-rapido,body.oh-sez #oh-grid,body.oh-sez #opi-box,body.oh-sez #op-tabs,body.oh-sez #opc-btn{display:none!important}"
+    + "body.oh-sez #btn-rapido,body.oh-sez #oh-grid,body.oh-sez #opi-box,body.oh-sez #op-tabs,body.oh-sez #opc-btn{display:none!important}"
     + "body.oh-sez-giornate [id^='op-p-'],body.oh-sez-altro [id^='op-p-']{display:none!important}"
     + "body.oh-sez:not(.oh-sez-giornate) #mie-giornate{display:none!important}"
     + "body:not(.oh-sez) #oh-back,body:not(.oh-sez) #oh-tit{display:none}"
@@ -102,11 +102,6 @@
     + "body.oh-casa header .h-name{display:inline;font-size:22px!important}"
     + "body.oh-casa header .h-imp{font-size:14px}"
     + "body.oh-casa #view-agenda{padding-top:10px}"
-    + "body.oh-casa #tmb-card{padding:12px 14px;margin-bottom:10px;border-radius:16px}"
-    + "body.oh-casa #tmb-card .tmb-tit{margin:0 0 8px;font-size:18px!important}"
-    + "body.oh-casa #tmb-card .tmb-vuoto{display:none}"
-    + "body.oh-casa #tmb-card .tmb-btn{padding:11px 14px;font-size:19px;border-radius:14px}"
-    + "body.oh-casa #tmb-card .tmb-btn small{display:inline;font-size:14px!important;margin-left:8px;white-space:nowrap}"
     + "body.oh-casa #btn-rapido{padding:12px 14px!important;font-size:19px;border-radius:16px!important;margin-bottom:0}"
     + "body.oh-casa #btn-rapido .oh-sub{font-size:14px}"
     + "body.oh-casa #oh-grid{grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0 100px}"
@@ -116,6 +111,9 @@
     + "body.oh-casa .oh-t small{display:none}";
 
   var SEZ = null;   /* null = casa */
+  /* 22 dic 2026 — sotto «Segna la giornata» si legge la timbratura (js/op-timbratura.js) */
+  var SOTTO = "";
+  window.opSotto = function (t) { SOTTO = t || "Lavoro, foto e spese"; var s = document.querySelector("#btn-rapido .oh-sub"); if (s && s.textContent !== SOTTO) s.textContent = SOTTO; };
 
   function voci() {
     var V = [];
@@ -169,7 +167,7 @@
     var r = $("#btn-rapido");
     if (r && !r.querySelector(".oh-sub")) {
       var testo = Array.prototype.slice.call(r.childNodes).filter(function (x) { return x.nodeType === 3 && x.textContent.trim(); });
-      var w = document.createElement("span"); w.innerHTML = "<b style='font-size:21px'>" + e(testo.map(function (x) { return x.textContent.trim(); }).join(" ") || "Segna la giornata") + "</b><span class='oh-sub'>Scrivi o detta: dove, chi, cosa</span>";
+      var w = document.createElement("span"); w.innerHTML = "<b style='font-size:21px'>" + e(testo.map(function (x) { return x.textContent.trim(); }).join(" ") || "Segna la giornata") + "</b><span class='oh-sub'>" + e(SOTTO || "Lavoro, foto e spese") + "</span>";
       testo.forEach(function (x) { x.remove(); }); r.appendChild(w);
     }
     var V = voci();
@@ -275,7 +273,7 @@
       var p = document.getElementById("gv-btn"), ov = document.getElementById("rv-ov");
       var vis = p && getComputedStyle(p).display !== "none" && p.offsetWidth > 0 && !(ov && !ov.classList.contains("hidden"));
       b.style.display = vis ? "" : "none";
-      if (vis) { var r = p.getBoundingClientRect(); b.style.right = (window.innerWidth - r.left + 10) + "px"; b.style.bottom = (window.innerHeight - r.bottom) + "px"; }
+      if (vis) { var r = p.getBoundingClientRect(); var z = parseFloat(getComputedStyle(document.documentElement).zoom) || 1; b.style.right = ((window.innerWidth - r.left) / z + 12) + "px"; b.style.bottom = ((window.innerHeight - r.bottom) / z) + "px"; }
     }
     posto(); setInterval(posto, 700); window.addEventListener("resize", posto);
   }
@@ -360,7 +358,7 @@
             var conAI = typeof puo === "function" && puo("rapportini") && typeof rvApri === "function";
             if (!conAI) { window.opGiornataCompleta(testo); t.value = ""; return; }
             rvApri();
-            setTimeout(function () { var v = document.querySelector('#rv-corpo [data-tipo="voce"]'); if (v) { v.click(); RV.detto = testo; } else window.opGiornataCompleta(testo); t.value = ""; }, 60);
+            setTimeout(function () { var v = document.querySelector('#rv-corpo [data-tipo="voce"]'); if (v) { RV.detto = testo; v.click(); } else window.opGiornataCompleta(testo);   /* 22 dic: il testo PRIMA del tocco, se no la casella usciva vuota */ t.value = ""; }, 60);
           }
         });
       }
@@ -371,7 +369,8 @@
      della ditta (la sua carta). In cima le ultime. */
   async function speseMese() {
     var box = document.getElementById("oh-sp-elenco"); if (!box || typeof sb === "undefined" || !MIO || !MIO.impresaId) return;
-    var d = new Date(), a = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-01";
+    /* 22 dic 2026 — le spese del mese che si sta guardando (nel PDF di novembre finivano quelle di dicembre) */
+    var mm0 = window.mgMese ? window.mgMese() : "", d = mm0 ? new Date(mm0 + "-01T12:00:00") : new Date(), a = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-01";
     var n = new Date(d.getFullYear(), d.getMonth() + 1, 1), b = n.getFullYear() + "-" + String(n.getMonth() + 1).padStart(2, "0") + "-01";
     var righe = [], totS = 0, totC = 0;
     var lav = {}; (typeof LAVORI !== "undefined" ? LAVORI : []).forEach(function (l) { lav[l.id] = l.descrizione || ""; });
@@ -396,7 +395,7 @@
     var eu = function (v) { return (v || 0).toLocaleString("it-IT", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €"; };
     var GG = ["dom", "lun", "mar", "mer", "gio", "ven", "sab"], MM = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"];
     var gg = function (s) { var x = new Date(String(s).slice(0, 10) + "T12:00:00"); return isNaN(x) ? "" : GG[x.getDay()] + " " + x.getDate() + " " + MM[x.getMonth()]; };
-    box.innerHTML = (righe.length ? '<div class="oh-sp-tot"><div><span>Spese</span><b>' + eu(totS + totC) + '</b></div><div><span>Bancomat ditta</span><b>' + eu(totC) + '</b></div></div>' : '<div class="oh-mg-nota">Nessuna spesa questo mese.</div>')
+    box.innerHTML = (righe.length ? '<div class="oh-sp-tot"><div><span>Spese</span><b>' + eu(totS + totC) + '</b></div><div><span>Bancomat ditta</span><b>' + eu(totC) + '</b></div></div>' : '<div class="oh-mg-nota">Nessuna spesa in questo mese.</div>')
       + righe.map(function (x) {
         return '<div class="oh-sp-r"><div><b>' + e(x.t) + '</b><small>' + e(gg(x.data)) + (x.lav ? " · " + e(x.lav) : "") + '</small>' + (x.carta ? '<span class="oh-sp-carta">💳 Bancomat ditta</span>' : '') + (x.att ? '<span class="oh-sp-att">aspetta il capo</span>' : '') + '</div><div class="imp">' + eu(x.imp) + '</div></div>';
       }).join("");
@@ -459,11 +458,12 @@
     var mg = document.getElementById("mie-giornate"); if (!mg) return;
     var mese = ((mg.querySelector(".mg-mese b") || {}).textContent || "").trim();
     var tot = ((mg.querySelector(".mg-tot b") || {}).textContent || "").trim();
-    var righe = Array.prototype.map.call(mg.querySelectorAll(".mg-r"), function (r) {
-      var g = ((r.querySelector("small") || {}).textContent || "").trim();
+    /* 22 dic 2026 — le giornate scartate non vanno nel PDF; ogni giorno porta la sua timbratura */
+    var righe = Array.prototype.filter.call(mg.querySelectorAll(".mg-r"), function (r) { return !r.querySelector(".mg-att.no"); }).map(function (r) {
       var d = ((r.querySelector("div") || {}).textContent || "").trim();
-      return [g, d];
+      return [r.getAttribute("data-g") || "", d + (r.querySelector(".mg-att") ? " (aspetta il capo)" : ""), ((r.querySelector(".mg-tmb") || {}).textContent || "").trim()];
     });
+    var oreT = ((mg.querySelector(".mg-ore-t") || {}).textContent || "").trim();
     var t0 = btn.textContent; btn.disabled = true; btn.textContent = "Preparo il PDF…";
     var ok = await jspdf();
     btn.disabled = false; btn.textContent = t0;
@@ -473,14 +473,17 @@
     doc.setFont("helvetica", "bold"); doc.setFontSize(18); doc.text("Le mie giornate — " + mese, M, y); y += 8;
     doc.setFont("helvetica", "normal"); doc.setFontSize(12);
     if (nome) { doc.text(nome, M, y); y += 6; }
-    doc.text("Giorni lavorati: " + (tot || "0"), M, y); y += 10;
+    doc.text("Giorni lavorati: " + (tot || "0"), M, y); y += oreT ? 6 : 10;
+    if (oreT) { doc.text(oreT, M, y); y += 10; }
     if (!righe.length) { doc.text("Nessuna giornata segnata in questo mese.", M, y); y += 8; }
     righe.forEach(function (r) {
       var lin = doc.splitTextToSize(r[1] || "", W - M * 2 - 38);
-      if (y + lin.length * 6 > 285) { doc.addPage(); y = 20; }
+      if (y + (lin.length + (r[2] ? 1 : 0)) * 6 > 285) { doc.addPage(); y = 20; }
       doc.setFont("helvetica", "bold"); doc.text(r[0] || "", M, y);
       doc.setFont("helvetica", "normal"); doc.text(lin, M + 38, y);
-      y += Math.max(1, lin.length) * 6 + 3;
+      y += Math.max(1, lin.length) * 6;
+      if (r[2]) { doc.setTextColor(27, 94, 32); doc.text(r[2], M + 38, y); doc.setTextColor(0, 0, 0); y += 6; }
+      y += 3;
     });
     /* le spese del mese, come le vede in «Spese, benzina, bolle e fatture» */
     var sp = Array.prototype.map.call(document.querySelectorAll("#oh-sp-elenco .oh-sp-r"), function (r) {
@@ -529,6 +532,10 @@
       if (location.hash.indexOf("#sez-") === 0) history.replaceState(null, "", location.pathname + location.search);
       casa();
       scrivi();
+      /* 22 dic 2026 — il link «Il capo ti ha scritto» (?chat=1) apriva la prima pagina */
+      if (/[?&]chat=/.test(location.search) && vede(tab("chat"))) apri("chat");
+      /* il numerino dei messaggi si aggiorna anche se la casa resta aperta */
+      var nc = $("#op-n-chat"); if (nc) new MutationObserver(function () { if (!SEZ) disegna(); }).observe(nc, { childList: true, characterData: true, subtree: true });
       /* i riquadri si rifanno quando arrivano i numeri (giornate, lavori, chat) */
       [1500, 4000, 9000].forEach(function (t) { setTimeout(function () { if (!SEZ) disegna(); }, t); });
     })();

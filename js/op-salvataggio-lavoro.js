@@ -49,12 +49,16 @@ $("#btn-salva").onclick=async()=>{
 $("#btn-fatto").onclick=async()=>{
   if(!curLavoro)return;
   $("#btn-fatto").disabled=true;
-  const r=await scriviLavoro({stato:"fatto",data_fatto:ymd(new Date())});
+  /* 22 dic 2026 — le note scritte e non salvate vanno su insieme: prima sparivano */
+  const patch={stato:"fatto",data_fatto:ymd(new Date())}, nt=$("#lv-note").value;
+  if(puo("note")&&nt!==(curLavoro.lavoro_svolto||""))patch.lavoro_svolto=nt;
+  const r=await scriviLavoro(patch);
   $("#btn-fatto").disabled=false;
   if(!r.ok){toast(r.msg);return;}
-  curLavoro.stato="fatto";const l=LAVORI.find(x=>x.id===curLavoro.id);if(l){l.stato="fatto";l.data_fatto=ymd(new Date());}
+  Object.assign(curLavoro,patch);const l=LAVORI.find(x=>x.id===curLavoro.id);if(l)Object.assign(l,patch);
   if(typeof window.tiSpunta==="function") window.tiSpunta("Lavoro finito"); else toast("Segnato come fatto ✔");
-  openLavoro(curLavoro.id);
+  /* solo l'etichetta: riaprire il lavoro cancellava il rapportino non ancora salvato */
+  const bd=$("#lv-meta .badge");if(bd)bd.outerHTML=statoBadge("fatto");
 };
 
 /* esci */

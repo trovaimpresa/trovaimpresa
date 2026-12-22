@@ -47,11 +47,12 @@
   function scheda() {
     var c = document.getElementById('op-avviso-sera');
     if (c) return c;
-    var dopo = document.getElementById('btn-rapido');
-    if (!dopo || !dopo.parentNode) return null;
+    /* 22 dic 2026 (Alex) — sta dentro «Segna la giornata», non piu' sulla prima pagina */
+    var dove = document.getElementById('rv-sotto');
+    if (!dove) return null;
     c = document.createElement('div');
     c.id = 'op-avviso-sera'; c.className = 'oas hidden';
-    dopo.parentNode.insertBefore(c, dopo.nextSibling);
+    dove.appendChild(c);
     return c;
   }
 

@@ -29,9 +29,23 @@ function _rvSub(t){
 }
 
 function rvChiudi(){ $("#rv-ov").classList.add("hidden"); RV.passo=0; }
+/* 22 dic 2026 — la X e il tocco fuori: se c'e' qualcosa di scritto si chiede.
+   rvPieno lo allarga js/op-giornata-completa.js (foto, spese, bolle). */
+window.rvPieno=function(){
+  return [...document.querySelectorAll("#rv-corpo textarea,#rv-corpo input")].some(x=>x.type!=="file"&&x.value.trim()!==(x.defaultValue||"").trim())
+    ||(RV.passo===4&&!!RV.capito);
+};
+window.rvButta=function(){};
+async function rvEsci(fuori){
+  if(window.rvPieno()){
+    if(fuori)return;                         /* tocco fuori per sbaglio: non succede niente */
+    if(!(await window.tiChiedi("Quello che hai scritto si perde.",{titolo:"Chiudere senza mandare?",si:"Chiudi",no:"Continua a scrivere",rosso:true})))return;
+  }
+  window.rvButta(); rvChiudi();
+}
 function rvApri(){
   RV.passo=1; RV.tipo=null; RV.lavoro=null; RV.ore=8; RV.testo=""; RV.importo=""; RV.autoLavoro=false;
-  RV.detto=""; RV.capito=null; RV.vOre={}; RV.vScarti=[];
+  RV.detto=""; RV.capito=null; RV.vOre={}; RV.vScarti=[]; RV.fatto=null;
   $("#rv-ov").classList.remove("hidden");
   rvDisegna();
 }
@@ -44,7 +58,8 @@ function rvLavori(){
       if(fa!==fb)return fa-fb;
       return String(b.data_prevista||"").localeCompare(String(a.data_prevista||""));
     })
-    .slice(0,8);
+    /* 22 dic 2026 — quelli da fare ci sono TUTTI (dal nono in poi non si potevano scegliere); dei finiti gli ultimi 8 */
+    .filter((l,i,t)=>l.stato!=="fatto"||i-t.findIndex(x=>x.stato==="fatto")<8);
 }
 /* ============================================================
    ⛔ 5 SETTEMBRE 2026 — IL LAVORO DI OGGI IN CIMA, E GIA' SCELTO
@@ -77,7 +92,7 @@ function rvDisegna(){
   back.classList.toggle("hidden", RV.passo<=1);
 
   if(RV.passo===1){
-    tit.textContent="Cosa vuoi segnare?";
+    tit.textContent="Segna la giornata";
     const usabili=RV_TIPI.filter(t=>puo(t.perm));
     if(!usabili.length){
       corpo.innerHTML='<div class="rv-nota">Il capo non ti ha dato nessun permesso per segnare le cose da qui. Servono «Rapportini» oppure «Pagamenti».</div>';
@@ -207,7 +222,7 @@ $("#rv-corpo").addEventListener("click",async e=>{
   if(e.target.closest("#rv-ok")) await rvSalva();
 });
 $("#btn-rapido").onclick=rvApri;
-$("#rv-x").onclick=rvChiudi;
+$("#rv-x").onclick=()=>rvEsci(false);
 $("#rv-indietro").onclick=()=>{
   /* ⚠️ 5 set 2026: quando il lavoro e' stato scelto DA SOLO, il passo →2←
      non e' mai stato disegnato — ma tornando indietro ci si deve arrivare
@@ -217,7 +232,7 @@ $("#rv-indietro").onclick=()=>{
   if(RV.autoLavoro){ RV.autoLavoro=false; }
   rvDisegna();
 };
-$("#rv-ov").onclick=e=>{ if(e.target===$("#rv-ov"))rvChiudi(); };
+$("#rv-ov").onclick=e=>{ if(e.target===$("#rv-ov"))rvEsci(true); };
 
 /* ===================================================================
    LA VOCE — 15 agosto 2026
@@ -453,6 +468,7 @@ async function voceSalva(){
   const oggi=ymd(new Date());
   let oreScritte=0, oreFallite=[];
   for(const r of righe){
+    if(RV.fatto.ore[r.op]){oreScritte++;continue;}   /* gia' entrata al tentativo prima */
     const {data,error}=await sb.from("gest_ore").insert({
       user_id:MIO.impresaId, mestiere_id:(RV.lavoro.mestiere_id||null),
       lavoro_id:RV.lavoro.id, operatore_id:r.op,
@@ -461,11 +477,12 @@ async function voceSalva(){
     if(error||!data||!data.length){
       const p=(SQUADRA||[]).find(x=>String(x.id)===String(r.op));
       oreFallite.push((p&&p.nome)||"qualcuno");
-    }else oreScritte++;
+    }else{oreScritte++;RV.fatto.ore[r.op]=1;}
   }
 
   let spesaOk=null;
-  if(vuoleSpesa){
+  if(vuoleSpesa&&RV.fatto.spesa)spesaOk=true;
+  else if(vuoleSpesa){
     const {data,error}=await sb.from("gest_spese").insert({
       user_id:MIO.impresaId, lavoro_id:RV.lavoro.id,
       descrizione:des, importo:imp, inserito_da:MIO.nome,
@@ -476,6 +493,7 @@ async function voceSalva(){
       creato_da:MIO.operatoreId
     }).select("id");
     spesaOk=!(error||!data||!data.length);
+    RV.fatto.spesa=spesaOk;
   }
 
   /* ⚠️ Si dice "salvato" SOLO di quello che e' stato scritto davvero.
@@ -486,7 +504,7 @@ async function voceSalva(){
     let m="Salvato solo in parte.";
     if(oreFallite.length)m+=" Ore non scritte: "+oreFallite.join(", ")+".";
     if(spesaOk===false)m+=" La spesa non è entrata.";
-    toast(m+" Dillo al capo.");
+    toast(m+" Premi di nuovo «Salva tutto».");
     return;
   }
 
@@ -503,6 +521,13 @@ async function voceSalva(){
    rapportino grande: .select("id") perche' un permesso che blocca NON da'
    errore, torna riuscito a vuoto. */
 async function rvNuovoRapportino(campi){
+  /* 22 dic 2026 — se al tentativo prima il rapportino era entrato e il resto no,
+     si riusa quello: riprovando se ne creava un altro e le ore raddoppiavano */
+  const ch=RV.tipo+"|"+RV.lavoro.id;
+  if(RV.fatto&&RV.fatto.ch===ch){
+    if(Object.keys(campi).length)await sb.from("gest_rapportini").update(campi).eq("id",RV.fatto.rid).select("id");
+    return RV.fatto.rid;
+  }
   const {data,error}=await sb.from("gest_rapportini").insert(Object.assign({
     user_id:MIO.impresaId,
     mestiere_id:(RV.lavoro&&RV.lavoro.mestiere_id)||null,
@@ -514,6 +539,7 @@ async function rvNuovoRapportino(campi){
     toast("Non salvato: "+((error&&error.message)||"il database non ha scritto niente"));
     return null;
   }
+  RV.fatto={ch:ch,rid:data[0].id,ore:{},spesa:false};
   return data[0].id;
 }
 
@@ -533,7 +559,7 @@ async function rvSalva(){
     }).select("id");
     if(error||!data||!data.length){
       rimetti();
-      toast("Rapportino salvato, ma le ore NO: "+((error&&error.message)||"il database non ha scritto niente")+" \u2014 dillo al capo");
+      toast("Rapportino salvato, ma le ore NO: "+((error&&error.message)||"il database non ha scritto niente")+". Premi di nuovo «Conferma».");
       return;
     }
     rimetti(); rvChiudi(); toast(String(RV.ore).replace(".",",")+" ore segnate \u2714");

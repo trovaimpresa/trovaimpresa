@@ -99,7 +99,7 @@ async function opPrevSalva(){
   const titolo=v("#op-p-tit");
   if(!titolo){toast("Scrivi il nome del preventivo");return;}
   let importo=null;const it=v("#op-p-imp");
-  if(it){const n=Number(it.replace(/\./g,"").replace(",","."));if(isNaN(n)||n<0){toast("Non ho capito l'importo: scrivilo come 4500 oppure 4500,50");return;}importo=n;}
+  if(it){const n=/[^\d.,€\s]/.test(it)?null:_numIt(it);if(n===null||n<0){toast("Non ho capito l'importo: scrivilo come 4500 oppure 4500,50");return;}importo=n;}
   const inp=document.getElementById("op-p-file"),files=inp&&inp.files?[...inp.files]:[];
   const btn=document.getElementById("op-p-salva");if(btn){btn.disabled=true;btn.textContent="Salvo…";}
   const fin=()=>{if(btn){btn.disabled=false;btn.textContent="Salva";}};

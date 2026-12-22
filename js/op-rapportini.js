@@ -6,6 +6,7 @@
    tabella delle ore, se no prima o poi i due numeri litigano.
    =================================================================== */
 let SQUADRA=null;          /* null = non ancora letta. [] = letta e vuota. */
+let RAP_FATTO=null;         /* 22 dic 2026: {lav,rid} rapportino entrato ma ore no: riprovando non se ne fa un altro */
 let RAP_ORE={};            /* id operatore -> ore scelte con i pulsanti */
 
 async function caricaSquadra(){
@@ -126,6 +127,7 @@ async function renderRapportino(){
   if(!attivo)return;
 
   $("#rap-data").textContent="Giornata di "+dataIt(ymd(new Date()));
+  RAP_FATTO=null;
   $("#rap-materiali").value="";
   $("#rap-note").value="";
   RAP_ORE={};
@@ -300,7 +302,10 @@ $("#btn-rap-salva").onclick=async()=>{
   /* .select("id") NON e' un vezzo: una scrittura fermata dai permessi NON da'
      errore, torna riuscita a vuoto. Senza questo controllo l'app direbbe
      "Salvato" e nel database non ci sarebbe niente. */
-  const {data:rap,error:e1}=await sb.from("gest_rapportini").insert({
+  const campi={materiali:materiali||null,note:note||null};
+  const {data:rap,error:e1}=(RAP_FATTO&&RAP_FATTO.lav===curLavoro.id)
+   ?await sb.from("gest_rapportini").update(campi).eq("id",RAP_FATTO.rid).select("id")
+   :await sb.from("gest_rapportini").insert({
     user_id:MIO.impresaId,
     mestiere_id:(curLavoro.mestiere_id||null),
     lavoro_id:curLavoro.id,
@@ -316,6 +321,7 @@ $("#btn-rap-salva").onclick=async()=>{
     return;
   }
   const rid=rap[0].id;
+  RAP_FATTO={lav:curLavoro.id,rid:rid};
 
   if(righe.length){
     const {data:ore,error:e2}=await sb.from("gest_ore").insert(righe.map(r=>({
@@ -331,7 +337,7 @@ $("#btn-rap-salva").onclick=async()=>{
        tengono in piedi il margine del lavoro */
     if(e2||!ore||ore.length!==righe.length){
       b.disabled=false;b.textContent=testo;
-      toast("Rapportino salvato, ma le ore NO: "+((e2&&e2.message)||("scritte "+((ore&&ore.length)||0)+" su "+righe.length))+" — dillo al capo");
+      toast("Rapportino salvato, ma le ore NO: "+((e2&&e2.message)||("scritte "+((ore&&ore.length)||0)+" su "+righe.length))+". Premi di nuovo «Salva il rapportino».");
       return;
     }
   }

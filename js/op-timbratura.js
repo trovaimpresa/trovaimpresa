@@ -31,7 +31,7 @@
    riga verrebbe rifiutata e la coda non si svuoterebbe mai.
    ============================================================ */
 const TMB_CODA_KEY = "tmb_coda_v1";
-const TMB = { oggi: [], mandando: false, orologio: null };
+const TMB = { oggi: [], mandando: false, orologio: null, tocco: 0 };
 
 function tmbCodice(){
   return "t" + Date.now().toString(36) + Math.random().toString(36).slice(2,8);
@@ -56,14 +56,16 @@ function tmbDurata(ms){
 /* le timbrature di OGGI gia' arrivate al database */
 async function tmbCaricaOggi(){
   if(!sb || !MIO.impresaId || !MIO.operatoreId){ TMB.oggi = []; return; }
-  const g = ymd(new Date());
+  /* 22 dic 2026 — la giornata e' quella dell'orologio di qui, non di Greenwich */
+  const g0 = new Date(); g0.setHours(0,0,0,0);
+  const g1 = new Date(g0); g1.setDate(g1.getDate()+1);
   const r = await sb.from("gest_timbrature")
     .select("id,tipo,quando,ora_telefono,client_id,lavoro_id")
     .eq("user_id", MIO.impresaId)
     .eq("creato_da", MIO.operatoreId)
     .is("eliminato_il", null)
-    .gte("quando", g + "T00:00:00")
-    .lte("quando", g + "T23:59:59.999")
+    .gte("quando", g0.toISOString())
+    .lt("quando", g1.toISOString())
     .order("quando", { ascending: true });
   /* se la rete non c'e' NON si svuota quello che avevamo: si tiene l'ultimo
      elenco buono, se no la schermata si azzera proprio dove il campo manca */
@@ -133,11 +135,16 @@ function tmbTotaleMs(righe){
 
 function tmbDisegna(){
   const card = $("#tmb-card");
-  if(!card || card.classList.contains("hidden")) return;
+  if(!card || card.classList.contains("hidden")){ if(window.opSotto) window.opSotto(""); return; }
   const righe  = tmbTutte();
   const coda   = tmbCodaLeggi();
   const ultima = righe.length ? righe[righe.length-1] : null;
   const dentro = !!(ultima && ultima.tipo === "entrata");
+
+  /* la timbratura sta dentro «Segna la giornata»: sul pulsante arancione si legge a che punto sei */
+  if(window.opSotto) window.opSotto(coda.length ? (coda.length === 1 ? "1 timbratura da mandare" : coda.length + " timbrature da mandare")
+    : dentro ? "Sei entrato alle " + tmbOraHM(ultima.quando)
+    : righe.length ? "Uscito alle " + tmbOraHM(ultima.quando) : "Timbratura, lavoro, foto e spese");
 
   /* la striscia arancione della coda */
   const cd = $("#tmb-coda");
@@ -196,6 +203,9 @@ function tmbDisegna(){
 /* preme il pulsante: si scrive PRIMA sul telefono, poi si prova a mandarla */
 function tmbTimbra(){
   if(!MIO.operatoreId) return;
+  /* 22 dic 2026 — due tocchi veloci segnavano entrata E uscita */
+  if(Date.now() - TMB.tocco < 4000) return;
+  TMB.tocco = Date.now();
   const righe  = tmbTutte();
   const ultima = righe.length ? righe[righe.length-1] : null;
   const tipo   = (ultima && ultima.tipo === "entrata") ? "uscita" : "entrata";

@@ -1009,12 +1009,20 @@ async function giorProApprova(id){
   if(!nome){ giorDisegna({t:"Questa persona non è più in Squadra: scarta la giornata.",k:"err"}); return; }
   try{
     await giorAssicura();
-    await giorScrivi([{data:p.data,nomi:[nome.nome],dove:p.dove,cosa:p.cosa||"",lavoro_id:p.lavoro_id||null}]);
+    if(!(typeof gpcFatto==="function"&&gpcFatto(p,"fatte_ore"))){
+      await giorScrivi([{data:p.data,nomi:[nome.nome],dove:p.dove,cosa:p.cosa||"",lavoro_id:p.lavoro_id||null}]);
+      const ex=typeof gpcExtra==="function"?gpcExtra(p):null;
+      if(ex&&(ex.spese.length||ex.foto.length||ex.bolle.length)) await gpcSegna(p,{fatte_ore:true});
+    }
   }catch(e){ giorDisegna({t:e.message,k:"err"}); return; }
   /* 10 nov 2026 — la giornata completa: foto, spese e bolle mandate dal telefono */
   let extraMsg="";
   if(typeof gpcApprovaExtra==="function"){
-    try{ extraMsg=await gpcApprovaExtra(p,nome.nome); }catch(e){ extraMsg=" Attenzione: "+e.message; }
+    try{ extraMsg=await gpcApprovaExtra(p,nome.nome); }catch(e){
+      /* 22 dic 2026 — prima la giornata risultava approvata lo stesso e le spese si perdevano */
+      await renderGiornate();
+      giorDisegna({t:"La giornata è scritta, ma manca un pezzo: "+e.message+". Premi di nuovo «Approva».",k:"err"}); return;
+    }
   }
   const r=await sb.from("gest_giornate_proposte").update({stato:"approvata",visto_il:new Date().toISOString()}).eq("id",p.id).eq("user_id",sbUid).select("id");
   await renderGiornate();

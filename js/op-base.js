@@ -38,7 +38,9 @@ const DOW=["Lun","Mar","Mer","Gio","Ven","Sab","Dom"];
 function ymd(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
 function dataIt(s){if(!s)return"";const[a,m,g]=s.split("-");return g+"/"+m+"/"+a;}
 function eur(n){return "€ "+(Number(n)||0).toLocaleString("it-IT",{minimumFractionDigits:2,maximumFractionDigits:2});}
-function toast(t){const el=$("#toast");el.textContent=t;el.classList.add("on");setTimeout(()=>el.classList.remove("on"),2200);}
+/* 22 dic 2026 — senza rete il telefono risponde in inglese («Failed to fetch», su iPhone «Load failed») */
+function opItaliano(t){return String(t==null?"":t).replace(/(TypeError:\s*)?(Failed to fetch|Load failed|NetworkError when attempting to fetch resource\.?|The Internet connection appears to be offline\.?)(\s*\([^)]*\))?/gi,"manca la rete");}
+function toast(t){const el=$("#toast");el.textContent=opItaliano(t);el.classList.add("on");setTimeout(()=>el.classList.remove("on"),2200);}
 /* ===== 13 agosto 2026 — I CENTESIMI DELL'OPERAIO =====
    La casella dell'importo speso era type="number" con inputmode="decimal": il
    telefono faceva uscire il tasto VIRGOLA su una casella che la virgola non la
@@ -92,6 +94,13 @@ function show(v){
   if(v==="agenda"&&window.opRender)opRender();   /* 11 ott 2026 — schede Lavori/Foto/Archivio */
 }
 function gate(msg){$("#gate-msg").textContent=msg;show("gate");}
+/* 22 dic 2026 — senza rete diceva «Apri il tuo invito»: non c'entrava niente */
+function gateRete(){
+  const t=document.getElementById("gate-titolo"), b=document.getElementById("gate-btn");
+  if(t)t.textContent="Manca la rete";
+  if(b){b.textContent="Riprova";b.setAttribute("href",location.pathname+location.search);}
+  gate("Spostati dove prende meglio e tocca «Riprova».");
+}
 /* 10 nov 2026 — L'APP CON L'ICONA. Chi apre l'app dall'icona sul telefono
    (soprattutto iPhone) non porta con se' l'accesso fatto in Safari: deve
    rientrare con email e password. Prima gli si diceva «usa il link di

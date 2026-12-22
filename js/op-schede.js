@@ -109,7 +109,9 @@ function opVaiScheda(s){
   if(s==="archivio"){renderCal();renderDay();opRenderArchivio();}
 }
 
+let _opGiro=0;
 async function opRender(){
+  const giro=++_opGiro;   /* 22 dic 2026: un giro vecchio, finito tardi, rimetteva l'elenco di prima */
   const box=document.getElementById("op-lista");if(!box)return;
   const vivi=(LAVORI||[]).filter(l=>!opVecchio(l));
   /* rossi in cima, poi verdi; dentro ogni gruppo per data */
@@ -117,10 +119,11 @@ async function opRender(){
   const nRossi=vivi.filter(l=>!opFatto(l)).length;
   const sub=document.getElementById("op-sub");
   if(sub)sub.textContent=vivi.length?(nRossi?(nRossi+(nRossi===1?" lavoro da fare":" lavori da fare")):"Tutto fatto"):"";
-  box.innerHTML=vivi.length?vivi.map(l=>opCard(l,null)).join("")+opBtnNuovo():'<div class="empty-state">'+etic("Il capo non ti ha ancora dato lavori: quando lo fa, li trovi qui.")+'</div>'+opBtnNuovo();
+  box.innerHTML=vivi.length?vivi.map(l=>opCard(l,null)).join("")+opBtnNuovo():'<div class="empty-state">'+(MIO.lavoriKo?"Manca la rete: non riesco a leggere i lavori.":etic("Il capo non ti ha ancora dato lavori: quando lo fa, li trovi qui."))+'</div>'+opBtnNuovo();
   opLegaCard(box);
   try{
     const m=await opConta();
+    if(giro!==_opGiro)return;
     box.innerHTML=vivi.length?vivi.map(l=>opCard(l,m)).join("")+opBtnNuovo():box.innerHTML;
     opLegaCard(box);
   }catch(_){}
@@ -137,7 +140,7 @@ async function opRenderFoto(){
   const vivi=(LAVORI||[]).filter(l=>!opVecchio(l));
   if(!vivi.length&&!(window.opBozze&&(await window.opBozze.lista()).length)){box.innerHTML='<div class="empty-state">'+etic("Il capo non ti ha ancora dato lavori: le foto si fanno dentro un lavoro.")+'</div>'+opBtnNuovo();return;}
   /* 28 nov 2026 — una foto va sempre su un lavoro: prima si sceglie quale */
-  const testa='<button type="button" class="op-b p" id="op-foto-nuova" style="width:100%;font-size:18px;padding:14px;margin-bottom:14px">📷 Fai una foto</button><div id="op-foto-scegli" class="hidden"></div>';
+  const testa=!puo("foto")?'':'<button type="button" class="op-b p" id="op-foto-nuova" style="width:100%;font-size:18px;padding:14px;margin-bottom:14px">📷 Fai una foto</button><div id="op-foto-scegli" class="hidden"></div>';
   box.innerHTML=testa+'<div class="empty-state">Carico le foto…</div>';
   const legaTesta=()=>{
     const b=document.getElementById("op-foto-nuova"), sc=document.getElementById("op-foto-scegli");

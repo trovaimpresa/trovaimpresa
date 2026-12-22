@@ -232,6 +232,17 @@
   /* TOAST */
   #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#17241d;color:#fff;padding:11px 18px;border-radius:10px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:50;}
   #toast.on{opacity:1;}
+#rv-ov:not(.rv-prima) #rv-sopra,#rv-ov:not(.rv-avviso) #rv-sotto{display:none}
+#rv-sotto:not(:empty){margin-top:18px}
+/* le quattro cose corte due per riga: cosi' ci sta tutto senza scorrere */
+.rv-prima #rv-corpo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rv-prima #rv-corpo>*{grid-column:1/-1;margin:0}
+.rv-prima #rv-corpo>[data-tipo="ore"],.rv-prima #rv-corpo>[data-tipo="materiale"],.rv-prima #rv-corpo>[data-tipo="nota"],.rv-prima #rv-corpo>[data-tipo="spesa"]{grid-column:auto;min-height:56px;text-align:center;border:1.5px solid #0a2a4d}
+.rv-prima #rv-corpo>[data-tipo="ore"] small,.rv-prima #rv-corpo>[data-tipo="materiale"] small,.rv-prima #rv-corpo>[data-tipo="nota"] small,.rv-prima #rv-corpo>[data-tipo="spesa"] small{display:none}
+#rv-sopra #tmb-lista:not(:has(.tmb-riga ~ .tmb-riga)){display:none}
+#rv-sotto .oas{margin:0}
+#rv-sopra .tmb-vuoto{display:none}
+#rv-sopra #tmb-lista:empty{margin:0}
 /* 25 nov 2026 — «I tuoi strumenti» (js/op-strumenti.js) */
 .op-stru{margin:0 0 16px;padding:14px 16px;border:2px solid #cfd6df;border-radius:14px;background:#fff}
 .op-stru-t{font-size:19px;font-weight:800;margin-bottom:6px}
@@ -458,26 +469,9 @@
          ⚠️ Il motore NON è stato toccato: è lo stesso `rvApri()` di prima,
          stesso id `#btn-rapido`, stessi passi. È solo spostato l'HTML. -->
     <!-- ===== 6 settembre 2026 — LA TIMBRATURA =====
-         Sta PRIMA di «Segna la giornata» perche' e' la prima cosa che uno fa
+         (dal 22 dic 2026 sta DENTRO «Segna la giornata») e' la prima cosa che uno fa
          la mattina: arriva, timbra, e solo a fine giornata scrive materiali e
          ore. Funziona anche senza campo (vedi il codice, sezione TIMBRATURA). -->
-    <div class="tmb hidden" id="tmb-card">
-      <div class="tmb-tit"><svg class="ti-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> Timbratura</div>
-      <div class="tmb-coda hidden" id="tmb-coda">
-        <span class="tmb-clessidra"><svg class="ti-ic ti-ic-solo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
-        <span><b id="tmb-coda-n">1 timbratura da mandare</b>
-        <span id="tmb-coda-t">Nessun campo. Parte da sola appena torna la rete: puoi chiudere l'app.</span></span>
-      </div>
-      <div class="tmb-stato hidden" id="tmb-stato">
-        <span class="tmb-pallino"></span>
-        <span><b id="tmb-stato-t">Sei entrato</b><span id="tmb-stato-s"></span></span>
-        <span class="tmb-ore" id="tmb-ore">0h 00m</span>
-      </div>
-      <div class="tmb-vuoto" id="tmb-vuoto">Oggi non hai ancora timbrato.</div>
-      <button class="tmb-btn entra" id="tmb-btn"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true" style="vertical-align:-4px;margin-right:6px"><path d="M7 4.5v15l12-7.5z"/></svg>Entrata<small id="tmb-btn-sub"></small></button>
-      <div id="tmb-lista"></div>
-    </div>
-
     <button class="rv-apri hidden" id="btn-rapido"><svg class="ti-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M16 13H8"/><path d="M16 17H8"/></svg> Segna la giornata</button>
 
     <!-- 11 ottobre 2026 — LE SCHEDE: ogni cosa ha il suo posto e non si mischia.
@@ -688,31 +682,51 @@
       <div class="rv-tit" id="rv-tit">Cosa vuoi segnare?</div>
       <button type="button" class="rv-x" id="rv-x" aria-label="Chiudi">×</button>
     </div>
+    <!-- 22 dic 2026 (Alex): timbratura e avviso delle 20:00 stanno qui, nella prima schermata di «Segna la giornata» -->
+    <div id="rv-sopra">
+    <div class="tmb hidden" id="tmb-card">
+      <div class="tmb-tit"><svg class="ti-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> Timbratura</div>
+      <div class="tmb-coda hidden" id="tmb-coda">
+        <span class="tmb-clessidra"><svg class="ti-ic ti-ic-solo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+        <span><b id="tmb-coda-n">1 timbratura da mandare</b>
+        <span id="tmb-coda-t">Nessun campo. Parte da sola appena torna la rete: puoi chiudere l'app.</span></span>
+      </div>
+      <div class="tmb-stato hidden" id="tmb-stato">
+        <span class="tmb-pallino"></span>
+        <span><b id="tmb-stato-t">Sei entrato</b><span id="tmb-stato-s"></span></span>
+        <span class="tmb-ore" id="tmb-ore">0h 00m</span>
+      </div>
+      <div class="tmb-vuoto" id="tmb-vuoto">Oggi non hai ancora timbrato.</div>
+      <button class="tmb-btn entra" id="tmb-btn"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true" style="vertical-align:-4px;margin-right:6px"><path d="M7 4.5v15l12-7.5z"/></svg>Entrata<small id="tmb-btn-sub"></small></button>
+      <div id="tmb-lista"></div>
+    </div>
+    </div>
     <div class="rv-corpo" id="rv-corpo"></div>
+    <div id="rv-sotto"></div>
   </div>
 </div>
 
 <div id="toast"></div>
 
-<script src="/js/op-base.js?v=28nov-ft"></script>
-<script src="/js/op-agenda-giorno.js?v=28nov-inv"></script>
+<script src="/js/op-base.js?v=22dic-gio"></script>
+<script src="/js/op-agenda-giorno.js?v=22dic-gio"></script>
 <script src="/js/op-spese-foto.js?v=28nov-gal"></script>
-<script src="/js/op-rapido-voce.js?v=28nov-mg"></script>
-<script src="/js/op-rapportini.js?v=28nov-sq"></script>
+<script src="/js/op-rapido-voce.js?v=22dic-gio"></script>
+<script src="/js/op-rapportini.js?v=22dic-gio"></script>
 <script src="/js/ti-calendario.js?v=f370f2c13d"></script>
-<script src="/js/op-giornate.js?v=12dic-cal"></script>
-<script src="/js/op-giornata-completa.js?v=12dic-cal"></script>
-<script src="/js/op-salvataggio-lavoro.js?v=11nov1"></script>
-<script src="/js/op-schede.js?v=28nov-dove"></script>
+<script src="/js/op-giornate.js?v=22dic-gio"></script>
+<script src="/js/op-giornata-completa.js?v=22dic-gio"></script>
+<script src="/js/op-salvataggio-lavoro.js?v=22dic-gio"></script>
+<script src="/js/op-schede.js?v=22dic-gio"></script>
 <script src="/js/op-mezzi.js?v=22dic-mz4"></script>
 <script src="/js/op-strumenti.js?v=25nov"></script>
-<script src="/js/op-preventivi.js?v=1"></script>
+<script src="/js/op-preventivi.js?v=22dic-gio"></script>
 <script src="/js/chat-squadra.js?v=ac2605c6b1"></script>
 <script src="/js/op-chat.js?v=15nov1"></script>
 <script src="/js/op-chat-vista.js?v=1"></script>
 <script src="/js/mappa-indirizzo.js?v=3180147f67"></script>
 <script src="/js/op-mappa.js?v=19nov-mappa"></script>
-<script src="/js/op-timbratura.js?v=10nov1"></script>
+<script src="/js/op-timbratura.js?v=22dic-gio"></script>
 <script src="/js/op-avvio.js"></script>
 <script src="/js/freccia-indietro.js?v=27nov"></script>
 <script src="/js/gest-bordo-blu.js?v=a7633e06d0" defer></script>
@@ -723,12 +737,12 @@
 <script src="/js/caselle-operaio.js?v=1" defer></script>
 <script src="/js/op-installa.js?v=11dic-app3" defer></script>
 <!-- 28 nov 2026: la prima pagina a riquadri (foto approvata da Alex) -->
-<script src="/js/op-emilia.js?v=15dic" defer></script>
-<script src="/js/op-casa.js?v=22dic" defer></script>
+<script src="/js/op-emilia.js?v=22dic-gio" defer></script>
+<script src="/js/op-casa.js?v=22dic-gio" defer></script>
 <!-- 20 nov 2026: al collaboratore di uno studio tecnico l'app dice pratiche, sopralluogo, titolare (solo se il titolare e' uno studio) -->
 <script src="/js/op-studio.js?v=28nov-ft2"></script>
 <script src="/js/app-tocco-avviso.js?v=0c1cfdc820"></script>
 <script src="/js/gest-avvisi-telefono.js?v=8326ec437b"></script>
-<script src="/js/op-avviso-sera.js?v=13dic"></script>
+<script src="/js/op-avviso-sera.js?v=22dic-gio"></script>
 </body>
 </html>

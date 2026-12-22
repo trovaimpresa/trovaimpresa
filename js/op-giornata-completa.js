@@ -25,7 +25,7 @@
 
   function oggi() { var d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
   function e(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
-  function nuovo(cosa) { return { data: oggi(), dove: "", cosa: cosa || "", foto: [], spese: [], bolle: [], msg: "", k: "", invio: false }; }
+  function nuovo(cosa) { return { era: "",  data: oggi(), dove: "", cosa: cosa || "", foto: [], spese: [], bolle: [], msg: "", k: "", invio: false }; }
 
   var IC = {
     cam: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>',
@@ -127,7 +127,7 @@
       + (GC.bolle.length < MAX_BOLLE ? '<button type="button" class="gc-add" data-gc="bolla">' + IC.doc + 'Fotografa la bolla</button>' : "")
       + '</div>'
 
-      + '<div class="gc-msg ' + e(GC.k) + '">' + e(GC.msg) + '</div>'
+      + '<div class="gc-msg ' + e(GC.k) + '">' + e(opItaliano(GC.msg)) + '</div>'
       + '<button type="button" class="rv-ok" id="gc-manda"' + (GC.invio ? " disabled" : "") + '>' + (GC.invio ? "Mando…" : (GC.propId ? "Rimanda corretta al capo" : (GC.st && GC.st.scelti.length > 1 ? "Manda " + GC.st.scelti.length + " giornate al capo" : "Manda al capo"))
 ) + '</button>'
       + (GC.invio || GC.propId ? '' : '<button type="button" class="gc-salva" id="gc-salva">💾 Salva per dopo</button>')
@@ -136,8 +136,30 @@
 
   /* rvDisegna avvolta: al passo 3 della «giornata completa» c'e' il modulo;
      al passo 2 senza lavori si va dritti al modulo col cantiere da scrivere */
+  /* 22 dic 2026 — chiudere con la X butta DAVVERO la giornata aperta (dopo la
+     domanda): prima restava li' nascosta, e una giornata nuova andava sopra
+     quella vecchia che si stava correggendo. */
+  function foto1() { return JSON.stringify([GC.data, GC.dove, GC.cosa, GC.spese, GC.foto.length, GC.bolle.length, GC.st ? GC.st.scelti : []]); }
+  function segnaEra() { if (GC) GC.era = foto1(); }
+  var _pieno = window.rvPieno;
+  window.rvPieno = function () {
+    if (RV.tipo !== "completa" || !GC) return _pieno();
+    leggi();
+    if (GC.era) return GC.era !== foto1();
+    return !!(String(GC.dove).trim() || String(GC.cosa).trim() || GC.foto.length || GC.bolle.length || GC.spese.some(function (s) { return String(s.importo).trim() || String(s.cosa).trim(); }));
+  };
+  window.rvButta = function () { GC = null; };
+
+  /* la timbratura e l'avviso delle 20:00 stanno nella prima schermata di «Segna la giornata» */
+  function pezzi() {
+    var ov = document.getElementById("rv-ov"); if (!ov) return;
+    var sola = typeof puo === "function" && RV_TIPI.filter(function (t) { return puo(t.perm); }).length <= 1;
+    ov.classList.toggle("rv-prima", RV.passo === 1);
+    ov.classList.toggle("rv-avviso", RV.passo === 1 || (sola && RV.tipo === "completa" && !(GC && (GC.propId || GC.bozzaId))));
+  }
   var _disegna = rvDisegna;
-  window.rvDisegna = function () {
+  window.rvDisegna = function () { var r = disegnaRv.apply(this, arguments); pezzi(); return r; };
+  function disegnaRv() {
     if (RV.tipo === "completa" && RV.passo === 2 && typeof rvLavori === "function" && !rvLavori().length) { RV.passo = 3; RV.lavoro = null; }
     if (RV.tipo === "completa" && RV.passo === 3) {
       var back = document.getElementById("rv-indietro"); if (back) back.classList.remove("hidden");
@@ -169,7 +191,7 @@
       return window.rvDisegna();
     }
     return _disegna.apply(this, arguments);
-  };
+  }
   try { rvDisegna = window.rvDisegna; } catch (x) {}
 
   function scegli(accetta, multi, poi) {
@@ -248,8 +270,8 @@
     GC.invio = true; GC.msg = ""; modulo();
     try {
       var foto = [], bolle = [];
-      for (var i = GC.foto.length - 1; i >= 0; i--) foto.push(await carica(GC.foto[i].file, "foto", true));
-      for (var j = GC.bolle.length - 1; j >= 0; j--) bolle.push(await carica(GC.bolle[j].file, "bolle", !GC.bolle[j].pdf));
+      for (var i = GC.foto.length - 1; i >= 0; i--) foto.push(GC.foto[i].su || (GC.foto[i].su = await carica(GC.foto[i].file, "foto", true)));   /* gia' su al tentativo prima: non si rifa' */
+      for (var j = GC.bolle.length - 1; j >= 0; j--) bolle.push(GC.bolle[j].su || (GC.bolle[j].su = await carica(GC.bolle[j].file, "bolle", !GC.bolle[j].pdf)));
       var riga = {
         user_id: MIO.impresaId, operatore_id: MIO.operatoreId,
         lavoro_id: RV.lavoro ? RV.lavoro.id : null,
@@ -342,6 +364,7 @@
     var lv = (typeof LAVORI !== "undefined" ? LAVORI : []).filter(function (x) { return String(x.id) === String(z.lavoroId); })[0];
     RV.lavoro = lv || null; RV.autoLavoro = !!lv; RV.passo = 3;
     if (!lv && z.lavoroNome && !GC.dove) GC.dove = z.lavoroNome;
+    segnaEra();
     window.rvDisegna();
   }
   window.opBozze = { lista: bozzeLista, apri: bozzaApri, via: bozzaVia };
@@ -359,6 +382,7 @@
     RV.tipo = "completa";
     var lv = (typeof LAVORI !== "undefined" ? LAVORI : []).filter(function (l) { return String(l.id) === String(m.lavoro_id); })[0];
     RV.lavoro = lv || null; RV.autoLavoro = !!lv; RV.passo = 3;
+    segnaEra();
     window.rvDisegna();
   }
   async function propButta(id) {
