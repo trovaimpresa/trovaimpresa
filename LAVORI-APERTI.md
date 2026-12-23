@@ -10,6 +10,7 @@ Ultimo aggiornamento: 16 dic 2026 sera (Emilia, richieste a Claude) · prima: 15
 
 ## 📱 GIORNATE DI CANTIERE (app operaio) — difetti e praticità (23 dic 2026)
 - 23 dic: fatti (racconto in `docs/storia/giornate-operaio.md`, banco `tools/banco-giornate-operaio/`, 4 file). «Suona il telefono» (idea 1) ONLINE (→1b13d31←, sql ESEGUITO, collaudato dal vivo dal lato del capo; il suono su un telefono vero lo prova Alex). Emilia operai: 125 domande fatte. Avviso all'operaio quando il capo approva o scarta (col perché): fatto. RESTA: dire del perché e di questi avvisi a Emilia operai (poi il suo banco) · idee 2-5 (manca materiale · come ieri · domani · non lavoro), una alla volta con foto · nell'accesso dell'app operaio (`gestionale-invito.html`) manca «Password dimenticata» (c'è in `login-impresa.html`): proporlo ad Alex · dire degli avvisi anche a Emilia del gestionale (poi il suo banco) · provare senza rete nell'app iPhone dell'App Store.
+- IDEA DI ALEX (23 dic): pulsante «Cantiere» in Giornate di cantiere, collegato al gestionale del capo. Il capo manda i cantieri e i lavori da fare (descrizione, giorno, foto); l'operaio segna «iniziato» e «finito» con le sue foto. Tutto si modifica e si elimina. Le foto di un lavoro NON si mischiano con quelle degli altri. Si fa dopo il punto 2. Prima guardare cosa c'è già (Lavori, `gest_lavori.operatore_id`, `gest_foto.lavoro_id`, «Foto dal capo»), poi la foto.
 - «Fiat Ducato bianco» AA000AA è finto: si cancella SOLO quando lo dice Alex.
 
 ## 🪧 PROFILO E ADESIVO DEL CANTIERE (22 dic 2026)
