@@ -205,7 +205,8 @@ exports.handler = async (event) => {
       chiave = 's:' + c.id + ':' + c.stato + ':' + c.segnato_il;
     } else if (b.tipo === 'manca') {
       const x = await leggi(sb.from('gest_materiale_manca').select('id,user_id,lavoro_id,urgente,chiesto_da,operatore_id,arrivato_il,preso_il,eliminato_il').eq('id', b.id).maybeSingle());
-      if (!x || x.chiesto_da !== io || x.user_id === io || !(await sonoIo(x.user_id))) return r(403, { error: 'Non è una tua richiesta.' });
+      if (x && x.user_id === io && x.chiesto_da === io) return r(200, { mandati: 0 });   /* il capo che prova l'app dell'operaio */
+      if (!x || x.chiesto_da !== io || !(await sonoIo(x.user_id))) return r(403, { error: 'Non è una tua richiesta.' });
       if (x.eliminato_il || x.preso_il || vecchio(x.arrivato_il)) return r(200, { mandati: 0 });
       /* le righe mandate insieme hanno la stessa ora del server */
       const L = await leggi(sb.from('gest_materiale_manca').select('testo').eq('user_id', x.user_id).eq('chiesto_da', io).eq('arrivato_il', x.arrivato_il).is('eliminato_il', null).limit(30));

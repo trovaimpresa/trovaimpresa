@@ -18,7 +18,7 @@ let OP_COMPITI=[];
 (function(){
   "use strict";
   const CODA="op_cantiere_coda_v1";
-  let vista="oggi", aperto=null, foto=null, manda=null, occ=false, giroFoto=0;
+  let vista="oggi", letti=false, daAprire=null, aperto=null, foto=null, manda=null, occ=false, giroFoto=0;
   const el=id=>document.getElementById(id);
   const studio=()=>MIO.tipoStudio==="professionista";
   const giorno=n=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+n);return ymd(d);};
@@ -69,6 +69,8 @@ let OP_COMPITI=[];
     OP_COMPITI=r.data;
     coda().forEach(x=>{const c=OP_COMPITI.find(y=>y.id===x.id);if(c)applica(c,x.a,x.t);});
     if(aperto&&!OP_COMPITI.some(c=>c.id===aperto)){aperto=null;foto=null;}
+    letti=true;
+    if(daAprire){const v=daAprire;daAprire=null;window.opCantiere.vai(v);}
   }
 
   /* ---- le righe: lavori da fare del capo + lavori dati alla vecchia maniera ---- */
@@ -300,9 +302,10 @@ let OP_COMPITI=[];
     quanti:function(){return righe().filter(r=>r.stato!=="finito"&&delGiorno(r,"oggi")).length;},
     dentro:function(){return !!aperto&&document.body.classList.contains("oh-sez-lavori");},
     dentroSezione:function(){return document.body.classList.contains("oh-sez-lavori");},
-    vai:function(v){if(v==="oggi"||v==="domani"||v==="tutti"){aperto=null;vista=v;disegna();}else if(OP_COMPITI.some(c=>c.id===v))apri(v);else{toast(etic("Questo lavoro non risulta tra i tuoi."));}},
+    vai:function(v){if(v==="oggi"||v==="domani"||v==="tutti"){aperto=null;vista=v;disegna();}else if(OP_COMPITI.some(c=>c.id===v))apri(v);else if(!letti)daAprire=v;   /* dall'avviso: i lavori non sono ancora arrivati */
+      else{toast(etic("Questo lavoro non risulta tra i tuoi."));}},
     casa:function(){aperto=null;foto=null;vista="oggi";},
     posti:function(){return OP_COMPITI.filter(c=>c.stato!=="finito"||(c.finito_il&&ymd(new Date(c.finito_il))>=giorno(-2))).map(c=>c.descrizione||c.dove).filter(Boolean);},
-    dimentica:function(){OP_COMPITI=[];aperto=null;foto=null;}
+    dimentica:function(){OP_COMPITI=[];letti=false;daAprire=null;aperto=null;foto=null;}
   };
 })();

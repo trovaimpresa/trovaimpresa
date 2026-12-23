@@ -81,6 +81,7 @@ async function browser(){const A=require("./attrezzo.js");await A.avvia();const 
  v("operaio: nessun errore",!((await p.err())||[]).length,await p.err());await p.context().close();
  LI=lista();let q=await A.apri({w:375,h:812,rpcs:rp,q:"?cantiere=domani"});v("avviso della sera apre Domani",/Battiscopa/.test(await q.t("#op-lista")||"")&&await q.evaluate(()=>document.querySelector('.cn-seg .on').textContent)==="Domani");await q.context().close();
  q=await A.apri({w:375,h:812,rpcs:rp,q:"?cantiere="+U(701)});await q.waitForTimeout(500);v("avviso del lavoro apre il lavoro",/Fuga da 2 mm/.test(await q.t("#op-lista")||""));await q.context().close();
+ q=await A.apri({w:375,h:812,rpcs:rp,q:"?cantiere="+U(701),lento:900,attesa:9000});v("avviso del lavoro con la rete lenta: apre il lavoro lo stesso",/Fuga da 2 mm/.test(await q.t("#op-lista")||"")&&!/non risulta/.test(await q.t("#toast")||""));await q.context().close();
  LI=[];q=await A.apri({w:375,h:812,rpcs:rp,db:{gest_lavori:[]}});await q.click('[data-oh="lavori"]');await q.waitForTimeout(500);v("vuoto",/non ti ha ancora dato lavori/.test(await q.t("#op-lista")));await q.context().close();
  /* capo */
  const lavs=[{id:U(60),user_id:A.UID,mestiere_id:"x",descrizione:"Casa Rossi",dove:"Via Roma 12, Rieti",stato:"da_fare",created_at:"2026-12-01",eliminato_il:null},{id:U(61),user_id:A.UID,mestiere_id:"x",descrizione:"Condominio Le Magnolie",dove:"Via Garibaldi 128",stato:"in_corso",operatore_id:"op2",data_prevista:g(0),created_at:"2026-12-02",eliminato_il:null}];

@@ -160,6 +160,7 @@ async function loadLavori(){
   if(error)return;
   LAVORI=data||[];
   if(window.opCantiere)await opCantiere.carica();   /* 23 dic 2026: i lavori da fare mandati dal capo (js/op-cantiere.js) */
+  if(window.opMateriale)opMateriale.cantieri();
   const ids=[...new Set(LAVORI.map(l=>l.cliente_id).filter(Boolean))];
   if(ids.length){
     /* 19 nov 2026 — anche CAP, comune e provincia: l'indirizzo intero (op-schede.js, opDove) */

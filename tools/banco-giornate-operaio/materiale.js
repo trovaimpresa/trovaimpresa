@@ -66,6 +66,7 @@ async function browser(){const A=require("./attrezzo.js");await A.avvia();
  await p.click('[data-oh="lavori"]');await p.waitForTimeout(500);v("in «Cantiere» il materiale non si vede",await p.evaluate(()=>!document.querySelector("#op-p-manca").offsetWidth&&!!document.querySelector("#op-lista").offsetWidth));
  v("operaio: nessun errore",!((await p.err())||[]).length,await p.err());await p.context().close();
  let q=await A.apri({w:375,h:812,rpcs:rp,q:"?materiale=1"});v("l'avviso apre la pagina",await q.t("#oh-tit-t")==="Manca materiale"&&/Preso/.test(await q.t("#om-lista")));await q.context().close();
+ q=await A.apri({w:375,h:812,rpcs:rp,q:"?materiale=1",lento:900,attesa:9000});v("dall'avviso con la rete lenta: il cantiere c'e' lo stesso",await q.evaluate(()=>document.querySelector("#om-lav").selectedOptions[0].textContent)==="Casa Rossi");await q.context().close();
  q=await A.apri({rpcs:rp,perm:Object.assign({},A.TUTTI,{lavori:false,clienti:true})});v("senza «Lavori» il riquadro non c'e'",!await q.$('[data-oh="manca"]'));await q.context().close();
  /* capo */
  const mt=(n,o)=>({id:U(900+n),user_id:A.UID,lavoro_id:U(60),testo:"Cosa "+n,urgente:false,chiesto_da:OPE,operatore_id:A.OP,created_at:new Date(Date.now()-n*6e4).toISOString(),preso_il:null,eliminato_il:null,...o});

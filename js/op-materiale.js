@@ -151,6 +151,8 @@
   let n=0; const tm=setInterval(()=>{if(typeof MIO!=="undefined"&&MIO.uid&&MIO.impresaId){clearInterval(tm);if(coda().length)codaManda();}else if(++n>120)clearInterval(tm);},1000);
 
   window.opMateriale={
+    /* aperta da un avviso, la pagina arriva prima dei lavori: quando arrivano si rifa' la scelta (loadLavori) */
+    cantieri:function(){if(el("om-lav"))scelta();},
     serve:()=>!studio()&&puo("lavori"),
     apri:function(){
       if(!pannello())return; el("op-p-manca").classList.remove("hidden");

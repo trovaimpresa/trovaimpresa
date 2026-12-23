@@ -50,3 +50,4 @@
 - Avvisi (`avviso-squadra.js`): `manca` (righe mandate insieme = un avviso; «serve subito» suona anche di fila) e `preso` (di fila = un suono).
 - Trovato e aggiustato: l'avviso «ha finito» portava a `#cantiere`, ma il gestionale non conosceva quell'indirizzo e apriva il Riepilogo (`_deepTab` in `js/gest-ingresso.js`).
 - Sql: `sql/2026-12-23-manca-materiale.sql`.
+- Trovato provando dal vivo (23 dic, dopo il push a062a0a): aprendo l'app DALL'AVVISO la pagina arriva prima dei lavori. «Manca materiale» diceva «Nessun cantiere» e «Cantiere» poteva dire «Questo lavoro non risulta tra i tuoi». Ora si aspettano i lavori (`daAprire` in `js/op-cantiere.js`, `opMateriale.cantieri()` chiamata da `loadLavori`). ⛔ Una pagina nuova aperta da un indirizzo va provata con la rete lenta (`lento:` nei banchi).
