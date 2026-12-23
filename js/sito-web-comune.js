@@ -110,11 +110,18 @@
   window.SITO_SEZIONI = {
     star: [
       { k: 'numeri', nome: 'I numeri' }, { k: 'lavori', nome: 'I nostri servizi' },
-      { k: 'offerte', nome: 'Le nostre offerte' },
+      { k: 'recensioni', nome: 'Cosa dicono i clienti' }, { k: 'offerte', nome: 'Le nostre offerte' },
       { k: 'passi', nome: 'Come funziona' }, { k: 'chi', nome: 'Chi siamo' },
-      { k: 'foto', nome: 'I nostri lavori (foto)' }, { k: 'recensioni', nome: 'Cosa dicono i clienti' },
+      { k: 'foto', nome: 'I nostri lavori (foto)' },
       { k: 'domande', nome: 'Domande frequenti' }, { k: 'documenti', nome: 'Documenti da scaricare' }
     ]
+  };
+  /* 23 dic 2026: il voto di UNA recensione = media dei 4 voti (qualita', puntualita', prezzo,
+     professionalita'). La colonna `stelle` di feedback_clienti e' sempre vuota: con quella
+     il sito scriveva «0,0 su 5». Stesso conto in sito_pubblico() su Supabase. */
+  window.sitoVoto = function (x) {
+    var v = [x.stelle_qualita, x.stelle_puntualita, x.stelle_prezzo, x.stelle_professionalita].map(Number).filter(function (n) { return n > 0; });
+    return v.length ? v.reduce(function (a, b) { return a + b; }, 0) / v.length : (Number(x.stelle) || 0);
   };
   /* l'elenco giusto per il piano: [{k, nome, on}] nell'ordine in cui si vedono */
   window.sitoSezioni = function (piano, salvate) {

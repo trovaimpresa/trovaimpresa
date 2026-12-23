@@ -1003,7 +1003,7 @@
     var scelta = typeof P.r === 'number' && R.some(function (x) { return x.id === P.r; }) ? P.r : null;
     box.innerHTML = '<div class="sw-rec"><button type="button" data-r=""' + (scelta ? '' : ' class="on"') + '><b>Nessuna</b></button>' + R.map(function (x) {
       return '<button type="button" data-r="' + x.id + '"' + (scelta === x.id ? ' class="on"' : '') + '><b>' + esc(x.nome_cliente || 'Cliente') +
-        (x.stelle ? ' <span class="sw-rec-st">' + new Array(Math.max(1, Math.min(5, x.stelle)) + 1).join('<svg viewBox="0 0 24 24" width="17" height="17"><path fill="#f5b50a" d="M12 2.5l2.9 6.2 6.6.7-4.9 4.5 1.4 6.6L12 17.2 6 20.5l1.4-6.6L2.5 9.4l6.6-.7z"/></svg>') + '</span>' : '') + '</b><small>' + esc(String(x.testo || '').slice(0, 140)) + '</small></button>';
+        (x.stelle ? ' <span class="sw-rec-st">' + new Array(Math.max(1, Math.min(5, Math.round(x.stelle))) + 1).join('<svg viewBox="0 0 24 24" width="17" height="17"><path fill="#f5b50a" d="M12 2.5l2.9 6.2 6.6.7-4.9 4.5 1.4 6.6L12 17.2 6 20.5l1.4-6.6L2.5 9.4l6.6-.7z"/></svg>') + '</span>' : '') + '</b><small>' + esc(String(x.testo || '').slice(0, 140)) + '</small></button>';
     }).join('') + '</div>';
     box.querySelectorAll('[data-r]').forEach(function (b) {
       b.onclick = function () {
@@ -1885,7 +1885,7 @@
     var i = impresa() || {};
     if (k === 'chi' && !S.chi.trim() && !(S.piano === 'star' && i.descrizione)) return 'Si vede se scrivi la domanda 10';
     if (k === 'foto' && !S.foto.length) return 'Si vede se scegli le foto (domanda 6)';
-    if (k === 'recensioni' && !(i.num_recensioni > 0)) return 'Si vede quando hai le prime recensioni';
+    if (k === 'recensioni' && !(S.recensioni || []).length) return 'Si vede quando hai le prime recensioni';
     if (k === 'offerte' && !S.offerte.length) return 'Si vede se carichi una locandina (domanda 7)';
     if (k === 'documenti' && !S.documenti.length) return 'Si vede se carichi un PDF (domanda 8)';
     return '';
@@ -1974,7 +1974,6 @@
       numeri: function () {
         var nn = [];
         if (anniF > 0) nn.push([anniF, 'anni']);
-        if (i.num_recensioni > 0) nn.push([i.num_recensioni, 'recensioni']);
         if (S.lavori.length) nn.push([S.lavori.length, 'tipi di lavori']);
         return nn.length >= 2 ? '<div class="sw-m-num">' + nn.map(function (x) { return '<div><b>' + esc(x[0]) + '</b><span>' + esc(x[1]) + '</span></div>'; }).join('') + '</div>' : '';
       },
@@ -1982,7 +1981,7 @@
       passi: function () { return blocco('Come funziona', '<div class="sw-m-passi"><div><i>1</i>Ci contatti</div><div><i>2</i>Vediamo il lavoro</div><div><i>3</i>Lavoro fatto</div></div>'); },
       chi: function () { var t = S.chi.trim() || (star ? (i.descrizione || '') : ''); return t ? blocco('Chi siamo', '<p class="sw-m-chi">' + esc(t) + '</p>') : ''; },
       foto: function () { var sc = star && ritocchiOra().galleria === 'scorrimento' && ff.length > 2; return ff.length ? blocco(star ? 'I nostri lavori' : 'Foto dei cantieri', (sc ? '<div class="sw-m-scorri"><span class="fr">›</span>' : '') + '<div class="sw-m-foto' + (sc ? ' scorri' : '') + '">' + ff.map(function (u) { return '<div style="background-image:url(\'' + esc(u).replace(/'/g, '%27') + '\')"></div>'; }).join('') + '</div>' + (sc ? '</div>' : '')) : ''; },
-      recensioni: function () { return i.num_recensioni > 0 ? blocco('Cosa dicono i clienti', '<div class="sw-m-rec"><div><b>★★★★★</b>Dal tuo profilo</div><div><b>★★★★★</b>Dal tuo profilo</div></div>') : ''; },
+      recensioni: function () { var l = S.recensioni || []; return l.length ? blocco('Cosa dicono i clienti', '<div class="sw-m-rec">' + l.slice(0, 2).map(function (x) { var n = Math.max(1, Math.min(5, Math.round(x.stelle) || 1)); return '<div><b>' + '★★★★★'.slice(0, n) + '</b>' + esc(x.nome_cliente || 'Cliente') + '</div>'; }).join('') + '</div>') : ''; },
       offerte: function () { var l = S.offerte.filter(function (o) { return !o.su; }); return l.length ? blocco('Le nostre offerte', '<div class="sw-m-of">' + l.map(function (o) { return '<div><span style="background-image:url(\'' + esc(o.u).replace(/'/g, '%27') + '\')"></span>' + (String(o.t || '').trim() ? '<b>' + esc(o.t) + '</b>' : '') + '</div>'; }).join('') + '</div>') : ''; },
       documenti: function () { var l = S.documenti.filter(function (o) { return !o.su; }); return l.length ? blocco('Documenti da scaricare', '<div class="sw-m-doc">' + l.map(function (o) { return '<div><i>PDF</i><b>' + esc(o.n || 'Documento') + '</b><em>Scarica</em></div>'; }).join('') + '</div>') : ''; },
       domande: function () { return blocco('Domande frequenti', '<div class="sw-m-faq"><div>Quanto costa un lavoro?</div><div>In che zona lavorate?</div></div>'); }
@@ -2090,10 +2089,10 @@
     var c = client(), i = impresa(); if (!c || !i || !i.id) return;
     try {
       var sess = await c.auth.getSession(), uid = sess && sess.data && sess.data.session && sess.data.session.user && sess.data.session.user.id;
-      var r = await c.from('feedback_clienti').select('nome_cliente,testo,stelle,created_at').eq('impresa_id', i.id).eq('confermata', true)
+      var r = await c.from('feedback_clienti').select('nome_cliente,testo,stelle,stelle_qualita,stelle_puntualita,stelle_prezzo,stelle_professionalita,mese_lavoro,anno_lavoro,risposta_impresa,created_at').eq('impresa_id', i.id).eq('confermata', true)
         .order('verificata', { ascending: false }).order('created_at', { ascending: false }).limit(12);
       V.rec = ((r && r.data) || []).filter(function (x) { return String(x.testo || '').trim(); }).slice(0, 6)
-        .map(function (x) { return { nome: x.nome_cliente, testo: x.testo, stelle: x.stelle, quando: x.created_at }; });
+        .map(function (x) { return { nome: x.nome_cliente, testo: x.testo, stelle: window.sitoVoto(x), quando: x.created_at, lavoro: x.mese_lavoro && x.anno_lavoro ? x.mese_lavoro + ' ' + x.anno_lavoro : '', risposta: x.risposta_impresa }; });
       if (uid) {
         var f = await c.from('lavori_foto').select('foto').eq('owner_id', uid).eq('pubblico', true)
           .order('ordine', { ascending: false, nullsFirst: false }).order('created_at', { ascending: false }).limit(24);
@@ -2271,9 +2270,10 @@
       .order('ordine', { ascending: false, nullsFirst: false }).order('created_at', { ascending: false }).limit(30) : { data: [] };
     S.fotoDisponibili = ((f && f.data) || []).map(function (x) { return x.foto; }).filter(Boolean);
     /* 12 dic 2026: le SUE recensioni confermate, per sceglierne una per reparto (le ultime in cima) */
-    var rc = await c.from('feedback_clienti').select('id,nome_cliente,testo,stelle,created_at').eq('impresa_id', i.id)
+    var rc = await c.from('feedback_clienti').select('id,nome_cliente,testo,stelle,stelle_qualita,stelle_puntualita,stelle_prezzo,stelle_professionalita,created_at').eq('impresa_id', i.id)
       .eq('confermata', true).order('created_at', { ascending: false }).limit(50);
     S.recensioni = ((rc && rc.data) || []).filter(function (x) { return String(x.testo || '').trim(); });
+    S.recensioni.forEach(function (x) { x.stelle = window.sitoVoto(x); });   /* 23 dic 2026: la colonna stelle e' vuota */
 
     var riga = r && r.data;
     S.riga = riga || null;

@@ -93,6 +93,19 @@
   .rec-sint{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;justify-content:center;margin:-10px 0 28px;font-size:20px}
   .rec-sint .st{color:#f2b705;font-size:28px;letter-spacing:2px}
   .rec-sint b{color:var(--c1);font-size:22px}
+  .rec .risp{margin-top:16px;padding:14px 16px;border-left:4px solid var(--c2);background:rgba(120,135,155,.12);border-radius:0 10px 10px 0;font-size:16px;line-height:1.5}
+  .rec .risp b{display:block;font-size:15px;margin-bottom:3px}
+  .rec-nota{margin:24px 0 0;text-align:center;font-size:15px;color:#5f6b7a}
+  body.scuro .rec-nota{color:var(--tx2)}
+  .eroe .voto-su{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:0 0 20px;font-size:19px;color:inherit;text-decoration:none}
+  .eroe .voto-su .st{color:#f2b705;font-size:27px;letter-spacing:2px;line-height:1}
+  .eroe .voto-su b{font-size:21px}
+  .eroe .voto-su .q{text-decoration:underline;text-underline-offset:4px}
+  @media(max-width:640px){
+    .eroe .voto-su{gap:4px 9px;font-size:17px} .eroe .voto-su .st{font-size:22px;letter-spacing:1px} .eroe .voto-su b{font-size:18px}
+    .eroe.a-logo .voto-su{justify-content:center}
+    .rec-sint{gap:4px 10px;font-size:17px} .rec-sint .st{font-size:23px;letter-spacing:1px} .rec-sint b{font-size:19px}
+  }
   .rec-sint .q{color:#5f6b7a;font-weight:600}
   body.scuro .rec-sint b{color:#fff}
   body.scuro .rec-sint .q{color:var(--tx2)}
@@ -574,7 +587,7 @@
      li scrive gia' il server dentro la pagina (window.__SITO_D, da sito-host.js),
      cosi' non si aspetta nemmeno la chiamata a sito_pubblico. -->
 <link rel="preconnect" href="https://nacvrsgkyfavykxjxszu.supabase.co">
-<script src="/js/sito-web-comune.js?v=16"></script>
+<script src="/js/sito-web-comune.js?v=17"></script>
 <script src="/js/sito-logo.js?v=5"></script>
 <script src="/js/emilia-star.js?v=5"></script>
 </head>
@@ -829,17 +842,31 @@
         (t ? '<span class="did">' + esc(t) + '</span>' : '') + '</a>';
     }).join('') + '</div>';
   }
+  /* 23 dic 2026: quante e che media, su TUTTE le confermate (recensioni_tot, da sito_pubblico).
+     Null = niente recensioni da mostrare: non si vede ne' la riga in alto ne' la sezione. */
+  function votoTutte(D) {
+    var r = (D.recensioni || []).filter(function (x) { return Number(x.stelle) > 0; });
+    if (!r.length) return null;
+    var t = D.recensioni_tot || {}, n = Number(t.n) || r.length;
+    var m = Number(t.media) || r.reduce(function (a, x) { return a + Number(x.stelle); }, 0) / r.length;
+    return { stelle: m, voto: m.toFixed(1).replace('.', ',') + ' su 5', quante: n === 1 ? '1 recensione' : n + ' recensioni' };
+  }
+  /* la riga delle stelle sotto il nome, nella parte in alto: porta alle recensioni */
+  function votoInAlto(D) {
+    var v = votoTutte(D);
+    if (!v || sezioniAccese(D).indexOf('recensioni') < 0) return '';
+    return '<a class="voto-su" href="#recensioni"><span class="st">' + stelle(v.stelle) + '</span><b>' + v.voto + '</b><span class="q">' + v.quante + '</span></a>';
+  }
   function recensioniHtml(D) {
-    var r = (D.recensioni || []).slice(0, 6);
-    if (!r.length) return '';
-    /* 6 dic 2026: riga riassuntiva (media e quante). Il database ne manda al massimo 6. */
-    var media = r.reduce(function (t, x) { return t + (Number(x.stelle) || 0); }, 0) / r.length;
-    var quante = r.length >= 6 ? 'ultime 6 recensioni' : (r.length === 1 ? '1 recensione' : r.length + ' recensioni');
-    var sint = '<div class="rec-sint"><span class="st">' + stelle(media) + '</span><b>' + media.toFixed(1).replace('.', ',') + ' su 5</b><span class="q">' + quante + '</span></div>';
+    var v = votoTutte(D), r = (D.recensioni || []).filter(function (x) { return Number(x.stelle) > 0; }).slice(0, 6);
+    if (!v) return '';
+    var sint = '<div class="rec-sint"><span class="st">' + stelle(v.stelle) + '</span><b>' + v.voto + '</b><span class="q">' + v.quante + '</span></div>';
     return '<section class="sez@@SF@@" id="recensioni"><div class="box"><h2 class="tit tit-c">Cosa dicono i clienti</h2>' + sint + '<div class="recensioni' + (r.length < 3 ? ' n' + r.length : '') + '">' +
       r.map(function (x) {
-        return '<div class="rec"><div class="st">' + stelle(x.stelle) + '</div><p>“' + esc(x.testo) + '”</p><b>' + esc(x.nome || 'Cliente') + '</b></div>';
-      }).join('') + '</div></div></section>';
+        return '<div class="rec"><div class="st">' + stelle(x.stelle) + '</div><p>“' + esc(x.testo) + '”</p><b>' + esc(x.nome || 'Cliente') + '</b>' +
+          (x.lavoro ? '<span class="quando">Lavoro di ' + esc(String(x.lavoro).toLowerCase()) + '</span>' : '') +
+          (String(x.risposta || '').trim() ? '<div class="risp"><b>' + esc(D.impresa.nome) + ' ha risposto</b>' + esc(x.risposta) + '</div>' : '') + '</div>';
+      }).join('') + '</div><p class="rec-nota">Recensioni scritte dai clienti su TrovaImpresa e confermate via email.</p></div></section>';
   }
   /* 12 dic 2026: UNA recensione per reparto, scelta dall'impresa (pagine[l].r).
      Arriva da sito_pubblico → recensioni_scelte (solo sue, solo confermate). MAI inventata. */
@@ -953,7 +980,7 @@
     var url = function (u) { return 'url(\'' + esc(u).replace(/'/g, '%27') + '\')'; };
     var dueFoto = function (u) { return '--ft:' + url(fotoW(u, 900)) + ';--fp:' + url(fotoW(u, 1600)); };
     var chiara = stile === 'logo';
-    var dentro = '<h1>' + esc(i.nome) + '</h1>' + (s.frase ? '<p class="frase">' + esc(s.frase) + '</p>' : '') +
+    var dentro = '<h1>' + esc(i.nome) + '</h1>' + (s.frase ? '<p class="frase">' + esc(s.frase) + '</p>' : '') + votoInAlto(D) +
       '<ul class="punti">' + punti.map(function (p) { return '<li>' + ic('ok') + esc(p) + '</li>'; }).join('') + '</ul>' +
       '<div class="bottoni"><a class="btn pieno" href="#preventivo">Chiedi un preventivo</a>' + contattiBottoni(D, chiara ? 'scura' : 'linea', chiara ? 'scura' : 'linea') + '</div>';
     if (stile === 'meta')
@@ -1098,8 +1125,7 @@
 
     var numeri = [];
     if (a > 0) numeri.push([a, 'anni di esperienza']);
-    if (i.num_recensioni > 0) numeri.push([i.num_recensioni, 'recensioni']);
-    if (i.num_recensioni > 0 && i.valutazione) numeri.push([Number(i.valutazione).toFixed(1).replace('.', ','), 'voto medio']);
+    /* 23 dic 2026: voto e numero di recensioni stanno sotto il nome (votoInAlto), non qui */
     if ((s.lavori || []).length) numeri.push([(s.lavori || []).length, 'tipi di lavori']);
 
     var accese = sezioniAccese(D), rit = window.sitoRitocchi('star', s.aspetto);
