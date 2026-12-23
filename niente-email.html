@@ -9,7 +9,7 @@
 <style>
   *{margin:0;padding:0;box-sizing:border-box}
   body{font-family:'Trebuchet MS',system-ui,-apple-system,Segoe UI,Arial,sans-serif;
-       background:#f4f7fb;color:#12233a;display:flex;align-items:center;
+       background:#f4f7fb;color:#12233a;display:flex;flex-direction:column;align-items:center;
        justify-content:center;min-height:100vh;padding:22px}
   .scatola{background:#fff;border-radius:16px;box-shadow:0 6px 26px rgba(10,42,77,.10);
            max-width:560px;width:100%;padding:34px 30px;text-align:center}
@@ -79,8 +79,19 @@ body .prezzo-box,body .seo-box,body .card,body .nol-card,body .piano-card,body .
   var email = (par.get('e') || '').trim();
   var codice = (par.get('c') || '').trim();
 
-  document.getElementById('mostra-mail').textContent = email || '(indirizzo mancante)';
-  if (!email || !codice) {
+  /* 23 dic 2026: ?sito=<codice> = l'email di ogni mese di TrovaImpresa Studio Web
+     (sito-email-mese.js). Toglie SOLO quella: funzione togli_email_sito. */
+  var sito = (par.get('sito') || '').trim();
+  if (sito) {
+    document.querySelector('h1').textContent = 'Non ricevere più i numeri del tuo sito';
+    document.querySelector('#prima > p').textContent = 'Stai per togliere l\'email che ti dice ogni mese quante visite e richieste ha avuto il tuo sito.';
+    document.querySelector('.avviso').innerHTML = '<b>Il tuo sito resta online.</b><br>I numeri li trovi sempre nelle statistiche del sito.';
+    document.querySelectorAll('#prima > p')[1].style.display = 'none';
+    document.getElementById('btn-togli').textContent = 'Sì, non mandatela più';
+  }
+
+  document.getElementById('mostra-mail') && (document.getElementById('mostra-mail').textContent = email || '(indirizzo mancante)');
+  if (!sito && (!email || !codice)) {
     document.getElementById('prima').style.display = 'none';
     mostra('ko', '<b>Link incompleto.</b><br>Apri il collegamento direttamente dall\'email che hai ricevuto, oppure scrivici a info@trovaimpresa.com e ti togliamo noi.');
   }
@@ -95,11 +106,14 @@ body .prezzo-box,body .seo-box,body .card,body .nol-card,body .piano-card,body .
     var b = document.getElementById('btn-togli');
     b.disabled = true; b.textContent = 'Un attimo...';
     try {
-      var r = await sb.rpc('togli_email_promo', { p_email: email, p_codice: codice });
+      var r = sito ? (/^[0-9a-f-]{36}$/i.test(sito) ? await sb.rpc('togli_email_sito', { p_codice: sito }) : { data: 'codice_non_valido' })
+                   : await sb.rpc('togli_email_promo', { p_email: email, p_codice: codice });
       if (r.error) throw new Error(r.error.message);
       var esito = r.data;
       document.getElementById('prima').style.display = 'none';
-      if (esito === 'tolta') {
+      if (esito === 'tolta' && sito) {
+        mostra('ok', '<b>Fatto.</b><br>Non ti manderemo più l\'email con i numeri del sito.<br><br>Se cambi idea, scrivici a info@trovaimpresa.com.');
+      } else if (esito === 'tolta') {
         mostra('ok', '<b>Fatto.</b><br>Non ti manderemo più email di novità e offerte. La tua scheda su TrovaImpresa resta online come prima.<br><br>Se un domani cambi idea, scrivici a info@trovaimpresa.com.');
       } else if (esito === 'non_trovata') {
         mostra('ko', '<b>Non troviamo questo indirizzo.</b><br>Forse è già stato tolto. Se continui a ricevere email scrivici a info@trovaimpresa.com.');
@@ -107,14 +121,14 @@ body .prezzo-box,body .seo-box,body .card,body .nol-card,body .piano-card,body .
         mostra('ko', '<b>Link non valido.</b><br>Apri il collegamento direttamente dall\'email che hai ricevuto, oppure scrivici a info@trovaimpresa.com.');
       }
     } catch (err) {
-      b.disabled = false; b.textContent = 'Sì, non scrivetemi più';
+      b.disabled = false; b.textContent = sito ? 'Sì, non mandatela più' : 'Sì, non scrivetemi più';
       mostra('ko', '<b>Qualcosa non ha funzionato.</b><br>' + err.message + '<br>Scrivici a info@trovaimpresa.com e ti togliamo noi.');
     }
   }
 </script>
 <script src="/cookie-banner.js"></script>
 
-<footer style="margin-top:40px;padding:26px 20px;border-top:1px solid #e3e8ef;background:#f7f9fa;color:#5f6c7b;font-size:14px;line-height:1.7;text-align:center;font-family:'Trebuchet MS',system-ui,sans-serif">
+<footer style="width:100%;margin-top:40px;padding:26px 20px;border-top:1px solid #e3e8ef;background:#f7f9fa;color:#5f6c7b;font-size:14px;line-height:1.7;text-align:center;font-family:'Trebuchet MS',system-ui,sans-serif">
   <p style="margin:0 0 6px">&copy; 2026 TrovaImpresa &mdash; <a href="/" style="color:#0066ff;text-decoration:none">Home</a> &middot; <a href="/cerca-imprese" style="color:#0066ff;text-decoration:none">Cerca imprese</a> &middot; <a href="/gestionale" style="color:#0066ff;text-decoration:none">Gestionale</a></p>
   <p style="margin:0">
     <a href="/privacy-policy.html" style="color:#0066ff;text-decoration:none">Privacy</a> &middot;

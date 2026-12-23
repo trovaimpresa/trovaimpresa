@@ -234,6 +234,7 @@ formazione, legge con fatica → risposte corte, passi numerati, numeri tra →�
 - Prima di prendere un indirizzo nuovo, cercarlo in `netlify.toml` (può essere già un redirect).
 - **`/q/<id>` è STAMPATO sui cartelloni dei cantieri** (22 dic 2026, `js/adesivo-cantiere.js`): non togliere mai quel redirect. Dopo un cambio: `tools/banco-adesivo.js` + `tools/leggi-codice.py`.
 - `emailRedirectTo` non viene usato: il modello della mail di conferma su Supabase punta a mano a `conferma.html`.
+- **Email di ogni mese a chi ha Studio Web** (23 dic 2026): `sito-email-mese.js`, parte SOLO con `sito_impostazioni.email_mese_sito` = `accesa`; i conti sono gli stessi di `mio_sito_statistiche()` (si cambiano insieme). Banco `tools/banco-sito-email-mese.js`.
 - «Scrivi a tutti» (Resend) manda a gruppi, non a una persona sola; la quota Resend finisce davvero.
 - Una promessa scritta su una pagina («30 giorni gratis», «giro la richiesta ad altre imprese») è un collaudo da fare: se nessuna funzione lo fa, è una bugia.
 

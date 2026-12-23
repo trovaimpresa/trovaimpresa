@@ -12,6 +12,10 @@ Ultimo aggiornamento: 16 dic 2026 sera (Emilia, richieste a Claude) · prima: 15
 - 23 dic: tutto FATTO (avvisi, «Cantiere», «Manca materiale», «Come ieri», «Non lavoro», le due Emilie), racconto in `docs/storia/giornate-operaio.md`, banco `tools/banco-giornate-operaio/`. RESTA solo quello che prova Alex dal telefono vero: suoni degli avvisi, avvisi delle 19:00 e delle 20:00, link per la password, senza rete (anche nell'app iPhone), fotocamera Android, microfono, foto dentro un lavoro di «Cantiere».
 - «Fiat Ducato bianco» AA000AA è finto: si cancella SOLO quando lo dice Alex.
 
+## 🌐 TROVAIMPRESA STUDIO WEB (23 dic 2026)
+- Email di ogni mese coi numeri del sito: costruita (`sito-email-mese.js`, `sql/2026-12-23-sito-email-mese.sql` ESEGUITO), SPENTA. RESTA: ok di Alex agli invii → `sito_impostazioni` `email_mese_sito` = `accesa` prima del 1° del mese; dopo il primo invio leggere un'email vera e guardare `siti_email_mese`; poi dirlo a Emilia (`lib/emilia-manuale.js` + banco).
+- Recensioni vere in prima pagina nei siti · foto vere «prima e dopo» nell'esempio (le manda Alex) · su /sito-web il logo diventa gigante se si allarga la finestra dopo averla aperta stretta (`js/barra-unica.js`, barra `.tbm`).
+
 ## 🪧 PROFILO E ADESIVO DEL CANTIERE (22 dic 2026)
 - 22 dic sera VETRINA A 4 RIGHE (3 pannelli): foto, prezzi, video e pagina accesa/spenta stanno in `crea-profilo.html` (#foto #prezzi #video #accesa); «Personalizza pannello» sulla copertina; «Visibile nella tua città» → «Cerca nella tua città» (riga visite). Le sezioni vecchie `sec-foto-lavori`/`sec-prezzi`/`sec-video` restano nell'HTML ma `showSection` (js/home-riquadri.js, `DENTRO_PAGINA`) manda alla pagina nuova. Anteprima delle pagine nascoste: `caricaAnteprima` in js/pannelli-supporto.js. Banco: `tools/banco-modifica-pagina.js`.
 - 22 dic: Emilia scrive i testi in «Crea il tuo profilo» (`js/crea-profilo.js`, `ai-claude.js` azione `profilo-testo`) e adesivo A4 gratis col codice in «QR Code profilo» (`js/adesivo-cantiere.js`, `/q/<id>`, `sql/2026-12-22-adesivo.sql` ESEGUITO). Numeri: Admin → Messaggi → «Quante domande».
