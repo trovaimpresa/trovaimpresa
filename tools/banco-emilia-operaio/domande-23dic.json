@@ -1,0 +1,194 @@
+[
+ {
+  "n": 101,
+  "testo": "dove sta la timbratura? non la vedo piu",
+  "gruppo": "nuove",
+  "giusto": "",
+  "profilo": {
+   "permessi": {
+    "calendario": true,
+    "lavori": true,
+    "foto": true,
+    "note": true,
+    "mezzi": true,
+    "rapportini": true
+   }
+  }
+ },
+ {
+  "n": 102,
+  "testo": "ho lavorato solo la mattina come lo segno",
+  "gruppo": "nuove",
+  "giusto": "",
+  "profilo": {
+   "permessi": {
+    "calendario": true,
+    "lavori": true,
+    "foto": true,
+    "note": true,
+    "mezzi": true,
+    "rapportini": true
+   }
+  }
+ },
+ {
+  "n": 103,
+  "testo": "ho comprato 2 viti stamattina devo gia mandare la giornata?",
+  "gruppo": "nuove",
+  "giusto": "",
+  "profilo": {
+   "permessi": {
+    "calendario": true,
+    "lavori": true,
+    "foto": true,
+    "note": true,
+    "mezzi": true,
+    "rapportini": true
+   }
+  }
+ },
+ {
+  "n": 104,
+  "testo": "stamattina ho preso il furgone e lo gia riportato ma mi so scordato di segnarlo",
+  "gruppo": "nuove",
+  "giusto": "",
+  "profilo": {
+   "permessi": {
+    "calendario": true,
+    "lavori": true,
+    "foto": true,
+    "note": true,
+    "mezzi": true,
+    "rapportini": true
+   }
+  }
+ },
+ {
+  "n": 105,
+  "testo": "ho portato il ducato dal gommista 180 euro dove lo metto",
+  "gruppo": "nuove",
+  "giusto": "",
+  "profilo": {
+   "permessi": {
+    "calendario": true,
+    "lavori": true,
+    "foto": true,
+    "note": true,
+    "mezzi": true,
+    "rapportini": true
+   }
+  }
+ },
+ {
+  "n": 106,
+  "testo": "come faccio a farmi avvisare la sera se mi scordo",
+  "gruppo": "nuove",
+  "giusto": "",
+  "profilo": {
+   "permessi": {
+    "calendario": true,
+    "lavori": true,
+    "foto": true,
+    "note": true,
+    "mezzi": true,
+    "rapportini": true
+   }
+  }
+ },
+ {
+  "n": 107,
+  "testo": "il capo vede a che ora ho timbrato?",
+  "gruppo": "nuove",
+  "giusto": "",
+  "profilo": {
+   "permessi": {
+    "calendario": true,
+    "lavori": true,
+    "foto": true,
+    "note": true,
+    "mezzi": true,
+    "rapportini": true
+   }
+  }
+ },
+ {
+  "n": 108,
+  "testo": "unde pontez intrarea?",
+  "gruppo": "nuove",
+  "giusto": "",
+  "profilo": {
+   "permessi": {
+    "calendario": true,
+    "lavori": true,
+    "foto": true,
+    "note": true,
+    "mezzi": true,
+    "rapportini": true
+   }
+  }
+ },
+ {
+  "n": 109,
+  "testo": "o lavato il furgone 15 euro",
+  "gruppo": "nuove",
+  "giusto": "",
+  "profilo": {
+   "permessi": {
+    "calendario": true,
+    "lavori": true,
+    "foto": true,
+    "note": true,
+    "mezzi": true,
+    "rapportini": true
+   }
+  }
+ },
+ {
+  "n": 110,
+  "testo": "le spese che mando da sole contano come giornata?",
+  "gruppo": "nuove",
+  "giusto": "",
+  "profilo": {
+   "permessi": {
+    "calendario": true,
+    "lavori": true,
+    "foto": true,
+    "note": true,
+    "mezzi": true,
+    "rapportini": true
+   }
+  }
+ },
+ {
+  "n": 111,
+  "testo": "ho il furgone da stamattina e non l'ho segnato, sto ancora in giro",
+  "gruppo": "nuove",
+  "giusto": "",
+  "profilo": {
+   "permessi": {
+    "calendario": true,
+    "lavori": true,
+    "foto": true,
+    "note": true,
+    "mezzi": true,
+    "rapportini": true
+   }
+  }
+ },
+ {
+  "n": 112,
+  "testo": "oggi ho fatto 6 ore dove le scrivo",
+  "gruppo": "nuove",
+  "giusto": "",
+  "profilo": {
+   "permessi": {
+    "calendario": true,
+    "lavori": true,
+    "foto": true,
+    "note": true,
+    "mezzi": true,
+    "rapportini": true
+   }
+  }
+ }
+]

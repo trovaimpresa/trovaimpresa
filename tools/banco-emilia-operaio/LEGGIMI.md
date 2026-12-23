@@ -31,3 +31,5 @@ operai (`netlify/functions/emilia-operaio.mjs`, chiamata da `js/op-emilia.js`).
   possono prendere solo da `emilia_non_so` e `emilia_difetti` con `dove='operaio'`.
 - `risposte-prima.json` = giro 1 (→81← giuste), `risposte-dopo.json` = dopo le
   correzioni (→95← giuste).
+- 23 dic 2026: rifatto dopo Timbratura e «Avvisami» dentro «Segna la giornata», mezza giornata, giro già fatto.
+  `domande-23dic.json` = 12 domande in più: si girano insieme alle 100. `risposte-dopo.json` = 100 + 12.
