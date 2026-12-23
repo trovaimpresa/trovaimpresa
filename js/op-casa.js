@@ -153,7 +153,7 @@
     var g = $("#oh-grid");
     if (!g) {
       g = document.createElement("div"); g.id = "oh-grid";
-      var dopo = $("#btn-rapido");
+      var dopo = $("#ci-btn") || $("#btn-rapido");   /* 23 dic 2026: «Come ieri» (js/op-come-ieri.js) resta sopra i riquadri */
       if (dopo && dopo.parentNode === va) va.insertBefore(g, dopo.nextSibling); else va.insertBefore(g, va.firstChild);
       g.addEventListener("click", function (ev) { var b = ev.target.closest("[data-oh]"); if (b) apri(b.getAttribute("data-oh")); });
     }

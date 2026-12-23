@@ -18,7 +18,7 @@
      (schede, finestra «Segna la giornata», chat) passa di qui da solo.
    ═══════════════════════════════════════════════════════════════════════ */
 (function(){
-  const OP_STUDIO_SALTA='textarea,input,select,option,.ch-t,.ch-n,.cli-card h3,.cli-info,.where,.op-voce,.op-voce-sez,.op-t,.op-cosa,.op-dove,.rap-nome,.sp-testo,.rv-scelta[data-lav],.istr,#lv-title,#lv-meta,#hd-name,#hd-imp,.job h3,.mg-r>div,.ti-orig';
+  const OP_STUDIO_SALTA='textarea,input,select,option,.ch-t,.ch-n,.cli-card h3,.cli-info,.where,.op-voce,.op-voce-sez,.op-t,.op-cosa,.op-dove,.rap-nome,.sp-testo,.rv-scelta[data-lav],.istr,#lv-title,#lv-meta,#hd-name,#hd-imp,.job h3,.mg-r>div,.ti-orig,#ci-btn small,.ci-c>b,.ci-c>p';
   /* l'ordine conta: prima le frasi lunghe, poi i pezzi corti */
   const OP_STUDIO_FRASI=[
     ["Non sei ancora collegato a un'impresa. Apri il link di invito.","Non sei ancora collegato a uno studio. Apri il link di invito."],

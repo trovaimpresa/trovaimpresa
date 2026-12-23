@@ -51,3 +51,11 @@
 - Trovato e aggiustato: l'avviso «ha finito» portava a `#cantiere`, ma il gestionale non conosceva quell'indirizzo e apriva il Riepilogo (`_deepTab` in `js/gest-ingresso.js`).
 - Sql: `sql/2026-12-23-manca-materiale.sql`.
 - Trovato provando dal vivo (23 dic, dopo il push a062a0a): aprendo l'app DALL'AVVISO la pagina arriva prima dei lavori. «Manca materiale» diceva «Nessun cantiere» e «Cantiere» poteva dire «Questo lavoro non risulta tra i tuoi». Ora si aspettano i lavori (`daAprire` in `js/op-cantiere.js`, `opMateriale.cantieri()` chiamata da `loadLavori`). ⛔ Una pagina nuova aperta da un indirizzo va provata con la rete lenta (`lento:` nei banchi).
+
+## 23 dic 2026, «Come ieri» (schema e foto approvati da Alex)
+- Pulsante sotto «Segna la giornata», `js/op-come-ieri.js`: posto, lavoro e intera/mezza dell'ultimo giorno lavorato (massimo 7 giorni fa: «Come venerdì»), poi «Manda al capo». Va in `gest_giornate_proposte`, nessun sql. Foto e spese non si copiano. Due posti = tutti e due. «Cambia» corregge lì stesso.
+- Non si vede se oggi c'è già (anche scartata: si corregge quella) o se l'ultima giornata è stata scartata. Prima di mandare si ricontrolla: se intanto l'ha scritta il capo non si raddoppia.
+- Scritta dal capo: `gest_mie_giornate` dà solo il posto, il lavoro lo scrive l'operaio.
+- Senza rete: `op_come_ieri_coda_v1`, col suo giorno; l'id nasce sul telefono.
+- ⛔ Un pezzo nuovo sotto `#btn-rapido` nella casa: `op-casa.js` mette i riquadri dopo, e senza dirglielo il pezzo finisce sotto Emilia.
+- Banco: `tools/banco-giornate-operaio/come-ieri.js`.

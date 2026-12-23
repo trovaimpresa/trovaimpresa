@@ -20,7 +20,7 @@ function opFotografa(){
     mio:{impresaId:MIO.impresaId,operatoreId:MIO.operatoreId,nome:MIO.nome,permessi:MIO.permessi,ruolo:MIO.ruolo||null,tipoStudio:MIO.tipoStudio||null},
     lavori:LAVORI,clienti:CLIENTI,compiti:OP_COMPITI})); }catch(e){}
 }
-function opDimentica(){ try{localStorage.removeItem(OP_FOTOGRAFIA);localStorage.removeItem("tmb_oggi_v1");}catch(e){} if(window.opCantiere)opCantiere.dimentica(); if(window.opMateriale)opMateriale.dimentica(); }
+function opDimentica(){ try{localStorage.removeItem(OP_FOTOGRAFIA);localStorage.removeItem("tmb_oggi_v1");}catch(e){} if(window.opCantiere)opCantiere.dimentica(); if(window.opMateriale)opMateriale.dimentica(); if(window.opComeIeri)opComeIeri.dimentica(); }
 /* true = app aperta con la fotografia */
 function opDallaFotografia(uid){
   const chi=opAccessoSulTelefono(); if(!chi||(uid&&uid!==chi))return false;
