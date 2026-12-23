@@ -545,6 +545,9 @@
       scrivi();
       /* 22 dic 2026 — il link «Il capo ti ha scritto» (?chat=1) apriva la prima pagina */
       if (/[?&]chat=/.test(location.search) && vede(tab("chat"))) apri("chat");
+      /* 23 dic 2026 — l'avviso «Il capo ha approvato / scartato la giornata» apre quel giorno */
+      var gq = (location.search.match(/[?&]giornata=(\d{4}-\d{2}-\d{2})/) || [])[1];
+      if (gq && window.mgVai && typeof puo === "function" && (puo("lavori") || puo("rapportini"))) { apri("giornate"); window.mgVai(gq); }
       /* il numerino dei messaggi si aggiorna anche se la casa resta aperta */
       var nc = $("#op-n-chat"); if (nc) new MutationObserver(function () { if (!SEZ) disegna(); }).observe(nc, { childList: true, characterData: true, subtree: true });
       /* i riquadri si rifanno quando arrivano i numeri (giornate, lavori, chat) */

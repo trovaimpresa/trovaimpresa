@@ -1036,6 +1036,7 @@ async function giorProApprova(id){
     }
   }
   const r=await sb.from("gest_giornate_proposte").update({stato:"approvata",visto_il:new Date().toISOString()}).eq("id",p.id).eq("user_id",sbUid).select("id");
+  if(!r.error&&r.data&&r.data.length&&window.avvSquadra) window.avvSquadra.suona("esito",p.id);   /* 23 dic 2026: suona all'operaio */
   await renderGiornate();
   giorDisegna(r.error||!r.data||!r.data.length
     ?{t:"Giornata scritta, ma non riesco a toglierla da «Da approvare»: non approvarla di nuovo.",k:"err"}
@@ -1055,8 +1056,16 @@ async function giorAggiungiCosa(p){
   if(w.error||!w.data||!w.data.length) throw new Error("Non riesco ad aggiungere il racconto: "+((w.error&&w.error.message)||"nessuna riga")+".");
 }
 async function giorProScarta(id){
-  const r=await sb.from("gest_giornate_proposte").update({stato:"scartata",visto_il:new Date().toISOString()}).eq("id",id).eq("user_id",sbUid).select("id");
+  /* 23 dic 2026 — il perche', se il capo vuole: sta in extra.motivo, l'operaio lo legge
+     nell'avviso e sulla giornata. Quando la corregge, extra si riscrive e il perche' va via. */
+  const p=giorProposte.find(x=>String(x.id)===String(id)); if(!p) return;
+  const w=await tiChiedi("Scarto "+(typeof gpcSolo==="function"&&gpcSolo(p)?"la spesa":"la giornata")+" di "+giorNomeOp(p.operatore_id)+"?",{si:"Scarta",no:"Annulla",rosso:true,scrivi:"Perché? (se vuoi)"});
+  if(!w){ document.querySelectorAll('[data-gior="pro-no"]').forEach(b=>{ b.disabled=false; }); return; }
+  let ex=p.extra; if(typeof ex==="string"){ try{ ex=JSON.parse(ex); }catch(e){ ex={}; } }
+  ex=Object.assign({},ex||{}); delete ex.motivo; if(w.testo) ex.motivo=w.testo.slice(0,300);
+  const r=await sb.from("gest_giornate_proposte").update({stato:"scartata",visto_il:new Date().toISOString(),extra:ex}).eq("id",id).eq("user_id",sbUid).select("id");
   if(r.error||!r.data||!r.data.length){ giorDisegna({t:"Non scartata: "+((r.error&&r.error.message)||"nessuna riga")+".",k:"err"}); return; }
+  if(window.avvSquadra) window.avvSquadra.suona("esito",id);
   await renderGiornate();
   giorDisegna({t:"Scartata.",k:"ok"});
 }

@@ -7,6 +7,8 @@
 
      await tiChiedi("Elimino il cliente?", {si:"Sì, elimina", no:"No", rosso:true})
        → true se preme «Sì», false se preme «No» o chiude
+     await tiChiedi("Scarto?", {scrivi:"Perché? (se vuoi)"})   (23 dic 2026)
+       → con una casella: {testo:"…"} (anche vuoto) se preme «Sì», false se no
      await tiAvviso("Salvato.")              → si chiude con «Ho capito»
 
    In piu', LA DOMANDA PRIMA DI USCIRE (Alessio, 10 nov 2026):
@@ -28,6 +30,8 @@
     + '#tif-box p{margin:0;font-size:19px;line-height:1.5;white-space:pre-line;color:#334155}'
     + '#tif-az{display:flex;gap:12px;justify-content:flex-end;margin-top:24px;flex-wrap:wrap}'
     + '#tif-az button{font:inherit;font-size:19px;font-weight:700;min-height:54px;padding:0 24px;border-radius:12px;cursor:pointer}'
+    + '#tif-box textarea{display:block;width:100%;box-sizing:border-box;min-height:96px;font:inherit;font-size:19px;line-height:1.4;padding:14px;border:1.5px solid #c9d4e3;border-radius:12px;color:#0f172a;background:#fff;resize:vertical}'
+    + '#tif-scrivi{margin-top:14px}'
     + '.tif-no{background:#fff;color:#0a2a4d;border:1.5px solid #c9d4e3}'
     + '.tif-si{background:#0066ff;color:#fff;border:0}'
     + '.tif-si.tif-rosso{background:#dc2626}'
@@ -68,12 +72,14 @@
         ov.innerHTML = '<div id="tif-box">'
           + (d.t ? '<h3>' + esc(d.t) + '</h3>' : '')
           + (d.c ? '<p>' + esc(d.c) + '</p>' : '')
+          + (o.scrivi ? '<div id="tif-scrivi"><textarea maxlength="' + (o.max || 300) + '" placeholder="' + esc(o.scrivi) + '" aria-label="' + esc(o.scrivi) + '"></textarea></div>' : '')
           + '<div id="tif-az">'
           + (o.solo ? '' : '<button type="button" class="tif-no">' + esc(o.no || 'No') + '</button>')
           + '<button type="button" class="tif-si' + (o.rosso ? ' tif-rosso' : '') + '">' + esc(o.si || (o.solo ? 'Ho capito' : 'Sì')) + '</button>'
           + '</div></div>';
         var prima = document.activeElement;
         function chiudi(v) {
+          if (v && o.scrivi) v = { testo: ov.querySelector('textarea').value.trim() };
           document.removeEventListener('keydown', tasti, true);
           if (ov.parentNode) ov.parentNode.removeChild(ov);
           try { if (prima && prima.focus) prima.focus(); } catch (e) {}

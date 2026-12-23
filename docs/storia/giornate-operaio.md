@@ -23,3 +23,10 @@
 - Un telefono che passa a un'altra persona riparte con le scelte spente.
 - Banco: `tools/banco-giornate-operaio/avvisi.js` (`server` = solo il server).
 - Le altre idee proposte: manca materiale, come ieri, domani, non lavoro. Da NON fare: GPS, paga nell'app, app in altre lingue.
+
+## 23 dic 2026, il capo approva o scarta (foto approvate)
+- `avviso-squadra.js`, tipo `esito`: suona all'operaio. Approvate di fila (10 minuti) = un suono e un avviso solo («3 giornate»); ogni scartata ha il suo. Una volta per id + `visto_il`.
+- «Scarta» apre una finestrella col perche' (facoltativo): `extra.motivo`, letto nell'avviso e sulla giornata. Quando l'operaio corregge, `extra` si riscrive e il perche' sparisce.
+- `tiChiedi(testo,{scrivi:"..."})` in `js/ti-finestra.js`: domanda con una casella, torna `{testo}` o false.
+- Giornata scartata, corretta e rimandata: il capo riceve «ha corretto la giornata» (prima non lo sapeva). Si riconosce da `visto_il` pieno con stato `da_vedere`.
+- L'avviso apre `/gestionale-operatore.html?giornata=AAAA-MM-GG` (`mgVai` in `js/op-giornate.js`): mese giusto, bordo sul giorno.

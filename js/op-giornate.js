@@ -37,6 +37,8 @@
     + "#mie-giornate .mg-r div{font-size:17px;overflow-wrap:anywhere}"
     + "#mie-giornate .mg-r .mg-tmb{font-size:16px;font-weight:bold;color:#1b5e20;margin-top:3px}"
     + "#mie-giornate .mg-tot .mg-ore-t{margin-top:6px;font-weight:bold;color:#1b5e20}"
+    + "#mie-giornate .mg-r.mg-qui{outline:3px solid #1a3f7d;outline-offset:6px;border-radius:8px;border-top-color:transparent;margin:14px 0}#mie-giornate .mg-r.mg-qui.no{outline-color:#b42318}"
+    + "#mie-giornate .mg-r .mg-perche{color:#991B1B;font-weight:bold;margin-top:4px}"
     + "#mie-giornate .mg-vuoto{color:var(--muted);font-size:16px;padding:6px 0}"
     + "#mie-giornate .mg-att{display:inline-block;font-size:14px;font-weight:bold;border-radius:6px;padding:2px 8px;margin-left:6px;background:#FEF3C7;color:#92400E}"
     + "#mie-giornate .mg-att.no{background:#FEE2E2;color:#991B1B}"
@@ -65,7 +67,7 @@
       /* 19 dic 2026 — piu' giorni insieme: «Tutta la settimana» / «Un giorno solo» */
       if ((b.dataset.ticalSett || b.dataset.ticalUno) && racconta) { leggiModulo(); if (!racconta.st.scelti.length) { racconta.st.scelti = [racconta.data]; racconta.st.ultimo = racconta.data; } if (b.dataset.ticalSett) window.tiCal.settimana(racconta.st, oggi()); else window.tiCal.uno(racconta.st); racconta.data = racconta.st.scelti[0]; disegna(); return; }
       if (b.dataset.ticalNav && racconta) { leggiModulo(); racconta.calYm = sposta(racconta.calYm || racconta.data.slice(0, 7), +b.dataset.ticalNav); disegna(); return; }
-      if (b.dataset.mg === "prev" || b.dataset.mg === "next") { mese = sposta(mese, b.dataset.mg === "next" ? 1 : -1); disegna(); }
+      if (b.dataset.mg === "prev" || b.dataset.mg === "next") { qui = ""; mese = sposta(mese, b.dataset.mg === "next" ? 1 : -1); disegna(); }
       if (b.dataset.mg === "segna" && typeof rvApri === "function") rvApri();
       if (b.dataset.mg === "racconta") { apriRacconto(""); }
       if (b.dataset.mg === "annulla") { racconta = null; disegna(); }
@@ -166,7 +168,8 @@
       var attesa = mie.map(function (m) {
         /* 28 nov 2026 — finche' il capo non l'approva, si corregge o si butta */
         MG_MIE[m.id] = m;
-        return '<div class="mg-r"' + (soloSp(m) ? ' data-solo="1"' : '') + ' data-d="' + e(m.data) + '" data-g="' + e(giorno(m.data)) + '"><small>' + e(giorno(m.data)) + (m.stato === "scartata" ? '<span class="mg-att no">il capo l\'ha scartata</span>' : '<span class="mg-att">aspetta il capo</span>') + '</small><div>' + e(m.dove) + (soloSp(m) ? " — solo spese" : (m.cosa ? " — " + e(m.cosa) : "") + (m.extra && +m.extra.ore === 4 ? " (mezza giornata)" : "")) + '</div>' + (m.stato === "scartata" || soloSp(m) ? "" : tmb(m.data))
+        return '<div class="mg-r"' + (soloSp(m) ? ' data-solo="1"' : '') + ' data-d="' + e(m.data) + '" data-g="' + e(giorno(m.data)) + '"><small>' + e(giorno(m.data)) + (m.stato === "scartata" ? '<span class="mg-att no">il capo l\'ha scartata</span>' : '<span class="mg-att">aspetta il capo</span>') + '</small><div>' + e(m.dove) + (soloSp(m) ? " — solo spese" : (m.cosa ? " — " + e(m.cosa) : "") + (m.extra && +m.extra.ore === 4 ? " (mezza giornata)" : "")) + '</div>' + (m.stato === "scartata" && m.extra && m.extra.motivo ? '<div class="mg-perche">' + (MIO.tipoStudio === "professionista" ? "Il titolare" : "Il capo") + ': «' + e(m.extra.motivo) + '»</div>' : "")
+          + (m.stato === "scartata" || soloSp(m) ? "" : tmb(m.data))
           + '<div class="mg-corr"><button type="button" data-mg="corr" data-id="' + e(m.id) + '">Correggi</button><button type="button" data-mg="butta" data-id="' + e(m.id) + '">Butta via</button></div></div>';
       }).join("");
       var righe = ore.map(function (o) {
@@ -187,7 +190,7 @@
                   : (racconta ? modulo() : '<button type="button" class="btn-fill" data-mg="racconta" style="margin-top:12px">Racconta la tua giornata</button>'));
     } catch (err) {
       p.innerHTML = '<div class="label">Le mie giornate</div><div class="mg-vuoto">Non riesco a leggerle adesso.</div>';
-    } finally { gira = false; if (speseDi !== mese && window.opSpeseMese) { speseDi = mese; setTimeout(window.opSpeseMese, 30); /* dopo che il riquadro e' tornato nella pagina */ } }
+    } finally { gira = false; segnaQui(); if (speseDi !== mese && window.opSpeseMese) { speseDi = mese; setTimeout(window.opSpeseMese, 30); /* dopo che il riquadro e' tornato nella pagina */ } }
   }
   var speseDi = ym(new Date());
 
@@ -225,6 +228,30 @@
     disegna().then(function () { var p2 = document.getElementById("mie-giornate"); if (p2) p2.scrollIntoView({ behavior: "smooth", block: "start" }); var f = document.getElementById(c.length === 1 ? "mg-cosa" : "mg-dove"); if (f && !t) f.focus(); });
   }
   window.mgRacconta = apriRacconto;
+  /* 23 dic 2026 — l'avviso del capo porta a UN giorno: si apre il suo mese, il giorno
+     si vede col bordo (rosso se scartato) e la pagina ci scorre sopra. Riprova finche'
+     il riquadro e' pronto; un secondo giro perche' le spese arrivano dopo e lo spostano. */
+  var qui = "";
+  function segnaQui() {
+    var p = document.getElementById("mie-giornate"), primo = null; if (!p || !qui) return null;
+    /* una riga sola: quella scartata, se c'e' (e' quella da correggere) */
+    p.querySelectorAll('.mg-r[data-d="' + qui + '"]').forEach(function (r) { var no = !!r.querySelector(".mg-att.no"); if (!primo || (no && !primo.no)) primo = { r: r, no: no }; });
+    if (!primo) return null;
+    primo.r.classList.add("mg-qui"); if (primo.no) primo.r.classList.add("no");
+    return primo.r;
+  }
+  window.mgVai = function (d) {
+    qui = d; mese = d.slice(0, 7);
+    var n = 0, visto = 0;
+    (function giro() {
+      if (!qui || !document.body.classList.contains("oh-sez-giornate")) return;
+      disegna().then(function () {
+        var r = segnaQui();
+        if (r) { r.scrollIntoView({ block: "center" }); visto++; }
+        if (visto < 2 && ++n < 15) setTimeout(giro, visto ? 1200 : 500);
+      });
+    })();
+  };
   window.mgRidisegna = function () { disegna(); };
   async function manda() {
     leggiModulo();

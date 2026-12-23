@@ -3,7 +3,7 @@
    (scelta e foto approvate da Alex). Stesso file per l'app dell'operaio
    (gestionale-operatore.html) e per il gestionale del capo.
      avvSquadra.suona(tipo,id) -> dopo un messaggio, un lavoro dato, una
-        giornata mandata: chiede al server di far suonare l'altro
+        giornata mandata, approvata o scartata: chiede al server di far suonare l'altro
         (netlify/functions/avviso-squadra.js). Ritorna quanti telefoni.
      avvSquadra.striscia(el)   -> la riga «Avvisami… Accendi/Spegni» sopra la chat
      avvSquadra.esci()         -> chi esce dall'app non riceve piu' i messaggi
@@ -121,7 +121,7 @@
     if (casa && (stato.acceso || stato.negato)) return "";
     var m = msgT ? '<div class="avq-m ' + msgK + '">' + msgT + "</div>" : "";
     if (stato.negato) return CAMPANA + '<div class="avq-t">Avvisi bloccati<small>' + (app() ? "Impostazioni del telefono → Notifiche → questa app → Consenti." : "Le notifiche di questo sito sono bloccate nelle impostazioni del browser.") + "</small></div>";
-    if (stato.acceso) return CAMPANA + '<div class="avq-t">Avvisi accesi<small>' + (OPERAIO ? "quando " + chi() + " scrive o ti dà " + (studio() ? "una pratica" : "un lavoro") : "quando " + chi() + " scrive o manda la giornata") + '</small></div><button type="button" class="avq-b no" data-avq="spegni">Spegni</button>' + m;
+    if (stato.acceso) return CAMPANA + '<div class="avq-t">Avvisi accesi<small>' + (OPERAIO ? "quando " + chi() + " scrive, ti dà " + (studio() ? "una pratica" : "un lavoro") + " o guarda la tua giornata" : "quando " + chi() + " scrive o manda la giornata") + '</small></div><button type="button" class="avq-b no" data-avq="spegni">Spegni</button>' + m;
     return CAMPANA + '<div class="avq-t">Avvisami quando ' + chi() + ' mi scrive</div><button type="button" class="avq-b" data-avq="accendi">Accendi</button>' + m;
   }
   function disegna() {

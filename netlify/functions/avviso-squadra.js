@@ -1,9 +1,12 @@
 // =====================================================================
 // 23 dicembre 2026 — «SUONA IL TELEFONO»: gli avvisi fra capo e squadra
-// POST (gettone) { tipo:'messaggio'|'lavoro'|'giornata', id } -> { mandati }
+// POST (gettone) { tipo:'messaggio'|'lavoro'|'giornata'|'esito', id } -> { mandati }
 //   messaggio = una riga di gest_messaggi appena scritta: suona all'altra parte
 //   lavoro    = il capo ha dato un lavoro (gest_lavori.operatore_id)
-//   giornata  = l'operaio ha mandato giornata o spese (gest_giornate_proposte)
+//   giornata  = l'operaio ha mandato giornata o spese (gest_giornate_proposte),
+//               o ha corretto e rimandato quella che il capo aveva scartato
+//   esito     = il capo ha approvato o scartato: suona all'operaio. Approvate
+//               di fila = UN suono e un avviso solo («3 giornate»)
 // ⛔ Dal browser arriva SOLO l'id. Chi scrive lo dice il gettone; a chi va e
 //    cosa c'e' scritto lo dice il database. Si avvisa solo per cose appena
 //    nate (3 minuti), una volta sola ciascuna (gest_avvisi_squadra).
@@ -112,15 +115,37 @@ exports.handler = async (event) => {
         testo: [taglia(l.descrizione, 90), taglia(l.dove, 70)].filter(Boolean).join(' · '), url: '/gestionale-operatore.html?lavoro=' + l.id, tag: 'lavoro-' + l.id };
       chiave = 'l:' + l.id + ':' + l.operatore_id + ':' + adesso.toISOString().slice(0, 10);
     } else if (b.tipo === 'giornata') {
-      const g = await leggi(sb.from('gest_giornate_proposte').select('id,user_id,operatore_id,membro_id,data,stato,extra,creato_il').eq('id', b.id).maybeSingle());
+      const g = await leggi(sb.from('gest_giornate_proposte').select('id,user_id,operatore_id,membro_id,data,stato,extra,creato_il,visto_il').eq('id', b.id).maybeSingle());
       if (!g || g.membro_id !== io) return r(403, { error: 'Non è una tua giornata.' });
-      if (g.stato !== 'da_vedere' || vecchio(g.creato_il)) return r(200, { mandati: 0 });
+      /* visto_il pieno e di nuovo «da vedere» = era scartata, l'operaio l'ha corretta e rimandata */
+      const corretta = g.stato === 'da_vedere' && !!g.visto_il;
+      if (g.stato !== 'da_vedere' || (!corretta && vecchio(g.creato_il))) return r(200, { mandati: 0 });
       const x = await leggi(sb.from('gest_giornate_proposte').select('id').eq('membro_id', io).eq('user_id', g.user_id).eq('creato_il', g.creato_il));
-      const n = (x || []).length || 1, spese = !!(g.extra && g.extra.solo_spese);
+      const n = corretta ? 1 : (x || []).length || 1, spese = !!(g.extra && g.extra.solo_spese);
       a = g.user_id;
-      msg = { titolo: (await nome(g.operatore_id) || 'La squadra') + ' ha mandato ' + (spese ? 'una spesa' : n > 1 ? n + ' giornate' : 'la giornata'),
+      msg = { titolo: (await nome(g.operatore_id) || 'La squadra') + (corretta ? ' ha corretto ' : ' ha mandato ') + (spese ? 'una spesa' : n > 1 ? n + ' giornate' : 'la giornata'),
         testo: n > 1 ? 'Da approvare' : giorno(g.data) + ' · da approvare', url: '/gestionale-app.html#giornate', tag: 'giornata-' + g.id };
-      chiave = 'g:' + io + ':' + g.creato_il;
+      chiave = corretta ? 'c:' + g.id + ':' + g.visto_il : 'g:' + io + ':' + g.creato_il;
+    } else if (b.tipo === 'esito') {
+      const g = await leggi(sb.from('gest_giornate_proposte').select('id,user_id,membro_id,data,dove,stato,extra,visto_il').eq('id', b.id).maybeSingle());
+      if (!g || g.user_id !== io) return r(403, { error: 'Non è una giornata della tua squadra.' });
+      const si = g.stato === 'approvata';
+      /* visto_il lo scrive il telefono del capo: un'ora di margine per gli orologi storti */
+      if ((!si && g.stato !== 'scartata') || !g.membro_id || !(Math.abs(adesso - new Date(g.visto_il)) < 36e5)) return r(200, { mandati: 0 });
+      const m = await leggi(sb.from('gest_membri').select('membro_id').eq('impresa_id', io).eq('membro_id', g.membro_id).eq('stato', 'attivo').limit(1));
+      if (!m || !m[0]) return r(200, { mandati: 0 });
+      const fila = await leggi(sb.from('gest_giornate_proposte').select('id,extra').eq('user_id', io).eq('membro_id', g.membro_id).eq('stato', g.stato)
+        .gte('visto_il', inizioFila(adesso).toISOString()).neq('id', g.id).limit(100));
+      const spesa = p => !!(p.extra && p.extra.solo_spese), n = (fila || []).length + 1, sp = (fila || []).filter(spesa).length + (spesa(g) ? 1 : 0);
+      const chi = await studio(io) ? 'Il titolare' : 'Il capo', posto = [giorno(g.data), taglia(g.dove, 60)].filter(Boolean).join(' · ');
+      a = g.membro_id;
+      if (si) msg = n > 1
+        ? { titolo: chi + ' ha approvato ' + (sp === n ? n + ' spese' : sp ? 'giornate e spese' : n + ' giornate'), testo: "L'ultima: " + posto.charAt(0).toLowerCase() + posto.slice(1), tag: 'approvate' }
+        : { titolo: chi + ' ha approvato ' + (sp ? 'la spesa' : 'la giornata'), testo: posto, tag: 'approvate' };
+      else { const perche = taglia(g.extra && g.extra.motivo, 160); msg = { titolo: chi + ' ha scartato ' + (spesa(g) ? 'la spesa' : 'la giornata'), testo: perche ? '«' + perche + '»\n' + posto : posto + '. Tocca per correggerla', tag: 'scartata-' + g.id }; }
+      msg.muto = n > 1;
+      msg.url = '/gestionale-operatore.html?giornata=' + String(g.data).slice(0, 10);
+      chiave = 'e:' + g.id + ':' + g.visto_il;
     } else return r(400, { error: 'Richiesta non valida.' });
 
     if (!a || a === io) return r(200, { mandati: 0 });
