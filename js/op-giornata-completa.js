@@ -60,6 +60,8 @@
     ".gc-sp .gc-cosa{flex:1;min-width:0}" +
     ".gc-sp .gc-via{position:static;flex:0 0 44px;width:44px!important;height:44px!important;background:#fdeaea;color:#b3261e}" +
     ".gc-tot{font-size:17px;font-weight:800;text-align:right;margin-top:4px}" +
+    ".gc-mz{display:grid;grid-template-columns:1fr 1fr;gap:10px}.gc-mz button{min-height:54px;border:1.5px solid #0a2a4d;border-radius:12px;background:#fff;color:#0a2a4d;font:inherit;font-size:17px;font-weight:700;cursor:pointer}.gc-mz button.on{background:#0a2a4d;color:#fff}" +
+    ".gc-giorno{display:block;width:100%;min-height:48px;margin-top:16px;border:0;background:none;color:#0a2a4d;font:inherit;font-size:17px;font-weight:700;text-align:left;cursor:pointer}.gc-giorno u{font-weight:600;margin-left:8px;color:#1f4fa3}" +
     ".gc-msg{font-size:17px;margin-top:12px}.gc-msg.err{color:#b3261e;font-weight:700}" +
     ".gc-nota{font-size:16px;color:#1f2937;margin-top:8px;line-height:1.45}";
   document.head.appendChild(st);
@@ -90,13 +92,57 @@
   /* 19 dic 2026 — PIU' GIORNI INSIEME (stesso lavoro, si scrive una volta).
      Non quando si corregge una giornata gia' mandata (GC.propId): quella e' una sola. */
   function gcSt() {
-    if (!GC || GC.propId) return null;
+    if (!GC || GC.propId || GC.solo) return null;
     if (!GC.st) GC.st = { scelti: [], toccato: false, ultimo: "" };
     return GC.st;
+  }
+  /* 23 dic 2026 (Alex) — MEZZA GIORNATA: prima «Approva» metteva sempre 8 ore */
+  function mezzaHTML() {
+    return '<div class="gc-lab" id="gc-mz-l">Quanto</div><div class="gc-mz" role="group" aria-labelledby="gc-mz-l">'
+      + '<button type="button" data-gc="intera" aria-pressed="' + (!GC.mezza) + '"' + (GC.mezza ? '' : ' class="on"') + '>Giornata intera</button>'
+      + '<button type="button" data-gc="mezza" aria-pressed="' + (!!GC.mezza) + '"' + (GC.mezza ? ' class="on"' : '') + '>Mezza giornata</button></div>';
+  }
+  /* 23 dic 2026 (Alex) — SOLO SCONTRINI E BOLLE: vanno al capo da soli, senza ore.
+     Prima «Spese e bolle» mandava una giornata intera: il capo la approvava (8 ore)
+     e quella vera della sera restava bloccata. extra.solo_spese = true. */
+  function moduloSolo(corpo, tit) {
+    tit.textContent = "Spese e bolle";
+    var nome = RV.lavoro && typeof rvNomeLavoro === "function" ? rvNomeLavoro(RV.lavoro) : "";
+    var tot = GC.spese.reduce(function (s, x) { var n = numero(x.importo); return s + (n > 0 ? n : 0); }, 0);
+    corpo.innerHTML = (nome ? '<div class="rv-nota">' + e(nome) + '</div>'
+        : '<label class="gc-lab" for="gc-dove">Cantiere</label><input class="gc-in" id="gc-dove" type="text" value="' + e(GC.dove) + '" placeholder="Per quale cantiere">')
+      + bolleHTML() + speseHTML(tot)
+      + (GC.altroG ? gcCal() : '<button type="button" class="gc-giorno" data-gc="giorno">' + (GC.data === oggi() ? "Oggi" : e(GC.data.split("-").reverse().join("/"))) + ' <u>Cambia giorno</u></button>')
+      + piedeHTML("Manda al capo");
+  }
+  function bolleHTML() {
+    return '<div class="gc-sez"><div class="gc-tit">' + IC.doc + (GC.solo ? 'Foto dello scontrino o della bolla' : 'Bolla o fattura') + (GC.bolle.length ? " (" + GC.bolle.length + ")" : "") + '</div>'
+      + (GC.gia && GC.gia.bolle.length ? '<div class="gc-gia">Già mandate: ' + GC.gia.bolle.length + ' (restano)</div>' : "")
+      + (GC.bolle.length ? '<div class="gc-foto">' + GC.bolle.map(function (f, i) { return '<div class="gc-th">' + (f.pdf ? '<div class="gc-pdf">PDF</div>' : '<img alt="" src="' + e(f.url) + '">') + '<button type="button" class="gc-via" data-gc="via-bolla" data-i="' + i + '" aria-label="Togli la bolla">' + IC.x + '</button></div>'; }).join("") + '</div>' : "")
+      + (GC.bolle.length < MAX_BOLLE ? '<button type="button" class="gc-add" data-gc="bolla">' + (GC.solo ? IC.cam + 'Fai la foto' : IC.doc + 'Fotografa la bolla') + '</button>' : "")
+      + '</div>';
+  }
+  function speseHTML(tot) {
+    return '<div class="gc-sez"><div class="gc-tit">' + IC.euro + 'Spese</div>'
+      + GC.spese.map(function (s, i) {
+          return '<div class="gc-sp"><input class="gc-in gc-imp" id="gc-imp-' + i + '" type="text" inputmode="decimal" placeholder="€" value="' + e(s.importo) + '">'
+            + '<input class="gc-in gc-cosa" id="gc-sc-' + i + '" type="text" placeholder="Per cosa? (es. viti)" value="' + e(s.cosa) + '">'
+            + '<button type="button" class="gc-via" data-gc="via-spesa" data-i="' + i + '" aria-label="Togli la spesa">' + IC.x + '</button></div>';
+        }).join("")
+      + (GC.spese.length > 1 && tot > 0 ? '<div class="gc-tot">Totale ' + euro(tot) + '</div>' : "")
+      + (GC.spese.length < MAX_SPESE ? '<button type="button" class="gc-add" data-gc="spesa">' + IC.euro + (GC.solo && GC.spese.length ? "Un'altra spesa" : "Aggiungi una spesa") + '</button>' : "")
+      + '</div>';
+  }
+  function piedeHTML(testo) {
+    return '<div class="gc-msg ' + e(GC.k) + '">' + e(opItaliano(GC.msg)) + '</div>'
+      + '<button type="button" class="rv-ok" id="gc-manda"' + (GC.invio ? " disabled" : "") + '>' + (GC.invio ? "Mando…" : (GC.propId ? "Rimanda corretta al capo" : testo)) + '</button>'
+      + (GC.invio || GC.propId ? '' : '<button type="button" class="gc-salva" id="gc-salva">💾 Salva per dopo</button>')
+      + '<div class="gc-nota">' + (GC.solo ? "Il capo controlla e approva. Non conta come giornata di lavoro." : "Il capo la controlla e la approva. Fino ad allora non entra nei conti.") + '</div>';
   }
   function modulo() {
     var corpo = document.getElementById("rv-corpo"), tit = document.getElementById("rv-tit");
     if (!corpo || !GC) return;
+    if (GC.solo) return moduloSolo(corpo, tit);
     tit.textContent = "La giornata completa";
     var nome = RV.lavoro && typeof rvNomeLavoro === "function" ? rvNomeLavoro(RV.lavoro) : "";
     var tot = GC.spese.reduce(function (s, x) { var n = numero(x.importo); return s + (n > 0 ? n : 0); }, 0);
@@ -104,6 +150,7 @@
       (nome ? '<div class="rv-nota">' + e(nome) + '</div>'
             : '<label class="gc-lab" for="gc-dove">Cantiere</label><input class="gc-in" id="gc-dove" type="text" value="' + e(GC.dove) + '" placeholder="Dove hai lavorato">')
       + gcCal()
+      + mezzaHTML()
       + '<label class="gc-lab" for="gc-cosa">Cosa hai fatto</label><textarea class="gc-in" id="gc-cosa" placeholder="Puoi anche dettarlo col microfono della tastiera">' + e(GC.cosa) + '</textarea>'
 
       + '<div class="gc-sez"><div class="gc-tit">' + IC.cam + 'Foto del lavoro' + (GC.foto.length ? " (" + GC.foto.length + ")" : "") + '</div>'
@@ -112,26 +159,8 @@
       + (GC.foto.length < MAX_FOTO ? '<button type="button" class="gc-add" data-gc="foto">' + IC.cam + 'Aggiungi foto</button>' : "")
       + '</div>'
 
-      + '<div class="gc-sez"><div class="gc-tit">' + IC.euro + 'Spese</div>'
-      + GC.spese.map(function (s, i) {
-          return '<div class="gc-sp"><input class="gc-in gc-imp" id="gc-imp-' + i + '" type="text" inputmode="decimal" placeholder="€" value="' + e(s.importo) + '">'
-            + '<input class="gc-in gc-cosa" id="gc-sc-' + i + '" type="text" placeholder="Per cosa? (es. viti)" value="' + e(s.cosa) + '">'
-            + '<button type="button" class="gc-via" data-gc="via-spesa" data-i="' + i + '" aria-label="Togli la spesa">' + IC.x + '</button></div>';
-        }).join("")
-      + (GC.spese.length > 1 && tot > 0 ? '<div class="gc-tot">Totale ' + euro(tot) + '</div>' : "")
-      + (GC.spese.length < MAX_SPESE ? '<button type="button" class="gc-add" data-gc="spesa">' + IC.euro + 'Aggiungi una spesa</button>' : "")
-      + '</div>'
-
-      + '<div class="gc-sez"><div class="gc-tit">' + IC.doc + 'Bolla o fattura' + (GC.bolle.length ? " (" + GC.bolle.length + ")" : "") + '</div>'
-      + (GC.bolle.length ? '<div class="gc-foto">' + GC.bolle.map(function (f, i) { return '<div class="gc-th">' + (f.pdf ? '<div class="gc-pdf">PDF</div>' : '<img alt="" src="' + e(f.url) + '">') + '<button type="button" class="gc-via" data-gc="via-bolla" data-i="' + i + '" aria-label="Togli la bolla">' + IC.x + '</button></div>'; }).join("") + '</div>' : "")
-      + (GC.bolle.length < MAX_BOLLE ? '<button type="button" class="gc-add" data-gc="bolla">' + IC.doc + 'Fotografa la bolla</button>' : "")
-      + '</div>'
-
-      + '<div class="gc-msg ' + e(GC.k) + '">' + e(opItaliano(GC.msg)) + '</div>'
-      + '<button type="button" class="rv-ok" id="gc-manda"' + (GC.invio ? " disabled" : "") + '>' + (GC.invio ? "Mando…" : (GC.propId ? "Rimanda corretta al capo" : (GC.st && GC.st.scelti.length > 1 ? "Manda " + GC.st.scelti.length + " giornate al capo" : "Manda al capo"))
-) + '</button>'
-      + (GC.invio || GC.propId ? '' : '<button type="button" class="gc-salva" id="gc-salva">💾 Salva per dopo</button>')
-      + '<div class="gc-nota">Il capo la controlla e la approva. Fino ad allora non entra nei conti.</div>';
+      + speseHTML(tot) + bolleHTML()
+      + piedeHTML(GC.st && GC.st.scelti.length > 1 ? "Manda " + GC.st.scelti.length + " giornate al capo" : "Manda al capo");
   }
 
   /* rvDisegna avvolta: al passo 3 della «giornata completa» c'e' il modulo;
@@ -139,7 +168,7 @@
   /* 22 dic 2026 — chiudere con la X butta DAVVERO la giornata aperta (dopo la
      domanda): prima restava li' nascosta, e una giornata nuova andava sopra
      quella vecchia che si stava correggendo. */
-  function foto1() { return JSON.stringify([GC.data, GC.dove, GC.cosa, GC.spese, GC.foto.length, GC.bolle.length, GC.st ? GC.st.scelti : []]); }
+  function foto1() { return JSON.stringify([!!GC.mezza, GC.data, GC.dove, GC.cosa, GC.spese, GC.foto.length, GC.bolle.length, GC.st ? GC.st.scelti : []]); }
   function segnaEra() { if (GC) GC.era = foto1(); }
   var _pieno = window.rvPieno;
   window.rvPieno = function () {
@@ -182,7 +211,8 @@
       }
       return r2;
     }
-    if (RV.passo <= 1 && !(GC && GC.cosa)) GC = null;
+    if (RV.passo === 2 && GC && GC.solo) { }
+    else if (RV.passo <= 1 && !(GC && GC.cosa)) GC = null;
     /* se l'unica cosa che puo' segnare e' la giornata completa, niente scelta da fare */
     if (RV.passo === 1 && unaSola && puo("lavori")) {
       RV.tipo = "completa";
@@ -213,6 +243,8 @@
     if (ev.target.closest("#gc-manda")) { manda(); return; }
     if (ev.target.closest("#gc-salva")) { salvaBozza(); return; }
     var a = b.dataset.gc, i = +b.dataset.i;
+    if (a === "intera" || a === "mezza") { GC.mezza = a === "mezza"; modulo(); return; }
+    if (a === "giorno") { GC.altroG = true; modulo(); return; }
     if (a === "foto") {
       scegli("image/*", true, function (l) {
         l.slice(0, MAX_FOTO - GC.foto.length).forEach(function (f) { GC.foto.unshift({ file: f, url: URL.createObjectURL(f) }); });
@@ -264,6 +296,7 @@
     if (!/^\d{4}-\d{2}-\d{2}$/.test(GC.data)) sbagliato = "Scegli il giorno.";
     else if (GC.data > oggi()) sbagliato = "Il giorno non può essere nel futuro.";
     else if (!dove) sbagliato = "Scrivi in quale cantiere hai lavorato.";
+    if (!sbagliato && GC.solo && !spese.length && !GC.bolle.length && !(GC.gia && GC.gia.bolle.length)) sbagliato = "Fai la foto o scrivi una spesa.";
     if (sbagliato) { GC.msg = sbagliato; GC.k = "err"; modulo(); return; }
     if (!MIO || !MIO.impresaId || !MIO.operatoreId) { GC.msg = "Non sei collegato a una squadra: chiedi al capo di rimandarti l'invito."; GC.k = "err"; modulo(); return; }
 
@@ -276,14 +309,14 @@
         user_id: MIO.impresaId, operatore_id: MIO.operatoreId,
         lavoro_id: RV.lavoro ? RV.lavoro.id : null,
         data: GC.data, dove: dove.slice(0, 120), cosa: String(GC.cosa || "").trim().slice(0, 2000) || null,
-        extra: { spese: spese, foto: (GC.gia ? GC.gia.foto : []).concat(foto), bolle: (GC.gia ? GC.gia.bolle : []).concat(bolle) }
+        extra: Object.assign(GC.solo ? { solo_spese: true } : GC.mezza ? { ore: 4 } : {}, { spese: spese, foto: (GC.gia ? GC.gia.foto : []).concat(foto), bolle: (GC.gia ? GC.gia.bolle : []).concat(bolle) })
       };
       var r;
       if (GC.propId) { riga.stato = "da_vedere"; r = await sb.from("gest_giornate_proposte").update(riga).eq("id", GC.propId).select("id"); }
       else {
         /* 19 dic 2026: piu' giorni = una giornata per giorno; foto, spese e bolle solo sul primo */
         var gg = (gcSt() && GC.st.scelti.length > 1) ? GC.st.scelti.filter(function (d) { return d <= oggi(); }) : [GC.data];
-        var righe = gg.map(function (d, k) { var x = Object.assign({}, riga, { data: d }); if (k) x.extra = { spese: [], foto: [], bolle: [] }; return x; });
+        var righe = gg.map(function (d, k) { var x = Object.assign({}, riga, { data: d }); if (k) x.extra = Object.assign(GC.mezza ? { ore: 4 } : {}, { spese: [], foto: [], bolle: [] }); return x; });
         r = await sb.from("gest_giornate_proposte").insert(righe).select("id");
         if (!r.error && r.data && r.data.length !== righe.length) r = { error: { message: "arrivate " + r.data.length + " su " + righe.length } };
         GC.nGiorni = gg.length;
@@ -297,11 +330,11 @@
     if (GC.foto.length) pezzi.push(GC.foto.length + " foto");
     if (spese.length) pezzi.push(spese.length === 1 ? "1 spesa" : spese.length + " spese");
     if (GC.bolle.length) pezzi.push(GC.bolle.length === 1 ? "1 bolla" : GC.bolle.length + " bolle");
-    var nG = GC.nGiorni || 1, bz = GC.bozzaId; GC = null;
+    var nG = GC.nGiorni || 1, bz = GC.bozzaId, eraSolo = GC.solo; GC = null;
     if (bz) bozzaVia(bz);
     if (typeof rvChiudi === "function") rvChiudi();
     try { if (window.mgSegnatiAzzera) window.mgSegnatiAzzera(); if (window.mgRidisegna) window.mgRidisegna(); if (window.opSpeseMese) window.opSpeseMese(); } catch (x) {}
-    var tit = nG > 1 ? nG + " giornate mandate al capo" : "Mandata al capo";
+    var tit = eraSolo ? "Spese mandate al capo" : nG > 1 ? nG + " giornate mandate al capo" : "Mandata al capo";
     if (typeof window.tiSpunta === "function") window.tiSpunta(tit, pezzi.length ? { sotto: "Con " + pezzi.join(", ") } : null);
     else if (typeof toast === "function") toast(tit + (pezzi.length ? ", con " + pezzi.join(", ") : ""));
 
@@ -331,7 +364,7 @@
     leggi();
     var id = GC.bozzaId || ("b" + Date.now());
     var riga = {
-      id: id, chi: chi(), salvata: Date.now(), data: GC.data, dove: GC.dove || "", cosa: GC.cosa || "",
+      id: id, chi: chi(), salvata: Date.now(), data: GC.data, dove: GC.dove || "", cosa: GC.cosa || "", mezza: !!GC.mezza, solo: !!GC.solo,
       lavoroId: RV.lavoro ? RV.lavoro.id : null,
       lavoroNome: RV.lavoro && typeof rvNomeLavoro === "function" ? rvNomeLavoro(RV.lavoro) : "",
       spese: GC.spese.map(function (x) { return { importo: x.importo, cosa: x.cosa }; }),
@@ -356,7 +389,7 @@
     var l = await bozzeLista(), z = l.filter(function (x) { return x.id === id; })[0]; if (!z) return;
     if (typeof rvApri !== "function") return;
     rvApri();
-    GC = nuovo(z.cosa); GC.bozzaId = z.id; GC.data = z.data || GC.data; GC.dove = z.dove || "";
+    GC = nuovo(z.cosa); GC.mezza = !!z.mezza; GC.solo = !!z.solo; GC.bozzaId = z.id; GC.data = z.data || GC.data; GC.dove = z.dove || "";
     GC.spese = (z.spese || []).map(function (x) { return { importo: x.importo, cosa: x.cosa }; });
     GC.foto = (z.foto || []).filter(function (f) { return f.blob; }).map(function (f) { var file = f.blob instanceof File ? f.blob : new File([f.blob], f.nome || "foto.jpg", { type: f.blob.type || "image/jpeg" }); return { file: file, url: URL.createObjectURL(file) }; });
     GC.bolle = (z.bolle || []).filter(function (f) { return f.blob; }).map(function (f) { var file = f.blob instanceof File ? f.blob : new File([f.blob], f.nome || "bolla", { type: f.blob.type || "" }); return { file: file, url: f.pdf ? "" : URL.createObjectURL(file), nome: f.nome, pdf: !!f.pdf }; });
@@ -374,9 +407,10 @@
      gia' mandate restano, se ne possono aggiungere altre */
   function propCorreggi(m) {
     if (!m || typeof rvApri !== "function") return;
-    rvApri();
     var x = m.extra || {};
-    GC = nuovo(m.cosa || ""); GC.propId = m.id; GC.data = m.data || GC.data; GC.dove = m.dove || "";
+    if (x.fatte_ore || x.fatte_spese) { if (typeof toast === "function") toast("Il capo la sta già approvando: scrivigli in chat."); return; }
+    rvApri();
+    GC = nuovo(m.cosa || ""); GC.solo = !!x.solo_spese; GC.mezza = +x.ore === 4; GC.propId = m.id; GC.data = m.data || GC.data; GC.dove = m.dove || "";
     GC.spese = (x.spese || []).map(function (s) { return { importo: String(s.importo).replace(".", ","), cosa: s.cosa || "" }; });
     GC.gia = { foto: x.foto || [], bolle: x.bolle || [] };
     RV.tipo = "completa";
@@ -401,17 +435,20 @@
 
   /* «Racconta la tua giornata» (Le mie giornate) e la voce di «Parla»
      portano qui: un posto solo per mandare la giornata al capo */
-  function apri(testo) {
+  /* «Spese e bolle», «+ Foto bolla», «+ Benzina»: solo scontrini, niente ore */
+  window.opSoloSpese = function (cosa) { apri("", { cosa: cosa || "" }); };
+  function apri(testo, solo) {
     if (typeof rvApri !== "function") return;
     rvApri();
     GC = nuovo(testo || "");
+    if (solo) { GC.solo = true; GC.spese = [{ importo: "", cosa: solo.cosa }]; segnaEra(); }
     RV.tipo = "completa";
-    var solo = typeof rvUnicoDiOggi === "function" ? rvUnicoDiOggi() : null;
-    if (solo) { RV.lavoro = solo; RV.passo = 3; RV.autoLavoro = true; } else { RV.lavoro = null; RV.passo = 2; RV.autoLavoro = false; }
+    var uno = typeof rvUnicoDiOggi === "function" ? rvUnicoDiOggi() : null;
+    if (uno) { RV.lavoro = uno; RV.passo = 3; RV.autoLavoro = true; } else { RV.lavoro = null; RV.passo = 2; RV.autoLavoro = false; }
     window.rvDisegna();
   }
-  window.opGiornataCompleta = apri;
-  window.mgRacconta = apri;
+  window.opGiornataCompleta = function (t) { apri(t); };
+  window.mgRacconta = window.opGiornataCompleta;
   document.addEventListener("click", function (ev) {
     var b = ev.target.closest && ev.target.closest('#mie-giornate [data-mg="racconta"]');
     if (!b) return;

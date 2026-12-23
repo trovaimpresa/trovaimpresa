@@ -569,9 +569,9 @@ function giorDisegna(msg){
   if(tot.length) h+=`<div class="gt">${tot.map(([n,t])=>`<div><span>${esc(n)}</span><b>${t.g}</b><span>${t.g===1?"giorno":"giorni"}</span></div>`).join("")}</div>`;
 
   if(giorProposte.length){
-    h+=`<div class="gb gpro"><h4>Da approvare (${giorProposte.length})</h4><div class="gnota">${_gP("Le hanno mandate i tuoi operai. «Approva» le mette nel mese con 8 ore, insieme a foto, spese e bolle.","Le hanno mandate i tuoi collaboratori. «Approva» le mette nel mese con 8 ore, insieme a foto e spese.")}</div>`;
+    h+=`<div class="gb gpro"><h4>Da approvare (${giorProposte.length})</h4><div class="gnota">${_gP("Le hanno mandate i tuoi operai. «Approva» le mette nel mese, insieme a foto, spese e bolle.","Le hanno mandate i tuoi collaboratori. «Approva» le mette nel mese, insieme a foto e spese.")}</div>`;
     giorProposte.forEach(p=>{
-      h+=`<div class="gpr"><div class="w gior-u">${esc(giorNomeOp(p.operatore_id))} · ${esc(_gData(p.data))}</div>
+      h+=`<div class="gpr"><div class="w gior-u">${esc(giorNomeOp(p.operatore_id))} · ${esc(_gData(p.data))}${typeof gpcCosE==="function"?` · ${gpcCosE(p)}`:""}</div>
         <div class="c gior-u"><b>${esc(p.dove)}</b>${p.cosa?" — "+esc(p.cosa):""}</div>
         ${typeof gpcExtraHTML==="function"?gpcExtraHTML(p):""}
         <div class="grow"><button type="button" class="gsi" data-gior="pro-si" data-id="${esc(p.id)}">Approva</button><button type="button" class="gno" data-gior="pro-no" data-id="${esc(p.id)}">Scarta</button></div></div>`;
@@ -1007,10 +1007,21 @@ async function giorProApprova(id){
   const p=giorProposte.find(x=>String(x.id)===String(id)); if(!p) return;
   const nome=giorOps.find(o=>String(o.id)===String(p.operatore_id));
   if(!nome){ giorDisegna({t:"Questa persona non è più in Squadra: scarta la giornata.",k:"err"}); return; }
+  let giaC=false;
+  const solo=typeof gpcSolo==="function"&&gpcSolo(p);
   try{
     await giorAssicura();
-    if(!(typeof gpcFatto==="function"&&gpcFatto(p,"fatte_ore"))){
-      await giorScrivi([{data:p.data,nomi:[nome.nome],dove:p.dove,cosa:p.cosa||"",lavoro_id:p.lavoro_id||null}]);
+    /* 23 dic 2026 — solo scontrini: niente ore. Il cantiere pero' ci deve essere (o nasce, come per le giornate) */
+    if(solo){ if(!(p.lavoro_id&&giorLav.find(l=>String(l.id)===String(p.lavoro_id)))) await giorTrovaLavoro(p.dove,p.data,[nome.nome]); }
+    else if(!(typeof gpcFatto==="function"&&gpcFatto(p,"fatte_ore"))){
+      const mz=typeof gpcOre==="function"?gpcOre(p):0;
+      try{ await giorScrivi([{data:p.data,nomi:[nome.nome],dove:p.dove,cosa:p.cosa||"",lavoro_id:p.lavoro_id||null,oreFisse:mz?{[nome.nome]:mz}:null}]); }
+      catch(e){
+        /* 23 dic 2026 — le ore di quel giorno ci sono gia' (le ha segnate con «Ore»): non si
+           raddoppiano, ma racconto, foto e spese entrano lo stesso. Prima restava tutto fermo. */
+        if(!e.doppione) throw e;
+        giaC=true; await giorAggiungiCosa(p);
+      }
       const ex=typeof gpcExtra==="function"?gpcExtra(p):null;
       if(ex&&(ex.spese.length||ex.foto.length||ex.bolle.length)) await gpcSegna(p,{fatte_ore:true});
     }
@@ -1021,14 +1032,27 @@ async function giorProApprova(id){
     try{ extraMsg=await gpcApprovaExtra(p,nome.nome); }catch(e){
       /* 22 dic 2026 — prima la giornata risultava approvata lo stesso e le spese si perdevano */
       await renderGiornate();
-      giorDisegna({t:"La giornata è scritta, ma manca un pezzo: "+e.message+". Premi di nuovo «Approva».",k:"err"}); return;
+      giorDisegna({t:(solo?"Non ancora approvata: ":"La giornata è scritta, ma manca un pezzo: ")+e.message+". Premi di nuovo «Approva».",k:"err"}); return;
     }
   }
   const r=await sb.from("gest_giornate_proposte").update({stato:"approvata",visto_il:new Date().toISOString()}).eq("id",p.id).eq("user_id",sbUid).select("id");
   await renderGiornate();
   giorDisegna(r.error||!r.data||!r.data.length
     ?{t:"Giornata scritta, ma non riesco a toglierla da «Da approvare»: non approvarla di nuovo.",k:"err"}
-    :{t:"Approvata ✔ "+nome.nome+", "+_gData(p.data)+extraMsg,k:extraMsg.indexOf("Attenzione")>=0?"err":"ok"});
+    :{t:"Approvata ✔ "+nome.nome+", "+_gData(p.data)+(giaC?" (le ore c'erano già: non le ho raddoppiate)":"")+extraMsg,k:extraMsg.indexOf("Attenzione")>=0?"err":"ok"});
+}
+/* il racconto dell'operaio va nella nota della giornata che c'e' gia' (se non c'e' scritto uguale) */
+async function giorAggiungiCosa(p){
+  const t=String(p.cosa||"").trim(); if(!t) return;
+  const lav=(p.lavoro_id&&giorLav.find(l=>String(l.id)===String(p.lavoro_id)))||giorLav.find(l=>_gNorm(_gNomeLav(l))===_gNorm(p.dove)); if(!lav) return;
+  const r=await sb.from("gest_ore").select("rapportino_id").eq("user_id",sbUid).eq("operatore_id",p.operatore_id).eq("data",p.data).eq("lavoro_id",lav.id).is("eliminato_il",null);
+  const rid=((r.data||[]).find(x=>x.rapportino_id)||{}).rapportino_id; if(r.error||!rid) throw new Error("Non riesco ad aggiungere il racconto alla giornata già salvata. Riprova.");
+  const v=await sb.from("gest_rapportini").select("note").eq("id",rid).eq("user_id",sbUid);
+  if(v.error) throw new Error("Non riesco ad aggiungere il racconto: "+v.error.message+".");
+  const vecchia=String(((v.data||[])[0]||{}).note||"").trim();
+  if(vecchia.includes(t)) return;
+  const w=await sb.from("gest_rapportini").update({note:vecchia?vecchia+"\n"+t:t}).eq("id",rid).eq("user_id",sbUid).select("id");
+  if(w.error||!w.data||!w.data.length) throw new Error("Non riesco ad aggiungere il racconto: "+((w.error&&w.error.message)||"nessuna riga")+".");
 }
 async function giorProScarta(id){
   const r=await sb.from("gest_giornate_proposte").update({stato:"scartata",visto_il:new Date().toISOString()}).eq("id",id).eq("user_id",sbUid).select("id");

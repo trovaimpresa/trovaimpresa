@@ -36,8 +36,9 @@ const handler = async () => {
        (gest_giornate_proposte, membro_id = lui). Una delle due basta. */
     const restano = utenti.filter(u => !fatti.has(u));
     if (restano.length) {
-      const pr = await sb.from('gest_giornate_proposte').select('membro_id').in('membro_id', restano).eq('data', now.giorno);
-      (pr.data || []).forEach(x => fatti.add(x.membro_id));
+      const pr = await sb.from('gest_giornate_proposte').select('membro_id,extra').in('membro_id', restano).eq('data', now.giorno);
+      /* 23 dic 2026: gli scontrini mandati da soli non sono la giornata */
+      (pr.data || []).forEach(x => { if (!(x.extra && x.extra.solo_spese)) fatti.add(x.membro_id); });
       const mb = await sb.from('gest_membri').select('membro_id,impresa_id,operatore_id').in('membro_id', restano.filter(u => !fatti.has(u))).eq('stato', 'attivo');
       for (const m of (mb.data || [])) {
         if (fatti.has(m.membro_id) || !m.operatore_id) continue;

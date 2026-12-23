@@ -205,6 +205,7 @@
 
   function apri(k, daStoria) {
     if (k === "spese") {
+      if (window.opSoloSpese && typeof puo === "function" && puo("lavori")) { window.opSoloSpese(); return; }   /* 23 dic 2026: scontrini da soli, senza ore */
       if (typeof rvApri === "function") {
         rvApri();
         setTimeout(function () { var c = document.querySelector('#rv-corpo [data-tipo="completa"]') || document.querySelector('#rv-corpo [data-tipo="spesa"]'); if (c) c.click(); }, 60);
@@ -301,9 +302,9 @@
           var k = a.getAttribute("data-spa");
           if (k === "benzina" && document.querySelector('#oh-grid [data-oh="mezzi"]') && (!window.opMezziQuanti || window.opMezziQuanti())) { apri("mezzi"); return; }
           if (k === "spesa" && typeof puo === "function" && puo("pagamenti") && typeof rvApri === "function") {
-            rvApri(); setTimeout(function () { var v = document.querySelector('#rv-corpo [data-tipo="spesa"]'); if (v) v.click(); else window.opGiornataCompleta(""); }, 60); return;
+            rvApri(); setTimeout(function () { var v = document.querySelector('#rv-corpo [data-tipo="spesa"]'); if (v) v.click(); else window.opSoloSpese(); }, 60); return;
           }
-          if (typeof window.opGiornataCompleta === "function") window.opGiornataCompleta(k === "benzina" ? "Benzina: " : "");
+          if (typeof window.opGiornataCompleta === "function") window.opSoloSpese(k === "benzina" ? "Benzina" : "");
         });
         var bzc = document.createElement("div"); bzc.id = "oh-bz-card"; bzc.style.display = "none";
         bzc.addEventListener("click", async function (ev) {
@@ -387,6 +388,7 @@
       if (MIO.uid) {
         var p = await sb.from("gest_giornate_proposte").select("data,dove,extra,stato").eq("user_id", MIO.impresaId).eq("membro_id", MIO.uid).eq("stato", "da_vedere").gte("data", a).lt("data", b);
         (p.data || []).forEach(function (g) {
+          if (g.extra && g.extra.fatte_spese) return;   /* gia' nelle spese vere: non si contano due volte */
           ((g.extra && g.extra.spese) || []).forEach(function (x) { totS += +x.importo || 0; righe.push({ t: x.cosa || "Spesa", imp: +x.importo || 0, data: g.data, lav: g.dove || "", quando: g.data, carta: false, att: true }); });
         });
       }
@@ -439,7 +441,7 @@
       if (z.spese && z.spese.length) pezzi.push(z.spese.length === 1 ? "1 spesa" : z.spese.length + " spese");
       if (z.bolle && z.bolle.length) pezzi.push(z.bolle.length === 1 ? "1 bolla" : z.bolle.length + " bolle");
       return '<div class="oh-bz-r"><b>' + e(gg(z.data)) + ' · ' + e(z.lavoroNome || z.dove || "Cantiere da scrivere") + '</b>'
-        + '<small>' + e((z.cosa || "").slice(0, 90)) + (pezzi.length ? (z.cosa ? " — " : "") + pezzi.join(", ") : "") + '</small>'
+        + '<small>' + e((z.solo ? "Solo spese" : z.cosa || "").slice(0, 90)) + (pezzi.length ? ((z.cosa || z.solo) ? " — " : "") + pezzi.join(", ") : "") + '</small>'
         + '<div class="oh-bz-az"><button type="button" class="oh-bz-apri" data-bz="' + e(z.id) + '">Apri e manda</button><button type="button" class="oh-bz-via" data-bz="' + e(z.id) + '">Butta via</button></div></div>';
     }).join("");
   }
@@ -459,7 +461,7 @@
     var mese = ((mg.querySelector(".mg-mese b") || {}).textContent || "").trim();
     var tot = ((mg.querySelector(".mg-tot b") || {}).textContent || "").trim();
     /* 22 dic 2026 — le giornate scartate non vanno nel PDF; ogni giorno porta la sua timbratura */
-    var righe = Array.prototype.filter.call(mg.querySelectorAll(".mg-r"), function (r) { return !r.querySelector(".mg-att.no"); }).map(function (r) {
+    var righe = Array.prototype.filter.call(mg.querySelectorAll(".mg-r"), function (r) { return !r.querySelector(".mg-att.no") && !r.hasAttribute("data-solo"); }).map(function (r) {
       var d = ((r.querySelector("div") || {}).textContent || "").trim();
       return [r.getAttribute("data-g") || "", d + (r.querySelector(".mg-att") ? " (aspetta il capo)" : ""), ((r.querySelector(".mg-tmb") || {}).textContent || "").trim()];
     });

@@ -23,6 +23,10 @@ function gpcExtra(p) {
   const arr = v => Array.isArray(v) ? v : [];
   return { spese: arr(x.spese), foto: arr(x.foto).filter(f => f && f.path), bolle: arr(x.bolle).filter(f => f && f.path) };
 }
+/* 23 dic 2026 — cosa ha mandato l'operaio: solo scontrini (niente ore), mezza giornata, o una giornata */
+function gpcSolo(p) { return gpcFatto(p, "solo_spese"); }
+function gpcOre(p) { let x = p && p.extra; if (typeof x === "string") { try { x = JSON.parse(x); } catch (e) { x = {}; } } return x && +x.ore === 4 ? 4 : 0; }
+function gpcCosE(p) { return gpcSolo(p) ? "Solo spese, niente ore" : gpcOre(p) ? "Mezza giornata" : "Giornata intera"; }
 function _gpcEuro(n) { return (+n || 0).toLocaleString("it-IT", { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: true }) + " €"; }
 /* un file e' buono solo se sta nella cartella della giornata di QUESTA impresa */
 function _gpcPathOk(path) { return typeof path === "string" && sbUid && path.indexOf(sbUid + "/giornate/") === 0 && path.indexOf("..") < 0; }

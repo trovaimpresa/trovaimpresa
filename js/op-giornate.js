@@ -77,6 +77,8 @@
   }
 
   var MG_MIE = {};
+  /* 23 dic 2026 — scontrini mandati da soli: non sono una giornata di lavoro */
+  function soloSp(m) { return !!(m && m.extra && m.extra.solo_spese); }
   /* 12 dic 2026 — i giorni gia' segnati dall'operaio, per il CALENDARIO (giorno -> true).
      Li usano «Racconta la tua giornata» qui e «La giornata completa» (window.mgSegnati). */
   var SEGN = {};
@@ -89,8 +91,8 @@
       var r = await sb.rpc("gest_mie_giornate", { p_impresa: MIO.impresaId, p_da: a, p_a: b });
       (r.data || []).forEach(function (o) { g[o.data] = true; });
       if (MIO.uid) {
-        var rp = await sb.from("gest_giornate_proposte").select("data").eq("user_id", MIO.impresaId).eq("membro_id", MIO.uid).eq("stato", "da_vedere").gte("data", a).lt("data", b);
-        (rp.data || []).forEach(function (o) { g[o.data] = true; });
+        var rp = await sb.from("gest_giornate_proposte").select("data,extra").eq("user_id", MIO.impresaId).eq("membro_id", MIO.uid).eq("stato", "da_vedere").gte("data", a).lt("data", b);
+        (rp.data || []).forEach(function (o) { if (!soloSp(o)) g[o.data] = true; });
       }
     } catch (x) {}
     SEGN[m] = g; return g;
@@ -156,7 +158,7 @@
       }
       var giorni = {};
       ore.forEach(function (o) { giorni[o.data] = 1; });
-      SEGN[mese] = {}; ore.forEach(function (o) { SEGN[mese][o.data] = true; }); mie.forEach(function (m) { if (m.stato === "da_vedere") SEGN[mese][m.data] = true; });
+      SEGN[mese] = {}; ore.forEach(function (o) { SEGN[mese][o.data] = true; }); mie.forEach(function (m) { if (m.stato === "da_vedere" && !soloSp(m)) SEGN[mese][m.data] = true; });
       var n = Object.keys(giorni).length;
       var T = scrive ? await timbri(mese) : {}, messo = {};
       var tmb = function (d) { if (!T[d] || messo[d]) return ""; messo[d] = 1; return '<div class="mg-tmb">Timbratura ' + e(T[d].t) + '</div>'; };
@@ -164,7 +166,7 @@
       var attesa = mie.map(function (m) {
         /* 28 nov 2026 — finche' il capo non l'approva, si corregge o si butta */
         MG_MIE[m.id] = m;
-        return '<div class="mg-r" data-g="' + e(giorno(m.data)) + '"><small>' + e(giorno(m.data)) + (m.stato === "scartata" ? '<span class="mg-att no">il capo l\'ha scartata</span>' : '<span class="mg-att">aspetta il capo</span>') + '</small><div>' + e(m.dove) + (m.cosa ? " — " + e(m.cosa) : "") + '</div>' + (m.stato === "scartata" ? "" : tmb(m.data))
+        return '<div class="mg-r"' + (soloSp(m) ? ' data-solo="1"' : '') + ' data-g="' + e(giorno(m.data)) + '"><small>' + e(giorno(m.data)) + (m.stato === "scartata" ? '<span class="mg-att no">il capo l\'ha scartata</span>' : '<span class="mg-att">aspetta il capo</span>') + '</small><div>' + e(m.dove) + (soloSp(m) ? " — solo spese" : (m.cosa ? " — " + e(m.cosa) : "") + (m.extra && +m.extra.ore === 4 ? " (mezza giornata)" : "")) + '</div>' + (m.stato === "scartata" || soloSp(m) ? "" : tmb(m.data))
           + '<div class="mg-corr"><button type="button" data-mg="corr" data-id="' + e(m.id) + '">Correggi</button><button type="button" data-mg="butta" data-id="' + e(m.id) + '">Butta via</button></div></div>';
       }).join("");
       var righe = ore.map(function (o) {
