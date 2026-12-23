@@ -46,6 +46,8 @@
       '.tbm-panel a.tbm-btn{display:block;text-align:center;margin:10px 0;padding:13px;border:2px solid #0a2a4d;border-radius:12px;background:#fff;color:#0a2a4d;font:800 19px/1.3 "DM Sans",sans-serif;text-decoration:none}' +
       '.tbm-panel a.tbm-l{display:block;padding:13px 4px;border-bottom:1px solid #dde4ee;color:#0a2a4d;font:800 19px/1.3 "DM Sans",sans-serif;text-decoration:none}' +
       '.tbm-panel a.tbm-l.on{border-left:4px solid #ff8800;padding-left:10px}' +
+      '';
+    var CSSM_PAGINA = '' +
       /* logo bianco centrato nella parte blu, senza riquadro bianco */
       'html body .hb-logo-centro,html body .hg-logo-centro,html body .fs-logo-centro{display:block !important;width:240px !important;max-width:80% !important;height:auto !important;margin:0 auto 16px !important}' +
       'html body:has(.hb-logo-centro) .hero-logo,html body:has(.hg-logo-centro) .hero-logo,html body .fs-card{display:none !important}' +
@@ -76,7 +78,8 @@
       if (pren) h = h.replace('<a class="tbm-btn" href="/">', '<a class="tbm-btn tbm-pren" href="#">' + (pren.textContent || 'Prenota').trim() + '</a><a class="tbm-btn" href="/">');
       h += '</div>';
       var st = document.createElement('style');
-      st.textContent = '@media(max-width:1099px){' + CSSM +
+      /* 23 dic 2026: la barra .tbm ha la sua forma a QUALSIASI larghezza, se no allargando la finestra il logo diventa gigante */
+      st.textContent = CSSM + '@media(max-width:1099px){' + CSSM_PAGINA +
         (forum ? '.fs-nav .fs-logo,.fs-nav .fs-links{display:none !important}' : '') + '}';
       document.head.appendChild(st);
       var bar = document.createElement('div');
@@ -95,6 +98,29 @@
         this.innerHTML = o ? '&#10005; Chiudi' : '&#9776; Menu';
       });
     }
+
+    /* 23 dic 2026 — se la finestra passa da stretta a larga (o al contrario) la pagina si ricarica da sola,
+       cosi' prende la barra giusta. NON si ricarica se hai gia' scritto qualcosa, se stai stampando,
+       se guardi un video a tutto schermo e nelle pagine di conferma (i loro link valgono una volta). */
+    (function () {
+      if (!window.matchMedia) return;
+      var mq = window.matchMedia('(min-width:1100px)'), inizio = mq.matches, scritto = false, stampa = false, t;
+      document.addEventListener('input', function () { scritto = true; }, true);
+      window.addEventListener('beforeprint', function () { stampa = true; });
+      window.addEventListener('afterprint', function () { stampa = false; });
+      function cambio() {
+        clearTimeout(t);
+        t = setTimeout(function () {
+          if (mq.matches === inizio || scritto || stampa || document.fullscreenElement || location.hash.indexOf('token') > -1) return;
+          if (SERVIZIO.test(location.pathname.replace(/\.html$/, ''))) return;
+          /* mai dentro gestionale, app operai, pannelli e admin: li' si perderebbe il lavoro aperto */
+          if (/^\/(gestionale-(app|operatore|noleggio)|pannello-|admin|crea-profilo)/.test(location.pathname)) return;
+          if (!document.querySelector('.tbm,.tb-bar,#ti-acc-riga')) return; /* qui la barra non c'e': niente da rifare */
+          location.reload();
+        }, 300);
+      }
+      if (mq.addEventListener) mq.addEventListener('change', cambio); else mq.addListener(cambio);
+    })();
 
     if (window.innerWidth < 1100) {
       /* 18 dic 2026 (CLS): la home la chiama subito dopo la <nav> con data-subito, cosi' la barra
@@ -159,7 +185,8 @@
       });
       h += '</div>';
       var st = document.createElement('style');
-      st.textContent = '@media(min-width:1100px){' + CSS + '}' +
+      st.textContent = '@media(max-width:1099px){.tb-bar .tb-logo img{display:block;width:150px;height:auto}}' +
+        '@media(min-width:1100px){' + CSS + '}' +
         /* 6 dic 2026: 5 pulsanti (c'e' anche «Accedi al sito web»): sui portatili si stringono, non escono dallo schermo */
         '@media(min-width:1100px) and (max-width:1800px){.tb-bar .tb-top{gap:clamp(6px,.7vw,22px)}.tb-bar .tb-logo,.tb-bar .tb-logo img{width:clamp(150px,13vw,268px);flex-basis:clamp(150px,13vw,268px)}.tb-bar a.tb-btn{font-size:clamp(12px,1.05vw,21px);padding:10px clamp(7px,.75vw,26px)}}';
       document.head.appendChild(st);
