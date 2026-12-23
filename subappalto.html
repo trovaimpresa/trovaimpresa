@@ -76,7 +76,7 @@
     /* MODAL */
     .modal-overlay {
       display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6);
-      z-index:200; align-items:center; justify-content:center; padding:20px;
+      z-index:100000; align-items:center; justify-content:center; padding:20px;
     }
     .modal-overlay.show { display:flex; }
     .modal {
@@ -199,6 +199,49 @@ header a img { height:62px; }
   <p>Trova subappaltatori specializzati o offri la tua disponibilità per lavori in subappalto</p>
 </div>
 
+<!-- 23 dic 2026: mancano le richieste di chi cerca squadre: l'invito sta in cima -->
+<style>
+  .sub-cerca { max-width:1200px; margin:28px auto; padding:0 20px; box-sizing:border-box; }
+  .sub-cerca-box { background:#fff; border:2px solid #0a2a4d; border-radius:18px; padding:26px 30px;
+    display:flex; gap:28px; align-items:center; justify-content:space-between; flex-wrap:wrap;
+    box-shadow:0 6px 20px rgba(10,42,77,.08); }
+  .sub-cerca-tit { font-family:'Playfair Display',serif; font-size:1.9rem; font-weight:800; color:#0a2a4d; margin:0 0 8px; }
+  .sub-cerca p { font-size:1.2rem; color:#1a1a1a; margin:0; line-height:1.4; }
+  .sub-cerca-btn { background:#ff8800; color:#fff; border:none; cursor:pointer; font-family:inherit; font-weight:800;
+    font-size:1.35rem; padding:19px 34px; border-radius:14px; box-shadow:0 4px 14px rgba(255,136,0,.35); }
+  .sub-cerca-btn:hover { background:#e67a00; }
+  @media (max-width:700px){ .sub-cerca{margin:18px auto} .sub-cerca-box{padding:20px;gap:16px} .sub-cerca-tit{font-size:1.5rem} .sub-cerca-btn{width:100%} }
+  .piu-dettagli summary { cursor:pointer; font-weight:800; font-size:1.05rem; color:#0047b3; background:#eaf2ff; border-radius:10px; padding:13px 16px; margin-bottom:16px; }
+</style>
+<section class="sub-cerca" aria-label="Pubblica una richiesta di subappalto">
+  <div class="sub-cerca-box">
+    <div>
+      <h2 class="sub-cerca-tit">Ti manca una squadra?</h2>
+      <p>Pubblica la richiesta: gratis, senza iscriverti.</p>
+    </div>
+    <button type="button" class="sub-cerca-btn" onclick="apriModal('cerca')">Pubblica richiesta</button>
+  </div>
+</section>
+<div class="page-body">
+
+  <!-- SINISTRA: Cerco Subappaltatori -->
+  <div class="col col-left" id="col-cerca">
+    <div class="col-title"><svg class="ti-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg> Cerco Subappaltatori</div>
+    <div class="col-sub">Imprese che cercano subappaltatori per i loro cantieri</div>
+    <button class="btn-pubblica" onclick="apriModal('cerca')"><svg class="ti-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg> Pubblica richiesta</button>
+    <div id="lista-cerca"><div class="loading-state"><svg class="ti-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> Caricamento...</div></div>
+  </div>
+
+  <!-- DESTRA: Sono Subappaltatore -->
+  <div class="col col-right" id="col-offre">
+    <div class="col-title"><svg class="ti-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 18a1 1 0 0 0 1 1h18a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1z"/><path d="M10 10V5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v5"/><path d="M4 15v-3a6 6 0 0 1 6-6"/><path d="M14 6a6 6 0 0 1 6 6v3"/></svg> Sono Subappaltatore</div>
+    <div class="col-sub">Imprese disponibili a lavorare in subappalto</div>
+    <button class="btn-pubblica" onclick="apriModal('offre')"><svg class="ti-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> Offri disponibilità</button>
+    <div id="lista-offre"><div class="loading-state"><svg class="ti-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> Caricamento...</div></div>
+  </div>
+
+</div>
+
 <!-- 22 ott 2026: la fascia che invita le imprese a iscriversi. Subappalto e' l'unica
      pagina dove da Google arrivano IMPRESE: qui si chiede l'iscrizione. -->
 <style>
@@ -232,27 +275,6 @@ header a img { height:62px; }
     </div>
   </div>
 </section>
-
-<div class="page-body">
-
-  <!-- SINISTRA: Cerco Subappaltatori -->
-  <div class="col col-left" id="col-cerca">
-    <div class="col-title"><svg class="ti-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg> Cerco Subappaltatori</div>
-    <div class="col-sub">Imprese che cercano subappaltatori per i loro cantieri</div>
-    <button class="btn-pubblica" onclick="apriModal('cerca')"><svg class="ti-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg> Pubblica richiesta</button>
-    <div id="lista-cerca"><div class="loading-state"><svg class="ti-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> Caricamento...</div></div>
-  </div>
-
-  <!-- DESTRA: Sono Subappaltatore -->
-  <div class="col col-right" id="col-offre">
-    <div class="col-title"><svg class="ti-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 18a1 1 0 0 0 1 1h18a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1z"/><path d="M10 10V5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v5"/><path d="M4 15v-3a6 6 0 0 1 6-6"/><path d="M14 6a6 6 0 0 1 6 6v3"/></svg> Sono Subappaltatore</div>
-    <div class="col-sub">Imprese disponibili a lavorare in subappalto</div>
-    <button class="btn-pubblica" onclick="apriModal('offre')"><svg class="ti-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> Offri disponibilità</button>
-    <div id="lista-offre"><div class="loading-state"><svg class="ti-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> Caricamento...</div></div>
-  </div>
-
-</div>
-
 <!-- 18 nov 2026: subappalti per mestiere -->
 <section style="max-width:1200px;margin:0 auto;padding:34px 20px 40px;box-sizing:border-box">
   <h2 style="font-family:'Playfair Display',serif;font-size:1.7rem;font-weight:800;color:#0a2a4d;margin:0 0 14px">Subappalti per mestiere</h2>
@@ -281,10 +303,6 @@ header a img { height:62px; }
         <input class="form-input" id="cerca-tipo-lavoro" placeholder="Es. Posa pavimenti, impianto elettrico..." type="text">
       </div>
       <div class="form-group">
-        <label class="form-label">Descrizione del lavoro</label>
-        <textarea class="form-textarea" id="cerca-desc" placeholder="Descrivi il lavoro nel dettaglio: quantità, materiali, modalità di esecuzione..."></textarea>
-      </div>
-      <div class="form-group">
         <label class="form-label">Regione *</label>
         <select class="form-input" id="cerca-regione"><option value="">— Seleziona —</option><option value="Tutta Italia">Tutta Italia</option><option value="Abruzzo">Abruzzo</option><option value="Basilicata">Basilicata</option><option value="Calabria">Calabria</option><option value="Campania">Campania</option><option value="Emilia-Romagna">Emilia-Romagna</option><option value="Friuli-Venezia Giulia">Friuli-Venezia Giulia</option><option value="Lazio">Lazio</option><option value="Liguria">Liguria</option><option value="Lombardia">Lombardia</option><option value="Marche">Marche</option><option value="Molise">Molise</option><option value="Piemonte">Piemonte</option><option value="Puglia">Puglia</option><option value="Sardegna">Sardegna</option><option value="Sicilia">Sicilia</option><option value="Toscana">Toscana</option><option value="Trentino-Alto Adige">Trentino-Alto Adige</option><option value="Umbria">Umbria</option><option value="Valle d'Aosta">Valle d'Aosta</option><option value="Veneto">Veneto</option></select>
       </div>
@@ -293,25 +311,32 @@ header a img { height:62px; }
         <input class="form-input" id="cerca-zona" placeholder="Es. Roma Nord, provincia di Milano..." type="text">
       </div>
       <div class="form-group">
-        <label class="form-label">Periodo lavori</label>
-        <input class="form-input" id="cerca-periodo" placeholder="Es. Maggio–Giugno 2026" type="text">
-      </div>
-      <div class="form-group">
-        <label class="form-label">Budget indicativo</label>
-        <input class="form-input" id="cerca-budget" placeholder="Es. 15.000 €" type="text">
-      </div>
-      <div class="form-group">
-        <label class="form-label">Requisiti richiesti</label>
-        <textarea class="form-textarea" id="cerca-requisiti" placeholder="Es. Iscrizione alla Camera di Commercio, SOA cat. OG2, esperienza minima 5 anni..." style="min-height:70px;"></textarea>
-      </div>
-      <div class="form-group">
-        <label class="form-label">Telefono</label>
-        <input class="form-input" id="cerca-tel" placeholder="Es. 333 1234567" type="tel">
-      </div>
-      <div class="form-group">
         <label class="form-label">Email * <span style="font-weight:400;color:#666">(ti mandiamo il link per gestire l'annuncio)</span></label>
         <input class="form-input" id="cerca-email" placeholder="info@tuaimpresa.it" type="email">
       </div>
+      <details class="piu-dettagli">
+        <summary>Aggiungi telefono e dettagli (facoltativo)</summary>
+        <div class="form-group">
+        <label class="form-label">Telefono</label>
+        <input class="form-input" id="cerca-tel" placeholder="Es. 333 1234567" type="tel">
+      </div>
+        <div class="form-group">
+        <label class="form-label">Descrizione del lavoro</label>
+        <textarea class="form-textarea" id="cerca-desc" placeholder="Descrivi il lavoro nel dettaglio: quantità, materiali, modalità di esecuzione..."></textarea>
+      </div>
+        <div class="form-group">
+        <label class="form-label">Periodo lavori</label>
+        <input class="form-input" id="cerca-periodo" placeholder="Es. Maggio–Giugno 2026" type="text">
+      </div>
+        <div class="form-group">
+        <label class="form-label">Budget indicativo</label>
+        <input class="form-input" id="cerca-budget" placeholder="Es. 15.000 €" type="text">
+      </div>
+        <div class="form-group">
+        <label class="form-label">Requisiti richiesti</label>
+        <textarea class="form-textarea" id="cerca-requisiti" placeholder="Es. Iscrizione alla Camera di Commercio, SOA cat. OG2, esperienza minima 5 anni..." style="min-height:70px;"></textarea>
+      </div>
+      </details>
       <button class="btn-submit" onclick="salvaCerca()"><svg class="ti-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg> Pubblica richiesta</button>
       <div class="form-msg" id="msg-cerca"></div>
       <div id="gestione-link-cerca" style="display:none; margin-top:14px; padding:14px; border:2px solid #0066ff; border-radius:10px; background:#eafaf0;">
