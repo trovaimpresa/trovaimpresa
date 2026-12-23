@@ -148,6 +148,14 @@
 
   .tab-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:18px 0}
   .tab-wrap>table{margin:0;min-width:520px}
+  /* 23 dic 2026: foto di lavori veri delle imprese iscritte */
+  .foto-lavoro{margin:22px 0;background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;display:grid;grid-template-columns:minmax(0,340px) 1fr;align-items:center}
+  .foto-lavoro img{display:block;width:100%;height:100%;max-height:420px;object-fit:cover}
+  .foto-lavoro figcaption{padding:20px 24px;font-size:17px;line-height:1.5}
+  .foto-lavoro figcaption small{display:block;margin-top:10px;font-size:15px;color:var(--muted)}
+  .tab-wrap.tab-corta>table{min-width:0}
+  @media(max-width:700px){.tab-wrap.tab-corta>table{display:table;width:100%;font-size:16px}.tab-corta th,.tab-corta td{padding:11px 8px;white-space:normal}.tab-corta td.num{white-space:normal}}
+  @media(max-width:640px){.foto-lavoro{grid-template-columns:1fr}.foto-lavoro img{height:auto;max-height:380px}}
 </style>
 <style>
 /* Le tabelle dei prezzi sbordavano dallo schermo del telefono: nessuna aveva un
@@ -186,7 +194,7 @@
         "height": 630
       },
       "datePublished": "2026-08-01T09:00:00+02:00",
-      "dateModified": "2026-11-26T09:00:00+01:00",
+      "dateModified": "2026-12-23T19:00:00+01:00",
       "author": {
         "@type": "Organization",
         "name": "TrovaImpresa",
@@ -328,7 +336,7 @@ body .prezzo-box,body .seo-box,body .card,body .nol-card,body .piano-card,body .
 
   <article>
     <h1>Quanto costa rifare l'impianto elettrico nel 2026</h1>
-    <p class="meta">Aggiornato agosto 2026 · Lettura 8 min · Stime indicative</p>
+    <p class="meta">Aggiornato dicembre 2026 · Lettura 8 min · Stime indicative</p>
 
     <!-- 21 set 2026 — i due riquadri grandi: a sinistra chi cerca, a destra chi
      ha un'impresa. Prima c'era una striscia piccola che quasi nessuno vedeva. -->
@@ -361,8 +369,10 @@ body .prezzo-box,body .seo-box,body .card,body .nol-card,body .piano-card,body .
         <li><a href="#prezzi-per-livello-norma-cei">I 3 livelli CEI 64-8: quanto cambia</a></li>
         <li><a href="#casa-per-metri-quadri">Casa di 50, 60, 70 o 100 mq: quanto viene</a></li>
         <li><a href="#si-puo-rifare-l-impianto">Si può fare senza rompere i muri?</a></li>
+        <li><a href="#casa-anni-70">Casa anni '70: quanto costa rifarlo</a></li>
         <li><a href="#adeguare-l-impianto-esistente">Adeguare l'impianto senza rifarlo: quanto costa</a></li>
         <li><a href="#chi-fa-le-tracce-tre">Chi fa le tracce: la voce che cambia tutto</a></li>
+        <li><a href="#quanto-costa-una-traccia">Una traccia nel muro: prezzo al metro</a></li>
         <li><a href="#un-cantiere-vero-5-giorni">Quanti giorni dura davvero</a></li>
         <li><a href="#domande-frequenti-sull-impianto-elettrico">Appartamento di 100 mq: quanto costa</a></li>
       </ul>
@@ -502,6 +512,35 @@ body .prezzo-box,body .seo-box,body .card,body .nol-card,body .piano-card,body .
       e l'estetica di tutti i giorni. Deciderlo è una scelta vostra, non tecnica.</p>
     </div>
 
+    <h2 id="casa-anni-70">Rifare l'impianto elettrico in una casa anni '70: quanto costa</h2>
+    <p>Per una casa anni '70 di 100 mq metti in conto <strong>5.000 – 9.000 €</strong> se si rifà tutto,
+    oppure <strong>3.200 – 6.200 €</strong> se i tubi nei muri sono ancora buoni e si cambiano solo fili, quadro e messa a terra.
+    A decidere sono i tubi: per questo il sopralluogo viene prima del preventivo.</p>
+    <div class="tab-wrap tab-corta"><table>
+      <caption>Costi indicativi 2026 — casa anni '70, IVA esclusa</caption>
+      <thead>
+        <tr><th>Superficie</th><th style="text-align:right">Tubi buoni</th><th style="text-align:right">Tutto da rifare</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>60 mq</td><td class="num" style="text-align:right">2.200&nbsp;– 4.400&nbsp;€</td><td class="num" style="text-align:right">3.000&nbsp;– 5.500&nbsp;€</td></tr>
+        <tr><td>80 mq</td><td class="num" style="text-align:right">2.700&nbsp;– 5.300&nbsp;€</td><td class="num" style="text-align:right">4.000&nbsp;– 7.300&nbsp;€</td></tr>
+        <tr><td>100 mq</td><td class="num" style="text-align:right">3.200&nbsp;– 6.200&nbsp;€</td><td class="num" style="text-align:right">5.000&nbsp;– 9.000&nbsp;€</td></tr>
+      </tbody>
+    </table></div>
+    <p><strong>Tre cose da guardare prima di chiedere il prezzo:</strong></p>
+    <ul>
+      <li><strong>Il quadro.</strong> Se c'è un solo interruttore per tutta la casa e manca il salvavita, il quadro è da cambiare.</li>
+      <li><strong>La messa a terra.</strong> Prese con due soli buchi, senza quello centrale, sono il segno che di solito manca.</li>
+      <li><strong>I tubi.</strong> L'elettricista apre qualche scatola e prova a sfilare un filo: se scorre, i tubi si possono riusare e si evitano quasi tutte le tracce.</li>
+    </ul>
+    <p>Salvavita e messa a terra sono diventati obbligatori con la <strong>legge 46 del 1990</strong>:
+    una casa anni '70 mai toccata è nata senza quest'obbligo.</p>
+    <figure class="foto-lavoro">
+      <img src="/img/guide/quadro-elettrico-appartamento.webp" width="900" height="1200" loading="lazy" alt="Quadro elettrico nuovo di un appartamento durante il montaggio, con un interruttore per ogni linea">
+      <figcaption>Il quadro nuovo di un appartamento durante il montaggio: ogni linea della casa ha il suo interruttore.
+      <small>Lavoro di <a href="/profilo-impresa?id=441">Eagle impianti</a>, Imola</small></figcaption>
+    </figure>
+
     <h2 id="adeguare-l-impianto-esistente">Adeguare l'impianto esistente: quanto costa senza rifarlo tutto</h2>
     <p>Se l'impianto ha già i tubi nei muri e non è troppo vecchio, spesso <strong>non serve
     rifarlo da zero</strong>: basta metterlo a norma. Si cambia solo quello che manca o non è sicuro.</p>
@@ -560,6 +599,22 @@ body .prezzo-box,body .seo-box,body .card,body .nol-card,body .piano-card,body .
     </table></div>
     <p>Attento però: nel secondo e terzo caso <strong>la cifra finale non cambia molto</strong>, perché muratore, materiali, rasature e tinteggiatura li paghi comunque — solo su fatture diverse. Il vantaggio vero c'è quando il muratore è <strong>già in cantiere</strong> per una ristrutturazione: lì l'assistenza muraria costa poco perché la squadra c'è già.</p>
 
+    <h3 id="quanto-costa-una-traccia">Quanto costa una traccia nel muro, al metro</h3>
+    <p>Dipende dal muro: sui mattoni pieni costa circa <strong>il doppio</strong> che sui forati.
+    Questi sono i prezzi ufficiali del listino della Regione Lazio, con la chiusura della traccia già compresa.</p>
+    <div class="tab-wrap tab-corta"><table>
+      <caption>Tariffa dei prezzi Regione Lazio 2023 — traccia eseguita a mano, chiusura compresa</caption>
+      <thead>
+        <tr><th>Muro</th><th style="text-align:right">Fino a 10×10&nbsp;cm</th><th style="text-align:right">Fino a 15×15&nbsp;cm</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Mattoni forati</td><td class="num" style="text-align:right">15,21&nbsp;€/m</td><td class="num" style="text-align:right">19,86&nbsp;€/m</td></tr>
+        <tr><td>Mattoni pieni o tufo</td><td class="num" style="text-align:right">30,43&nbsp;€/m</td><td class="num" style="text-align:right">44,04&nbsp;€/m</td></tr>
+        <tr><td>Pietra</td><td class="num" style="text-align:right">32,02&nbsp;€/m</td><td class="num" style="text-align:right">48,03&nbsp;€/m</td></tr>
+      </tbody>
+    </table></div>
+    <p style="font-size:14px;color:var(--muted)">Fonte: Regione Lazio, <em>Tariffa dei prezzi 2023 – Parte A Opere edili</em> (DGR 101 del 14/04/2023), voci A 3.01.19.a, b e c. Ogni Regione ha il suo listino: fuori dal Lazio vale come ordine di grandezza. Rasatura e tinteggiatura sono a parte.</p>
+
     <h2 id="un-cantiere-vero-5-giorni">Un esempio di cantiere: 5 giorni di muratore, 2 di elettricista</h2>
     <p>Un esempio concreto, così il conto smette di essere teoria. Appartamento di <strong>120 mq</strong>, impianto elettrico rifatto da zero. Ecco come si sono divise le giornate:</p>
     <div class="tab-wrap"><table>
@@ -594,6 +649,12 @@ body .prezzo-box,body .seo-box,body .card,body .nol-card,body .piano-card,body .
       <li><strong>Impianto di terra</strong>: fondamentale per la sicurezza, deve essere verificato.</li>
       <li><strong>Dichiarazione di conformità (DiCo)</strong>: il documento che certifica l'impianto a norma. Va <strong>consegnata a fine lavori, sempre</strong>: senza, l'impianto è fuorilegge e avrai problemi con vendita, affitto e assicurazione.</li>
     </ul>
+
+    <figure class="foto-lavoro">
+      <img src="/img/guide/interruttore-nuovo.webp" width="1000" height="794" loading="lazy" alt="Interruttore nuovo con placca nera montato su una parete finita">
+      <figcaption>Un comando finito, con frutti e placca. Nel preventivo fatti scrivere marca e serie: il prezzo cambia parecchio.
+      <small>Lavoro di <a href="/profilo-impresa?id=403">Giuseppe Santoriello</a>, Cava de' Tirreni</small></figcaption>
+    </figure>
 
     <h2 id="cosa-fa-salire-il-prezzo">Cosa fa salire il prezzo</h2>
     <ul class="checklist up-list">
@@ -692,6 +753,14 @@ body .prezzo-box,body .seo-box,body .card,body .nol-card,body .piano-card,body .
       <details open>
         <summary>Quanto costa rifare l'impianto elettrico di un appartamento di 100 mq?</summary>
         <p>In genere <strong>5.000–9.000 €</strong> chiavi in mano per un livello standard. Con impianto base si può stare sui 5.000 €, con predisposizioni domotiche si supera facilmente i 10.000 €.</p>
+      </details>
+      <details>
+        <summary>Quanto costa rifare l'impianto elettrico di una casa anni '70?</summary>
+        <p>Per 100 mq in genere 5.000–9.000 € se si rifà tutto. Se i tubi nei muri sono ancora buoni si cambiano solo fili, quadro e messa a terra: 3.200–6.200 €. Lo decide l'elettricista al sopralluogo.</p>
+      </details>
+      <details>
+        <summary>Quanto costa fare una traccia nel muro?</summary>
+        <p>Secondo la Tariffa della Regione Lazio 2023, chiusura compresa, da circa 15 € al metro sui mattoni forati a circa 30 € al metro sui mattoni pieni, per una traccia fino a 100 cm². Rasatura e tinteggiatura sono a parte.</p>
       </details>
       <details>
         <summary>Meglio calcolare al mq o a punto luce?</summary>
@@ -808,6 +877,8 @@ body .prezzo-box,body .seo-box,body .card,body .nol-card,body .piano-card,body .
   "@type":"FAQPage",
   "mainEntity":[
     {"@type":"Question","name":"Quanto costa rifare l'impianto elettrico di un appartamento di 100 mq?","acceptedAnswer":{"@type":"Answer","text":"In genere 5.000–9.000 € chiavi in mano per un livello standard. Con impianto base si può stare sui 5.000 €, con predisposizioni domotiche si supera i 10.000 €."}},
+    {"@type": "Question", "name": "Quanto costa rifare l'impianto elettrico di una casa anni '70?", "acceptedAnswer": {"@type": "Answer", "text": "Per 100 mq in genere 5.000–9.000 € se si rifà tutto. Se i tubi nei muri sono ancora buoni si cambiano solo fili, quadro e messa a terra: 3.200–6.200 €. Lo decide l'elettricista al sopralluogo."}},
+    {"@type": "Question", "name": "Quanto costa fare una traccia nel muro?", "acceptedAnswer": {"@type": "Answer", "text": "Secondo la Tariffa della Regione Lazio 2023, chiusura compresa, da circa 15 € al metro sui mattoni forati a circa 30 € al metro sui mattoni pieni, per una traccia fino a 100 cm². Rasatura e tinteggiatura sono a parte."}},
     {"@type":"Question","name":"Meglio calcolare l'impianto elettrico al mq o a punto luce?","acceptedAnswer":{"@type":"Answer","text":"Il metodo a punto è più preciso perché fotografa quante prese e comandi vuoi davvero; il prezzo al mq è comodo per una stima veloce. Un buon preventivo indica sia i punti sia il prezzo complessivo."}},
     {"@type":"Question","name":"Serve rifare tutto l'impianto o basta adeguarlo?","acceptedAnswer":{"@type":"Answer","text":"Se l'impianto è vecchio, senza salvavita o senza messa a terra va rifatto. Se è recente e a norma spesso basta un adeguamento (aggiungere punti, sostituire il quadro), che costa molto meno."}},
     {"@type":"Question","name":"Il rifacimento dell'impianto elettrico rientra nel bonus ristrutturazione?","acceptedAnswer":{"@type":"Answer","text":"Sì. Pagando con bonifico parlante entro il 31 dicembre 2026 si recupera il 50% sulla prima casa (36% sulle altre case) in 10 anni. Dal 2027 la detrazione scende al 36% e al 30%."}},
