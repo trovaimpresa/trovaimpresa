@@ -34,6 +34,7 @@
          Il nome della voce resta quello di Lavori (impresa «Lavori», artigiano «Lavori e interventi», studio «Pratiche»). */
       {a:"lavori",tutto:null,nomeA:null,cnt:[],
        m:[{t:"lavori",l:nomeLavori(),c:nomeLavori()},
+          {t:"cantiere",l:pro()?"Da fare":"Cantiere",c:pro()?"Da fare":"Cantiere"},   /* 23 dic 2026, js/gest-cantiere.js */
           {t:"sal",l:pro()?"SAL":"Acconti",c:pro()?"SAL":"Acconti",n:1}]},
       {a:"segretaria",tutto:"Emilia segretaria",nomeA:"Emilia segretaria",cnt:["#cnt-fisco"],testa:1,
        m:[{t:"segretaria",l:"Fa da sola",c:"Fa da sola"},

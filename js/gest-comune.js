@@ -1089,7 +1089,7 @@
        mpApriGiro: il Calendario guarda solo che esista. Leaflet lo scarica
        la Mappa da sola, quando serve. */
     "galleria-mappa":{
-      src:"/js/gest-galleria-mappa.js?v=3cf5cffbbd",
+      src:"/js/gest-galleria-mappa.js?v=b24864cf54",
       fn:["renderGalleria","renderMappa","galApriPratica","galVedi","galSposta","galScarica",
           "galCarica","galCaricaLavori","galUploadForm","galDelFoto","galDelVideo","galPdfPratica",
           "mpApri","mpStrada","mpApriGiro"],

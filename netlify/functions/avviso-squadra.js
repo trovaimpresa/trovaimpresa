@@ -1,12 +1,15 @@
 // =====================================================================
 // 23 dicembre 2026 — «SUONA IL TELEFONO»: gli avvisi fra capo e squadra
-// POST (gettone) { tipo:'messaggio'|'lavoro'|'giornata'|'esito', id } -> { mandati }
+// POST (gettone) { tipo:'messaggio'|'lavoro'|'giornata'|'esito'|'compito'|'compito_fatto', id } -> { mandati }
 //   messaggio = una riga di gest_messaggi appena scritta: suona all'altra parte
 //   lavoro    = il capo ha dato un lavoro (gest_lavori.operatore_id)
 //   giornata  = l'operaio ha mandato giornata o spese (gest_giornate_proposte),
 //               o ha corretto e rimandato quella che il capo aveva scartato
 //   esito     = il capo ha approvato o scartato: suona all'operaio. Approvate
 //               di fila = UN suono e un avviso solo («3 giornate»)
+//   compito   = «Cantiere»: il capo ha mandato o cambiato un lavoro da fare
+//               (gest_compiti): suona a ogni persona scelta
+//   compito_fatto = l'operaio ha segnato iniziato (muto) o finito: al capo
 // ⛔ Dal browser arriva SOLO l'id. Chi scrive lo dice il gettone; a chi va e
 //    cosa c'e' scritto lo dice il database. Si avvisa solo per cose appena
 //    nate (3 minuti), una volta sola ciascuna (gest_avvisi_squadra).
@@ -38,6 +41,10 @@ function giorno(s) {
   const t = new Date(String(s).slice(0, 10) + 'T12:00:00Z').toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
   return t.charAt(0).toUpperCase() + t.slice(1);
 }
+/* 'oggi', 'domani' o il giorno, in Italia */
+function giornoRoma(d) { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Rome' }).format(d); }
+function fraGiorni(d, n) { const x = new Date(giornoRoma(d) + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); }
+function quandoE(s, d) { const g = String(s).slice(0, 10); return g === fraGiorni(d, 0) ? 'oggi' : g === fraGiorni(d, 1) ? 'domani' : giorno(g); }
 const vedeLavori = p => !(p && typeof p === 'object' && Object.keys(p).length) || p.lavori === true;
 
 exports.handler = async (event) => {
@@ -77,6 +84,40 @@ exports.handler = async (event) => {
     };
 
     let a = null, msg = null, chiave = '';
+    /* una volta sola: la riga gia' presente (23505) ferma il doppione */
+    const prima = async k => {
+      const x = await sb.from('gest_avvisi_squadra').insert({ chiave: k });
+      if (!x.error) return true;
+      if (x.error.code === '23505') return false;
+      throw new Error(x.error.message);
+    };
+    const cantiere = async (id, impresa) => {
+      const l = await leggi(sb.from('gest_lavori').select('descrizione,dove,eliminato_il').eq('id', id).eq('user_id', impresa).maybeSingle());
+      return l && !l.eliminato_il ? taglia(l.descrizione || l.dove, 60) || 'Cantiere' : '';
+    };
+
+    /* «Cantiere»: un lavoro da fare va a piu' persone, quindi ha la sua strada */
+    if (b.tipo === 'compito') {
+      const c = await leggi(sb.from('gest_compiti').select('id,user_id,lavoro_id,testo,giorno,persone,stato,created_at,modificato_il,eliminato_il').eq('id', b.id).maybeSingle());
+      if (!c || c.user_id !== io) return r(403, { error: 'Non è un tuo lavoro.' });
+      if (c.eliminato_il || c.stato === 'finito' || !(Math.abs(adesso - new Date(c.modificato_il)) < 36e5)) return r(200, { mandati: 0 });   /* l'ora la scrive il telefono del capo */
+      const dove = await cantiere(c.lavoro_id, io); if (!dove) return r(200, { mandati: 0 });
+      const st = await studio(io), nuovo = !vecchio(c.created_at), q = quandoE(c.giorno, adesso);
+      let mandati = 0;
+      for (const op of (c.persone || []).slice(0, 60)) {
+        const p = await membro(io, op);
+        if (!p || p.membro_id === io || !vedeLavori(p.permessi)) continue;
+        if (!(await prima('k:' + c.id + ':' + op + ':' + c.modificato_il))) continue;
+        const altri = await sb.from('gest_compiti').select('id', { count: 'exact', head: true }).eq('user_id', io).contains('persone', [op]).is('eliminato_il', null)
+          .neq('id', c.id).gte('created_at', inizioFila(adesso).toISOString());
+        mandati += await avvisaTelefoni(sb, p.membro_id, 'squadra', {
+          titolo: nuovo ? (st ? 'Nuova cosa da fare dal titolare' : 'Nuovo lavoro dal capo') : (st ? 'Il titolare' : 'Il capo') + ' ha cambiato un lavoro',
+          testo: q.charAt(0).toUpperCase() + q.slice(1) + ' · ' + dove + '\n' + taglia(c.testo, 110),
+          url: '/gestionale-operatore.html?cantiere=' + c.id, tag: 'compito-' + c.id, ttl: 43200,
+          muto: notte(adesso) || (!altri.error && (altri.count || 0) > 0) });
+      }
+      return r(200, { mandati });
+    }
 
     if (b.tipo === 'messaggio') {
       const m = await leggi(sb.from('gest_messaggi').select('id,user_id,operatore_id,lavoro_id,autore,testo,allegati,eliminato_il,created_at').eq('id', b.id).maybeSingle());
@@ -146,15 +187,22 @@ exports.handler = async (event) => {
       msg.muto = n > 1;
       msg.url = '/gestionale-operatore.html?giornata=' + String(g.data).slice(0, 10);
       chiave = 'e:' + g.id + ':' + g.visto_il;
+    } else if (b.tipo === 'compito_fatto') {
+      const c = await leggi(sb.from('gest_compiti').select('id,user_id,lavoro_id,testo,stato,iniziato_da,finito_da,segnato_il,eliminato_il').eq('id', b.id).maybeSingle());
+      const p = c && await sonoIo(c.user_id), chi = c && (c.stato === 'finito' ? c.finito_da : c.iniziato_da);
+      if (!p) return r(403, { error: 'Non è un tuo lavoro.' });
+      if (c.eliminato_il || c.stato === 'da_fare' || !chi || chi !== p.operatore_id || vecchio(c.segnato_il)) return r(200, { mandati: 0 });
+      const fin = c.stato === 'finito', dove = await cantiere(c.lavoro_id, c.user_id);
+      const altri = fin ? await sb.from('gest_compiti').select('id', { count: 'exact', head: true }).eq('user_id', c.user_id).eq('stato', 'finito').eq('finito_da', chi)
+        .neq('id', c.id).gte('segnato_il', inizioFila(adesso).toISOString()) : null;
+      a = c.user_id;
+      msg = { titolo: (await nome(chi) || 'La squadra') + (fin ? ' ha finito' : ' ha iniziato'), testo: taglia(c.testo, 110) + (dove ? '\n' + dove : ''), url: '/gestionale-app.html#cantiere', tag: 'compito-' + c.id,
+        muto: !fin || (!altri.error && (altri.count || 0) > 0) };
+      chiave = 's:' + c.id + ':' + c.stato + ':' + c.segnato_il;
     } else return r(400, { error: 'Richiesta non valida.' });
 
     if (!a || a === io) return r(200, { mandati: 0 });
-    /* una volta sola: la riga gia' presente (23505) ferma il doppione */
-    const una = await sb.from('gest_avvisi_squadra').insert({ chiave });
-    if (una.error) {
-      if (una.error.code === '23505') return r(200, { mandati: 0, gia: true });
-      throw new Error(una.error.message);
-    }
+    if (!(await prima(chiave))) return r(200, { mandati: 0, gia: true });
     if (notte(adesso)) msg.muto = true;
     msg.ttl = 43200;   /* in cantiere il campo puo' mancare per ore */
     const mandati = await avvisaTelefoni(sb, a, 'squadra', msg);
@@ -165,4 +213,4 @@ exports.handler = async (event) => {
     return r(500, { error: 'Avviso non mandato.' });
   }
 };
-exports._prova = { notte, inizioFila, giorno };
+exports._prova = { notte, inizioFila, giorno, quandoE };

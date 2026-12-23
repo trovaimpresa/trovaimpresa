@@ -23,6 +23,7 @@
     var r = id("rv-ov");
     if (su(r)) { b = id("rv-indietro"); return tocca(su(b) ? b : id("rv-x")); }
     if (su(id("view-lavoro")) && su(id("app"))) return tocca(id("btn-back"));
+    if (window.opCantiere && window.opCantiere.dentro() && su(id("oh-back"))) return tocca(id("oh-back"));   /* un lavoro aperto in «Cantiere» */
     if (window.opMezziDentro && window.opMezziDentro() && su(id("oh-back"))) return tocca(id("oh-back"));
     return null;
   }

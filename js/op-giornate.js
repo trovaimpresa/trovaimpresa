@@ -200,6 +200,7 @@
   function oggi() { var d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
   function cantieri() {
     var l = (typeof LAVORI !== "undefined" ? LAVORI : []).map(function (x) { return x.descrizione || x.dove; }).filter(Boolean);
+    if (window.opCantiere) l = opCantiere.posti().concat(l);   /* i cantieri di «Cantiere» */
     return l.filter(function (v, i) { return l.indexOf(v) === i; });
   }
   function modulo() {

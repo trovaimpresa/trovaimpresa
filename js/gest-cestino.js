@@ -95,6 +95,9 @@
        nome_file (e gest_video quella colonna non ce l'ha proprio): nel Cestino
        erano «(senza nome)», tutti uguali. Adesso «Foto prima del lavoro —
        <lavoro>». Il nome del lavoro lo prende cestNomiLavori(). */
+    /* 23 dic 2026 — i lavori da fare di «Cantiere» (js/gest-cantiere.js) */
+    {t:"gest_compiti",     get lab(){return ruoloUtente==='professionista'?"Da fare":"Lavori da fare (Cantiere)";}, campo:"testo", ic:"🦺", foglia:true,
+     nome:function(r){ const q=CEST_LAV[String(r.lavoro_id||"")]; return (_cantrTit(r.testo)||"Lavoro da fare")+(q?" — "+q:""); }},
     {t:"gest_foto",        lab:"Foto e documenti",  campo:"nome_file",      ic:"📷", foglia:true,
      nome:function(r){ const f=String(r.nome_file||"").trim();
        /* 24 nov 2026 — «CILA.pdf» e basta non dice di quale pratica */
@@ -164,6 +167,7 @@
        lasciava VIVI i suoi SAL: non si vedevano da nessuna parte e «Elimina per
        sempre» del computo si rifiutava («1 stato di avanzamento non è nel
        cestino»), senza una schermata da cui buttarlo. Adesso vanno e tornano insieme. */
+    gest_compiti:[["gest_foto","compito_id","foto","foto"]],   /* 23 dic 2026: le foto di quel lavoro da fare */
     gest_computi:[["gest_sal","computo_id","SAL","SAL"]],
     /* 15 agosto 2026 — le ore del rapportino tornano su con lui.
        Se ne vanno insieme (gest_rapportino_cestina le mette via nello stesso
@@ -210,7 +214,8 @@
     gest_fornitori        :[_REP],
     gest_rapportini       :[_REP,_LAV],
     gest_fatture_fornitori:[["gest_fornitori","fornitore_id","fornitore"]],
-    gest_foto             :[_LAV,["gest_fornitori","fornitore_id","fornitore"]],   /* 24 nov 2026: anche il documento del fornitore */
+    gest_compiti          :[_LAV],
+    gest_foto             :[_LAV,["gest_compiti","compito_id","lavoro da fare"],["gest_fornitori","fornitore_id","fornitore"]],   /* 24 nov 2026: anche il documento del fornitore */
     gest_video            :[_LAV]
   };
   /* Quanto largo e' "nello stesso momento". I figli vengono messi via qualche
@@ -298,7 +303,7 @@
     CEST_LAV={};
     const ids={};
     (risposte||[]).forEach(function(x){
-      if(["gest_rapportini","gest_foto","gest_video","gest_ore"].indexOf(x.c.t)<0)return;
+      if(["gest_rapportini","gest_foto","gest_video","gest_ore","gest_compiti"].indexOf(x.c.t)<0)return;
       (x.righe||[]).forEach(function(r){ if(r.lavoro_id)ids[String(r.lavoro_id)]=true; });
     });
     await cestNomiAltri(risposte);
@@ -407,7 +412,7 @@
          della persona): chiederle col reparto dava 6 errori 400 a ogni
          apertura del Cestino, poi si richiedeva senza. Si chiede subito giusto. */
       const filtra=(cestVista!=="tutti")&&!!_mid&&c.t!=="gest_mestieri"
-        &&["gest_spese","promemoria","gest_crediti","gest_prezzi_propri","gest_foto","gest_video","gest_op_preventivi"].indexOf(c.t)<0;
+        &&["gest_spese","promemoria","gest_crediti","gest_prezzi_propri","gest_foto","gest_video","gest_op_preventivi","gest_compiti"].indexOf(c.t)<0;
       let r=null;
       try{ r=await q(filtra); }catch(e){ r=null; }
       if(filtra&&r&&r.error&&/mestiere_id|42703|column/i.test((r.error.message||"")+(r.error.code||""))){
@@ -1013,7 +1018,7 @@
     gest_computo_voci:"voci del computo", gest_computo_misure:"misure del computo",
     gest_prezzi_propri:"voci del tuo elenco prezzi",
     gest_rapportini:"giornate",   /* 24 nov 2026: si chiamano «Giornate» nel menu */
-    gest_foto:"foto e documenti", gest_video:"video", gest_note:"note",
+    gest_foto:"foto e documenti", gest_video:"video", gest_note:"note", gest_compiti:"lavori da fare",
     gest_fattura_righe:"righe della fattura", gest_preventivo_righe:"righe del preventivo",
     gest_fattura_lavori:"collegamenti fattura-lavoro", gest_lavoro_mezzi:"mezzi usati",
     gest_carte_movimenti:"movimenti della carta", gest_rifornimenti:"rifornimenti",
@@ -1039,7 +1044,7 @@
       gest_spese:"spesa",gest_ore:"ora lavorata",gest_crediti:"credito formativo",gest_computi:"computo",
       gest_computo_capitoli:"capitolo del computo",gest_computo_voci:"voce del computo",
       gest_computo_misure:"misura del computo",gest_prezzi_propri:"voce del tuo elenco prezzi",
-      gest_rapportini:"giornata",gest_operatore_documenti:"documento della persona",gest_pagamenti:"pagamento registrato",gest_acquisti:"acquisto",gest_foto:"foto o documento",gest_video:"video",gest_note:"nota",
+      gest_rapportini:"giornata",gest_operatore_documenti:"documento della persona",gest_pagamenti:"pagamento registrato",gest_acquisti:"acquisto",gest_foto:"foto o documento",gest_video:"video",gest_note:"nota",gest_compiti:"lavoro da fare",
       gest_fattura_lavori:"collegamento fattura-lavoro",gest_lavoro_mezzi:"mezzo usato",
       gest_carte_movimenti:"movimento della carta",gest_rifornimenti:"rifornimento",
       gest_sal:"stato di avanzamento",gest_sal_righe:"riga dello stato di avanzamento",
@@ -1146,7 +1151,7 @@
           UNA domanda sola che dice cosa se ne va. */
        /* 19 nov 2026 — anche foto e video del lavoro: prima bisognava andarli a
           cercare in Galleria uno per uno. I file se ne vanno col secondo giro. */
-       && prova.vivi.every(function(v){return ["gest_ore","gest_spese","gest_rapportini","gest_foto","gest_video"].indexOf(v.tabella)>=0;})){
+       && prova.vivi.every(function(v){return ["gest_ore","gest_spese","gest_rapportini","gest_foto","gest_video","gest_compiti"].indexOf(v.tabella)>=0;})){
       if(!(await gconfirm("Eliminare \u00ab"+x.nome+"\u00bb per sempre?\n\nHa ancora dentro:\n"
         +cestElenco(prova.vivi)+"\n\n"
         /* 19 nov 2026 — con una cosa sola «Se ne vanno anche loro» stonava */

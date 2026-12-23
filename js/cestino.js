@@ -135,7 +135,9 @@
        sql/noleggio-fatture.sql. Una fattura buttata per sbaglio non e' una
        riga qualsiasi: si porta dietro il numero, e un numero saltato in
        mezzo alla numerazione e' una domanda del commercialista. */
-    "nol_fatture"
+    "nol_fatture",
+    /* 23 dic 2026 — i lavori da fare mandati alla squadra (js/gest-cantiere.js) */
+    "gest_compiti"
   ];
 
   var COL = "eliminato_il";

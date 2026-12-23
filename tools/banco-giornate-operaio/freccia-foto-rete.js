@@ -11,7 +11,7 @@ const via=async p=>{await p.waitForTimeout(700);await p.evaluate(()=>history.bac
  v("chiede solo le colonne che servono",sel&&!/\*|importo|fatt_|num_fatt|_fatt_/.test(sel)&&/dove_geo/.test(sel),sel);
 
  console.log("\nFreccia del telefono");
- await p.click('[data-oh="lavori"]');await p.waitForTimeout(400);await p.click(".op-card .op-apri");await p.waitForTimeout(1200);
+ await p.click('[data-oh="lavori"]');await p.waitForTimeout(400);await p.click('#op-lista [data-cn="apri"]');await p.waitForTimeout(1200);
  v("il lavoro è aperto",await su(p,"#view-lavoro"));
  await p.click("#lv-foto-capo img");await p.waitForTimeout(300);v("la foto del capo si apre grande",await su(p,"#op-fg"));
  v("2 foto nel gruppo",/1 di 2/.test(await p.t("#op-fg")),await p.t("#op-fg"));await p.click('[data-fg="1"]');v("la prossima",/2 di 2/.test(await p.t("#op-fg")));

@@ -112,21 +112,9 @@ function opVaiScheda(s){
 let _opGiro=0;
 async function opRender(){
   const giro=++_opGiro;   /* 22 dic 2026: un giro vecchio, finito tardi, rimetteva l'elenco di prima */
-  const box=document.getElementById("op-lista");if(!box)return;
-  const vivi=(LAVORI||[]).filter(l=>!opVecchio(l));
-  /* rossi in cima, poi verdi; dentro ogni gruppo per data */
-  vivi.sort((a,b)=>(opFatto(a)-opFatto(b))||String(a.data_prevista||"").localeCompare(String(b.data_prevista||"")));
-  const nRossi=vivi.filter(l=>!opFatto(l)).length;
-  const sub=document.getElementById("op-sub");
-  if(sub)sub.textContent=vivi.length?(nRossi?(nRossi+(nRossi===1?" lavoro da fare":" lavori da fare")):"Tutto fatto"):"";
-  box.innerHTML=vivi.length?vivi.map(l=>opCard(l,null)).join("")+opBtnNuovo():'<div class="empty-state">'+(MIO.lavoriKo?"Manca la rete: non riesco a leggere i lavori.":etic("Il capo non ti ha ancora dato lavori: quando lo fa, li trovi qui."))+'</div>'+opBtnNuovo();
-  opLegaCard(box);
-  try{
-    const m=await opConta();
-    if(giro!==_opGiro)return;
-    box.innerHTML=vivi.length?vivi.map(l=>opCard(l,m)).join("")+opBtnNuovo():box.innerHTML;
-    opLegaCard(box);
-  }catch(_){}
+  /* 23 dic 2026 — l'elenco e' «Cantiere»: Oggi, Domani, Tutti (js/op-cantiere.js) */
+  if(window.opCantiere)await opCantiere.disegna();
+  if(giro!==_opGiro)return;
   const arc=document.getElementById("op-n-arch");
   if(arc){const n=(LAVORI||[]).filter(opVecchio).length;arc.textContent=n?"("+n+")":"";}
   if(opScheda==="foto")opRenderFoto();

@@ -18,9 +18,9 @@ function opFotografa(){
   if(!MIO.uid||!MIO.impresaId||MIO.lavoriKo)return;
   try{ localStorage.setItem(OP_FOTOGRAFIA,JSON.stringify({uid:MIO.uid,quando:Date.now(),
     mio:{impresaId:MIO.impresaId,operatoreId:MIO.operatoreId,nome:MIO.nome,permessi:MIO.permessi,ruolo:MIO.ruolo||null,tipoStudio:MIO.tipoStudio||null},
-    lavori:LAVORI,clienti:CLIENTI})); }catch(e){}
+    lavori:LAVORI,clienti:CLIENTI,compiti:OP_COMPITI})); }catch(e){}
 }
-function opDimentica(){ try{localStorage.removeItem(OP_FOTOGRAFIA);localStorage.removeItem("tmb_oggi_v1");}catch(e){} }
+function opDimentica(){ try{localStorage.removeItem(OP_FOTOGRAFIA);localStorage.removeItem("tmb_oggi_v1");}catch(e){} if(window.opCantiere)opCantiere.dimentica(); }
 /* true = app aperta con la fotografia */
 function opDallaFotografia(uid){
   const chi=opAccessoSulTelefono(); if(!chi||(uid&&uid!==chi))return false;
@@ -28,7 +28,7 @@ function opDallaFotografia(uid){
   if(!f||f.uid!==chi||!f.mio||!f.mio.impresaId)return false;
   Object.assign(MIO,f.mio,{uid:chi});
   if(!qualcosaDaVedere())return false;
-  LAVORI=f.lavori||[]; CLIENTI=f.clienti||{};
+  LAVORI=f.lavori||[]; CLIENTI=f.clienti||{}; OP_COMPITI=f.compiti||[];
   adattaParole();
   $("#hd-name").textContent=MIO.nome||"Operatore";
   renderNav();

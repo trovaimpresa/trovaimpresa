@@ -97,7 +97,7 @@ $("#btn-back").onclick=()=>{renderCal();renderDay();show("agenda");};
    foto» come immagini rotte. Adesso solo foto vere e non nel Cestino. */
 const OP_TIPI_FOTO=["da_fare","fatto","lavoro"];
 async function caricaFoto(lavoroId){
-  const {data}=await sb.from("gest_foto").select("storage_path,tipo,created_at").eq("lavoro_id",lavoroId).in("tipo",OP_TIPI_FOTO).is("eliminato_il",null).order("created_at",{ascending:false});
+  const {data}=await sb.from("gest_foto").select("storage_path,tipo,created_at").eq("lavoro_id",lavoroId).is("compito_id",null)   /* 23 dic 2026: quelle dei lavori da fare stanno in «Cantiere», ognuna col suo */.in("tipo",OP_TIPI_FOTO).is("eliminato_il",null).order("created_at",{ascending:false});
   const capo=$("#lv-foto-capo"), fin=$("#lv-foto"), corso=$("#lv-foto-corso");
   capo.innerHTML="";fin.innerHTML="";if(corso)corso.innerHTML="";
   const rows=data||[];

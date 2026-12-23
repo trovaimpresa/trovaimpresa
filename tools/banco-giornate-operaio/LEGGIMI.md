@@ -8,6 +8,7 @@ App vera (`gestionale-operatore.html`) e pagina vera del capo, con un database f
     CHROME=<chrome> node tools/banco-giornate-operaio/freccia-foto-rete.js
     CHROME=<chrome> node tools/banco-giornate-operaio/avvisi.js [server]
     CHROME=<chrome> node tools/banco-giornate-operaio/password.js
+    CHROME=<chrome> node tools/banco-giornate-operaio/cantiere.js [server]
 
 Servono in /home/claude/lib: `playwright@1.63.0 @supabase/supabase-js jspdf@2.5.1`.
 Le foto vanno in `/tmp/foto-giornate` (o in `FOTO=`).

@@ -123,8 +123,8 @@
       V.push({ k: "giornate", ic: "giornate", t: "Le mie giornate", s: tot ? tot.textContent.trim() + " questo mese" : "Il mese" });
     }
     if (vede(tab("lavori"))) {
-      var sub = $("#op-sub"), st = sub ? sub.textContent.trim() : "";
-      V.push({ k: "lavori", ic: "lavori", t: "Lavori", s: st || "Da fare e fatti" });
+      /* 23 dic 2026 — «Cantiere» (js/op-cantiere.js) al posto di «Lavori»: il numero sono quelli di oggi */
+      V.push({ k: "lavori", ic: "lavori", t: window.opCantiere ? opCantiere.nome() : "Lavori", n: window.opCantiere ? opCantiere.quanti() || "" : "", s: "Da fare e fatti" });
     }
     if (vede(tab("mezzi"))) V.push({ k: "mezzi", ic: "mezzi", t: "Mezzi", s: "Prendi e riporta" });
     if (vede($("#btn-rapido"))) V.push({ k: "spese", ic: "spese", t: "Spese e bolle", s: "Scontrini e bolle del materiale" });
@@ -185,12 +185,14 @@
     B.classList.toggle("oh-sez", !!sez);
     B.classList.toggle("oh-sez-giornate", sez === "giornate");
     B.classList.toggle("oh-sez-altro", sez === "altro");
+    if (sez !== "lavori" && window.opCantiere) opCantiere.casa();
+    B.classList.toggle("oh-sez-lavori", sez === "lavori");
     B.classList.toggle("oh-sez-mezzi", sez === "mezzi");   /* 22 dic 2026 — js/op-mezzi.js */
     B.classList.toggle("oh-sez-emilia", sez === "emilia");   /* 11 dic 2026 — js/op-emilia.js */
     var alt = $("#oh-altro"); if (alt) alt.style.display = sez === "altro" ? "" : "none";
     var b = $("#oh-back");
     if (b && sez) {
-      var nomi = { giornate: "Le mie giornate", lavori: "Lavori", mezzi: "Mezzi", chat: "Chat col capo", foto: "Foto", altro: "Altro", preventivi: "Preventivi", archivio: "Lavori vecchi" };
+      var nomi = { giornate: "Le mie giornate", lavori: window.opCantiere ? opCantiere.nome() : "Lavori", mezzi: "Mezzi", chat: "Chat col capo", foto: "Foto", altro: "Altro", preventivi: "Preventivi", archivio: "Lavori vecchi" };
       b.innerHTML = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>';
       var tt = $("#oh-tit-t");
       if (tt && sez === "emilia") tt.innerHTML = '<span class="ope-faccia"></span>Emilia';
@@ -198,6 +200,7 @@
     }
     if (!sez) disegna();
     if (sez === "giornate") { mgBox(); speseMese(); }
+    if (sez === "lavori" && window.opCantiere) opCantiere.disegna();
     if (sez === "giornate" || sez === "lavori") bozzeDisegna();
     window.scrollTo(0, 0);
   }
@@ -546,6 +549,9 @@
       /* 22 dic 2026 — il link «Il capo ti ha scritto» (?chat=1) apriva la prima pagina */
       if (/[?&]chat=/.test(location.search) && vede(tab("chat"))) apri("chat");
       /* 23 dic 2026 — l'avviso «Il capo ha approvato / scartato la giornata» apre quel giorno */
+      /* 23 dic 2026 — gli avvisi di «Cantiere»: ?cantiere=domani, o il lavoro */
+      var cq = (location.search.match(/[?&]cantiere=([\w-]+)/) || [])[1];
+      if (cq && window.opCantiere && vede(tab("lavori"))) { apri("lavori"); opCantiere.vai(cq); }
       var gq = (location.search.match(/[?&]giornata=(\d{4}-\d{2}-\d{2})/) || [])[1];
       if (gq && window.mgVai && typeof puo === "function" && (puo("lavori") || puo("rapportini"))) { apri("giornate"); window.mgVai(gq); }
       /* il numerino dei messaggi si aggiorna anche se la casa resta aperta */

@@ -186,10 +186,12 @@
       /* 19 nov 2026 — created_at: in cima le ULTIME caricate (regola di Alex).
          Prima non c'era nessun ordine: le foto uscivano come capitava, e dopo
          un «Rimetti a posto» dal Cestino cambiavano di posto. */
-      sb.from("gest_foto").select("id,lavoro_id,storage_path,tipo,operatore,created_at").eq("user_id",sbUid),
+      sb.from("gest_foto").select("id,lavoro_id,compito_id,storage_path,tipo,operatore,created_at").eq("user_id",sbUid),
       sb.from("gest_video").select("id,lavoro_id,storage_path,tipo,operatore,created_at").eq("user_id",sbUid),
-      sb.from("gest_lavori").select("id,descrizione,data_prevista").eq("user_id",sbUid).eq("mestiere_id",curMestiere())
+      sb.from("gest_lavori").select("id,descrizione,data_prevista").eq("user_id",sbUid).eq("mestiere_id",curMestiere()),
+      sb.from("gest_compiti").select("id,testo").eq("user_id",sbUid).limit(1000)
     ]);
+    const _comp={}; ((_rG[3]&&_rG[3].data)||[]).forEach(c=>{_comp[c.id]=_cantrTit(c.testo);});   /* 23 dic 2026: i lavori da fare di «Cantiere» */
     /* 12 nov 2026 — regola 20: senza rete non si dice «Nessuna foto» */
     if(letturaKo(_rG[0],_rG[2])){listaNonLetta(box,"le foto","galleria");return;}
     const [{data:foto},{data:video},{data:lavori}]=_rG;
@@ -273,7 +275,12 @@
           /* 24 nov 2026 (giro dello studio) — dalla Galleria si apre la pratica/il lavoro */
           + (k?'<button type="button" class="btn gal-pdf gal-apri" data-action="edit-job" data-id="'+esc(k)+'">'+(ruoloUtente==='professionista'?'Apri la pratica ›':'Apri il lavoro ›')+'</button>':"")
           + '</div><div class="thumbs">';
-      arr.forEach(({x,kind})=>{
+      /* 23 dic 2026 (Alex) — le foto di un lavoro da fare NON si mischiano con le altre:
+         prima quelle del cantiere, poi ogni lavoro col suo titolo */
+      const pz=new Map([["",[]]]);
+      arr.forEach(o=>{const c=o.kind==="foto"&&_comp[o.x.compito_id]?o.x.compito_id:"";if(!pz.has(c))pz.set(c,[]);pz.get(c).push(o);});
+      pz.forEach((l,c)=>{ if(c)html+='</div><div class="gal-lavoro">'+esc(_comp[c])+'</div><div class="thumbs">';
+      l.forEach(({x,kind})=>{
         const q=quando(x), tag=(x.tipo==="lavoro"?"In corso":_galTag(q)), tcls=q==="prima"?"prima":"dopo";
         const op=galNomeOp(x.operatore);
         galInfo[x.id]={kind,lav:lavName[k]||"",tag,op,quando:x.created_at||"",path:x.storage_path||""};
@@ -289,7 +296,7 @@
               + (op?'<span class="thop">'+esc(op)+'</span>':"")
               + '<button class="thdel" data-action="gal-del-video" data-id="'+esc(x.id)+'" title="Elimina">×</button></div>';
         }
-      });
+      }); });
       html+='</div></div>';
     });
     box.style.display="block";

@@ -212,6 +212,7 @@ formazione, legge con fatica → risposte corte, passi numerati, numeri tra →�
 - **Emilia segretaria («Chiedi all'AI», lettere)**: dopo ogni cambio a `ai-cantiere` (`domanda_fisco`, `spiega_lettera`, REGOLE) o a `fiContesto` in `js/gest-fisco-ai.js` si rifà il banco `tools/banco-emilia-segretaria/` (100 domande, LEGGIMI.md) e si LEGGONO le risposte.
 - **Controllo di Emilia del lunedì** (21 dic 2026): 30 domande fisse ogni lunedì (gestionale, app operai, segretaria), email ad Alex SOLO se peggiora (`tools/controllo-emilia/LEGGIMI.md`). `globalThis.__EMILIA_FINTO_SB` in `chat-gestionale.mjs`/`emilia-operaio.mjs` serve solo lì: non toglierlo.
 - **App operaio senza rete** (23 dic 2026): `sw-operaio.js` tiene pagina e file sul telefono; un js nuovo va messo nella pagina, un dato nuovo che serve all'avvio in `opFotografa()` (`js/op-senza-rete.js`). Banco `tools/banco-giornate-operaio/freccia-foto-rete.js`.
+- **«Cantiere»** (23 dic 2026): lavori da fare mandati alla squadra, `gest_compiti` + `gest_foto.compito_id`; capo `js/gest-cantiere.js`, operaio `js/op-cantiere.js` (solo funzioni del database, mai la tabella), avviso delle 19 `avviso-domani.js`. Banco `tools/banco-giornate-operaio/cantiere.js`.
 - Netlify taglia una function a **→30← s** (504): lavori lunghi a pezzi (es. prezzi AI a 20 righe) o background.
 
 **Database (Supabase)**
@@ -246,7 +247,7 @@ formazione, legge con fatica → risposte corte, passi numerati, numeri tra →�
 **Imprese e artigiani** (menu, 16 dic: Riepilogo · **Emilia segretaria** (linguette
 Fa da sola · Farsi pagare · Le tue tasse · Quanto ti resta · Chiedi all'AI = ex
 Segretaria + Contabilità) · **Emilia assistenza** (la chat: se non sa, prende in carico → supporto_messaggi, la risposta torna in chat; «Chiedi una funzione» e «Assistenza diretta» tolte dal menu) · **Preventivi** (linguette Preventivi · Richieste dal sito ·
-Computo · Capitolato) · **Lavori** (linguette Lavori · Acconti) · Fatture · Clienti ·
+Computo · Capitolato) · **Lavori** (linguette Lavori · Cantiere · Acconti) · Fatture · Clienti ·
 Calendario · Chat con AI · Squadra e agenda · Mezzi e attrezzature · Prezzario ·
 Scadenze e promemoria · Giornate · Carte · Fornitori · Report · Galleria · Mappa · Cestino.
 Gruppi di linguette in `js/gest-studio-unite.js` (`gruppi()`, 13 dic 2026))

@@ -94,6 +94,9 @@
 /js/gest-bordo-blu.js
   Cache-Control: public, max-age=31536000, immutable
 
+/js/gest-cantiere.js
+  Cache-Control: public, max-age=31536000, immutable
+
 /js/gest-capitolato.js
   Cache-Control: public, max-age=31536000, immutable
 

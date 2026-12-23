@@ -34,3 +34,11 @@
 ## 23 dic 2026, «Password dimenticata?»
 - `gestionale-invito.html` (solo in «Accedi»): `resetPasswordForEmail` verso `reset-password.html`, come le imprese. Gli errori dell'accesso ora sono in italiano (`inItaliano`).
 - `reset-password.html` riconosce l'operaio (segno `ti_reset_da` sul telefono, o in una squadra senza impresa sua) e alla fine lo manda in `gestionale-operatore.html`, non nell'accesso delle imprese.
+
+## 23 dic 2026, «Cantiere» e «Domani» (foto approvate da Alex)
+- Prima: un lavoro = un operaio e una descrizione; l'operaio segnava solo «fatto»; foto tutte insieme nel lavoro. Ora un cantiere (`gest_lavori`) ha tanti lavori da fare (`gest_compiti`: testo, giorno, persone, stato) e ogni foto sa di quale lavoro è (`gest_foto.compito_id`). Sql `sql/2026-12-23-cantiere-lavori-da-fare.sql`.
+- Operaio: il riquadro «Lavori» è diventato «Cantiere» (allo studio «Pratiche»), `js/op-cantiere.js`. Oggi = di oggi + rimasti indietro; Domani; Tutti. I lavori dati alla vecchia maniera restano, con gli stessi pulsanti (scrivono `gest_lavori.stato`). La pagina vecchia del lavoro (rapportino, chat, video) si apre da lì.
+- L'operaio non legge la tabella: `gest_compiti_miei` (niente importi), `gest_compito_segna`, `gest_compito_foto_togli` (solo le sue; vanno nel Cestino del capo). Senza rete iniziato/finito restano in `op_cantiere_coda_v1` con l'ora vera.
+- Capo: linguetta «Cantiere» in Lavori (allo studio «Da fare»), `js/gest-cantiere.js`. In «Domani» c'è «Senza lavoro domani: …». Cestino: il lavoro va e torna con le sue foto. Galleria: le foto divise per lavoro.
+- Avvisi: `avviso-squadra.js` tipi `compito` (a ogni persona scelta; di fila = un suono) e `compito_fatto` (iniziato muto, finito suona). `avviso-domani.js` ogni sera alle 19 italiane, domenica compresa: un avviso a testa.
+- NON messo nel gestionale noleggio (ha consegne, non cantieri).

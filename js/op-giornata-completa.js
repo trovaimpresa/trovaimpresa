@@ -126,7 +126,9 @@
     try { localStorage.setItem(POSTI, JSON.stringify({ op: MIO.operatoreId, l: l.slice(0, 3) })); } catch (x) {}
   }
   function postiHTML() {
-    var l = posti(); if (!l.length) return "";
+    /* prima i cantieri di oggi mandati dal capo (js/op-cantiere.js), poi gli ultimi posti */
+    var l = (window.opCantiere ? opCantiere.posti() : []).concat(posti()).filter(function (x, i, t) { return t.findIndex(function (y) { return y.toLowerCase() === x.toLowerCase(); }) === i; }).slice(0, 4);
+    if (!l.length) return "";
     return '<div class="gc-posti">' + l.map(function (x) { return '<button type="button" data-gc="posto" data-p="' + e(x) + '"' + (x === GC.dove ? ' class="on"' : '') + '>' + e(x) + '</button>'; }).join("") + '</div>';
   }
   function bolleHTML() {
