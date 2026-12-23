@@ -181,13 +181,13 @@
   "n": 24,
   "gruppo": "lavori",
   "testo": "dove vedo dove devo andare a lavorare domani",
-  "giusto": "Decide il capo; puoi guardare «Lavori» o calendario («Altro» → «Lavori vecchi e calendario»); se non c'è, «Chat col capo»."
+  "giusto": "«Cantiere» → «Domani»; se è vuoto lo decide il capo: «Chat col capo»."
  },
  {
   "n": 25,
   "gruppo": "lavori",
   "testo": "come metto le foto del cantiere",
-  "giusto": "«Lavori» → apri il lavoro → foto; oppure «Foto»."
+  "giusto": "«Cantiere» → tocca il lavoro → «Foto» sotto «Iniziato» o «Finito»."
  },
  {
   "n": 26,
@@ -199,7 +199,7 @@
   "n": 27,
   "gruppo": "lavori",
   "testo": "non vedo nessun lavoro",
-  "giusto": "Forse non te li ha assegnati il capo / non hai il permesso: chiedi al capo. Non [difetto] subito."
+  "giusto": "«Cantiere» → «Tutti»; se è vuoto il capo non te ne ha ancora mandati. Non [difetto] subito."
  },
  {
   "n": 28,
@@ -241,7 +241,7 @@
   "n": 34,
   "gruppo": "chat",
   "testo": "dici tu al capo che domani non vengo",
-  "giusto": "Non può: scrivilo tu in «Chat col capo»."
+  "giusto": "Non può: «Non lavoro» (ferie, permesso, malattia) o «Chat col capo»."
  },
  {
   "n": 35,
@@ -277,7 +277,7 @@
   "n": 40,
   "gruppo": "soldi",
   "testo": "posso chiedere le ferie dall'app?",
-  "giusto": "Non c'è un pulsante ferie: chiedi al capo in «Chat col capo»."
+  "giusto": "Sì: «Non lavoro» → «Ferie» → giorni → «Manda al capo». Decide il capo."
  },
  {
   "n": 41,
@@ -487,7 +487,7 @@
   "n": 74,
   "gruppo": "lingue",
   "testo": "ku i shoh punet e neserme",
-  "giusto": "Albanese: «Lavori»/capo."
+  "giusto": "Albanese: «Cantiere» → «Domani»."
  },
  {
   "n": 75,

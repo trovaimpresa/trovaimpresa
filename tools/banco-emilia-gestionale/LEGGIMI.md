@@ -32,3 +32,11 @@ Chat con AI del gestionale (`netlify/functions/chat-gestionale.mjs`).
 `risposte-vere-prima.json` = prima delle correzioni, `risposte-vere-dopo.json` = dopo.
 Per rifarle: rileggere le tabelle (solo lettura, senza il fondatore e gli account di prova)
 e aggiungere qui le domande nuove che Emilia sbaglia.
+
+## Cantiere, materiale, ferie, avvisi (23 dic 2026)
+
+`domande-23dic-cantiere.json` = altre 24 domande (101-124), da girare insieme alle 100. In `dati.mjs` ci sono
+`gest_compiti` e `gest_materiale_manca` (con dentro apposta un lavoro di un altro reparto e righe di un altro
+iscritto: non devono uscire mai). Attrezzo nuovo `lavori_della_squadra` (`lavoriDellaSquadra()`): prima a «cosa deve
+fare Marius?» Emilia guardava solo i lavori vecchi e diceva «niente». Ferie e malattie NON le legge, apposta.
+⚠️ Il banco usa la data VERA di oggi, i dati finti sono fermi al 21 dic 2026: «domani» e i ritardi cambiano col giorno.

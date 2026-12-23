@@ -117,6 +117,21 @@ export function tabelle() {
       { user_id: U, mestiere_id: M1, carta_id: id('a', 1), nome: 'Carta carburante Q8', stato: 'attiva', saldo: -163.4 },
       { user_id: U, mestiere_id: M1, carta_id: id('a', 2), nome: 'Carta aziendale BPER', stato: 'attiva', saldo: 1250 }
     ],
+    /* 23 dic 2026 — «Cantiere» e «Materiale» (oggi nel banco = lunedì 21 dic 2026) */
+    gest_compiti: [
+      { id: id('4c', 1), user_id: U, eliminato_il: null, lavoro_id: lav.bagno, testo: 'Fugare le piastrelle del bagno. Fuga grigio chiaro.', giorno: '2026-12-21', persone: [op.marius], stato: 'iniziato', iniziato_il: '2026-12-21T07:10:00Z', finito_il: null, finito_da: null },
+      { id: id('4c', 2), user_id: U, eliminato_il: null, lavoro_id: lav.facciata, testo: 'Montare il ponteggio lato strada', giorno: '2026-12-22', persone: [op.luca, op.ahmed], stato: 'da_fare', iniziato_il: null, finito_il: null, finito_da: null },
+      { id: id('4c', 3), user_id: U, eliminato_il: null, lavoro_id: lav.bagno, testo: 'Montare il box doccia', giorno: '2026-12-18', persone: [op.ahmed], stato: 'da_fare', iniziato_il: null, finito_il: null, finito_da: null },
+      { id: id('4c', 4), user_id: U, eliminato_il: null, lavoro_id: lav.bagno, testo: 'Portare via le macerie', giorno: '2026-12-19', persone: [op.ahmed], stato: 'finito', iniziato_il: '2026-12-19T07:00:00Z', finito_il: '2026-12-19T10:40:00Z', finito_da: op.ahmed },
+      { id: id('4c', 5), user_id: U, eliminato_il: null, lavoro_id: lav.caldaia, testo: 'Altro reparto: non si deve vedere', giorno: '2026-12-21', persone: [op.luca], stato: 'da_fare', iniziato_il: null, finito_il: null, finito_da: null },
+      { id: id('4c', 6), user_id: ALTRO, eliminato_il: null, lavoro_id: id('1', 99), testo: 'Compito segreto altrui', giorno: '2026-12-21', persone: [], stato: 'da_fare', iniziato_il: null, finito_il: null, finito_da: null }
+    ],
+    gest_materiale_manca: [
+      { id: id('4d', 1), user_id: U, eliminato_il: null, lavoro_id: lav.bagno, testo: '10 sacchi di colla', urgente: false, operatore_id: op.ahmed, created_at: '2026-12-21T06:50:00Z', preso_il: null },
+      { id: id('4d', 2), user_id: U, eliminato_il: null, lavoro_id: lav.bagno, testo: '2 tubi di silicone', urgente: true, operatore_id: op.marius, created_at: '2026-12-21T07:30:00Z', preso_il: null },
+      { id: id('4d', 3), user_id: U, eliminato_il: null, lavoro_id: null, testo: 'dischi per il flessibile', urgente: false, operatore_id: op.luca, created_at: '2026-12-18T07:30:00Z', preso_il: '2026-12-19T07:00:00Z' },
+      { id: id('4d', 4), user_id: ALTRO, eliminato_il: null, lavoro_id: null, testo: 'Materiale segreto altrui', urgente: true, operatore_id: null, created_at: '2026-12-21T07:30:00Z', preso_il: null }
+    ],
     gest_ore: [
       { id: id('b', 1), ...base(M1), data: '2026-12-15', ore: 8, operatore_id: op.luca, lavoro_id: lav.bagno },
       { id: id('b', 2), ...base(M1), data: '2026-12-15', ore: 8, operatore_id: op.ahmed, lavoro_id: lav.bagno },

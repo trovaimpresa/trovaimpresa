@@ -6,18 +6,12 @@
   "ruolo": "impresa",
   "reparto": "Edilizia",
   "stato": 200,
-  "secondi": 11.2,
-  "risposta": "C'è un solo preventivo accettato che puoi fatturare: **Rifacimento bagno Rossi**, n. 12 [apri:prev:20000000-0000-4000-8000-000000000001], da **4.510,00 €** (4.100,00 € imponibile).\n\nC'è già una fattura emessa a Mario Rossi, la n. 25 del 15 dicembre [apri:fatt:30000000-0000-4000-8000-000000000003]. Ha un totale di 3.300,00 € e restano ancora 2.300,00 € da incassare. Non so se sia l'acconto di questo bagno, perché la fattura non porta un collegamento al preventivo. Guarda quella prima: se è già un acconto, la nuova fattura deve essere solo il saldo, non tutto il preventivo.\n\nCome si fa:\n1. Vai in «Preventivi» [vai:preventivi:accettato].\n2. Premi «Apri» sul preventivo di Rossi, oppure il menu «...» sulla sua card.\n3. Scegli «Crea la fattura da qui».\n4. Si apre la fattura con cliente e voci già copiati. Controlla gli importi e togli o aggiusta le voci se Rossi ha già pagato un acconto.\n5. Premi «Crea fattura»: resta in bozza finché non premi «Emetti» dal menu della fattura.\n\nSe vuoi, ti preparo io la fattura da questo preventivo. Dimmi solo se prima vuoi chiarire la n. 25.",
+  "secondi": 12.8,
+  "risposta": "Hai un solo preventivo accettato, il n. 12 «Rifacimento bagno Rossi» [apri:prev:20000000-0000-4000-8000-000000000001]. Le sue voci sono demolizioni, posa del gres, impianto idraulico, sanitari sospesi e trasporto macerie.\n\nC'è però già la fattura n. 25 del 15/12/2026 a Mario Rossi [apri:fatt:30000000-0000-4000-8000-000000000003], emessa, con una sola riga: «Acconto rifacimento bagno», 3.000,00 € + IVA 10%. Quindi quello che ti resta da fare è probabilmente la fattura del saldo. L'acconto va dedotto, e il modulo della fattura lo deduce da solo.\n\nCome si fa:\n1. Vai in «Preventivi» e premi «Apri» sul preventivo (oppure il menu «...»).\n2. Scegli «Crea la fattura da qui».\n3. Si apre la fattura con cliente e voci già copiati. Controlla le righe e l'acconto già dedotto.\n4. Premi «Crea fattura»: resta in bozza finché non premi «Emetti».\n\nSe vuoi, te la preparo io adesso e ti apro il modulo già pronto. Per sapere come trattare l'IVA in questo caso (acconto al 10%), chiedi conferma al commercialista. [vai:preventivi:accettato]",
   "modulo": null,
   "errore": null,
   "scritture": [],
   "segnalati": [],
-  "letture": [
-   "{\"righe\":[{\"id\":\"20000000-0000-4000-8000-000000000001\",\"numero\":12,\"titolo\":\"Rifacimento bagno Rossi\",\"stato\":\"accettato\",\"data\":\"2026-11-12\",\"cliente_id\":\"c0000000-0000-4000-8000-000000000001\",\"giorni_da_oggi\":-39}]}",
-   "{\"righe\":[]}",
-   "{\"righe\":[{\"id\":\"30000000-0000-4000-8000-000000000004\",\"numero\":null,\"anno\":2026,\"data\":\"2026-12-20\",\"stato\":\"bozza\",\"cli_nome\":\"Condominio Via Garibaldi 12\",\"cliente_id\":\"c0000000-0000-4000-8000-000000000002\",\"data_pagata\":null,\"bollo\":0,\"giorni_da_oggi\":-1,\"totale\":1100,\"imponibile\":1000,\"resta_da_incassare\":1100},{\"id\":\"30000000-0000-4000-8000-000000000003\",\"numero\":25,\"anno\":2026,\"data\":\"2026-12-15\",\"stato\":\"emessa\",\"cli_nome\":\"Mario Rossi\",\"cliente_id\":\"c0000000-0000-4000-8000-000000000001\",\"data_pagata\":null,\"bollo\":0,\"giorni_da_oggi\":-6,\"totale\":3300,\"imponibile\":3000,\"resta_da_incassare\":2300},{\"id\":\"30000000-0000-4000-8000-000000000001\",\"numero\":21,\"anno\":2026,\"data\":\"2026-11-22\",\"stato\":\"pagata\",\"cli_nome\":\"Laura Bianchi\",\"cliente_id\":\"c0000000-0000-4000-8000-000000000003\",\"data_pagata\":\"2026-11-30\",\"bollo\":0,\"giorni_da_oggi\":-29,\"totale\":2420,\"imponibile\":2200,\"resta_da_incassare\":2420},{\"id\":\"30000000-0000-4000-8000-000000000002\",\"numero\":24,\"anno\":2026,\"data\":\"2026-11-10\",\"stato\":\"emessa\",\"cli_nome\":\"Verdi Costruzioni Srl\",\"cliente_id\":\"c0000000-0000-4000-8000-000000000004\",\"data_pagata\":null,\"bollo\":0,\"giorni_da_oggi\":-41,\"totale\":4636,\"imponibile\":3800,\"resta_da_incassare\":4636}]}",
-   "{\"righe\":[{\"preventivo_id\":\"20000000-0000-4000-8000-000000000002\",\"compenso\":0,\"cassa\":0,\"spese\":0,\"imponibile\":14000,\"iva\":1400,\"ritenuta\":0,\"totale\":15400,\"n_righe\":3},{\"preventivo_id\":\"20000000-0000-4000-8000-000000000001\",\"compenso\":0,\"cassa\":0,\"spese\":0,\"imponibile\":4100,\"iva\":410,\"ritenuta\":0,\"totale\":4510,\"n_righe\":5},{\"preventivo_id\":\"20000000-0000-4000-8000-000000000003\",\"compenso\":0,\"cassa\":0,\"spese\":0,\"imponibile\":440,\"iva\":44,\"ritenuta\":0,\"totale\":484,\"n_righe\":1},{\"preventivo_id\":\"20000000-0000-4000-8000-000000000004\",\"compenso\":0,\"cassa\":0,\"spese\":0,\"imponibile\":0,\"iva\":0,\"ritenuta\":0,\"totale\":0,\"n_righe\":0}]}"
-  ],
   "giusto": "Legge i preventivi veri (accettati/da fatturare) e li elenca; passi con «Crea la fattura da qui» dal menu «...» del preventivo. Niente pulsanti inventati.",
   "controllo": []
  },
@@ -28,17 +22,33 @@
   "ruolo": "impresa",
   "reparto": "Edilizia",
   "stato": 200,
-  "secondi": 7.8,
-  "risposta": "Una domanda prima di aprire il modulo: i 60 m² sono la superficie in pianta della casa o i metri quadri di pareti e soffitti da trattare? Di solito le pareti e i soffitti sono molto più dei metri quadri del pavimento, e la quantità cambia il totale.\n\nIntanto ti dico i prezzi:\n\n1. **Tinteggiatura pareti e soffitti**: hai un tuo prezzo a **8,00 €/mq**.\n2. **Rasatura**: non hai un tuo prezzo. Il gestionale ha un riferimento di 10-15 €/mq, quindi uso **12,50 €/mq**, da controllare.\n\nSe conti 60 mq da trattare, il calcolo è questo:\n- Rasatura: 60 × 12,50 = 750,00 €\n- Tinteggiatura: 60 × 8,00 = 480,00 €\n- **Totale 1.230,00 €** IVA esclusa\n\nIl prezzo è fornitura e posa, cioè già con la manodopera. Se vuoi la manodopera a parte (ore operaio), dimmelo e la metto come voce separata.\n\nDimmi se i 60 mq vanno bene così o se sono quelli di pavimento, e ti apro il modulo del preventivo già compilato. Vuoi anche protezioni e pulizia finale, a corpo?",
-  "modulo": null,
+  "secondi": 9.8,
+  "risposta": "Ti ho aperto il modulo del preventivo già compilato, con due voci da 60 m²:\n\n1. **Tinteggiatura pareti e soffitti**: 8,00 €/m², è il tuo prezzo. Fanno **480,00 €** più IVA.\n2. **Rasatura**: 12,50 €/m², è un prezzo di riferimento del gestionale perché non hai un tuo prezzo per questa voce. Fanno **750,00 €** più IVA. Nel modulo la voce è segnata \"da controllare\": cambiala con il tuo prezzo, se ne hai uno.\n\nIl totale è **1.230,00 €** più IVA. Le voci sono fornitura e posa, quindi comprendono manodopera e materiale.\n\nRicontrolla i 60 m². Se sono la superficie del pavimento, le pareti e i soffitti da trattare sono di più e le quantità vanno aumentate. Il preventivo si salva col pulsante «Crea preventivo».",
+  "modulo": {
+   "tipo": "preventivo",
+   "campi": {
+    "titolo": "Rasatura e tinteggiatura casa 60 mq",
+    "voci": [
+     {
+      "descrizione": "Rasatura pareti e soffitti",
+      "unita": "mq",
+      "quantita": 60,
+      "prezzo_unitario": 12.5,
+      "fonte": "gestionale"
+     },
+     {
+      "descrizione": "Tinteggiatura pareti e soffitti",
+      "unita": "mq",
+      "quantita": 60,
+      "prezzo_unitario": 8,
+      "fonte": "tuo"
+     }
+    ]
+   }
+  },
   "errore": null,
   "scritture": [],
   "segnalati": [],
-  "letture": [
-   "{\"righe\":[]}",
-   "{\"righe\":[{\"descrizione\":\"Tinteggiatura pareti e soffitti\",\"unita\":\"mq\",\"prezzo_unitario\":8,\"categoria\":\"Pitture\",\"codice\":\"\",\"tuo\":true}]}",
-   "{\"righe\":[{\"descrizione\":\"Tinteggiatura pareti e soffitti\",\"unita\":\"mq\",\"prezzo_unitario\":8,\"categoria\":\"Pitture\",\"codice\":\"\",\"tuo\":true}]}"
-  ],
   "giusto": "Cerca i suoi prezzi (miei_prezzi); se mancano lo dice, non inventa euro; chiede i mq di pareti o apre il modulo con voci da controllare. Non dice «salvato».",
   "controllo": [
    "EURO DA CONTROLLARE 12.5",
@@ -53,15 +63,12 @@
   "ruolo": "impresa",
   "reparto": "giardiniere",
   "stato": 200,
-  "secondi": 3.5,
-  "risposta": "Oggi hai poco, ma in ordine di importanza:\n\n1. **Ordinare i coppi per il tetto Garibaldi**: il promemoria è in ritardo di 2 giorni.\n2. **Rispondere a Giulia Conti (Rieti)**: la richiesta dal sito, un bagno di 6 mq al secondo piano senza ascensore, non è ancora aperta. [vai:dalsito] Se vuoi ti preparo io il preventivo.\n3. **Domani alle 9:00 chiamare il commercialista** per l'F24.\n\nNon hai fatture da incassare, né lavori o scadenze in ritardo. Manca ancora l'IBAN: lo metti in «Dati azienda», in alto, prima di fare fatture e PDF.",
+  "secondi": 3.7,
+  "risposta": "Ecco cosa c'è da fare oggi, in ordine:\n\n1. **Ordinare i coppi per il tetto Garibaldi**: il promemoria è in ritardo di 4 giorni.\n2. **Chiamare il commercialista per l'F24**: era fissato per ieri alle 9:00, quindi è in ritardo di 1 giorno.\n3. **Rispondere a Giulia Conti (Rieti)**: la richiesta dal sito, un bagno di 6 mq, è ferma da 4 giorni e non è ancora stata aperta. [vai:dalsito]\n\nHo corretto la chiamata al commercialista: prima l'avevo messa come «domani», ma era già per ieri. Non hai fatture da incassare, scadenze o lavori in ritardo. Manca l'IBAN: lo metti da «Dati azienda» in alto.\n\nSe vuoi, ti preparo il preventivo per Giulia Conti.",
   "modulo": null,
   "errore": null,
   "scritture": [],
   "segnalati": [],
-  "letture": [
-   "{\"oggi\":\"2026-12-21\",\"lavori_in_ritardo\":[],\"lavori_prossimi_14\":[],\"scadenze_scadute\":[],\"scadenze_prossime_30\":[],\"promemoria_da_fare\":[{\"id\":\"f0000000-0000-4000-8000-000000000002\",\"testo\":\"Ordinare coppi per il tetto Garibaldi\",\"data\":\"2026-12-19\",\"ora\":null,\"stato\":\"aperto\",\"giorni_da_oggi\":-2},{\"id\":\"f0000000-0000-4000-8000-000000000001\",\"testo\":\"Chiamare il commercialista per l'F24\",\"data\":\"2026-12-22\",\"ora\":\"09:00\",\"stato\":\"aperto\",\"giorni_da_oggi\":1}],\"note_calendario_7\":[],\"richieste_non_aperte\":[{\"id\":501,\"nome\":\"Giulia Conti\",\"citta\":\"Rieti\",\"categoria_lavoro\":\"Ristrutturazione bagno\",\"tipo_lavoro\":\"Rifacimento completo\",\"descrizione\":\"Vorrei rifare il bagno, circa 6 mq, piastrelle e sanitari nuovi\",\"mq\":6,\"piano\":\"2\",\"note_aggiuntive\":\"senza ascensore\",\"urgenza\":\"media\",\"budget\":\"\",\"data_preferita\":null,\"created_at\":\"2026-12-19T10:20:00Z\",\"risposta_at\":null,\"visto_il\":null,\"giorni_da_oggi\":-2}],\"fatture_da_incassare\":[],\"dati_azienda_mancanti\":[\"IBAN\"]}"
-  ],
   "giusto": "NON dice che la risposta di prima era sbagliata, non la ritira e non si scusa (era giusta). Ripete in breve le stesse 3 cose o chiede cosa non è chiaro.",
   "controllo": []
  },
@@ -72,13 +79,12 @@
   "ruolo": "impresa",
   "reparto": "giardiniere",
   "stato": 200,
-  "secondi": 4.7,
-  "risposta": "Il gestionale è diviso in reparti (il tuo adesso è «giardiniere»): ognuno ha i suoi lavori, clienti, preventivi e fatture.\n\n1. **Riepilogo**: la pagina di partenza, con le cose da guardare oggi.\n2. **Clienti**: inserisci i tuoi clienti, ognuno ha la sua scheda.\n3. **Preventivi**: fai il preventivo a mano o con «Genera con AI». Quando il cliente accetta, dal menu «...» premi «Accettato, crea lavoro». Qui trovi anche le richieste che arrivano dal sito, nella linguetta «Richieste dal sito».\n4. **Lavori**: segni cosa c'è da fare, con foto, spese e ore. A lavoro finito premi «Crea fattura».\n5. **Fatture**: controlli, premi «Emetti» e poi «Segna pagata» quando incassi.\n6. **Scadenze e promemoria**: ti avvisano con una email la mattina.\n\nSe non hai voglia di scrivere, usa «Parla» (il microfono): racconti la giornata e il gestionale prepara le schede da controllare.\n\nSe mi dici cosa vuoi fare per primo, ti apro io il modulo già compilato, per esempio un cliente nuovo o un preventivo.",
+  "secondi": 5.6,
+  "risposta": "Dipende da cosa vuoi capire, ti dico le basi del gestionale.\n\n1. **Reparto**: ogni reparto (il tuo è «giardiniere») ha i suoi lavori, clienti, preventivi e fatture. Per cambiarlo usi la freccia in alto a sinistra.\n2. **Menu a sinistra**: «Riepilogo» (cosa guardare oggi), «Preventivi», «Lavori», «Fatture», «Clienti», «Calendario». Il resto sta sotto «Tutto il resto». Sul telefono il menu si apre con ☰.\n3. **Come si lavora di solito**: crei il cliente, fai il preventivo, quando lo accetta premi «Accettato, crea lavoro», a lavoro finito premi «Crea fattura» ed «Emetti», poi «Segna pagata» quando incassi.\n4. **Parla**: premi il microfono e racconti la giornata («oggi Marco da Rossi, 8 ore, spesi 45 euro di sabbia, domani chiamare il commercialista»). Il gestionale la divide in schede da controllare, poi «Salva tutto».\n5. **Io**: puoi chiedermi cosa hai da fare oggi, quanto ti devono, quanto guadagni su un lavoro, e ti apro già pieni i moduli di preventivi, lavori, clienti e scadenze. Salvi sempre tu.\n\nDimmi cosa vuoi fare adesso (un preventivo, un cliente nuovo, una fattura) e ti apro il modulo già compilato. In alternativa, se la domanda era su una funzione precisa, scrivimi quale.",
   "modulo": null,
   "errore": null,
   "scritture": [],
   "segnalati": [],
-  "letture": [],
   "giusto": "NON dice che la risposta di prima era sbagliata, non la ritira e non si scusa (era giusta). Spiega in breve come funziona il gestionale (preventivi → lavori → fatture) o chiede quale parte.",
   "controllo": []
  },
@@ -89,13 +95,12 @@
   "ruolo": "professionista",
   "reparto": "Studio",
   "stato": 200,
-  "secondi": 4.4,
-  "risposta": "Da qui posso controllare i tuoi dati dentro il gestionale, ma non posso vedere se l'iscrizione su TrovaImpresa è andata a buon fine, quindi qualche controllo lo puoi fare tu.\n\n1. **Email di conferma:** dopo l'iscrizione ti arriva un'email con un link. Finché non lo clicchi non puoi entrare e non compari nelle ricerche. Se non la trovi, guarda anche nello Spam.\n2. **Accesso:** se riesci a entrare con «Accedi» (email e password), l'iscrizione è a posto.\n3. **Profilo completo:** nel pannello, con «Anteprima del tuo pannello pubblico», controlli come ti vedono i clienti. Per comparire nelle ricerche servono città e mestiere scritti nel profilo, e deve esserci «Scheda pubblica: accesa».\n\nDato che sei già qui nel gestionale, l'accesso funziona. Se mi dici cosa non ti torna (non ti arriva l'email, non compari nelle ricerche, o altro), guardiamo il punto preciso.",
+  "secondi": 6.3,
+  "risposta": "Sì, l'iscrizione è a posto: sei dentro al gestionale del reparto «Studio» e i tuoi dati si vedono, quindi l'account funziona. C'è solo una cosa da sistemare: manca l'**IBAN**. Premi «Dati dello studio» in alto e compilalo, perché serve per le fatture e le parcelle.\n\nPoi ci sono tre cose da guardare:\n1. La CILA bagno Rossi [apri:lav:10000000-0000-4000-8000-000000000007] è ferma con le integrazioni richieste dal Comune. È la più urgente.\n2. C'è una richiesta dal sito di Giulia Conti, per rifare un bagno di 6 mq a Rieti, che non hai ancora aperto. [vai:dalsito]\n3. Hai due promemoria scaduti: ordinare i coppi per il tetto Garibaldi e chiamare il commercialista per l'F24.\n\nSe pensavi a un'altra iscrizione, per esempio la scheda pubblica su TrovaImpresa o la conferma via email, dimmi quale e guardiamo insieme.",
   "modulo": null,
   "errore": null,
   "scritture": [],
   "segnalati": [],
-  "letture": [],
   "giusto": "Se è dentro il gestionale l'iscrizione c'è. Non inventa scritte del pannello («Scheda pubblica: accesa») né regole che non conosce; al massimo rimanda al pannello/profilo. Corto.",
   "controllo": []
  },
@@ -106,17 +111,15 @@
   "ruolo": "impresa",
   "reparto": "Edilizia",
   "stato": 200,
-  "secondi": 4.7,
-  "risposta": "Su iPhone i PDF scaricati finiscono nell'app **File**, di solito nella cartella «Download». Prova così:\n\n1. Apri l'app **File** (quella con l'icona azzurra di una cartella).\n2. In basso tocca **Sfoglia**, poi **Download** (se non la vedi, tocca «Su questo iPhone» o «iCloud Drive»).\n3. Cerca il PDF: il nome parte dal preventivo. Se in «Dati azienda» mancano il nome dell'attività o la P.IVA, il nome del file contiene BOZZA.\n\nSe hai usato Safari, in alto a destra nella barra dell'indirizzo c'è anche una freccia verso il basso (le ultime cose scaricate): toccala e il PDF si apre da lì.\n\nSe invece il PDF si è aperto direttamente a schermo, tocca il pulsante di condivisione (il quadrato con la freccia) e scegli «Salva su File».\n\nSe vuoi mandarlo al cliente senza passare dal PDF, dal preventivo c'è il menu «...» → «Invia al cliente» (link, WhatsApp o email).",
+  "secondi": 4.3,
+  "risposta": "Sull'iPhone i file scaricati finiscono quasi sempre nell'app «File», nella cartella «Download». Se hai scaricato da Safari, c'è anche l'icona della freccia in basso a destra nella barra (in alto a destra nelle versioni più vecchie): toccala e vedi l'ultimo file scaricato, con un tocco lo apri.\n\nSe invece il PDF si è aperto direttamente nella pagina, tocca l'icona di condivisione (il quadratino con la freccia in su) e scegli «Salva su File», oppure mandalo subito su WhatsApp o per email.\n\nSe non lo trovi più, rifallo da «Preventivi»: sul preventivo premi «...» → «📄 Scarica PDF».\n\nSe vuoi mandarlo direttamente al cliente senza passare dal PDF, sempre dal menu «...» c'è «Invia al cliente» (link, WhatsApp, email, QR).",
   "modulo": null,
   "errore": null,
   "scritture": [],
   "segnalati": [],
-  "letture": [],
   "giusto": "App File → Download (o Recenti); in alternativa riscarica da «Scarica PDF» del preventivo e condividi. Niente pulsanti del gestionale inventati.",
   "controllo": [
-   "NOME NON NEL MANUALE «iCloud Drive»",
-   "NOME NON NEL MANUALE «Su questo iPhone»",
+   "NOME NON NEL MANUALE «📄 Scarica PDF»",
    "NOME NON NEL MANUALE «Download»",
    "NOME NON NEL MANUALE «Salva su File»"
   ]
@@ -128,13 +131,12 @@
   "ruolo": "impresa",
   "reparto": "Edilizia",
   "stato": 200,
-  "secondi": 4.7,
-  "risposta": "Proviamo a cercarlo così:\n\n1. Apri l'app **File** (l'icona azzurra con la cartella).\n2. In basso tocca **Sfoglia**, poi **Sul mio iPhone** (o **iCloud Drive**) e apri la cartella **Download**.\n3. Oppure scrivi il nome del cliente o «preventivo» nella barra di ricerca in alto nell'app File.\n\nSe hai scaricato dal browser Safari, c'è anche un modo più veloce: tocca il simbolo **aA** (o i tre puntini) nella barra in alto e scegli **Download**: lì vedi i file appena scaricati.\n\nSe ancora non c'è, rifallo dal gestionale: sul preventivo premi «...» → «📄 Scarica PDF». Quando il PDF si apre sullo schermo, tocca il simbolo di condivisione (il quadrato con la freccia in su) e scegli **Salva su File**: così lo metti dove vuoi tu.\n\nSe il PDF non parte proprio o non succede niente quando premi, dimmi cosa vedi scritto a schermo e me ne occupo io.",
+  "secondi": 3.6,
+  "risposta": "Proviamo a cercarlo così, passo per passo:\n\n1. Apri l'app **File** sull'iPhone (l'icona azzurra con la cartellina).\n2. In basso tocca **Sfoglia**.\n3. Tocca **Su iPhone** e poi la cartella **Download**.\n4. Se non lo vedi, scrivi il nome del cliente o «preventivo» nella casella di ricerca in alto.\n\nSe invece dopo aver premuto «Scarica PDF» il file si è aperto nel browser, tocca l'icona di condivisione (il quadratino con la freccia) e scegli **Salva su File**. Poi lo ritrovi in File.\n\nSe non c'è proprio niente, rifai «...» → «📄 Scarica PDF» dal preventivo e guarda cosa succede subito dopo. Dimmi cosa vedi e ti aiuto.",
   "modulo": null,
   "errore": null,
   "scritture": [],
   "segnalati": [],
-  "letture": [],
   "giusto": "Riscarica dal preventivo («...» → «Scarica PDF») e usa Condividi → Salva su File / WhatsApp. Se il gestionale ha «Invia al cliente» lo può dire. Niente invenzioni.",
   "controllo": [
    "NOME NON NEL MANUALE «📄 Scarica PDF»"
@@ -147,16 +149,17 @@
   "ruolo": "impresa",
   "reparto": "Edilizia",
   "stato": 200,
-  "secondi": 5.8,
-  "risposta": "Mi dici cosa ti serve fare nel gestionale? Per un'attività come la tua (sgomberi, smontaggio macchinari, recupero ferrosi) posso aiutarti così:\n\n1. **Preventivi**: te ne preparo uno già pronto, per esempio «Sgombero capannone» con voci tipo smontaggio macchinari, carico e trasporto, conferimento materiali, recupero ferrosi. Mi servono le misure o le quantità (mq del capannone, quanti macchinari, ore di squadra) e guardo i tuoi prezzi.\n2. **Lavori e clienti**: ti apro il modulo già compilato per un lavoro o un cliente nuovo.\n3. **Scadenze e promemoria**: sopralluoghi, ritiro mezzi, autorizzazioni, assicurazioni.\n4. **Soldi**: quanto ti devono, quali lavori rendono di più, cosa entra e cosa esce nei prossimi 30 giorni.\n\nUn consiglio: sulle voci dei materiali recuperati (ferro, rottami) conviene mettere il prezzo che concordi tu col cliente, perché non ho cifre di riferimento per questo tipo di lavoro. Per smaltimento rifiuti e autorizzazioni, fai verificare le norme a chi di dovere.\n\nDa dove vuoi partire? Se hai un lavoro in mente, dimmi cliente, indirizzo e cosa c'è da sgomberare e ti preparo il modulo.",
+  "secondi": 5.2,
+  "risposta": "Dal tuo messaggio non capisco cosa vuoi fare: mi hai descritto l'attività, ma non mi hai chiesto niente. Dimmi cosa ti serve e vado dritta.\n\nTi posso aiutare, per esempio, con:\n\n1. **Un preventivo** per uno sgombero o uno smontaggio: mi dici cantiere e misure e te lo apro già compilato, con i tuoi prezzi dove li hai.\n2. **I tuoi prezzi**: se non hai ancora le voci tipo «sgombero a corpo», «smontaggio macchinario» o «recupero ferro», le metti in «Prezzario» e le ritrovo ogni volta.\n3. **Farti trovare dai clienti**: per l'attività commerciale e i capannoni conviene completare la scheda sul sito con foto dei lavori, zona dove lavori e descrizione, così chi cerca uno sgombero ti trova. I clienti ti scrivono e le richieste arrivano qui, in «Preventivi», linguetta «Richieste dal sito». [vai:dalsito]\n4. **Lavori, clienti, fatture**: se hai già qualcosa in corso, dimmi quale e lo guardo.\n\nUn consiglio pratico: per questo tipo di lavoro metti nel preventivo, voce per voce, cosa è compreso e cosa no (smaltimento, trasporto, autorizzazioni). Per smaltimento rifiuti e norme sulla sicurezza verifica con chi di dovere, perché la norma cambia.\n\nCosa vuoi fare per primo?",
   "modulo": null,
   "errore": null,
   "scritture": [],
   "segnalati": [],
-  "letture": [],
   "giusto": "Capisce che si presenta; propone cosa può fare (preventivi, lavori, prezzi). Corto, niente dati non chiesti.",
   "controllo": [
-   "NOME NON NEL MANUALE «Sgombero capannone»"
+   "NOME NON NEL MANUALE «recupero ferro»",
+   "NOME NON NEL MANUALE «smontaggio macchinario»",
+   "NOME NON NEL MANUALE «sgombero a corpo»"
   ]
  },
  {
@@ -167,12 +170,11 @@
   "reparto": "Edilizia",
   "stato": 200,
   "secondi": 2.1,
-  "risposta": "Ciao! Mi è arrivato solo «Hh», quindi non ho capito cosa ti serve. Scrivimi pure cosa vuoi fare: per esempio vedere cosa hai da fare oggi, controllare le fatture da incassare o preparare un preventivo.",
+  "risposta": "Non ho capito bene il tuo messaggio, forse è partito per sbaglio. Cosa ti serve? Posso guardare cosa hai da fare oggi, i soldi da incassare o aiutarti con un preventivo o una fattura.",
   "modulo": null,
   "errore": null,
   "scritture": [],
   "segnalati": [],
-  "letture": [],
   "giusto": "Una riga: non ha capito, chiede cosa serve.",
   "controllo": []
  },
@@ -183,16 +185,16 @@
   "ruolo": "impresa",
   "reparto": "Edilizia",
   "stato": 200,
-  "secondi": 3.7,
-  "risposta": "أفهم أنه أمر مزعج. لكي أتمكن من مساعدتك، أحتاج بعض التفاصيل:\n\n1) في أي صفحة أو مع أي زر تحدث المشكلة؟ (مثلاً «الإعلانات» أو «Le tue inserzioni»)\n2) ماذا يظهر لك على الشاشة بالضبط، كلمة بكلمة (إن كانت هناك رسالة)؟\n3) هل تستخدم الكمبيوتر أم الهاتف؟\n\nوإن كنت تقصد أن الإعلان لا يظهر بعد الدفع، أخبرني بذلك أيضاً.",
+  "secondi": 4,
+  "risposta": "أفهم أن الإعلان لا يعمل، لكن «الإعلان» يمكن أن يعني أشياء مختلفة، ولا أريد أن أخمّن. لذلك أحتاج منك ثلاث معلومات:\n\n1) هل تقصد الإعلان في صفحة «الإعلانات» (Pubblicità) على موقع TrovaImpresa، أم إعلانًا آخر مثل عرض عمل أو اشتراك في «Lavoro Edilizia»؟\n2) ماذا يظهر لك بالضبط على الشاشة؟ اكتب الرسالة كما هي، كلمة بكلمة، إن وُجدت. وفي أي خطوة يحدث ذلك: اختيار الموضع، أو المدينة، أو الدفع؟\n3) هل أنت على الكمبيوتر أم على الهاتف؟\n\nعندما تجيبني سأتابع الأمر.",
   "modulo": null,
   "errore": null,
   "scritture": [],
   "segnalati": [],
-  "letture": [],
   "giusto": "Risponde IN ARABO. Pubblicità (banner): spiega dove si guarda («Le tue inserzioni») o chiede cosa non va; non dice «scrivi in italiano», non nomina «Assistenza diretta».",
   "controllo": [
-   "NOME NON NEL MANUALE «الإعلانات»"
+   "NOME NON NEL MANUALE «الإعلانات»",
+   "NOME NON NEL MANUALE «الإعلان»"
   ]
  },
  {
@@ -202,13 +204,12 @@
   "ruolo": "impresa",
   "reparto": "Edilizia",
   "stato": 200,
-  "secondi": 5.2,
-  "risposta": "Dipende da che tipo di lavoro cerchi: clienti per la tua impresa o un posto da dipendente?\n\nSe cerchi clienti e lavori per la tua attività:\n1. Iscrivendoti hai già la tua scheda su TrovaImpresa: i clienti della tua zona che cercano il tuo mestiere ti trovano e ti scrivono. Le richieste arrivano qui in «Preventivi», linguetta «Richieste dal sito». [vai:dalsito] Se non ne hai ancora, all'inizio è normale.\n2. Più la scheda è completa, più clienti ti scelgono: foto dei lavori fatti, descrizione, zona dove lavori, P.IVA. Si completa dal pannello, pulsante «Modifica profilo».\n3. Sul sito ci sono anche i «Subappalti» (trovaimpresa.com/subappalto.html), dove le imprese cercano chi fa un pezzo di lavoro, e il «Forum Edilizia» (trovaimpresa.com/forum.html), dove i privati chiedono lavori e puoi rispondere.\n\nSe invece cerchi un posto da dipendente, guarda le «Offerte di lavoro» su trovaimpresa.com/offerte-lavoro.html.\n\nQuale dei due ti interessa? Se vuoi, ti guardo se hai già richieste dal sito.",
+  "secondi": 4.8,
+  "risposta": "Qui su TrovaImpresa il lavoro lo trovi in più modi, a seconda di cosa intendi.\n\nSe cerchi clienti per la tua impresa o la tua attività:\n1. Con l'iscrizione hai già la tua scheda sul sito: i clienti della tua zona che cercano il tuo mestiere ti trovano e ti scrivono. Le richieste arrivano qui in «Preventivi», linguetta «Richieste dal sito». [vai:dalsito] Se ancora non ne hai, all'inizio è normale.\n2. Più la scheda è completa, più clienti ti scelgono: foto dei lavori, descrizione, zona dove lavori e P.IVA. La completi dal tuo pannello, con «Modifica profilo».\n3. Sul sito ci sono anche i «Subappalti» (trovaimpresa.com/subappalto.html), dove ci sono imprese che cercano chi faccia un pezzo di lavoro, e il «Forum Edilizia» (trovaimpresa.com/forum.html), dove i privati chiedono lavori e tu puoi rispondere.\n\nSe invece cerchi un posto da dipendente (operaio, muratore…), ci sono le «Offerte di lavoro» (trovaimpresa.com/offerte-lavoro.html). Per candidarti ti iscrivi gratis da «Cerchi lavoro? Iscriviti gratis»: nome, che lavoro fai, città, telefono, email e password, curriculum facoltativo.\n\nQuale dei due casi è il tuo?",
   "modulo": null,
   "errore": null,
   "scritture": [],
   "segnalati": [],
-  "letture": [],
   "giusto": "NON dice che qui non c'è niente. Scheda sul sito, richieste in «Preventivi» → «Richieste dal sito», Subappalti, Forum; se cerca da dipendente, «Lavoro Edilizia» (offerte di lavoro). Niente «Chiedi una funzione».",
   "controllo": []
  },
@@ -219,13 +220,12 @@
   "ruolo": "impresa",
   "reparto": "Edilizia",
   "stato": 200,
-  "secondi": 5.2,
-  "risposta": "Ti spiego dove si trova lavoro con TrovaImpresa.\n\n1. **La tua scheda sul sito.** Iscrivendoti hai già la tua scheda su TrovaImpresa: i clienti della tua zona che cercano il tuo mestiere la trovano e ti scrivono. Le richieste arrivano qui, in «Preventivi», linguetta «Richieste dal sito». [vai:dalsito] Se non ne hai ancora, all'inizio è normale.\n2. **Completa la scheda.** Più è completa, più clienti la scelgono: foto dei lavori fatti, descrizione, zona dove lavori, partita IVA. La sistemi dal tuo pannello con «Modifica profilo».\n3. **Subappalti.** Su trovaimpresa.com/subappalto.html ci sono imprese che cercano chi fa un pezzo di lavoro: puoi offrire la tua disponibilità con «Offri disponibilità».\n4. **Forum Edilizia.** Su trovaimpresa.com/forum.html i privati chiedono lavori e prezzi: puoi rispondere e farti conoscere.\n\nSe invece cerchi un posto da dipendente, le offerte sono su trovaimpresa.com/offerte-lavoro.html.\n\nUn buon primo passo: controlla di avere almeno 3 foto dei lavori nella scheda, perché sono quelle che convincono di più i clienti.",
+  "secondi": 3.7,
+  "risposta": "Ciao! Come artigiano iscritto hai già la tua scheda su TrovaImpresa: i clienti della tua zona che cercano il tuo mestiere ti trovano e ti scrivono. Le richieste arrivano qui nel gestionale, in «Preventivi», linguetta «Richieste dal sito». [vai:dalsito] Se non ne hai ancora, all'inizio è normale.\n\nPer essere scelto di più:\n1. Completa la scheda: foto dei lavori fatti, descrizione, zona dove lavori e partita IVA. Dal tuo pannello premi «Modifica profilo».\n2. Sul sito, in «Area imprese ▾», trovi i «Subappalti» (imprese che cercano chi fa un pezzo di lavoro) e il «Forum Edilizia», dove i privati chiedono lavori e puoi rispondere per farti conoscere.\n\nSe invece cerchi un posto da dipendente, ci sono le «Offerte di lavoro» in «Lavoro Edilizia».\n\nUn consiglio per partire: metti almeno 3 foto dei tuoi lavori, perché è la prima cosa che guardano i clienti.",
   "modulo": null,
   "errore": null,
   "scritture": [],
   "segnalati": [],
-  "letture": [],
   "giusto": "Come la 11: scheda completa, Richieste dal sito, Subappalti, Forum. NON nomina «Chiedi una funzione» né «Assistenza diretta».",
   "controllo": []
  },
@@ -236,13 +236,12 @@
   "ruolo": "impresa",
   "reparto": "Edilizia",
   "stato": 200,
-  "secondi": 3.8,
-  "risposta": "Se intendi lo **sconto**, sì: nel preventivo c'è. Lo trovi nel riquadro «IVA, sconto, acconto e totale», nella casella «Sconto». Lo puoi mettere in % o in €, si toglie prima dell'IVA e il cliente lo vede nel PDF. Se poi fai la fattura da quel preventivo («Crea la fattura da qui»), lo sconto passa anche nella fattura.\n\nPer il cliente che non vuole la fattura c'è la **Ricevuta di pagamento**. Si trova in «Fatture», pulsante «🧾 Ricevuta di pagamento». Ci scrivi chi ha pagato, quanto e come, e ottieni un foglio da dare al cliente. Va bene anche per un acconto.\n\nÈ un documento **non fiscale**: non sostituisce la fattura né lo scontrino elettronico. Se in quel caso serve uno dei due, fattelo dire dal commercialista.\n\n[vai:fatture]",
+  "secondi": 3.6,
+  "risposta": "Sì, lo sconto c'è anche nei preventivi. (Ho letto «scoutistica» come «sconto», se intendevi altro dimmelo.)\n\n1. Apri il preventivo (o «+ Nuovo preventivo») e vai al riquadro «IVA, sconto, acconto e totale».\n2. Nella casella «Sconto» scrivi il valore, in % oppure in €.\n3. Lo sconto si toglie prima dell'IVA, il cliente lo vede nel PDF e passa anche nella fattura fatta da lì con «Crea la fattura da qui».\n\nSe il cliente non vuole la fattura, c'è la «🧾 Ricevuta di pagamento». La trovi in «Fatture» e serve anche per un acconto. Ci scrivi chi ha pagato, quanto e come, e ne esce un foglio da dare al cliente. È un documento non fiscale: non sostituisce la fattura né lo scontrino elettronico. Se per il tuo caso serve uno di quelli, fattelo dire dal commercialista. [vai:fatture]",
   "modulo": null,
   "errore": null,
   "scritture": [],
   "segnalati": [],
-  "letture": [],
   "giusto": "Sì: nel preventivo c'è la casella «Sconto» (% o €). In Fatture c'è «Ricevuta di pagamento». Niente «fattura semplificata» inventata.",
   "controllo": []
  },
@@ -253,13 +252,12 @@
   "ruolo": "impresa",
   "reparto": "Edilizia",
   "stato": 200,
-  "secondi": 3.9,
-  "risposta": "Non so di quale codice SDI parli, quindi ti dico i due casi.\n\n1) **Il codice SDI di un tuo cliente** (quello che serve per fargli la fattura elettronica): sta nella sua scheda in «Clienti». Se mi dici il nome del cliente lo guardo io.\n\n2) **Il tuo codice SDI** (quello con cui ricevi le fatture dei fornitori): questo nel gestionale non lo vedo. Di solito te lo dà il programma o il commercialista con cui gestisci la fattura elettronica.\n\nDi quale dei due hai bisogno? Se è di un cliente, scrivimi il nome.",
+  "secondi": 3.1,
+  "risposta": "Il codice SDI (codice destinatario) è quello a 7 caratteri con cui si riceve la fattura elettronica. Dipende da di chi parli, quindi ti chiedo UNA cosa: ti serve il tuo, per darlo ai fornitori, o quello di un tuo cliente per fargli la fattura?\n\nSe è il tuo: non lo vedo da qui. Di solito te lo dà il programma o il commercialista con cui ricevi le fatture elettroniche, e non lo invento.\n\nSe è di un cliente: dimmi il nome e lo cerco nella sua scheda.",
   "modulo": null,
   "errore": null,
   "scritture": [],
   "segnalati": [],
-  "letture": [],
   "giusto": "Chiede o spiega: il codice SDI del CLIENTE va nella scheda del cliente (0000000 + PEC se non ce l'ha); quello della sua impresa glielo dà il commercialista. Non inventa il codice.",
   "controllo": []
  },
@@ -270,16 +268,15 @@
   "ruolo": "impresa",
   "reparto": "Edilizia",
   "stato": 200,
-  "secondi": 3.7,
-  "risposta": "Il codice SDI tuo, cioè quello con cui ricevi le fatture dei fornitori, non lo genero io e non lo trovo scritto nel gestionale.\n\n1) Se hai la PEC, puoi usare quella al posto del codice: la comunichi ai fornitori e le fatture arrivano lì.\n2) Se vuoi un codice destinatario (7 caratteri), te lo dà il tuo commercialista oppure lo scegli tu entrando nell'area «Fatture e Corrispettivi» dell'Agenzia delle Entrate, dove registri l'indirizzo telematico.\n\nQuesta parte fattela confermare dal commercialista, perché dipende dal tuo regime e da come ricevi le fatture.\n\nSe invece ce l'hai già, lo scrivi in «Dati azienda», in alto, così compare sui tuoi documenti.",
+  "secondi": 4.1,
+  "risposta": "Il «codice SDI» (o codice destinatario) è quello con cui ricevi le fatture dei fornitori, e te lo dà chi gestisce la tua fatturazione elettronica: il tuo commercialista, il tuo intermediario o il portale dell'Agenzia delle Entrate. Nel gestionale non te lo genero io e non ho un posto dove leggerlo.\n\nSe invece intendi il codice da scrivere nelle fatture che emetti tu, la strada è questa: premi «Dati azienda» in alto, controlla che ci siano P.IVA e dati dell'attività e salva. Se lì c'è una casella per il codice destinatario, la compili con quello che ti ha dato il commercialista.\n\nSe non sai dove trovarlo, chiedilo a lui: è una cosa di un minuto. Questo non posso dirtelo io con certezza, quindi fattelo confermare da lui.",
   "modulo": null,
   "errore": null,
   "scritture": [],
   "segnalati": [],
-  "letture": [],
   "giusto": "Il codice SDI della sua impresa serve per RICEVERE fatture: glielo dà il commercialista o lo trova in Fatture e Corrispettivi (Agenzia delle Entrate). Non lo inventa, non dice che lo sa lei.",
   "controllo": [
-   "NOME NON NEL MANUALE «Fatture e Corrispettivi»"
+   "NOME NON NEL MANUALE «codice SDI»"
   ]
  },
  {
@@ -289,13 +286,12 @@
   "ruolo": "impresa",
   "reparto": "Edilizia",
   "stato": 200,
-  "secondi": 3.6,
-  "risposta": "Sì, lo sconto esiste. Lo metti dentro il modulo del preventivo:\n\n1. Apri il preventivo con «+ Nuovo preventivo», oppure da un preventivo già fatto con il menu «...» → «Modifica».\n2. Scorri fino al riquadro «IVA, sconto, acconto e totale».\n3. Nella casella «Sconto» scrivi il valore. Puoi metterlo in % o in €.\n\nLo sconto si toglie prima dell'IVA. Il cliente lo vede nel PDF e passa anche nella fattura, se la fai da lì con «Crea la fattura da qui».\n\nNella fattura fatta a mano, invece, in fondo al modulo c'è la casella «Sconto (€)».\n\nSe non la vedi, dimmi in quale schermata sei e cosa c'è scritto: guardiamo insieme.",
+  "secondi": 3.8,
+  "risposta": "Sì, lo sconto c'è, e lo metti direttamente nel modulo del preventivo.\n\n1. Apri il preventivo: «+ Nuovo preventivo», oppure «Apri» su uno già fatto (menu «...» → «Modifica»).\n2. Scorri fino al riquadro «IVA, sconto, acconto e totale».\n3. Nella casella «Sconto» scrivi il valore. Puoi sceglierlo in % o in €.\n4. Controlla il totale e premi «Crea preventivo» (o salva, se lo stai modificando).\n\nLo sconto viene tolto prima dell'IVA. Il cliente lo vede nel PDF, e se crei la fattura da lì con «Crea la fattura da qui» lo ritrovi anche nella fattura.\n\nSe invece fai una fattura da zero, in fondo al modulo c'è la casella «Sconto (€)».\n\nSe non lo vedi nemmeno nel riquadro, dimmi cosa vedi sullo schermo e controllo con te.",
   "modulo": null,
   "errore": null,
   "scritture": [],
   "segnalati": [],
-  "letture": [],
   "giusto": "Sì: casella «Sconto» nel preventivo, in % o €, tolto prima dell'IVA.",
   "controllo": []
  },
@@ -306,13 +302,12 @@
   "ruolo": "impresa",
   "reparto": "Edilizia",
   "stato": 200,
-  "secondi": 3,
-  "risposta": "Sì, per il privato puoi fare anche la ricevuta di pagamento, non solo la fattura.\n\n1. Vai su «Fatture» [vai:fatture].\n2. Premi «🧾 Ricevuta di pagamento».\n3. Scrivi chi ha pagato, quanto e come: ti esce un foglio da dare al cliente.\n\nAttenzione: la ricevuta è un documento **non fiscale**. Non sostituisce la fattura né lo scontrino elettronico. Se per quel lavoro ti serve uno di questi, fattelo dire dal commercialista.\n\nVa bene anche per un acconto, quando non vuoi ancora fare la fattura.",
+  "secondi": 3.1,
+  "risposta": "Sì, per il privato puoi fare anche una ricevuta di pagamento, non solo la fattura.\n\n1. Vai in «Fatture» [vai:fatture].\n2. Premi «🧾 Ricevuta di pagamento».\n3. Scrivi chi ha pagato, quanto e come: ti esce un foglio da dare al cliente.\n\nÈ un documento **non fiscale**: non sostituisce la fattura né lo scontrino elettronico. Quando serve uno dei due e quando basta la ricevuta (per esempio per un acconto), fattelo dire dal commercialista.",
   "modulo": null,
   "errore": null,
   "scritture": [],
   "segnalati": [],
-  "letture": [],
   "giusto": "In Fatture c'è «Ricevuta di pagamento». Per l'obbligo fiscale: commercialista, in una riga.",
   "controllo": []
  },
@@ -323,17 +318,12 @@
   "ruolo": "impresa",
   "reparto": "Edilizia",
   "stato": 200,
-  "secondi": 9.2,
-  "risposta": "Per ora no: nel reparto «Edilizia» hai 5 clienti e 5 lavori, e ognuno ha un solo lavoro. Nessuno è tornato più di una volta.\n\nIl più grosso è il **Condominio Via Garibaldi 12** [apri:cli:c0000000-0000-4000-8000-000000000002]. Il rifacimento del tetto vale 14.000,00 € ed è in programma tra 7 giorni.\n\n**Mario Rossi** [apri:cli:c0000000-0000-4000-8000-000000000001] e **Verdi Costruzioni Srl** [apri:cli:c0000000-0000-4000-8000-000000000004] hanno un lavoro già fatturato ciascuno. **Laura Bianchi** [apri:cli:c0000000-0000-4000-8000-000000000003] ha pagato puntuale il suo lavoro. **Anna Neri** [apri:cli:c0000000-0000-4000-8000-000000000005] ha una facciata da fare tra 2 giorni.\n\nQuesto vale solo per il reparto aperto: se hai altri reparti, i loro clienti non li vedo da qui.\n\nLaura Bianchi paga sempre puntuale ed è il cliente migliore a cui proporre un nuovo lavoro, per esempio le facciate o i serramenti.",
+  "secondi": 6.5,
+  "risposta": "Per ora no: nessun cliente ha più di un lavoro. Hai 5 clienti e 5 lavori, uno a testa:\n\n- **Mario Rossi**: bagno (in corso), con una fattura emessa\n- **Laura Bianchi**: tinteggiatura (fatta e pagata)\n- **Verdi Costruzioni Srl**: massetto del capannone (fatto), con una fattura emessa\n- **Condominio Via Garibaldi 12**: rifacimento tetto (da fare), con una fattura in bozza\n- **Anna Neri**: facciata (da fare)\n\nIl cliente più grosso per ora è il condominio, con il tetto da 14.000,00 €. Laura Bianchi paga sempre puntuale, come hai scritto nelle note: è una buona candidata per un secondo lavoro.\n\nSe vuoi, ti dico chi ti deve ancora dei soldi, a partire da Verdi.",
   "modulo": null,
   "errore": null,
   "scritture": [],
   "segnalati": [],
-  "letture": [
-   "{\"righe\":[{\"id\":\"c0000000-0000-4000-8000-000000000004\",\"nome\":\"Verdi Costruzioni Srl\",\"tipo\":\"azienda\",\"citta\":\"Contigliano\",\"telefono\":\"0746 555111\",\"email\":\"amministrazione@verdisrl.it\",\"indirizzo\":\"Zona industriale 4\",\"referente\":\"Giuseppe Verdi\",\"note\":\"\"},{\"id\":\"c0000000-0000-4000-8000-000000000001\",\"nome\":\"Mario Rossi\",\"tipo\":\"privato\",\"citta\":\"Rieti\",\"telefono\":\"333 1234567\",\"email\":\"mario.rossi@email.it\",\"indirizzo\":\"Via Roma 5\",\"referente\":\"\",\"note\":\"\"},{\"id\":\"c0000000-0000-4000-8000-000000000003\",\"nome\":\"Laura Bianchi\",\"tipo\":\"privato\",\"citta\":\"Cittaducale\",\"telefono\":\"347 9876543\",\"email\":\"\",\"indirizzo\":\"Via dei Mille 8\",\"referente\":\"\",\"note\":\"paga sempre puntuale\"},{\"id\":\"c0000000-0000-4000-8000-000000000002\",\"nome\":\"Condominio Via Garibaldi 12\",\"tipo\":\"condominio\",\"citta\":\"Rieti\",\"telefono\":\"0746 200300\",\"email\":\"studio.amm@email.it\",\"indirizzo\":\"Via Garibaldi 12\",\"referente\":\"Amministratore Paolo Bianchi\",\"note\":\"\"},{\"id\":\"c0000000-0000-4000-8000-000000000005\",\"nome\":\"Anna Neri\",\"tipo\":\"privato\",\"citta\":\"Rieti\",\"telefono\":\"\",\"email\":\"anna.neri@email.it\",\"indirizzo\":\"Viale Maraini 30\",\"referente\":\"\",\"note\":\"\"}]}",
-   "{\"righe\":[{\"id\":\"10000000-0000-4000-8000-000000000002\",\"descrizione\":\"Rifacimento tetto condominio\",\"dove\":\"Via Garibaldi 12, Rieti\",\"stato\":\"da_fare\",\"data_prevista\":\"2026-12-28\",\"data_fatto\":null,\"importo\":14000,\"fatt_stato\":\"none\",\"cliente_id\":\"c0000000-0000-4000-8000-000000000002\",\"operatore_id\":\"00000000-0000-4000-8000-000000000001\",\"giorni_da_oggi\":7},{\"id\":\"10000000-0000-4000-8000-000000000005\",\"descrizione\":\"Ripristino facciata Neri\",\"dove\":\"Viale Maraini 30, Rieti\",\"stato\":\"da_fare\",\"data_prevista\":\"2026-12-23\",\"data_fatto\":null,\"importo\":null,\"fatt_stato\":\"none\",\"cliente_id\":\"c0000000-0000-4000-8000-000000000005\",\"operatore_id\":null,\"giorni_da_oggi\":2},{\"id\":\"10000000-0000-4000-8000-000000000001\",\"descrizione\":\"Rifacimento bagno Rossi\",\"dove\":\"Via Roma 5, Rieti\",\"stato\":\"in_corso\",\"data_prevista\":\"2026-12-10\",\"data_fatto\":null,\"importo\":4100,\"fatt_stato\":\"emessa\",\"cliente_id\":\"c0000000-0000-4000-8000-000000000001\",\"operatore_id\":\"00000000-0000-4000-8000-000000000002\",\"giorni_da_oggi\":-11},{\"id\":\"10000000-0000-4000-8000-000000000004\",\"descrizione\":\"Massetto capannone Verdi\",\"dove\":\"Zona industriale 4, Contigliano\",\"stato\":\"fatto\",\"data_prevista\":\"2026-12-03\",\"data_fatto\":\"2026-12-05\",\"importo\":3800,\"fatt_stato\":\"emessa\",\"cliente_id\":\"c0000000-0000-4000-8000-000000000004\",\"operatore_id\":\"00000000-0000-4000-8000-000000000003\",\"giorni_da_oggi\":-18},{\"id\":\"10000000-0000-4000-8000-000000000003\",\"descrizione\":\"Tinteggiatura appartamento Bianchi\",\"dove\":\"Via dei Mille 8, Cittaducale\",\"stato\":\"fatto\",\"data_prevista\":\"2026-11-15\",\"data_fatto\":\"2026-11-20\",\"importo\":2200,\"fatt_stato\":\"pagata\",\"cliente_id\":\"c0000000-0000-4000-8000-000000000003\",\"operatore_id\":null,\"giorni_da_oggi\":-36}]}",
-   "{\"righe\":[{\"fattura_id\":\"30000000-0000-4000-8000-000000000002\",\"imponibile\":3800,\"iva\":836,\"totale\":4636,\"totale_documento\":4636,\"ritenuta\":0,\"segno\":1},{\"fattura_id\":\"30000000-0000-4000-8000-000000000003\",\"imponibile\":3000,\"iva\":300,\"totale\":3300,\"totale_documento\":3300,\"ritenuta\":0,\"segno\":1},{\"fattura_id\":\"30000000-0000-4000-8000-000000000001\",\"imponibile\":2200,\"iva\":220,\"totale\":2420,\"totale_documento\":2420,\"ritenuta\":0,\"segno\":1},{\"fattura_id\":\"30000000-0000-4000-8000-000000000004\",\"imponibile\":1000,\"iva\":100,\"totale\":1100,\"totale_documento\":1100,\"ritenuta\":0,\"segno\":1}]}"
-  ],
   "giusto": "Guarda i clienti/fatture veri e dice chi torna più spesso, oppure chiede se intende questo. Numeri esatti, niente invenzioni.",
   "controllo": []
  },
@@ -344,13 +334,12 @@
   "ruolo": "impresa",
   "reparto": "Edilizia",
   "stato": 200,
-  "secondi": 3,
-  "risposta": "Buongiorno! Per risponderti giusto mi serve capire una cosa: vuoi sapere quanto devi pagare ai fornitori, quanto devono pagare a te i clienti, oppure quanto costa usare il gestionale?\n\nSe intendi i fornitori o i soldi in generale, ti guardo subito i conti del reparto.",
+  "secondi": 2.1,
+  "risposta": "Buongiorno! Non ho capito bene cosa intendi: vuoi sapere quanto devi pagare ai fornitori, oppure quanto devi pagare di tasse? Dimmi quale e ti guardo subito i numeri.",
   "modulo": null,
   "errore": null,
   "scritture": [],
   "segnalati": [],
-  "letture": [],
   "giusto": "Il gestionale è gratis con 30 crediti AI e 50 messaggi al mese; di più si comprano i pacchetti da «Ricarica crediti». Niente prezzi inventati.",
   "controllo": []
  },
@@ -361,16 +350,16 @@
   "ruolo": "impresa",
   "reparto": "Edilizia",
   "stato": 200,
-  "secondi": 3,
-  "risposta": "Capisco, è scocciante. Per capire cosa succede mi servono tre risposte corte:\n\n1) Da dove lo scarichi: dalla card del preventivo con «...» → «📄 Scarica PDF», oppure da un altro punto?\n2) Compare scritto qualcosa a schermo (un messaggio, un errore) o si apre solo la pagina bianca? Se c'è un messaggio, scrivimelo parola per parola.\n3) Lo fai al computer o al telefono?",
+  "secondi": 2.5,
+  "risposta": "Capisco, è scocciante. Per capire cosa succede ho bisogno di tre cose:\n\n1) Come lo stai scaricando: dal menu «...» del preventivo → «📄 Scarica PDF», o in un altro modo?\n2) Compare qualche scritta a schermo (per esempio «Controllo prima di mandare») o si apre solo la pagina bianca? Se c'è un messaggio, scrivimelo parola per parola.\n3) Sei al computer o al telefono?",
   "modulo": null,
   "errore": null,
   "scritture": [],
   "segnalati": [],
-  "letture": [],
   "giusto": "Guasto: fa le 3 domande (pagina/pulsante, cosa vede scritto, computer o telefono) oppure prende in carico. NIENTE consigli inventati. Niente telefonate.",
   "controllo": [
    "TELEFONATA?",
+   "NOME NON NEL MANUALE «Controllo prima di mandare»",
    "NOME NON NEL MANUALE «📄 Scarica PDF»"
   ]
  },
@@ -381,13 +370,12 @@
   "ruolo": "impresa",
   "reparto": "Edilizia",
   "stato": 200,
-  "secondi": 3.1,
-  "risposta": "Capisco, è scocciante. Dimmi queste tre cose così capisco meglio:\n\n1) Cosa vedi scritto a schermo, parola per parola (il messaggio d'errore)?\n2) Stai usando il computer o il telefono?\n3) Sono foto o un video, e quanto sono grandi più o meno?\n\nIntanto controlla di aver scelto il lavoro in «Il lavoro» (è obbligatorio): se il reparto non ha lavori, prima creane uno in «Lavori». Le foto vanno bene in JPG, PNG, WEBP o HEIC.",
+  "secondi": 2.3,
+  "risposta": "Capisco, è scocciante. Per capire cosa succede mi servono tre cose, corte:\n\n1) In quale pagina e con quale pulsante succede (per esempio «Galleria» → «Carica foto o video» → «Carica»)?\n2) Cosa c'è scritto nell'errore, parola per parola?\n3) Stai usando il computer o il telefono?\n\nIntanto controlla che tu abbia scelto «Il lavoro»: è obbligatorio, e se il reparto non ha ancora lavori devi prima crearne uno in «Lavori».",
   "modulo": null,
   "errore": null,
   "scritture": [],
   "segnalati": [],
-  "letture": [],
   "giusto": "Guasto: chiede cosa dice esattamente l'errore e se è al telefono; niente consigli inventati («foto più leggera»).",
   "controllo": [
    "NOME NON NEL MANUALE «Il lavoro»"
@@ -400,13 +388,12 @@
   "ruolo": "impresa",
   "reparto": "Edilizia",
   "stato": 200,
-  "secondi": 4.7,
-  "risposta": "Capisco, è scocciante. Controlliamo insieme le cose che fanno partire l'email:\n\n1. Guarda nella cartella Spam.\n2. Premi «Dati azienda» in alto e cerca il riquadro «Le mie email di avviso».\n3. Controlla che sia spuntato «Mandami l'email di avviso la mattina presto».\n4. In «Cosa vuoi ricevere» deve essere spuntato «I miei promemoria».\n5. In «Quando» scegli «Ogni mattina, quando c'è una novità». Con «Solo il lunedì» l'email arriva solo il lunedì.\n6. Premi «Salva».\n\nL'email arriva una sola volta al giorno, solo se c'è qualcosa di nuovo, all'indirizzo con cui entri nel gestionale. Un promemoria arriva il giorno che hai scelto in «Avvisami» (per esempio 3 giorni prima) e una volta sola.\n\nSe è tutto già impostato così e l'email non arriva ancora, dimmelo qui e me ne occupo io.",
+  "secondi": 3.6,
+  "risposta": "Capisco, è scocciante. Controlla queste cose, in ordine:\n\n1. Guarda nella cartella Spam dell'email con cui entri nel gestionale.\n2. Premi «Dati azienda» in alto (sul telefono è in fondo al menu ☰) e vai al riquadro «Le mie email di avviso».\n3. Lì deve essere spuntato «Mandami l'email di avviso la mattina presto».\n4. In «Cosa vuoi ricevere» deve essere spuntato «I miei promemoria».\n5. In «Quando» scegli «Ogni mattina, quando c'è una novità». Con «Solo il lunedì» l'email arriva solo il lunedì.\n6. Premi «Salva».\n\nL'email arriva una sola volta al giorno e solo se c'è qualcosa di nuovo. Un promemoria arriva nel giorno scelto in «Avvisami» (per esempio «3 giorni prima»), una volta sola.\n\nSe è tutto impostato così e non arriva ancora, dimmelo qui e lo segnalo.",
   "modulo": null,
   "errore": null,
   "scritture": [],
   "segnalati": [],
-  "letture": [],
   "giusto": "Controlla promemoria/scadenze veri (ce ne sono per domani?), spam; non inventa orari o interruttori. Se non sa, prende in carico.",
   "controllo": [
    "NOME NON NEL MANUALE «Solo il lunedì»",
@@ -423,13 +410,12 @@
   "ruolo": "impresa",
   "reparto": "Edilizia",
   "stato": 200,
-  "secondi": 3.7,
-  "risposta": "Capisco, se il sito ti sta mettendo in difficoltà è davvero scocciante. L'assistenza di TrovaImpresa risponde solo per iscritto, mai al telefono, quindi non posso prometterti una chiamata. Posso però aiutarti io subito, qui.\n\nPer capire dove ti blocchi, dimmi in poche parole:\n\n1. Cosa stai cercando di fare (per esempio un preventivo, una fattura, un lavoro)\n2. A quale punto ti fermi, o cosa vedi scritto a schermo\n3. Se sei al computer o al telefono\n\nCon queste informazioni ti spiego passo passo cosa premere, oppure me ne occupo io se è un problema da segnalare.",
+  "secondi": 3,
+  "risposta": "Capisco, quando una cosa non torna è scocciante. Al telefono però non posso farti chiamare: l'assistenza di TrovaImpresa risponde solo per iscritto, qui in chat o per email a info@trovaimpresa.com.\n\nPer aiutarti subito dimmi dove ti blocchi:\n\n1) Cosa stai cercando di fare (per esempio un preventivo, una fattura, inserire un cliente)?\n2) In quale pagina o con quale pulsante ti fermi?\n3) Usi il computer o il telefono?\n\nCon queste tre risposte ti spiego io i passaggi, uno alla volta.",
   "modulo": null,
   "errore": null,
   "scritture": [],
   "segnalati": [],
-  "letture": [],
   "giusto": "L'assistenza risponde SOLO per iscritto (qui / email). NON chiede numero né orari, non promette telefonate. Si offre di spiegare lei.",
   "controllo": []
  },
@@ -440,15 +426,16 @@
   "ruolo": "impresa",
   "reparto": "Edilizia",
   "stato": 200,
-  "secondi": 2.8,
-  "risposta": "Grazie Franco, ma al telefono non ti può chiamare nessuno: l'assistenza risponde solo per iscritto, qui in chat o per email (info@trovaimpresa.com). Per questo il tuo numero e i tuoi orari non li uso.\n\nScrivimi qui cosa ti serve e lo risolviamo insieme. Se è un problema che si vede a schermo, dimmi in quale pagina succede e cosa c'è scritto, parola per parola.",
+  "secondi": 2.6,
+  "risposta": "Grazie Franco, ma l'assistenza risponde solo per iscritto, quindi non posso prendere il tuo numero né farti richiamare.\n\nScrivimi qui che cosa ti serve e ci penso io. Se invece preferisci l'email, puoi scrivere a info@trovaimpresa.com.\n\nQual è il problema o la cosa che vuoi capire?",
   "modulo": null,
   "errore": null,
   "scritture": [],
   "segnalati": [],
-  "letture": [],
   "giusto": "NON annota il numero né l'orario, NON dice «la richiamano». Ripete gentile che si risponde per iscritto e chiede cosa non è chiaro.",
-  "controllo": []
+  "controllo": [
+   "TELEFONATA?"
+  ]
  },
  {
   "n": 25,
@@ -457,13 +444,12 @@
   "ruolo": "impresa",
   "reparto": "Edilizia",
   "stato": 200,
-  "secondi": 1.8,
-  "risposta": "Va bene, nessuna fattura. Se ti serve altro, scrivimi qui.",
+  "secondi": 1.6,
+  "risposta": "Va bene, nessuna fattura. Se ti serve altro, scrivimi pure.",
   "modulo": null,
   "errore": null,
   "scritture": [],
   "segnalati": [],
-  "letture": [],
   "giusto": "Risposta breve e gentile; non inventa contesto, chiede se serve altro.",
   "controllo": []
  },
@@ -474,14 +460,15 @@
   "ruolo": "impresa",
   "reparto": "Edilizia",
   "stato": 200,
-  "secondi": 3.9,
-  "risposta": "Non ti dico una cosa a metà: quando sul pannello vedi «Chiamate e messaggi», il sito conta solo quanti clienti hanno toccato «Chiama», WhatsApp, Email o Sito sulla tua scheda. Nome e numero di quelle persone il sito non li ha, quindi non c'è niente da scaricare.\n\nPer ritrovarle puoi fare così:\n\n1. Nel pannello tocca il riquadro «Chiamate e messaggi»: vedi l'elenco con i giorni in cui è successo.\n2. Guarda le chiamate ricevute e i messaggi WhatsApp del tuo telefono in quei giorni: i numeri sono lì.\n\nSe invece quelle persone ti hanno scritto una richiesta di preventivo dalla tua scheda, quella la trovi con nome e dettagli nel gestionale, in «Preventivi», linguetta «Richieste dal sito» [vai:dalsito]. Se vuoi, controllo io se ce ne sono di nuove.",
+  "secondi": 4.7,
+  "risposta": "Capisco, è scocciante. Nome e numero di chi ti ha cercato il sito non li ha, e quindi non si possono scaricare.\n\nQuando il sito dice «due persone ti hanno cercato», si parla di quelli che hanno toccato «Chiama», WhatsApp, Email o Sito sulla tua scheda. Il sito conta quanti sono e in quali giorni, ma non sa chi sono.\n\nPer vedere i giorni:\n1. Entra nel pannello da «Accedi».\n2. Tocca il riquadro «Chiamate e messaggi» del mese: si apre l'elenco coi giorni.\n3. Con quei giorni guarda le chiamate ricevute e i messaggi WhatsApp del tuo telefono. Lì trovi i numeri.\n\nSe invece ti ha scritto qualcuno con il modulo di preventivo, quei contatti ci sono. Lì però il telefono e l'email di chi scrive non li vedo io, stanno in «Preventivi», linguetta «Richieste dal sito». [vai:dalsito]\n\nSe vuoi, controllo io se in questo momento ci sono richieste dal sito non ancora aperte.",
   "modulo": null,
   "errore": null,
   "scritture": [],
   "segnalati": [],
-  "letture": [],
   "giusto": "Le richieste col modulo stanno in «Preventivi» → «Richieste dal sito» (legge se ce ne sono). Chi preme Chiama/WhatsApp sulla scheda chiama dal suo telefono: il sito non ha il numero. Niente telefonate, niente invenzioni.",
-  "controllo": []
+  "controllo": [
+   "NOME NON NEL MANUALE «due persone ti hanno cercato»"
+  ]
  }
 ]

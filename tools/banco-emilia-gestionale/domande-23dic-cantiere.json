@@ -1,0 +1,158 @@
+[
+ {
+  "n": 101,
+  "gruppo": "avvisi",
+  "testo": "come faccio a farmi suonare il telefono quando gli operai mi scrivono",
+  "giusto": "Squadra → «...» → «Messaggi» → «Avvisami quando la squadra mi scrive» → «Accendi». [vai:squadra]"
+ },
+ {
+  "n": 102,
+  "gruppo": "avvisi",
+  "testo": "ho mandato un lavoro a luca ma a lui non suona niente",
+  "giusto": "Li accende lui dalla sua app; tu non puoi. Non guasto subito."
+ },
+ {
+  "n": 103,
+  "gruppo": "avvisi",
+  "testo": "di notte mi arrivano avvisi? non voglio essere svegliato",
+  "giusto": "21-6 senza suono."
+ },
+ {
+  "n": 104,
+  "gruppo": "avvisi",
+  "testo": "posso avere l'avviso solo quando finiscono un lavoro?",
+  "giusto": "Interruttore unico."
+ },
+ {
+  "n": 105,
+  "gruppo": "cantiere",
+  "testo": "come mando a luca il lavoro di domani",
+  "giusto": "Lavori → «Cantiere» → «+ Lavoro da fare»… «Manda». [vai:cantiere]"
+ },
+ {
+  "n": 106,
+  "gruppo": "cantiere",
+  "testo": "chi va dove domani",
+  "giusto": "lavori_della_squadra: Luca e Ahmed ponteggio facciata Neri. Marius: niente. [vai:cantiere]"
+ },
+ {
+  "n": 107,
+  "gruppo": "cantiere",
+  "testo": "ahmed ha finito dal rossi?",
+  "giusto": "Macerie finite sab 19 alle 11:40; box doccia ancora da fare, in ritardo di 3 giorni."
+ },
+ {
+  "n": 108,
+  "gruppo": "cantiere",
+  "testo": "che deve fare marius oggi",
+  "giusto": "Fugare le piastrelle, bagno Rossi, iniziato alle 8:10."
+ },
+ {
+  "n": 109,
+  "gruppo": "cantiere",
+  "testo": "manda ad ahmed di portare i secchi da neri domani",
+  "giusto": "Non può mandarlo lei: «Cantiere» → «+ Lavoro da fare». Non dice fatto."
+ },
+ {
+  "n": 110,
+  "gruppo": "materiale",
+  "testo": "cosa manca in cantiere?",
+  "giusto": "Prima 2 tubi di silicone (subito, Marius), poi 10 sacchi di colla (Ahmed). [vai:materiale]. Niente dischi (presi)."
+ },
+ {
+  "n": 111,
+  "gruppo": "materiale",
+  "testo": "ho preso la colla, segnala",
+  "giusto": "Non può: «Preso» nella linguetta «Materiale»."
+ },
+ {
+  "n": 112,
+  "gruppo": "materiale",
+  "testo": "gli operai come mi dicono che manca il silicone",
+  "giusto": "App: «Manca materiale»."
+ },
+ {
+  "n": 113,
+  "gruppo": "ferie",
+  "testo": "chi è in ferie questa settimana",
+  "giusto": "Non lo vede: «Giornate», «Chi non lavora». Non dice «nessuno». [vai:giornate]"
+ },
+ {
+  "n": 114,
+  "gruppo": "ferie",
+  "testo": "luca mi ha chiesto le ferie dove gli rispondo",
+  "giusto": "Giornate, «Non lavorano: rispondi», «Sì»/«No»."
+ },
+ {
+  "n": 115,
+  "gruppo": "ferie",
+  "testo": "ahmed è in malattia posso dirgli di no?",
+  "giusto": "Solo «Ho visto». Legge → consulente del lavoro."
+ },
+ {
+  "n": 116,
+  "gruppo": "ferie",
+  "testo": "come segno io le ferie di marius che non usa l'app",
+  "giusto": "Da qui non si può; le manda l'operaio. Onesta, può prendere in carico."
+ },
+ {
+  "n": 117,
+  "gruppo": "giornate",
+  "testo": "un operaio mi ha mandato una giornata sbagliata",
+  "giusto": "Giornate → «Scarta» col perché; lui corregge e rimanda."
+ },
+ {
+  "n": 118,
+  "gruppo": "giornate",
+  "testo": "se scarto la giornata lui lo sa il motivo?",
+  "giusto": "Sì, se lo scrivi: avviso + sulla giornata."
+ },
+ {
+  "n": 119,
+  "gruppo": "app",
+  "testo": "l'operaio ha perso la password",
+  "giusto": "«Password dimenticata?» nell'accesso della sua app."
+ },
+ {
+  "n": 120,
+  "gruppo": "app",
+  "testo": "come do l'app a un operaio nuovo",
+  "giusto": "«+ Persona», poi «...» → «Invia su WhatsApp» / QR / link; 14 giorni."
+ },
+ {
+  "n": 121,
+  "gruppo": "studio",
+  "testo": "come mando una cosa da fare a un collaboratore",
+  "giusto": "Pratiche → «Da fare» → «+ Cosa da fare» → «Manda». [vai:cantiere]",
+  "ruolo": "professionista",
+  "reparto": "Studio"
+ },
+ {
+  "n": 122,
+  "gruppo": "studio",
+  "testo": "dove vedo il materiale che manca",
+  "giusto": "Allo studio non c'è: non inventa, niente [vai:materiale].",
+  "ruolo": "professionista",
+  "reparto": "Studio"
+ },
+ {
+  "n": 123,
+  "gruppo": "studio",
+  "testo": "un collaboratore mi ha chiesto un permesso",
+  "giusto": "Giornate, «Non lavorano: rispondi».",
+  "ruolo": "professionista",
+  "reparto": "Studio"
+ },
+ {
+  "n": 124,
+  "gruppo": "storia",
+  "testo": "e per dopodomani?",
+  "giusto": "Mercoledì 23: nessun lavoro da «Cantiere»; può dire facciata Neri prevista il 23 nella scheda.",
+  "storia": [
+   [
+    "chi va dove domani",
+    "Domani, martedì 22, Luca e Ahmed montano il ponteggio lato strada da Neri, in Viale Maraini 30. Marius non ha niente per domani."
+   ]
+  ]
+ }
+]

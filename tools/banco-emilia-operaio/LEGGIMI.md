@@ -35,3 +35,5 @@ operai (`netlify/functions/emilia-operaio.mjs`, chiamata da `js/op-emilia.js`).
   `domande-23dic.json` = 12 domande in più: si girano insieme alle 100. `risposte-dopo.json` = 100 + 12.
 - 23 dic 2026, dopo «suona il telefono» e le foto grandi: `domande-23dic-avvisi.json` = altre 13 domande (113-125). `risposte-dopo.json` = 125.
   Corrette anche risposte vecchie: messaggi propri con «Elimina», «Butta via» su giornate e spese in attesa, codice solo la prima volta, password dimenticata.
+- 23 dic 2026, sera: rifatto dopo «Cantiere», «Manca materiale», «Come ieri», «Non lavoro», il perché dello scarto, tutti gli avvisi e «Password dimenticata?». `domande-23dic-cantiere.json` = altre 28 domande (126-153). `risposte-dopo.json` = 153 (circa 70 rifatte dopo gli ultimi ritocchi).
+  Corretto anche un errore vecchio: il pulsante «Ore» ce l'ha solo chi ha «Rapportini» (`RV_TIPI` in `js/op-rapido-voce.js`), Emilia lo diceva a tutti.

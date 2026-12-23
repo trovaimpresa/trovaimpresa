@@ -216,6 +216,7 @@ formazione, legge con fatica → risposte corte, passi numerati, numeri tra →�
 - **«Manca materiale»** (23 dic 2026): `gest_materiale_manca`; operaio `js/op-materiale.js` (solo funzioni del database, mai la tabella), capo `js/gest-materiale.js` (linguetta «Materiale», non allo studio), le righe si dividono in `js/materiale-righe.js`. Banco `tools/banco-giornate-operaio/materiale.js` + `materiale.sql`.
 - **«Come ieri»** (23 dic 2026): `js/op-come-ieri.js`, solo app operaio (il capo ha il suo in Giornate). Banco `tools/banco-giornate-operaio/come-ieri.js`.
 - **«Non lavoro»** (23 dic 2026): ferie, permesso, malattia in `gest_non_lavoro`, MAI in `gest_giornate_proposte` (non conta come giornata); operaio `js/op-non-lavoro.js` (solo funzioni del database), capo `js/gest-non-lavoro.js` (in Giornate). Banco `tools/banco-giornate-operaio/non-lavoro.js` + `.sql`.
+- **Una cosa nuova nell'app operaio** si dice anche alle due Emilie (`emilia-operaio.mjs` e `MANUALE_GESTIONALE` + `STUDIO_MANUALE` in `chat-gestionale.mjs`); una linguetta nuova va anche in `VAI` di `js/gest-chat.js`. «Cantiere» e «Materiale» Emilia li legge con `lavori_della_squadra`; ferie e malattie no, apposta.
 - Netlify taglia una function a **→30← s** (504): lavori lunghi a pezzi (es. prezzi AI a 20 righe) o background.
 
 **Database (Supabase)**

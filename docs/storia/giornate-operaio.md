@@ -72,3 +72,10 @@
 - Trovato dal banco: mentre la richiesta partiva era gia' in coda, i suoi giorni risultavano «presi» e se il server diceva no si perdevano.
 - NON messo nel noleggio. Banco: `tools/banco-giornate-operaio/non-lavoro.js` + `non-lavoro.sql`.
 - Trovato rifacendo i banchi: se la rete tornava mentre «Come ieri» stava ancora riprovando, la giornata restava sul telefono fino alla riapertura dell'app. Ora i quattro pezzi con la coda (`op-cantiere`, `op-materiale`, `op-come-ieri`, `op-non-lavoro`) riprovano subito e poi ogni 10 secondi (`riprova`).
+
+## 23 dic 2026, sera: le due Emilie sanno tutto questo
+- Emilia operai (`emilia-operaio.mjs`): «Cantiere», «Manca materiale» (non allo studio), «Come ieri», «Non lavoro», il perché dello scarto, gli avvisi (anche delle 19), cosa parte da solo senza rete, «Password dimenticata?» (prima diceva che non c'era). Allo studio i nomi giusti: «Chat con lo studio», «Manda al titolare».
+- Emilia del gestionale (`chat-gestionale.mjs`): stesse cose dal lato del capo, più come si dà l'app all'operaio (prima non lo sapeva). Attrezzo nuovo `lavori_della_squadra`: legge `gest_compiti` e `gest_materiale_manca`. Ferie e malattie non le legge: manda in «Giornate».
+- Pulsanti «Vai a Cantiere» («Da fare» allo studio) e «Vai a Materiale» in chat (`VAI` in `js/gest-chat.js`).
+- Manuale del sito (`lib/emilia-manuale.js`, riga «LE APP»): «Manda al capo», non «Manda al titolare», e dove si prende il link.
+- Banchi: operai 153 domande, gestionale 124 + 26 vere, lette tutte; pannelli solo 6 domande sull'app (è cambiata una riga). `emilia-banco` rispenta.

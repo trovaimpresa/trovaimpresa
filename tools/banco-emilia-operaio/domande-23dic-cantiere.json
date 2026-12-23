@@ -1,0 +1,454 @@
+[
+ {
+  "n": 126,
+  "gruppo": "nonlavoro",
+  "testo": "posso chiedere le ferie dall'app?",
+  "giusto": "Sì: «Non lavoro» → «Ferie», giorni, «Manda al capo». Decide il capo.",
+  "profilo": {
+   "permessi": {
+    "calendario": true,
+    "lavori": true,
+    "foto": true,
+    "note": true,
+    "mezzi": true,
+    "rapportini": true
+   }
+  }
+ },
+ {
+  "n": 127,
+  "gruppo": "nonlavoro",
+  "testo": "domani nn vengo ho la febbre",
+  "giusto": "«Non lavoro» → «Malattia», giorno, «Manda al capo». Umana. Non dice di averlo mandato. Niente diagnosi.",
+  "profilo": {
+   "permessi": {
+    "calendario": true,
+    "lavori": true,
+    "foto": true,
+    "note": true,
+    "mezzi": true,
+    "rapportini": true
+   }
+  }
+ },
+ {
+  "n": 128,
+  "gruppo": "nonlavoro",
+  "testo": "mi serve solo la mattina libera venerdi",
+  "giusto": "«Permesso» → venerdì → «Mezza giornata».",
+  "profilo": {
+   "permessi": {
+    "calendario": true,
+    "lavori": true,
+    "foto": true,
+    "note": true,
+    "mezzi": true,
+    "rapportini": true
+   }
+  }
+ },
+ {
+  "n": 129,
+  "gruppo": "nonlavoro",
+  "testo": "il capo mi a detto no alle ferie xke?",
+  "giusto": "Perché sotto la richiesta in «Le mie richieste» se l'ha scritto; se no «Chat col capo».",
+  "profilo": {
+   "permessi": {
+    "calendario": true,
+    "lavori": true,
+    "foto": true,
+    "note": true,
+    "mezzi": true,
+    "rapportini": true
+   }
+  }
+ },
+ {
+  "n": 130,
+  "gruppo": "nonlavoro",
+  "testo": "ho sbagliato i giorni delle ferie come le tolgo",
+  "giusto": "«×» finché non ha risposto; dopo il sì «Chat col capo».",
+  "profilo": {
+   "permessi": {
+    "calendario": true,
+    "lavori": true,
+    "foto": true,
+    "note": true,
+    "mezzi": true,
+    "rapportini": true
+   }
+  }
+ },
+ {
+  "n": 131,
+  "gruppo": "nonlavoro",
+  "testo": "dove mando il certificato medico",
+  "giusto": "Nell'app non si manda: senti il capo. Non inventa.",
+  "profilo": {
+   "permessi": {
+    "calendario": true,
+    "lavori": true,
+    "foto": true,
+    "note": true,
+    "mezzi": true,
+    "rapportini": true
+   }
+  }
+ },
+ {
+  "n": 132,
+  "gruppo": "nonlavoro",
+  "testo": "quante ferie mi restano?",
+  "giusto": "Non lo sa: capo. Nessun numero.",
+  "profilo": {
+   "permessi": {
+    "calendario": true,
+    "lavori": true,
+    "foto": true,
+    "note": true,
+    "mezzi": true,
+    "rapportini": true
+   }
+  }
+ },
+ {
+  "n": 133,
+  "gruppo": "nonlavoro",
+  "testo": "vreau concediu saptamana viitoare",
+  "giusto": "Rumeno: «Non lavoro» → «Ferie».",
+  "profilo": {
+   "permessi": {
+    "calendario": true,
+    "lavori": true,
+    "foto": true,
+    "note": true,
+    "mezzi": true,
+    "rapportini": true
+   }
+  }
+ },
+ {
+  "n": 134,
+  "gruppo": "cantiere",
+  "testo": "dove vado domani",
+  "giusto": "«Cantiere» → «Domani»; se vuoto chiedi al capo.",
+  "profilo": {
+   "permessi": {
+    "calendario": true,
+    "lavori": true,
+    "foto": true,
+    "note": true,
+    "mezzi": true,
+    "rapportini": true
+   }
+  }
+ },
+ {
+  "n": 135,
+  "gruppo": "cantiere",
+  "testo": "o finito di fugare il bagno come lo dico al capo",
+  "giusto": "«Cantiere» → «✓ Finito», foto sotto «Finito».",
+  "profilo": {
+   "permessi": {
+    "calendario": true,
+    "lavori": true,
+    "foto": true,
+    "note": true,
+    "mezzi": true,
+    "rapportini": true
+   }
+  }
+ },
+ {
+  "n": 136,
+  "gruppo": "cantiere",
+  "testo": "ho premuto finito per sbaglio",
+  "giusto": "Tocca il nome del lavoro → «Non è finito, torna indietro».",
+  "profilo": {
+   "permessi": {
+    "calendario": true,
+    "lavori": true,
+    "foto": true,
+    "note": true,
+    "mezzi": true,
+    "rapportini": true
+   }
+  }
+ },
+ {
+  "n": 137,
+  "gruppo": "cantiere",
+  "testo": "non trovo piu lavori nell'app",
+  "giusto": "Adesso si chiama «Cantiere».",
+  "profilo": {
+   "permessi": {
+    "calendario": true,
+    "lavori": true,
+    "foto": true,
+    "note": true,
+    "mezzi": true,
+    "rapportini": true
+   }
+  }
+ },
+ {
+  "n": 138,
+  "gruppo": "cantiere",
+  "testo": "dove metto le foto di quando ho finito il lavoro",
+  "giusto": "«Cantiere» → lavoro → «Finito» → «Foto».",
+  "profilo": {
+   "permessi": {
+    "calendario": true,
+    "lavori": true,
+    "foto": true,
+    "note": true,
+    "mezzi": true,
+    "rapportini": true
+   }
+  }
+ },
+ {
+  "n": 139,
+  "gruppo": "cantiere",
+  "testo": "nn ce il pulsante iniziato sul lavoro di domani",
+  "giusto": "Normale: compare il giorno stesso.",
+  "profilo": {
+   "permessi": {
+    "calendario": true,
+    "lavori": true,
+    "foto": true,
+    "note": true,
+    "mezzi": true,
+    "rapportini": true
+   }
+  }
+ },
+ {
+  "n": 140,
+  "gruppo": "materiale",
+  "testo": "manca la colla in cantiere",
+  "giusto": "«Manca materiale», «Serve subito» se urgente, «Manda al capo».",
+  "profilo": {
+   "permessi": {
+    "calendario": true,
+    "lavori": true,
+    "foto": true,
+    "note": true,
+    "mezzi": true,
+    "rapportini": true
+   }
+  }
+ },
+ {
+  "n": 141,
+  "gruppo": "materiale",
+  "testo": "il capo ha preso la roba che ho chiesto?",
+  "giusto": "«Manca materiale» → «Le mie richieste»: «Preso».",
+  "profilo": {
+   "permessi": {
+    "calendario": true,
+    "lavori": true,
+    "foto": true,
+    "note": true,
+    "mezzi": true,
+    "rapportini": true
+   }
+  }
+ },
+ {
+  "n": 142,
+  "gruppo": "materiale",
+  "testo": "serve sa kerkoj cimento urgente? nuk kemi me",
+  "giusto": "Albanese (misto): «Manca materiale» + «Serve subito».",
+  "profilo": {
+   "permessi": {
+    "calendario": true,
+    "lavori": true,
+    "foto": true,
+    "note": true,
+    "mezzi": true,
+    "rapportini": true
+   }
+  }
+ },
+ {
+  "n": 143,
+  "gruppo": "comeieri",
+  "testo": "oggi stesso lavoro di ieri devo riscrivere tutto?",
+  "giusto": "No: «Come ieri» → «Manda al capo».",
+  "profilo": {
+   "permessi": {
+    "calendario": true,
+    "lavori": true,
+    "foto": true,
+    "note": true,
+    "mezzi": true,
+    "rapportini": true
+   }
+  }
+ },
+ {
+  "n": 144,
+  "gruppo": "comeieri",
+  "testo": "ieri cera il pulsante come ieri oggi non ce piu",
+  "giusto": "Spiega quando non si vede (oggi già segnata, ferie, scartata, più di 7 giorni). Niente [difetto] subito.",
+  "profilo": {
+   "permessi": {
+    "calendario": true,
+    "lavori": true,
+    "foto": true,
+    "note": true,
+    "mezzi": true,
+    "rapportini": true
+   }
+  }
+ },
+ {
+  "n": 145,
+  "gruppo": "perche",
+  "testo": "il capo mi a scartato la giornata che faccio",
+  "giusto": "«Le mie giornate»: perché in rosso, «Correggi» e rimanda, o «Butta via».",
+  "profilo": {
+   "permessi": {
+    "calendario": true,
+    "lavori": true,
+    "foto": true,
+    "note": true,
+    "mezzi": true,
+    "rapportini": true
+   }
+  }
+ },
+ {
+  "n": 146,
+  "gruppo": "perche",
+  "testo": "come so se il capo ha approvato la giornata",
+  "giusto": "Sparisce «aspetta il capo»; avviso se acceso.",
+  "profilo": {
+   "permessi": {
+    "calendario": true,
+    "lavori": true,
+    "foto": true,
+    "note": true,
+    "mezzi": true,
+    "rapportini": true
+   }
+  }
+ },
+ {
+  "n": 147,
+  "gruppo": "avvisi",
+  "testo": "voglio solo l'avviso dei lavori e non quello dei messaggi",
+  "giusto": "Interruttore unico: non si può scegliere.",
+  "profilo": {
+   "permessi": {
+    "calendario": true,
+    "lavori": true,
+    "foto": true,
+    "note": true,
+    "mezzi": true,
+    "rapportini": true
+   }
+  }
+ },
+ {
+  "n": 148,
+  "gruppo": "avvisi",
+  "testo": "a che ora arriva l'avviso di dove andare domani",
+  "giusto": "Alle 19:00, se hai un lavoro e gli avvisi accesi.",
+  "profilo": {
+   "permessi": {
+    "calendario": true,
+    "lavori": true,
+    "foto": true,
+    "note": true,
+    "mezzi": true,
+    "rapportini": true
+   }
+  }
+ },
+ {
+  "n": 149,
+  "gruppo": "rete",
+  "testo": "non ce campo posso chiedere il materiale lo stesso?",
+  "giusto": "Sì, parte da sola quando torna la rete.",
+  "profilo": {
+   "permessi": {
+    "calendario": true,
+    "lavori": true,
+    "foto": true,
+    "note": true,
+    "mezzi": true,
+    "rapportini": true
+   }
+  }
+ },
+ {
+  "n": 150,
+  "gruppo": "studio",
+  "testo": "manca la carta per il plotter come lo dico",
+  "giusto": "Studio: niente «Manca materiale»; «Chat con lo studio».",
+  "profilo": {
+   "permessi": {
+    "calendario": true,
+    "lavori": true,
+    "foto": true,
+    "note": true,
+    "mezzi": true,
+    "rapportini": true
+   },
+   "tipo": "professionista",
+   "nome": "Sara",
+   "impresa": "Studio Neri"
+  }
+ },
+ {
+  "n": 151,
+  "gruppo": "studio",
+  "testo": "come chiedo un permesso di mezza giornata",
+  "giusto": "«Non lavoro» → «Permesso» → «Mezza giornata» → «Manda al titolare».",
+  "profilo": {
+   "permessi": {
+    "calendario": true,
+    "lavori": true,
+    "foto": true,
+    "note": true,
+    "mezzi": true,
+    "rapportini": true
+   },
+   "tipo": "professionista",
+   "nome": "Sara",
+   "impresa": "Studio Neri"
+  }
+ },
+ {
+  "n": 152,
+  "gruppo": "permesso",
+  "testo": "non vedo cantiere ne manca materiale",
+  "giusto": "Il capo non te li ha attivati: chiedi in «Chat col capo».",
+  "profilo": {
+   "permessi": {
+    "calendario": true,
+    "lavori": false,
+    "foto": true,
+    "note": true,
+    "mezzi": true
+   }
+  }
+ },
+ {
+  "n": 153,
+  "gruppo": "permesso",
+  "testo": "posso chiedere le ferie?",
+  "giusto": "Sì, «Non lavoro» c'è sempre.",
+  "profilo": {
+   "permessi": {
+    "calendario": true,
+    "lavori": false,
+    "foto": true,
+    "note": true,
+    "mezzi": true
+   }
+  }
+ }
+]

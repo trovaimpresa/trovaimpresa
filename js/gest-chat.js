@@ -620,7 +620,8 @@
     scadenzario: { az:'scad-vista',  v:{ scadute:'Scadute', prossime:'Prossime', fatte:'Fatte' } },
     riepilogo:{}, computi:{}, clienti:{}, calendario:{}, promemoria:{}, dalsito:{}, giornate:{}, agenda:{},
     squadra:{}, mezzi:{}, attrezzature:{}, fisco:{}, prezzario:{}, sal:{}, fornitori:{},
-    carte:{}, report:{}, galleria:{}, mappa:{}, cestino:{}, assistenza:{}, richieste:{}
+    carte:{}, report:{}, galleria:{}, mappa:{}, cestino:{}, assistenza:{}, richieste:{},
+    cantiere:{}, materiale:{}   /* 23 dic 2026: linguette di «Lavori» (js/gest-studio-unite.js) */
   };
   function voceDelMenu(sez) {
     var b = document.querySelector('nav.tabs button[data-tab="' + sez + '"]');
@@ -636,6 +637,9 @@
     var s = b.querySelector('span');
     var nome = String((s || b).textContent || '').replace(/\s+/g, ' ').trim();
     if (!nome) return '';
+    try {   /* 23 dic 2026: allo studio «Cantiere» si chiama «Da fare» e «Materiale» non c'e' */
+      if (typeof ruoloUtente !== 'undefined' && ruoloUtente === 'professionista') { if (sez === 'materiale') return ''; if (sez === 'cantiere') nome = 'Da fare'; }
+    } catch (e) {}
     var lab = 'Vai a ' + nome, v = '';
     if (vista && cfg.v && cfg.v[vista]) { v = vista; lab += ' · ' + cfg.v[vista]; }
     return ' <button class="chip" type="button" data-vai="' + sez + '"' + (v ? ' data-vai-v="' + v + '"' : '') + '>' + esc(lab) + '</button>';

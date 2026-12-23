@@ -8,7 +8,7 @@ istr = open(sys.argv[2]).read() if len(sys.argv) > 2 and os.path.exists(sys.argv
 import subprocess
 dati = subprocess.run(['node','-e',"import('./dati.mjs').then(d=>{const T=d.tabelle();d.viste(T);process.stdout.write(JSON.stringify(T))})"],cwd=os.path.dirname(os.path.abspath(__file__)),capture_output=True,text=True).stdout
 assert len(dati) > 1000
-VAI = 'fatture preventivi lavori scadenzario computi clienti calendario promemoria dalsito giornate agenda squadra mezzi attrezzature fisco prezzario sal fornitori carte report galleria mappa cestino'.split()
+VAI = 'fatture preventivi lavori scadenzario computi clienti calendario promemoria dalsito giornate agenda squadra mezzi attrezzature fisco prezzario sal fornitori carte report galleria mappa cestino cantiere materiale'.split()
 
 def numeri(t):
     v = set()
