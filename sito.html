@@ -647,43 +647,43 @@
   /* ---------- SITI DI ESEMPIO (5 dic 2026) ----------
      /sito/esempio-star: il sito da visitare per chi sta (esempio-base, tolto il
      6 dic 2026 sera, apre lo Studio Web: vedi chiave())
-     scegliendo. Nome e dati INVENTATI, nessuna recensione, foto segnaposto in
-     img/sito-web/esempio/ (si sostituiscono con foto vere tenendo i nomi).
+     scegliendo. Nome e dati INVENTATI, nessuna recensione, foto in
+     img/sito-web/esempio/.
      Niente database: il modulo NON invia niente (vedi legaModulo). */
-  var FOTO_ESEMPIO = [1,2,3,4,5,6,7,8].map(function (n) { return '/img/sito-web/esempio/foto-' + n + '.svg'; });
+  /* 23 dic 2026: foto VERE di cantiere di Alex (3 foto e i loro ritagli) al posto dei disegni.
+     Restano disegni solo prima-1/dopo-1: manca una coppia vera «prima e dopo». */
+  var FE = '/img/sito-web/esempio/vera-';
+  var FOTO_ESEMPIO = [FE + 'bagno-mobile.webp', FE + 'camera.webp', FE + 'bagno-vasca.webp', FE + 'pavimento.webp', FE + 'piastrelle.webp', FE + 'parete.webp'];
+  var TIT_ESEMPIO = {};
+  TIT_ESEMPIO[FOTO_ESEMPIO[0]] = 'Bagno con mobile scuro'; TIT_ESEMPIO[FOTO_ESEMPIO[1]] = 'Camera con parete azzurra';
+  TIT_ESEMPIO[FOTO_ESEMPIO[2]] = 'Bagno con vasca'; TIT_ESEMPIO[FOTO_ESEMPIO[3]] = 'Pavimento effetto legno';
+  TIT_ESEMPIO[FOTO_ESEMPIO[4]] = 'Rivestimento della vasca'; TIT_ESEMPIO[FOTO_ESEMPIO[5]] = 'Parete e soppalco';
   var DEMO = {
     'esempio-star': {
       demo: true,
       sito: { piano: 'star', indirizzo: 'esempio-star', frase: 'Dal progetto alla chiave in mano: ristrutturiamo casa tua nei tempi che ti diciamo.',
-        lavori: ['Ristrutturazioni complete', 'Bagni', 'Cucine', 'Pavimenti', 'Cartongesso', 'Impianti elettrici'], colore: 'verde', foto: FOTO_ESEMPIO,
+        lavori: ['Ristrutturazioni complete', 'Bagni', 'Pavimenti', 'Rivestimenti', 'Imbiancatura', 'Sanitari'], colore: 'verde', foto: FOTO_ESEMPIO.slice(0, 4),
         contatti: { whatsapp: { on: true, numero: '3330000000' }, telefono: { on: true, numero: '0600000000' }, email: { on: true } },
         chi_siamo: 'Dal 2004 ristrutturiamo case e appartamenti a Roma e provincia. Siamo una squadra di muratori, elettricisti e idraulici che lavora insieme: così non devi cercare e coordinare tre ditte diverse. Prima di iniziare ricevi un preventivo scritto, voce per voce.',
         facebook: '', instagram: '', stato: 'attivo',
         /* 12 dic 2026: ogni reparto con le SUE foto (prima «Bagni» mostrava il pavimento).
            Niente prezzo «da» nell'esempio: lo mette l'impresa, mai inventato (decisione di Alex). */
         pagine: {
-          'Ristrutturazioni complete': { t: '', v: [], f: [FOTO_ESEMPIO[0], FOTO_ESEMPIO[7]] },
+          'Ristrutturazioni complete': { t: '', v: [], f: [FOTO_ESEMPIO[1], FOTO_ESEMPIO[0]] },
           'Bagni': { t: 'Rifacciamo il bagno completo: togliamo il vecchio, rifacciamo tubi e scarichi, mettiamo piastrelle e sanitari nuovi.', giorni: 10,
-            v: ['Bagno completo chiavi in mano', 'Vasca sostituita con la doccia', 'Tubi e scarichi nuovi', 'Piastrelle, sanitari e mobile'], f: [FOTO_ESEMPIO[1], FOTO_ESEMPIO[6]],
+            v: ['Bagno completo chiavi in mano', 'Vasca sostituita con la doccia', 'Tubi e scarichi nuovi', 'Piastrelle, sanitari e mobile'], f: [FOTO_ESEMPIO[2], FOTO_ESEMPIO[0]],
             pd: [{ p: '/img/sito-web/esempio/prima-1.svg', d: '/img/sito-web/esempio/dopo-1.svg', z: 'Fiumicino',
               e: 'Piastrelle rotte, la vasca perdeva e c’era muffa sul soffitto.', a: 'Tolto tutto, tubi e scarichi nuovi, doccia al posto della vasca, piastrelle e sanitari nuovi. 9 giorni.' }] },
-          'Pavimenti': { t: '', v: [], f: [FOTO_ESEMPIO[4]],
-            pd: [{ p: '/img/sito-web/esempio/prima-2.svg', d: '/img/sito-web/esempio/dopo-2.svg', z: 'Roma, Monteverde',
-              e: 'Vecchio pavimento in graniglia crepato e non in piano.', a: 'Massetto rifatto e parquet in rovere posato su 40 m².' }] },
-          'Cucine': { t: 'Prepariamo la cucina prima che arrivino i mobili: impianto elettrico, attacchi dell’acqua e del gas, rivestimento e pavimento.',
-            v: ['Prese e linee nuove', 'Attacchi acqua e gas al posto giusto', 'Rivestimento e pavimento'], f: [FOTO_ESEMPIO[2]] },
-          'Cartongesso': { t: '', v: [], f: [FOTO_ESEMPIO[3]] },
-          'Impianti elettrici': { t: '', v: [], f: [FOTO_ESEMPIO[5]] }
+          'Pavimenti': { t: 'Mettiamo in piano il fondo e posiamo il pavimento nuovo, con il battiscopa.', v: ['Effetto legno', 'Gres', 'Battiscopa'], f: [FOTO_ESEMPIO[3]] },
+          'Rivestimenti': { t: '', v: [], f: [FOTO_ESEMPIO[4]] },
+          'Imbiancatura': { t: '', v: [], f: [FOTO_ESEMPIO[5]] },
+          'Sanitari': { t: '', v: [], f: [FE + 'sanitari.webp'] }
         },
         logo: { modello: 1, scritta: 'Rossi Ristrutturazioni', sotto: 'Roma dal 2004', icona: 'martello' } },
-      impresa: { id: 0, nome: 'Rossi Ristrutturazioni', citta: 'Roma', provincia: 'RM', telefono: '0600000000', email: 'esempio@trovaimpresa.com',
+      impresa: { id: 0, copertina: FE + 'copertina.webp', nome: 'Rossi Ristrutturazioni', citta: 'Roma', provincia: 'RM', telefono: '0600000000', email: 'esempio@trovaimpresa.com',
         zone: 'provincia di Roma', orari: 'Lun–Ven 8:00–18:00', anno_fondazione: 2004, sopralluogo_gratuito: true, risponde_24h: true },
       foto_lavori: [], recensioni: [],
-      /* titoli inventati delle foto di esempio (come quelli che l'impresa scrive nella Galleria) */
-      foto_titoli: { '/img/sito-web/esempio/foto-1.svg': 'Ristrutturazione · Roma, Prati', '/img/sito-web/esempio/foto-2.svg': 'Bagno nuovo · Fiumicino',
-        '/img/sito-web/esempio/foto-3.svg': 'Cucina · Roma, Eur', '/img/sito-web/esempio/foto-4.svg': 'Pareti in cartongesso · Ostia',
-        '/img/sito-web/esempio/foto-5.svg': 'Pavimento · Roma, Monteverde', '/img/sito-web/esempio/foto-6.svg': 'Impianto elettrico · Ciampino',
-        '/img/sito-web/esempio/foto-7.svg': 'Bagno con doccia · Pomezia', '/img/sito-web/esempio/foto-8.svg': 'Ristrutturazione · Guidonia' }
+      foto_titoli: TIT_ESEMPIO
     }
   };
 
@@ -728,6 +728,9 @@
        le altre strade passano com'sono → si usa /sito/<nome>/servizi/... che il Worker lascia passare */
     var h = location.hostname.toLowerCase();
     if (/\.trovaimpresa\.com$/.test(h) && h !== 'www.trovaimpresa.com') return '/sito/' + h.replace(/\.trovaimpresa\.com$/, '');
+    /* 23 dic 2026: aperto con /sito?s=<nome> (la fascia di 578 pagine lo linka cosi'): senza
+       questo i servizi puntavano a trovaimpresa.com/servizi/... = «Questa pagina non c'e'» */
+    if (/^\/sito(\.html)?\/?$/i.test(location.pathname) && new URLSearchParams(location.search).get('s')) return '/sito/' + encodeURIComponent(chiave());
     return '';
   }
   var CITTA_LINK = '';   /* la citta' dell'impresa, messa da metti() */

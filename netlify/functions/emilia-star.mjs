@@ -42,7 +42,7 @@ export const SCELTE_SCHEDA = ['Edilizia / Muratura', 'Ristrutturazione completa'
 /* pura: «scheda-449» → 449, altrimenti null */
 export function idScheda(sito) { const m = /^scheda-(\d{1,10})$/.exec(String(sito || '')); return m ? +m[1] : null; }
 
-export const ESEMPIO = { nome: 'Rossi Ristrutturazioni', citta: 'Roma', lavori: ['Ristrutturazioni complete', 'Bagni', 'Cucine', 'Pavimenti', 'Cartongesso', 'Impianti elettrici'] };
+export const ESEMPIO = { nome: 'Rossi Ristrutturazioni', citta: 'Roma', lavori: ['Ristrutturazioni complete', 'Bagni', 'Pavimenti', 'Rivestimenti', 'Imbiancatura', 'Sanitari'] };
 
 /* «3.500 €», come lo scrive il sito (sitoEuro in js/sito-web-comune.js) */
 export function euro(n) { return String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' €'; }
