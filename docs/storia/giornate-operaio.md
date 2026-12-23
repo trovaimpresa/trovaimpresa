@@ -30,3 +30,7 @@
 - `tiChiedi(testo,{scrivi:"..."})` in `js/ti-finestra.js`: domanda con una casella, torna `{testo}` o false.
 - Giornata scartata, corretta e rimandata: il capo riceve «ha corretto la giornata» (prima non lo sapeva). Si riconosce da `visto_il` pieno con stato `da_vedere`.
 - L'avviso apre `/gestionale-operatore.html?giornata=AAAA-MM-GG` (`mgVai` in `js/op-giornate.js`): mese giusto, bordo sul giorno.
+
+## 23 dic 2026, «Password dimenticata?»
+- `gestionale-invito.html` (solo in «Accedi»): `resetPasswordForEmail` verso `reset-password.html`, come le imprese. Gli errori dell'accesso ora sono in italiano (`inItaliano`).
+- `reset-password.html` riconosce l'operaio (segno `ti_reset_da` sul telefono, o in una squadra senza impresa sua) e alla fine lo manda in `gestionale-operatore.html`, non nell'accesso delle imprese.

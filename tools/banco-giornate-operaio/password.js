@@ -1,0 +1,28 @@
+/* 23 dic 2026 — banco «Password dimenticata?»: gestionale-invito.html e reset-password.html */
+const R=require("path").join(__dirname,"../.."),H=require(R+"/tools/banco-giornate-operaio/attrezzo.js"),B=require(R+"/tools/banco-gestionale.js"),fs=require("fs");
+const D=process.argv[2]||R,out=H.OUT+"/";let ok=0,ko=0;const v=(n,c,x)=>{c?ok++:(ko++,console.log("❌",n,JSON.stringify(x)))};
+const ch={"access-control-allow-origin":"*","access-control-allow-headers":"*","access-control-allow-methods":"*"};
+const jwt=o=>"x."+Buffer.from(JSON.stringify(o)).toString("base64url")+".x",UID="00000000-0000-4000-8000-000000000001";
+const U={id:UID,aud:"authenticated",role:"authenticated",email:"giovanni@prova.it",app_metadata:{},user_metadata:{}};
+(async()=>{const srv=await B.servi(),base="http://127.0.0.1:"+srv.address().port,br=await B.chromium.launch({executablePath:process.env.CHROME});
+const lib=fs.readFileSync(""+process.cwd()+"/node_modules/@supabase/supabase-js/dist/umd/supabase.js","utf8");
+const nuova=async(w,o={})=>{const c=await br.newContext({viewport:{width:w,height:w<500?740:900},deviceScaleFactor:2,locale:"it-IT"});const p=await c.newPage();p.R=[];p.E=[];p.on("pageerror",e=>p.E.push(String(e)));
+ await p.route("**/*",r=>{const u=r.request().url();if(u.startsWith(base)){const f=u.slice(base.length+1).split(/[?#]/)[0];if(/^(gestionale-invito|reset-password)\.html$/.test(f))return r.fulfill({status:200,contentType:"text/html",body:fs.readFileSync(D+"/"+f)});return r.continue()}
+  if(/supabase-js/.test(u))return r.fulfill({status:200,contentType:"text/javascript",body:lib});
+  if(r.request().method()==="OPTIONS")return r.fulfill({status:204,headers:ch});const J=(b,s=200)=>r.fulfill({status:s,headers:ch,contentType:"application/json",body:JSON.stringify(b)});
+  if(/auth\/v1\/recover/.test(u)){p.R.push([u,r.request().postData()]);return o.rec?J({code:429,msg:o.rec},429):J({})}
+  if(/auth\/v1\/token/.test(u))return J({error:"invalid_grant",error_description:"Invalid login credentials"},400);
+  if(/auth\/v1\/user/.test(u))return J(U);if(/gest_membri/.test(u))return J(o.membro?[{impresa_id:"x"}]:[]);if(/rest\/v1\/imprese/.test(u))return J(o.impresa?[{id:1}]:[]);return r.abort()});return p};
+const t=p=>p.innerText("#msg"),no=async p=>{const b=p.locator("text=/^(Rifiuta|Solo necessari|Rifiuto)/i");if(await b.count())await b.first().click().catch(()=>{})};
+for(const w of[375,1440]){const p=await nuova(w);await p.goto(base+"/gestionale-invito.html");await p.waitForTimeout(1200);await no(p);v(w+" registrazione: niente link",!(await p.isVisible("#pw-persa")));
+ await p.click("#sw");v(w+" accedi: c'e'",await p.isVisible("#pw-persa"));await p.screenshot({path:out+"pw1-"+w+".png"});await p.click("#pw-persa");v(w+" senza email: lo dice",/Scrivi prima/.test(await t(p))&&!p.R.length,await t(p));
+ await p.fill("#email","giovanni@");await p.click("#pw-persa");v(w+" email storta",/non è scritta bene/.test(await t(p))&&!p.R.length);
+ await p.fill("#email","giovanni@prova.it");await p.fill("#password","sbagliata");await p.click("#btn-auth");await p.waitForTimeout(600);v(w+" password sbagliata in italiano",/Email o password sbagliata/.test(await t(p)),await t(p));
+ await p.click("#pw-persa");await p.waitForTimeout(600);v(w+" email mandata",/Guarda la tua email: giovanni@prova\.it/.test(await t(p))&&p.R.length===1&&/redirect_to=.*reset-password\.html/.test(p.R[0][0]),[await t(p),p.R]);v(w+" non esce di lato",await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));await p.screenshot({path:out+"pw2-"+w+".png"});v(w+" errori",!p.E.length,p.E);await p.close()}
+{const p=await nuova(375,{rec:"For security purposes, you can only request this after 40 seconds."});await p.goto(base+"/gestionale-invito.html?accedi=1");await p.waitForTimeout(1000);await p.fill("#email","a@b.it");await p.click("#pw-persa");await p.waitForTimeout(600);v("chiesto due volte",/Aspetta un minuto/.test(await t(p)),await t(p));await p.close()}
+const h="#access_token="+jwt({sub:UID,exp:4e9,aud:"authenticated",role:"authenticated"})+"&expires_in=3600&expires_at=4000000000&refresh_token=r&token_type=bearer&type=recovery";
+for(const[n,o,segno,op]of[["operaio, altro telefono",{membro:1},0,1],["operaio col segno",{},1,1],["impresa",{impresa:1},0,0],["impresa che sta anche in una squadra",{impresa:1,membro:1},1,0],["nessuno dei due",{},0,0]]){const p=await nuova(375,o);if(segno)await p.addInitScript(()=>{if(/reset/.test(location.pathname)&&!sessionStorage.x){sessionStorage.x=1;localStorage.setItem("ti_reset_da","operaio")}});
+ await p.goto(base+"/reset-password.html"+h);await p.waitForSelector("#form-area",{state:"visible",timeout:9000});await no(p);await p.fill("#password","nuovapass1");await p.fill("#password-confirm","nuovapass1");await p.click("#btn-save");await p.waitForTimeout(1200);
+ const x=await p.innerText(".card");if(op){v(n+": schermata sua",/Password cambiata/.test(x)&&await p.getAttribute(".card a","href")==="gestionale-operatore.html",x);await p.screenshot({path:out+"pw3.png"})}else{await p.waitForTimeout(1800);v(n+": accesso imprese",/login-impresa/.test(p.url()),p.url())}v(n+" errori",!p.E.filter(e=>!/fetch/i.test(e)).length,p.E);await p.close()}
+{const p=await nuova(375);await p.goto(base+"/reset-password.html");await p.evaluate(()=>localStorage.setItem("ti_reset_da","operaio"));await p.reload();await p.waitForTimeout(6800);v("link scaduto: torna all'app",await p.getAttribute(".alert a","href")==="gestionale-invito.html?accedi=1");await p.close()}
+console.log(ok+" verdi, "+ko+" rosse");await br.close();srv.close()})().catch(e=>{console.error(e);process.exit(1)});

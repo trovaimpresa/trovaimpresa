@@ -28,6 +28,8 @@
   .msg{font-size:13px;font-weight:600;padding:11px 13px;border-radius:9px;margin-bottom:12px;display:none;line-height:1.4}
   .msg.err{display:block;background:#fdeae1;color:var(--danger)}.msg.ok{display:block;background:#e3f3e8;color:var(--accent-d)}
   .hidden{display:none}
+  #pw-persa{border:0;background:none;color:#1a3f7d;font:inherit;font-size:17px;font-weight:700;text-decoration:underline;padding:12px 0 6px;min-height:46px;cursor:pointer}
+  #pw-persa.hidden{display:none}#pw-persa:disabled{opacity:.6}
   .big-ok{text-align:center;padding:20px 6px}.big-ok .e{font-size:46px}.big-ok h2{margin:10px 0 6px}
 </style>
 <link rel="stylesheet" href="/css/mobile.css?v=3">
@@ -98,6 +100,8 @@ if(/TrovaImpresaApp/i.test(navigator.userAgent)){
           <svg id="pw-occhio-ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
         </button>
       </div>
+      <!-- 23 dic 2026 — come in login-impresa.html: arriva l'email, la password nuova si fa in reset-password.html -->
+      <button type="button" id="pw-persa" class="hidden">Password dimenticata?</button>
     </div>
     <button class="btn" id="btn-auth">Crea account</button>
     <div class="switch" id="switch"></div>
@@ -179,6 +183,7 @@ function renderAuth(){
   $("#auth-title").textContent=mode==="register"?"Registrati":"Accedi";
   $("#auth-hint").textContent=mode==="register"?(STUDIO?"Crea il tuo accesso gratuito per entrare nel gestionale dello studio.":"Crea il tuo accesso gratuito per entrare nel gestionale della tua impresa."):"Bentornato, accedi col tuo account.";
   $("#btn-auth").textContent=mode==="register"?"Crea account":"Entra";
+  $("#pw-persa").classList.toggle("hidden",mode==="register");
   $("#switch").innerHTML=mode==="register"?'Hai già un account? <a id="sw">Accedi</a>':'Sei nuovo? <a id="sw">Registrati</a>';
   $("#sw").onclick=()=>{mode=mode==="register"?"login":"register";renderAuth();};
 }
@@ -196,18 +201,43 @@ async function refresh(session){
 sb.auth.onAuthStateChange((_e,s)=>refresh(s));
 sb.auth.getSession().then(({data})=>refresh(data.session));
 
+/* 23 dic 2026 — Supabase risponde in inglese: qui diventa italiano, con scritto cosa fare (come in login-impresa.html) */
+function inItaliano(e){
+  const m=String((e&&e.message)||e||"");
+  if(/Invalid login credentials/i.test(m))return "Email o password sbagliata. Riprova, o tocca «Password dimenticata?».";
+  if(/Email not confirmed/i.test(m))return "Devi ancora confermare la tua email: apri l'email che ti abbiamo mandato e tocca il link. Guarda anche nello SPAM.";
+  if(/only request this after|for security purposes/i.test(m))return "L'hai già chiesto da poco. Aspetta un minuto e riprova.";
+  if(/rate limit|too many/i.test(m))return "Troppi tentativi. Aspetta qualche minuto e riprova.";
+  if(/already registered/i.test(m))return "Questa email ha già un account: tocca «Accedi» qui sotto.";
+  if(/fetch|network|load failed/i.test(m))return "Manca la rete. Riprova.";
+  if(/Password should be|weak/i.test(m))return "La password è troppo corta: servono almeno 6 caratteri.";
+  if(/invalid.*email|email.*invalid|validate email/i.test(m))return "Questa email non è scritta bene. Controllala.";
+  return "Non riesco adesso. Riprova fra un attimo.";
+}
+$("#pw-persa").onclick=async()=>{
+  const email=$("#email").value.trim(), b=$("#pw-persa");
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email)){msg(email?"Questa email non è scritta bene. Controllala.":"Scrivi prima la tua email, poi tocca di nuovo «Password dimenticata?».");$("#email").focus();return;}
+  b.disabled=true; b.textContent="Mando l'email…";
+  /* a cosa serve: reset-password.html, a cose fatte, riporta qui e non all'accesso delle imprese */
+  try{localStorage.setItem("ti_reset_da","operaio");}catch(_){}
+  let error=null; try{({error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+"/reset-password.html"}));}catch(e){error=e;}
+  b.disabled=false; b.textContent="Password dimenticata?";
+  if(error)msg(inItaliano(error)); else msg("Guarda la tua email: "+email+". Tocca il link e scegli la password nuova. Se non la trovi, guarda nello SPAM.",true);
+  window.scrollTo(0,0);
+};
+
 $("#btn-auth").onclick=async()=>{
   const email=$("#email").value.trim(), password=$("#password").value;
   if(!email||!password){msg("Inserisci email e password");return;}
   if(mode==="register"){
     const {error}=await sb.auth.signUp({email,password});
-    if(error){msg("Registrazione non riuscita: "+error.message);return;}
+    if(error){msg(inItaliano(error));return;}
     const {error:e2}=await sb.auth.signInWithPassword({email,password});
     if(e2){msg("Account creato! Controlla la tua email e clicca sul link di conferma (guarda anche nella cartella SPAM), poi torna qui per accedere.",true);return;}
   }else{
     if(bioOk&&!bioSalvato){try{if(!localStorage.getItem("ti_bio_no"))BIO_CHIEDI={email,password};}catch(_){BIO_CHIEDI={email,password};}}
     const {error}=await sb.auth.signInWithPassword({email,password});
-    if(error){BIO_CHIEDI=null;msg("Accesso non riuscito: "+error.message);return;}
+    if(error){BIO_CHIEDI=null;msg(inItaliano(error));return;}
   }
 };
 
