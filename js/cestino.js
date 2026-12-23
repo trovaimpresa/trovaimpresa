@@ -137,7 +137,9 @@
        mezzo alla numerazione e' una domanda del commercialista. */
     "nol_fatture",
     /* 23 dic 2026 — i lavori da fare mandati alla squadra (js/gest-cantiere.js) */
-    "gest_compiti"
+    "gest_compiti",
+    /* 23 dic 2026 — cosa manca nei cantieri (js/gest-materiale.js) */
+    "gest_materiale_manca"
   ];
 
   var COL = "eliminato_il";

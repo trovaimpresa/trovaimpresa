@@ -98,6 +98,7 @@
     /* 23 dic 2026 — i lavori da fare di «Cantiere» (js/gest-cantiere.js) */
     {t:"gest_compiti",     get lab(){return ruoloUtente==='professionista'?"Da fare":"Lavori da fare (Cantiere)";}, campo:"testo", ic:"🦺", foglia:true,
      nome:function(r){ const q=CEST_LAV[String(r.lavoro_id||"")]; return (_cantrTit(r.testo)||"Lavoro da fare")+(q?" — "+q:""); }},
+    {t:"gest_materiale_manca", lab:"Materiale che manca", campo:"testo", ic:"📦", foglia:true},   /* 23 dic 2026, js/gest-materiale.js */
     {t:"gest_foto",        lab:"Foto e documenti",  campo:"nome_file",      ic:"📷", foglia:true,
      nome:function(r){ const f=String(r.nome_file||"").trim();
        /* 24 nov 2026 — «CILA.pdf» e basta non dice di quale pratica */
@@ -412,7 +413,7 @@
          della persona): chiederle col reparto dava 6 errori 400 a ogni
          apertura del Cestino, poi si richiedeva senza. Si chiede subito giusto. */
       const filtra=(cestVista!=="tutti")&&!!_mid&&c.t!=="gest_mestieri"
-        &&["gest_spese","promemoria","gest_crediti","gest_prezzi_propri","gest_foto","gest_video","gest_op_preventivi","gest_compiti"].indexOf(c.t)<0;
+        &&["gest_spese","promemoria","gest_crediti","gest_prezzi_propri","gest_foto","gest_video","gest_op_preventivi","gest_compiti","gest_materiale_manca"].indexOf(c.t)<0;
       let r=null;
       try{ r=await q(filtra); }catch(e){ r=null; }
       if(filtra&&r&&r.error&&/mestiere_id|42703|column/i.test((r.error.message||"")+(r.error.code||""))){
@@ -1018,7 +1019,7 @@
     gest_computo_voci:"voci del computo", gest_computo_misure:"misure del computo",
     gest_prezzi_propri:"voci del tuo elenco prezzi",
     gest_rapportini:"giornate",   /* 24 nov 2026: si chiamano «Giornate» nel menu */
-    gest_foto:"foto e documenti", gest_video:"video", gest_note:"note", gest_compiti:"lavori da fare",
+    gest_foto:"foto e documenti", gest_video:"video", gest_note:"note", gest_compiti:"lavori da fare", gest_materiale_manca:"materiale che manca",
     gest_fattura_righe:"righe della fattura", gest_preventivo_righe:"righe del preventivo",
     gest_fattura_lavori:"collegamenti fattura-lavoro", gest_lavoro_mezzi:"mezzi usati",
     gest_carte_movimenti:"movimenti della carta", gest_rifornimenti:"rifornimenti",
@@ -1044,7 +1045,7 @@
       gest_spese:"spesa",gest_ore:"ora lavorata",gest_crediti:"credito formativo",gest_computi:"computo",
       gest_computo_capitoli:"capitolo del computo",gest_computo_voci:"voce del computo",
       gest_computo_misure:"misura del computo",gest_prezzi_propri:"voce del tuo elenco prezzi",
-      gest_rapportini:"giornata",gest_operatore_documenti:"documento della persona",gest_pagamenti:"pagamento registrato",gest_acquisti:"acquisto",gest_foto:"foto o documento",gest_video:"video",gest_note:"nota",gest_compiti:"lavoro da fare",
+      gest_rapportini:"giornata",gest_operatore_documenti:"documento della persona",gest_pagamenti:"pagamento registrato",gest_acquisti:"acquisto",gest_foto:"foto o documento",gest_video:"video",gest_note:"nota",gest_compiti:"lavoro da fare",gest_materiale_manca:"materiale che manca",
       gest_fattura_lavori:"collegamento fattura-lavoro",gest_lavoro_mezzi:"mezzo usato",
       gest_carte_movimenti:"movimento della carta",gest_rifornimenti:"rifornimento",
       gest_sal:"stato di avanzamento",gest_sal_righe:"riga dello stato di avanzamento",
@@ -1151,7 +1152,7 @@
           UNA domanda sola che dice cosa se ne va. */
        /* 19 nov 2026 — anche foto e video del lavoro: prima bisognava andarli a
           cercare in Galleria uno per uno. I file se ne vanno col secondo giro. */
-       && prova.vivi.every(function(v){return ["gest_ore","gest_spese","gest_rapportini","gest_foto","gest_video","gest_compiti"].indexOf(v.tabella)>=0;})){
+       && prova.vivi.every(function(v){return ["gest_ore","gest_spese","gest_rapportini","gest_foto","gest_video","gest_compiti","gest_materiale_manca"].indexOf(v.tabella)>=0;})){
       if(!(await gconfirm("Eliminare \u00ab"+x.nome+"\u00bb per sempre?\n\nHa ancora dentro:\n"
         +cestElenco(prova.vivi)+"\n\n"
         /* 19 nov 2026 — con una cosa sola «Se ne vanno anche loro» stonava */

@@ -91,7 +91,7 @@ async function browser(){const A=require("./attrezzo.js");await A.avvia();const 
   await c.evaluate(()=>{window.__s=[];window.avvSquadra.suona=async(a,b)=>{window.__s.push([a,b]);return 1}});
   await c.evaluate(()=>document.querySelector('nav.tabs button[data-tab="lavori"]').click());await c.waitForTimeout(1200);await c.click('#lavori [data-st="cantiere"]');await c.waitForTimeout(1500);
   let t=await c.t("#cantiere");v(w+" oggi: compito, e il lavoro alla vecchia maniera",/Posare le piastrelle ?Giovanni ?Iniziato/.test(t)&&/Condominio Le Magnolie/.test(t)&&/Oggi ?2/.test(t)&&/Domani ?1/.test(t)&&!/Battiscopa/.test(t),t);await c.foto("cantiere-capo-"+w);
-  v(w+" 3 linguette",await c.evaluate(()=>[...document.querySelectorAll("#cantiere .st-ling button")].map(b=>b.textContent.replace(/ \(.*/,"")).join())==="Lavori,Cantiere,Acconti");
+  v(w+" 4 linguette",await c.evaluate(()=>[...document.querySelectorAll("#cantiere .st-ling button")].map(b=>b.textContent.replace(/ \(.*/,"")).join())==="Lavori,Cantiere,Materiale,Acconti");
   await c.click('[data-action="vista-cantr"][data-v="domani"]');t=await c.t("#cantr-list");v(w+" domani e chi e' libero",/Senza lavoro domani: Luis/.test(t)&&/Battiscopa/.test(t),t);
   await c.click('[data-action="new-cantr"]');await c.waitForTimeout(500);v(w+" da Domani il giorno e' gia' domani, il cantiere l'ultimo usato",await c.evaluate(()=>document.querySelector("#cantr-giorni .on").textContent+document.querySelector("#cantr-lav").selectedOptions[0].textContent)==="DomaniCasa Rossi · Via Roma 12, Rieti");
   await c.click('[data-action="save-cantr"]');await c.waitForTimeout(400);v(w+" senza testo non salva",!c.S.ins.some(i=>i[0]==="gest_compiti"));

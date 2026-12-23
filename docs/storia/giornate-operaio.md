@@ -42,3 +42,11 @@
 - Capo: linguetta «Cantiere» in Lavori (allo studio «Da fare»), `js/gest-cantiere.js`. In «Domani» c'è «Senza lavoro domani: …». Cestino: il lavoro va e torna con le sue foto. Galleria: le foto divise per lavoro.
 - Avvisi: `avviso-squadra.js` tipi `compito` (a ogni persona scelta; di fila = un suono) e `compito_fatto` (iniziato muto, finito suona). `avviso-domani.js` ogni sera alle 19 italiane, domenica compresa: un avviso a testa.
 - NON messo nel gestionale noleggio (ha consegne, non cantieri).
+
+## 23 dic 2026, «Manca materiale» (schema e foto approvati da Alex)
+- Operaio: riquadro nuovo nella prima pagina, `js/op-materiale.js`. Cantiere di oggi gia' scelto, scrive o detta, «Serve subito» facoltativo. Una cosa = una riga (`js/materiale-righe.js`: a capo, «;», virgola che non sta in un numero, « e 2 tubi»). «Le mie richieste»: niente «Da prendere», solo «Preso» in verde (deciso da Alex). La «×» toglie le sue finche' non sono prese.
+- Capo: linguetta «Materiale» in Lavori, `js/gest-materiale.js`. UNA lista per tutti i reparti. «Preso» / «Rimetti in lista»; toccando il nome si modifica o si elimina (Cestino). Allo studio e al noleggio non c'e'.
+- Senza rete: `op_materiale_coda_v1`, ora vera; l'id di ogni riga nasce sul telefono, quindi mandata due volte = una riga.
+- Avvisi (`avviso-squadra.js`): `manca` (righe mandate insieme = un avviso; «serve subito» suona anche di fila) e `preso` (di fila = un suono).
+- Trovato e aggiustato: l'avviso «ha finito» portava a `#cantiere`, ma il gestionale non conosceva quell'indirizzo e apriva il Riepilogo (`_deepTab` in `js/gest-ingresso.js`).
+- Sql: `sql/2026-12-23-manca-materiale.sql`.

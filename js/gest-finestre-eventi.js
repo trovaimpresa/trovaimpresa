@@ -31,7 +31,7 @@
     };
   }
   const RENDER_TAB={
-    riepilogo:_rt("renderRiepilogo"), lavori:_rt("renderJobs"), cantiere:_rt("renderCantiere"), preventivi:_rt("renderPreventivi"), capitolati:_rt("renderCapitolati"), computi:_rt("renderComputi"),
+    riepilogo:_rt("renderRiepilogo"), lavori:_rt("renderJobs"), cantiere:_rt("renderCantiere"), materiale:_rt("renderMateriale"), preventivi:_rt("renderPreventivi"), capitolati:_rt("renderCapitolati"), computi:_rt("renderComputi"),
     prezzario:_rt("renderPrezzario"), sal:_rt("renderSalTutti"),
     fatture:_rt("renderFatture"), calendario:_rt("renderCal"), agenda:_rt("renderAgenda"),
     mezzi:_rt("renderMezzi"), attrezzature:_rt("renderAttrezzature"), squadra:_rt("renderDip"),
@@ -927,6 +927,7 @@
       toast(_cestD?((_cosaD.charAt(0).toUpperCase()+_cosaD.slice(1))+" nel cestino"+(nSc?(" con "+nSc+(nSc===1?" scadenza":" scadenze")):"")+": "+(_fD?"la":"lo")+" riprendi da lì"):(_fD?"Eliminata":"Eliminato"));return;
     }
     if(/-docaz$/.test(a))return window.docAzAzione(a,t,id);
+    if(/-matr$/.test(a))return window.matrAzione(a,t,id);   /* 23 dic 2026, js/gest-materiale.js */
     if(/-cantr$/.test(a))return window.cantrAzione(a,t,id);   /* 23 dic 2026, js/gest-cantiere.js */
     if(a==="new-carta")return cartaForm(null);
     if(a==="edit-carta")return cartaForm(carteCache.find(c=>String(c.id)===String(id)));

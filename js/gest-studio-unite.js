@@ -35,6 +35,7 @@
       {a:"lavori",tutto:null,nomeA:null,cnt:[],
        m:[{t:"lavori",l:nomeLavori(),c:nomeLavori()},
           {t:"cantiere",l:pro()?"Da fare":"Cantiere",c:pro()?"Da fare":"Cantiere"},   /* 23 dic 2026, js/gest-cantiere.js */
+          {t:"materiale",l:"Materiale",c:"Materiale",n:1},   /* 23 dic 2026, js/gest-materiale.js: allo studio no */
           {t:"sal",l:pro()?"SAL":"Acconti",c:pro()?"SAL":"Acconti",n:1}]},
       {a:"segretaria",tutto:"Emilia segretaria",nomeA:"Emilia segretaria",cnt:["#cnt-fisco"],testa:1,
        m:[{t:"segretaria",l:"Fa da sola",c:"Fa da sola"},
@@ -51,6 +52,7 @@
     try{
       var b=document.querySelector('nav.tabs button[data-tab="'+t+'"]');
       if(!b)return true;
+      if(t==="materiale"&&pro())return true;
       if(typeof tabNascosto==="function"&&tabNascosto(t))return true;
       if(t==="computi"||t==="sal"){var tc=document.querySelector("#tab-computi");if(tc&&tc.style.display==="none")return true;}
       if(!document.getElementById(t))return true;
@@ -74,6 +76,7 @@
     try{
       if(t==="computi")return (typeof compCache!=="undefined"&&compCache&&compCache.length!=null)?compCache.length:null;
       if(t==="sal")return (typeof salTuttiCache!=="undefined"&&salTuttiCache)?salTuttiCache.length:null;
+      if(t==="materiale")return (typeof matrCache!=="undefined"&&matrCache)?(matrCache.length||null):null;
       if(t==="preventivi")return (typeof prevCache!=="undefined"&&prevCache)?prevCache.length:null;
       if(t==="dalsito")return (typeof dsCache!=="undefined"&&dsCache)?dsCache.filter(function(r){return r._stato==="nuova";}).length:null;   /* = pallino del menu e Assistente («da aprire») */
     }catch(e){}
@@ -168,6 +171,7 @@
         try{
           if(t==="computi"&&typeof renderComputi==="function")f=renderComputi;
           else if(t==="sal"&&typeof renderSalTutti==="function")f=renderSalTutti;
+          else if(t==="materiale"&&typeof renderMateriale==="function")f=renderMateriale;
           else if(t==="preventivi"&&typeof renderPreventivi==="function")f=renderPreventivi;
           else if(t==="dalsito"&&typeof renderDalSito==="function")f=renderDalSito;
           if(f)Promise.resolve(f()).catch(function(){});

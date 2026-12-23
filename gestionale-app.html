@@ -225,6 +225,8 @@ try{if(/TrovaImpresaApp/i.test(navigator.userAgent)){
       <button data-tab="lavori"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg><span>Lavori</span><span class="tab-cnt" id="cnt-lavori"></span></button>
       <!-- 23 dic 2026 — «Cantiere»: linguetta dentro Lavori (js/gest-studio-unite.js), disegno in js/gest-cantiere.js -->
       <button data-tab="cantiere" id="tab-cantiere"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>Cantiere</span></button>
+      <!-- 23 dic 2026 — «Materiale»: linguetta dentro Lavori, mai da sola nel menu (js/gest-materiale.js) -->
+      <button data-tab="materiale" id="tab-materiale" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg><span>Materiale</span></button>
       <button data-tab="preventivi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/></svg><span>Preventivi</span><span class="tab-cnt" id="cnt-preventivi"></span></button>
       <!-- 29 novembre 2026 — LA VOCE «CAPITOLATO» (chiesta da Alex: stava nascosta in «Altro ▾» del preventivo e non la trovava nessuno).
            ⛔ Il capitolato resta DENTRO il preventivo (gest_preventivi.capitolato): questa voce e' solo l'elenco, e «Apri» usa lo stesso data-action="prev-capitolato". Il disegno sta in js/gest-capitolato.js (renderCapitolati). -->
@@ -646,6 +648,13 @@ try{if(/TrovaImpresaApp/i.test(navigator.userAgent)){
       <div id="cantr-list"></div>
     </section>
 
+    <!-- 23 dic 2026 — cosa manca nei cantieri (js/gest-materiale.js) -->
+    <section id="materiale">
+      <div class="lav-head"><h2>Lavori</h2><div class="lav-head-act"><button class="btn-primary" data-action="new-matr">+ Materiale</button></div></div>
+      <div class="viste" id="matr-viste"></div>
+      <div id="matr-list"></div>
+    </section>
+
     <section id="capitolati">
       <div class="sec-head"><h2>Capitolato</h2></div>
       <div class="viste" id="cap-viste"></div>
@@ -743,7 +752,7 @@ try{if(/TrovaImpresaApp/i.test(navigator.userAgent)){
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/js/ti-finestra.js?v=d7f2d92d42"></script>
 <script src="/js/emilia-caselle.js?v=35cce8ef91"></script>
-<script src="/js/cestino.js?v=9ffcd68625"></script>
+<script src="/js/cestino.js?v=6ffd6e969f"></script>
 <script src="/js/foto-upload.js?v=7462540c94"></script>
 <script src="/js/gest-logo.js?v=e8c7e3e695"></script>
 <script src="/js/invito-g2.js?v=dcde1491b0"></script>
@@ -810,7 +819,7 @@ try{if(/TrovaImpresaApp/i.test(navigator.userAgent)){
 <script src="/js/meteo-regole.js?v=1b78561bc2"></script>
 <script src="/js/gest-meteo.js?v=ae62e228de"></script>
 <script src="/js/gest-squadra.js?v=996fc9090e"></script>
-<script src="/js/gest-studio-unite.js?v=9ca48e8176"></script>
+<script src="/js/gest-studio-unite.js?v=676df327be"></script>
 <script src="/js/gest-squadra-giornate.js?v=f3d83ea88b"></script>
 <script src="/js/gest-anche-pro.js?v=b2bf93e42c"></script>
 <script src="/js/gest-altro.js?v=affdb78c45"></script>
@@ -850,8 +859,8 @@ try{if(/TrovaImpresaApp/i.test(navigator.userAgent)){
 <script src="/js/gest-base.js?v=17a93fde2d"></script>
 <!-- 13 dic 2026: profilo incompleto = il gestionale si guarda ma non si usa -->
 <script src="/js/profilo-gestionale.js?v=9ee8257687"></script>
-<script src="/js/gest-reparti.js?v=d8b405965e"></script>
-<script src="/js/gest-ingresso.js?v=a3f8acc3e4"></script>
+<script src="/js/gest-reparti.js?v=805273463c"></script>
+<script src="/js/gest-ingresso.js?v=889534dfa4"></script>
 <script src="/js/ctr-regole.js?v=3e2094ba1d"></script>
 <script src="/js/gest-ai-moduli.js?v=91c617780f"></script>
 <script src="/js/gest-riepilogo-schede.js?v=9e22e3fe40"></script>
@@ -860,6 +869,8 @@ try{if(/TrovaImpresaApp/i.test(navigator.userAgent)){
 <script src="/js/doc-nome-file.js?v=955eb8708f"></script>
 <script src="/js/gest-documenti-azienda.js?v=4958a6d219"></script>
 <script src="/js/gest-cantiere.js?v=055424e0f2"></script>
+<script src="/js/materiale-righe.js?v=414a64fac4"></script>
+<script src="/js/gest-materiale.js?v=3451680049"></script>
 <script src="/js/gest-segretaria.js?v=a5105f993a"></script>
 <script src="/js/gest-richieste-chat.js?v=5923aa5d73"></script>
 <script src="/js/gest-scadenze-pratiche.js?v=ef7a9aa781"></script>
@@ -871,9 +882,9 @@ try{if(/TrovaImpresaApp/i.test(navigator.userAgent)){
 <script src="/js/gest-preventivi.js?v=eafbfa8f5c"></script>
 <!-- 13 dic 2026: il preventivo fatto gratis su /preventivo-gratis entra da solo nei Preventivi -->
 <script src="/js/preventivo-gratis-ponte.js?v=3ca5ecb657" defer></script>
-<script src="/js/gest-cestino.js?v=c3441380f2"></script>
+<script src="/js/gest-cestino.js?v=c8330d01af"></script>
 <script src="/js/gest-ricerca.js?v=ea877dd085"></script>
-<script src="/js/gest-finestre-eventi.js?v=cb3d4a446d"></script>
+<script src="/js/gest-finestre-eventi.js?v=f2176e897e"></script>
 <script src="/js/gest-avvio.js?v=c9e409c4a2"></script>
 
 <!-- ===== IL CANCELLO — 23 agosto 2026 =====
@@ -885,7 +896,7 @@ try{if(/TrovaImpresaApp/i.test(navigator.userAgent)){
 <script src="/js/gate-gestionale.js?v=9bb3843bb1"></script>
 <script src="/js/gest-chat.js?v=70c93bebd6"></script>
 <script src="/js/ai-integrazione.js?v=086a8b9ba4"></script>
-<script src="/js/fondatore.js?v=04c5b22486"></script>
+<script src="/js/fondatore.js?v=85eb4b9523"></script>
 <script src="/js/aiuti.js?v=0be88b008f"></script>
 <script src="/js/gest-icone.js?v=d8a3f7466d"></script>
 <!-- 28/09/2026 — il menu corto: 8 voci in vista, le altre sotto «Altre N voci» -->

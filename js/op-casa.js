@@ -25,6 +25,7 @@
     foto: '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/>',
     altro: '<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>',
     prev: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h4"/>',
+    manca: '<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
     arch: '<rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9M10 13h4"/>',
     clienti: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9"/>',
     scad: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M5 3 2 6M22 6l-3-3"/>',
@@ -127,6 +128,7 @@
       V.push({ k: "lavori", ic: "lavori", t: window.opCantiere ? opCantiere.nome() : "Lavori", n: window.opCantiere ? opCantiere.quanti() || "" : "", s: "Da fare e fatti" });
     }
     if (vede(tab("mezzi"))) V.push({ k: "mezzi", ic: "mezzi", t: "Mezzi", s: "Prendi e riporta" });
+    if (window.opMateriale && opMateriale.serve() && vede(tab("lavori"))) V.push({ k: "manca", ic: "manca", t: "Manca materiale", s: "Lo dici al capo" });   /* 23 dic 2026 — js/op-materiale.js */
     if (vede($("#btn-rapido"))) V.push({ k: "spese", ic: "spese", t: "Spese e bolle", s: "Scontrini e bolle del materiale" });
     if (vede(tab("chat"))) {
       var n = $("#op-n-chat"), nn = n ? (n.textContent.match(/\d+/) || [""])[0] : "";
@@ -192,7 +194,7 @@
     var alt = $("#oh-altro"); if (alt) alt.style.display = sez === "altro" ? "" : "none";
     var b = $("#oh-back");
     if (b && sez) {
-      var nomi = { giornate: "Le mie giornate", lavori: window.opCantiere ? opCantiere.nome() : "Lavori", mezzi: "Mezzi", chat: "Chat col capo", foto: "Foto", altro: "Altro", preventivi: "Preventivi", archivio: "Lavori vecchi" };
+      var nomi = { giornate: "Le mie giornate", lavori: window.opCantiere ? opCantiere.nome() : "Lavori", mezzi: "Mezzi", manca: "Manca materiale", chat: "Chat col capo", foto: "Foto", altro: "Altro", preventivi: "Preventivi", archivio: "Lavori vecchi" };
       b.innerHTML = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>';
       var tt = $("#oh-tit-t");
       if (tt && sez === "emilia") tt.innerHTML = '<span class="ope-faccia"></span>Emilia';
@@ -201,6 +203,7 @@
     if (!sez) disegna();
     if (sez === "giornate") { mgBox(); speseMese(); }
     if (sez === "lavori" && window.opCantiere) opCantiere.disegna();
+    if (sez === "manca" && window.opMateriale) opMateriale.apri();
     if (sez === "giornate" || sez === "lavori") bozzeDisegna();
     window.scrollTo(0, 0);
   }
@@ -552,6 +555,7 @@
       /* 23 dic 2026 — gli avvisi di «Cantiere»: ?cantiere=domani, o il lavoro */
       var cq = (location.search.match(/[?&]cantiere=([\w-]+)/) || [])[1];
       if (cq && window.opCantiere && vede(tab("lavori"))) { apri("lavori"); opCantiere.vai(cq); }
+      if (/[?&]materiale=/.test(location.search) && window.opMateriale && opMateriale.serve() && vede(tab("lavori"))) apri("manca");   /* l'avviso «Il capo ha preso il materiale» */
       var gq = (location.search.match(/[?&]giornata=(\d{4}-\d{2}-\d{2})/) || [])[1];
       if (gq && window.mgVai && typeof puo === "function" && (puo("lavori") || puo("rapportini"))) { apri("giornate"); window.mgVai(gq); }
       /* il numerino dei messaggi si aggiorna anche se la casa resta aperta */

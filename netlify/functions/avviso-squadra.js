@@ -1,6 +1,6 @@
 // =====================================================================
 // 23 dicembre 2026 — «SUONA IL TELEFONO»: gli avvisi fra capo e squadra
-// POST (gettone) { tipo:'messaggio'|'lavoro'|'giornata'|'esito'|'compito'|'compito_fatto', id } -> { mandati }
+// POST (gettone) { tipo:'messaggio'|'lavoro'|'giornata'|'esito'|'compito'|'compito_fatto'|'manca'|'preso', id } -> { mandati }
 //   messaggio = una riga di gest_messaggi appena scritta: suona all'altra parte
 //   lavoro    = il capo ha dato un lavoro (gest_lavori.operatore_id)
 //   giornata  = l'operaio ha mandato giornata o spese (gest_giornate_proposte),
@@ -10,6 +10,10 @@
 //   compito   = «Cantiere»: il capo ha mandato o cambiato un lavoro da fare
 //               (gest_compiti): suona a ogni persona scelta
 //   compito_fatto = l'operaio ha segnato iniziato (muto) o finito: al capo
+//   manca     = «Manca materiale»: l'operaio ha mandato delle righe
+//               (gest_materiale_manca). Mandate insieme = UN avviso. «Serve
+//               subito» suona anche se ne e' appena arrivata un'altra
+//   preso     = il capo ha toccato «Preso»: all'operaio. Di fila = un suono
 // ⛔ Dal browser arriva SOLO l'id. Chi scrive lo dice il gettone; a chi va e
 //    cosa c'e' scritto lo dice il database. Si avvisa solo per cose appena
 //    nate (3 minuti), una volta sola ciascuna (gest_avvisi_squadra).
@@ -199,6 +203,31 @@ exports.handler = async (event) => {
       msg = { titolo: (await nome(chi) || 'La squadra') + (fin ? ' ha finito' : ' ha iniziato'), testo: taglia(c.testo, 110) + (dove ? '\n' + dove : ''), url: '/gestionale-app.html#cantiere', tag: 'compito-' + c.id,
         muto: !fin || (!altri.error && (altri.count || 0) > 0) };
       chiave = 's:' + c.id + ':' + c.stato + ':' + c.segnato_il;
+    } else if (b.tipo === 'manca') {
+      const x = await leggi(sb.from('gest_materiale_manca').select('id,user_id,lavoro_id,urgente,chiesto_da,operatore_id,arrivato_il,preso_il,eliminato_il').eq('id', b.id).maybeSingle());
+      if (!x || x.chiesto_da !== io || x.user_id === io || !(await sonoIo(x.user_id))) return r(403, { error: 'Non è una tua richiesta.' });
+      if (x.eliminato_il || x.preso_il || vecchio(x.arrivato_il)) return r(200, { mandati: 0 });
+      /* le righe mandate insieme hanno la stessa ora del server */
+      const L = await leggi(sb.from('gest_materiale_manca').select('testo').eq('user_id', x.user_id).eq('chiesto_da', io).eq('arrivato_il', x.arrivato_il).is('eliminato_il', null).limit(30));
+      const altre = await sb.from('gest_materiale_manca').select('id', { count: 'exact', head: true }).eq('user_id', x.user_id).not('operatore_id', 'is', null)
+        .neq('arrivato_il', x.arrivato_il).is('preso_il', null).is('eliminato_il', null).gte('arrivato_il', inizioFila(adesso).toISOString());
+      const dove = x.lavoro_id ? await cantiere(x.lavoro_id, x.user_id) : '';
+      a = x.user_id;
+      msg = { titolo: (await nome(x.operatore_id) || 'La squadra') + ': ' + (x.urgente ? 'serve subito' : 'manca materiale'), testo: taglia((L || []).map(y => y.testo).join(', '), 140) + (dove ? '\n' + dove : ''),
+        url: '/gestionale-app.html#materiale', tag: 'manca-' + x.id, muto: !x.urgente && !altre.error && (altre.count || 0) > 0 };
+      chiave = 'n:' + io + ':' + x.arrivato_il;
+    } else if (b.tipo === 'preso') {
+      const x = await leggi(sb.from('gest_materiale_manca').select('id,user_id,testo,chiesto_da,preso_il,eliminato_il').eq('id', b.id).maybeSingle());
+      if (!x || x.user_id !== io) return r(403, { error: 'Non è nella tua lista.' });
+      /* preso_il lo scrive il telefono del capo: un'ora di margine per gli orologi storti */
+      if (x.eliminato_il || !x.chiesto_da || !x.preso_il || !(Math.abs(adesso - new Date(x.preso_il)) < 36e5)) return r(200, { mandati: 0 });
+      const m = await leggi(sb.from('gest_membri').select('membro_id,permessi').eq('impresa_id', io).eq('membro_id', x.chiesto_da).eq('stato', 'attivo').limit(1));
+      if (!m || !m[0] || !vedeLavori(m[0].permessi)) return r(200, { mandati: 0 });
+      const fila = await leggi(sb.from('gest_materiale_manca').select('testo').eq('user_id', io).eq('chiesto_da', x.chiesto_da).is('eliminato_il', null).neq('id', x.id)
+        .gte('preso_il', inizioFila(adesso).toISOString()).limit(30));
+      a = x.chiesto_da;
+      msg = { titolo: 'Il capo ha preso il materiale', testo: taglia([x].concat(fila || []).map(y => y.testo).join(', '), 140), url: '/gestionale-operatore.html?materiale=1', tag: 'preso', muto: (fila || []).length > 0 };
+      chiave = 'p:' + x.id + ':' + x.preso_il;
     } else return r(400, { error: 'Richiesta non valida.' });
 
     if (!a || a === io) return r(200, { mandati: 0 });

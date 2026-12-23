@@ -196,6 +196,9 @@
 /js/gest-logo.js
   Cache-Control: public, max-age=31536000, immutable
 
+/js/gest-materiale.js
+  Cache-Control: public, max-age=31536000, immutable
+
 /js/gest-menu-corto.js
   Cache-Control: public, max-age=31536000, immutable
 
@@ -296,6 +299,9 @@
   Cache-Control: public, max-age=31536000, immutable
 
 /js/mappa-indirizzo.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/materiale-righe.js
   Cache-Control: public, max-age=31536000, immutable
 
 /js/meteo-regole.js

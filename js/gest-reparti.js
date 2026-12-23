@@ -290,7 +290,7 @@
      hanno la TARATURA PERIODICA obbligatoria, ed è esattamente il mestiere di
      questa sezione (scadenze delle verifiche). Restano nascosti solo i mezzi
      con la targa e le carte carburante. */
-  const TAB_NASCOSTI_PRO=['mezzi','carte'];
+  const TAB_NASCOSTI_PRO=['mezzi','carte','materiale'];
   /* 10 nov 2026 — un'impresa o un artigiano che ha scelto «Sei anche un
      professionista?» vede le schermate dello studio MA non perde le sue:
      Mezzi e Carte restano, e Giornate resta in vista. */

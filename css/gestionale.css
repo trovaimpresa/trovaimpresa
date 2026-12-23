@@ -2246,25 +2246,25 @@
 #lavori{ font-size:17px; line-height:1.5; }
 
 /* --- intestazione --- */
-:is(#lavori,#cantiere) .lav-head{ margin-bottom:22px; gap:16px; }
-:is(#lavori,#cantiere) .lav-head h2{ font-size:30px; font-weight:800; letter-spacing:-.5px; }
-:is(#lavori,#cantiere) .lav-head-act{ gap:12px; }
+:is(#lavori,#cantiere,#materiale) .lav-head{ margin-bottom:22px; gap:16px; }
+:is(#lavori,#cantiere,#materiale) .lav-head h2{ font-size:30px; font-weight:800; letter-spacing:-.5px; }
+:is(#lavori,#cantiere,#materiale) .lav-head-act{ gap:12px; }
 #lavori .lav-search{
   width:320px; height:46px; padding:0 16px; font-size:16px;
   border-radius:11px; border:1.5px solid var(--bordo-forte);
 }
 #lavori .lav-search::placeholder{ font-size:16px; }
-:is(#lavori,#cantiere) .lav-head-act .btn,
-:is(#lavori,#cantiere) .lav-head-act .btn-primary{
+:is(#lavori,#cantiere,#materiale) .lav-head-act .btn,
+:is(#lavori,#cantiere,#materiale) .lav-head-act .btn-primary{
   height:46px; padding:0 20px; font-size:16px; font-weight:700; border-radius:11px;
 }
 
 /* --- le linguette Tutti / In ritardo / Oggi ... --- */
-:is(#lavori,#cantiere) .viste{ margin-bottom:6px; gap:4px; border-bottom-width:1px; }
-:is(#lavori,#cantiere) .viste .vista{
+:is(#lavori,#cantiere,#materiale) .viste{ margin-bottom:6px; gap:4px; border-bottom-width:1px; }
+:is(#lavori,#cantiere,#materiale) .viste .vista{
   padding:14px 18px; font-size:17px; border-bottom-width:3px;
 }
-:is(#lavori,#cantiere) .viste .vista.on{ font-weight:700; }
+:is(#lavori,#cantiere,#materiale) .viste .vista.on{ font-weight:700; }
 #lavori .v-cnt{ font-size:15px; font-weight:700; }
 #lavori .v-cnt.err{ font-size:14px; padding:2px 9px; }
 
@@ -2308,9 +2308,9 @@
 /* --- su schermo stretto la lista diventa a schede --- */
 @media(max-width:880px){
   #lavori .lav-search{ width:auto; flex:1; height:50px; }
-  :is(#lavori,#cantiere) .lav-head-act .btn,
-  :is(#lavori,#cantiere) .lav-head-act .btn-primary{ height:50px; }
-  :is(#lavori,#cantiere) .viste .vista{ padding:14px 14px; font-size:16px; }
+  :is(#lavori,#cantiere,#materiale) .lav-head-act .btn,
+  :is(#lavori,#cantiere,#materiale) .lav-head-act .btn-primary{ height:50px; }
+  :is(#lavori,#cantiere,#materiale) .viste .vista{ padding:14px 14px; font-size:16px; }
 }
 
 /* =========================================================================
@@ -2857,11 +2857,11 @@
    scorreva di lato. Ora la ricerca prende tutta la riga e i due pulsanti si
    dividono quella sotto. */
 @media(max-width:760px){
-  :is(#lavori,#cantiere) .lav-head{ gap:12px; }
-  :is(#lavori,#cantiere) .lav-head-act{ width:100%; margin-left:0; flex-wrap:wrap; gap:10px; }
+  :is(#lavori,#cantiere,#materiale) .lav-head{ gap:12px; }
+  :is(#lavori,#cantiere,#materiale) .lav-head-act{ width:100%; margin-left:0; flex-wrap:wrap; gap:10px; }
   #lavori .lav-search{ flex:1 1 100%; width:100%; min-width:0; }
-  :is(#lavori,#cantiere) .lav-head-act .btn,
-  :is(#lavori,#cantiere) .lav-head-act .btn-primary{ flex:1 1 0; min-width:0; padding:0 12px; }
+  :is(#lavori,#cantiere,#materiale) .lav-head-act .btn,
+  :is(#lavori,#cantiere,#materiale) .lav-head-act .btn-primary{ flex:1 1 0; min-width:0; padding:0 12px; }
 }
 
 /* =========================================================================

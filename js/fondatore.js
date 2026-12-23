@@ -260,6 +260,7 @@
   var PROVE = {
     "2026-12-13-segretaria.sql":        "gest_segretaria gest_segretaria_diario",
     "2026-12-14-foto-scontrino.sql":    "gest_foto.gest_spesa_id",
+    "2026-12-23-manca-materiale.sql": "gest_materiale_manca.arrivato_il",
     "2026-12-23-cantiere-lavori-da-fare.sql": "gest_compiti.persone gest_foto.compito_id",
     "2026-11-13-fattura-pagamento.sql": "gest_fatture.scadenza gest_fatture.modo_pagamento gest_fatture.iban nol_fatture.scadenza nol_fatture.modo_pagamento nol_fatture.iban gest_ricevute_pagamento.fattura_id gest_ricevute_pagamento.fattura_nome",
     "aggiungi-commercialista.sql":      "gest_azienda.comm_studio gest_azienda.comm_nome gest_azienda.comm_tel gest_azienda.comm_email gest_azienda.comm_pec gest_azienda.comm_note",
