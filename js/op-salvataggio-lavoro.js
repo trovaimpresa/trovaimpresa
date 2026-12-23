@@ -62,7 +62,7 @@ $("#btn-fatto").onclick=async()=>{
 };
 
 /* esci */
-$("#btn-esci").onclick=async()=>{await sb.auth.signOut();gateEntra("Sei uscito. Per rientrare scrivi la tua email e la tua password.");};
+$("#btn-esci").onclick=async()=>{opDimentica();await sb.auth.signOut();opRete(true);gateEntra("Sei uscito. Per rientrare scrivi la tua email e la tua password.");};
 $("#nav-agenda").onclick=()=>{renderCal();renderDay();show("agenda");};
 $("#nav-clienti").onclick=async()=>{await loadClienti();show("clienti");};
 $("#nav-scadenze").onclick=async()=>{await loadScadenze();show("scadenze");};

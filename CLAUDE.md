@@ -211,6 +211,7 @@ formazione, legge con fatica → risposte corte, passi numerati, numeri tra →�
 - **Emilia dell'app operai**: dopo ogni cambio a `emilia-operaio.mjs` si rifà il banco `tools/banco-emilia-operaio/` (100 domande, LEGGIMI.md) e si LEGGONO le risposte.
 - **Emilia segretaria («Chiedi all'AI», lettere)**: dopo ogni cambio a `ai-cantiere` (`domanda_fisco`, `spiega_lettera`, REGOLE) o a `fiContesto` in `js/gest-fisco-ai.js` si rifà il banco `tools/banco-emilia-segretaria/` (100 domande, LEGGIMI.md) e si LEGGONO le risposte.
 - **Controllo di Emilia del lunedì** (21 dic 2026): 30 domande fisse ogni lunedì (gestionale, app operai, segretaria), email ad Alex SOLO se peggiora (`tools/controllo-emilia/LEGGIMI.md`). `globalThis.__EMILIA_FINTO_SB` in `chat-gestionale.mjs`/`emilia-operaio.mjs` serve solo lì: non toglierlo.
+- **App operaio senza rete** (23 dic 2026): `sw-operaio.js` tiene pagina e file sul telefono; un js nuovo va messo nella pagina, un dato nuovo che serve all'avvio in `opFotografa()` (`js/op-senza-rete.js`). Banco `tools/banco-giornate-operaio/freccia-foto-rete.js`.
 - Netlify taglia una function a **→30← s** (504): lavori lunghi a pezzi (es. prezzi AI a 20 righe) o background.
 
 **Database (Supabase)**

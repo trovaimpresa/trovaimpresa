@@ -62,6 +62,7 @@
     ".gc-tot{font-size:17px;font-weight:800;text-align:right;margin-top:4px}" +
     ".gc-mz{display:grid;grid-template-columns:1fr 1fr;gap:10px}.gc-mz button{min-height:54px;border:1.5px solid #0a2a4d;border-radius:12px;background:#fff;color:#0a2a4d;font:inherit;font-size:17px;font-weight:700;cursor:pointer}.gc-mz button.on{background:#0a2a4d;color:#fff}" +
     ".gc-giorno{display:block;width:100%;min-height:48px;margin-top:16px;border:0;background:none;color:#0a2a4d;font:inherit;font-size:17px;font-weight:700;text-align:left;cursor:pointer}.gc-giorno u{font-weight:600;margin-left:8px;color:#1f4fa3}" +
+    ".gc-posti{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.gc-posti button{min-height:50px;max-width:100%;padding:10px 14px;border:1.5px solid #0a2a4d;border-radius:12px;background:#fff;color:#0a2a4d;font:inherit;font-size:17px;font-weight:700;text-align:left;overflow-wrap:anywhere;cursor:pointer}.gc-posti button.on{background:#0a2a4d;color:#fff}" +
     ".gc-msg{font-size:17px;margin-top:12px}.gc-msg.err{color:#b3261e;font-weight:700}" +
     ".gc-nota{font-size:16px;color:#1f2937;margin-top:8px;line-height:1.45}";
   document.head.appendChild(st);
@@ -110,10 +111,23 @@
     var nome = RV.lavoro && typeof rvNomeLavoro === "function" ? rvNomeLavoro(RV.lavoro) : "";
     var tot = GC.spese.reduce(function (s, x) { var n = numero(x.importo); return s + (n > 0 ? n : 0); }, 0);
     corpo.innerHTML = (nome ? '<div class="rv-nota">' + e(nome) + '</div>'
-        : '<label class="gc-lab" for="gc-dove">Cantiere</label><input class="gc-in" id="gc-dove" type="text" value="' + e(GC.dove) + '" placeholder="Per quale cantiere">')
+        : '<label class="gc-lab" for="gc-dove">Cantiere</label><input class="gc-in" id="gc-dove" type="text" value="' + e(GC.dove) + '" placeholder="Per quale cantiere">' + postiHTML())
       + bolleHTML() + speseHTML(tot)
       + (GC.altroG ? gcCal() : '<button type="button" class="gc-giorno" data-gc="giorno">' + (GC.data === oggi() ? "Oggi" : e(GC.data.split("-").reverse().join("/"))) + ' <u>Cambia giorno</u></button>')
       + piedeHTML("Manda al capo");
+  }
+  /* 23 dic 2026 — GLI ULTIMI POSTI: un tocco invece di riscrivere il cantiere ogni volta.
+     Stanno sul telefono (gli ultimi 3 mandati o salvati, in cima l'ultimo). */
+  var POSTI = "op_posti_v1";
+  function posti() { try { var p = JSON.parse(localStorage.getItem(POSTI) || "null"); return p && p.op === MIO.operatoreId ? p.l : []; } catch (x) { return []; } }
+  function postoTieni(t) {
+    t = String(t || "").trim(); if (!t) return;
+    var l = posti().filter(function (x) { return x.toLowerCase() !== t.toLowerCase(); }); l.unshift(t);
+    try { localStorage.setItem(POSTI, JSON.stringify({ op: MIO.operatoreId, l: l.slice(0, 3) })); } catch (x) {}
+  }
+  function postiHTML() {
+    var l = posti(); if (!l.length) return "";
+    return '<div class="gc-posti">' + l.map(function (x) { return '<button type="button" data-gc="posto" data-p="' + e(x) + '"' + (x === GC.dove ? ' class="on"' : '') + '>' + e(x) + '</button>'; }).join("") + '</div>';
   }
   function bolleHTML() {
     return '<div class="gc-sez"><div class="gc-tit">' + IC.doc + (GC.solo ? 'Foto dello scontrino o della bolla' : 'Bolla o fattura') + (GC.bolle.length ? " (" + GC.bolle.length + ")" : "") + '</div>'
@@ -137,7 +151,7 @@
     return '<div class="gc-msg ' + e(GC.k) + '">' + e(opItaliano(GC.msg)) + '</div>'
       + '<button type="button" class="rv-ok" id="gc-manda"' + (GC.invio ? " disabled" : "") + '>' + (GC.invio ? "Mando…" : (GC.propId ? "Rimanda corretta al capo" : testo)) + '</button>'
       + (GC.invio || GC.propId ? '' : '<button type="button" class="gc-salva" id="gc-salva">💾 Salva per dopo</button>')
-      + '<div class="gc-nota">' + (GC.solo ? "Il capo controlla e approva. Non conta come giornata di lavoro." : "Il capo la controlla e la approva. Fino ad allora non entra nei conti.") + '</div>';
+      + '<div class="gc-nota">' + (GC.solo ? "Non conta come giornata di lavoro." : "Finché il capo non dice sì, la puoi correggere.") + '</div>';
   }
   function modulo() {
     var corpo = document.getElementById("rv-corpo"), tit = document.getElementById("rv-tit");
@@ -148,7 +162,7 @@
     var tot = GC.spese.reduce(function (s, x) { var n = numero(x.importo); return s + (n > 0 ? n : 0); }, 0);
     corpo.innerHTML =
       (nome ? '<div class="rv-nota">' + e(nome) + '</div>'
-            : '<label class="gc-lab" for="gc-dove">Cantiere</label><input class="gc-in" id="gc-dove" type="text" value="' + e(GC.dove) + '" placeholder="Dove hai lavorato">')
+            : '<label class="gc-lab" for="gc-dove">Cantiere</label><input class="gc-in" id="gc-dove" type="text" value="' + e(GC.dove) + '" placeholder="Dove hai lavorato">' + postiHTML())
       + gcCal()
       + mezzaHTML()
       + '<label class="gc-lab" for="gc-cosa">Cosa hai fatto</label><textarea class="gc-in" id="gc-cosa" placeholder="Puoi anche dettarlo col microfono della tastiera">' + e(GC.cosa) + '</textarea>'
@@ -212,7 +226,8 @@
       return r2;
     }
     if (RV.passo === 2 && GC && GC.solo) { }
-    else if (RV.passo <= 1 && !(GC && GC.cosa)) GC = null;
+    /* 23 dic 2026 — tornando alla prima schermata foto e spese restano: si buttavano senza chiedere */
+    else if (RV.passo <= 1 && !(GC && (GC.cosa || (RV.tipo === "completa" && window.rvPieno())))) GC = null;
     /* se l'unica cosa che puo' segnare e' la giornata completa, niente scelta da fare */
     if (RV.passo === 1 && unaSola && puo("lavori")) {
       RV.tipo = "completa";
@@ -244,6 +259,7 @@
     if (ev.target.closest("#gc-salva")) { salvaBozza(); return; }
     var a = b.dataset.gc, i = +b.dataset.i;
     if (a === "intera" || a === "mezza") { GC.mezza = a === "mezza"; modulo(); return; }
+    if (a === "posto") { GC.dove = b.dataset.p; modulo(); return; }
     if (a === "giorno") { GC.altroG = true; modulo(); return; }
     if (a === "foto") {
       scegli("image/*", true, function (l) {
@@ -326,6 +342,7 @@
       GC.invio = false; GC.msg = "Non mandata: " + err.message + ". Riprova: quello che hai scritto è ancora qui."; GC.k = "err"; modulo();
       return;
     }
+    if (!RV.lavoro) postoTieni(dove);
     var pezzi = [];
     if (GC.foto.length) pezzi.push(GC.foto.length + " foto");
     if (spese.length) pezzi.push(spese.length === 1 ? "1 spesa" : spese.length + " spese");
@@ -373,6 +390,7 @@
     };
     try { await bozzeTx("readwrite", function (st) { return st.put(riga); }); }
     catch (err) { GC.msg = "Non salvata sul telefono: " + (err && err.message || "spazio pieno") + "."; GC.k = "err"; modulo(); return; }
+    if (!RV.lavoro) postoTieni(GC.dove);
     GC = null;
     if (typeof rvChiudi === "function") rvChiudi();
     if (typeof window.tiSpunta === "function") window.tiSpunta("Salvata sul telefono", { sotto: "La trovi in Le mie giornate → Da mandare" });
@@ -431,7 +449,16 @@
 
   /* la freccia «‹» rifà la schermata: prima si tiene quello che ha scritto */
   var ind = document.getElementById("rv-indietro");
-  if (ind) ind.addEventListener("click", function () { if (RV.tipo === "completa") leggi(); }, true);
+  if (ind) ind.addEventListener("click", function (ev) {
+    if (RV.tipo !== "completa") return;
+    leggi();
+    /* 23 dic 2026 — senza lavori da scegliere la «‹» girava a vuoto (3 → 2 → 3): qui si esce, o si torna alla prima */
+    var senza = typeof rvLavori === "function" && !rvLavori().length;
+    var sola = RV_TIPI.filter(function (t) { return puo(t.perm); }).length <= 1;
+    var fine = GC && (GC.solo || (GC.propId && senza));
+    if ((fine && (RV.passo === 2 || senza)) || (RV.passo === 3 && senza && sola)) { ev.stopImmediatePropagation(); rvEsci(false); return; }
+    if (RV.passo === 3 && senza) RV.passo = 2;
+  }, true);
 
   /* «Racconta la tua giornata» (Le mie giornate) e la voce di «Parla»
      portano qui: un posto solo per mandare la giornata al capo */

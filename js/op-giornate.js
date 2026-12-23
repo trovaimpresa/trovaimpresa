@@ -166,16 +166,16 @@
       var attesa = mie.map(function (m) {
         /* 28 nov 2026 — finche' il capo non l'approva, si corregge o si butta */
         MG_MIE[m.id] = m;
-        return '<div class="mg-r"' + (soloSp(m) ? ' data-solo="1"' : '') + ' data-g="' + e(giorno(m.data)) + '"><small>' + e(giorno(m.data)) + (m.stato === "scartata" ? '<span class="mg-att no">il capo l\'ha scartata</span>' : '<span class="mg-att">aspetta il capo</span>') + '</small><div>' + e(m.dove) + (soloSp(m) ? " — solo spese" : (m.cosa ? " — " + e(m.cosa) : "") + (m.extra && +m.extra.ore === 4 ? " (mezza giornata)" : "")) + '</div>' + (m.stato === "scartata" || soloSp(m) ? "" : tmb(m.data))
+        return '<div class="mg-r"' + (soloSp(m) ? ' data-solo="1"' : '') + ' data-d="' + e(m.data) + '" data-g="' + e(giorno(m.data)) + '"><small>' + e(giorno(m.data)) + (m.stato === "scartata" ? '<span class="mg-att no">il capo l\'ha scartata</span>' : '<span class="mg-att">aspetta il capo</span>') + '</small><div>' + e(m.dove) + (soloSp(m) ? " — solo spese" : (m.cosa ? " — " + e(m.cosa) : "") + (m.extra && +m.extra.ore === 4 ? " (mezza giornata)" : "")) + '</div>' + (m.stato === "scartata" || soloSp(m) ? "" : tmb(m.data))
           + '<div class="mg-corr"><button type="button" data-mg="corr" data-id="' + e(m.id) + '">Correggi</button><button type="button" data-mg="butta" data-id="' + e(m.id) + '">Butta via</button></div></div>';
       }).join("");
       var righe = ore.map(function (o) {
         var t = note[o.rapportino_id] || "";
         var mezza = (+o.ore || 0) < 8 ? " (" + String(+o.ore).replace(".", ",") + " ore)" : "";
-        return { d: o.data, h: '<div class="mg-r" data-g="' + e(giorno(o.data)) + '"><small>' + e(giorno(o.data)) + '</small><div>' + e(o.cantiere || "Cantiere") + (t ? " — " + e(t) : "") + e(mezza) + '</div>' + tmb(o.data) + '</div>' };
+        return { d: o.data, h: '<div class="mg-r" data-d="' + e(o.data) + '" data-g="' + e(giorno(o.data)) + '"><small>' + e(giorno(o.data)) + '</small><div>' + e(o.cantiere || "Cantiere") + (t ? " — " + e(t) : "") + e(mezza) + '</div>' + tmb(o.data) + '</div>' };
       });
       /* timbrato ma senza la giornata: si vede lo stesso, al suo posto */
-      Object.keys(T).forEach(function (d) { if (!messo[d]) righe.push({ d: d, h: '<div class="mg-r" data-g="' + e(giorno(d)) + '"><small>' + e(giorno(d)) + '</small><div>Giornata non segnata</div>' + tmb(d) + '</div>' }); });
+      Object.keys(T).forEach(function (d) { if (!messo[d]) righe.push({ d: d, h: '<div class="mg-r" data-d="' + e(d) + '" data-g="' + e(giorno(d)) + '"><small>' + e(giorno(d)) + '</small><div>Giornata non segnata</div>' + tmb(d) + '</div>' }); });
       righe = righe.map(function (x, i) { x.i = i; return x; }).sort(function (x, y) { return y.d.localeCompare(x.d) || x.i - y.i; }).map(function (x) { return x.h; }).join("");
       p.innerHTML = '<div class="label">Le mie giornate</div>'
         + '<div class="mg-mese"><button type="button" data-mg="prev" aria-label="Mese prima">‹</button><b>' + e(nomeMese(mese)) + '</b><button type="button" data-mg="next" aria-label="Mese dopo">›</button></div>'

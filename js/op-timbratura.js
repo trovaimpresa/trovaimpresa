@@ -69,8 +69,23 @@ async function tmbCaricaOggi(){
     .order("quando", { ascending: true });
   /* se la rete non c'e' NON si svuota quello che avevamo: si tiene l'ultimo
      elenco buono, se no la schermata si azzera proprio dove il campo manca */
-  if(!r || r.error) return;
+  if(!r || r.error){
+    tmbRicorda();
+    return;
+  }
   TMB.oggi = r.data || [];
+  tmbTieni();
+}
+
+/* 23 dic 2026 — app aperta senza rete: senza le timbrature di stamattina il
+   tasto diceva di nuovo «Entrata». Si rileggono quelle tenute sul telefono. */
+function tmbRicorda(){
+  if(TMB.oggi.length) return;
+  try{ const m = JSON.parse(localStorage.getItem("tmb_oggi_v1") || "null");
+    if(m && m.g === ymd(new Date()) && m.op === MIO.operatoreId) TMB.oggi = m.righe || []; }catch(e){}
+}
+function tmbTieni(){
+  try{ localStorage.setItem("tmb_oggi_v1", JSON.stringify({ g: ymd(new Date()), op: MIO.operatoreId, righe: TMB.oggi })); }catch(e){}
 }
 
 /* svuota la coda: una alla volta, in ordine, e si ferma al primo intoppo vero */
@@ -96,6 +111,11 @@ async function tmbManda(){
       /* 23505 = «questo client_id c'e' gia'»: era arrivata, e' fatta */
       const gia = err && (err.code === "23505" || /duplicate key/i.test(err.message || ""));
       if(err && !gia) break;          /* rete o permessi: si riprova dopo */
+      /* arrivata: si tiene anche se la rilettura qui sotto non riesce */
+      if(ymd(new Date(t.quando)) === ymd(new Date()) && !TMB.oggi.some(x => x.client_id === t.client_id)){
+        TMB.oggi.push({ tipo: t.tipo, quando: t.quando, ora_telefono: t.quando, client_id: t.client_id, lavoro_id: t.lavoro_id || null });
+        tmbTieni();
+      }
       coda.shift();
       tmbCodaScrivi(coda);
     }
@@ -230,6 +250,7 @@ async function tmbAvvia(){
   if(!card || card.classList.contains("hidden")) return;
   const b = $("#tmb-btn");
   if(b && !b.dataset.tmbLegato){ b.dataset.tmbLegato = "1"; b.onclick = tmbTimbra; }
+  tmbRicorda(); tmbDisegna();   /* subito, senza aspettare la rete */
   await tmbCaricaOggi();
   await tmbManda();
   tmbDisegna();

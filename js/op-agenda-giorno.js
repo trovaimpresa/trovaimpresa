@@ -6,7 +6,15 @@
    Adesso la partenza vera e' una; le volte dopo si rinfrescano solo i dati. */
 let _bootFatto=null,_bootCorso=null;
 async function boot(session){
-  if(!session){_bootFatto=null;gateEntra();return;}
+  if(!session){
+    /* 23 dic 2026 — senza rete l'accesso scaduto non si rinnova e qui arriva «nessuno»:
+       se sul telefono c'e' ancora, si apre con la fotografia (js/op-senza-rete.js) */
+    const io=opAccessoSulTelefono();
+    if(io&&_bootFatto===io){opRete(false);return;}
+    if(io&&opDallaFotografia(io)){_bootFatto=io;return;}
+    if(io){gateRete();return;}
+    _bootFatto=null;opRete(true);gateEntra();return;
+  }
   const chi=session.user.id;
   if(_bootCorso===chi)return;
   if(_bootFatto===chi){
@@ -19,9 +27,10 @@ async function boot(session){
 /* torna true se basta cosi'; false = non e' piu' in squadra, si riparte da capo */
 async function bootRinfresca(){
   const {data:m,error}=await sb.from("gest_membri").select("permessi").eq("membro_id",MIO.uid).eq("stato","attivo");
-  if(error)return true;                      /* niente rete: resta tutto com'e' */
+  if(error){opRete(false);return true;}       /* niente rete: resta tutto com'e' */
   if(!m||!m.length)return false;
   MIO.permessi=m[0].permessi||{};
+  opRete(true);
   if(!qualcosaDaVedere())return false;
   renderNav();
   if(puo("lavori")){
@@ -36,9 +45,15 @@ async function bootRinfresca(){
 async function bootParti(session){
   if(!session){gateEntra();return false;}
   MIO.uid=session.user.id;
-  const {data:membri,error}=await sb.from("gest_membri")
-    .select("impresa_id,operatore_id,ruolo,stato,permessi").eq("membro_id",MIO.uid).eq("stato","attivo");
-  if(error){gateRete();return false;}
+  const chiedi=Promise.resolve(sb.from("gest_membri")
+    .select("impresa_id,operatore_id,ruolo,stato,permessi").eq("membro_id",MIO.uid).eq("stato","attivo"));
+  /* 23 dic 2026 — senza rete supabase riprova per una decina di secondi: chi e' in
+     cantiere non aspetta, dopo 3 secondi si apre con la fotografia e si riprova dopo */
+  const presto=await Promise.race([chiedi,new Promise(ok=>setTimeout(()=>ok(null),navigator.onLine===false?0:3000))]);
+  if(!presto&&opDallaFotografia(MIO.uid)){chiedi.catch(()=>{});return true;}
+  const {data:membri,error}=presto||await chiedi;
+  if(error){if(opDallaFotografia(MIO.uid))return true;gateRete();return false;}
+  opRete(true);
   if(!membri||!membri.length){
     /* 28 nov 2026 — c'e' un invito che ti aspetta (il capo ha scritto la tua
        email nella tua scheda)? Si va alla schermata Accetta / Rifiuta, anche
@@ -132,8 +147,12 @@ async function bootParti(session){
   }
 }
 
+/* 23 dic 2026 — SOLO le colonne che servono qui. Prima era «*»: al telefono
+   dell'operaio arrivavano anche importo, sconto e dati della fattura (a schermo
+   non si vedevano). ⛔ Non rimettere «*». */
+const OP_COL_LAVORO="id,user_id,mestiere_id,cliente_id,operatore_id,descrizione,dove,data_prevista,data_fatto,stato,lavoro_svolto,created_at,dove_lat,dove_lon,dove_km,dove_geo";
 async function loadLavori(){
-  let q=sb.from("gest_lavori").select("*").eq("user_id",MIO.impresaId);
+  let q=sb.from("gest_lavori").select(OP_COL_LAVORO).eq("user_id",MIO.impresaId);
   if(MIO.operatoreId && MIO.ruolo!=='segretaria')q=q.eq("operatore_id",MIO.operatoreId); /* segretaria: niente filtro operatore → tutte le pratiche dello studio */
   const {data,error}=await q.order("data_prevista",{ascending:true});
   /* 22 dic 2026 — senza rete si tiene l'elenco che c'era: diceva «il capo non ti ha ancora dato lavori» */
@@ -147,6 +166,7 @@ async function loadLavori(){
     if(_eCl)({data:cl}=await sb.from("gest_clienti").select("id,nome,indirizzo").in("id",ids));
     CLIENTI=Object.fromEntries((cl||[]).map(c=>[c.id,c]));
   }
+  opFotografa();
 }
 
 async function loadClienti(){

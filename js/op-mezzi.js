@@ -349,6 +349,8 @@
     if(l===null){b.innerHTML='<div class="op-h">Mezzi</div><div class="op-sub">Non riesco a leggere i mezzi: controlla la connessione.</div>';return;}
     disegna();
   };
+  /* 23 dic 2026 — un modulo o una scheda aperti (js/op-indietro.js, freccia del telefono) */
+  window.opMezziDentro=function(){ var b=box(); return !!b&&V.t!=="lista"&&!b.classList.contains("hidden")&&document.body.classList.contains("oh-sez-mezzi"); };
   window.opMezziQuanti=function(){ return MZ.length; };   /* js/op-casa.js, pulsante «Benzina e km» */
 
   document.addEventListener("click",function(ev){

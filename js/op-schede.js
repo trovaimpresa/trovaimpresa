@@ -185,7 +185,7 @@ async function opRenderFoto(){
 /* 28 nov 2026 — il capo l'ha detto a voce: l'operaio scrive lui il posto,
    con foto e spese, dentro «La giornata completa» */
 function opBtnNuovo(){
-  return '<button type="button" class="op-b p" onclick="opGiornataCompleta&&opGiornataCompleta(\'\')" style="width:100%;font-size:18px;padding:14px;margin-top:12px">📍 '+etic("Lavoro in un posto nuovo")+'</button><div class="op-sub" style="margin-top:6px">'+etic("Te l'ha detto il capo a voce? Scrivi dove, cosa hai fatto, foto e spese: lo mandi al capo.")+'</div>';
+  return '<button type="button" class="op-b p" onclick="opGiornataCompleta&&opGiornataCompleta(\'\')" style="width:100%;font-size:18px;padding:14px;margin-top:12px">📍 '+etic("Lavoro in un posto nuovo")+'</button><div class="op-sub" style="margin-top:6px">'+etic("Te l'ha detto il capo a voce? Lo scrivi tu e glielo mandi.")+'</div>';
 }
 /* apre il lavoro e scende alle foto */
 function opApriFoto(id){

@@ -177,7 +177,7 @@
       var perm = await Notification.requestPermission();
       if (perm !== 'granted') { stato = { puo: true, negato: true }; disegna(); return; }
       var reg = await navigator.serviceWorker.register('/sw-gestionale.js', { scope: '/' });
-      await navigator.serviceWorker.ready;
+      for (var i = 0; i < 50 && !reg.active; i++) await new Promise(function (ok) { setTimeout(ok, 200); });   /* 23 dic 2026: non «ready», nell'app operaio c'e' anche sw-operaio.js */
       var kr = await fetch(URL_AV); var kb = await kr.json();
       if (!kb.chiave) throw new Error('chiave');
       var sub = await reg.pushManager.getSubscription();

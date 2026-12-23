@@ -331,12 +331,11 @@
         new MutationObserver(metti).observe(mg, { childList: true });
         metti(); speseMese(); bozzeDisegna();
         var az = document.createElement("div"); az.className = "oh-mg-az";
-        az.innerHTML = '<button type="button" data-mgaz="riep">📋 Riepilogo del mese</button><button type="button" data-mgaz="pdf">📄 Scarica PDF del mese</button><button type="button" data-mgaz="manda" class="oh-mg-manda">📤 Manda il mese al capo</button>';
+        az.innerHTML = '<button type="button" data-mgaz="manda" class="oh-mg-manda">📤 Manda il mese al capo</button><button type="button" data-mgaz="pdf">📄 Scarica il PDF</button>';
         window._ohMg.az = az; mg.insertBefore(az, bx);
         az.addEventListener("click", function (ev) {
           var a = ev.target.closest("[data-mgaz]"); if (!a) return;
-          if (a.getAttribute("data-mgaz") === "riep") { var r1 = mg.querySelector(".mg-r,.mg-vuoto"); if (r1) r1.scrollIntoView({ behavior: "smooth", block: "start" }); }
-          else pdfMese(a, a.getAttribute("data-mgaz") === "manda");
+          pdfMese(a, a.getAttribute("data-mgaz") === "manda");
         });
         bx.addEventListener("click", function (ev) {
           var v = ev.target.closest("[data-mgv]");
@@ -386,10 +385,13 @@
       }
       /* le spese dentro le giornate mandate e non ancora approvate dal capo */
       if (MIO.uid) {
-        var p = await sb.from("gest_giornate_proposte").select("data,dove,extra,stato").eq("user_id", MIO.impresaId).eq("membro_id", MIO.uid).eq("stato", "da_vedere").gte("data", a).lt("data", b);
+        var p = await sb.from("gest_giornate_proposte").select("data,dove,extra,stato").eq("user_id", MIO.impresaId).eq("membro_id", MIO.uid).in("stato", ["da_vedere", "approvata"]).gte("data", a).lt("data", b);
         (p.data || []).forEach(function (g) {
-          if (g.extra && g.extra.fatte_spese) return;   /* gia' nelle spese vere: non si contano due volte */
-          ((g.extra && g.extra.spese) || []).forEach(function (x) { totS += +x.importo || 0; righe.push({ t: x.cosa || "Spesa", imp: +x.importo || 0, data: g.data, lav: g.dove || "", quando: g.data, carta: false, att: true }); });
+          /* 23 dic 2026 — chi non ha «Pagamenti» non legge le spese vere: appena il capo
+             approvava, la sua spesa spariva da qui e dal PDF. Per lui si tiene quella mandata. */
+          var ok = g.stato === "approvata" || !!(g.extra && g.extra.fatte_spese);
+          if (ok && puo("pagamenti")) return;   /* gia' nelle spese vere: non si contano due volte */
+          ((g.extra && g.extra.spese) || []).forEach(function (x) { totS += +x.importo || 0; righe.push({ t: x.cosa || "Spesa", imp: +x.importo || 0, data: g.data, lav: g.dove || "", quando: g.data, carta: false, att: !ok }); });
         });
       }
     } catch (_) {}
@@ -461,7 +463,11 @@
     var mese = ((mg.querySelector(".mg-mese b") || {}).textContent || "").trim();
     var tot = ((mg.querySelector(".mg-tot b") || {}).textContent || "").trim();
     /* 22 dic 2026 — le giornate scartate non vanno nel PDF; ogni giorno porta la sua timbratura */
-    var righe = Array.prototype.filter.call(mg.querySelectorAll(".mg-r"), function (r) { return !r.querySelector(".mg-att.no") && !r.hasAttribute("data-solo"); }).map(function (r) {
+    var tutte = Array.prototype.filter.call(mg.querySelectorAll(".mg-r"), function (r) { return !r.querySelector(".mg-att.no") && !r.hasAttribute("data-solo"); });
+    /* 23 dic 2026 — in fila per giorno (le ultime in cima): quelle da approvare stavano tutte sopra */
+    tutte = tutte.map(function (r, i) { return { r: r, i: i, d: r.getAttribute("data-d") || "" }; }).sort(function (a, b) { return b.d.localeCompare(a.d) || a.i - b.i; }).map(function (x) { return x.r; });
+    var attesa = tutte.filter(function (r) { return r.querySelector(".mg-att"); }).length;
+    var righe = tutte.map(function (r) {
       var d = ((r.querySelector("div") || {}).textContent || "").trim();
       return [r.getAttribute("data-g") || "", d + (r.querySelector(".mg-att") ? " (aspetta il capo)" : ""), ((r.querySelector(".mg-tmb") || {}).textContent || "").trim()];
     });
@@ -476,15 +482,17 @@
     doc.setFont("helvetica", "normal"); doc.setFontSize(12);
     if (nome) { doc.text(nome, M, y); y += 6; }
     doc.text("Giorni lavorati: " + (tot || "0"), M, y); y += oreT ? 6 : 10;
+    if (attesa) { y -= oreT ? 0 : 4; doc.text("Aspettano il capo: " + attesa + (attesa === 1 ? " giornata" : " giornate"), M, y); y += oreT ? 6 : 10; }
     if (oreT) { doc.text(oreT, M, y); y += 10; }
     if (!righe.length) { doc.text("Nessuna giornata segnata in questo mese.", M, y); y += 8; }
     righe.forEach(function (r) {
       var lin = doc.splitTextToSize(r[1] || "", W - M * 2 - 38);
-      if (y + (lin.length + (r[2] ? 1 : 0)) * 6 > 285) { doc.addPage(); y = 20; }
+      var tl = r[2] ? doc.splitTextToSize(r[2], W - M * 2 - 38) : [];   /* 23 dic: con tante timbrature usciva dal foglio */
+      if (y + (lin.length + tl.length) * 6 > 285) { doc.addPage(); y = 20; }
       doc.setFont("helvetica", "bold"); doc.text(r[0] || "", M, y);
       doc.setFont("helvetica", "normal"); doc.text(lin, M + 38, y);
       y += Math.max(1, lin.length) * 6;
-      if (r[2]) { doc.setTextColor(27, 94, 32); doc.text(r[2], M + 38, y); doc.setTextColor(0, 0, 0); y += 6; }
+      if (r[2]) { doc.setTextColor(27, 94, 32); doc.text(tl, M + 38, y); doc.setTextColor(0, 0, 0); y += tl.length * 6; }
       y += 3;
     });
     /* le spese del mese, come le vede in «Spese, benzina, bolle e fatture» */
