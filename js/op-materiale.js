@@ -145,7 +145,8 @@
     +".om-x{flex:none;width:50px;height:50px;border:1.5px solid #d5dbe3;border-radius:12px;background:#fff;color:#b3261e;font-size:26px;line-height:1;cursor:pointer}.om-sub{color:#b3261e;font-weight:800}";
   document.head.appendChild(css);
 
-  window.addEventListener("online",()=>setTimeout(async()=>{if(MIO.uid&&coda().length){await codaManda();elenco();}},1200));
+  const riprova=async()=>{if(!MIO.uid||navigator.onLine===false||!coda().length)return;await codaManda();if(coda().length)await codaManda();elenco();};   /* 23 dic 2026 — se la rete torna mentre un invio sta ancora provando, quel giro fallisce: si riprova subito, e poi ogni 10 secondi finche' resta qualcosa (prima aspettava fino alla riapertura dell'app) */
+  window.addEventListener("online",()=>setTimeout(riprova,1200)); setInterval(()=>{if(!document.hidden)riprova();},10000);
   document.addEventListener("visibilitychange",()=>{if(!document.hidden&&dentro())carica();});
   /* una richiesta rimasta dall'ultima volta parte appena si apre l'app */
   let n=0; const tm=setInterval(()=>{if(typeof MIO!=="undefined"&&MIO.uid&&MIO.impresaId){clearInterval(tm);if(coda().length)codaManda();}else if(++n>120)clearInterval(tm);},1000);

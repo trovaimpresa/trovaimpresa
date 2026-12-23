@@ -215,6 +215,7 @@ formazione, legge con fatica → risposte corte, passi numerati, numeri tra →�
 - **«Cantiere»** (23 dic 2026): lavori da fare mandati alla squadra, `gest_compiti` + `gest_foto.compito_id`; capo `js/gest-cantiere.js`, operaio `js/op-cantiere.js` (solo funzioni del database, mai la tabella), avviso delle 19 `avviso-domani.js`. Banco `tools/banco-giornate-operaio/cantiere.js`.
 - **«Manca materiale»** (23 dic 2026): `gest_materiale_manca`; operaio `js/op-materiale.js` (solo funzioni del database, mai la tabella), capo `js/gest-materiale.js` (linguetta «Materiale», non allo studio), le righe si dividono in `js/materiale-righe.js`. Banco `tools/banco-giornate-operaio/materiale.js` + `materiale.sql`.
 - **«Come ieri»** (23 dic 2026): `js/op-come-ieri.js`, solo app operaio (il capo ha il suo in Giornate). Banco `tools/banco-giornate-operaio/come-ieri.js`.
+- **«Non lavoro»** (23 dic 2026): ferie, permesso, malattia in `gest_non_lavoro`, MAI in `gest_giornate_proposte` (non conta come giornata); operaio `js/op-non-lavoro.js` (solo funzioni del database), capo `js/gest-non-lavoro.js` (in Giornate). Banco `tools/banco-giornate-operaio/non-lavoro.js` + `.sql`.
 - Netlify taglia una function a **→30← s** (504): lavori lunghi a pezzi (es. prezzi AI a 20 righe) o background.
 
 **Database (Supabase)**

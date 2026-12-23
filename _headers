@@ -208,6 +208,9 @@
 /js/gest-mezzi.js
   Cache-Control: public, max-age=31536000, immutable
 
+/js/gest-non-lavoro.js
+  Cache-Control: public, max-age=31536000, immutable
+
 /js/gest-ore-spese.js
   Cache-Control: public, max-age=31536000, immutable
 

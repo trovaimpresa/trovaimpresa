@@ -269,7 +269,8 @@ let OP_COMPITI=[];
     else if(a==="foto-via")togliFoto(id);
     else segna(id,a);
   },true);
-  window.addEventListener("online",()=>setTimeout(async()=>{if(coda().length){await codaManda();if(window.opCantiere.dentroSezione())disegna();}},1200));
+  const riprova=async()=>{if(!MIO.uid||navigator.onLine===false||!coda().length)return;await codaManda();if(coda().length)await codaManda();if(window.opCantiere.dentroSezione())disegna();};   /* 23 dic 2026 — se la rete torna mentre un invio sta ancora provando, quel giro fallisce: si riprova subito, e poi ogni 10 secondi finche' resta qualcosa (prima aspettava fino alla riapertura dell'app) */
+  window.addEventListener("online",()=>setTimeout(riprova,1200)); setInterval(()=>{if(!document.hidden)riprova();},10000);
 
   const css=document.createElement("style");
   css.textContent="#op-p-lavori .cn-seg{display:flex;background:#eceae5;border-radius:14px;padding:5px;margin-bottom:16px}"

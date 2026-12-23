@@ -132,7 +132,7 @@
   function bottone(){
     const su=el("btn-rapido"); if(!su)return;
     let b=el("ci-btn");
-    const c=pronto()&&coda().some(x=>x.data===giorno(0)), u=pronto()&&!c?ultima():null;
+    const c=pronto()&&coda().some(x=>x.data===giorno(0)), u=pronto()&&!c&&!(window.opNonLavoro&&opNonLavoro.oggi())?ultima():null;   /* oggi in ferie, permesso o malattia: niente */
     if(!c&&!u){if(b)b.remove();return;}
     if(!b){b=document.createElement("button");b.type="button";b.id="ci-btn";b.onclick=apri;}
     if(su.nextElementSibling!==b)su.after(b);
@@ -212,8 +212,9 @@
   window.mgRidisegna=function(){if(_rid)_rid();carica();};
   new MutationObserver(()=>{if(el("rv-ov").classList.contains("hidden"))setTimeout(carica,800);}).observe(el("rv-ov"),{attributes:true,attributeFilter:["class"]});
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)carica();});
-  window.addEventListener("online",()=>setTimeout(carica,1200));
+  const riprova=async()=>{if(!pronto()||navigator.onLine===false||!coda().length)return;await codaManda();if(coda().length)await codaManda();bottone();};   /* 23 dic 2026 — se la rete torna mentre un invio sta ancora provando, quel giro fallisce: si riprova subito, e poi ogni 10 secondi finche' resta qualcosa (prima aspettava fino alla riapertura dell'app) */
+  window.addEventListener("online",()=>setTimeout(()=>riprova().then(carica),1200)); setInterval(()=>{if(!document.hidden)riprova();},10000);
   let n=0; const tm=setInterval(()=>{if(pronto()){clearInterval(tm);carica();}else if(++n>120)clearInterval(tm);},500);
 
-  window.opComeIeri={dimentica:function(){D=null;F=null;giro++;try{localStorage.removeItem(VISTE);}catch(e){}const b=el("ci-btn");if(b)b.remove();}};
+  window.opComeIeri={rifai:bottone,dimentica:function(){D=null;F=null;giro++;try{localStorage.removeItem(VISTE);}catch(e){}const b=el("ci-btn");if(b)b.remove();}};
 })();

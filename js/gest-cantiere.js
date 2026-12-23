@@ -13,7 +13,7 @@
    Nomi: tutto comincia con «cantr».
    Sql: sql/2026-12-23-cantiere-lavori-da-fare.sql
    ============================================================ */
-let cantrCache=[], cantrLav=[], cantrFoto={}, cantrNomi={}, cantrApp={}, cantrVista="oggi", cantrMostra=60, cantrF=null, cantrGiro=0;
+let cantrManca={}; let cantrCache=[], cantrLav=[], cantrFoto={}, cantrNomi={}, cantrApp={}, cantrVista="oggi", cantrMostra=60, cantrF=null, cantrGiro=0;
 
 function _cantrPro(){ return typeof ruoloUtente!=="undefined"&&ruoloUtente==="professionista"; }
 function _cantrG(n){ return _giorniDopo(todayStr(),n); }
@@ -38,7 +38,8 @@ async function renderCantiere(){
     sb.from("gest_lavori").select("id,descrizione,dove,stato,data_prevista,data_fatto,cliente_id,operatore_id,created_at").eq("user_id",sbUid).eq("mestiere_id",curMestiere()).order("created_at",{ascending:false}),
     sb.from("gest_operatori").select("id,nome").eq("user_id",sbUid).order("nome"),
     sb.from("gest_membri").select("operatore_id,stato").eq("impresa_id",sbUid),
-    sb.from("gest_foto").select("id,compito_id").eq("user_id",sbUid).not("compito_id","is",null).limit(5000)
+    sb.from("gest_foto").select("id,compito_id").eq("user_id",sbUid).not("compito_id","is",null).limit(5000),
+    typeof nlvDelGiorno==="function"?nlvDelGiorno(_cantrG(1)):{}   /* chi domani non lavora (js/gest-non-lavoro.js) */
   ]);
   if(giro!==cantrGiro)return;
   if(letturaKo(R[0],R[1],R[2])){listaNonLetta(box,"i lavori da fare","cantiere","#cantr-viste");return;}
@@ -48,6 +49,7 @@ async function renderCantiere(){
   cantrNomi={}; (R[2].data||[]).forEach(o=>{cantrNomi[o.id]=o.nome||"Senza nome";});
   cantrApp={}; ((R[3]&&R[3].data)||[]).forEach(m=>{if(m.stato==="attivo"&&m.operatore_id)cantrApp[m.operatore_id]=1;});
   cantrFoto={}; ((R[4]&&R[4].data)||[]).forEach(f=>{cantrFoto[f.compito_id]=(cantrFoto[f.compito_id]||0)+1;});
+  cantrManca=R[5]||{};
   cantrDisegna();
 }
 
@@ -98,7 +100,9 @@ function cantrDisegna(){
     /* chi non ha niente per domani: solo chi usa l'app, o chi un lavoro l'ha gia' avuto */
     const occ={}; R.forEach(r=>r.persone.forEach(p=>{occ[p]=1;}));
     const noti={}; T.forEach(r=>r.persone.forEach(p=>{noti[p]=1;}));
-    const liberi=Object.keys(cantrNomi).filter(p=>!occ[p]&&(cantrApp[p]||noti[p])).map(p=>cantrNomi[p]);
+    const liberi=Object.keys(cantrNomi).filter(p=>!occ[p]&&(cantrApp[p]||noti[p])&&!(cantrManca[p]&&!cantrManca[p].mezza)).map(p=>cantrNomi[p]);
+    const via=Object.keys(cantrManca).filter(p=>cantrNomi[p]).map(p=>cantrNomi[p]+" ("+cantrManca[p].cosa+")");
+    if(via.length)h+='<div class="cc-lib"><b>Non '+(via.length>1?"lavorano":"lavora")+' domani:</b> '+esc(via.join(", "))+'</div>';
     if(liberi.length)h+='<div class="cc-lib"><b>Senza lavoro domani:</b> '+esc(liberi.join(", "))+'</div>';
   }
   const G=new Map(); R.forEach(r=>{if(!G.has(r.lav.id))G.set(r.lav.id,[]);G.get(r.lav.id).push(r);});

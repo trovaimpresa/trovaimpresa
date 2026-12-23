@@ -448,6 +448,7 @@ async function giorCarica(){
     const rp=await sb.from("gest_giornate_proposte").select("*").eq("user_id",sbUid).eq("stato","da_vedere").order("data",{ascending:false}).limit(50);
     if(!rp.error) giorProposte=rp.data||[];
   }catch(e){}
+  if(typeof nlvCarica==="function") await nlvCarica();   /* 23 dic 2026 — chi non lavora (js/gest-non-lavoro.js) */
   /* il consulente del lavoro */
   try{
     const rc=await sb.from("gest_azienda").select("cdl_email,cdl_invio,cdl_ultimo").eq("user_id",sbUid).maybeSingle();
@@ -461,9 +462,10 @@ async function giorCarica(){
 function giorContatore(){
   const b=document.getElementById("tab-giornate"); if(!b) return;
   let c=b.querySelector(".gior-cnt");
-  if(!giorProposte.length){ if(c) c.remove(); return; }
+  const n=giorProposte.length+(typeof nlvAttesa==="function"?nlvAttesa().length:0);
+  if(!n){ if(c) c.remove(); return; }
   if(!c){ c=document.createElement("span"); c.className="tab-cnt gior-cnt"; b.appendChild(c); }
-  c.textContent=giorProposte.length;
+  c.textContent=n;
 }
 /* 13 nov 2026 (quarto giro) — LA MANODOPERA SI CONTA COME NEL LAVORO.
    Le ore «senza nome» (o di chi non ha il costo orario) valgono la media del
@@ -568,6 +570,7 @@ function giorDisegna(msg){
   let h=`<div class="gm"><button type="button" data-gior="prev" aria-label="Mese prima">‹</button><h3>${esc(_gMeseNome(giorMese))}</h3><button type="button" data-gior="next" aria-label="Mese dopo">›</button></div>`;
   if(tot.length) h+=`<div class="gt">${tot.map(([n,t])=>`<div><span>${esc(n)}</span><b>${t.g}</b><span>${t.g===1?"giorno":"giorni"}</span></div>`).join("")}</div>`;
 
+  if(typeof nlvRispondiHTML==="function") h+=nlvRispondiHTML();
   if(giorProposte.length){
     h+=`<div class="gb gpro"><h4>Da approvare (${giorProposte.length})</h4><div class="gnota">${_gP("Le hanno mandate i tuoi operai. «Approva» le mette nel mese, insieme a foto, spese e bolle.","Le hanno mandate i tuoi collaboratori. «Approva» le mette nel mese, insieme a foto e spese.")}</div>`;
     giorProposte.forEach(p=>{
@@ -623,6 +626,7 @@ function giorDisegna(msg){
   });
   h+=`</div>`;
 
+  if(typeof nlvElencoHTML==="function") h+=nlvElencoHTML();
   /* i cantieri del mese, con il costo della manodopera */
   const can=giorCostiCantieri();
   if(can.length){

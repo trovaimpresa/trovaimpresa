@@ -54,6 +54,11 @@ async function giro(sb, adesso) {
   C.forEach(c => { const l = lav[c.lavoro_id]; if (!l) return; conCose.add(c.lavoro_id); (c.persone || []).forEach(op => metti(c.user_id, op, l, c.testo)); });
   V.forEach(l => { if (!conCose.has(l.id)) metti(l.user_id, l.operatore_id, l, ''); });
   let mandati = 0, persone = 0;
+  /* chi domani non lavora non riceve il lavoro di domani (ferie e permesso dopo il si', malattia subito) */
+  try {
+    const NL = await tutte(() => sb.from('gest_non_lavoro').select('id,user_id,operatore_id,tipo,stato').contains('giorni', [g]).eq('mezza', false).in('stato', ['attesa', 'si']));
+    NL.forEach(x => { if (x.stato === 'si' || x.tipo === 'malattia') P.delete(x.user_id + '|' + x.operatore_id); });
+  } catch (e) { console.error('avviso-domani, non lavoro:', e.message); }
   const K = [...P.values()];
   for (let i = 0; i < K.length; i += 10) await Promise.all(K.slice(i, i + 10).map(async p => {
     try {

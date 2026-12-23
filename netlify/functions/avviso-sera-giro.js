@@ -39,6 +39,9 @@ const handler = async () => {
       const pr = await sb.from('gest_giornate_proposte').select('membro_id,extra').in('membro_id', restano).eq('data', now.giorno);
       /* 23 dic 2026: gli scontrini mandati da soli non sono la giornata */
       (pr.data || []).forEach(x => { if (!(x.extra && x.extra.solo_spese)) fatti.add(x.membro_id); });
+      /* 23 dic 2026: ferie, permesso o malattia per tutto il giorno (anche se il capo non ha ancora risposto) */
+      const nl = await sb.from('gest_non_lavoro').select('membro_id').in('membro_id', restano).in('stato', ['attesa', 'si']).eq('mezza', false).contains('giorni', [now.giorno]);
+      (nl.data || []).forEach(x => fatti.add(x.membro_id));
       const mb = await sb.from('gest_membri').select('membro_id,impresa_id,operatore_id').in('membro_id', restano.filter(u => !fatti.has(u))).eq('stato', 'attivo');
       for (const m of (mb.data || [])) {
         if (fatti.has(m.membro_id) || !m.operatore_id) continue;

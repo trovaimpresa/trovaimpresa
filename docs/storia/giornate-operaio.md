@@ -59,3 +59,16 @@
 - Senza rete: `op_come_ieri_coda_v1`, col suo giorno; l'id nasce sul telefono.
 - ⛔ Un pezzo nuovo sotto `#btn-rapido` nella casa: `op-casa.js` mette i riquadri dopo, e senza dirglielo il pezzo finisce sotto Emilia.
 - Banco: `tools/banco-giornate-operaio/come-ieri.js`.
+
+## 23 dic 2026, «Non lavoro» (schema e foto approvati da Alex)
+- Ferie, permesso (anche mezza giornata), malattia. Operaio: riquadro nuovo nella prima pagina, `js/op-non-lavoro.js`; tocca i giorni, «Manda al capo», «Le mie richieste». La «×» toglie le sue finche' il capo non risponde.
+- Capo: `js/gest-non-lavoro.js`, in Giornate. In alto «Non lavorano: rispondi» (Si' / No col perche' facoltativo), sotto «Il mese» «Chi non lavora» (ultime in cima, «togli» cancella davvero, niente Cestino). In Cantiere → Domani «Non lavora domani: …»; chi manca tutto il giorno esce da «Senza lavoro».
+- Malattia: solo «Ho visto», mai «no» (deciso con Alex; lo ferma anche il database). Niente note e niente dettagli.
+- ⛔ Tabella sua, `gest_non_lavoro` (`sql/2026-12-23-non-lavoro.sql`): non e' una giornata, chi conta ore e giorni non la vede, «Come ieri» nemmeno. L'operaio passa solo da `gest_nonlav_mie/_manda/_togli`.
+- Un giorno gia' chiesto non si richiede; la malattia si', anche dentro le ferie. Dopo un «no» il giorno e' di nuovo libero.
+- Avvisi (`avviso-squadra.js`): `non_lavoro` (al capo) e `non_lavoro_esito` (all'operaio, apre `?nonlavoro=1`). L'avviso della sera tace per chi quel giorno non lavora (chiesto o detto si'); quello delle 19 tace dopo il si' (malattia: subito). Con la mezza giornata suonano tutti e due.
+- Senza rete: `op_nonlav_coda_v1`. «Come ieri» non si vede se oggi non si lavora.
+- `tiCal`: nuovi `nonLavoro`, `bloccati`, `leggenda:false`, `festeSotto:false` e `tiCal.periodo(giorni)`.
+- Trovato dal banco: mentre la richiesta partiva era gia' in coda, i suoi giorni risultavano «presi» e se il server diceva no si perdevano.
+- NON messo nel noleggio. Banco: `tools/banco-giornate-operaio/non-lavoro.js` + `non-lavoro.sql`.
+- Trovato rifacendo i banchi: se la rete tornava mentre «Come ieri» stava ancora riprovando, la giornata restava sul telefono fino alla riapertura dell'app. Ora i quattro pezzi con la coda (`op-cantiere`, `op-materiale`, `op-come-ieri`, `op-non-lavoro`) riprovano subito e poi ogni 10 secondi (`riprova`).

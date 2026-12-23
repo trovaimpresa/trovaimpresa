@@ -1,6 +1,6 @@
 // =====================================================================
 // 23 dicembre 2026 — «SUONA IL TELEFONO»: gli avvisi fra capo e squadra
-// POST (gettone) { tipo:'messaggio'|'lavoro'|'giornata'|'esito'|'compito'|'compito_fatto'|'manca'|'preso', id } -> { mandati }
+// POST (gettone) { tipo:'messaggio'|'lavoro'|'giornata'|'esito'|'compito'|'compito_fatto'|'manca'|'preso'|'non_lavoro'|'non_lavoro_esito', id } -> { mandati }
 //   messaggio = una riga di gest_messaggi appena scritta: suona all'altra parte
 //   lavoro    = il capo ha dato un lavoro (gest_lavori.operatore_id)
 //   giornata  = l'operaio ha mandato giornata o spese (gest_giornate_proposte),
@@ -13,6 +13,9 @@
 //   manca     = «Manca materiale»: l'operaio ha mandato delle righe
 //               (gest_materiale_manca). Mandate insieme = UN avviso. «Serve
 //               subito» suona anche se ne e' appena arrivata un'altra
+//   non_lavoro = l'operaio chiede ferie o permesso, o e' in malattia
+//               (gest_non_lavoro): al capo
+//   non_lavoro_esito = il capo ha risposto: all'operaio
 //   preso     = il capo ha toccato «Preso»: all'operaio. Di fila = un suono
 // ⛔ Dal browser arriva SOLO l'id. Chi scrive lo dice il gettone; a chi va e
 //    cosa c'e' scritto lo dice il database. Si avvisa solo per cose appena
@@ -44,6 +47,13 @@ function inizioFila(d) {
 function giorno(s) {
   const t = new Date(String(s).slice(0, 10) + 'T12:00:00Z').toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
   return t.charAt(0).toUpperCase() + t.slice(1);
+}
+/* «lun 28 dicembre – mer 30 dicembre»; piu' di 3 pezzi = quanti giorni e da quando */
+function periodo(gg) {
+  const g = (gg || []).slice().sort(), f = [], br = d => new Date(d + 'T12:00:00Z').toLocaleDateString('it-IT', { weekday: 'short', day: 'numeric', month: 'long', timeZone: 'UTC' });
+  g.forEach(d => { const u = f[f.length - 1]; if (u && new Date(d + 'T12:00:00Z') - new Date(u[1] + 'T12:00:00Z') === 864e5) u[1] = d; else f.push([d, d]); });
+  if (f.length > 3) return g.length + ' giorni, dal ' + br(g[0]);
+  return f.map(u => u[0] === u[1] ? br(u[0]) : br(u[0]) + ' – ' + br(u[1])).join(', ');
 }
 /* 'oggi', 'domani' o il giorno, in Italia */
 function giornoRoma(d) { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Rome' }).format(d); }
@@ -229,6 +239,27 @@ exports.handler = async (event) => {
       a = x.chiesto_da;
       msg = { titolo: 'Il capo ha preso il materiale', testo: taglia([x].concat(fila || []).map(y => y.testo).join(', '), 140), url: '/gestionale-operatore.html?materiale=1', tag: 'preso', muto: (fila || []).length > 0 };
       chiave = 'p:' + x.id + ':' + x.preso_il;
+    } else if (b.tipo === 'non_lavoro' || b.tipo === 'non_lavoro_esito') {
+      const x = await leggi(sb.from('gest_non_lavoro').select('id,user_id,operatore_id,membro_id,tipo,giorni,mezza,stato,motivo,arrivato_il,risposto_il').eq('id', b.id).maybeSingle());
+      const chiede = b.tipo === 'non_lavoro', cosa = x && ({ ferie: 'Ferie', permesso: 'Permesso', malattia: 'Malattia' })[x.tipo];
+      const quando = x && periodo(x.giorni) + (x.mezza ? ' · mezza giornata' : '');
+      if (chiede) {
+        if (!x || x.membro_id !== io || !(await sonoIo(x.user_id))) return r(403, { error: 'Non è una tua richiesta.' });
+        if (x.stato !== 'attesa' || vecchio(x.arrivato_il)) return r(200, { mandati: 0 });
+        a = x.user_id;
+        msg = { titolo: (await nome(x.operatore_id) || 'La squadra') + (x.tipo === 'malattia' ? ' è in malattia' : x.tipo === 'ferie' ? ' chiede ferie' : ' chiede un permesso'), testo: quando, url: '/gestionale-app.html#giornate', tag: 'nonlavoro-' + x.id };
+        chiave = 'v:' + x.id;
+      } else {
+        if (!x || x.user_id !== io) return r(403, { error: 'Non è della tua squadra.' });
+        /* risposto_il lo scrive il telefono del capo: un'ora di margine per gli orologi storti */
+        if (x.stato === 'attesa' || !x.risposto_il || !(Math.abs(adesso - new Date(x.risposto_il)) < 36e5)) return r(200, { mandati: 0 });
+        const m = await leggi(sb.from('gest_membri').select('membro_id').eq('impresa_id', io).eq('membro_id', x.membro_id).eq('stato', 'attivo').limit(1));
+        if (!m || !m[0]) return r(200, { mandati: 0 });
+        const chi = await studio(io) ? 'Il titolare' : 'Il capo', perche = taglia(x.motivo, 160);
+        a = x.membro_id;
+        msg = { titolo: chi + (x.tipo === 'malattia' ? ' ha visto' : x.stato === 'si' ? ' ha detto sì' : ' ha detto no'), testo: (x.stato === 'no' && perche ? '«' + perche + '»\n' : '') + cosa + ' · ' + quando, url: '/gestionale-operatore.html?nonlavoro=1', tag: 'nonlavoro-' + x.id };
+        chiave = 'w:' + x.id + ':' + x.risposto_il;
+      }
     } else return r(400, { error: 'Richiesta non valida.' });
 
     if (!a || a === io) return r(200, { mandati: 0 });
@@ -243,4 +274,4 @@ exports.handler = async (event) => {
     return r(500, { error: 'Avviso non mandato.' });
   }
 };
-exports._prova = { notte, inizioFila, giorno, quandoE };
+exports._prova = { periodo, notte, inizioFila, giorno, quandoE };

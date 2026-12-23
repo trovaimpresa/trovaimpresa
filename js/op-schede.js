@@ -101,7 +101,7 @@ async function opConta(){
 function opVaiScheda(s){
   opScheda=s;
   document.querySelectorAll("#op-tabs [data-s]").forEach(b=>b.classList.toggle("on",b.dataset.s===s));
-  ["lavori","mezzi","manca","foto","preventivi","chat","archivio"].forEach(k=>{const p=document.getElementById("op-p-"+k);if(p)p.classList.toggle("hidden",k!==s);});
+  ["lavori","mezzi","manca","nonlav","foto","preventivi","chat","archivio"].forEach(k=>{const p=document.getElementById("op-p-"+k);if(p)p.classList.toggle("hidden",k!==s);});
   if(s==="foto")opRenderFoto();
   if(s==="mezzi"&&window.opRenderMezzi)opRenderMezzi();
   if(s==="preventivi"&&window.opRenderPrev)opRenderPrev();
