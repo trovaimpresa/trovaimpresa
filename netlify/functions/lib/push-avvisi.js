@@ -1,6 +1,6 @@
 // =====================================================================
 // 8 novembre 2026 — MANDA UN AVVISO A TUTTI I TELEFONI ACCESI DI UNA PERSONA
-// campo = 'mattina' | 'richieste' | 'sera' (le colonne di gest_avvisi_sera,
+// campo = 'mattina' | 'richieste' | 'sera' | 'squadra' (le colonne di gest_avvisi_sera,
 // sql/gest-avvisi-telefono.sql). Un telefono che non esiste piu' (404/410)
 // si cancella da solo, come nella domanda della sera.
 // ⛔ Non lancia MAI un errore: un avviso sul telefono che non parte non deve
@@ -11,7 +11,7 @@ const { manda } = require('./push-chiavi');
 
 async function avvisaTelefoni(sb, userId, campo, msg) {
   try {
-    if (!userId || !['mattina', 'richieste', 'sera'].includes(campo)) return 0;
+    if (!userId || !['mattina', 'richieste', 'sera', 'squadra'].includes(campo)) return 0;
     const r = await sb.from('gest_avvisi_sera').select('id,endpoint,p256dh,auth')
       .eq('user_id', userId).eq(campo, true).limit(10);
     if (r.error || !r.data || !r.data.length) return 0;

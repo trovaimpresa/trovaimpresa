@@ -72,7 +72,7 @@ async function manda(sb, sub, dati) {
   const k = await chiavi(sb);
   const res = await fetch(sub.endpoint, {
     method: 'POST',
-    headers: { Authorization: vapid(sub.endpoint, k), 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', TTL: '10800', Urgency: 'normal' },
+    headers: { Authorization: vapid(sub.endpoint, k), 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', TTL: String(dati.ttl || 10800), Urgency: 'normal' },
     body: cifra(JSON.stringify(dati), sub.p256dh, sub.auth)
   });
   if (!res.ok) { const e = new Error('push ' + res.status + ': ' + (await res.text()).slice(0, 200)); e.statusCode = res.status; throw e; }

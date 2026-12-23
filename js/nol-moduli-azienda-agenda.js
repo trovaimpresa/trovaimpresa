@@ -87,8 +87,9 @@
       const obj={user_id:sbUid,stato:editing.fattura?"fatto":"da_fare",
         descrizione,dove:$("#j-dove").value.trim(),data_prevista,operatore_id:operatore_id||null,importo,cliente_id};
       if(editing.fattura)obj.fatt_stato="emessa";
-      const {error}=await sb.from("gest_lavori").insert(obj);
+      const {data:_nl,error}=await sb.from("gest_lavori").insert(obj).select("id");
       if(error){toast("Errore: "+error.message);return;}
+      if(obj.operatore_id&&obj.stato!=="fatto"&&_nl&&_nl[0]&&window.avvSquadra)window.avvSquadra.suona("lavoro",_nl[0].id);
       closeSheet();renderJobs();renderFatture();toast(editing.fattura?"Fattura creata ✔":"Lavoro creato ✔");return;
     }
     const cli=$("#j-cli").value;if(!cli){toast("Scegli un condominio");return;}

@@ -7,6 +7,7 @@
    pagina (data-action) sono catene di if che non conoscono questi nomi. */
 function chatGestApri(titolo,ctx){
   openSheetGrande(titolo,'<div id="ch-gest"></div>','<button class="btn b-cancel" data-action="close">Chiudi</button>');
+  if(window.avvSquadra)window.avvSquadra.striscia(document.getElementById("ch-gest"));
   chatMonta(document.getElementById("ch-gest"),ctx);
 }
 document.addEventListener("click",function(e){

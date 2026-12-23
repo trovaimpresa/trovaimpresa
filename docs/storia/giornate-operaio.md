@@ -14,3 +14,12 @@
 - **Ultimi posti**: `op_posti_v1` sul telefono, gli ultimi 3.
 - Spese approvate: chi non ha «Pagamenti» le vede dalla sua proposta (prima sparivano da pagina e PDF).
 - La «‹» senza lavori girava a vuoto; tornando alla prima schermata foto e spese si perdevano.
+
+## 23 dic 2026, «Suona il telefono» (idea 1 delle 5, foto approvate)
+- Avvisi fra capo e squadra: messaggio in chat, lavoro dato (nuovo o passato a un'altra persona), giornata o spese mandate. Server `netlify/functions/avviso-squadra.js`: dal browser arriva solo l'id, chi e cosa lo dice il database.
+- Browser: `js/avvisi-squadra.js` (`avvSquadra.suona/striscia/esci`), nell'app operaio, nel gestionale e nel noleggio. Colonna `gest_avvisi_sera.squadra` + tabella `gest_avvisi_squadra` (`sql/2026-12-23-avvisi-squadra.sql`).
+- Messaggi di fila = un suono (l'altro ha gia' un non letto degli ultimi 10 minuti). Dalle 21 alle 6 muto. Android: canale `avvisi_muti`, creato da `js/gest-avvisi-telefono.js`.
+- WhatsApp in chat resta solo se all'altro non e' arrivato nessun avviso. «Esci» spegne gli avvisi della squadra su quel telefono.
+- Un telefono che passa a un'altra persona riparte con le scelte spente.
+- Banco: `tools/banco-giornate-operaio/avvisi.js` (`server` = solo il server).
+- Le altre idee proposte: manca materiale, come ieri, domani, non lavoro. Da NON fare: GPS, paga nell'app, app in altre lingue.

@@ -342,6 +342,7 @@
       GC.invio = false; GC.msg = "Non mandata: " + err.message + ". Riprova: quello che hai scritto è ancora qui."; GC.k = "err"; modulo();
       return;
     }
+    if (!GC.propId && window.avvSquadra) window.avvSquadra.suona("giornata", r.data[0].id);
     if (!RV.lavoro) postoTieni(dove);
     var pezzi = [];
     if (GC.foto.length) pezzi.push(GC.foto.length + " foto");

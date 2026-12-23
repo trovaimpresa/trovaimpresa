@@ -241,6 +241,7 @@
     if (r.error || !r.data || r.data.length !== giorni.length) {
       racconta.msg = "Non mandata: " + ((r.error && r.error.message) || "nessuna riga") + ". Riprova."; racconta.k = "err"; disegna(); return;
     }
+    if (window.avvSquadra) window.avvSquadra.suona("giornata", r.data[0].id);
     mese = racconta.data.slice(0, 7);
     racconta = null; SEGN = {};
     await disegna();

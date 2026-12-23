@@ -1,0 +1,143 @@
+// =====================================================================
+// 23 dicembre 2026 — «SUONA IL TELEFONO»: gli avvisi fra capo e squadra
+// POST (gettone) { tipo:'messaggio'|'lavoro'|'giornata', id } -> { mandati }
+//   messaggio = una riga di gest_messaggi appena scritta: suona all'altra parte
+//   lavoro    = il capo ha dato un lavoro (gest_lavori.operatore_id)
+//   giornata  = l'operaio ha mandato giornata o spese (gest_giornate_proposte)
+// ⛔ Dal browser arriva SOLO l'id. Chi scrive lo dice il gettone; a chi va e
+//    cosa c'e' scritto lo dice il database. Si avvisa solo per cose appena
+//    nate (3 minuti), una volta sola ciascuna (gest_avvisi_squadra).
+// ⛔ Messaggi di fila = UN suono: se l'altro ne ha gia' uno non letto degli
+//    ultimi 10 minuti, l'avviso si aggiorna in silenzio. Dalle 21 alle 6 (ora
+//    italiana) arriva sempre in silenzio.
+// Il telefono si accende in js/avvisi-squadra.js (gest_avvisi_sera.squadra).
+// =====================================================================
+const { createClient } = require('@supabase/supabase-js');
+const { avvisaTelefoni } = require('./lib/push-avvisi');
+
+const FRESCO = 3 * 60000, FILA = 10 * 60000;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const r = (c, b) => ({ statusCode: c, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }, body: JSON.stringify(b) });
+const taglia = (t, n) => { const s = String(t || '').replace(/\s+/g, ' ').trim(); return s.length > n ? s.slice(0, n - 1).trim() + '…' : s; };
+
+function oraRoma(d) { return +new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Rome', hour: '2-digit', hourCycle: 'h23' }).format(d); }
+function minutiDaMezzanotte(d) {
+  const p = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Rome', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(d).split(':');
+  return +p[0] * 60 + +p[1];
+}
+const notte = d => { const h = oraRoma(d); return h >= 21 || h < 6; };
+/* da quando guardare i messaggi non letti: 10 minuti, ma mai prima delle 6 (quelli della notte non hanno suonato) */
+function inizioFila(d) {
+  const dalle6 = (minutiDaMezzanotte(d) - 360) * 60000;
+  return new Date(d.getTime() - (dalle6 >= 0 ? Math.min(FILA, dalle6) : FILA));
+}
+function giorno(s) {
+  const t = new Date(String(s).slice(0, 10) + 'T12:00:00Z').toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+  return t.charAt(0).toUpperCase() + t.slice(1);
+}
+const vedeLavori = p => !(p && typeof p === 'object' && Object.keys(p).length) || p.lavori === true;
+
+exports.handler = async (event) => {
+  if (event.httpMethod !== 'POST') return r(405, { error: 'Metodo non ammesso.' });
+  const URL = process.env.SUPABASE_URL, KEY = process.env.SUPABASE_SERVICE_KEY;
+  if (!URL || !KEY) return r(500, { error: 'Configurazione server mancante.' });
+  const h = event.headers || {};
+  const gettone = String(h.authorization || h.Authorization || '').replace(/^Bearer\s+/i, '').trim();
+  let b = {}; try { b = JSON.parse(event.body || '{}'); } catch (e) {}
+  if (!UUID.test(String(b.id || ''))) return r(400, { error: 'Richiesta non valida.' });
+  const sb = createClient(URL, KEY);
+  try {
+    const u = gettone ? await sb.auth.getUser(gettone) : { error: 1 };
+    if (u.error || !u.data || !u.data.user) return r(401, { error: 'Accedi di nuovo.' });
+    const io = u.data.user.id, adesso = new Date();
+    const vecchio = s => !(adesso - new Date(s) < FRESCO);
+    const leggi = async q => { const x = await q; if (x.error) throw new Error(x.error.message); return x.data; };
+
+    /* la persona della squadra che usa l'app, col suo operatore_id */
+    const membro = async (impresa, op) => {
+      if (!op) return null;
+      const m = await leggi(sb.from('gest_membri').select('membro_id,permessi').eq('impresa_id', impresa).eq('operatore_id', op).eq('stato', 'attivo').limit(1));
+      return m && m[0] && m[0].membro_id ? m[0] : null;
+    };
+    const sonoIo = async impresa => {
+      const m = await leggi(sb.from('gest_membri').select('operatore_id').eq('impresa_id', impresa).eq('membro_id', io).eq('stato', 'attivo').limit(1));
+      return m && m[0] ? m[0] : null;
+    };
+    const nome = async op => {
+      if (!op) return '';
+      const o = await leggi(sb.from('gest_operatori').select('nome').eq('id', op).maybeSingle());
+      return taglia((o && o.nome) || '', 40);
+    };
+    const studio = async impresa => {
+      const i = await leggi(sb.from('imprese').select('tipo').eq('user_id', impresa).limit(1));
+      return !!(i && i[0] && i[0].tipo === 'professionista');
+    };
+
+    let a = null, msg = null, chiave = '';
+
+    if (b.tipo === 'messaggio') {
+      const m = await leggi(sb.from('gest_messaggi').select('id,user_id,operatore_id,lavoro_id,autore,testo,allegati,eliminato_il,created_at').eq('id', b.id).maybeSingle());
+      if (!m || m.eliminato_il || vecchio(m.created_at)) return r(200, { mandati: 0 });
+      let lav = null;
+      if (m.lavoro_id) lav = await leggi(sb.from('gest_lavori').select('operatore_id,user_id').eq('id', m.lavoro_id).eq('user_id', m.user_id).maybeSingle());
+      const nAll = Array.isArray(m.allegati) ? m.allegati.length : 0;
+      const testo = taglia(m.testo, 140) || (nAll === 1 ? 'Ti ha mandato un file' : 'Ti ha mandato ' + nAll + ' file');
+      if (m.autore === 'titolare') {
+        if (m.user_id !== io) return r(403, { error: 'Non è un tuo messaggio.' });
+        const p = await membro(m.user_id, m.lavoro_id ? (lav && lav.operatore_id) : m.operatore_id);
+        if (!p || (m.lavoro_id && !vedeLavori(p.permessi))) return r(200, { mandati: 0 });
+        a = p.membro_id;
+        msg = { titolo: (await studio(m.user_id) ? 'Il titolare' : 'Il capo') + ' ti ha scritto', testo, url: '/gestionale-operatore.html?' + (m.lavoro_id ? 'lavoro=' + m.lavoro_id : 'chat=1') };
+      } else {
+        const p = await sonoIo(m.user_id);
+        if (!p || (m.operatore_id && m.operatore_id !== p.operatore_id)) return r(403, { error: 'Non è un tuo messaggio.' });
+        a = m.user_id;
+        msg = { titolo: (await nome(p.operatore_id) || 'La squadra') + ' ti ha scritto', testo, url: '/gestionale-app.html?' + (m.lavoro_id ? 'chatlavoro=' + m.lavoro_id : 'chat=' + p.operatore_id) };
+      }
+      let q = sb.from('gest_messaggi').select('id', { count: 'exact', head: true }).eq('user_id', m.user_id).eq('autore', m.autore)
+        .is('letto_il', null).is('eliminato_il', null).neq('id', m.id).gte('created_at', inizioFila(adesso).toISOString());
+      q = m.lavoro_id ? q.eq('lavoro_id', m.lavoro_id) : q.is('lavoro_id', null).eq('operatore_id', m.operatore_id);
+      const prima = await q;
+      msg.muto = !prima.error && (prima.count || 0) > 0;
+      msg.tag = 'chat-' + (m.lavoro_id || m.operatore_id);
+      chiave = 'm:' + m.id;
+    } else if (b.tipo === 'lavoro') {
+      const l = await leggi(sb.from('gest_lavori').select('id,user_id,operatore_id,cliente_id,descrizione,dove,stato,eliminato_il').eq('id', b.id).maybeSingle());
+      if (!l || l.user_id !== io) return r(403, { error: 'Non è un tuo lavoro.' });
+      if (!l.operatore_id || l.stato === 'fatto' || l.eliminato_il) return r(200, { mandati: 0 });
+      const p = await membro(l.user_id, l.operatore_id);
+      if (!p || !vedeLavori(p.permessi)) return r(200, { mandati: 0 });
+      a = p.membro_id;
+      msg = { titolo: await studio(l.user_id) ? 'Nuova pratica dal titolare' : 'Nuovo lavoro dal capo',
+        testo: [taglia(l.descrizione, 90), taglia(l.dove, 70)].filter(Boolean).join(' · '), url: '/gestionale-operatore.html?lavoro=' + l.id, tag: 'lavoro-' + l.id };
+      chiave = 'l:' + l.id + ':' + l.operatore_id + ':' + adesso.toISOString().slice(0, 10);
+    } else if (b.tipo === 'giornata') {
+      const g = await leggi(sb.from('gest_giornate_proposte').select('id,user_id,operatore_id,membro_id,data,stato,extra,creato_il').eq('id', b.id).maybeSingle());
+      if (!g || g.membro_id !== io) return r(403, { error: 'Non è una tua giornata.' });
+      if (g.stato !== 'da_vedere' || vecchio(g.creato_il)) return r(200, { mandati: 0 });
+      const x = await leggi(sb.from('gest_giornate_proposte').select('id').eq('membro_id', io).eq('user_id', g.user_id).eq('creato_il', g.creato_il));
+      const n = (x || []).length || 1, spese = !!(g.extra && g.extra.solo_spese);
+      a = g.user_id;
+      msg = { titolo: (await nome(g.operatore_id) || 'La squadra') + ' ha mandato ' + (spese ? 'una spesa' : n > 1 ? n + ' giornate' : 'la giornata'),
+        testo: n > 1 ? 'Da approvare' : giorno(g.data) + ' · da approvare', url: '/gestionale-app.html#giornate', tag: 'giornata-' + g.id };
+      chiave = 'g:' + io + ':' + g.creato_il;
+    } else return r(400, { error: 'Richiesta non valida.' });
+
+    if (!a || a === io) return r(200, { mandati: 0 });
+    /* una volta sola: la riga gia' presente (23505) ferma il doppione */
+    const una = await sb.from('gest_avvisi_squadra').insert({ chiave });
+    if (una.error) {
+      if (una.error.code === '23505') return r(200, { mandati: 0, gia: true });
+      throw new Error(una.error.message);
+    }
+    if (notte(adesso)) msg.muto = true;
+    msg.ttl = 43200;   /* in cantiere il campo puo' mancare per ore */
+    const mandati = await avvisaTelefoni(sb, a, 'squadra', msg);
+    try { await sb.from('gest_avvisi_squadra').delete().lt('creato_il', new Date(adesso - 3 * 864e5).toISOString()); } catch (e) {}
+    return r(200, { mandati });
+  } catch (e) {
+    console.error('avviso-squadra:', e && e.message);
+    return r(500, { error: 'Avviso non mandato.' });
+  }
+};
+exports._prova = { notte, inizioFila, giorno };

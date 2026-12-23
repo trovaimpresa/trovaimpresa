@@ -96,7 +96,10 @@ async function mandaFcm(sb, endpoint, dati) {
       token: d.token,
       notification: { title: dati.titolo || 'TrovaImpresa', body: dati.testo || '' },
       data: { url: String(dati.url || '/gestionale-app.html') },
-      android: { priority: 'HIGH', ttl: '10800s', notification: { channel_id: 'avvisi', sound: 'default' } }
+      android: { priority: 'HIGH', ttl: (dati.ttl || 10800) + 's', notification: {
+        /* 23 dic 2026: muto = canale «avvisi_muti» (js/gest-avvisi-telefono.js), senza suono */
+        ...(dati.muto ? { channel_id: 'avvisi_muti' } : { channel_id: 'avvisi', sound: 'default' }),
+        ...(dati.tag ? { tag: String(dati.tag) } : {}) } }
     }
   };
   const r = await fetch('https://fcm.googleapis.com/v1/projects/' + encodeURIComponent(progetto()) + '/messages:send', {

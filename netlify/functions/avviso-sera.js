@@ -17,6 +17,9 @@ const ok = b => ({ statusCode: 200, headers: cors, body: JSON.stringify(b) });
 const no = (c, e) => ({ statusCode: c, headers: cors, body: JSON.stringify({ error: e }) });
 const ORA = /^([01][0-9]|2[0-3]):[0-5][0-9]$/;
 const ultimaProva = {};
+/* cosa puo' ricevere un telefono. squadra = 23 dic 2026, avviso-squadra.js */
+const VOCI = ['sera', 'mattina', 'richieste', 'squadra'];
+const SPENTE = { sera: true, mattina: false, richieste: false, squadra: false, pagina: null };
 
 exports.handler = async (event) => {
   if (event.httpMethod === 'OPTIONS') return { statusCode: 204, headers: cors, body: '' };
@@ -55,10 +58,13 @@ exports.handler = async (event) => {
       // lo stesso telefono passa a chi lo usa adesso
       /* 8 nov 2026: chi si iscrive puo' dire subito cosa vuole (sera, mattina,
          richieste). Se non lo dice, resta come prima: solo la sera. */
-      for (const c of ['sera', 'mattina', 'richieste']) if (typeof b[c] === 'boolean') riga[c] = b[c];
+      for (const c of VOCI) if (typeof b[c] === 'boolean') riga[c] = b[c];
       /* 13 dic 2026: l'app dell'operaio (Giornate di cantiere) dice chi e':
          l'avviso della sera apre la sua pagina e guarda le SUE giornate */
       if (b.pagina === 'operaio') riga.pagina = 'operaio';
+      /* 23 dic 2026: il telefono passa a un'ALTRA persona -> le scelte di prima non restano accese */
+      const prima = await sb.from('gest_avvisi_sera').select('user_id').eq('endpoint', riga.endpoint).maybeSingle();
+      if (prima.data && prima.data.user_id !== uid) riga = Object.assign({}, SPENTE, riga);
       const r = await sb.from('gest_avvisi_sera').upsert(riga, { onConflict: 'endpoint' }).select('id');
       if (r.error) return no(500, 'Non salvato: ' + r.error.message);
       return ok({ ok: true, ora });
@@ -71,10 +77,10 @@ exports.handler = async (event) => {
     if (b.azione === 'spegni') {
       /* 8 nov 2026: dalle Giornate si spegne SOLO la sera; se il telefono
          riceve anche gli altri avvisi, la riga resta. */
-      if (b.solo === 'sera') {
-        const r0 = await sb.from('gest_avvisi_sera').select('id,mattina,richieste').eq('user_id', uid).eq('endpoint', String(b.endpoint || '')).maybeSingle();
-        if (!r0.error && r0.data && (r0.data.mattina || r0.data.richieste)) {
-          await sb.from('gest_avvisi_sera').update({ sera: false }).eq('id', r0.data.id);
+      if (VOCI.includes(b.solo)) {
+        const r0 = await sb.from('gest_avvisi_sera').select('id,sera,mattina,richieste,squadra').eq('user_id', uid).eq('endpoint', String(b.endpoint || '')).maybeSingle();
+        if (!r0.error && r0.data && VOCI.some(c => c !== b.solo && r0.data[c])) {
+          await sb.from('gest_avvisi_sera').update({ [b.solo]: false }).eq('id', r0.data.id);
           return ok({ ok: true, resta: true });
         }
       }
@@ -82,16 +88,16 @@ exports.handler = async (event) => {
       return ok({ ok: true });
     }
     if (b.azione === 'stato') {
-      let r = await sb.from('gest_avvisi_sera').select('ora,sera,mattina,richieste').eq('user_id', uid).eq('endpoint', String(b.endpoint || '')).maybeSingle();
+      let r = await sb.from('gest_avvisi_sera').select('ora,sera,mattina,richieste,squadra').eq('user_id', uid).eq('endpoint', String(b.endpoint || '')).maybeSingle();
       if (r.error) r = await sb.from('gest_avvisi_sera').select('ora').eq('user_id', uid).eq('endpoint', String(b.endpoint || '')).maybeSingle();
       const d = r.data || null;
       return ok({ acceso: !!d, ora: d ? d.ora : null,
-        sera: d ? d.sera !== false : false, mattina: !!(d && d.mattina), richieste: !!(d && d.richieste) });
+        sera: d ? d.sera !== false : false, mattina: !!(d && d.mattina), richieste: !!(d && d.richieste), squadra: !!(d && d.squadra) });
     }
     /* 8 nov 2026 — cosa vuole ricevere QUESTO telefono */
     if (b.azione === 'scegli') {
       const v = {};
-      for (const c of ['sera', 'mattina', 'richieste']) if (typeof b[c] === 'boolean') v[c] = b[c];
+      for (const c of VOCI) if (typeof b[c] === 'boolean') v[c] = b[c];
       if (!Object.keys(v).length) return no(400, 'Niente da cambiare.');
       const r = await sb.from('gest_avvisi_sera').update(v).eq('user_id', uid).eq('endpoint', String(b.endpoint || '')).select('id');
       if (r.error) return no(500, 'Non salvato: ' + r.error.message);

@@ -521,8 +521,9 @@
       var path = MIO.impresaId + "/chat/" + Date.now() + "_" + Math.floor(Math.random() * 1000) + "_" + file;
       var up = await sb.storage.from("gestionale-foto").upload(path, blob, { contentType: "application/pdf" });
       if (up.error) throw new Error(up.error.message);
-      var ins = await sb.from("gest_messaggi").insert({ user_id: MIO.impresaId, operatore_id: MIO.operatoreId || null, lavoro_id: null, autore_nome: MIO.nome || null, testo: "Le mie giornate di " + mese + " (PDF)", allegati: [{ path: path, nome: file, tipo: "application/pdf" }] });
+      var ins = await sb.from("gest_messaggi").insert({ user_id: MIO.impresaId, operatore_id: MIO.operatoreId || null, lavoro_id: null, autore_nome: MIO.nome || null, testo: "Le mie giornate di " + mese + " (PDF)", allegati: [{ path: path, nome: file, tipo: "application/pdf" }] }).select("id");
       if (ins.error) { try { await sb.storage.from("gestionale-foto").remove([path]); } catch (_) {} throw new Error(ins.error.message); }
+      if (window.avvSquadra && ins.data && ins.data[0]) window.avvSquadra.suona("messaggio", ins.data[0].id);
       if (typeof window.tiSpunta === "function") window.tiSpunta("Mandato al capo", { sotto: "Le giornate di " + mese + " sono nella Chat col capo" });
       else if (typeof toast === "function") toast("Mandato al capo: lo trovi nella Chat col capo");
     } catch (err) {

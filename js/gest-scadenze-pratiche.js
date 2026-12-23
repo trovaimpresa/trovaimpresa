@@ -1575,6 +1575,7 @@
       }
       if(error){toast("Errore: "+error.message);return;}
       const realId=data.id;
+      if(obj.operatore_id&&obj.stato!=="fatto"&&window.avvSquadra)window.avvSquadra.suona("lavoro",realId);
       /* il numero di fattura lo assegna la fattura quando la emetti */
       /* 12 agosto 2026 — mancavano "calendario" e "agenda". Creavi un lavoro
          dal calendario, cliccando il giorno 20: compariva "Lavoro creato ✔" e
@@ -1638,6 +1639,9 @@
         }catch(e){}
       }
       const _idPratica=editing.realId;
+      /* 23 dic 2026 — a chi era il lavoro PRIMA: il telefono suona solo se lo dai adesso a un'altra persona */
+      let _opPrima=mod.operatore_id;
+      if(mod.operatore_id&&window.avvSquadra){try{const {data:_o}=await sb.from("gest_lavori").select("operatore_id").eq("id",editing.realId).eq("user_id",sbUid).maybeSingle();if(_o)_opPrima=_o.operatore_id;}catch(e){}}
       let {data:okJob,error}=await sb.from('gest_lavori').update(mod).eq('id', editing.realId).eq('user_id',sbUid).select('id');
       let avvisoPratica2=false;
       if(error&&eColonnaPraticaMancante(error)){
@@ -1647,6 +1651,7 @@
       }
       if(error){toast("Errore: "+error.message);return;}
       if(!okJob||!okJob.length){toast("Non salvato: nessuna riga modificata. Riprova.");return;}
+      if(mod.operatore_id&&mod.operatore_id!==_opPrima&&mod.stato!=="fatto"&&window.avvSquadra)window.avvSquadra.suona("lavoro",_idPratica);
       /* segnata emessa o pagata: è questo il momento in cui la fattura prende il numero */
       /* il numero di fattura lo assegna la fattura quando la emetti, non il lavoro */
       /* ===== 13 agosto 2026 — LE FOTO CHE SI PERDEVANO NEL SALVATAGGIO =====

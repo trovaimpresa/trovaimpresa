@@ -62,6 +62,8 @@
     if (android()) {
       /* il canale «avvisi» (suono e banner), lo stesso che manda push-fcm.js */
       try { await plug().createChannel({ id: 'avvisi', name: 'Avvisi', description: 'Richieste, promemoria e giornate', importance: 5, visibility: 1, vibration: true }); } catch (e) {}
+      /* 23 dic 2026: quello senza suono (di notte e i messaggi di fila, avviso-squadra.js) */
+      try { await plug().createChannel({ id: 'avvisi_muti', name: 'Avvisi senza suono', description: 'Di notte e messaggi di fila', importance: 2, visibility: 1, vibration: false }); } catch (e) {}
     }
     var tk = await token(); if (!tk) return null;
     if (android()) {
@@ -87,7 +89,8 @@
   var VOCI = [
     ['richieste', 'Appena arriva una richiesta dal sito'],
     ['mattina', 'La mattina: gli stessi avvisi dell’email'],
-    ['sera', 'La sera: «Hai segnato la giornata?»']
+    ['sera', 'La sera: «Hai segnato la giornata?»'],
+    ['squadra', 'Quando la squadra ti scrive o manda la giornata']
   ];
 
   function app() { return !!(window.avvApp && window.avvApp.dentro()); }
@@ -121,7 +124,7 @@
     if (!s) return { puo: true, acceso: false };
     var r = await chiama({ azione: 'stato', endpoint: s.endpoint });
     if (!r.ok || !r.acceso) return { puo: true, acceso: false };
-    return { puo: true, acceso: true, sera: r.sera !== false, mattina: !!r.mattina, richieste: !!r.richieste };
+    return { puo: true, acceso: true, sera: r.sera !== false, mattina: !!r.mattina, richieste: !!r.richieste, squadra: !!r.squadra };
   }
 
   function caselle(on) {
@@ -158,7 +161,7 @@
     if (!puo()) return;
     var scelte = {};
     document.querySelectorAll('#a-tel-box [data-avt-voce]').forEach(function (c) { scelte[c.getAttribute('data-avt-voce')] = !!c.checked; });
-    if (!scelte.sera && !scelte.mattina && !scelte.richieste) { msg('Scegli almeno un avviso.', 'err'); return; }
+    if (!scelte.sera && !scelte.mattina && !scelte.richieste && !scelte.squadra) { msg('Scegli almeno un avviso.', 'err'); return; }
     msg('Accendo…');
     if (app()) {
       var ai = await window.avvApp.iscrizione();

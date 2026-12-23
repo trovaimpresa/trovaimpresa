@@ -64,7 +64,7 @@ function faiEndpoint(topic, token) {
   return 'apns://' + topic + '/' + t;
 }
 
-function unaChiamata(host, topic, token, corpo) {
+function unaChiamata(host, topic, token, corpo, dati) {
   return new Promise((ok, ko) => {
     let c;
     let tok;
@@ -77,8 +77,10 @@ function unaChiamata(host, topic, token, corpo) {
       ':method': 'POST', ':path': '/3/device/' + token,
       authorization: 'bearer ' + tok,
       'apns-topic': topic, 'apns-push-type': 'alert', 'apns-priority': '10',
-      'apns-expiration': String(Math.floor(Date.now() / 1000) + 10800),
-      'content-type': 'application/json'
+      'apns-expiration': String(Math.floor(Date.now() / 1000) + (dati.ttl || 10800)),
+      'content-type': 'application/json',
+      /* 23 dic 2026: stesso tag = l'avviso nuovo prende il posto del vecchio */
+      ...(dati.tag ? { 'apns-collapse-id': String(dati.tag).slice(0, 64) } : {})
     });
     let stato = 0, testo = '';
     req.on('response', h => { stato = h[':status']; });
@@ -97,14 +99,14 @@ async function mandaApns(endpoint, dati) {
   if (!d) { const e = new Error('apns: telefono non valido'); e.statusCode = 410; throw e; }
   if (!pronta()) throw new Error('apns: mancano APNS_KEY_ID / APNS_TEAM_ID / APNS_KEY su Netlify');
   const corpo = JSON.stringify({
-    aps: { alert: { title: dati.titolo || 'TrovaImpresa', body: dati.testo || '' }, sound: 'default' },
+    aps: { alert: { title: dati.titolo || 'TrovaImpresa', body: dati.testo || '' }, ...(dati.muto ? { 'interruption-level': 'passive' } : { sound: 'default' }) },
     url: dati.url || '/gestionale-app.html'
   });
-  let r = await unaChiamata(HOST_PROD, d.topic, d.token, corpo);
+  let r = await unaChiamata(HOST_PROD, d.topic, d.token, corpo, dati);
   let motivo = ''; try { motivo = JSON.parse(r.testo || '{}').reason || ''; } catch (_) {}
   // un'app installata da Xcode ha il token «di prova»: si riprova li' una volta
   if (r.stato === 400 && motivo === 'BadDeviceToken') {
-    r = await unaChiamata(HOST_PROVA, d.topic, d.token, corpo);
+    r = await unaChiamata(HOST_PROVA, d.topic, d.token, corpo, dati);
     try { motivo = JSON.parse(r.testo || '{}').reason || ''; } catch (_) { motivo = ''; }
   }
   if (r.stato === 200) return 200;

@@ -6,7 +6,8 @@
    (lato "titolare"). Contesto da passare:
      {impresaId, lato, nome, operatoreId, telDestinatario, titolo, linkAvviso}
    «Come lo viene a sapere l'altro?» -> dopo l'invio compare un pulsante che apre
-   WhatsApp con la riga gia' scritta e il link. Niente avvisi automatici.
+   WhatsApp con la riga gia' scritta e il link. 23 dic 2026: se l'altro ha acceso gli
+   avvisi (js/avvisi-squadra.js) il suo telefono suona da solo e il pulsante non serve.
    ⚠️ Il file parte PRIMA della pagina: usa sb, esc, toast solo a chiamata avvenuta. */
 const CHAT_TAB="gest_messaggi";
 const CHAT_SECONDI=10;
@@ -21,6 +22,13 @@ function chatTel(x){
   if(t.startsWith("+"))t=t.slice(1);else if(t.startsWith("00"))t=t.slice(2);
   else if(/^3\d{8,9}$/.test(t))t="39"+t;
   return /^\d{8,15}$/.test(t)?t:"";
+}
+/* «il capo» -> «al capo», «la squadra» -> «alla squadra», «Giovanni» -> «a Giovanni» */
+function chatA(d){
+  d=String(d||"").trim();if(!d)return "";
+  if(d.indexOf("il ")===0)return "al "+d.slice(3);
+  if(d.indexOf("la ")===0)return "alla "+d.slice(3);
+  return "a "+d;
 }
 function chatOra(s){
   try{const d=new Date(s),o=new Date();
@@ -162,13 +170,16 @@ async function chatMonta(el,ctx){
       caricati.push({path:path,nome:p.nome,tipo:(p.file&&p.file.type)||file.type||""});
     }
     const riga={user_id:ctx.impresaId,operatore_id:ctx.operatoreId||null,lavoro_id:ctx.lavoroId||null,autore_nome:ctx.nome||null,testo:testo.slice(0,2000),allegati:caricati};
-    const {error}=await sb.from(CHAT_TAB).insert(riga);
+    const {data:nato,error}=await sb.from(CHAT_TAB).insert(riga).select("id");
     b.disabled=false;
     if(error){await via(caricati);toast("Messaggio non inviato: "+error.message);return;}
     ta.value="";pronti=[];inPronti.innerHTML="";
     await carica(true);
     /* l'avviso: un pulsante che apre WhatsApp con la riga pronta */
     const av=el.querySelector("#ch-avviso");
+    av.innerHTML="";
+    const suonato=(window.avvSquadra&&nato&&nato[0])?await window.avvSquadra.suona("messaggio",nato[0].id):0;
+    if(suonato){av.innerHTML='<div class="ch-ok">✔ Avviso mandato '+esc(chatA(ctx.destinatario))+'</div>';return;}
     const cosa=ctx.titolo?("su «"+ctx.titolo+"»"):"in chat";
     const base=testo||(caricati.length===1?"(un file)":"("+caricati.length+" file)");
     const corto=base.length>200?base.slice(0,200)+"…":base;
@@ -211,6 +222,7 @@ if(!document.getElementById("chat-stile")){
     +".ch-invia{flex:none;min-width:84px;border:0;border-radius:10px;background:#1c7a43;color:#fff;font:inherit;font-size:18px;font-weight:800;cursor:pointer}"
     +".ch-invia:disabled{opacity:.6}"
     +".ch-wa{display:block;text-align:center;text-decoration:none;border:2px solid #1c7a43;color:#1c7a43;background:#fff;border-radius:10px;padding:14px 8px;font-size:18px;font-weight:800}"
+    +".ch-ok{font-size:17px;font-weight:700;color:#1c7a43}"
     +".ch-nota{font-size:15px;color:#4b5563;margin-top:6px}"
     +".ch-del{font-style:italic;color:#64748b}"
     +".ch-mod{font-size:14px;color:#64748b;margin-top:2px}"

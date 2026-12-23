@@ -33,6 +33,7 @@ async function opRenderChat(){
   const box=document.getElementById("op-chat-box");if(!box)return;
   if(!MIO.operatoreId){box.innerHTML='<div class="empty-state">La chat generale non è disponibile per questo accesso. Puoi scrivere dentro ogni lavoro.</div>';return;}
   await opCapoCarica();
+  if(window.avvSquadra)window.avvSquadra.striscia(box);
   chatMonta(box,opChatCtx(null));
 }
 /* dentro il lavoro: si monta quando il lavoro si apre */

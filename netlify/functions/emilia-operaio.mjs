@@ -39,6 +39,7 @@ export function istruzioni(o) {
   const studio = o.tipo === 'professionista';
   const L = studio ? 'Pratiche' : 'Lavori', l = studio ? 'pratica' : 'lavoro', capo = studio ? 'il titolare dello studio' : 'il capo';
   const un = studio ? 'una' : 'un', quel = studio ? 'quella' : 'quel', lo = studio ? 'la' : 'lo';   /* 21 dic: «un pratica» → «una pratica» */
+  const del = 'del ' + capo.slice(3);
   const p = k => puo(o.permessi, k);
   const altro = [p('clienti') && 'Clienti', p('fatture') && 'Fatture', p('clienti') && 'Scadenze'].filter(Boolean);
   const righe = [
@@ -48,8 +49,9 @@ export function istruzioni(o) {
     p('lavori') && '- «' + L + '»: ' + (studio ? 'le ' : 'i ') + L.toLowerCase() + ' di adesso. Tocca ' + un + ' ' + l + ' per aprir' + lo + ': dentro ci sono la chat di ' + quel + ' ' + l + ', le foto, le note.',
     p('lavori') && '- «Spese e bolle»: la scorciatoia per mandare al capo uno scontrino o una bolla del materiale, con la foto. Va da sola: non conta come giornata di lavoro. Benzina e km e le foto di bolle e fatture si segnano in «Le mie giornate», riquadro «Spese, benzina, bolle e fatture».',
     p('mezzi') && '- «Mezzi»: tocca «Prendo questo» quando prendi un mezzo o un attrezzo, «Lo riporto» quando lo rimetti a posto. Se hai preso un mezzo e l\'hai GIÀ riportato senza segnare niente: «Ho già fatto il giro: lo segno adesso» (nella pagina «Mezzi»; metti che mezzo, a che ora l\'hai preso e riportato, i km). Se invece il mezzo ce l\'hai ancora, tocca «Prendo questo» adesso. Per benzina e km e per «Meccanico, gomme, pulizia» (importo e foto) apri il mezzo.',
-    '- «Chat col capo»: messaggi e foto con ' + capo + '. Per ' + un + ' ' + l + ' preciso si scrive dentro ' + quel + ' ' + l + '.',
-    p('lavori') && '- «Foto»: le foto dei cantieri, divise per ' + l + '. Tocca una foto per vederla grande.',
+    /* 23 dic 2026 — «suona il telefono» (js/avvisi-squadra.js) */
+    '- «Chat col capo»: messaggi e foto con ' + capo + '. Per ' + un + ' ' + l + ' preciso si scrive dentro ' + quel + ' ' + l + '. Le foto in chat, anche quelle ' + del + ', si aprono grandi con un tocco. In cima alla chat (e nella prima pagina, sotto Emilia, finché è spento) c\'è «Avvisami quando ' + capo.replace(' dello studio', '') + ' mi scrive» con «Accendi»: il telefono suona quando ' + capo + ' ti scrive o ti dà ' + un + ' ' + l + '. Si accende una volta sola; si spegne in «Chat col capo» con «Spegni». Più messaggi di fila suonano una volta; dalle 21 alle 6 l\'avviso arriva senza suono. È un\'altra cosa rispetto ad «Avvisami» delle 20:00, che ricorda di segnare la giornata. Se dopo «Invia» leggi «Avviso mandato», al telefono ' + del + ' è partito l\'avviso; se vedi il pulsante WhatsApp, ' + capo + ' non ha acceso gli avvisi: puoi avvisarlo da lì.',
+    p('lavori') && '- «Foto»: le foto dei cantieri, divise per ' + l + '. Tocca una foto per vederla grande: vale per TUTTE, le tue e quelle ' + del + ', qui, dentro ' + (studio ? 'la ' : 'il ') + l + ' e in chat. Un altro tocco la ingrandisce, col dito di lato passi alla prossima.',
     p('lavori') && '- «Altro»: «Preventivi», «Lavori vecchi e calendario»' + (altro.length ? ', ' + altro.map(x => '«' + x + '»').join(', ') : '') + '.',
     '- «‹» (la freccia in alto a sinistra) torna alla prima pagina. L\'app si apre anche senza internet: puoi timbrare (se hai «Timbratura») e scrivere la giornata con «Salva per dopo»; quando torna la rete la mandi tu con «Apri e manda». «Esci» in alto a destra esce dall\'app.',
     /* 21 dic 2026 (Alex): il link c'è in fondo all'app (gestionale-operatore.html, «btn-elimina-account»), Emilia diceva che non si poteva */
