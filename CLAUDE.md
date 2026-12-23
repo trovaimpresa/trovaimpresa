@@ -187,6 +187,7 @@ formazione, legge con fatica → risposte corte, passi numerati, numeri tra →�
 
 **Codice**
 - Gli id sono **UUID**: negli `onclick` sempre fra apici (`elimina('${x.id}')`), meglio `data-id`. Mai `parseInt()` su un id: `String(a)===String(b)`.
+- **Netlify inserisce `js/blu-scuro.js` in tutte le pagine** (Snippet injection, non si vede nel repo) e lui carica `js/barra-unica.js`: per provare la barra in locale aggiungerlo a mano alle pagine. Cambiando la barra si alza il `?v=` (pagine e `blu-scuro.js`).
 - Due `const` con lo stesso nome in due file js → **il secondo file salta intero** (SyntaxError). Una funzione doppia invece vince l'ultima, in silenzio.
 - **Non dire «non esiste / manca» finché non hai cercato in TUTTI i file js** (19 set: `compApriFile` c'era in `gest-computo-pdf.js`; 17 nov: l'acconto ricevuto c'era).
 - Nel gestionale ogni `<section>` è una SEZIONE (nascosta se non `.active`): un riquadro nuovo si fa con `<div>`.

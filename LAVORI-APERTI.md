@@ -15,7 +15,7 @@ Ultimo aggiornamento: 16 dic 2026 sera (Emilia, richieste a Claude) · prima: 15
 ## 🌐 TROVAIMPRESA STUDIO WEB (23 dic 2026)
 - Email di ogni mese coi numeri del sito: ACCESA il 23 dic (ok di Alex), parte dal 1° al 3 di ogni mese fra le 8 e le 10. RESTA: dopo il 1° gennaio guardare `siti_email_mese`, leggere un'email vera, poi dirlo a Emilia (`lib/emilia-manuale.js` + banco).
 - Recensioni vere in prima pagina: FATTO il 23 dic (`sql/2026-12-23-sito-recensioni-voto.sql` ESEGUITO, banco `tools/banco-sito-recensioni.py`).
-- RESTA: foto vere «prima e dopo» nell'esempio (le manda Alex) · su /sito-web il logo diventa gigante se si allarga la finestra dopo averla aperta stretta (`js/barra-unica.js`, barra `.tbm`).
+- RESTA: foto vere «prima e dopo» nell'esempio (le manda Alex).
 
 ## 🪧 PROFILO E ADESIVO DEL CANTIERE (22 dic 2026)
 - 22 dic sera VETRINA A 4 RIGHE (3 pannelli): foto, prezzi, video e pagina accesa/spenta stanno in `crea-profilo.html` (#foto #prezzi #video #accesa); «Personalizza pannello» sulla copertina; «Visibile nella tua città» → «Cerca nella tua città» (riga visite). Le sezioni vecchie `sec-foto-lavori`/`sec-prezzi`/`sec-video` restano nell'HTML ma `showSection` (js/home-riquadri.js, `DENTRO_PAGINA`) manda alla pagina nuova. Anteprima delle pagine nascoste: `caricaAnteprima` in js/pannelli-supporto.js. Banco: `tools/banco-modifica-pagina.js`.
