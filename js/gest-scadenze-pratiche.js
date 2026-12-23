@@ -44,7 +44,7 @@
     try{
       const {data:ops}=await sb.from("gest_operatori")
         .select("id,nome,visita_medica_scadenza,formazione_scadenza,documento_scadenza,permesso_scadenza")
-        .eq("user_id",sbUid).eq("mestiere_id",mid||curMestiere());
+        .eq("user_id",sbUid);   /* 23 dic 2026: NIENTE filtro sul reparto. Dal 28 nov la Squadra e' di tutta l'azienda: col filtro la visita medica scaduta di una persona nata in un altro reparto non usciva ne' qui ne' nel Riepilogo */
       const out=[];
       (ops||[]).forEach(function(o){
         SCAD_PERSONA.forEach(function(t){

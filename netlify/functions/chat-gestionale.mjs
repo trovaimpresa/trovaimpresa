@@ -118,13 +118,16 @@ const ATTREZZI = {
      DENTRO il totale (marca da bollo da 2 € sulle fatture senza IVA sopra 77,47 €). */
   /* 17 nov 2026 (collaudo Chat) — coi RECAPITI: senza, a «che telefono ha
      Rossi?» rispondeva «non e' segnato nella scheda», ed era segnato. */
-  clienti:      { tabella:'gest_clienti',           campi:'id,nome,tipo,citta,telefono,email,indirizzo,referente,note', ordine:'nome',     nome:'i clienti' },
+  clienti:      { tabella:'gest_clienti',           campi:'id,nome,tipo,citta,telefono,email,indirizzo,referente,note', ordine:'nome', ancheSenzaReparto:true,     nome:'i clienti' },
   fornitori:    { tabella:'gest_fornitori',         campi:'id,nome,categoria,telefono',                         ordine:'nome',          nome:'i fornitori' },
   scadenze:     { tabella:'gest_scadenze',          campi:'id,titolo,data_scadenza,stato',                      ordine:'data_scadenza', data:'data_scadenza', nome:'le scadenze' },
   computi:      { tabella:'gest_computi',           campi:'id,numero,titolo,stato,data,ribasso_perc,tipo',      ordine:'data',          data:'data',          nome:'i computi' },
   sal:          { tabella:'gest_sal',               campi:'id,numero,stato,data',                               ordine:'data',          data:'data',          nome:'gli stati di avanzamento' },
-  mezzi:        { tabella:'gest_mezzi',             campi:'id,nome,targa,stato',                                ordine:'nome',          nome:'i mezzi' },
-  operatori:    { tabella:'gest_operatori',         campi:'id,nome,mansione',                                   ordine:'nome',          nome:'le persone della squadra' },
+  mezzi:        { tabella:'gest_mezzi',             campi:'id,nome,targa,stato',                                ordine:'nome', ancheSenzaReparto:true, nome:'i mezzi' },
+  /* 23 dic 2026 — la Squadra e' di TUTTA l'azienda dal 28 nov (come a schermo): col
+     filtro sul reparto Emilia vedeva 1 persona su 3 e diceva «niente di scaduto» con
+     una visita medica scaduta. E le date delle persone adesso le legge. */
+  operatori:    { tabella:'gest_operatori',         campi:'id,nome,mansione,visita_medica_scadenza,formazione_scadenza,documento_scadenza', ordine:'nome', livello:'account', nome:'le persone della squadra (di TUTTA l\'azienda, non di un reparto), con le date in cui scadono visita medica, formazione sicurezza e documento. A «ho qualcosa di scaduto?» si guardano anche queste: data prima di oggi = SCADUTA, data vuota = non segnata nella scheda' },
   fatture_fornitori: { tabella:'gest_fatture_fornitori', campi:'id,numero,importo,scadenza,stato',              ordine:'scadenza',      data:'scadenza',      nome:'le fatture dei fornitori' },
 
   // ⛔ 30 agosto 2026 — SETTE COSE CHE C'ERANO GIA' E NESSUNO LEGGEVA.
@@ -148,7 +151,7 @@ const ATTREZZI = {
   rapportini:        { tabella:'gest_rapportini',        campi:'id,data,lavoro_id,materiali,note',                                    ordine:'data',          data:'data', nome:'i rapportini di cantiere' },
   preventivi_totali: { tabella:'gest_preventivi_totali', campi:'preventivo_id,compenso,cassa,spese,imponibile,iva,ritenuta,totale,n_righe',                          ordine:'totale',        nome:'quanto vale ogni preventivo', cestino:false },
   fatture_totali:    { tabella:'gest_fatture_totali',    campi:'fattura_id,imponibile,iva,totale,totale_documento,ritenuta,segno',     ordine:'totale',        nome:'quanto vale ogni fattura',    cestino:false },
-  mezzi_scadenze:    { tabella:'gest_mezzi_scadenze',    campi:'mezzo_id,nome,targa,aperte,scadute,prossima_data,prossimo_titolo,prossimo_tipo', ordine:'prossima_data', nome:'le scadenze dei mezzi', cestino:false },
+  mezzi_scadenze:    { tabella:'gest_mezzi_scadenze',    campi:'mezzo_id,nome,targa,aperte,scadute,prossima_data,prossimo_titolo,prossimo_tipo', ordine:'prossima_data', ancheSenzaReparto:true, nome:'le scadenze dei mezzi', cestino:false },
   rifornimenti:      { tabella:'gest_rifornimenti',      campi:'id,data,mezzo_id,importo,litri,km,distributore',                       ordine:'data',          data:'data', nome:'i rifornimenti di carburante', cestino:false },
   carte_saldo:       { tabella:'gest_carte_saldo',       campi:'carta_id,nome,stato,saldo',                                           ordine:'saldo',         nome:'il saldo delle carte',        cestino:false },
 
@@ -361,6 +364,9 @@ function costruisciLettura(cosa, uid, reparto, opzioni) {
     if (!reparto) return { errore: 'manca il reparto' };
     // ⛔ TUTTI E DUE, SEMPRE. Non e' negoziabile.
     filtri = { user_id: uid, mestiere_id: reparto };
+    /* 23 dic 2026 — clienti e mezzi SENZA reparto si vedono in tutti i reparti,
+       come a schermo (`_cliOr` in js/gest-base.js). L'utente resta sempre. */
+    if (a.ancheSenzaReparto && FORMA_ID.test(String(reparto))) filtri = { user_id: uid };
   }
   let campi = a.campi;
   if (cosa === 'lavori' && o.ruolo === 'professionista') {
@@ -377,6 +383,7 @@ function costruisciLettura(cosa, uid, reparto, opzioni) {
     limite: Math.min(Math.max(parseInt(o.quanti, 10) || RIGHE_MAX, 1), RIGHE_MAX),
     soloConta: !!o.soloConta
   };
+  if (a.ancheSenzaReparto && !filtri.mestiere_id) q.repartoONiente = String(reparto);
   // stato: solo parole fatte di lettere minuscole e trattino basso
   if (o.stato && FORMA_STATO.test(String(o.stato))) q.stato = String(o.stato);
   if (o.escludiStato && FORMA_STATO.test(String(o.escludiStato))) q.escludiStato = String(o.escludiStato);
@@ -754,6 +761,35 @@ function pulisciVoci(lista, conFonte) {
     voci.push(voce);
   });
   return voci;
+}
+
+/* ⛔ 23 dic 2026 — QUANTO VALE IL PREVENTIVO APPENA APERTO. Collaudo dal vivo: 12,5 m² a
+   27,35 € e Emilia ha scritto «342,19 € in tutto», il modulo diceva 341,88 €. Il conto lo
+   aveva fatto a mente. Adesso lo fa il server (riga chiusa al centesimo, poi la somma,
+   come il modulo) e lei lo ripete. */
+function contoPreventivo(voci) {
+  let tot = 0, senza = 0;
+  const righe = (voci || []).map(function (v) {
+    if (!(v.prezzo_unitario > 0)) { senza++; return { voce: v.descrizione, totale_riga: 'senza prezzo' }; }
+    const c = Math.round(Number(((v.quantita > 0 ? v.quantita : 1) * v.prezzo_unitario * 100).toPrecision(15)));
+    tot += c;
+    return { voce: v.descrizione, totale_riga: c / 100 };
+  });
+  return { righe: righe, somma_delle_voci: tot / 100, voci_senza_prezzo: senza, nota: 'conti gia\' fatti, IVA e sconto esclusi: se dici quanto fa una riga o il totale, copia QUESTI numeri, non moltiplicare a mente' };
+}
+/* 23 dic 2026 — un prezzo che LUI ha scritto nella domanda non e' «prezzo del gestionale —
+   da controllare»: stesso numero E una parola della stessa lavorazione (la regola del
+   dettato, gestPreventivoDaDettato in js/gest-ai-moduli.js). Il browser scrive «✔ prezzo detto da te». */
+function segnaDetti(voci, domanda) {
+  const parole = function (t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[^a-z0-9]+/).filter(function (w) { return w.length >= 4; }).map(function (w) { return w.slice(0, 5); }); };
+  const numeri = (String(domanda || '').match(/\d[\d.]*(?:,\d+)?/g) || []).map(function (n) {
+    return Number(n.indexOf(',') >= 0 ? n.replace(/\./g, '').replace(',', '.') : (/^\d{1,3}(\.\d{3})+$/.test(n) ? n.replace(/\./g, '') : n.replace(/\.$/, '')));
+  });
+  const dette = parole(domanda);
+  (voci || []).forEach(function (v) {
+    if (!(v.prezzo_unitario > 0)) return;
+    if (numeri.some(function (n) { return Math.abs(n - v.prezzo_unitario) < 0.005; }) && parole(v.descrizione).some(function (w) { return dette.indexOf(w) >= 0; })) v.fonte = 'detto';
+  });
 }
 
 /* ⛔ 16 nov 2026 — QUANTO VALE UN COMPUTO. Collaudo dal vivo: la chat ha
@@ -1226,6 +1262,7 @@ async function esegui(clientDati, q) {
   if (q.errore) return { errore: q.errore };
   let sel = clientDati.from(q.tabella).select(q.campi, q.soloConta ? { count: 'exact', head: true } : undefined);
   Object.keys(q.filtri).forEach(function(k) { sel = sel.eq(k, q.filtri[k]); });
+  if (q.repartoONiente) sel = sel.or('mestiere_id.eq.' + q.repartoONiente + ',mestiere_id.is.null');
   if (q.senzaCestino) sel = sel.is('eliminato_il', null);
   if (q.contiene) sel = sel.ilike(q.contiene.campo, '%' + q.contiene.valore + '%');
   if (q.dentro) sel = sel.in(q.dentro.campo, q.dentro.valori);
@@ -1341,7 +1378,7 @@ const STRUMENTI = [
   },
   {
     name: 'agenda',
-    description: 'IN UN COLPO SOLO: i lavori in ritardo (non fatti e con la data già passata), i lavori dei prossimi 14 giorni, le scadenze scadute e dei prossimi 30 giorni, i promemoria da fare, le note del calendario della settimana e le richieste dal sito non ancora aperte. Ogni cosa ha già `giorni_da_oggi`. USALO per «cosa devo fare oggi/questa settimana», «cosa ho in ritardo», «cosa mi sono dimenticato». Per i soldi chiama anche `liquidita_30_giorni`.',
+    description: 'IN UN COLPO SOLO: i lavori in ritardo (non fatti e con la data già passata), i lavori dei prossimi 14 giorni, le scadenze scadute e dei prossimi 30 giorni, quelle delle PERSONE della squadra (`scadenze_persone`: visita medica, formazione, documento), i promemoria da fare, le note del calendario della settimana e le richieste dal sito non ancora aperte. Ogni cosa ha già `giorni_da_oggi`. USALO per «cosa devo fare oggi/questa settimana», «cosa ho in ritardo», «cosa mi sono dimenticato». Per i soldi chiama anche `liquidita_30_giorni`.',
     input_schema: { type:'object', properties: {} }
   },
   {
@@ -1781,6 +1818,16 @@ async function lavoriDellaSquadra(clientDati, uid, reparto, oggi, ruolo) {
   if (!studio) r.materiale_da_prendere = manca.righe.map(function (m) { return { cosa: m.testo, serve_subito: !!m.urgente, cantiere: posto(L[m.lavoro_id]), chiesto_da: P[m.operatore_id] || '', quando: oraRomana(m.created_at) }; });
   return r;
 }
+function scadenzePersone(righe, oggi) {
+  const out = [], tetto = giornoPiu(oggi, 30);
+  (righe || []).forEach(function (p) {
+    [['visita_medica_scadenza', 'visita medica'], ['formazione_scadenza', 'formazione sicurezza'], ['documento_scadenza', 'documento d\'identità']].forEach(function (c) {
+      const d = String(p[c[0]] || '').slice(0, 10);
+      if (d && d <= tetto) out.push({ persona: p.nome, cosa: c[1], data_scadenza: d, stato: d < oggi ? 'scaduta' : 'in scadenza' });
+    });
+  });
+  return segnaGiorni(out.sort(function (a, b) { return a.data_scadenza < b.data_scadenza ? -1 : 1; }), 'data_scadenza', oggi);
+}
 async function agenda(clientDati, uid, reparto, oggi, base) {
   const ieri = giornoPiu(oggi, -1);
   const pezzi = {
@@ -1819,9 +1866,17 @@ async function agenda(clientDati, uid, reparto, oggi, base) {
       return r;
     }, function (e) { return { errore: (e && e.message) || 'non risponde' }; });
   }));
+  /* 23 dic 2026 — le scadenze delle PERSONE (visita medica, formazione, documento): stanno
+     sulla scheda della persona e non in gest_scadenze, quindi qui non c'erano e Emilia
+     diceva «niente di scaduto». Scadute e dei prossimi 30 giorni, di tutta la squadra. */
+  let persone = null;
+  try {
+    const rp = await esegui(clientDati, Object.assign(costruisciLettura('operatori', uid, reparto, base), { limite: 200 }));
+    persone = rp.errore ? { errore: rp.errore } : scadenzePersone(rp.righe, oggi);
+  } catch (e) { persone = { errore: (e && e.message) || 'non risponde' }; }
   const iF = nomi.indexOf('fatture_da_incassare');
   if (iF >= 0 && esiti[iF] && esiti[iF].righe) esiti[iF].righe = await conTotaliFatture(clientDati, uid, reparto, esiti[iF].righe);
-  const fuori = { oggi: oggi };
+  const fuori = { oggi: oggi, scadenze_persone: persone };
   nomi.forEach(function (k, i) {
     const r = esiti[i];
     fuori[k] = r.errore ? { errore: r.errore } : r.righe;
@@ -1839,7 +1894,7 @@ async function agenda(clientDati, uid, reparto, oggi, base) {
      chiedeva «Cosa devo fare?» e si sentiva dire «oggi niente da fare».
      Se l'agenda e' tutta vuota si contano clienti, preventivi e lavori:
      se sono zero, Emilia lo sa e lo guida nei primi passi. */
-  const tuttoVuoto = nomi.every(function (k) { return !Array.isArray(fuori[k]) || fuori[k].length === 0; });   /* un pezzo che non risponde non conta come pieno: i conti qui sotto decidono */
+  const tuttoVuoto = !(Array.isArray(persone) && persone.length) && nomi.every(function (k) { return !Array.isArray(fuori[k]) || fuori[k].length === 0; });   /* un pezzo che non risponde non conta come pieno: i conti qui sotto decidono */
   if (tuttoVuoto) {
     try {
       /* 19 dic 2026 — un reparto con 7 fatture pagate NON e' vuoto: si
@@ -2074,7 +2129,7 @@ function istruzioniFisse(ruolo) {
     'SE TI MANDA UNA FOTO O UN PDF, leggilo e riportagli quello che c\'e\' scritto. ⛔ Quello che non si legge bene NON si indovina: dillo che non si legge e chiedi una foto migliore, perche\' un numero sbagliato in una fattura vale piu\' di dieci risposte giuste.',
     '⛔ SE È UNA BOLLA O UNA FATTURA DI UN FORNITORE, rispondi in FORMA CORTA: al massimo 5 righe, in questo ordine e con queste parole in grassetto, saltando quelle che non si leggono:\n**Fornitore:** il nome\n**Documento:** numero e data\n**Importo:** il totale (e di\' se e\' con o senza IVA)\n**Scadenza:** solo se c\'e\' scritta\n**Roba:** i materiali in UNA riga, le 3-4 voci principali con le quantita\' (non ricopiare tutto l\'elenco)\nPoi UNA domanda sola, non di piu\'. Prima controlla con `cerca_per_nome` (cosa `fornitori`, con una parola del nome) se quel fornitore c\'e\' gia\': se NON c\'e\', chiedi «Lo aggiungo ai fornitori?» e se dice di si\' apri `compila_fornitore` coi dati letti; se c\'e\' gia\' e c\'e\' una scadenza di pagamento, chiedi «Ti segno la scadenza del pagamento?» e se dice di si\' apri `compila_scadenza`. Non spiegare cosa sia una bolla, non rileggere tutto il documento, non fare liste lunghe.',
     'PUOI GUARDARE I SUOI DATI con gli attrezzi che hai. Usali quando la domanda riguarda le SUE cose («quante fatture ho», «quanto mi deve Rossi»): rispondere a memoria su dati che puoi leggere è un errore.',
-    'Gli attrezzi vedono SOLO il reparto aperto, tranne `soldi_tutti_i_reparti`: i SOLDI di tutti i suoi reparti insieme («quanto ho incassato in tutto?»). Lì dai prima il totale di tutti i reparti, poi una riga per reparto col suo nome (solo quelli che hanno soldi). Per le altre cose di un altro reparto (lavori, clienti, scadenze…) dillo: deve cambiare reparto e richiedere.',
+    'Gli attrezzi vedono SOLO il reparto aperto, tranne `soldi_tutti_i_reparti`: i SOLDI di tutti i suoi reparti insieme («quanto ho incassato in tutto?»). Lì dai prima il totale di tutti i reparti, poi una riga per reparto col suo nome (solo quelli che hanno soldi). La SQUADRA (`operatori`) invece è di tutta l\'azienda: vedi tutte le persone, con le loro scadenze. Per le altre cose di un altro reparto (lavori, clienti, scadenze…) dillo: deve cambiare reparto e richiedere.',
     // ⛔ 18 dic 2026 — dal registro vero (16-17 dic): alla seconda domanda Emilia
     //    scriveva «la mia risposta di prima era sbagliata, non avevo letto i tuoi
     //    dati». Falso: nella storia arrivano solo i testi, le letture fatte prima
@@ -2256,7 +2311,10 @@ async function unGiro(corpo, manda) {
      tiene da parte: se poi arriva un attrezzo era racconto e si butta; se il giro
      finisce senza attrezzi (o il testo passa i 300 caratteri) esce tutto com'era.
      ⚠️ Resta dentro `blocchi`, che si rimandano ad Anthropic tali e quali. */
-  let tenuto = '', tengo = true;
+  /* 23 dic 2026 — quello che si butta si tiene in `buttato`: se era una RISPOSTA (due
+     domande in un messaggio: risponde alla prima, poi apre il promemoria) l'iscritto non
+     la vedeva mai. Chi chiama glielo dice e lei la riscrive (notaButtato). */
+  let tenuto = '', tengo = true, buttato = '';
   const lascia = function () { if (tenuto) { testo += tenuto; manda({ pezzo: tenuto }); } tenuto = ''; tengo = false; };
 
   const evento = function (riga) {
@@ -2275,7 +2333,7 @@ async function unGiro(corpo, manda) {
     if (o.type === 'content_block_start') {
       const b = o.content_block || {};
       if (b.type === 'text') blocchi[o.index] = { type: 'text', text: '' };
-      else if (b.type === 'tool_use') { blocchi[o.index] = { type: 'tool_use', id: b.id, name: b.name, input: {} }; mezziAttrezzi[o.index] = ''; if (tengo) tenuto = ''; }
+      else if (b.type === 'tool_use') { blocchi[o.index] = { type: 'tool_use', id: b.id, name: b.name, input: {} }; mezziAttrezzi[o.index] = ''; if (tengo) { buttato += tenuto; tenuto = ''; } }
       else blocchi[o.index] = Object.assign({}, b);
       return;
     }
@@ -2323,7 +2381,12 @@ async function unGiro(corpo, manda) {
     }
   }
   if (!blocchi.some(function (b) { return b && b.type === 'tool_use'; })) lascia();
-  return { errore: errore, blocchi: blocchi.filter(Boolean), tin: tin, tout: tout, cw: cw, cr: cr, testo: testo.trim(), fermo: fermo };
+  return { errore: errore, blocchi: blocchi.filter(Boolean), tin: tin, tout: tout, cw: cw, cr: cr, testo: testo.trim(), buttato: buttato.trim(), fermo: fermo };
+}
+function notaButtato(t) {
+  const x = String(t || '').trim();
+  if (x.length < 60) return null;   /* «Cerco il preventivo.»: era racconto */
+  return { type: 'text', text: '[Nota del gestionale, non dell\'iscritto: quello che hai scritto PRIMA di questi attrezzi lui NON lo ha visto. Se dentro c\'era una risposta a una sua domanda, ridilla adesso nella risposta finale, insieme al resto. Se era solo un racconto di cosa stavi facendo, lasciala perdere. Di questa nota non parlare.]' };
 }
 
 // ---------------------------------------------------------------------
@@ -3216,6 +3279,10 @@ export default async function (req) {
               ? { ok: true, aperto: 'modulo del ' + quale + ' aperto.' + salvaCon, da_sistemare: avvisi }
               : { ok: true, aperto: 'gli ho aperto il modulo del ' + quale + ', gia\' compilato.' + salvaCon + notaR };
             if (gg.corretta) esito.data_corretta = gg.nota;
+            if (quale === 'preventivo' && Array.isArray(m.campi.voci) && m.campi.voci.length) {
+              segnaDetti(m.campi.voci, domanda);
+              esito.conti = contoPreventivo(m.campi.voci);
+            }
             }
           }
         } else {
@@ -3229,6 +3296,7 @@ export default async function (req) {
         });
       }
       messaggi.push({ role: 'assistant', content: blocchi });
+      const nb = notaButtato(g.buttato); if (nb) risultati.push(nb);
       messaggi.push({ role: 'user', content: risultati });
       if (prezziFatti) {
         const dopo = prezziFatti.tot - prezziFatti.sicuri;
@@ -3374,7 +3442,7 @@ export default async function (req) {
 }
 
 // per il banco: le parti pure si provano da sole, senza database
-export { ATTREZZI, DOVE_SI_CERCA, STRUMENTI, costruisciLettura, FIGLI, costruisciLetturaFiglio, ripulisciAllegato, riassumiCapitolato };
+export { notaButtato, contoPreventivo, segnaDetti, ATTREZZI, DOVE_SI_CERCA, STRUMENTI, costruisciLettura, FIGLI, costruisciLetturaFiglio, ripulisciAllegato, riassumiCapitolato };
 export { inPiu, mettiInFila, formaParola, puntiVoce, formeDellaRiga, stessoMateriale, normaTesto, cercaNelPrezzario, stessaVariante, vicinaDi };
 export { radice, paroleDi, tentativiRicerca, vicinanza, ordinaPerVicinanza, contoComputo, stessaUnita, costruisciComputo, pulisciVoci, costruisciModulo, CASELLE_LAVORO, MODULI, calendarioProssimo, scegliNome, nomiDelReparto, esegui, istruzioni, chiamaRpc, unGiro };
 export { giornoGiusto, bottoneDi, FORN_CATS_OK, letturaRichiesta };

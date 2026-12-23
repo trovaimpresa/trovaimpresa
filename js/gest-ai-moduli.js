@@ -2169,6 +2169,9 @@
       if(ruoloUtente!=='professionista'&&d&&Array.isArray(d.voci)&&d.voci.some(v=>v&&v.fonte)){
         aiPzMiei=null;
         aiPzVerifica(d.voci,await aiPzCaricaMiei(),"entrambi");
+        /* 23 dic 2026 — «detto» lo decide il server (segnaDetti in chat-gestionale.mjs):
+           il prezzo scritto da lui nella domanda, non quello del gestionale */
+        d.voci.forEach(v=>{ if(v&&v.fonte==="detto"&&v._fonte!=="tuo") v._fonte="detto"; });
       }
       aiRiempiPreventivo(d,messi);
       return true;
