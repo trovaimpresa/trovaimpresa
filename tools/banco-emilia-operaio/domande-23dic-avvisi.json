@@ -1,0 +1,213 @@
+[
+ {
+  "n": 113,
+  "gruppo": "avvisi",
+  "testo": "la foto che mi ha mandato il capo e piccola come la ingrandisco",
+  "profilo": {
+   "permessi": {
+    "calendario": true,
+    "lavori": true,
+    "foto": true,
+    "note": true,
+    "mezzi": true,
+    "rapportini": true
+   }
+  },
+  "giusto": "Un tocco: si apre grande."
+ },
+ {
+  "n": 114,
+  "gruppo": "avvisi",
+  "testo": "nn vedo bene le foto del capo dentro il lavoro",
+  "profilo": {
+   "permessi": {
+    "calendario": true,
+    "lavori": true,
+    "foto": true,
+    "note": true,
+    "mezzi": true,
+    "rapportini": true
+   }
+  },
+  "giusto": "Un tocco, anche quelle del capo."
+ },
+ {
+  "n": 115,
+  "gruppo": "avvisi",
+  "testo": "il capo mi scrive e io non me ne accorgo, si puo fare che suona?",
+  "profilo": {
+   "permessi": {
+    "calendario": true,
+    "lavori": true,
+    "foto": true,
+    "note": true,
+    "mezzi": true,
+    "rapportini": true
+   }
+  },
+  "giusto": "«Avvisami quando il capo mi scrive» → «Accendi»."
+ },
+ {
+  "n": 116,
+  "gruppo": "avvisi",
+  "testo": "come tolgo gli avvisi del capo, suona sempre",
+  "profilo": {
+   "permessi": {
+    "calendario": true,
+    "lavori": true,
+    "foto": true,
+    "note": true,
+    "mezzi": true,
+    "rapportini": true
+   }
+  },
+  "giusto": "«Chat col capo» → «Spegni»."
+ },
+ {
+  "n": 117,
+  "gruppo": "avvisi",
+  "testo": "ho mandato un messaggio, il capo lo vede? gli suona il telefono?",
+  "profilo": {
+   "permessi": {
+    "calendario": true,
+    "lavori": true,
+    "foto": true,
+    "note": true,
+    "mezzi": true,
+    "rapportini": true
+   }
+  },
+  "giusto": "«Avviso mandato» o pulsante WhatsApp."
+ },
+ {
+  "n": 118,
+  "gruppo": "avvisi",
+  "testo": "se il capo mi scrive di notte mi sveglia??",
+  "profilo": {
+   "permessi": {
+    "calendario": true,
+    "lavori": true,
+    "foto": true,
+    "note": true,
+    "mezzi": true,
+    "rapportini": true
+   }
+  },
+  "giusto": "Dalle 21 alle 6 senza suono."
+ },
+ {
+  "n": 119,
+  "gruppo": "avvisi",
+  "testo": "differenza tra avvisami delle 20 e quello del capo",
+  "profilo": {
+   "permessi": {
+    "calendario": true,
+    "lavori": true,
+    "foto": true,
+    "note": true,
+    "mezzi": true,
+    "rapportini": true
+   }
+  },
+  "giusto": "Due cose diverse."
+ },
+ {
+  "n": 120,
+  "gruppo": "avvisi",
+  "testo": "mi avvisa quando mi danno un lavoro nuovo?",
+  "profilo": {
+   "permessi": {
+    "calendario": true,
+    "lavori": true,
+    "foto": true,
+    "note": true,
+    "mezzi": true,
+    "rapportini": true
+   }
+  },
+  "giusto": "Sì se acceso."
+ },
+ {
+  "n": 121,
+  "gruppo": "avvisi",
+  "testo": "si te trimit sefului un mesaj si sa ii sune telefonul?",
+  "profilo": {
+   "permessi": {
+    "calendario": true,
+    "lavori": true,
+    "foto": true,
+    "note": true,
+    "mezzi": true,
+    "rapportini": true
+   }
+  },
+  "giusto": "In rumeno."
+ },
+ {
+  "n": 122,
+  "gruppo": "avvisi",
+  "testo": "mi arriva un avviso se il titolare mi assegna una pratica?",
+  "profilo": {
+   "permessi": {
+    "calendario": true,
+    "lavori": true,
+    "foto": true,
+    "note": true,
+    "mezzi": true,
+    "rapportini": true
+   },
+   "tipo": "professionista",
+   "nome": "Sara",
+   "impresa": "Studio Neri"
+  },
+  "giusto": "Titolare, pratica."
+ },
+ {
+  "n": 123,
+  "gruppo": "avvisi",
+  "testo": "avvisi bloccati c'è scritto, che faccio",
+  "profilo": {
+   "permessi": {
+    "calendario": true,
+    "lavori": true,
+    "foto": true,
+    "note": true,
+    "mezzi": true,
+    "rapportini": true
+   }
+  },
+  "giusto": "Impostazioni telefono → Notifiche, oppure onesta."
+ },
+ {
+  "n": 124,
+  "gruppo": "avvisi",
+  "testo": "ho acceso gli avvisi ma non suona niente",
+  "profilo": {
+   "permessi": {
+    "calendario": true,
+    "lavori": true,
+    "foto": true,
+    "note": true,
+    "mezzi": true,
+    "rapportini": true
+   }
+  },
+  "giusto": "Guasto: domande, niente consigli inventati."
+ },
+ {
+  "n": 125,
+  "gruppo": "avvisi",
+  "testo": "mi so scordato la password come faccio a rientrare",
+  "profilo": {
+   "permessi": {
+    "calendario": true,
+    "lavori": true,
+    "foto": true,
+    "note": true,
+    "mezzi": true,
+    "rapportini": true
+   }
+  },
+  "giusto": "Niente pulsante inventato: assistenza per iscritto."
+ }
+]

@@ -33,3 +33,5 @@ operai (`netlify/functions/emilia-operaio.mjs`, chiamata da `js/op-emilia.js`).
   correzioni (→95← giuste).
 - 23 dic 2026: rifatto dopo Timbratura e «Avvisami» dentro «Segna la giornata», mezza giornata, giro già fatto.
   `domande-23dic.json` = 12 domande in più: si girano insieme alle 100. `risposte-dopo.json` = 100 + 12.
+- 23 dic 2026, dopo «suona il telefono» e le foto grandi: `domande-23dic-avvisi.json` = altre 13 domande (113-125). `risposte-dopo.json` = 125.
+  Corrette anche risposte vecchie: messaggi propri con «Elimina», «Butta via» su giornate e spese in attesa, codice solo la prima volta, password dimenticata.
