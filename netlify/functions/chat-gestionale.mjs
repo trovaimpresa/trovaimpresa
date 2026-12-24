@@ -767,7 +767,7 @@ function pulisciVoci(lista, conFonte) {
    27,35 € e Emilia ha scritto «342,19 € in tutto», il modulo diceva 341,88 €. Il conto lo
    aveva fatto a mente. Adesso lo fa il server (riga chiusa al centesimo, poi la somma,
    come il modulo) e lei lo ripete. */
-function contoPreventivo(voci) {
+function contoPreventivo(voci, regime) {
   let tot = 0, senza = 0;
   const righe = (voci || []).map(function (v) {
     if (!(v.prezzo_unitario > 0)) { senza++; return { voce: v.descrizione, totale_riga: 'senza prezzo' }; }
@@ -775,7 +775,9 @@ function contoPreventivo(voci) {
     tot += c;
     return { voce: v.descrizione, totale_riga: c / 100 };
   });
-  return { righe: righe, somma_delle_voci: tot / 100, voci_senza_prezzo: senza, nota: 'conti gia\' fatti, IVA e sconto esclusi: se dici quanto fa una riga o il totale, copia QUESTI numeri, non moltiplicare a mente' };
+  return { righe: righe, somma_delle_voci: tot / 100, voci_senza_prezzo: senza, nota: 'conti gia\' fatti' + (regime === 'RF19'
+    ? ': e\' in regime FORFETTARIO, sul preventivo l\'IVA non c\'e\' e non si sceglie. Non dire «IVA esclusa» e non mandarlo a scegliere l\'aliquota: questo, prima di sconti, e\' gia\' il totale che paga il cliente'
+    : ', IVA e sconto esclusi') + '. Se dici quanto fa una riga o il totale, copia QUESTI numeri, non moltiplicare a mente' };
 }
 /* 23 dic 2026 — un prezzo che LUI ha scritto nella domanda non e' «prezzo del gestionale —
    da controllare»: stesso numero E una parola della stessa lavorazione (la regola del
@@ -3281,7 +3283,10 @@ export default async function (req) {
             if (gg.corretta) esito.data_corretta = gg.nota;
             if (quale === 'preventivo' && Array.isArray(m.campi.voci) && m.campi.voci.length) {
               segnaDetti(m.campi.voci, domanda);
-              esito.conti = contoPreventivo(m.campi.voci);
+              /* 24 dic 2026 — il regime: a un forfettario diceva «con l'IVA dipende dall'aliquota che scegli» */
+              let regime = '';
+              try { const rz = await dati.from('gest_azienda').select('regime_fiscale').eq('user_id', uid).maybeSingle(); regime = (rz.data && rz.data.regime_fiscale) || ''; } catch (e) {}
+              esito.conti = contoPreventivo(m.campi.voci, regime);
             }
             }
           }

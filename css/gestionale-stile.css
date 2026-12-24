@@ -492,3 +492,15 @@ input.emilia-scritto,textarea.emilia-scritto,select.emilia-scritto,
   .sc-nuove .sc-q{margin-left:0;flex-basis:100%;padding-left:2px}
   .sc-pk-riga input[type=date]{width:100%}
 }
+
+/* 24 dic 2026 — «+ Nuovo cliente», «+ Aggiungi voce», «€ Prendi dal prezzario»… avevano la
+   scritta attaccata al bordo: `.sheet .quick-add{padding:10px 0}` (gestionale.css, nato per i
+   link di testo) vinceva sul pulsante. Sul telefono 50 px nel codice = 44 veri (zoom .88;
+   :not(#t) per battere mobile.css). */
+.sheet .field .btn-ghost.quick-add,
+.sheet .btn-ghost.quick-add{ padding:11px 16px; min-height:46px; }
+/* in mezzo c'e' la finestra (nascosta) del prezzario: senza, qui lo spazio era 5 px e non 18 */
+@media (min-width:769px){ .sheet .quick-add[data-action="prev-cap-add"]{ margin-left:14px; } }
+@media (max-width:600px){
+  .sheet :is(.quick-add,.marg-scheda,a.mp-ap):not(#t){ min-height:50px !important; }
+}

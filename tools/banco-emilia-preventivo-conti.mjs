@@ -10,6 +10,7 @@ let c = contoPreventivo(v.slice(0, 2));
 prova('12,5 × 27,35 = 341,88 e la somma 596,88', c.righe[0].totale_riga === 341.88 && c.somma_delle_voci === 596.88, c);
 c = contoPreventivo([{ descrizione: 'x', prezzo_unitario: 1.005 }, v[3]]);
 prova('mezzo centesimo in su, senza quantita vale 1, la voce senza prezzo si dice', c.somma_delle_voci === 1.01 && c.voci_senza_prezzo === 1, c);
+prova('forfettario: niente IVA da scegliere; ordinario o non scritto: «IVA esclusa»', /FORFETTARIO/.test(contoPreventivo(v, 'RF19').nota) && !/IVA e sconto esclusi/.test(contoPreventivo(v, 'RF19').nota) && /IVA e sconto esclusi/.test(contoPreventivo(v, 'RF01').nota) && /IVA e sconto esclusi/.test(contoPreventivo(v, '').nota));
 segnaDetti(v, 'Fammi un preventivo: 12,5 m² di massetto a 27,35 euro e 3 punti acqua a 85 euro');
 prova('massetto e punti acqua: «detto»', v[0].fonte === 'detto' && v[1].fonte === 'detto', v);
 prova('un battiscopa mai nominato con lo stesso prezzo resta del gestionale', v[2].fonte === 'gestionale', v[2]);
