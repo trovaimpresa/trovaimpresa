@@ -356,10 +356,6 @@
   '#sec-qrcode .qr-usi li svg{width:22px;height:22px;color:#0066ff;flex:0 0 22px}' +
   '.section .btn-salva-annuncio,.section .mpp-btn-save{display:inline-flex !important;align-items:center;justify-content:center;gap:8px}' +
   '.section .profilo-title .ti-em{display:none}' +
-  /* Personalizza: via le strisce colorate in cima alle carte (anche nella miniatura del pannello: il Riepilogo vero non le ha piu') */
-  '#sec-personalizza .mpp-group{border-top:1px solid #e3e8ef !important;border-radius:18px !important;box-shadow:0 12px 32px rgba(10,42,77,.08) !important}' +
-  '#sec-personalizza .mpp-pv-card{border-top:1px solid #e3e8ef !important}' +
-  '#sec-personalizza .mpp-btn-save{background:#0066ff !important;border-color:#0066ff !important;display:inline-flex;align-items:center;gap:8px}' +
   '.section .ti-em{width:18px;height:18px;flex:0 0 18px}' +
   '@media(max-width:900px){#sec-qrcode .profilo-card{grid-template-columns:minmax(0,1fr)}#sec-qrcode .profilo-card > *{grid-column:1 !important;grid-row:auto !important}#sec-qrcode .qr-usi ul{grid-template-columns:minmax(0,1fr)}}' +
 
@@ -993,7 +989,7 @@
 
   /* TUTTE LE SEZIONI: icona nel titolo al posto dell'emoji, emoji dei
      bottoni in disegni, QR Code con la spiegazione accanto */
-  var SEZ_EMOJI = ['sec-qrcode', 'sec-video', 'sec-personalizza', 'sec-supporto', 'sec-anteprima', 'sec-foto-lavori', 'sec-mie-offerte', 'sec-candidature', 'sec-preventivi'];
+  var SEZ_EMOJI = ['sec-qrcode', 'sec-video', 'sec-supporto', 'sec-anteprima', 'sec-foto-lavori', 'sec-mie-offerte', 'sec-candidature', 'sec-preventivi'];
   function titoliConIcona() {
     document.querySelectorAll('.section:not(#sec-dashboard) > .topbar .topbar-title').forEach(function (t) {
       if (t.querySelector(':scope > svg.ti-ic')) return;

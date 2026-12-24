@@ -167,7 +167,7 @@
     var bl = box.querySelector('[data-tp="logo"]');
     if (bl) bl.onclick = function () {
       var inp = document.getElementById('input-logo-impresa') || document.getElementById('input-logo');
-      if (inp) inp.click(); else if (typeof showSection === 'function') showSection('personalizza');
+      if (inp) inp.click(); else location.href = '/crea-profilo.html#foto';
     };
   }
 

@@ -85,6 +85,16 @@
     return window.SITO_COLORI[colore] || window.SITO_COLORI.blu;
   };
   /* le variabili del sito per un colore: --c1 --c2, --t2 (testo sui pulsanti), --c2s (icone su bianco) */
+  /* 24 dic 2026: sul telefono la fascia in alto prende la forma della foto, fra 1,9:1 e 3:1.
+     Una copertina larga (1200x400) si vedeva a meta': la fascia fissa 1,9:1 ne tagliava i lati.
+     Scrive --cop-r sull'elemento; la usano i 3 pannelli e css/scheda-nuova.css. */
+  window.sitoFormaFoto = function (el, url) {
+    if (el.dataset.forma === String(url || '')) return; el.dataset.forma = url || '';
+    el.style.removeProperty('--cop-r'); if (!url) return;
+    var im = new Image();
+    im.onload = function () { if (el.dataset.forma === url && im.naturalHeight) el.style.setProperty('--cop-r', Math.max(1.9, Math.min(3, im.naturalWidth / im.naturalHeight)).toFixed(3)); };
+    im.src = url;
+  };
   window.sitoVariabili = function (colore, aspetto) {
     var C = window.sitoColore(colore, aspetto), t2 = window.sitoTestoSu(C.c2);
     return { '--c1': C.c1, '--c2': C.c2, '--t2': t2, '--c2s': t2 === '#ffffff' ? C.c2 : C.c1 };

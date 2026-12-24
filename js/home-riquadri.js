@@ -57,9 +57,6 @@
     '.hr-r.largo{flex-wrap:wrap}.hr-r.largo .hr-btns{flex:0 0 100%;justify-content:flex-start;padding-left:80px}',
     '.hr-url{display:block;font-size:16px;color:#a9c9f5;word-break:break-all;margin-top:4px;text-decoration:underline}',
     '@media(max-width:600px){.hr{padding:20px 14px}.hr-testa h3{font-size:1.7rem}.hr-r{flex-wrap:wrap;padding:14px}.hr-n{font-size:40px;min-width:52px}.hr-btns,.hr-r.largo .hr-btns{flex:0 0 100%;padding-left:0}.hr-b{flex:1;text-align:center}.hr-lista{max-height:560px}.hr-ic{display:none}.hr-r.largo .hr-btns{padding-left:0}}',
-    /* «Personalizza pannello»: a sinistra di «Modifica copertina»; mentre si trascina la foto sparisce con gli altri */
-    '.dash-foto-personalizza{right:226px;bottom:16px}.dash-cover.in-riposizione .dash-foto-personalizza{display:none}',
-    '@media(max-width:768px){.dash-foto-personalizza{right:10px;bottom:106px}}',
     /* le carte vecchie: nascoste (non cancellate) */
     '#ho-z2 > #ho-oggi-riga,#ho-z2 > #ho-coppia,#ho-z2 > #cr-card,#ho-z2 > .dash-stats,#ho-z2 > .dash-quick-grid{display:none !important}',
     '#ho-tutto #ho-z2 > .ho-tit{display:none}'
@@ -131,27 +128,18 @@
   /* 22 dic 2026 — «Guarda la tua pagina» apre la sezione anteprima (dal 18 dic era rimasta senza riga);
      «Modifica la tua pagina» = crea-profilo.html, prima «Crea il tuo profilo» */
   var rAnt = rigaCarta('anteprima', '👀', 'Guarda la tua pagina', 'Come la vedono i clienti', 'Guardala');
-  rAnt.querySelector('.hr-b').classList.add('pieno');
-  var rCrea = rigaCarta('crea-profilo', '✨', 'Modifica la tua pagina', 'Foto, prezzi, video, colori', 'Modifica');
+  var rCrea = rigaCarta('crea-profilo', '✨', 'Modifica la tua pagina', 'Foto, logo, prezzi, video, colori', 'Modifica');
+  rCrea.querySelector('.hr-b').classList.add('pieno');
   var rRec = riga('rec', '⭐'); rRec.classList.add('largo'); rRec.style.cursor = 'default';
   var br = rRec.querySelector('.hr-btns');
   br.appendChild(btn('Chiedila su WhatsApp', 'wa', clic('#cr-wa')));
   br.appendChild(btn('Copia il messaggio', '', clic('#cr-copia')));
   br.appendChild(btn('Vedi le mie recensioni', '', clic(function () { return carta('recensioni'); })));
   var rQr = rigaCarta('qr-profilo', '🔲', 'QR Code profilo', 'Adesivo per il cantiere, biglietti, furgone', 'Apri');
-  [rAnt, rCrea, rRec, rQr].forEach(function (r) { L2.appendChild(r); });
-
-  /* ---------- «Personalizza pannello» sulla copertina, accanto a «Modifica copertina» ---------- */
-  var cop = document.getElementById('btn-copertina');
-  if (cop && carta('personalizza-pannello')) {
-    var bp = document.createElement('button'); bp.type = 'button'; bp.id = 'btn-personalizza'; bp.className = 'dash-foto-btn dash-foto-personalizza';
-    bp.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span>Personalizza pannello</span>';
-    bp.addEventListener('click', clic(function () { return carta('personalizza-pannello'); }));
-    cop.parentNode.insertBefore(bp, cop);
-  }
+  [rCrea, rAnt, rRec, rQr].forEach(function (r) { L2.appendChild(r); });
 
   /* ---------- foto, prezzi e video: chiunque li apra (Emilia, spunta blu, scheda completa, link vecchi) ---------- */
-  var DENTRO_PAGINA = { 'foto-lavori': 'foto', prezzi: 'prezzi', video: 'video' };
+  var DENTRO_PAGINA = { 'foto-lavori': 'foto', prezzi: 'prezzi', video: 'video', personalizza: 'stile' };
   if (typeof window.showSection === 'function' && !window.showSection.__pagina) {
     var primaSez = window.showSection;
     window.showSection = function (id) {
@@ -218,7 +206,7 @@
 
     /* vetrina */
     var spenta = /spenta/i.test(testo($('#card-vetrina .dash-quick-label')));
-    put(rCrea.querySelector('small'), spenta ? 'È spenta: i clienti non la vedono' : 'Foto, prezzi, video, colori');
+    put(rCrea.querySelector('small'), spenta ? 'È spenta: i clienti non la vedono' : 'Foto, logo, prezzi, video, colori');
     rCrea.classList.toggle('rosso', spenta);
     var nr = parseInt(testo($('#dash-stat-recensioni')), 10) || 0, voto = testo($('#stat-rating'));
     scrivi(rRec, nr, 'Le tue recensioni', nr > 0 ? ('Voto medio ' + voto + ' · chiedine un\u2019altra a chi hai gi\u00e0 servito') : 'Chiedi una recensione a chi hai gi\u00e0 servito');

@@ -192,7 +192,7 @@ const EM_POSTI = {
   gestionale:   { nome: 'Il tuo gestionale', url: '/gestionale-app.html' },
   prezzi:       { nome: 'I tuoi prezzi', url: '/crea-profilo.html#prezzi' },
   anteprima:    { nome: 'Guarda la tua pagina', card: 'anteprima' },
-  personalizza: { nome: 'Personalizza pannello', card: 'personalizza-pannello' },
+  personalizza: { nome: 'Modifica la tua pagina', url: '/crea-profilo.html' },   /* nome vecchio: resta per le risposte gia' scritte */
   qr:           { nome: 'QR Code profilo', card: 'qr-profilo' },
   video:        { nome: 'I tuoi video', url: '/crea-profilo.html#video' },
   accesa:       { nome: 'Accendi o spegni la tua pagina', url: '/crea-profilo.html#accesa' },

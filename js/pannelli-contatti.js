@@ -1,32 +1,11 @@
 /* ============================================================
    PANNELLI — LOGO E CONTATTI
    Codice UGUALE nei tre pannelli (impresa, artigiano, professionisti):
-   caricamento di copertina e logo, numero «contatti» in alto e
+   caricamento del logo, numero «contatti» in alto e
    finestra con l'elenco dei contatti.
    Si carica PRIMA dello script grande della pagina.
    Usa dalla pagina: sb, impresaCorrente, esc.
    ============================================================ */
-
-async function caricaCopertina(event) {
-  const file = event.target.files[0];
-  if (!file || !impresaCorrente) return;
-  const prep = await preparaFileUpload(file, { lato: 1600, qualita: 0.85, formato: 'webp' });
-  if (prep.errore) { alert(prep.errore); return; }
-  const path = `${impresaCorrente.user_id}/banner.${prep.compressa ? 'webp' : 'png'}`;
-  const { error: upErr } = await sb.storage.from('banner-personalizzati')
-    .upload(path, prep.file, { upsert: true, contentType: prep.compressa ? 'image/webp' : file.type, cacheControl: '31536000' });
-  if (upErr) { alert('Errore caricamento copertina: ' + upErr.message); return; }
-  const { data: pub } = sb.storage.from('banner-personalizzati').getPublicUrl(path);
-  const url = pub.publicUrl + '?v=' + Date.now();
-  const pers = Object.assign({}, impresaCorrente.personalizzazione || {}, { banner_url: url });
-  const { error } = await sb.from('imprese').update({ personalizzazione: pers }).eq('id', impresaCorrente.id);
-  if (error) { alert('Errore salvataggio copertina: ' + error.message); return; }
-  impresaCorrente.personalizzazione = pers;
-  applicaBannerHero(url);
-  applicaPosCopertina(pers.banner_pos);
-  /* la copertina adesso c'e': si puo' riposizionare */
-  var _br=document.getElementById('btn-riposiziona'); if(_br)_br.style.display='';
-}
 
 async function caricaLogoImpresa(event) {
   const file = event.target.files[0];

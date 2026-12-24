@@ -181,7 +181,7 @@
     if (d.children.length) box.appendChild(d);
   }
 
-  var DEFAULT_VET = ['crea-profilo', 'foto-lavori', 'prezzi', 'recensioni', 'qr-profilo', 'personalizza-pannello', 'video-azienda', 'visibile', 'vetrina'];
+  var DEFAULT_VET = ['crea-profilo', 'foto-lavori', 'prezzi', 'recensioni', 'qr-profilo', 'video-azienda', 'visibile', 'vetrina'];
   var DOPPIONI = ['mio-profilo', 'anteprima', 'pubblicita', 'le-mie-inserzioni', 'lista-attesa-pubblicita', 'lavoro', 'subappalto', 'miei-subappalti'];
 
   function ordina() {

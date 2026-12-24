@@ -102,7 +102,7 @@ body.sn{background:#fff !important;font-size:18px;--sc:color-mix(in srgb,var(--c
 
 @media(max-width:1199px) and (min-width:769px){.sn .hero-riga{flex-wrap:wrap}.sn .hero-contatti{width:100%}}
 @media(max-width:768px){
- .sn .hero-cover{aspect-ratio:1.9/1;min-height:0}
+ .sn .hero-cover{aspect-ratio:var(--cop-r,1.9)/1;min-height:0}
  .sn .hero .hero-riga,.sn .hero.ha-mestieri .hero-riga,.sn-colore .hero .hero-riga,.sn-meta .hero.sn-cop .hero-riga{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:15px;padding:20px !important}
  .sn-meta .hero.sn-cop{display:block}.sn-meta .hero.sn-cop .hero-cover{height:auto;min-height:0;aspect-ratio:1.5/1}
  .sn .hero-avatar{width:84px !important;height:84px !important;border-width:4px}.sn .hero-avatar.sn-ini{font-size:31px}

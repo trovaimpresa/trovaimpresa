@@ -15,7 +15,7 @@
 (function () {
   var sb = window.supabase.createClient('https://nacvrsgkyfavykxjxszu.supabase.co', 'sb_publishable_TnPNRwYVQu3IlwY4GpZsUg_okv0sI0R');
   var PAN = { impresa: 'pannello-impresa.html', artigiano: 'pannello-artigiano.html', professionista: 'pannello-professionisti.html' };
-  var I = { su: '<path d="M6 15l6-6 6 6"/>', giu: '<path d="M6 9l6 6 6-6"/>', cam: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>', piu: '<path d="M12 5v14M5 12h14"/>', ste: '<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z"/>' };
+  var I = { mov: '<path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/>', su: '<path d="M6 15l6-6 6 6"/>', giu: '<path d="M6 9l6 6 6-6"/>', cam: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>', piu: '<path d="M12 5v14M5 12h14"/>', ste: '<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z"/>' };
   function ic(k) { return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">' + I[k] + '</svg>'; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function $(id) { return document.getElementById(id); }
@@ -119,6 +119,38 @@
   }
   function op(k, v, m, n, su) { return '<button type="button" class="op" data-k="' + k + '" data-x="' + v + '" aria-pressed="' + (su === v) + '">' + m + esc(n) + '</button>'; }
   function posto(u, etichetta, dati) { return '<label class="' + (u ? 'pieno' : '') + '" style="' + sfondo(u) + '"><input type="file" accept="image/*" data-f="' + dati + '" aria-label="' + esc(etichetta) + '"><b>' + ic('cam') + esc(etichetta) + '</b></label>'; }
+  /* ---- 24 dic 2026: foto in alto e LOGO, con «Cambia» e «Sposta» ----
+     Prima il logo e il «riposiziona» stavano solo nel pannello. SP = quale delle due si sta spostando. */
+  var SP = null, FORMA = {};
+  function urlCima(q) { return http((q === 'cop' ? (D.personalizzazione || {}).banner_url || D.foto_copertina_url : D.logo_url)) ? (q === 'cop' ? (D.personalizzazione || {}).banner_url || D.foto_copertina_url : D.logo_url) : ''; }
+  function posCima(q) { var m = /^(\d{1,3})% (\d{1,3})%$/.exec((D.personalizzazione || {})[q === 'cop' ? 'banner_pos' : 'logo_pos'] || ''); return m && +m[1] <= 100 && +m[2] <= 100 ? [+m[1], +m[2]] : [50, 50]; }
+  function cima(q) {
+    var u = urlCima(q), nome = q === 'cop' ? 'Foto in alto' : 'Logo', p = posCima(q), su = SP === q;
+    if (!u) return '<div class="cm ' + q + '"><b class="et">' + nome + '</b><div class="up uno">' + posto('', q === 'cop' ? 'Metti la foto' : 'Metti', q) + '</div></div>';
+    return '<div class="cm ' + q + (su ? ' su' : '') + '"><b class="et">' + nome + '</b><div class="ft" data-ft="' + q + '"' + (su ? ' tabindex="0" role="group" aria-label="Trascina la foto, o usa le frecce"' : '') + ' style="' + sfondo(u) + ';background-position:' + p[0] + '% ' + p[1] + '%"></div>' +
+      '<div class="bb">' + (su ? '<button type="button" class="mv ok" data-sp="">Fatto</button><span class="tr">Trascina la foto</span>'
+        : '<label class="mv">' + ic('cam') + 'Cambia<input type="file" accept="image/*" data-f="' + q + '" aria-label="Cambia: ' + nome + '"></label><button type="button" class="mv" data-sp="' + q + '">' + ic('mov') + 'Sposta</button>') + '</div>' +
+      (q === 'cop' && S.alto === 'colore' ? '<p class="av">I clienti non la vedono: hai scelto «Solo colore».</p><button type="button" class="mv" data-k="alto" data-x="foto">Falla vedere</button>' : '') + '</div>';
+  }
+  function misura(q) { var u = urlCima(q); if (FORMA[u]) return Promise.resolve(FORMA[u]); return new Promise(function (k, no) { var im = new Image(); im.onload = function () { k(FORMA[u] = [im.naturalWidth, im.naturalHeight]); }; im.onerror = no; im.src = u; }); }
+  function sborda(q, e) { var f = FORMA[urlCima(q)], w = e.clientWidth, h = e.clientHeight; if (!f) return [0, 0]; var s = Math.max(w / f[0], h / f[1]); return [f[0] * s - w, f[1] * s - h]; }
+  async function sposta(q) {
+    if (!q) { SP = null; pannello(); return; }
+    try { await misura(q); } catch (e) { dico('Non riesco a leggere la foto. Riprova.', true); return; }
+    var e = document.querySelector('[data-ft=' + q + ']'), s = e ? sborda(q, e) : [0, 0];
+    if (s[0] < 2 && s[1] < 2) { dico('Si vede già tutta: non c’è niente da spostare'); return; }
+    SP = q; pannello(); e = document.querySelector('[data-ft=' + q + ']'); if (e) e.focus({ preventScroll: true });
+  }
+  function metti(q, x, y) {
+    var p = [x, y].map(function (n) { return Math.max(0, Math.min(100, Math.round(n))); }), t = p[0] + '% ' + p[1] + '%', c = q === 'cop' ? 'banner_pos' : 'logo_pos', agg = {}; agg[c] = t;
+    D.personalizzazione = Object.assign({}, D.personalizzazione, agg); D[q === 'cop' ? '_cpos' : '_lpos'] = true;
+    var e = document.querySelector('[data-ft=' + q + ']'); if (e) e.style.backgroundPosition = t; cambiato('');
+  }
+  var dr = null;
+  document.addEventListener('pointerdown', function (ev) { var e = SP && ev.target.closest('[data-ft=' + SP + ']'); if (!e) return; ev.preventDefault(); dr = { x: ev.clientX, y: ev.clientY, p: posCima(SP), s: sborda(SP, e) }; });
+  document.addEventListener('pointermove', function (ev) { if (!dr || !SP) return; metti(SP, dr.s[0] > 1 ? dr.p[0] - (ev.clientX - dr.x) / dr.s[0] * 100 : dr.p[0], dr.s[1] > 1 ? dr.p[1] - (ev.clientY - dr.y) / dr.s[1] * 100 : dr.p[1]); });
+  ['pointerup', 'pointercancel'].forEach(function (n) { document.addEventListener(n, function () { dr = null; }); });
+  document.addEventListener('keydown', function (ev) { var k = { ArrowLeft: [-4, 0], ArrowRight: [4, 0], ArrowUp: [0, -4], ArrowDown: [0, 4] }[ev.key]; if (!k || !SP || !ev.target.closest('[data-ft]')) return; ev.preventDefault(); var p = posCima(SP); metti(SP, p[0] + k[0], p[1] + k[1]); });
   /* una cosa tolta resta li', da rimettere, finche' non si pubblica */
   function tolto(t, a) { return '<div class="lv tolto"><span>' + esc(t) + '</span><button type="button" data-a="' + a + '">Rimetti</button></div>'; }
   function idee() { return D.tipo === 'professionista' ? IDEE_P : IDEE; }
@@ -130,7 +162,7 @@
       colore: '<div class="gr g8">' + Object.keys(window.SITO_COLORI).map(function (k) { var c = window.SITO_COLORI[k]; return '<button type="button" class="cl" data-k="colore" data-x="' + k + '" title="' + c.nome + '" aria-label="' + c.nome + '" aria-pressed="' + (S.colore === k || (noColore && k === 'blu')) + '" style="background:linear-gradient(135deg,' + c.c1 + ' 62%,' + c.c2 + ' 62%)"></button>'; }).join('') + '</div>',
       car: '<div class="gr g4 sc">' + Object.keys(window.SITO_CARATTERI).map(function (k) { var f = window.SITO_CARATTERI[k]; return op('car', k, '<div class="m" style="background:#e7eef8;color:#0a2a4d;font-size:30px;font-family:' + f.tit + ';font-weight:' + f.peso + '">Casa</div>', f.nome, car); }).join('') + '</div>',
       alto: '<div class="gr g3 sc">' + [['foto', 'Foto grande', 'linear-gradient(#7fb0d0 58%,' + C.c1 + ' 58%)'], ['meta', 'Foto a metà', 'linear-gradient(90deg,' + C.c1 + ' 50%,#7fb0d0 50%)'], ['colore', 'Solo colore', C.c1]].map(function (a) { return op('alto', a[0], '<div class="m" style="background:' + a[2] + '"></div>', a[1], alto); }).join('') + '</div>',
-      foto: '<div class="up uno">' + posto((D.personalizzazione || {}).banner_url || D.foto_copertina_url, 'Foto in alto', 'cop') + '</div>' +
+      foto: '<div class="cima">' + cima('cop') + cima('logo') + '</div><b class="et2">I tuoi lavori</b>' +
         '<label class="ag">' + ic('piu') + 'Aggiungi un lavoro<input type="file" accept="image/*" data-f="nuovo"></label>' +
         L.map(function (l, n) {
           if (l.via) return tolto('Foto tolta' + (l.titolo ? ': ' + l.titolo : ''), 'foto-si:' + n);
@@ -169,7 +201,8 @@
     if (b.id === 'guarda' || b.id === 'modifica') { document.body.classList.toggle('ved', b.id === 'guarda'); manda('su'); return; }
     if (b.id === 'pubblica') { pubblica(); return; }
     if (d.em) { var k = b.closest('[data-emk]').dataset.emk; if (d.em === 'si') emUsa(k); else if (d.em === 'no') { delete EM[k]; disegnaEm({ k: k }); } else emChiedi(k, d.em === 'altra'); return; }
-    if (d.tab) { tab = d.tab; pannello(); $('gg').querySelector('.g.on').scrollTop = 0; $('pan').scrollTop = 0; if (parte()) manda(parte()); centra(); return; }
+    if (d.sp != null) { sposta(d.sp); return; }
+    if (d.tab) { tab = d.tab; SP = null; pannello(); $('gg').querySelector('.g.on').scrollTop = 0; $('pan').scrollTop = 0; if (parte()) manda(parte()); centra(); return; }
     if (d.a) { fai(d.a.split(':')[0], +d.a.split(':')[1]); return; }
     var vai = 'su';
     if (d.st) { var s = window.SITO_STILI.filter(function (x) { return x.k === d.st; })[0]; S.colore = s.colore; S.car = s.carattere; }
@@ -212,15 +245,16 @@
   });
 
   /* ---- le foto ---- */
-  async function carica(file) {
-    var p = await window.preparaFileUpload(file);
+  async function carica(file, logo) {
+    var p = await window.preparaFileUpload(file, logo ? { lato: 400, qualita: 0.85, formato: 'webp' } : undefined);
     if (p.errore) throw new Error(p.errore);
     if (!p.compressa && !/^image\/(jpeg|png|webp|gif)$/.test(file.type)) throw new Error('Questa foto non si riesce a leggere. Salvala come JPG e riprova.');
-    var est = p.compressa ? 'jpg' : file.type.split('/')[1].replace('jpeg', 'jpg');
-    var dove = D.id + '/' + Date.now() + '-' + Math.random().toString(36).slice(2, 7) + '.' + est;
-    var r = await sb.storage.from('foto-lavori').upload(dove, p.file, { upsert: false, contentType: p.compressa ? 'image/jpeg' : file.type, cacheControl: '31536000' });
+    /* il logo ha il suo deposito; nome nuovo ogni volta: quello online cambia solo con «Pubblica» */
+    var est = p.compressa ? (logo ? 'webp' : 'jpg') : file.type.split('/')[1].replace('jpeg', 'jpg');
+    var dep = logo ? 'loghi-imprese' : 'foto-lavori', dove = (logo ? uid + '/logo-' : D.id + '/') + Date.now() + '-' + Math.random().toString(36).slice(2, 7) + '.' + est;
+    var r = await sb.storage.from(dep).upload(dove, p.file, { upsert: false, contentType: p.compressa ? (logo ? 'image/webp' : 'image/jpeg') : file.type, cacheControl: '31536000' });
     if (r.error) throw new Error('La foto non è partita. Controlla la connessione e riprova.');
-    return sb.storage.from('foto-lavori').getPublicUrl(dove).data.publicUrl;
+    return sb.storage.from(dep).getPublicUrl(dove).data.publicUrl;
   }
   document.addEventListener('change', async function (ev) {
     var t = ev.target, f = t.dataset.f, file = t.files && t.files[0]; if (!f || !file || !D) return;
@@ -228,12 +262,13 @@
     var p = f.split(':'), lav = L[p[1]];
     inCorso++; stato(); dico('Carico la foto…');
     try {
-      var u = await carica(file);
+      var u = await carica(file, f === 'logo');
       if (f === 'cop') { D.personalizzazione = Object.assign({}, D.personalizzazione, { banner_url: u, banner_pos: null }); D._cop = true; if (S.alto === 'colore') S.alto = 'foto'; }
+      else if (f === 'logo') { D.logo_url = u; D.personalizzazione = Object.assign({}, D.personalizzazione, { logo_pos: null }); D._logo = D._lpos = true; }
       else if (f === 'nuovo') L.unshift({ id: 'nuovo-' + Date.now(), foto: u, titolo: '', descrizione: '', nuovo: true, ordine: maxOrdine() });
       else if (p[0] === 'prima') { S.prima = Object.assign({}, S.prima); S.prima[lav.id] = u; }
       else { lav.foto = u; lav.fotoNuova = true; }
-      dico('Foto messa'); inCorso--; pannello(); cambiato(f === 'cop' ? 'su' : 'lavori');
+      dico('Foto messa'); inCorso--; pannello(); cambiato(f === 'cop' || f === 'logo' ? 'su' : 'lavori');
     } catch (e) { inCorso--; stato(); t.value = ''; dico(e.message || 'La foto non è partita, riprova.', true); }
   });
 
@@ -284,12 +319,17 @@
       /* si riparte da quello che c'e' ADESSO nel database: il pannello puo' aver salvato altro */
       var ora = await riga(sb.from('imprese').select('personalizzazione').eq('id', D.id), 'il profilo');
       var P = Object.assign({}, ora.personalizzazione, { scheda: S });
-      if (D._cop) { P.banner_url = D.personalizzazione.banner_url; P.banner_pos = null; }
+      if (D._cop) P.banner_url = D.personalizzazione.banner_url;
+      if (D._cop || D._cpos) P.banner_pos = D.personalizzazione.banner_pos;
+      if (D._lpos) P.logo_pos = D.personalizzazione.logo_pos;
+      /* QR del profilo e foglio del capitolato prendono il colore da qui */
+      if (window.SITO_COLORI[S.colore]) P.colore_header = window.SITO_COLORI[S.colore].c1;
       var agg = { personalizzazione: P };
+      if (D._logo) agg.logo_url = D.logo_url;
       if (nome && nome !== D._nome) agg.nome_attivita = nome;
       if (String(D.descrizione || '').trim() !== D._descr) agg.descrizione = String(D.descrizione || '').trim();
       await riga(sb.from('imprese').update(agg).eq('id', D.id).select('id'), 'il profilo');
-      D.personalizzazione = P; D._cop = false; D._nome = nome || D._nome; D._descr = String(D.descrizione || '').trim();
+      D.personalizzazione = P; D._cop = D._cpos = D._logo = D._lpos = false; SP = null; D._nome = nome || D._nome; D._descr = String(D.descrizione || '').trim();
       LILLA = {}; sporco = false; dico(spenta() ? 'Salvato. La pagina è spenta: i clienti non la vedono' : D.is_test ? 'Salvato' : 'Fatto: la tua pagina è online'); segna('pubblicata');
     } catch (e) { dico(e.message || 'Non sono riuscito a salvare. Riprova.', true); }
     salvo = false; stato(); pannello(); manda();

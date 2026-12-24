@@ -133,7 +133,7 @@
   function veste() {
     var pers = (D && D.personalizzazione) || {}, b = document.body, h = $('hero-section');
     var colore = S.colore, asp = S;
-    /* chi aveva gia' scelto un colore in «Personalizza pannello» lo tiene */
+    /* chi aveva gia' scelto un colore in «Personalizza pannello» (tolto il 24 dic 2026) lo tiene */
     if (!colore && /^#[0-9a-f]{6}$/i.test(pers.colore_header || '')) { colore = 'mio'; asp = { mio: { c1: pers.colore_header, c2: '#ff8800' } }; }
     var V = window.sitoVariabili(colore || 'blu', asp), F = window.SITO_CARATTERI[S.car] || window.SITO_CARATTERI.moderno;
     Object.keys(V).forEach(function (k) { b.style.setProperty(k, V[k]); });
@@ -162,7 +162,8 @@
     hc.classList.toggle('ha-copertina', !!u);
     if (u) {
       var v = 'url("' + u.replace(/["\\\n]/g, encodeURIComponent) + '")'; if (hc.dataset.u !== u) { hc.style.backgroundImage = v; hc.dataset.u = u; }
-      if (!sua) { hc.style.backgroundPosition = 'center'; var ci = hc.querySelector('.cover-img'); if (ci) ci.style.backgroundPosition = 'center'; }
+      var dove = sua ? window._posSicura(pers.banner_pos) : 'center', ci = hc.querySelector('.cover-img'); hc.style.backgroundPosition = dove; if (ci) ci.style.backgroundPosition = dove;
+      window.sitoFormaFoto(hc, u);
     }
   }
 
@@ -239,7 +240,9 @@
       foto(m.lavori);
       var c = $('card-foto-lavori'); c.style.display = window.fotoLavori.length ? '' : 'none';
       $('profile-name').textContent = m.d.nome_attivita || m.d.nome || 'Scheda impresa';
-      var av = $('avatar-wrap'); if (av.classList.contains('sn-ini')) av.textContent = '';
+      var av = $('avatar-wrap'), im = av.querySelector('img'), lg = http(m.d.logo_url);
+      if (lg) { if (!im) { av.innerHTML = '<img alt="logo">'; av.classList.remove('sn-ini'); av.style.display = ''; im = av.firstChild; } if (im.getAttribute('src') !== lg) im.src = lg; im.style.objectPosition = window._posSicura((m.d.personalizzazione || {}).logo_pos); }
+      else if (av.classList.contains('sn-ini')) av.textContent = '';
       $('profile-desc').textContent = m.d.descrizione || ''; $('info-desc-wrap').style.display = m.d.descrizione ? '' : 'none';
       window.schedaNuova(m.d);
       if (m.vai) { var e = m.vai === 'su' ? document.body : $(DOVE[m.vai] && DOVE[m.vai][0]); if (e) e.scrollIntoView({ block: 'start' }); }

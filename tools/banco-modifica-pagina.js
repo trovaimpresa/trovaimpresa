@@ -68,21 +68,22 @@ const FILE = { impresa: 'impresa', artigiano: 'artigiano', professionista: 'prof
     const r = p.locator('#ho-due'); await r.scrollIntoViewIfNeeded(); await p.waitForTimeout(400); await r.screenshot({ path: path.join(OUT, `vetrina-${file}-${w}.png`) });
     if (!process.env.FOTO) {
       const righe = await p.evaluate(() => [...document.querySelectorAll('#hr-vetrina .hr-r')].filter(e => e.offsetParent).map(e => e.querySelector('b').textContent));
-      ok(t + '4 righe', righe.join('|') === 'Guarda la tua pagina|Modifica la tua pagina|Le tue recensioni|QR Code profilo', righe);
+      ok(t + '4 righe', righe.join('|') === 'Modifica la tua pagina|Guarda la tua pagina|Le tue recensioni|QR Code profilo', righe);
       ok(t + 'di lato non scappa', await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
       ok(t + 'i tre pulsanti delle visite', await p.locator('#hr-clienti [data-k=vis] .hr-b:visible').count() === 3);
       const [pop] = await Promise.all([p.context().waitForEvent('page'), p.locator('#hr-clienti .hr-b', { hasText: 'Cerca nella tua città' }).click()]);
       ok(t + 'cerca nella tua citta', /cerca-(imprese|artigiani|professionisti)\.html\?citta=Rieti/.test(pop.url()), pop.url()); await pop.close();
-      /* il pulsante sulla copertina non si accavalla e apre la sezione */
-      ok(t + 'pulsanti copertina staccati', await p.evaluate(() => { const b = ['btn-personalizza', 'btn-riposiziona', 'btn-copertina'].map(i => document.getElementById(i)).filter(e => e.offsetParent).map(e => e.getBoundingClientRect()), c = document.getElementById('dash-cover').getBoundingClientRect(); return b.length > 1 && b.every((x, i) => x.top >= c.top && b.every((y, j) => i === j || x.right <= y.left || y.right <= x.left || x.bottom <= y.top || y.bottom <= x.top)); }));
-      await p.locator('#btn-personalizza').click(); await p.waitForTimeout(400); ok(t + 'personalizza si apre', await p.locator('#sec-personalizza').isVisible());
-      await p.evaluate(() => showSection('dashboard')); await p.waitForTimeout(300);
-      await p.evaluate(() => (0, eval)('avviaRiposiziona()')); await p.waitForTimeout(800); ok(t + 'mentre si riposiziona sparisce', await p.locator('#btn-personalizza').isHidden()); await p.evaluate(() => (0, eval)('annullaRiposiziona()')); ok(t + 'e poi torna', await p.locator('#btn-personalizza').isVisible());
+      /* 24 dic 2026: un posto solo. Niente bottoni sulle foto, «Modifica la tua pagina» ben visibile, stesso colore e scritta della scheda */
+      ok(t + 'niente personalizza', await p.locator('#btn-personalizza,#btn-copertina,#btn-riposiziona,#btn-logo,#sec-personalizza,[data-card-id=personalizza-pannello]').count() === 0);
+      const te = await p.evaluate(() => { const q = s => document.querySelector(s), m = q('.dash-modifica').getBoundingClientRect(), c = q('#dash-cover'), r = c.getBoundingClientRect(); return { alto: m.height, giu: m.top >= r.bottom, bg: getComputedStyle(q('#dash-hero')).backgroundImage, car: getComputedStyle(q('#dash-nome-impresa')).fontFamily, forma: r.width / r.height, cop: getComputedStyle(c).backgroundImage }; });
+      ok(t + 'pulsante grande sotto la copertina', te.alto >= 56 && te.giu, te);
+      ok(t + 'colore di base della scheda', /rgb\(10, 42, 77\)/.test(te.bg) && /Inter/.test(te.car), te);
+      if (w < 700) ok(t + 'la foto si vede tutta', Math.abs(te.forma - 1.9) < .03, te.forma);
       /* pagina visibile: anteprima normale, niente avviso */
       await p.evaluate(() => showSection('anteprima')); await p.waitForTimeout(1500);
       ok(t + 'anteprima normale', !/crea=1/.test(scheda(p).url()) && await p.locator('#anteprima-avviso').count() === 0);
       /* chi chiama le sezioni vecchie finisce nel posto nuovo */
-      for (const [che, h] of [['showSectionById("foto-lavori")', 'foto'], ['emiliaPortami("prezzi")', 'prezzi'], ['document.querySelector("[data-card-id=video-azienda]").click()', 'video'], ['emiliaPortami("accesa")', 'accesa']]) {
+      for (const [che, h] of [['showSectionById("foto-lavori")', 'foto'], ['emiliaPortami("prezzi")', 'prezzi'], ['document.querySelector("[data-card-id=video-azienda]").click()', 'video'], ['emiliaPortami("accesa")', 'accesa'], ['showSection("personalizza")', 'stile']]) {
         await p.evaluate(x => { setTimeout(() => (0, eval)(x), 0); }, che); await p.waitForURL(/crea-profilo/); await p.waitForSelector('.g.on');
         ok(t + che, await p.locator('.g.on').getAttribute('data-g') === h && p.url().endsWith('#' + h), p.url()); await p.goto(B + 'pannello-' + file + '.html'); await p.waitForTimeout(1500);
       }
@@ -103,6 +104,29 @@ const FILE = { impresa: 'impresa', artigiano: 'artigiano', professionista: 'prof
       ok(t + 'nuova scheda nascosta', await p.locator('#anteprima-newtab').isHidden()); await p.evaluate(() => (0, eval)('ricaricaAnteprima()')); await p.waitForTimeout(2000); ok(t + 'ricarica va', /Rossi/.test(await scheda(p).locator('#profile-name').innerText())); ok(t + 'nessun errore', !p.errori.length, p.errori);
     }
     await p.context().close();
+  }
+  /* ---- 24 dic 2026: foto in alto e logo, «Cambia» e «Sposta»; il pannello li copia ---- */
+  if (!process.env.FOTO) for (const w of [1440, 375]) {
+    const t = 'cima ' + w + ': ', p = await apri(br, w, dati('impresa', { personalizzazione: { banner_url: foto(3), colore_header: '#0066ff', scheda: { alto: 'colore' } } }));
+    await p.goto(B + 'crea-profilo.html#foto'); await p.waitForSelector('.cm.cop .ft'); await p.waitForTimeout(2500); const f = scheda(p), pos = q => p.evaluate(x => getComputedStyle(document.querySelector('[data-ft=' + x + ']')).backgroundPosition, q);
+    ok(t + 'dice che non si vede', /Solo colore/.test(await p.locator('.cm.cop .av').innerText())); await p.locator('.cm.cop [data-x=foto]').click(); await p.waitForTimeout(500);
+    ok(t + 'adesso si vede', await p.locator('.cm.cop .av').count() === 0 && await f.locator('#hero-cover').isVisible());
+    for (const q of ['cop', 'logo']) {
+      await p.locator('.cm.' + q + ' [data-sp]').click(); await p.waitForTimeout(500); const e = p.locator('[data-ft=' + q + ']'); await e.scrollIntoViewIfNeeded(); const r = await e.boundingBox();
+      await p.mouse.move(r.x + r.width / 2, r.y + r.height / 2); await p.mouse.down(); await p.mouse.move(r.x + r.width / 2 + 15, r.y + r.height / 2 + 15, { steps: 4 }); await p.mouse.up();
+      const po = await pos(q); ok(t + q + ' spostata', q === 'cop' ? /^50% ([0-4]?\d)%$/.test(po) : /^([0-4]?\d)% 50%$/.test(po), po); await foto1(p, 'sposta-' + q + '-' + w);
+      await e.press('ArrowRight'); await e.press('ArrowDown'); ok(t + q + ' anche con le frecce', await pos(q) !== po); await p.locator('.cm.' + q + ' [data-sp=""]').click();
+    }
+    await p.waitForTimeout(500); ok(t + 'la scheda segue', await f.evaluate(() => getComputedStyle(document.querySelector('#hero-cover')).backgroundPosition) === await pos('cop') && await f.evaluate(() => document.querySelector('#avatar-wrap img').style.objectPosition) === await pos('logo'));
+    ok(t + 'niente ancora salvato', await p.evaluate(() => __db().imprese[0].personalizzazione.banner_pos) === undefined);
+    await p.locator('.cm.logo input[type=file]').setInputFiles({ name: 'l.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64') }); await p.waitForTimeout(1500);
+    const lg = await p.evaluate(() => __db().imprese[0].logo_url); ok(t + 'logo nuovo in anteprima, non online', lg === foto(1) && /foto\/2/.test(await f.locator('#avatar-wrap img').getAttribute('src')), lg);
+    const cp = await pos('cop'); await p.evaluate(() => { document.querySelector('[data-tab=stile]').click(); document.querySelector('[data-st]').click(); }); await p.locator('#pubblica').click(); await p.waitForTimeout(1500);
+    const i = await p.evaluate(() => __db().imprese[0]); ok(t + 'salvato tutto', /foto\/2/.test(i.logo_url) && i.personalizzazione.banner_pos === cp && i.personalizzazione.logo_pos === null && i.personalizzazione.banner_url === foto(3), i.personalizzazione);
+    const c1 = await p.evaluate(k => SITO_COLORI[k].c1, i.personalizzazione.scheda.colore); ok(t + 'colore anche per QR e capitolato', i.personalizzazione.colore_header === c1);
+    await p.goto(B + 'pannello-impresa.html'); await p.waitForTimeout(3000); const h = await p.evaluate(() => ({ bg: getComputedStyle(document.querySelector('#dash-hero')).backgroundImage, pos: document.querySelector('#dash-cover').style.backgroundPosition, l: document.querySelector('#dash-logo-img').src }));
+    const rgb = 'rgb(' + [1, 3, 5].map(n => parseInt(c1.substr(n, 2), 16)).join(', ') + ')'; ok(t + 'il pannello copia', h.bg.includes(rgb) && h.pos === cp && /foto\/2/.test(h.l), h); await p.evaluate(() => scrollTo(0, 0)); await foto1(p, 'pannello-copia-' + w);
+    ok(t + 'nessun errore', !p.errori.length, p.errori); await p.context().close();
   }
   /* ---- «Modifica la tua pagina» ---- */
   for (const w of [1440, 375]) {

@@ -71,7 +71,7 @@ Default semplice: **copia identico**, poi se dà fastidio cambi una parola dopo.
 - Tutti i pannelli usano `sb.` come client Supabase.
 - **Un file = un'azione.** Mai modifiche in parallelo.
 - Prompt a Code: **max 4-6 righe**, finisci sempre con `diff prima del push`.
-- Il **tema** (colori, header, banner) **NON è codice**: è la personalizzazione dell'account. Si imposta da "Personalizza pannello", non si tocca nei file.
+- Il **tema** (colori, header, banner) **NON è codice**: è la personalizzazione dell'account. Si imposta da "Modifica la tua pagina" (dal 24 dic 2026), non si tocca nei file.
 - DevTools: usa **Ctrl+Shift+J** (F12 sul tuo PC attiva la modalità aereo).
 - Testo dopo `>` nel terminale di Code = suggerimento automatico, **non** un tuo comando.
 
