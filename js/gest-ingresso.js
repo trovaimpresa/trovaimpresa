@@ -536,7 +536,15 @@
      La schermata dei reparti non e' sparita: ci si torna con la freccia. */
   const GEST_ULTIMO="gest_ultimo_reparto";
 
+  /* ⛔ 24 dic 2026 — SI ENTRA SOLO A PAGINA CARICATA. renderAll, segmOn,
+     RENDER_TAB e casaMostra stanno in file piu' in basso: con la rete lenta il
+     database risponde prima che ci siano, e l'ingresso si rompeva a meta'. */
+  let _entraDopo=null;
   function enterPanel(id){
+    if(document.readyState==="loading"){
+      if(_entraDopo===null)document.addEventListener("DOMContentLoaded",function(){const x=_entraDopo;_entraDopo=null;enterPanel(x);},{once:true});
+      _entraDopo=id;return;
+    }
     cur=id;const p=(state.panels||[]).find(x=>x.id===id);if(!p)return goHome();
     try{if(!TI_GIRO)localStorage.setItem(GEST_ULTIMO,id);}catch(e){}
     /* colore primario fisso (blu professionale): il colore del reparto resta solo come pallino accanto al nome */
@@ -573,10 +581,7 @@
     $$("section").forEach((s,i)=>s.classList.toggle("active",s.id==="riepilogo"));
     renderAll();window.scrollTo(0,0);
     /* 24 dic 2026 — «Cosa vuoi fare?» (js/gest-casa.js). Prima del link diretto: se c'e' #preventivi, comanda lui */
-    /* gest-casa.js sta piu' in basso nella pagina: con la rete lenta si arriva
-       qui prima che ci sia. Si lascia detto, e la apre lui appena arriva. */
     if(typeof window.casaMostra==="function")window.casaMostra();
-    else window.casaInAttesa=!_deepTab;
     _applyDeepTab(); /* link diretto tipo #preventivi: apre subito la scheda richiesta */
     _riapriUltimaSezione();
   }
