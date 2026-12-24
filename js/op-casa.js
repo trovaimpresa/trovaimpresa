@@ -269,7 +269,10 @@
   function scrivi() {
     if (document.getElementById("gv-scrivi")) return;
     var st = document.createElement("style");
-    st.textContent = "#gv-scrivi{position:fixed;bottom:22px;z-index:800;display:flex;align-items:center;gap:10px;background:#fff;color:#0a2a4d;border:2px solid #0a2a4d;border-radius:999px;padding:14px 22px;font:inherit;font-size:19px;font-weight:800;box-shadow:0 6px 18px rgba(0,0,0,.18);cursor:pointer}#gv-scrivi svg{width:24px;height:24px;flex:none}@media(max-width:600px){#gv-scrivi{padding:14px 18px}}";
+    st.textContent = "#gv-scrivi{position:fixed;bottom:22px;z-index:800;display:flex;align-items:center;gap:10px;background:#fff;color:#0a2a4d;border:2px solid #0a2a4d;border-radius:999px;padding:14px 22px;font:inherit;font-size:19px;font-weight:800;box-shadow:0 6px 18px rgba(0,0,0,.18);cursor:pointer}#gv-scrivi svg{width:24px;height:24px;flex:none}@media(max-width:600px){#gv-scrivi{padding:14px 18px}}"
+      /* 24 dic 2026 — «Scrivi» e «Parla» sempre in fila: stessa altezza e stesso fondo scritti qui, non piu' misurati (sull'iPhone la misura sbagliava di 9 px) */
+      + "html body #gv-scrivi:not(#t),html body #gv-btn:not(#t){box-sizing:border-box!important;height:56px!important;min-height:0!important;padding-top:0!important;padding-bottom:0!important;bottom:22px!important}"
+      + "@media(max-width:600px){html body #gv-scrivi:not(#t),html body #gv-btn:not(#t){height:52px!important;bottom:6px!important}}";
     document.head.appendChild(st);
     var b = document.createElement("button"); b.type = "button"; b.id = "gv-scrivi";
     b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>Scrivi';
@@ -283,7 +286,7 @@
       var p = document.getElementById("gv-btn"), ov = document.getElementById("rv-ov");
       var vis = p && getComputedStyle(p).display !== "none" && p.offsetWidth > 0 && !(ov && !ov.classList.contains("hidden"));
       b.style.display = vis ? "" : "none";
-      if (vis) { var r = p.getBoundingClientRect(); var z = parseFloat(getComputedStyle(document.documentElement).zoom) || 1; b.style.right = ((window.innerWidth - r.left) / z + 12) + "px"; b.style.bottom = ((window.innerHeight - r.bottom) / z) + "px"; }
+      if (vis) { var r = p.getBoundingClientRect(); var z = parseFloat(getComputedStyle(document.documentElement).zoom) || 1; b.style.right = ((window.innerWidth - r.left) / z + 12) + "px"; }
     }
     posto(); setInterval(posto, 700); window.addEventListener("resize", posto);
   }
