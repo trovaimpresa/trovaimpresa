@@ -85,14 +85,15 @@
     return window.SITO_COLORI[colore] || window.SITO_COLORI.blu;
   };
   /* le variabili del sito per un colore: --c1 --c2, --t2 (testo sui pulsanti), --c2s (icone su bianco) */
-  /* 24 dic 2026: sul telefono la fascia in alto prende la forma della foto, fra 1,9:1 e 3:1.
-     Una copertina larga (1200x400) si vedeva a meta': la fascia fissa 1,9:1 ne tagliava i lati.
-     Scrive --cop-r sull'elemento; la usano i 3 pannelli e css/scheda-nuova.css. */
+  /* 24 dic 2026: LA FASCIA PRENDE LA FORMA DELLA FOTO, su computer e telefono: niente bordi.
+     Fino al tetto d'altezza (640 px computer, 345 telefono) la foto si vede intera; solo quelle
+     piu' alte del tetto vengono riempite e tagliate (l'impresa sceglie cosa tenere con «Sposta»).
+     Scrive --cop-r sull'elemento (fra 1,2:1 e 4:1); la usano i 3 pannelli, la scheda e «Modifica». */
   window.sitoFormaFoto = function (el, url) {
     if (el.dataset.forma === String(url || '')) return; el.dataset.forma = url || '';
     el.style.removeProperty('--cop-r'); if (!url) return;
     var im = new Image();
-    im.onload = function () { if (el.dataset.forma === url && im.naturalHeight) el.style.setProperty('--cop-r', Math.max(1.9, Math.min(3, im.naturalWidth / im.naturalHeight)).toFixed(3)); };
+    im.onload = function () { if (el.dataset.forma === url && im.naturalHeight) el.style.setProperty('--cop-r', Math.max(1.2, Math.min(4, im.naturalWidth / im.naturalHeight)).toFixed(3)); };
     im.src = url;
   };
   window.sitoVariabili = function (colore, aspetto) {

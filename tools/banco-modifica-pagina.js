@@ -78,7 +78,7 @@ const FILE = { impresa: 'impresa', artigiano: 'artigiano', professionista: 'prof
       const te = await p.evaluate(() => { const q = s => document.querySelector(s), m = q('.dash-modifica').getBoundingClientRect(), c = q('#dash-cover'), r = c.getBoundingClientRect(); return { alto: m.height, giu: m.top >= r.bottom, bg: getComputedStyle(q('#dash-hero')).backgroundImage, car: getComputedStyle(q('#dash-nome-impresa')).fontFamily, forma: r.width / r.height, cop: getComputedStyle(c).backgroundImage }; });
       ok(t + 'pulsante grande sotto la copertina', te.alto >= 56 && te.giu, te);
       ok(t + 'colore di base della scheda', /rgb\(10, 42, 77\)/.test(te.bg) && /Inter/.test(te.car), te);
-      if (w < 700) ok(t + 'la foto si vede tutta', Math.abs(te.forma - 1.9) < .03, te.forma);
+      if (w < 700) ok(t + 'la foto si vede tutta', Math.abs(te.forma - 1500 / 900) < .03, te.forma);
       /* pagina visibile: anteprima normale, niente avviso */
       await p.evaluate(() => showSection('anteprima')); await p.waitForTimeout(1500);
       ok(t + 'anteprima normale', !/crea=1/.test(scheda(p).url()) && await p.locator('#anteprima-avviso').count() === 0);

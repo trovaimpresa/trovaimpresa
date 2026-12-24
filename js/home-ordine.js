@@ -27,7 +27,7 @@
   /* ---------- stile ---------- */
   var css = [
     /* copertina piu' bassa (solo schermi larghi: sul telefono resta com'e') */
-    '@media(min-width:821px){#sec-dashboard .dash-cover{aspect-ratio:auto !important;height:400px !important;min-height:0 !important;max-height:400px !important}}',
+    '@media(min-width:821px){#sec-dashboard .dash-cover{aspect-ratio:var(--cop-r,4)/1 !important;height:auto !important;min-height:0 !important;max-height:640px !important}}',
     '#sec-dashboard #scheda-completa .sc-sub,#sec-dashboard #cv-card .cv-sub,#sec-dashboard #cr-card .cr-sub,#sec-dashboard #cr-card .cr-msg{display:none !important}',
     /* ZONA VENDITA: pubblicita + sito web (i due che fanno guadagnare) */
     '#ho-promo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-bottom:22px;align-items:stretch}',

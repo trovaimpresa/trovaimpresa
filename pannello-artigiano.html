@@ -1084,7 +1084,7 @@ body .profilo-card,body .dash-quick-card,body .prev-card,body .candidatura-card{
    e la scheda pubblica): banco-intestazione le confronta una per una. */
 .dash-cover{
   position:relative; width:100%;
-  aspect-ratio:2.5/1; min-height:180px; max-height:800px; overflow:hidden;
+  aspect-ratio:var(--cop-r,2.5)/1; min-height:0; max-height:640px; overflow:hidden;
   background-color:rgba(255,255,255,0.10);
   background-repeat:no-repeat; background-position:center; background-size:cover;
 }
@@ -1183,7 +1183,7 @@ body .profilo-card,body .dash-quick-card,body .prev-card,body .candidatura-card{
 
 @media (max-width:768px){
   /* --cop-r = la forma della foto (sitoFormaFoto): una foto larga si vede tutta, non a meta' */
-  .dash-cover{ aspect-ratio:var(--cop-r,1.9)/1; min-height:0; max-height:260px; }
+  .dash-cover{ aspect-ratio:var(--cop-r,1.9)/1; min-height:0; max-height:345px; }
   .dash-hero-riga{ padding:14px 16px 16px 16px; gap:12px; align-items:flex-end; }
   .dash-avatar{ width:96px; height:96px; margin-top:0; border-width:4px; }
   .dash-avatar-vuoto svg{ width:28px; height:28px; }
@@ -2372,7 +2372,7 @@ body .profilo-card,body .dash-quick-card,body .prev-card,body .candidatura-card{
 <script src="/js/pannelli-recensioni.js?v=3"></script>
 <script src="/js/pannelli-supporto.js?v=6"></script>
 <!-- 4 dic 2026: «Il tuo sito web» (servizio a pagamento) -->
-<script src="/js/sito-web-comune.js?v=18"></script>
+<script src="/js/sito-web-comune.js?v=19"></script>
 <script src="/js/sito-logo.js?v=5"></script>
 <script src="/js/dati-fattura-modulo.js?v=e62f1aa118"></script>
 <script src="/js/dominio-intestatario.js?v=4"></script>
@@ -3442,7 +3442,7 @@ document.addEventListener('DOMContentLoaded', function () {
 <script src="/js/forum-card.js?v=3"></script>
 <script src="/js/lavoro-card.js?v=3"></script>
 <script src="/js/chiedi-recensione.js" defer></script>
-<script src="/js/home-ordine.js?v=8" defer></script>
+<script src="/js/home-ordine.js?v=9" defer></script>
 <script src="/js/home-riquadri.js?v=9" defer></script>
 <script src="/js/spunta-profilo.js?v=1" defer></script>
 <script src="/js/note-agenda.js?v=2" defer></script>
