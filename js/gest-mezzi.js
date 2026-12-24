@@ -452,7 +452,7 @@
         ${(STRU||attrezzo)?"":mzTagliandoHTML(m)}
         ${STRU?"":`<div class="sh-b">
         <div class="sh-tit">Le scadenze</div>
-        <p class="sh-nota" style="margin-top:0">Bollo e le altre: pulsante <b>＋ Scadenza</b> qui in alto.</p>
+        <p class="sh-nota" style="margin-top:0">Le altre: pulsante <b>＋ Scadenza</b> qui in alto.</p>
         <div class="row2">
           <div class="field"><label>Assicurazione, scade il</label><input type="date" id="m-assic" value="${esc(m.assicurazione_scad||"")}"></div>
           <div class="field"><label>Revisione, scade il</label><input type="date" id="m-revis" value="${esc(m.revisione_scad||"")}"></div></div>
@@ -472,7 +472,8 @@
     ctrAscolta('mezzo');
     if(!STRU&&!attrezzo)mzFotoAscolta(m);
     /* 24 nov 2026 — il registro delle uscite sotto le note (solo i mezzi gia' salvati) */
-    if(!isNew&&!attrezzo){mzRegistro(m.id);mzInterventi(m.id);}
+    if(!STRU&&!attrezzo)mzDettagli(m);
+    if(!isNew&&!attrezzo){mzPrenota(m.id);mzRegistro(m.id);mzInterventi(m.id);}
   }
   /* 27 nov 2026 (giro nuovo, sessione 5) — due tocchi veloci su «Crea» facevano
      DUE mezzi uguali (provato dal vivo). Finche' il primo non risponde, il secondo aspetta. */
@@ -485,6 +486,12 @@
   async function _saveMezzo(id){
     const nome=$("#m-nome").value.trim();if(!nome){campoManca($("#m-nome"),"Manca il nome: scrivilo qui.");return;}
     if(!sbUid){toast("Devi essere loggato");return;}
+    /* 24 dic 2026 — posti e km iniziali: stessa regola, prima di salvare */
+    if($("#m-posti")){
+      const ps=$("#m-posti").value.trim(), k0=mzLeggiKm("#m-km0");
+      if(ps&&(!/^\d{1,2}$/.test(ps)||+ps<1)){campoManca($("#m-posti"),"Scrivi solo il numero dei posti, es. 3");return;}
+      if(k0.errore){campoManca($("#m-km0"),"Scrivi solo il numero dei km, es. 152.762");return;}
+    }
     /* 24 nov 2026 — il tagliando a km: si controlla prima di salvare niente */
     let _tagCampi=null;
     if($("#m-tag-ogni")){
@@ -558,6 +565,7 @@
       const rt=await sb.from("gest_mezzi").update(_tagCampi).eq("id",data[0].id).eq("user_id",sbUid).select("id");
       if(rt.error||!rt.data||!rt.data.length)_tarMsg=" — il tagliando però non è salvato"+(rt.error&&/column|schema cache/i.test(rt.error.message||"")?": manca sql/2026-11-24-mezzi-tagliando-km.sql":", riprova");
     }
+    if($("#mz-dett")){ const _dm=await mzDettagliSalva(data[0].id); if(_dm)_tarMsg=(_tarMsg||"")+_dm; }
     if($("#m-foto-file")){ const _fm=await mzFotoSalva(data[0].id); if(_fm)_tarMsg=(_tarMsg||"")+_fm; }
     closeSheet();renderMezzi();renderAttrezzature();
     try{ rinfresca("riepilogo"); }catch(_){}  /* 24 nov: tagliando e uscite cambiano l'Assistente */
@@ -742,7 +750,7 @@
     const box=document.createElement("div"); box.className="sh-b"; box.id="mz-registro";
     box.innerHTML='<div class="sh-tit">Uscite e rientri</div><p class="sh-nota" style="margin-top:0">Sto leggendo…</p>';
     col.appendChild(box);
-    const r=await Promise.resolve(sb.from("gest_mezzi_uscite").select("id,chi_nome,lavoro_id,motivo,km_uscita,km_rientro,uscita_il,rientro_il,pulito,foto,segnato_dopo")
+    const r=await Promise.resolve(sb.from("gest_mezzi_uscite").select("id,chi_nome,lavoro_id,motivo,km_uscita,km_rientro,uscita_il,rientro_il,pulito,foto,segnato_dopo,percorso")
       .eq("user_id",sbUid).eq("mezzo_id",mezzoId).is("eliminato_il",null).order("uscita_il",{ascending:false}).limit(30)).then(x=>x,()=>null);
     if(!document.body.contains(box))return;
     if(!r||r.error){box.innerHTML='<div class="sh-tit">Uscite e rientri</div><p class="sh-nota" style="margin-top:0">Non riesco a leggere le uscite: riprova fra poco.</p>';return;}
@@ -754,9 +762,11 @@
     const righe=L.map(x=>{
       const kf=(x.km_rientro!=null&&x.km_uscita!=null)?(+x.km_rientro-(+x.km_uscita)):null;
       if(kf!=null)tot+=kf;
-      const quando=new Date(x.uscita_il).toLocaleDateString("it-IT");
+      /* 24 dic 2026 — anche l'ora: partenza → arrivo */
+      const _h=t=>new Date(t).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"}), _g=t=>new Date(t).toLocaleDateString("it-IT");
+      const quando=_g(x.uscita_il), ore=_h(x.uscita_il)+(x.rientro_il?" → "+(_g(x.rientro_il)!==quando?_g(x.rientro_il)+" ":"")+_h(x.rientro_il):"");
       const km=x.rientro_il?(kf!=null?mzKmTesto(kf):"km non scritti"):"<b style=\"color:var(--info)\">fuori adesso</b>";
-      return `<div class="mz-reg"><span class="mz-reg-d">${esc(quando)}</span><span class="mz-reg-c">${esc(x.chi_nome||"—")}${x.motivo?" · "+esc(x.motivo):""}${mzRegExtra(x,url)}</span><span class="mz-reg-k">${km}</span></div>`;
+      return `<div class="mz-reg"><span class="mz-reg-d">${esc(quando)}</span><span class="mz-reg-c"><b>${esc(x.chi_nome||"—")}</b> · 🕒 ${esc(ore)}${x.percorso?" · "+esc(x.percorso):""}${x.motivo?" · "+esc(x.motivo):""}${mzRegExtra(x,url)}</span><span class="mz-reg-k">${km}</span></div>`;
     }).join("");
     box.innerHTML='<div class="sh-tit">Uscite e rientri</div>'+righe
       +(tot?`<p class="sh-nota">${L.length===1?"In questa uscita":"In tutto, in queste "+L.length+" uscite"}: ${mzKmTesto(tot)}.</p>`:"");
@@ -783,7 +793,7 @@
     const p=[];
     if(x.pulito===true)p.push('<span style="color:var(--ok,#1c7a43);font-weight:700">pulito</span>');
     if(x.pulito===false)p.push('<span style="color:var(--attesa);font-weight:700">non pulito</span>');
-    if(x.segnato_dopo){ const h=t=>new Date(t).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"}); p.push("scritto dopo, dalle "+h(x.uscita_il)+" alle "+h(x.rientro_il)); }
+    if(x.segnato_dopo)p.push("scritto dopo");
     const f=(x.foto||[]).map(k=>mzMini(k,url)).join("");
     return (p.length?'<br><small style="font-size:.9rem">'+p.join(" · ")+"</small>":"")+(f?"<br>"+f:"");
   }
@@ -867,6 +877,113 @@
     toast("Eliminata"); mzInterventi(box.dataset.mezzo);
   }
 
+  /* ═══ 24 DICEMBRE 2026 — SCHEDA COMPLETA E PRENOTAZIONI ═══════════════
+     Posti, km iniziali, colore, note per gli operai e bollo: quello che
+     l'operaio vede nella sua app (js/op-mezzi.js). Colonne e tabella in
+     sql/2026-12-24-mezzi-scheda-completa.sql.
+     ⛔ «Note» resta del titolare; agli operai va solo «Note per gli operai».
+     ⛔ Il bollo e' una riga di gest_scadenze (email, Scadenzario): qui si
+        scrive quella, non una colonna.
+     Se la lettura fallisce il riquadro lo dice e NON salva (senno' cancellerebbe).
+     ═════════════════════════════════════════════════════════════════════ */
+  const MZ_COLORI=[["","— nessuno —"],["#ffffff","Bianco"],["#9ca3af","Grigio"],["#111111","Nero"],["#1a3f7d","Blu"],["#38a3e0","Azzurro"],["#c62828","Rosso"],["#f5820d","Arancione"],["#f5c60d","Giallo"],["#1c7a43","Verde"]];
+  let _mzBollo=null;
+  async function mzDettagli(m){
+    const col=document.querySelector("#sheet .sh-cols .sh-col"); if(!col)return;
+    const box=document.createElement("div"); box.className="sh-b"; box.id="mz-dett"; _mzBollo=null;
+    const tit='<div class="sh-tit">Quello che vedono gli operai</div>'; let d={}, bollo="";
+    box.innerHTML=tit+'<p class="sh-nota" style="margin-top:0">Sto leggendo…</p>'; col.insertBefore(box,col.children[1]||null);
+    if(m.id){
+      const [r,b]=await Promise.all([
+        Promise.resolve(sb.from("gest_mezzi").select("posti,km_iniziali,colore,note_operai").eq("id",m.id).eq("user_id",sbUid).limit(1)).then(x=>x,()=>null),
+        Promise.resolve(sb.from("gest_scadenze").select("id,titolo,tipo_pratica,data_scadenza").eq("user_id",sbUid).eq("mezzo_id",m.id).is("eliminato_il",null).neq("stato","fatta").order("data_scadenza",{ascending:true})).then(x=>x,()=>null)]);
+      if(!document.body.contains(box))return;
+      if(!r||r.error||!b||b.error){box.innerHTML=tit+'<p class="sh-nota" style="margin-top:0">Non riesco a leggere questi dati: riapri fra poco.</p>';return;}
+      d=(r.data||[])[0]||{};
+      _mzBollo=(b.data||[]).find(x=>/bollo/i.test((x.tipo_pratica||"")+" "+(x.titolo||"")))||null; bollo=(_mzBollo&&_mzBollo.data_scadenza)||"";
+    }
+    const altro=d.colore&&!MZ_COLORI.some(c=>c[0]===d.colore)?[[d.colore,"Altro"]]:[];
+    box.innerHTML=tit+`<div class="row2">
+        <div class="field"><label>Posti</label><input id="m-posti" type="text" inputmode="numeric" maxlength="2" value="${d.posti||""}" placeholder="Es. 3"></div>
+        <div class="field"><label>Km iniziali</label><input id="m-km0" type="text" inputmode="numeric" value="${d.km_iniziali!=null?mzPunti(d.km_iniziali):""}" placeholder="Es. 152.762"></div></div>
+      <div class="row2">
+        <div class="field"><label>Colore</label><select id="m-colore">${MZ_COLORI.concat(altro).map(c=>`<option value="${esc(c[0])}" ${(d.colore||"")===c[0]?"selected":""}>${c[1]}</option>`).join("")}</select></div>
+        <div class="field"><label>Bollo, scade il</label><input type="date" id="m-bollo" value="${esc(bollo)}"></div></div>
+      <div class="field"><label>Note per gli operai</label><textarea id="m-note-op" maxlength="1000" placeholder="Es. gomme invernali messe il 4 novembre">${esc(d.note_operai||"")}</textarea></div>`;
+  }
+  /* torna "" se e' andata, se no la frase da aggiungere all'avviso */
+  async function mzDettagliSalva(id){
+    if(!$("#m-posti"))return "";
+    const k0=mzLeggiKm("#m-km0"), ps=$("#m-posti").value.trim(), bd=$("#m-bollo").value||null; let male="";
+    try{
+      const r=await sb.from("gest_mezzi").update({posti:ps?+ps:null,km_iniziali:k0.vuoto?null:k0.n,colore:$("#m-colore").value||null,note_operai:$("#m-note-op").value.trim()||null}).eq("id",id).eq("user_id",sbUid).select("id");
+      if(r.error||!r.data||!r.data.length)male=" — posti, km iniziali e colore però non sono salvati: riprova";
+      const prima=_mzBollo&&_mzBollo.data_scadenza; let b=null;
+      if(bd&&_mzBollo&&bd!==prima)b=await sb.from("gest_scadenze").update({data_scadenza:bd}).eq("id",_mzBollo.id).eq("user_id",sbUid).select("id");
+      else if(bd&&!_mzBollo)b=await sb.from("gest_scadenze").insert({user_id:sbUid,mestiere_id:curMestiere(),titolo:"Bollo",tipo_pratica:"Bollo",mezzo_id:id,data_scadenza:bd,ripeti_mesi:12,avvisa:true,stato:"aperta"}).select("id");
+      else if(!bd&&_mzBollo)b=await sb.from("gest_scadenze").update({eliminato_il:new Date().toISOString()}).eq("id",_mzBollo.id).eq("user_id",sbUid).select("id");
+      if(b){ if(b.error||!b.data||!b.data.length)male+=" — il bollo però non è salvato: riprova"; try{ renderScadenze(); rinfresca("calendario"); }catch(_){} }
+    }catch(e){ male=" — alcuni dati però non sono salvati: riprova"; }
+    return male;
+  }
+
+  function mzCaricaQr(){
+    if(window.QRCode)return Promise.resolve(true);
+    return new Promise(ok=>{ const s=document.createElement("script"); s.src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"; s.onload=()=>ok(!!window.QRCode); s.onerror=()=>ok(false); document.head.appendChild(s); });
+  }
+  async function mzPrenota(mezzoId){
+    const col=document.querySelector("#sheet .sh-cols .sh-col"); if(!col)return;
+    let box=$("#mz-pren");
+    if(!box){
+      box=document.createElement("div"); box.className="sh-b"; box.id="mz-pren"; col.appendChild(box);
+      const q=document.createElement("div"); q.className="sh-b"; q.id="mz-qr-b"; col.appendChild(q);
+      q.innerHTML='<div class="sh-tit">Codice QR</div><div id="mz-qr" style="display:inline-block;background:#fff;padding:10px;border-radius:12px">Sto caricando…</div><p class="sh-nota">Stampalo e attaccalo nel furgone: l\'operaio lo inquadra e apre questo mezzo.</p><button type="button" class="btn" data-action="mz-qr-stampa">Stampa il QR</button>';
+      mzCaricaQr().then(ok=>{ const z=$("#mz-qr"); if(!z)return; if(!ok){z.textContent="Il codice non si carica: controlla la connessione.";return;} z.innerHTML="";
+        new window.QRCode(z,{text:"https://trovaimpresa.com/gestionale-operatore.html?mezzo="+mezzoId,width:200,height:200,correctLevel:window.QRCode.CorrectLevel.M}); });
+    }
+    box.dataset.mezzo=mezzoId;
+    const tit='<div class="sh-tit">Prenotazioni</div>';
+    const r=await Promise.resolve(sb.from("gest_mezzi_prenotazioni").select("id,chi_nome,dal,al,motivo").eq("user_id",sbUid).eq("mezzo_id",mezzoId).gt("al",new Date().toISOString()).order("dal",{ascending:true}).limit(50)).then(x=>x,()=>null);
+    if(!document.body.contains(box))return;
+    if(!r||r.error){box.innerHTML=tit+'<p class="sh-nota" style="margin-top:0">Non riesco a leggere le prenotazioni: riprova fra poco.</p>';return;}
+    const g=t=>new Date(t).toLocaleDateString("it-IT"), h=t=>new Date(t).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"});
+    const pers=Object.entries(mezziOpNomi).sort((a,b)=>a[1].localeCompare(b[1]));
+    box.innerHTML=tit+((r.data||[]).map(x=>`<div class="mz-reg"><span class="mz-reg-d">${esc(g(x.dal))}</span><span class="mz-reg-c"><b>${esc(x.chi_nome||"—")}</b> · 🕒 ${esc(h(x.dal)+" → "+(g(x.dal)!==g(x.al)?g(x.al)+" ":"")+h(x.al))}${x.motivo?" · "+esc(x.motivo):""}</span><span class="mz-reg-k"><button type="button" data-action="mz-pren-via" data-id="${esc(x.id)}" aria-label="Elimina" title="Elimina" style="background:transparent;border:0;cursor:pointer;color:#c0392b;font-size:1.1rem">🗑️</button></span></div>`).join("")||'<p class="sh-nota" style="margin-top:0">Nessuna prenotazione.</p>')
+      +`<div class="row2" style="margin-top:12px"><div class="field"><label>Chi</label><select id="mz-pr-chi"><option value="">Io (titolare)</option>${pers.map(p=>`<option value="${esc(p[0])}">${esc(p[1])}</option>`).join("")}</select></div>
+          <div class="field"><label>Giorno</label><input type="date" id="mz-pr-g" min="${todayStr()}" value="${todayStr()}"></div></div>
+        <div class="row2"><div class="field"><label>Dalle</label><input type="time" id="mz-pr-da" value="08:00"></div>
+          <div class="field"><label>Alle</label><input type="time" id="mz-pr-a" value="17:00"></div></div>
+        <div class="field"><label>Motivo</label><input id="mz-pr-m" maxlength="300" placeholder="Es. porta il materiale"></div>
+        <button type="button" class="btn" data-action="mz-pren-salva">+ Prenota</button>`;
+  }
+  let _mzPrSalvo=false;
+  async function mzPrenotaSalva(){
+    const box=$("#mz-pren"); if(!box||_mzPrSalvo)return;
+    const id=box.dataset.mezzo, g=$("#mz-pr-g").value, da=$("#mz-pr-da").value, al=$("#mz-pr-a").value, op=$("#mz-pr-chi").value||null;
+    if(!g){campoManca($("#mz-pr-g"),"Scegli il giorno");return;}
+    if(!da||!al){campoManca($(da?"#mz-pr-a":"#mz-pr-da"),"Scrivi l'ora");return;}
+    const a=new Date(g+"T"+da), z=new Date(g+"T"+al);
+    if(z<=a){campoManca($("#mz-pr-a"),"Viene prima dell'inizio");return;}
+    if(z<=new Date()){campoManca($("#mz-pr-a"),"Quest'ora è già passata");return;}
+    _mzPrSalvo=true;
+    try{
+      const {data,error}=await sb.from("gest_mezzi_prenotazioni").insert({user_id:sbUid,mezzo_id:id,operatore_id:op,chi_nome:op?(mezziOpNomi[op]||null):"Titolare",dal:a.toISOString(),al:z.toISOString(),motivo:$("#mz-pr-m").value.trim()||null}).select("id");
+      if(error||!data||!data.length){ const t=(error&&error.message)||"", k=/mezzo_prenotato:(.*)/.exec(t); toast(k?"In quelle ore l'ha già prenotato "+k[1]:"Non salvato: "+(t||"riprova")); return; }
+      toast("Prenotato ✔"); await mzPrenota(id);
+    }finally{ _mzPrSalvo=false; }
+  }
+  async function mzPrenotaVia(rid){
+    const box=$("#mz-pren"); if(!box||!(await window.chiediVia("questa prenotazione",false)))return;
+    const {data,error}=await sb.from("gest_mezzi_prenotazioni").delete().eq("id",rid).eq("user_id",sbUid).select("id");
+    if(error||!data||!data.length){toast("Non eliminata: "+((error&&error.message)||"riprova"));return;}
+    toast("Eliminata"); mzPrenota(box.dataset.mezzo);
+  }
+  function mzQrStampa(){
+    const c=document.querySelector("#mz-qr canvas"), box=$("#mz-pren"); if(!c||!box)return;
+    const m=mezziCache.find(x=>String(x.id)===String(box.dataset.mezzo))||{}, w=window.open("","_blank"); if(!w){toast("Il telefono ha bloccato la pagina di stampa: tieni premuto sul QR e salvalo");return;}
+    w.document.write('<!DOCTYPE html><title>QR</title><body style="font-family:Arial,sans-serif;text-align:center;padding:40px"><h1 style="font-size:34px;margin:0 0 6px">'+esc(m.nome||"")+'</h1><p style="font-size:26px;margin:0 0 20px">'+esc(m.targa||"")+'</p><img src="'+c.toDataURL()+'" style="width:320px;height:320px;image-rendering:pixelated" onload="window.print()"></body>'); w.document.close();
+  }
+
   if(!window.__mzUsciteAscolto){
     window.__mzUsciteAscolto=1;
     document.addEventListener("click",function(e){
@@ -878,6 +995,9 @@
       else if(a==="mz-rientra-salva"){e.preventDefault();mzRientraSalva(id);}
       else if(a==="mz-int-salva"){e.preventDefault();mzIntSalva();}
       else if(a==="mz-int-via"){e.preventDefault();mzIntVia(id);}
+      else if(a==="mz-pren-salva"){e.preventDefault();mzPrenotaSalva();}
+      else if(a==="mz-pren-via"){e.preventDefault();mzPrenotaVia(id);}
+      else if(a==="mz-qr-stampa"){e.preventDefault();mzQrStampa();}
     });
   }
 
