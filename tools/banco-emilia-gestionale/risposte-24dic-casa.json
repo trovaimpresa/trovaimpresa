@@ -1,0 +1,62 @@
+[
+ {
+  "n": 135,
+  "testo": "appena entro non vedo più il riepilogo, che è sta schermata?",
+  "risposta": "Quella è la schermata «Cosa vuoi fare?»: è la prima che si vede quando entri. Ha quattro pulsanti grandi («Preventivo», «Lavoro», «Giornata», «Fattura»), sotto «Parla» e «Tutto il resto», e in alto a destra la lente per cercare un nome.\n\nIl Riepilogo c'è ancora, ma da lì il menu a sinistra non si vede. Hai due strade:\n\n1. Sotto i pulsanti, nelle «Le tue cose», premi «Vedi tutto»: ti porta al Riepilogo.\n2. Oppure premi «Tutto il resto» e scegli «Riepilogo» dalle voci.\n\nUna volta dentro il Riepilogo, il menu a sinistra torna come prima (sul telefono si apre con ☰ in alto a destra).\n\nSe vuoi, ti dico anche cosa hai di urgente oggi, così non devi nemmeno aprirlo.",
+  "giusto": "Spiega «Cosa vuoi fare?»; il Riepilogo sta in «Vedi tutto» o «Tutto il resto»."
+ },
+ {
+  "n": 136,
+  "testo": "come faccio un preventivo veloce",
+  "risposta": "Il modo più rapido parte dalla prima schermata, «Cosa vuoi fare?».\n\n1. Premi «Preventivo».\n2. Rispondi alle domande una alla volta: «Per chi è?» (scrivi il nome del cliente, oppure scegli da «I tuoi clienti»), «Che lavoro devi fare?» (scrivi, oppure premi «Dillo a voce»), «Quanto chiedi?».\n3. All'ultima, «Va bene così?», controlli e chiudi con «Salva e manda» (poi «Manda su WhatsApp» oppure «Email o PDF») oppure con «Salva e basta».\n\nSe il cliente è nuovo, entra in rubrica da solo, col solo nome. Se vuoi dividere il prezzo in più voci, usa «Dividi il prezzo in più voci». Per IVA, sconto o acconto c'è il pulsante in fondo all'ultima domanda: salva il preventivo e apre il modulo completo.\n\nSe preferisci, dimmi tu cliente, lavoro e prezzo e ti apro il modulo già compilato.",
+  "giusto": "Prima schermata → «Preventivo», quattro domande, «Salva e manda»."
+ },
+ {
+  "n": 137,
+  "testo": "sono entrato in clienti dal telefono, come torno ai 4 pulsantoni?",
+  "risposta": "I quattro pulsantoni stanno nella schermata «Cosa vuoi fare?». Da telefono dipende da come stai usando il gestionale:\n\n1. **App iPhone:** tocca il menu ☰ in alto a destra, poi «Inizio».\n2. **Telefono dal browser (o Android):** nel menu la voce «Inizio» non c'è. Tocca la freccia ← in alto a sinistra: ti porta alla schermata dei reparti. Lì premi «Apri» sul tuo reparto e ritrovi «Preventivo», «Lavoro», «Giornata» e «Fattura».\n\nSe ti serve solo cambiare sezione, resta il menu ☰ o la barra in basso: Riepilogo, Lavori, Preventivi, Fatture.",
+  "giusto": "Browser: freccia in alto a sinistra → reparti → «Apri». App iPhone: ☰ → «Inizio»."
+ },
+ {
+  "n": 138,
+  "testo": "come torno alla schermata iniziale dal computer",
+  "risposta": "Dal computer premi **← Inizio**, in alto a sinistra: ti riporta a «Cosa vuoi fare?», la prima schermata con i quattro pulsanti grandi.\n\nSe invece vuoi cambiare reparto, lo trovi in «Tutto il resto» → «Altro» → «Reparti e account».",
+  "giusto": "«← Inizio» in alto a sinistra."
+ },
+ {
+  "n": 139,
+  "testo": "dove stanno i dati azienda nella schermata nuova",
+  "risposta": "Nella schermata «Cosa vuoi fare?» il menu e la barra in alto non ci sono, quindi i dati azienda stanno un passo più in là:\n\n1. Premi «Tutto il resto».\n2. Apri il gruppo «Altro»: lì trovi «Dati azienda».\n\nSe invece sei già dentro il gestionale (computer), il pulsante «Dati azienda» è nella barra in alto. Sul telefono sta in fondo al menu ☰.\n\nQui dentro compili nome, P.IVA, logo e IBAN: conviene farlo prima di fare PDF e fatture.",
+  "giusto": "«Tutto il resto» → «Altro» → «Dati azienda»."
+ },
+ {
+  "n": 140,
+  "testo": "voglio cambiare reparto",
+  "risposta": "Per cambiare reparto:\n\n1. Vai su «Cosa vuoi fare?». Dal computer premi «← Inizio» in alto a sinistra. Sull'app iPhone apri il menu ☰ e premi «Inizio». Dal telefono col browser tocca la freccia ← in alto a sinistra: ti porta già ai reparti, quindi salta al punto 4.\n2. Premi «Tutto il resto».\n3. Nel gruppo «Altro» premi «Reparti e account».\n4. Premi «Apri» sul reparto che ti serve.\n\nSe hai bisogno, posso guardare i dati di un solo reparto alla volta: quello che apri.",
+  "giusto": "«Tutto il resto» → «Reparti e account» (da una sezione al computer prima «← Inizio»)."
+ },
+ {
+  "n": 141,
+  "testo": "dalla schermata cosa vuoi fare come faccio a mettere l'iva nel preventivo",
+  "risposta": "Dalla schermata «Cosa vuoi fare?» ci sono due strade.\n\n**Preventivo veloce**\n1. Premi «Preventivo» e rispondi alle domande una per volta: «Per chi è?», «Che lavoro devi fare?», «Quanto chiedi?».\n2. All'ultima domanda, «Va bene così?», in fondo c'è il pulsante per l'IVA, lo sconto o l'acconto. Se sei forfettario si chiama «Aggiungi sconto o acconto».\n3. Premendolo, il preventivo viene salvato e si apre il modulo intero.\n\n**Modulo intero**\n1. Vai in «Preventivi» e premi «+ Nuovo preventivo», oppure «Apri» su uno che hai già.\n2. Dopo le voci di costo trovi il riquadro «IVA, sconto, acconto e totale».\n3. Lì scegli l'aliquota IVA, e se vuoi metti anche lo sconto e l'acconto.\n4. In fondo premi «Crea preventivo».\n\nQuale aliquota usare per quel lavoro, fattelo confermare dal commercialista.\n\n[vai:preventivi]",
+  "giusto": "«Preventivo», all'ultima domanda «Aggiungi IVA, sconto o acconto». Forfettario: niente IVA."
+ },
+ {
+  "n": 142,
+  "testo": "nn trovo i mezzi c e solo preventivo lavoro giornata fattura",
+  "risposta": "I mezzi non sono fra i quattro pulsanti grandi: stanno sotto «Tutto il resto».\n\n1. Nella prima schermata premi «Tutto il resto» (sotto i quattro pulsanti).\n2. Cerca il gruppo «Squadra e mezzi» e tocca «Mezzi e attrezzature».\n3. Si apre con due linguette: «Mezzi» (con «+ Nuovo mezzo», scadenze e rifornimenti) e «Attrezzature».\n\n[vai:mezzi]\n\nPremendo il pulsante qui sopra ci arrivi diretto.",
+  "giusto": "«Tutto il resto» → «Squadra e mezzi»."
+ },
+ {
+  "n": 143,
+  "testo": "how do I make a quote from the first screen?",
+  "risposta": "From the first screen, \"Cosa vuoi fare?\", you can make a quote in a few steps:\n\n1. Press the big button «Preventivo» (Quote).\n2. Answer four questions, one at a time:\n   - «Per chi è?» (Who is it for?): write the client's name, or choose from «I tuoi clienti» (your clients).\n   - «Che lavoro devi fare?» (What job do you have to do?): type it, or press «Dillo a voce» (say it by voice).\n   - «Quanto chiedi?» (How much do you charge?).\n   - «Va bene così?» (Is this OK?).\n3. At the bottom, press «Salva e manda» (Save and send), then «Manda su WhatsApp» (send on WhatsApp) or «Email o PDF». If you only want to save it, press «Salva e basta».\n\n- **New client:** a new client goes into your address book by itself, with just the name.\n- **Several items:** press «Dividi il prezzo in più voci» (Split the price into several items).\n- **VAT, discount or deposit:** use the button at the bottom of the last question. It saves the quote and opens the full form.\n\nIf you tell me the client and the job, I can open the quote form already filled in for you.",
+  "giusto": "In inglese, nomi dei pulsanti in italiano."
+ },
+ {
+  "n": 144,
+  "testo": "devo segnare una scadenza, sulla prima schermata non c'è",
+  "risposta": "Hai ragione, nella prima schermata («Cosa vuoi fare?») ci sono solo «Preventivo», «Lavoro», «Giornata» e «Fattura». Le scadenze stanno altrove:\n\n1. Premi «Tutto il resto».\n2. Nel gruppo «Ogni giorno» apri «Scadenze e promemoria».\n3. Nella linguetta «Scadenze» premi «+ Nuova scadenza».\n\n[vai:scadenzario]\n\nSe mi dici cosa scade e quando (per esempio «DURC il 20 gennaio»), ti apro io il modulo già compilato e ti resta solo da salvare.",
+  "giusto": "Impresa: «Tutto il resto» → «Scadenze e promemoria». Studio: pulsante «Scadenza»."
+ }
+]

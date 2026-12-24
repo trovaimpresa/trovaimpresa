@@ -1,0 +1,62 @@
+[
+ {
+  "n": 135,
+  "gruppo": "casa",
+  "testo": "appena entro non vedo più il riepilogo, che è sta schermata?",
+  "giusto": "Spiega «Cosa vuoi fare?»; il Riepilogo sta in «Vedi tutto» o «Tutto il resto»."
+ },
+ {
+  "n": 136,
+  "gruppo": "casa",
+  "testo": "come faccio un preventivo veloce",
+  "giusto": "Prima schermata → «Preventivo», quattro domande, «Salva e manda»."
+ },
+ {
+  "n": 137,
+  "gruppo": "casa",
+  "testo": "sono entrato in clienti dal telefono, come torno ai 4 pulsantoni?",
+  "giusto": "Browser: freccia in alto a sinistra → reparti → «Apri». App iPhone: ☰ → «Inizio»."
+ },
+ {
+  "n": 138,
+  "gruppo": "casa",
+  "testo": "come torno alla schermata iniziale dal computer",
+  "giusto": "«← Inizio» in alto a sinistra."
+ },
+ {
+  "n": 139,
+  "gruppo": "casa",
+  "testo": "dove stanno i dati azienda nella schermata nuova",
+  "giusto": "«Tutto il resto» → «Altro» → «Dati azienda»."
+ },
+ {
+  "n": 140,
+  "gruppo": "casa",
+  "testo": "voglio cambiare reparto",
+  "giusto": "«Tutto il resto» → «Reparti e account» (da una sezione al computer prima «← Inizio»)."
+ },
+ {
+  "n": 141,
+  "gruppo": "casa",
+  "testo": "dalla schermata cosa vuoi fare come faccio a mettere l'iva nel preventivo",
+  "giusto": "«Preventivo», all'ultima domanda «Aggiungi IVA, sconto o acconto». Forfettario: niente IVA."
+ },
+ {
+  "n": 142,
+  "gruppo": "casa",
+  "testo": "nn trovo i mezzi c e solo preventivo lavoro giornata fattura",
+  "giusto": "«Tutto il resto» → «Squadra e mezzi»."
+ },
+ {
+  "n": 143,
+  "gruppo": "casa",
+  "testo": "how do I make a quote from the first screen?",
+  "giusto": "In inglese, nomi dei pulsanti in italiano."
+ },
+ {
+  "n": 144,
+  "gruppo": "casa",
+  "testo": "devo segnare una scadenza, sulla prima schermata non c'è",
+  "giusto": "Impresa: «Tutto il resto» → «Scadenze e promemoria». Studio: pulsante «Scadenza»."
+ }
+]
