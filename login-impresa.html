@@ -302,7 +302,10 @@ window.tiTornaPubblicita = function () {
     /* 25 nov 2026 (Alessio: «il meccanismo e' sbagliato»): il pulsante si vede SOLO dove
        volto/impronta e' gia' stato attivato (pk_ok, scritto da conferma.html). Si attiva
        dopo l'accesso con la password, oppure dal riquadro in fondo al pannello. */
-    try { if (window.PublicKeyCredential && localStorage.getItem('pk_ok') === '1') document.getElementById('btn-passkey').style.display = ''; } catch (e) {}
+    /* 24 dic 2026 (Alessio: «anche qui non c'e'»): il pulsante si vede SEMPRE dove il browser lo
+       sa fare, non solo dove e' gia' attivo. Al primo uso il messaggio dice come attivarlo.
+       Nell'app iPhone no: li' il volto lo chiede l'app. */
+    try { if (window.PublicKeyCredential && !/TrovaImpresaApp/.test(navigator.userAgent)) document.getElementById('btn-passkey').style.display = ''; } catch (e) {}
     let passkeyInCorso = false;
     async function entraConPasskey() {
       if (passkeyInCorso) return;
@@ -317,16 +320,28 @@ window.tiTornaPubblicita = function () {
       if (errore) {
         passkeyInCorso = false;
         btn.disabled = false;
+        /* vuole il volto: un «Non ora» di prima non vale piu', dopo la password glielo si propone */
+        try { localStorage.removeItem('pk_no'); } catch (e) {}
         const m = String((errore && (errore.code || errore.name || '')) + ' ' + (errore && errore.message || ''));
         if (/credential_not_found|credential not found/i.test(m)) {
           try { localStorage.removeItem('pk_ok'); } catch (e) {}
-          showError('Su questo dispositivo non trovo il tuo volto o la tua impronta. Clicca «Senza password» per entrare e attivarli di nuovo.');
+          showError('Su questo dispositivo il volto non è attivo. Entra con la password: subito dopo premi «Attiva».');
         } else if (/failed to fetch|network/i.test(m)) {
           showError(errore.message);
         } else {
-          showError('Non ti ho riconosciuto. Se non hai ancora attivato il volto su questo telefono, entra con «Senza password» e premi «Attiva».');
+          showError('Non ti ho riconosciuto. Se è la prima volta su questo dispositivo, entra con la password: subito dopo premi «Attiva».');
         }
         return;
+      }
+      try { localStorage.setItem('pk_ok', '1'); } catch (e) {}
+      /* chi arriva da gestionale, forum o compra e vendi torna li', come con la password.
+         Con la verifica in due passaggi decide conferma.html. */
+      const casa = { 'gestionale': 'gestionale-app.html', 'forum': 'forum.html', 'compra-vendi': '/lavoro-edilizia?s=mat#annunci' }[new URLSearchParams(window.location.search).get('redirect')];
+      if (casa) {
+        try {
+          const a = (await supabaseClient.auth.mfa.getAuthenticatorAssuranceLevel()).data;
+          if (a && !(a.nextLevel === 'aal2' && a.currentLevel !== 'aal2')) { window.location.href = casa; return; }
+        } catch (e) {}
       }
       window.location.href = window.tiTornaPubblicita() || '/conferma.html?accesso=1&sessione=1&pk=1';
     }
