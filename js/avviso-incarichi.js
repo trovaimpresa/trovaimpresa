@@ -139,6 +139,11 @@
     if (vecchio) vecchio.style.display = 'none';
     var hv = card.querySelector('.av-visto'); if (hv) hv.remove();
     var x = statiRighe[String(id)] || {};
+    /* 24 dic 2026: se il cliente ha detto come contattarlo c'e' il riquadro «Contatto
+       preferito», e i tasti vecchi WhatsApp/Chiama sarebbero doppi. Le richieste di
+       prima (senza contatto) li tengono. */
+    var az = card.querySelector('.prev-azioni');
+    if (az) az.style.display = window.richiestaEsito.come[x.contatto] ? 'none' : 'flex';
     function rispondi() {
       if (sito) { window.apriModal(id); return; }
       var r = document.getElementById('risp-' + id);

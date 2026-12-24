@@ -92,21 +92,21 @@
     if (!COME[o.contatto] || o.stato === 'chiusa' || o.stato === 'non_posso') return;
     var r = document.createElement('div'); r.className = 're-come';
     r.innerHTML = '<span>Contatto preferito: <b>' + COME[o.contatto] + '</b></span>'
-      + (o.contatto === 'email' || !o.recapiti ? '' : '<button type="button"' + (o.contatto === 'whatsapp' ? ' class="wa">Apri WhatsApp' : '>Chiama') + '</button>');
+      + (o.contatto === 'email' || !o.recapiti ? '' : (o.contatto === 'whatsapp' ? '<button type="button" class="wa">Apri WhatsApp</button>' : '')
+        + '<button type="button">Chiama</button>');   /* chi sceglie WhatsApp si puo' anche chiamare */
     r.addEventListener('click', function (e) { e.stopPropagation(); });
-    var b = r.querySelector('button');
-    if (b) b.addEventListener('click', async function () {
+    r.querySelectorAll('button').forEach(function (b) { b.addEventListener('click', async function () {
       /* la finestra si apre subito, se no il browser la blocca; il numero arriva dopo */
-      var w = o.contatto === 'whatsapp' ? window.open('', '_blank') : null, tel = '';
+      var inWa = b.className === 'wa', w = inWa ? window.open('', '_blank') : null, tel = '';
       b.disabled = true;
       try { tel = String(((await o.recapiti()) || {}).telefono || '').trim(); } catch (e) {}
       b.disabled = false;
-      var wa = numeroWa(tel), url = o.contatto === 'whatsapp' && wa ? 'https://wa.me/' + wa : '';
+      var wa = numeroWa(tel), url = inWa && wa ? 'https://wa.me/' + wa : '';
       if (!tel) { if (w) w.close(); alert('Non riesco a leggere il numero. Riprova.'); return; }
       r.querySelector('span').innerHTML = 'Contatto preferito: <b>' + COME[o.contatto] + '</b> · <b>' + esc(tel) + '</b>';
       if (url) { if (w) w.location.href = url; else location.href = url; }
       else { if (w) w.close(); location.href = 'tel:' + tel.replace(/[^\d+]/g, ''); }
-    });
+    }); });
     var box = card.querySelector('.re-box'); card.insertBefore(r, box);
   }
 
