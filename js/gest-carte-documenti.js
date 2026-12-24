@@ -760,6 +760,8 @@
   /* 24 nov 2026 — l'urgenza arriva dal modulo come codice (bassa/media/alta):
      si scrive con le parole che il cliente ha scelto. */
   const DS_URG={bassa:"Nessuna fretta",media:"Entro qualche settimana",alta:"Urgente"};
+  /* 24 dic 2026 — come vuole essere contattato (lo sceglie il cliente nel modulo) */
+  const DS_COME={telefono:"Telefono",whatsapp:"WhatsApp",email:"Email"};
   const _dsUrg=u=>{const k=String(u||"").trim().toLowerCase();return DS_URG[k]||String(u||"");};
 
   async function dsCarica(){
@@ -777,7 +779,7 @@
     if(!ids.length)return [];
     const [r1,r2]=await Promise.all([
       sb.from("preventivi")
-        .select("id,nome,cognome,citta,via,categoria_lavoro,tipo_lavoro,descrizione,data_preferita,urgenza,budget,foto,mq,piano,note_aggiuntive,risposta_at,visto_il,created_at,esito")
+        .select("id,nome,cognome,citta,via,categoria_lavoro,tipo_lavoro,descrizione,data_preferita,urgenza,budget,foto,mq,piano,note_aggiuntive,risposta_at,visto_il,created_at,esito,contatto")
         .in("impresa_id",ids)
         .order("created_at",{ascending:false}).limit(300),
       sb.from("gest_dalsito").select("preventivo_id,stato,preventivo_creato_id").eq("user_id",sbUid)
@@ -810,7 +812,7 @@
          Se la colonna manca si rilegge senza (paracadute). */
       const _q=c=>sb.from("incarichi_richieste").select(c)
         .in("professionista_id",ids).order("created_at",{ascending:false}).limit(300);
-      const _base="id,nome,email,telefono,prestazione,comune,urgenza,note,documenti,stato,risposta,onorario,risposta_at,visto_il,created_at,esito";
+      const _base="id,nome,email,telefono,prestazione,comune,urgenza,note,documenti,stato,risposta,onorario,risposta_at,visto_il,created_at,esito,contatto";
       let r=await _q(_base+",preventivo_creato_id");
       if(r.error)r=await _q(_base);
       if(r.error)return [];
@@ -821,7 +823,7 @@
         if(x.esito&&(st==="nuova"||st==="vista"))st=x.esito;
         return {id:String(x.id),_inc:true,nome:x.nome,citta:x.comune,categoria_lavoro:x.prestazione,
           descrizione:x.note,urgenza:x.urgenza,risposta_at:x.risposta_at,visto_il:x.visto_il,
-          created_at:x.created_at,email:x.email,telefono:x.telefono,
+          created_at:x.created_at,email:x.email,telefono:x.telefono,contatto:x.contatto,
           documenti:Array.isArray(x.documenti)?x.documenti:[],_stato:st,_prevId:x.preventivo_creato_id||null,
           risposta:x.risposta||"",onorario:x.onorario||""};
       });
@@ -891,7 +893,8 @@
         "Arrivata "+q.testo,
         esc(_dsCosa(r)),
         r.citta?esc(r.citta):null,
-        r.urgenza?"Urgenza: "+esc(_dsUrg(r.urgenza)):null
+        r.urgenza?"Urgenza: "+esc(_dsUrg(r.urgenza)):null,
+        DS_COME[r.contatto]?"<b>Contatto preferito: "+DS_COME[r.contatto]+"</b>":null
       ],
       nota:r.descrizione?esc(r.descrizione):null,
       azioni:dsVoci(r)
@@ -930,7 +933,7 @@
           :"Quando un cliente ti scrive dalla tua pagina su TrovaImpresa, la richiesta compare qui dentro: chi ha scritto, cosa gli serve e i suoi contatti. Da qui gli fai il preventivo con un clic.",
         _SVGV+'<path d="M3 12h4l2 5 4-13 2 8h6"/></svg>',
         (!dsCache.length&&dsMieIds.length)?{t:"Guarda la tua pagina",a:"ds-mia-pagina"}:null),
-      colonne:[{lab:"Arrivata",w:"18%"},{lab:"Chi ha scritto",w:"26%"},{lab:"Cosa chiede",w:"32%"},{lab:"Dove",w:"24%"}],
+      colonne:[{lab:"Arrivata",w:"16%"},{lab:"Chi ha scritto",w:"23%"},{lab:"Cosa chiede",w:"27%"},{lab:"Dove",w:"17%"},{lab:"Contatto",w:"17%"}],
       righe:L.map(r=>{
         const st=_dsSt(r), q=quando(_dsData(r),{neutro:true});
         return {
@@ -940,7 +943,8 @@
             {h:q.testo,cls:q.classe},
             `<span class="lav-bar ${st.bar}" title="${st.lab}"></span><span class="c-nome">${esc(r.nome||"—")}</span>`,
             esc(_dsCosa(r)),
-            esc(r.citta||"—")
+            esc(r.citta||"—"),
+            DS_COME[r.contatto]?"<b>"+DS_COME[r.contatto]+"</b>":"—"
           ],
           menu:dsVoci(r)
         };

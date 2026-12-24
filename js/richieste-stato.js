@@ -43,7 +43,7 @@
       var r = await sb.from("gest_dalsito").select("preventivo_id,stato").eq("user_id", uid).in("preventivo_id", ids.map(Number));
       var m = {};
       ((r && r.data) || []).forEach(function (x) { m[String(x.preventivo_id)] = x.stato; });
-      var v = await sb.from("preventivi_safe").select("id,visto_il,created_at,descrizione,esito,esito_il,non_posso_avviso_at").in("id", ids.map(Number));
+      var v = await sb.from("preventivi_safe").select("id,visto_il,created_at,descrizione,esito,esito_il,non_posso_avviso_at,contatto").in("id", ids.map(Number));
       visti = {}; righe = {};
       ((v && v.data) || []).forEach(function (x) { if (x.visto_il) visti[String(x.id)] = true; righe[String(x.id)] = x; });
       return m;
@@ -93,6 +93,13 @@
     window.richiestaEsito.disegna(card, {
       client: client(), tab: "preventivi", id: id, nome: nomeCard(card), stato: st, quando: x.created_at,
       esitoIl: x.esito_il, avvisato: !!x.non_posso_avviso_at, dalSito: /\(Richiesta arrivata dal /.test(x.descrizione || ""),
+      contatto: x.contatto,
+      recapiti: async function () {   /* il numero lo da' solo la function, alla sua impresa */
+        var s = await client().auth.getSession();
+        var r = await fetch("/.netlify/functions/contatto-preventivo", { method: "POST",
+          headers: { "Content-Type": "application/json", "Authorization": "Bearer " + s.data.session.access_token }, body: JSON.stringify({ preventivo_id: Number(id) }) });
+        return r.ok ? r.json() : null;
+      },
       rispondi: function () { window.rispondiA(id); },
       emilia: function () { window.apriModal(Number(id)); },
       apri: function () { window.apriModal(Number(id)); },

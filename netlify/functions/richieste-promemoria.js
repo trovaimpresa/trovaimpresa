@@ -29,7 +29,7 @@ function emailPromemoria(c, imp, aperta) {
       ? '<p>hai aperto la richiesta' + (studio ? ' di incarico' : '') + ' di <b>' + chi + '</b>, ma <b>non hai ancora risposto</b>.</p>'
       : '<p>ieri <b>' + chi + '</b> ti ha scritto da TrovaImpresa e <b>non hai ancora aperto</b> la sua richiesta'
         + (studio ? ' di incarico' : '') + '.</p>')
-    + giro.tabella([['Lavoro', c.lavoro], ['Dove', c.dove]])
+    + giro.tabella([['Lavoro', c.lavoro], ['Dove', c.dove], ['Contatto preferito', c.contatto]])
     + (c.testo ? giro.riquadro(c.testo) : '')
     + (aperta
       ? '<p>Vi siete già sentiti? Nel pannello tocca <b>«Ci ho parlato»</b>.<br>Non puoi fare il lavoro? Tocca <b>«Non posso»</b>: avvisiamo noi ' + chi + '.</p>'

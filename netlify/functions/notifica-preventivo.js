@@ -200,8 +200,11 @@ exports.handler = async function(event) {
             <p style="font-size:14px;color:#666;margin:0">Foto, PDF o disegni: li apri dalla richiesta, dentro il tuo pannello.</p>
           </div>` : ''}
           <div style="background:#f0f7ff;border:1px solid #cfe0f5;border-radius:8px;padding:16px 20px;margin-bottom:14px;text-align:center">
-            <p style="font-size:14px;margin:0 0 4px;font-weight:700">📇 Contatti del cliente disponibili nel tuo pannello</p>
-            <p style="font-size:13px;color:#666;margin:0">Apri la richiesta dal pannello per vedere telefono ed email e rispondere subito.</p>
+            ${rigaTrovata && rigaTrovata.contatto
+              ? `<p style="font-size:19px;line-height:1.35;margin:0 0 4px;color:#0a2a4d">Contatto preferito: <strong>${rigaTrovata.contatto}</strong></p>
+            <p style="font-size:14px;color:#666;margin:0">Trovi i suoi contatti nella richiesta, dentro il pannello.</p>`
+              : `<p style="font-size:14px;margin:0 0 4px;font-weight:700">📇 Contatti del cliente disponibili nel tuo pannello</p>
+            <p style="font-size:13px;color:#666;margin:0">Apri la richiesta dal pannello per vedere telefono ed email e rispondere subito.</p>`}
           </div>
           <div style="text-align:center;margin-bottom:28px">
             <a href="${linkRich}"
@@ -262,7 +265,7 @@ exports.handler = async function(event) {
           const htmlCli = giro.emailPagina('La tua richiesta è arrivata',
             '<p>Ciao <b>' + giro.esc(giro.primoNome(c.nome)) + '</b>,</p><p>la tua richiesta è arrivata a <b>' + giro.esc(nImp)
             + '</b>. Le abbiamo mandato un\'email e la trova nel suo pannello.</p>'
-            + giro.tabella([['Lavoro', c.lavoro], ['Dove', c.dove], ['Cosa hai scritto', c.testo]])
+            + giro.tabella([['Lavoro', c.lavoro], ['Dove', c.dove], ['Cosa hai scritto', c.testo], ['Contatto preferito', c.contatto]])
             + '<p>Quando ti risponde ti arriva un\'email. Puoi seguire tutto dalla pagina della tua richiesta.</p>',
             'Vedi la tua richiesta', giro.linkRichiesta(c.token),
             senzaAltre ? 'I tuoi dati li vede solo questa impresa: non li giriamo a nessuno.'

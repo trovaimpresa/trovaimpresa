@@ -69,11 +69,11 @@
     var id = idImpresa();
     if (!id || typeof sb === 'undefined') return;
     try {
-      var r = await sb.from('incarichi_richieste').select('id,stato,visto_il,risposta_at,created_at,esito,esito_il,non_posso_avviso_at').eq('professionista_id', id);
+      var r = await sb.from('incarichi_richieste').select('id,stato,visto_il,risposta_at,created_at,esito,esito_il,non_posso_avviso_at,contatto,telefono').eq('professionista_id', id);
       var m = {};
       ((r && r.data) || []).forEach(function (x) {
         m[String(x.id)] = { stato: x.stato, visto: !!x.visto_il, risposto: !!x.risposta_at,
-          quando: x.created_at, esito: x.esito, esitoIl: x.esito_il, avvisato: !!x.non_posso_avviso_at };
+          quando: x.created_at, esito: x.esito, esitoIl: x.esito_il, avvisato: !!x.non_posso_avviso_at, contatto: x.contatto, telefono: x.telefono };
       });
       /* 24 dic 2026 — quelle del suo sito web stanno in `preventivi`, e lo stato
          chiusa/preventivo in gest_dalsito (come imprese e artigiani) */
@@ -151,6 +151,7 @@
     async function stato(s2) { if (await scriviStato(id, s2)) { sistemaCard(card); contaDaGuardare(); window.avvisoRichiesteRicontrolla(); } }
     window.richiestaEsito.disegna(card, {
       client: sb, tab: tabDi(id), id: id, nome: n[0], stato: st, quando: x.quando, esitoIl: x.esitoIl, avvisato: x.avvisato, dalSito: sito,
+      contatto: x.contatto, recapiti: x.telefono ? async function () { return { telefono: x.telefono }; } : null,
       rispondi: rispondi, chiudi: function () { stato('chiusa'); }, riapri: function () { stato('vista'); },
       dopo: function (esito, j) {
         statiRighe[String(id)] = Object.assign(x, { visto: true, esito: esito, esitoIl: j.esito_il || null }, 'avvisato' in j ? { avvisato: j.avvisato } : {});

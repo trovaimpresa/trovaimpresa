@@ -704,6 +704,60 @@ body:has(#sec-preventivo.open) #em-bolla,body:has(#sec-preventivo.open) #em-nome
   padding:17px;font-family:inherit;font-weight:700;font-size:17px;cursor:pointer;
   margin-top:8px;transition:background 0.3s}
 .btn-sub:hover{background:#0052cc}
+/* 24 dic 2026 — LA RICHIESTA A PASSI (foto approvata da Alessio): una domanda per volta.
+   I passi li accende js/richiesta-passi.js; se quel file non arriva si vede il modulo
+   intero, uno sotto l'altro, e funziona lo stesso. */
+.rp{max-width:820px;margin:0 auto}
+.rp-testa{margin-bottom:22px}
+.rp-num{font-size:16px;font-weight:700;color:#5b6574;margin-bottom:8px}
+.rp-barra{height:8px;border-radius:8px;background:#e6edf5;overflow:hidden}
+.rp-barra i{display:block;height:100%;background:#0066ff;border-radius:8px;transition:width .25s}
+.rp-dom{font-size:30px;line-height:1.2;font-weight:800;color:#0a2a4d;margin:0 0 20px;outline:none}
+.rp .fl{font-size:17px;color:#0a2a4d}
+.rp .fi2,.rp .ft,.rp .fs{font-size:18px;padding:16px}
+.rp .fs{background-color:#fff}
+.rp .ft{min-height:170px}
+.rp .prev-aiuto{font-size:15px;color:#5b6574}
+.rp-chips{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
+.rp-chip{min-height:64px;padding:10px 14px;border:2px solid #cfd9e5;border-radius:12px;background:#fff;color:#0a2a4d;font-family:inherit;font-weight:700;font-size:18px;line-height:1.25;cursor:pointer;text-align:center}
+.rp-chip:hover{border-color:#0066ff}
+.rp-chip.on{border-color:#0066ff;background:#0066ff;color:#fff}
+.rp-come{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:24px}
+.rp-come label{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:104px;padding:12px 6px;border:2px solid #cfd9e5;border-radius:12px;font-size:19px;font-weight:800;color:#0a2a4d;cursor:pointer;background:#fff}
+.rp-come input{position:absolute;opacity:0;pointer-events:none}
+.rp-come svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.rp-come label:hover{border-color:#0066ff}
+.rp-come label:has(input:checked){border-color:#0066ff;background:#0066ff;color:#fff}
+.rp-come label:has(input:focus-visible),.rp-chip:focus-visible,.rp-file:has(input:focus-visible){outline:3px solid #ff8800;outline-offset:2px}
+.rp-come.errore label{border-color:#c0392b}
+.rp-file{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;min-height:60px;border:2px dashed #9fb4cc;border-radius:12px;font-size:18px;font-weight:700;color:#0052cc;cursor:pointer;background:#f7faff}
+.rp-file input{position:absolute;opacity:0;width:1px;height:1px}
+.rp-file svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.rp-tasti{display:flex;gap:12px;margin-top:24px}
+.rp-tasti button{min-height:60px !important;border-radius:12px;font-family:inherit;font-weight:800;font-size:20px;line-height:1.2;cursor:pointer}
+.rp-avanti{flex:1;background:#0066ff;color:#fff;border:2px solid #0066ff}
+.rp-avanti:hover{background:#0052cc}
+.rp-indietro{padding:0 22px;background:#fff;color:#0a2a4d;border:2px solid #cfd9e5}
+.rp .btn-sub{font-size:20px;min-height:60px;border-radius:12px}
+.rp-tasti .btn-sub{flex:1;width:auto;margin:0;padding:10px 12px}
+.rp-fine{font-size:16px;line-height:1.5;color:#3b4a5c;text-align:center;margin:16px 0 0}
+.rp-passi .rp-passo{display:none}
+.rp-passi .rp-passo.on{display:block}
+@media(max-width:700px){
+  .prev-section:has(.rp){padding:16px 14px 40px}
+  .prev-section:has(.rp) .prev-topbar{margin:0 -14px 16px;padding:10px 14px;gap:12px;flex-wrap:nowrap}
+  .prev-section:has(.rp) .prev-topbar-title{font-size:1.25rem}
+  .prev-section:has(.rp) .prev-back{white-space:nowrap}
+  .prev-section:has(.rp) .prev-card{padding:20px 16px}
+  .rp-dom{font-size:26px;margin-bottom:16px}
+  .rp-chips{grid-template-columns:1fr 1fr;gap:10px}
+  .rp-chip{font-size:17px;padding:8px}
+  .rp-chips.tre{grid-template-columns:repeat(3,1fr)}
+  .rp-chips.tre .rp-chip{font-size:16px;padding:6px 4px}
+  .rp-come{gap:8px;margin-bottom:20px}
+  .rp-come label{font-size:17px;min-height:92px}
+  .rp-testa{margin-bottom:18px}
+}
 
 /* COVER FOTO */
 #cover-foto{display:none;width:100%;max-height:280px;overflow:hidden;background:#111}
@@ -1183,66 +1237,64 @@ body .prezzo-box,body .seo-box,body .card,body .nol-card,body .piano-card,body .
 <div class="prev-section" id="sec-preventivo">
   <div class="prev-topbar">
     <a class="prev-back" onclick="hidePreventivo()">← Torna</a>
-    <div class="prev-topbar-title"><svg class="ti-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg> Richiedi un sopralluogo per un preventivo</div>
+    <div class="prev-topbar-title"><svg class="ti-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg> Preventivo gratuito</div>
   </div>
-  <div class="prev-card">
-    <div class="prev-rassicura">
-      <div class="prev-rassicura-riga"><span>✓</span> <span>&Egrave; <strong>gratis</strong> e non ti impegna a niente</span></div>
-      <div class="prev-rassicura-riga"><span>✓</span> <span>Ti risponde <strong>direttamente l&rsquo;impresa</strong>, di solito entro 24-48 ore</span></div>
-      <div class="prev-rassicura-riga"><span>✓</span> <span>I tuoi dati <strong>non vengono pubblicati</strong>: li vede solo l&rsquo;impresa che contatti</span></div>
+  <div class="prev-card"><div class="rp" id="rp-prev">
+
+    <div class="rp-passo">
+      <h2 class="rp-dom" tabindex="-1">Che lavoro devi fare?</h2>
+      <div class="rp-chips" id="prev-chips"></div>
+      <div class="fg"><label class="fl" for="prev-categoria">Tipo di lavoro</label><select class="fs" id="prev-categoria" required><option value="">Seleziona...</option><option>Edilizia / Muratura</option><option>Ristrutturazione completa</option><option>Cartongesso</option><option>Pittura e tinteggiatura</option><option>Pavimenti e piastrelle</option><option>Falegnameria</option><option>Serramenti / Infissi</option><option>Idraulica</option><option>Impianti elettrici</option><option>Climatizzazione / Caldaie</option><option>Fotovoltaico / Pannelli solari</option><option>Antennista / Allarmi</option><option>Coperture / Tetti</option><option>Cappotti termici / Isolamento</option><option>Fabbro / Cancelli / Recinzioni</option><option>Marmi e pietre</option><option>Vetraio</option><option>Tende da sole / Zanzariere</option><option>Giardinaggio / Esterni</option><option>Spurghi / Spazzacamino</option><option>Pulizie / Disinfestazioni</option><option>Sgomberi / Traslochi</option><option>Altro</option></select></div>
     </div>
 
-    <!-- ===== 1. IL LAVORO ===== -->
-    <div class="prev-step"><span class="prev-step-n">1</span> Che lavoro devi fare?</div>
-
-    <div class="fg"><label class="fl">Tipo di lavoro *</label><select class="fs" id="prev-categoria" required><option value="">Seleziona...</option><option>Edilizia / Muratura</option><option>Ristrutturazione completa</option><option>Cartongesso</option><option>Pittura e tinteggiatura</option><option>Pavimenti e piastrelle</option><option>Falegnameria</option><option>Serramenti / Infissi</option><option>Idraulica</option><option>Impianti elettrici</option><option>Climatizzazione / Caldaie</option><option>Fotovoltaico / Pannelli solari</option><option>Antennista / Allarmi</option><option>Coperture / Tetti</option><option>Cappotti termici / Isolamento</option><option>Fabbro / Cancelli / Recinzioni</option><option>Marmi e pietre</option><option>Vetraio</option><option>Tende da sole / Zanzariere</option><option>Giardinaggio / Esterni</option><option>Spurghi / Spazzacamino</option><option>Pulizie / Disinfestazioni</option><option>Sgomberi / Traslochi</option><option>Altro</option></select></div>
-
-    <div class="fg">
-      <label class="fl">Racconta cosa ti serve</label>
-      <textarea class="ft" id="prev-descrizione" placeholder="Esempio: bagno di 5 mq da rifare completamente, vorrei togliere la vasca e mettere la doccia. Palazzo con ascensore, secondo piano."></textarea>
-      <p class="prev-aiuto">Pi&ugrave; sei preciso, pi&ugrave; il preventivo sar&agrave; vicino al prezzo vero. Scrivi le misure se le sai, e in che condizioni &egrave; adesso.</p>
+    <div class="rp-passo">
+      <h2 class="rp-dom" tabindex="-1">Racconta cosa ti serve</h2>
+      <div class="fg">
+        <textarea class="ft" id="prev-descrizione" aria-label="Racconta cosa ti serve" placeholder="Esempio: bagno di 5 mq da rifare, al posto della vasca vorrei la doccia. Secondo piano con ascensore."></textarea>
+      </div>
+      <div class="fg">
+        <label class="rp-file"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/></svg><span>Aggiungi foto o documenti</span><input type="file" id="prev-allegati-file" multiple accept="image/*,.pdf,.dwg,.dxf,.xls,.xlsx,.csv,.doc,.docx" onchange="mostraAllegatiScelti()"></label>
+        <div id="prev-allegati-lista" style="display:none;margin-top:10px"></div>
+      </div>
     </div>
 
-    <div class="fg"><label class="fl">Citt&agrave; o paese dove sono i lavori *</label><input type="text" class="fi2" id="prev-citta" placeholder="Es. Roma" required></div>
-
-    <!-- ===== 2. DETTAGLI FACOLTATIVI ===== -->
-    <button type="button" class="prev-toggle" id="prev-toggle-btn" onclick="togglePrevExtra()">
-      <span>Aggiungi altri dettagli <span class="prev-toggle-nota">(facoltativo: foto e documenti, quando, budget)</span></span>
-      <span class="prev-toggle-freccia" id="prev-toggle-freccia">+</span>
-    </button>
-
-    <div id="prev-extra" style="display:none">
-      <div class="fg">
-        <label class="fl">Allega foto o documenti</label>
-        <input type="file" class="fi2" id="prev-allegati-file" multiple accept="image/*,.pdf,.dwg,.dxf,.xls,.xlsx,.csv,.doc,.docx" onchange="mostraAllegatiScelti()">
-        <p class="prev-aiuto">Foto, PDF, computo, planimetria DWG. Puoi allegarne pi&ugrave; di uno: massimo 10 MB l&rsquo;uno.</p>
-        <div id="prev-allegati-lista" style="display:none;margin-top:8px"></div>
-      </div>
-      <div class="fr2">
-        <div class="fg"><label class="fl">Quando vorresti il sopralluogo</label><input type="date" class="fi2" id="prev-data"></div>
-        <div class="fg"><label class="fl">Quanto va di fretta</label><select class="fs" id="prev-urgenza"><option>Normale</option><option>Entro la settimana</option><option>Urgente</option></select></div>
-      </div>
-      <div class="fg">
-        <label class="fl">Quanto pensavi di spendere</label>
-        <select class="fs" id="prev-budget">
+    <div class="rp-passo">
+      <h2 class="rp-dom" tabindex="-1">Dove sono i lavori?</h2>
+      <div class="fg"><input type="text" class="fi2" id="prev-citta" aria-label="Citt&agrave; o paese" placeholder="Citt&agrave; o paese" required></div>
+      <div class="fg"><label class="fl" for="prev-urgenza">Quanto va di fretta?</label>
+        <div class="rp-chips tre" id="prev-fretta"></div>
+        <select class="fs" id="prev-urgenza"><option>Normale</option><option>Entro la settimana</option><option>Urgente</option></select></div>
+      <button type="button" class="prev-toggle" id="prev-toggle-btn" onclick="togglePrevExtra()">
+        <span>Aggiungi giorno e budget</span>
+        <span class="prev-toggle-freccia" id="prev-toggle-freccia">+</span>
+      </button>
+      <div id="prev-extra" style="display:none"><div class="fr2">
+        <div class="fg"><label class="fl" for="prev-data">Giorno del sopralluogo</label><input type="date" class="fi2" id="prev-data"></div>
+        <div class="fg"><label class="fl" for="prev-budget">Quanto pensi di spendere</label><select class="fs" id="prev-budget">
           <option value="">Non lo so ancora</option>
           <option>Fino a 1.000 &euro;</option>
           <option>1.000 &ndash; 5.000 &euro;</option>
           <option>5.000 &ndash; 15.000 &euro;</option>
           <option>15.000 &ndash; 30.000 &euro;</option>
           <option>Oltre 30.000 &euro;</option>
-        </select>
-        <p class="prev-aiuto">Serve solo a capirci: nessuno ti terr&agrave; legato a questa cifra.</p>
-      </div>
+        </select></div>
+      </div></div>
     </div>
 
-    <!-- ===== 3. I CONTATTI ===== -->
-    <div class="prev-step"><span class="prev-step-n">2</span> Come ti richiamano?</div>
-
-    <div class="fg"><label class="fl">Il tuo nome *</label><input type="text" class="fi2" id="prev-nome" placeholder="Nome e cognome"></div>
-    <div class="fr2">
-      <div class="fg"><label class="fl">Telefono *</label><input type="tel" class="fi2" id="prev-telefono" placeholder="333 123 4567"></div>
-      <div class="fg"><label class="fl">Email *</label><input type="email" class="fi2" id="prev-email" placeholder="nome@esempio.it"></div>
+    <div class="rp-passo">
+      <h2 class="rp-dom" tabindex="-1">Come vuoi essere contattato?</h2>
+      <div class="rp-come" id="prev-come" role="radiogroup" aria-label="Come vuoi essere contattato?">
+        <label><input type="radio" name="prev-contatto" value="telefono"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.3 1.8.6 2.7a2 2 0 0 1-.4 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.5 2.7.6a2 2 0 0 1 1.7 2z"/></svg><span>Telefono</span></label>
+        <label><input type="radio" name="prev-contatto" value="whatsapp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg><span>WhatsApp</span></label>
+        <label><input type="radio" name="prev-contatto" value="email"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg><span>Email</span></label>
+      </div>
+      <div id="prev-dati">
+        <div class="fg"><label class="fl" for="prev-nome">Il tuo nome</label><input type="text" class="fi2" id="prev-nome" autocomplete="name" placeholder="Nome e cognome"></div>
+        <div class="fr2">
+          <div class="fg" id="prev-telefono-riga"><label class="fl" for="prev-telefono">Il tuo numero</label><input type="tel" class="fi2" id="prev-telefono" autocomplete="tel" placeholder="333 123 4567"></div>
+          <div class="fg"><label class="fl" for="prev-email">La tua email</label><input type="email" class="fi2" id="prev-email" autocomplete="email" placeholder="nome@esempio.it"></div>
+        </div>
+      </div>
     </div>
 
     <!-- 26 set 2026 — TOLTA la casella «se l'impresa non risponde entro 48 ore
@@ -1250,10 +1302,10 @@ body .prezzo-box,body .seo-box,body .card,body .nol-card,body .piano-card,body .
          fatto niente, nessuna funzione inoltrava davvero, quindi era una promessa
          falsa; (2) TrovaImpresa e' una vetrina, non fa da intermediario (decisione
          del 5 set). La colonna `condivisibile` resta e si scrive sempre false. -->
-    <div id="prev-msg" style="display:none;padding:12px 14px;border-radius:8px;font-size:14px;line-height:1.5;margin-bottom:12px"></div>
+    <div id="prev-msg" role="alert" style="display:none;padding:12px 14px;border-radius:8px;font-size:16px;line-height:1.5;margin-bottom:12px"></div>
     <button class="btn-sub" onclick="submitPreventivo()"><svg class="ti-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg> Invia richiesta gratuita</button>
-    <p class="prev-aiuto" style="text-align:center;margin-top:12px">Nessun costo, nessun abbonamento, nessuna carta di credito.</p>
-  </div>
+    <p class="rp-fine">Gratis e senza impegno. I tuoi dati li vede solo l&rsquo;impresa.</p>
+  </div></div>
 </div>
 
 <!-- SEZIONE AFFIDA UN INCARICO (full-page, solo professionisti) -->
@@ -1262,17 +1314,51 @@ body .prezzo-box,body .seo-box,body .card,body .nol-card,body .piano-card,body .
     <a class="prev-back" onclick="hideIncarico()">← Torna</a>
     <div class="prev-topbar-title"><svg class="ti-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg> Affida un incarico</div>
   </div>
-  <div class="prev-card">
-    <p class="prev-sub">Nessun impegno: il professionista ti risponde con un preventivo di onorario.</p>
-    <div class="fg"><label class="fl">Prestazione richiesta</label><select class="fs" id="inc-prestazione"><option value="">— Seleziona la prestazione —</option></select></div>
-    <div class="fr2"><div class="fg"><label class="fl">Comune dell'immobile</label><input type="text" class="fi2" id="inc-comune" placeholder="Es. Roma"></div><div class="fg"><label class="fl">Urgenza</label><select class="fs" id="inc-urgenza"><option value="bassa">Nessuna fretta</option><option value="media" selected>Entro qualche settimana</option><option value="alta">Urgente</option></select></div></div>
-    <div class="fg"><label class="fl">Documenti (opzionale)</label><input type="file" class="fi2" id="inc-file" multiple accept=".pdf,.jpg,.jpeg,.png,.dwg,.doc,.docx"><div style="font-size:13px;color:#999;margin-top:4px">Planimetrie, visure, foto… PDF/JPG/PNG/DWG, max 10MB per file.</div></div>
-    <div class="fg"><label class="fl">Note per il professionista</label><textarea class="ft" id="inc-note" placeholder="Descrivi brevemente cosa ti serve..."></textarea></div>
-    <div class="fr2"><div class="fg"><label class="fl">Il tuo nome</label><input type="text" class="fi2" id="inc-nome" placeholder="Nome e cognome"></div><div class="fg"><label class="fl">Telefono</label><input type="tel" class="fi2" id="inc-telefono" placeholder="+39 333 1234567"></div></div>
-    <div class="fg"><label class="fl">Email</label><input type="email" class="fi2" id="inc-email" placeholder="latua@email.it"></div>
-    <div id="inc-msg" style="display:none;padding:10px;border-radius:8px;font-size:13px;margin-bottom:10px"></div>
+  <div class="prev-card"><div class="rp" id="rp-inc">
+
+    <div class="rp-passo">
+      <h2 class="rp-dom" tabindex="-1">Cosa ti serve?</h2>
+      <div class="rp-chips" id="inc-chips"></div>
+      <div class="fg"><label class="fl" for="inc-prestazione">Prestazione</label><select class="fs" id="inc-prestazione"><option value="">Seleziona...</option></select></div>
+    </div>
+
+    <div class="rp-passo">
+      <h2 class="rp-dom" tabindex="-1">Racconta cosa ti serve</h2>
+      <div class="fg"><textarea class="ft" id="inc-note" aria-label="Racconta cosa ti serve" placeholder="Esempio: devo vendere casa e mi serve l&rsquo;APE. Appartamento di 80 mq, terzo piano."></textarea></div>
+      <div class="fg">
+        <label class="rp-file"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/></svg><span>Aggiungi foto o documenti</span><input type="file" id="inc-file" multiple accept=".pdf,.jpg,.jpeg,.png,.dwg,.doc,.docx"></label>
+        <div id="inc-file-lista" style="display:none;margin-top:10px"></div>
+      </div>
+    </div>
+
+    <div class="rp-passo">
+      <h2 class="rp-dom" tabindex="-1">Dov&rsquo;&egrave; l&rsquo;immobile?</h2>
+      <div class="fg"><input type="text" class="fi2" id="inc-comune" aria-label="Comune dell&rsquo;immobile" placeholder="Citt&agrave; o paese"></div>
+      <div class="fg"><label class="fl" for="inc-urgenza">Quanto va di fretta?</label>
+        <div class="rp-chips tre" id="inc-fretta"></div>
+        <select class="fs" id="inc-urgenza"><option value="bassa">Nessuna fretta</option><option value="media" selected>Qualche settimana</option><option value="alta">Urgente</option></select></div>
+    </div>
+
+    <div class="rp-passo">
+      <h2 class="rp-dom" tabindex="-1">Come vuoi essere contattato?</h2>
+      <div class="rp-come" id="inc-come" role="radiogroup" aria-label="Come vuoi essere contattato?">
+        <label><input type="radio" name="inc-contatto" value="telefono"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.3 1.8.6 2.7a2 2 0 0 1-.4 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.5 2.7.6a2 2 0 0 1 1.7 2z"/></svg><span>Telefono</span></label>
+        <label><input type="radio" name="inc-contatto" value="whatsapp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg><span>WhatsApp</span></label>
+        <label><input type="radio" name="inc-contatto" value="email"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg><span>Email</span></label>
+      </div>
+      <div id="inc-dati">
+        <div class="fg"><label class="fl" for="inc-nome">Il tuo nome</label><input type="text" class="fi2" id="inc-nome" autocomplete="name" placeholder="Nome e cognome"></div>
+        <div class="fr2">
+          <div class="fg" id="inc-telefono-riga"><label class="fl" for="inc-telefono">Il tuo numero</label><input type="tel" class="fi2" id="inc-telefono" autocomplete="tel" placeholder="333 123 4567"></div>
+          <div class="fg"><label class="fl" for="inc-email">La tua email</label><input type="email" class="fi2" id="inc-email" autocomplete="email" placeholder="nome@esempio.it"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="inc-msg" role="alert" style="display:none;padding:12px 14px;border-radius:8px;font-size:16px;line-height:1.5;margin-bottom:12px"></div>
     <button class="btn-sub" onclick="submitIncarico()"><svg class="ti-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg> Invia richiesta di incarico</button>
-  </div>
+    <p class="rp-fine">Gratis e senza impegno. I tuoi dati li vede solo il professionista.</p>
+  </div></div>
 </div>
 
 <!-- LIGHTBOX FOTO -->
@@ -1476,7 +1562,7 @@ async function caricaProfilo(id){
     /* la regola del nome, in un posto solo: prima il nome dell'attivita',
        poi quello della persona. Chi la cambia la cambia qui. */
     const nomeDaMostrare=x=>String((x&&x.nome_attivita)||'').trim()||String((x&&x.nome)||'').trim();
-    const d=data[0];window._pianoImpresa=(d.piano||'free').toLowerCase();
+    const d=data[0];window._pianoImpresa=(d.piano||'free').toLowerCase();window._rpMestieri=[d.mestiere].concat(Array.isArray(d.mestieri)?d.mestieri:[]).filter(Boolean);
     /* 13 dic 2026 — EMILIA anche sulla scheda (voluto da Alex): la stessa di TrovaImpresa Studio Web
        (js/emilia-star.js), aiuta il cliente a scrivere la richiesta e riempie il modulo
        «Richiedi preventivo». Niente prezzi, tetti nel server. Non per i professionisti
@@ -1846,7 +1932,7 @@ if(d.logo_url&&d.logo_url!=='/img/logo.png')document.getElementById('avatar-wrap
       document.getElementById('info-mestieri-wrap').style.display='';_infoHasContent=true;
     }
     // Prestazioni (array text[] per professionisti → chip)
-    const prestArr=Array.isArray(d.prestazioni)?d.prestazioni.filter(Boolean):[];window._prestProf=prestArr;window._mestProf=[d.mestiere].concat(Array.isArray(d.mestieri)?d.mestieri:[]).filter(Boolean);
+    const prestArr=Array.isArray(d.prestazioni)?d.prestazioni.filter(Boolean):[];window._prestProf=prestArr;try{window.richiestaPassi&&window.richiestaPassi.tasti();}catch(_){}window._mestProf=[d.mestiere].concat(Array.isArray(d.mestieri)?d.mestieri:[]).filter(Boolean);
     if(prestArr.length){
       const w=document.getElementById('info-prest-wrap');
       if(w){document.getElementById('profile-prest').innerHTML=prestArr.map(v=>`<div class="cat"><span>🛠️</span> ${_esc(v)}</div>`).join('');w.style.display='';_infoHasContent=true;}
@@ -2291,8 +2377,8 @@ function mostraMsg(t,tipo){const m=document.getElementById('rec-msg');m.textCont
    QUESTA funzione: non deve esistere un secondo posto che decide. */
 function apriRichiesta(){ if(window._incaricoProf) showIncarico(); else showPreventivo(); }
 function _navTorna(aperto,chiudi){var nb=document.getElementById('nav-back');if(!nb)return;if(aperto){nb.dataset.hrefOrig=nb.dataset.hrefOrig||nb.getAttribute('href')||'';nb.dataset.testoOrig=nb.dataset.testoOrig||nb.textContent;nb.textContent='← Torna alla scheda';nb.removeAttribute('href');nb.onclick=function(e){e.preventDefault();chiudi();};}else{if(nb.dataset.hrefOrig)nb.setAttribute('href',nb.dataset.hrefOrig);if(nb.dataset.testoOrig)nb.textContent=nb.dataset.testoOrig;nb.onclick=null;}}
-function showPreventivo(){_navTorna(true,hidePreventivo);document.getElementById('profilo-view').style.display='none';document.getElementById('sec-preventivo').classList.add('open');window.scrollTo(0,0);try{precompilaCittaPreventivo();}catch(_){}var _cb=document.getElementById('cta-bar-mobile');if(_cb)_cb.style.display='none';}
-function hidePreventivo(){_navTorna(false);document.getElementById('sec-preventivo').classList.remove('open');document.getElementById('profilo-view').style.display='';window.scrollTo(0,0);var _cb=document.getElementById('cta-bar-mobile');if(_cb)_cb.style.display='';}
+function showPreventivo(){_navTorna(true,hidePreventivo);document.getElementById('profilo-view').style.display='none';document.getElementById('sec-preventivo').classList.add('open');window.scrollTo(0,0);try{precompilaCittaPreventivo();}catch(_){}try{window.richiestaPassi&&window.richiestaPassi.apri('prev');}catch(_){}var _cb=document.getElementById('cta-bar-mobile');if(_cb)_cb.style.display='none';}
+function hidePreventivo(){_navTorna(false);try{window.richiestaPassi&&window.richiestaPassi.chiudi();}catch(_){}document.getElementById('sec-preventivo').classList.remove('open');document.getElementById('profilo-view').style.display='';window.scrollTo(0,0);var _cb=document.getElementById('cta-bar-mobile');if(_cb)_cb.style.display='';}
 
 // === AFFIDA UN INCARICO (solo professionisti) ===
 const PRESTAZIONI_CATALOGO={
@@ -2315,12 +2401,12 @@ function popolaIncPrestazioni(){const sel=document.getElementById('inc-prestazio
     lista.forEach(g=>{const v=T.gruppi[g].filter(p=>!gia[p.toLowerCase()]);if(v.length)html+=`<optgroup label="${esc(g)}">${v.map(opt).join('')}</optgroup>`;});}
   else{html+=Object.keys(PRESTAZIONI_CATALOGO).map(cat=>`<optgroup label="${cat}">${PRESTAZIONI_CATALOGO[cat].map(opt).join('')}</optgroup>`).join('');}
   sel.insertAdjacentHTML('beforeend',html);sel.dataset.done='1';}
-function showIncarico(){_navTorna(true,hideIncarico);popolaIncPrestazioni();document.getElementById('profilo-view').style.display='none';document.getElementById('sec-incarico').classList.add('open');window.scrollTo(0,0);var _cb=document.getElementById('cta-bar-mobile');if(_cb)_cb.style.display='none';}
-function hideIncarico(){_navTorna(false);document.getElementById('sec-incarico').classList.remove('open');document.getElementById('profilo-view').style.display='';window.scrollTo(0,0);var _cb=document.getElementById('cta-bar-mobile');if(_cb)_cb.style.display='';}
+function showIncarico(){_navTorna(true,hideIncarico);popolaIncPrestazioni();try{window.richiestaPassi&&window.richiestaPassi.apri('inc');}catch(_){}document.getElementById('profilo-view').style.display='none';document.getElementById('sec-incarico').classList.add('open');window.scrollTo(0,0);var _cb=document.getElementById('cta-bar-mobile');if(_cb)_cb.style.display='none';}
+function hideIncarico(){_navTorna(false);try{window.richiestaPassi&&window.richiestaPassi.chiudi();}catch(_){}document.getElementById('sec-incarico').classList.remove('open');document.getElementById('profilo-view').style.display='';window.scrollTo(0,0);var _cb=document.getElementById('cta-bar-mobile');if(_cb)_cb.style.display='';}
 async function submitIncarico(){
   const prof=window._incaricoProf;
   const me=document.getElementById('inc-msg');const btn=document.querySelector('#sec-incarico .btn-sub');
-  const setMsg=(t,ok)=>{me.textContent=t;me.style.cssText='display:block;padding:10px;border-radius:8px;font-size:13px;margin-bottom:10px;'+(ok?'background:#eafaf0;color:#1e7e34;':'background:#fff0f0;color:#c0392b;');};
+  const setMsg=(t,ok)=>{me.textContent=t;me.style.cssText='display:block;padding:12px 14px;border-radius:8px;font-size:16px;line-height:1.5;margin-bottom:12px;'+(ok?'background:#eafaf0;color:#1e7e34;':'background:#fff0f0;color:#c0392b;');};
   if(!prof){setMsg('Errore: professionista non identificato. Ricarica la pagina.',false);return;}
   const prestazione=document.getElementById('inc-prestazione').value;
   const comune=document.getElementById('inc-comune').value.trim();
@@ -2329,8 +2415,10 @@ async function submitIncarico(){
   const nome=document.getElementById('inc-nome').value.trim();
   const telefono=document.getElementById('inc-telefono').value.trim();
   const email=document.getElementById('inc-email').value.trim();
-  if(!prestazione||!comune||!nome||!telefono){setMsg('Compila prestazione, comune, nome e telefono.',false);return;}
-  if(tiHaLink(note)||tiHaLink(nome)){setMsg('Per sicurezza su TrovaImpresa non si possono mandare link. Togli il link e scrivi a parole: i documenti puoi allegarli qui.',false);return;}
+  document.querySelectorAll('#sec-incarico .errore').forEach(function(el){el.classList.remove('errore');});
+  const contatto=contattoScelto('inc');
+  const male=controllaRichiesta('inc');
+  if(male){try{window.richiestaPassi&&window.richiestaPassi.mostra(male[1]);}catch(_){}setMsg(male[0],false);var _el=document.getElementById(male[1]);if(_el){_el.classList.add('errore');try{_el.focus({preventScroll:true});}catch(_){}}return;}
   if(!sc){setMsg(_senzaLibreria(),false);return;}
   btn.disabled=true;btn.textContent='⏳ Invio...';
   try{
@@ -2338,7 +2426,9 @@ async function submitIncarico(){
     const documenti=[];
     for(const f of files){if(f.size>10*1024*1024)throw new Error('Il file "'+f.name+'" supera i 10MB.');const safe=f.name.replace(/[^a-zA-Z0-9._-]/g,'_');const path=`${prof.id}/${Date.now()}_${safe}`;const {error:up}=await sc.storage.from('documenti-incarichi').upload(path,f,{contentType:f.type||'application/octet-stream'});if(up)throw new Error('Upload documento fallito: '+up.message);documenti.push(path);}
     let richiedente_user_id=null;try{const {data:{user}}=await sc.auth.getUser();if(user)richiedente_user_id=user.id;}catch(e){}
-    const {error}=await sc.from('incarichi_richieste').insert({professionista_id:prof.id,richiedente_user_id,nome,email:email||null,telefono,prestazione,comune,urgenza,note:note||null,documenti});
+    const rigaInc={professionista_id:prof.id,richiedente_user_id,nome,email:email||null,telefono,prestazione,comune,urgenza,note:note||null,documenti,contatto:contatto||null};
+    let {error}=await sc.from('incarichi_richieste').insert(rigaInc);
+    if(error && /contatto/i.test(error.message||'') && error.code!=='TI001'){ delete rigaInc.contatto; const r3=await sc.from('incarichi_richieste').insert(rigaInc); error=r3.error; }
     if(error)throw error;
     /* AGOSTO 2026 — Doppio avviso anche per gli incarichi.
        Aveva lo stesso difetto delle richieste di preventivo: la richiesta finiva
@@ -2367,6 +2457,7 @@ async function submitIncarico(){
       ? '✅ Richiesta arrivata. Ti abbiamo mandato un\u2019email a '+email+' con il link per seguire la risposta. Se entro 2 giorni non risponde, ti mandiamo altri professionisti della tua zona.'
       : '✅ Richiesta arrivata. Il professionista ti contatterà al telefono.',true);
     btn.textContent='✅ Inviata';
+    var _ind=document.querySelector('#sec-incarico .rp-indietro');if(_ind)_ind.style.display='none';
   }catch(e){setMsg('❌ '+e.message,false);btn.disabled=false;btn.textContent='📋 Invia richiesta di incarico';}
 }
 
@@ -2392,6 +2483,7 @@ function mostraRichiestaArrivata(email){
     Array.prototype.forEach.call(sez.children,function(c){ c.style.display=c.getAttribute('data-prima-display')||''; c.removeAttribute('data-prima-display'); });
     ['prev-descrizione','prev-nome','prev-telefono','prev-email'].forEach(function(i){ var e=document.getElementById(i); if(e) e.value=''; });
     var me=document.getElementById('prev-msg'); if(me){ me.textContent=''; me.style.display='none'; }
+    try{window.richiestaPassi&&window.richiestaPassi.daCapo('prev');}catch(_){}
     var bt=document.querySelector('.btn-sub'); if(bt){ bt.disabled=false; if(window._btnSubHtml) bt.innerHTML=window._btnSubHtml; }
     hidePreventivo();
   };
@@ -2425,6 +2517,30 @@ function tiHaLink(t){ /* 9 nov 2026: stessa regola del database (testo_ha_link) 
   if(/\b[A-Za-z0-9-]{2,}\.(com|it|net|org|eu|ly|xyz|top|info|link|app|site|online|shop|click|ru|cn|biz|store|live|gl|tk|ml|ga|cf|gq|ws|cc)\b/.test(s)) return true;
   return /\b[A-Za-z0-9-]{2,}\.(io|me|co|to)\//.test(s);
 }
+/* 24 dic 2026 — I CONTROLLI DEI DUE MODULI, in un posto solo: li usano «Avanti»
+   (js/richiesta-passi.js, solo i campi del passo) e l'invio (tutti).
+   Torna [messaggio, id del campo] oppure null. Chi sceglie «Email» il telefono non lo deve dare. */
+function contattoScelto(pre){var r=document.querySelector('input[name="'+pre+'-contatto"]:checked');return r?r.value:'';}
+function controllaRichiesta(pre,dentro){
+  var inc=pre==='inc', v=function(i){var e=document.getElementById(i);return e?String(e.value||'').trim():'';}, c=contattoScelto(pre);
+  var LINK='Per sicurezza su TrovaImpresa non si possono mandare link. Togli il link e descrivi il lavoro a parole: le foto puoi allegarle con «Aggiungi foto o documenti».';
+  var lav=inc?'inc-prestazione':'prev-categoria', des=inc?'inc-note':'prev-descrizione', dove=inc?'inc-comune':'prev-citta';
+  var tel=v(pre+'-telefono'), em=v(pre+'-email'), nome=v(pre+'-nome');
+  var regole=[
+    [!v(lav), inc?'Scegli la prestazione che ti serve.':'Scegli che tipo di lavoro ti serve.', lav],
+    [tiHaLink(v(des)), LINK, des],
+    [!v(dove), inc?'Scrivi in che città o paese è l’immobile.':'Scrivi in che città o paese sono i lavori.', dove],
+    [!c, 'Scegli come vuoi essere contattato.', pre+'-come'],
+    [!nome, 'Scrivi il tuo nome.', pre+'-nome'],
+    [tiHaLink(nome), LINK, pre+'-nome'],
+    [c!=='email'&&!tel, c==='whatsapp'?'Scrivi il numero di WhatsApp.':'Scrivi il numero dove vuoi essere chiamato.', pre+'-telefono'],
+    [tel&&tel.replace(/[^0-9]/g,'').length<8, 'Il numero di telefono sembra incompleto. Controllalo.', pre+'-telefono'],
+    [!em, 'Scrivi la tua email: ci arriva la copia della richiesta.', pre+'-email'],
+    [!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em), 'L\'email non sembra scritta bene. Controllala.', pre+'-email']
+  ];
+  for(var i=0;i<regole.length;i++) if(regole[i][0]&&(!dentro||dentro.querySelector('#'+regole[i][2]))) return [regole[i][1],regole[i][2]];
+  return null;
+}
 async function submitPreventivo(){
   const nome=document.getElementById('prev-nome').value.trim();const email=document.getElementById('prev-email').value.trim();
   const citta=document.getElementById('prev-citta').value.trim();
@@ -2439,20 +2555,15 @@ async function submitPreventivo(){
   /* --- Controllo dei campi, con il campo sbagliato evidenziato in rosso --- */
   document.querySelectorAll('#sec-preventivo .errore').forEach(function(el){el.classList.remove('errore');});
   function stop(msg, id){
+    try{window.richiestaPassi&&window.richiestaPassi.mostra(id);}catch(_){}   /* il campo sbagliato sta in un altro passo */
     me.textContent=msg;
-    me.style.cssText='display:block;padding:12px 14px;border-radius:8px;font-size:14px;line-height:1.5;margin-bottom:12px;background:#fff0f0;color:#c0392b;';
+    me.style.cssText='display:block;padding:12px 14px;border-radius:8px;font-size:16px;line-height:1.5;margin-bottom:12px;background:#fff0f0;color:#c0392b;';
     var el=document.getElementById(id);
     if(el){ el.classList.add('errore'); try{ el.scrollIntoView({behavior:'smooth',block:'center'}); el.focus({preventScroll:true}); }catch(_){} }
   }
-  if(!categoria)  return stop('Scegli che tipo di lavoro ti serve.','prev-categoria');
-  if(!citta)      return stop('Scrivi in che città o paese sono i lavori.','prev-citta');
-  if(!nome)       return stop('Scrivi il tuo nome, così sanno chi richiamare.','prev-nome');
-  if(!telefonoV)  return stop('Serve un numero di telefono: le imprese richiamano quasi sempre.','prev-telefono');
-  if(telefonoV.replace(/[^0-9]/g,'').length<8) return stop('Il numero di telefono sembra incompleto. Controllalo.','prev-telefono');
-  if(!email)      return stop('Scrivi la tua email: ci arriva la copia della richiesta.','prev-email');
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return stop('L\'email non sembra scritta bene. Controllala.','prev-email');
-  if(tiHaLink(document.getElementById('prev-descrizione').value)) return stop('Per sicurezza su TrovaImpresa non si possono mandare link. Togli il link e descrivi il lavoro a parole: le foto puoi allegarle in «Aggiungi altri dettagli».','prev-descrizione');
-  if(tiHaLink(nome)) return stop('Per sicurezza su TrovaImpresa non si possono mandare link. Togli il link e descrivi il lavoro a parole: le foto puoi allegarle in «Aggiungi altri dettagli».','prev-nome');
+  const contatto=contattoScelto('prev');
+  const male=controllaRichiesta('prev');
+  if(male) return stop(male[0],male[1]);
   if(!sc) return stop(_senzaLibreria());
 
   btn.disabled=true;btn.textContent='⏳ Invio...';
@@ -2481,12 +2592,14 @@ async function submitPreventivo(){
     const descrizione=document.getElementById('prev-descrizione').value.trim();
     /* tipo_lavoro e categoria_lavoro sono due colonne diverse: il pannello mostra
        "Lavoro" leggendo tipo_lavoro, che il form non riempiva mai (restava "—"). */
-    const riga={impresa_id:iid,nome,email,telefono,citta,categoria_lavoro:categoria,tipo_lavoro:categoria,descrizione,data_preferita:dataPreferita||null,urgenza:urgenza||null,budget:budget||null,foto:null,created_at:new Date().toISOString()};
+    const riga={impresa_id:iid,nome,email,telefono,citta,categoria_lavoro:categoria,tipo_lavoro:categoria,descrizione,data_preferita:dataPreferita||null,urgenza:urgenza||null,budget:budget||null,foto:null,contatto:contatto||null,created_at:new Date().toISOString()};
     /* La colonna "condivisibile" potrebbe non esistere nel database: se manca,
        PostgREST risponde 400 e la richiesta andava persa. Ora si riprova senza,
        cosi' la richiesta del cliente arriva comunque. */
     const condivisibile=false;
     let {error}=await sc.from('preventivi').insert(Object.assign({condivisibile,allegati},riga));
+    /* 24 dic 2026: se la colonna «contatto» mancasse, la richiesta parte lo stesso */
+    if(error && /contatto/i.test(error.message||'') && error.code!=='TI001'){ delete riga.contatto; const r3=await sc.from('preventivi').insert(Object.assign({condivisibile,allegati},riga)); error=r3.error; }
     if(error && /condivisibile|allegati/i.test(error.message||'')){
       const rip2=await sc.from('preventivi').insert(Object.assign({condivisibile},riga));
       error=rip2.error;
@@ -2524,7 +2637,7 @@ async function submitPreventivo(){
        2 giorni). Prima: «Richiesta inviata!» a 13 px per 2 secondi, poi spariva. */
     btn.textContent='✅ Inviato';
     mostraRichiestaArrivata(email);
-  }catch(e){me.textContent=(e&&e.code==='TI001')?'Per sicurezza su TrovaImpresa non si possono mandare link. Togli il link e descrivi il lavoro a parole: le foto puoi allegarle in «Aggiungi altri dettagli».':'Errore: '+e.message;me.style.cssText='display:block;padding:10px;border-radius:8px;font-size:13px;margin-bottom:10px;background:#fff0f0;color:#c0392b;';btn.disabled=false;btn.textContent='📋 Invia richiesta gratuita'}
+  }catch(e){me.textContent=(e&&e.code==='TI001')?'Per sicurezza su TrovaImpresa non si possono mandare link. Togli il link e descrivi il lavoro a parole: le foto puoi allegarle con «Aggiungi foto o documenti».':'Errore: '+e.message;me.style.cssText='display:block;padding:10px;border-radius:8px;font-size:13px;margin-bottom:10px;background:#fff0f0;color:#c0392b;';btn.disabled=false;btn.textContent='📋 Invia richiesta gratuita'}
 }
 
 /* ===== ALLEGATI DELLA RICHIESTA DI PREVENTIVO (4 settembre 2026) ===== */
@@ -3053,6 +3166,7 @@ document.addEventListener('DOMContentLoaded',function(){
   <a class="cbm-wa" id="cta-bar-wa" href="#" target="_blank" rel="noopener" style="display:none"><svg class="ti-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg> WhatsApp</a>
   <a class="cbm-prev" id="cta-bar-prev" onclick="apriRichiesta()"><svg class="ti-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg> Preventivo</a>
 </div>
+<script src="/js/richiesta-passi.js?v=1"></script>
 <script src="/js/emilia-richiesta.js?v=1"></script>
 <script src="/js/convenzioni.js"></script>
 <script src="/js/app-invito.js" defer></script>

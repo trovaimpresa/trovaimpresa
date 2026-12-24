@@ -88,7 +88,9 @@ async function caricaContattoSbloccato(prevId) {
     if (/^(39)?0/.test(telPulito)) telPulito = '';
     const waUrl = telPulito ? `https://wa.me/${telPulito}` : '';
     const el = document.getElementById('ric-contatto');
-    if (el) el.innerHTML = `<span class="ric-key">Contatto:</span><span>${c.email || '—'} · ${c.telefono || '—'}${waUrl ? ` &nbsp;<a href="${waUrl}" target="_blank" style="background:#25d366;color:white;padding:6px 12px;border-radius:8px;text-decoration:none;font-size:15px;font-weight:700">📱 WhatsApp</a>` : ''}</span>`;
+    /* 24 dic 2026: come vuole essere contattato, scelto dal cliente nel modulo */
+    const _come = { telefono: 'Telefono', whatsapp: 'WhatsApp', email: 'Email' }[(typeof preventivoCorrente !== 'undefined' && preventivoCorrente && preventivoCorrente.contatto) || ''];
+    if (el) el.innerHTML = `<span class="ric-key">Contatto:</span><span>${_come ? `<b>Contatto preferito: ${_come}</b><br>` : ''}${c.email || '—'} · ${c.telefono || '—'}${waUrl ? ` &nbsp;<a href="${waUrl}" target="_blank" style="background:#25d366;color:white;padding:6px 12px;border-radius:8px;text-decoration:none;font-size:15px;font-weight:700">📱 WhatsApp</a>` : ''}</span>`;
   } catch (e) {
     const el = document.getElementById('ric-contatto');
     if (el) el.innerHTML = `<span class="ric-key">Contatto:</span><span>⚠️ Errore nel caricamento, riprova</span>`;

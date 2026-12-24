@@ -25,6 +25,7 @@ function esc(s) {
   return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
+const COME = { telefono: 'Telefono', whatsapp: 'WhatsApp', email: 'Email' };
 function campi(tab, r) {
   if (!r) return null;
   const inc = tab === 'incarichi_richieste';
@@ -38,6 +39,7 @@ function campi(tab, r) {
     created_at: r.created_at, risposta: r.risposta || '', risposta_at: r.risposta_at,
     token: r.token_cliente, conv: r.chat_conv || null,
     arrivata: r.arrivata_inviata_at, alternative: r.alternative_inviate_at,
+    contatto: COME[r.contatto] || '',   /* 24 dic 2026: contatto preferito dal cliente */
     esito: r.esito || null   /* 24 dic 2026: parlato / non_posso */
   };
 }

@@ -106,6 +106,7 @@
         ${riga("Nome",[r.nome,r.cognome].filter(Boolean).join(" "))}
         ${riga(r._inc?"Comune dell'immobile":"Città",r.citta)}
         ${riga("Indirizzo",r.via)}
+        ${DS_COME[r.contatto]?`<div class="field"><label>Contatto preferito</label><div style="font-size:20px;font-weight:800;color:#0a2a4d;background:#e8f1ff;border-radius:10px;padding:10px 14px">${DS_COME[r.contatto]}</div></div>`:""}
         <div class="field"><label>Contatti</label>
           <div id="ds-contatti">
             <button class="btn" type="button" data-action="ds-contatti" data-id="${esc(String(r.id))}">Mostra email e telefono</button>

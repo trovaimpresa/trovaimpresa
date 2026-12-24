@@ -8,6 +8,8 @@
    richiestaEsito.disegna(card, o) con o:
      tab ('preventivi' | 'incarichi_richieste'), id, nome, stato, quando (arrivo),
      esitoIl, avvisato, dalSito (arrivata dal sito dell'impresa: niente altre imprese),
+     contatto ('telefono' | 'whatsapp' | 'email', come vuole essere contattato),
+     recapiti() -> { telefono, email } (solo quando si tocca il tasto),
      rispondi(), emilia() (facoltativa), chiudi(), riapri(), dopo(esito, risposta) */
 (function () {
   if (window.richiestaEsito) return;
@@ -26,6 +28,10 @@
     '.re-sotto b{color:#9a3412}',
     '.re-link{background:none;border:0;color:#0a2a4d;font:700 16px system-ui,sans-serif;padding:8px 0;text-decoration:underline;cursor:pointer}',
     '.re-link.viola{color:#6b2c91}',
+    '.re-come{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:14px;padding:12px 16px;border-radius:12px;background:#e8f1ff;color:#0a2a4d;font-size:19px;line-height:1.35}',
+    '.re-come span{flex:1 1 220px}',
+    '.re-come button{min-height:52px;border:0;border-radius:12px;padding:8px 20px;background:#0a2a4d;color:#fff;font:800 18px/1.2 "DM Sans",system-ui,sans-serif;cursor:pointer}',
+    '.re-come button.wa{background:#167c3f}',
     '.re-riga{display:flex;align-items:center;gap:10px;margin-top:14px;background:#eef2f7;color:#0a2a4d;border-radius:12px;padding:12px 16px;font-weight:700;font-size:18px;line-height:1.35}',
     '.re-riga.ok{background:#eaf6ee;color:#14532d}',
     '.re-riga .re-link{margin-left:auto;color:inherit;white-space:nowrap}',
@@ -72,9 +78,42 @@
     } catch (e) { return { ok: false, errore: 'Non sono riuscito a salvare. Controlla la rete e riprova.' }; }
   }
 
+  /* COME VUOLE ESSERE CONTATTATO (24 dic 2026, lo sceglie il cliente nel modulo) */
+  var COME = { telefono: 'Telefono', whatsapp: 'WhatsApp', email: 'Email' };
+  /* stessa regola di dsTelWa (gestionale): un fisso non ha WhatsApp, un 3… prende il 39 */
+  function numeroWa(t) {
+    var raw = String(t || '').trim(), d = raw.replace(/\D/g, '');
+    if (/^(\+|00)/.test(raw)) d = d.replace(/^00/, '');
+    else if (!/^393\d{8,9}$/.test(d) && /^3/.test(d)) d = '39' + d;
+    return (!d || /^(39)?0/.test(d)) ? '' : d;
+  }
+  function come(card, o) {
+    var v = card.querySelector('.re-come'); if (v) v.remove();
+    if (!COME[o.contatto] || o.stato === 'chiusa' || o.stato === 'non_posso') return;
+    var r = document.createElement('div'); r.className = 're-come';
+    r.innerHTML = '<span>Contatto preferito: <b>' + COME[o.contatto] + '</b></span>'
+      + (o.contatto === 'email' || !o.recapiti ? '' : '<button type="button"' + (o.contatto === 'whatsapp' ? ' class="wa">Apri WhatsApp' : '>Chiama') + '</button>');
+    r.addEventListener('click', function (e) { e.stopPropagation(); });
+    var b = r.querySelector('button');
+    if (b) b.addEventListener('click', async function () {
+      /* la finestra si apre subito, se no il browser la blocca; il numero arriva dopo */
+      var w = o.contatto === 'whatsapp' ? window.open('', '_blank') : null, tel = '';
+      b.disabled = true;
+      try { tel = String(((await o.recapiti()) || {}).telefono || '').trim(); } catch (e) {}
+      b.disabled = false;
+      var wa = numeroWa(tel), url = o.contatto === 'whatsapp' && wa ? 'https://wa.me/' + wa : '';
+      if (!tel) { if (w) w.close(); alert('Non riesco a leggere il numero. Riprova.'); return; }
+      r.querySelector('span').innerHTML = 'Contatto preferito: <b>' + COME[o.contatto] + '</b> · <b>' + esc(tel) + '</b>';
+      if (url) { if (w) w.location.href = url; else location.href = url; }
+      else { if (w) w.close(); location.href = 'tel:' + tel.replace(/[^\d+]/g, ''); }
+    });
+    var box = card.querySelector('.re-box'); card.insertBefore(r, box);
+  }
+
   function disegna(card, o) {
     var box = card.querySelector('.re-box');
     if (!box) { box = document.createElement('div'); box.className = 're-box'; card.appendChild(box); box.addEventListener('click', function (e) { e.stopPropagation(); }); }
+    come(card, o);
     var chi = esc(o.nome || 'il cliente');
     function su(cls, fn) { var b = box.querySelector(cls); if (b) b.addEventListener('click', fn); }
     async function manda(esito) {
@@ -118,5 +157,5 @@
     su('.re-a', o.apri || o.rispondi); su('.re-c', o.chiudi);
   }
 
-  window.richiestaEsito = { disegna: disegna, salva: salva };
+  window.richiestaEsito = { disegna: disegna, salva: salva, come: COME };
 })();
