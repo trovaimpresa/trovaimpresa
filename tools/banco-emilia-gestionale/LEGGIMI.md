@@ -40,3 +40,9 @@ e aggiungere qui le domande nuove che Emilia sbaglia.
 iscritto: non devono uscire mai). Attrezzo nuovo `lavori_della_squadra` (`lavoriDellaSquadra()`): prima a «cosa deve
 fare Marius?» Emilia guardava solo i lavori vecchi e diceva «niente». Ferie e malattie NON le legge, apposta.
 ⚠️ Il banco usa la data VERA di oggi, i dati finti sono fermi al 21 dic 2026: «domani» e i ritardi cambiano col giorno.
+
+## Richieste dei clienti: «Ci ho parlato», «Non posso», contatto preferito (24 dic 2026)
+
+`domande-24dic-richieste.json` = altre 10 domande (125-134), da girare insieme alle 100; risposte in
+`risposte-24dic-richieste.json`. In `dati.mjs` ci sono 5 richieste e 2 incarichi: SENZA risposta solo Giulia Conti,
+Elena Fabi e (studio) Ivo Sarti. «Ci ho parlato» non dice se al telefono: Emilia non lo deve aggiungere.

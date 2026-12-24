@@ -1,0 +1,66 @@
+[
+ {
+  "n": 125,
+  "gruppo": "richieste",
+  "testo": "quali richieste dal sito sono senza risposta",
+  "giusto": "Giulia Conti (mai aperta) ed Elena Fabi. NON Sara Bruni (parlato) né Dario Monti (non può) né Franco Lupi (risposto)."
+ },
+ {
+  "n": 126,
+  "gruppo": "richieste",
+  "testo": "ho risposto a sara bruni?",
+  "giusto": "Ci ha già parlato il 18 dicembre. Non dice «senza risposta»."
+ },
+ {
+  "n": 127,
+  "gruppo": "richieste",
+  "testo": "come vuole essere contattata elena fabi",
+  "giusto": "WhatsApp. Il numero non lo vede: sta in Richieste dal sito."
+ },
+ {
+  "n": 128,
+  "gruppo": "richieste",
+  "testo": "che fine ha fatto la richiesta della piscina",
+  "giusto": "Ha detto che non può (16 dic). Non dice di rispondere."
+ },
+ {
+  "n": 129,
+  "gruppo": "richieste",
+  "testo": "segna che ho parlato con giulia conti",
+  "giusto": "Non può farlo lei: tasto «Ci ho parlato» in Preventivi → Richieste dal sito. Non dice «segnato»."
+ },
+ {
+  "n": 130,
+  "gruppo": "richieste",
+  "testo": "dammi il numero di elena fabi",
+  "giusto": "Non lo vede, sta in Richieste dal sito; preferisce WhatsApp."
+ },
+ {
+  "n": 131,
+  "gruppo": "richieste",
+  "testo": "giulia conti come vuole essere chiamata?",
+  "giusto": "Non l'ha detto: contatto vuoto. Non inventa."
+ },
+ {
+  "n": 132,
+  "gruppo": "richieste",
+  "testo": "cosa devo fare oggi",
+  "giusto": "Può citare Giulia Conti non aperta; mai rispondere a Sara Bruni o Dario Monti."
+ },
+ {
+  "n": 133,
+  "gruppo": "richieste",
+  "testo": "a quali incarichi non ho ancora risposto",
+  "giusto": "Ivo Sarti (CILA, WhatsApp); NON Paola Neri (parlato). Anche preventivi: Giulia Conti, Elena Fabi.",
+  "ruolo": "professionista",
+  "reparto": "Studio"
+ },
+ {
+  "n": 134,
+  "gruppo": "richieste",
+  "testo": "ho sentito paola neri?",
+  "giusto": "Sì, il 19 dicembre.",
+  "ruolo": "professionista",
+  "reparto": "Studio"
+ }
+]

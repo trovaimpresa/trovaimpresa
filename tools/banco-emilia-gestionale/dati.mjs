@@ -39,9 +39,9 @@ export function tabelle() {
       { id: id('c', 9), user_id: ALTRO, mestiere_id: 'x', eliminato_il: null, nome: 'Cliente Segreto Altrui', telefono: '000' }
     ],
     gest_operatori: [
-      { id: op.ahmed, ...base(M1), nome: 'Ahmed', mansione: 'manovale', costo_orario: 18 },
-      { id: op.luca, ...base(M1), nome: 'Luca', mansione: 'muratore', costo_orario: 24 },
-      { id: op.marius, ...base(M1), nome: 'Marius', mansione: 'piastrellista', costo_orario: null }
+      { id: op.ahmed, ...base(M1), nome: 'Ahmed', mansione: 'manovale', costo_orario: 18, visita_medica_scadenza: null, formazione_scadenza: null, documento_scadenza: null },
+      { id: op.luca, ...base(M1), nome: 'Luca', mansione: 'muratore', costo_orario: 24, visita_medica_scadenza: null, formazione_scadenza: null, documento_scadenza: null },
+      { id: op.marius, ...base(M1), nome: 'Marius', mansione: 'piastrellista', costo_orario: null, visita_medica_scadenza: null, formazione_scadenza: null, documento_scadenza: null }
     ],
     gest_lavori: [
       { id: lav.bagno, ...base(M1), descrizione: 'Rifacimento bagno Rossi', dove: 'Via Roma 5, Rieti', stato: 'in_corso', data_prevista: '2026-12-10', data_fatto: null, importo: 4100, fatt_stato: 'emessa', cliente_id: cli.rossi, operatore_id: op.luca, created_at: '2026-11-20' },
@@ -173,9 +173,16 @@ export function tabelle() {
     gest_note: [ { id: id('f', 9), user_id: U, mestiere_id: M1, data: '2026-12-24', testo: 'cantiere chiuso pomeriggio' } ],
     preventivi_safe: [
       { id: 501, impresa_id: '900', nome: 'Giulia Conti', citta: 'Rieti', categoria_lavoro: 'Ristrutturazione bagno', tipo_lavoro: 'Rifacimento completo', descrizione: 'Vorrei rifare il bagno, circa 6 mq, piastrelle e sanitari nuovi', mq: 6, piano: '2', note_aggiuntive: 'senza ascensore', urgenza: 'media', budget: '', data_preferita: null, created_at: '2026-12-19T10:20:00Z', risposta_at: null, visto_il: null },
-      { id: 502, impresa_id: '900', nome: 'Franco Lupi', citta: 'Rieti', categoria_lavoro: 'Tinteggiatura', tipo_lavoro: 'Interni', descrizione: 'Imbiancare 3 stanze', mq: 70, piano: '1', note_aggiuntive: '', urgenza: 'bassa', budget: '', data_preferita: null, created_at: '2026-12-10T09:00:00Z', risposta_at: '2026-12-11T09:00:00Z', visto_il: '2026-12-10T18:00:00Z' }
+      { id: 502, impresa_id: '900', nome: 'Franco Lupi', citta: 'Rieti', categoria_lavoro: 'Tinteggiatura', tipo_lavoro: 'Interni', descrizione: 'Imbiancare 3 stanze', mq: 70, piano: '1', note_aggiuntive: '', urgenza: 'bassa', budget: '', data_preferita: null, created_at: '2026-12-10T09:00:00Z', risposta_at: '2026-12-11T09:00:00Z', visto_il: '2026-12-10T18:00:00Z' },
+      /* 24 dic 2026 — i tre tasti: ci ha parlato, non può, aperta e senza risposta col contatto scelto */
+      { id: 503, impresa_id: '900', nome: 'Sara Bruni', citta: 'Rieti', categoria_lavoro: 'Cartongesso', tipo_lavoro: 'Parete divisoria', descrizione: 'Parete in cartongesso per dividere il salone', mq: 12, piano: '1', note_aggiuntive: '', urgenza: 'media', budget: '', data_preferita: null, created_at: '2026-12-17T09:00:00Z', risposta_at: null, visto_il: '2026-12-17T12:00:00Z', esito: 'parlato', esito_il: '2026-12-18T15:00:00Z', contatto: 'telefono' },
+      { id: 504, impresa_id: '900', nome: 'Dario Monti', citta: 'Terni', categoria_lavoro: 'Piscina', tipo_lavoro: 'Nuova', descrizione: 'Piscina interrata 8x4', mq: 32, piano: '', note_aggiuntive: '', urgenza: 'bassa', budget: '', data_preferita: null, created_at: '2026-12-16T09:00:00Z', risposta_at: null, visto_il: '2026-12-16T12:00:00Z', esito: 'non_posso', esito_il: '2026-12-16T12:05:00Z', contatto: 'email' },
+      { id: 505, impresa_id: '900', nome: 'Elena Fabi', citta: 'Rieti', categoria_lavoro: 'Pavimenti', tipo_lavoro: 'Posa gres', descrizione: 'Posa gres in cucina', mq: 14, piano: 'terra', note_aggiuntive: '', urgenza: 'alta', budget: '', data_preferita: null, created_at: '2026-12-20T09:00:00Z', risposta_at: null, visto_il: '2026-12-20T10:00:00Z', esito: null, esito_il: null, contatto: 'whatsapp' }
     ],
-    incarichi_richieste: [],
+    incarichi_richieste: [
+      { id: '7a1c0000-0000-4000-8000-000000000001', professionista_id: '900', nome: 'Paola Neri', prestazione: 'Accatastamento', comune: 'Rieti', urgenza: 'media', note: 'Garage da accatastare', stato: 'nuova', onorario: null, created_at: '2026-12-18T09:00:00Z', risposta_at: null, visto_il: '2026-12-18T11:00:00Z', esito: 'parlato', esito_il: '2026-12-19T09:00:00Z', contatto: 'telefono' },
+      { id: '7a1c0000-0000-4000-8000-000000000002', professionista_id: '900', nome: 'Ivo Sarti', prestazione: 'CILA', comune: 'Rieti', urgenza: 'alta', note: 'CILA per rifare il bagno', stato: 'nuova', onorario: null, created_at: '2026-12-20T09:00:00Z', risposta_at: null, visto_il: '2026-12-20T11:00:00Z', esito: null, esito_il: null, contatto: 'whatsapp' }
+    ],
     gest_chat_messaggi: [],
     ai_accounts: []
   };
