@@ -95,7 +95,7 @@ def apri(pw, html, larg=375, invia=False):
     m['fotoCima'] = [u for u in log_urls(log) if 'a1.jpg' in u and ('&w=900' in u or '&w=1600' in u or '/storage/v1/' in u)]  # la galleria (w=800) non conta
     m['errori'] = []
     if invia:
-        pg.fill('#m-nome', 'Mario Prova'); pg.fill('#m-tel', '3331234567'); pg.fill('#m-email', 'mario@example.com')
+        pg.evaluate("(document.querySelector('#m-come [value=telefono]')||{click(){}}).click()"); pg.fill('#m-nome', 'Mario Prova'); pg.fill('#m-tel', '3331234567'); pg.fill('#m-email', 'mario@example.com')
         pg.fill('#m-citta', 'Rieti'); pg.fill('#m-desc', 'Rifare il bagno')
         if pg.locator('#m-lavoro').count():
             try: pg.select_option('#m-lavoro', index=1)

@@ -309,6 +309,16 @@
   .modulo .m-tieni{background:#fff;color:#0a2a4d;border-color:#0a2a4d !important}
   .modulo .m-blu{font:inherit;font-size:18px;font-weight:800;color:#fff;background:#0066ff;border:none;border-radius:14px;padding:15px;cursor:pointer;width:100%}
   .modulo .due{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  /* 24 dic 2026: «Come vuoi essere contattato?», come nella scheda pubblica (.rp-come di profilo-impresa.html) coi colori del sito */
+  .modulo .m-come{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .modulo .m-come label{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:96px;margin:0;padding:12px 4px;border:2px solid #cfd9e5;border-radius:12px;font-size:18px;color:var(--c1);cursor:pointer;background:#fff}
+  .modulo .m-come input{position:absolute;opacity:0;width:1px;height:1px;padding:0;pointer-events:none}
+  .modulo .m-come svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .modulo .m-come label:hover{border-color:var(--c2)}
+  .modulo .m-come label:has(input:checked){border-color:var(--c2);background:var(--c2);color:var(--t2)}
+  .modulo .m-come label:has(input:focus-visible){outline:3px solid #ff8800;outline-offset:2px}
+  .modulo .m-dati .m-em{grid-column:1/-1}
+  .modulo .m-dati.senza-tel .m-em{grid-column:auto}
   .esito{display:none;border-radius:12px;padding:14px 16px;font-size:17px;font-weight:700}
   .esito.ok{display:block;background:#e7f7ee;color:#0a5a2c}
   .esito.ko{display:block;background:#fdecec;color:#9b2c22}
@@ -385,6 +395,8 @@
   body.scuro .btn.scura{background:transparent;color:#fff;border-color:rgba(255,255,255,.75)}
   body.scuro .modulo label,body.scuro .modulo .m-nota{color:var(--tx2)}
   body.scuro .modulo input,body.scuro .modulo select,body.scuro .modulo textarea{background:var(--sf);border-color:var(--bordo);color:#fff}
+  body.scuro .modulo .m-come label{background:var(--sf);border-color:var(--bordo);color:#fff}
+  body.scuro .modulo .m-come label:has(input:checked){background:var(--c2);border-color:var(--c2);color:var(--t2)}
   body.scuro .modulo .facolt{background:rgba(255,255,255,.1);color:var(--tx2)}
   body.scuro .modulo .m-lista div{background:var(--sf);color:#fff}
   body.scuro .modulo.fatto p{color:#eef1f5}
@@ -434,9 +446,12 @@
     .eroe .logo-gr svg{height:110px}
     .modulo{padding:20px}
     .modulo .due{grid-template-columns:1fr}
+    .modulo .m-come{gap:8px;grid-template-columns:repeat(3,minmax(0,1fr))}
+    .modulo .m-come label{font-size:16px;min-height:88px;padding:12px 1px}
     .foto.scorri a{flex-basis:86%}
     .freccia{width:48px;height:48px}.freccia.sx{left:4px}.freccia.dx{right:4px}
   }
+  @media (max-width:359px){.modulo .m-come{gap:5px}.modulo .m-come label{font-size:14px;padding:12px 0}}
   /* 6 dic 2026: scrittura scelta dall'impresa (siti_imprese.aspetto.carattere) */
   .tit,.nome,.lavoro h3,.menu .marca,.eroe h1,.numeri b,.faq summary{font-family:var(--f-tit,inherit);font-weight:var(--f-peso,800);font-synthesis:none}
   /* 6 dic 2026 — PRIVACY E COOKIE: pagina sopra al sito, si apre dal piede e dal modulo (#privacy) */
@@ -914,6 +929,30 @@
      4 dic 2026 sera: lo stesso modulo nel Base e nello Studio Web (deciso da Alex:
      resta tutto nella pagina dell'impresa, niente link verso TrovaImpresa).
      Lo lega legaModulo(): stesso salvataggio in `preventivi`. */
+  /* 24 dic 2026 — «Come vuoi essere contattato?» (telefono, WhatsApp, email): la stessa domanda
+     della scheda pubblica (profilo-impresa.html), si salva in preventivi.contatto.
+     Chi sceglie Email il numero non lo deve dare: il campo sparisce e telefono parte vuoto. */
+  function comeHtml() {
+    var v = function (k, t, ic) { return '<label><input type="radio" name="m-contatto" value="' + k + '">' + ic + '<span>' + t + '</span></label>'; };
+    return '<div><label id="m-come-tit">Come vuoi essere contattato?</label><div class="m-come" id="m-come" role="radiogroup" aria-labelledby="m-come-tit">' +
+      v('telefono', 'Telefono', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.3 1.8.6 2.7a2 2 0 0 1-.4 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.5 2.7.6a2 2 0 0 1 1.7 2z"/></svg>') +
+      v('whatsapp', 'WhatsApp', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>') +
+      v('email', 'Email', '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>') + '</div></div>' +
+      '<div class="due m-dati" id="m-dati"><div><label for="m-nome">Nome</label><input id="m-nome" autocomplete="name"></div>' +
+      '<div id="m-tel-riga"><label for="m-tel">Il tuo numero</label><input id="m-tel" type="tel" autocomplete="tel"></div>' +
+      '<div class="m-em"><label for="m-email">La tua email</label><input id="m-email" type="email" autocomplete="email"></div></div>';
+  }
+  function comeScelto() { var x = document.querySelector('input[name="m-contatto"]:checked'); return x ? x.value : ''; }
+  function comeMostra() {
+    var c = comeScelto(), r = document.getElementById('m-tel-riga'), d = document.getElementById('m-dati');
+    if (!r || !d) return;
+    r.style.display = c === 'email' ? 'none' : ''; d.classList.toggle('senza-tel', c === 'email');
+    r.querySelector('label').textContent = c === 'whatsapp' ? 'Il tuo numero WhatsApp' : 'Il tuo numero';
+  }
+  function legaCome() {
+    Array.prototype.forEach.call(document.querySelectorAll('input[name="m-contatto"]'), function (x) { x.onchange = comeMostra; });
+    comeMostra();
+  }
   function moduloSezione(D, sfondo, P) {
     var i = D.impresa, s = D.sito;
     /* 12 dic 2026: nella pagina di un reparto il lavoro e' gia' scelto e bastano 3 domande */
@@ -922,14 +961,12 @@
           '<p class="rp-per">per ' + esc(P.lavoro) + '</p>' +
           '<div class="due"><div><label for="m-mq">Quanti metri quadri, più o meno?</label><div class="m-mq"><input id="m-mq" type="text" inputmode="decimal" maxlength="8" placeholder="Es. 6"><span>mq</span></div></div>' +
           '<div><label for="m-fretta">Quando vorresti farlo?</label><select id="m-fretta"><option value="Normale">Senza fretta</option><option value="Entro la settimana">Entro la settimana</option><option value="Urgente">Il prima possibile</option></select></div></div>' +
+          '<div><label for="m-citta">Dove sono i lavori</label><input id="m-citta" value="' + esc(i.citta || '') + '"></div>' +
           '<div><label for="m-desc">Cosa c\u2019è da rifare?</label><textarea id="m-desc" placeholder="Es. Tolgo la vasca e metto la doccia, piastrelle nuove."></textarea></div>' +
-          '<div class="due"><div><label for="m-nome">Nome</label><input id="m-nome" autocomplete="name"></div>' +
-          '<div><label for="m-tel">Telefono</label><input id="m-tel" type="tel" autocomplete="tel"></div></div>' +
-          '<div class="due"><div><label for="m-email">Email</label><input id="m-email" type="email" autocomplete="email"></div>' +
-          '<div><label for="m-citta">Dove sono i lavori</label><input id="m-citta" value="' + esc(i.citta || '') + '"></div></div>' +
           '<div><label for="m-file">Foto del lavoro <span class="facolt">Facoltativo</span></label>' +
             '<input id="m-file" type="file" multiple accept="image/*,.pdf">' +
             '<div class="m-nota">Massimo ' + FILE_MAX_N + ' file, ' + FILE_MAX_MB + ' MB l\'uno.</div><div class="m-lista" id="m-lista"></div></div>' +
+          comeHtml() +
           '<p class="m-priv">Inviando la richiesta, l’impresa riceve i tuoi dati per risponderti. <a href="#privacy" data-priv>Leggi la privacy</a>.</p>' +
           '<div class="esito" id="m-esito"></div>' +
           '<button class="btn pieno" type="submit" id="m-invia">Invia la richiesta</button>' +
@@ -939,17 +976,15 @@
     var opzioni = (s.lavori || []).map(function (l) { return '<option>' + esc(l) + '</option>'; }).join('') + '<option>Altro</option>';
     return '<section class="sez ' + sfondo + '" id="preventivo"><div class="box prev">' +
         '<form class="modulo" id="modulo" novalidate><h2 class="tit" style="margin:0 0 4px">Chiedi un preventivo</h2>' +
-          '<div class="due"><div><label for="m-nome">Nome</label><input id="m-nome" autocomplete="name"></div>' +
-          '<div><label for="m-tel">Telefono</label><input id="m-tel" type="tel" autocomplete="tel"></div></div>' +
-          '<div class="due"><div><label for="m-email">Email</label><input id="m-email" type="email" autocomplete="email"></div>' +
-          '<div><label for="m-citta">Dove sono i lavori</label><input id="m-citta" value="' + esc(i.citta || '') + '"></div></div>' +
           '<div class="due"><div><label for="m-lavoro">Che lavoro ti serve</label><select id="m-lavoro">' + opzioni + '</select></div>' +
           '<div><label for="m-fretta">Quanto va di fretta</label><select id="m-fretta"><option>Normale</option><option>Entro la settimana</option><option>Urgente</option></select></div></div>' +
+          '<div><label for="m-citta">Dove sono i lavori</label><input id="m-citta" value="' + esc(i.citta || '') + '"></div>' +
           spHtml() +
           '<div><label for="m-desc">Raccontaci il lavoro</label><textarea id="m-desc"></textarea></div>' +
           '<div><label for="m-file">Foto del lavoro <span class="facolt">Facoltativo</span></label>' +
             '<input id="m-file" type="file" multiple accept="image/*,.pdf">' +
             '<div class="m-nota">Massimo ' + FILE_MAX_N + ' file, ' + FILE_MAX_MB + ' MB l\'uno.</div><div class="m-lista" id="m-lista"></div></div>' +
+          comeHtml() +
           '<p class="m-priv">Inviando la richiesta, l’impresa riceve i tuoi dati per risponderti. <a href="#privacy" data-priv>Leggi la privacy</a>.</p>' +
           '<div class="esito" id="m-esito"></div>' +
           '<button class="btn pieno" type="submit" id="m-invia">Invia la richiesta</button>' +
@@ -1243,7 +1278,7 @@
         return '<button type="button" class="sp-g" data-sp-g="' + g.ymd + '" aria-pressed="false"><small>' + SP_GG[g.gg].slice(0, 3).replace(/^./, function (c) { return c.toUpperCase(); }) + '</small><b>' + g.n + '</b></button>';
       }).join('') + '</div>' +
       '<div class="sp-fasce"><button type="button" class="sp-f" data-sp-f="mattina" aria-pressed="false">Mattina</button><button type="button" class="sp-f" data-sp-f="pomeriggio" aria-pressed="false">Pomeriggio</button></div>' +
-      '<div class="sp-nota">Ti chiamiamo per confermare l’orario.</div></div></div>';
+      '<div class="sp-nota">Ti contattiamo per confermare l’orario.</div></div></div>';
   }
   /* la scelta del cliente: null = niente sopralluogo; {} senza giorno o fascia = da completare */
   function spScelta() {
@@ -1269,7 +1304,7 @@
     spScegli('.sp-g', null); spScegli('.sp-f', null);
   }
   function legaFile(f) {
-    legaSopr();
+    legaSopr(); legaCome();
     var fi = document.getElementById('m-file');
     if (fi) fi.onchange = function () {
       Array.prototype.forEach.call(fi.files || [], function (x) { fileScelti.push(x); });
@@ -1278,7 +1313,7 @@
     };
     var sv = document.getElementById('m-svuota');
     if (sv) sv.onclick = function () {
-      f.reset(); fileScelti = []; disegnaFile(); spSvuota();
+      f.reset(); fileScelti = []; disegnaFile(); spSvuota(); comeMostra();
       var es = document.getElementById('m-esito'); if (es) { es.className = 'esito'; es.textContent = ''; }
     };
   }
@@ -1347,17 +1382,19 @@
       var es = document.getElementById('m-esito');
       var no = function (t) { es.className = 'esito ko'; es.textContent = t; };
       var rep = f.getAttribute('data-reparto') || '';
-      var nome = v('m-nome'), tel = v('m-tel'), email = v('m-email'), citta = v('m-citta'), lavoro = rep || v('m-lavoro'), desc = v('m-desc');
+      var come = comeScelto();
+      var nome = v('m-nome'), tel = come === 'email' ? '' : v('m-tel'), email = v('m-email'), citta = v('m-citta'), lavoro = rep || v('m-lavoro'), desc = v('m-desc');
       /* 12 dic 2026: i metri quadri (solo nella pagina di un reparto) → colonna mq */
       var mqT = document.getElementById('m-mq') ? v('m-mq') : '', mq = null;
       if (mqT) {
         mq = Number(mqT.replace(/\s|mq|m2|m²/gi, '').replace(/\./g, '').replace(',', '.'));
         if (!(mq > 0 && mq < 100000)) return no('Scrivi i metri quadri con un numero (es. 6).');
       }
-      if (!nome) return no('Scrivi il tuo nome.');
-      if (tel.replace(/[^0-9]/g, '').length < 8) return no('Scrivi un numero di telefono giusto.');
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return no('Scrivi un’email giusta.');
       if (!citta) return no('Scrivi dove sono i lavori.');
+      if (!come) return no('Scegli come vuoi essere contattato.');
+      if (!nome) return no('Scrivi il tuo nome.');
+      if (come !== 'email' && tel.replace(/[^0-9]/g, '').length < 8) return no(come === 'whatsapp' ? 'Scrivi il tuo numero WhatsApp.' : 'Scrivi un numero di telefono giusto.');
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return no('Scrivi un’email giusta.');
       if (haLink(desc) || haLink(nome)) return no('Niente link: descrivi il lavoro a parole.');
       var sop = spScelta();
       if (sop && !sop.giorno) return no('Scegli il giorno del sopralluogo.');
@@ -1379,7 +1416,7 @@
         allegati.push({ path: path, nome: fk.name, tipo: FILE_TIPI[ek], dim: fk.size });
       }
       var riga = {
-        impresa_id: D.impresa.id, nome: nome, email: email, telefono: tel, citta: citta,
+        impresa_id: D.impresa.id, nome: nome, email: email, telefono: tel, contatto: come, citta: citta,
         categoria_lavoro: lavoro, tipo_lavoro: lavoro,
         mq: mq,
         descrizione: (mq ? 'Metri quadri: ' + String(mq).replace('.', ',') + '\n' : '') + (desc ? desc + '\n\n' : (mq ? '\n' : '')) + '(Richiesta arrivata dal ' + (/(^|\.)trovaimpresa\.(com|it)$/.test(location.hostname) ? 'sito ' + location.hostname + location.pathname.replace(/\/$/, '') : 'sito web dell\u2019impresa') + ')',
@@ -1396,6 +1433,8 @@
         created_at: new Date().toISOString()
       };
       var r = await sc.from('preventivi').insert(riga);
+      /* se manca solo «contatto» si toglie solo quella: le altre (niente «altre imprese», annulla) restano */
+      if (r.error && /contatto/i.test(r.error.message || '')) { delete riga.contatto; r = await sc.from('preventivi').insert(riga); }
       if (r.error && /alternative_inviate_at|condivisibile|allegati|urgenza|token_cliente|mq/i.test(r.error.message || '')) {
         delete riga.alternative_inviate_at; delete riga.condivisibile; delete riga.allegati; delete riga.urgenza; delete riga.token_cliente; delete riga.mq;
         r = await sc.from('preventivi').insert(riga);
@@ -1622,7 +1661,7 @@ function titoloDescr(D){
       '<p>È l’impresa che riceve la tua richiesta e decide come usarla: è il «titolare» dei tuoi dati.</p>' +
       '<h2>Quali dati raccogliamo</h2>' +
       '<p>Solo quelli che scrivi nel modulo «Chiedi un preventivo»:</p>' +
-      '<ul><li>nome, telefono ed email</li><li>la città dei lavori</li><li>il lavoro che ti serve, quanto va di fretta e quello che racconti</li><li>le foto o i file che alleghi, se ne alleghi</li></ul>' +
+      '<ul><li>nome, email e il telefono, se lo lasci</li><li>come vuoi essere contattato</li><li>la città dei lavori</li><li>il lavoro che ti serve, quanto va di fretta e quello che racconti</li><li>le foto o i file che alleghi, se ne alleghi</li></ul>' +
       '<p>Non ti chiediamo altro e non facciamo nessun account.</p>' +
       '<h2>Perché li usiamo</h2>' +
       '<p>Per rispondere alla tua richiesta e prepararti un preventivo. Lo facciamo perché lo hai chiesto tu (art. 6.1.b del GDPR). Non li usiamo per pubblicità e non li vendiamo.</p>' +
@@ -1681,6 +1720,7 @@ function titoloDescr(D){
      l'impresa entra (spiegato nella Privacy, voce «Cookie»). */
   var AR_MESI = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
   var AR_GG = ['domenica', 'lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato'];
+  var AR_COME = { telefono: 'Telefono', whatsapp: 'WhatsApp', email: 'Email' };
   function arYmd(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
   function arGiorno(k) { var d = new Date(k + 'T12:00:00'); return AR_GG[d.getDay()] + ' ' + d.getDate() + ' ' + AR_MESI[d.getMonth()]; }
   function arFascia(t) { var m = String(t || '').match(/sopralluogo:\s*(mattina|pomeriggio)/i); return m ? m[1].toLowerCase() : ''; }
@@ -1780,7 +1820,8 @@ function titoloDescr(D){
         return '<div class="ar-r" id="ar-r-' + esc(String(x.id)) + '"><div class="q">' + esc(arGiorno(x.giorno)) + (x.fascia ? ' · ' + esc(x.fascia) : '') + '</div>' +
           '<div class="chi">' + esc(x.nome) + '</div>' +
           '<div class="cosa">' + esc([x.lavoro, x.citta].filter(Boolean).join(' · ')) + '</div>' +
-          '<div class="ar-az" data-ar-cont="' + esc(String(x.id)) + '"><button type="button" class="ar-btn" data-ar-tel="' + esc(String(x.id)) + '">Mostra il telefono</button>' +
+          (AR_COME[x.contatto] ? '<div class="cosa">Contatto preferito: <b>' + AR_COME[x.contatto] + '</b></div>' : '') +
+          '<div class="ar-az" data-ar-cont="' + esc(String(x.id)) + '"><button type="button" class="ar-btn" data-ar-tel="' + esc(String(x.id)) + '">' + (x.contatto === 'email' ? 'Mostra l’email' : 'Mostra il telefono') + '</button>' +
           '<a class="ar-btn lin" href="' + arPannello(D) + '" target="_blank" rel="noopener">Apri nel pannello</a></div></div>';
       }).join('') : '<div class="ar-vuota">Nessun sopralluogo in programma.</div>';
       mostra(stHtml(stat) + '<div class="ar-sotto"><div class="ar-mese"><button type="button" class="chiudi" data-ar-mese="-1" aria-label="Mese prima">‹</button><b>' + AR_MESI[m].replace(/^./, function (c) { return c.toUpperCase(); }) + ' ' + y + '</b><button type="button" class="chiudi" data-ar-mese="1" aria-label="Mese dopo">›</button></div>' +
@@ -1791,8 +1832,8 @@ function titoloDescr(D){
     var carica = async function () {
       if (D.demo) {   /* il sito di esempio: due sopralluoghi finti, niente database */
         var g = function (n) { var d = new Date(); d.setDate(d.getDate() + n); return arYmd(d); };
-        righe = [{ id: 'e1', nome: 'Mario Bianchi', giorno: g(2), fascia: 'mattina', lavoro: 'Bagni', citta: D.impresa.citta, demo: 1 },
-                 { id: 'e2', nome: 'Laura Conti', giorno: g(4), fascia: 'pomeriggio', lavoro: 'Tetti', citta: D.impresa.citta, demo: 1 }];
+        righe = [{ id: 'e1', nome: 'Mario Bianchi', giorno: g(2), fascia: 'mattina', lavoro: 'Bagni', citta: D.impresa.citta, contatto: 'whatsapp', demo: 1 },
+                 { id: 'e2', nome: 'Laura Conti', giorno: g(4), fascia: 'pomeriggio', lavoro: 'Tetti', citta: D.impresa.citta, contatto: 'email', demo: 1 }];
         stat = stDemo;
         return disegna();
       }
@@ -1808,14 +1849,14 @@ function titoloDescr(D){
         mostra('<div class="ar-carta"><p style="margin:0 0 14px;font-size:18px">Questo sito non è della tua impresa.</p></div>', true);
         return;
       }
-      var r = await sc.from('preventivi_safe').select('id,nome,cognome,citta,tipo_lavoro,categoria_lavoro,data_preferita,note_aggiuntive')
+      var r = await sc.from('preventivi_safe').select('id,nome,cognome,citta,tipo_lavoro,categoria_lavoro,data_preferita,note_aggiuntive,contatto')
         .eq('impresa_id', D.impresa.id).not('data_preferita', 'is', null);
       if (r.error) { mostra('<div class="ar-carta"><p class="ar-msg">Non riesco a leggere le richieste. Chiudi e riapri.</p></div>', true); return; }
       if (window.__sitoTitolare) window.__sitoTitolare();
       try { var rs = await sc.rpc('mio_sito_statistiche', { _impresa: D.impresa.id, _giorni: 30 }); stat = rs && !rs.error ? rs.data : null; } catch (_) { stat = null; }
       righe = (r.data || []).map(function (x) {
         return { id: x.id, giorno: String(x.data_preferita).slice(0, 10), fascia: arFascia(x.note_aggiuntive),
-          nome: [x.nome, x.cognome].filter(Boolean).join(' ') || 'Cliente', lavoro: x.tipo_lavoro || x.categoria_lavoro || '', citta: x.citta || '' };
+          nome: [x.nome, x.cognome].filter(Boolean).join(' ') || 'Cliente', lavoro: x.tipo_lavoro || x.categoria_lavoro || '', citta: x.citta || '', contatto: x.contatto || '' };
       }).sort(function (a, b) { return a.giorno < b.giorno ? -1 : a.giorno > b.giorno ? 1 : 0; });
       disegna();
     };
@@ -1830,7 +1871,7 @@ function titoloDescr(D){
           (email ? '<a class="ar-btn lin" href="mailto:' + esc(email) + '">' + esc(email) + '</a>' : '') +
           '<a class="ar-btn lin" href="' + arPannello(D) + '" target="_blank" rel="noopener">Apri nel pannello</a>';
       };
-      if (x && x.demo) return scrivi('333 123 4567', 'cliente@esempio.it');
+      if (x && x.demo) return scrivi(x.contatto === 'email' ? '' : '333 123 4567', 'cliente@esempio.it');
       try {
         var se = await sc.auth.getSession();
         var tok = se && se.data && se.data.session ? se.data.session.access_token : '';
@@ -1838,7 +1879,7 @@ function titoloDescr(D){
           headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tok }, body: JSON.stringify({ preventivo_id: id }) });
         if (!res.ok) throw new Error('no');
         var c = await res.json(); scrivi(c.telefono, c.email);
-      } catch (e) { zona.insertAdjacentHTML('beforeend', '<span class="ar-msg">Non riesco a leggere il telefono. Riprova.</span>'); }
+      } catch (e) { zona.insertAdjacentHTML('beforeend', '<span class="ar-msg">Non riesco a leggere i contatti. Riprova.</span>'); }
     };
     var apri = function () {
       if (aperto) return; aperto = true; box.removeAttribute('hidden'); document.body.style.overflow = 'hidden'; box.scrollTop = 0;

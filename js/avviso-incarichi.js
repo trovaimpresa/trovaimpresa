@@ -77,14 +77,14 @@
       });
       /* 24 dic 2026 — quelle del suo sito web stanno in `preventivi`, e lo stato
          chiusa/preventivo in gest_dalsito (come imprese e artigiani) */
-      var p = await sb.from('preventivi_safe').select('id,visto_il,risposta_at,created_at,esito,esito_il,non_posso_avviso_at').eq('impresa_id', id);
+      var p = await sb.from('preventivi_safe').select('id,visto_il,risposta_at,created_at,esito,esito_il,non_posso_avviso_at,contatto').eq('impresa_id', id);
       var righeP = (p && p.data) || [];
       if (righeP.length) {
         var g = await sb.from('gest_dalsito').select('preventivo_id,stato').eq('user_id', impresaCorrente.user_id).in('preventivo_id', righeP.map(function (x) { return x.id; }));
         var gs = {}; ((g && g.data) || []).forEach(function (x) { gs[String(x.preventivo_id)] = x.stato; });
         righeP.forEach(function (x) {
           m[String(x.id)] = { stato: gs[String(x.id)] || '', visto: !!x.visto_il, risposto: !!x.risposta_at,
-            quando: x.created_at, esito: x.esito, esitoIl: x.esito_il, avvisato: !!x.non_posso_avviso_at };
+            quando: x.created_at, esito: x.esito, esitoIl: x.esito_il, avvisato: !!x.non_posso_avviso_at, contatto: x.contatto };
         });
       }
       statiRighe = m;
@@ -151,7 +151,13 @@
     async function stato(s2) { if (await scriviStato(id, s2)) { sistemaCard(card); contaDaGuardare(); window.avvisoRichiesteRicontrolla(); } }
     window.richiestaEsito.disegna(card, {
       client: sb, tab: tabDi(id), id: id, nome: n[0], stato: st, quando: x.quando, esitoIl: x.esitoIl, avvisato: x.avvisato, dalSito: sito,
-      contatto: x.contatto, recapiti: x.telefono ? async function () { return { telefono: x.telefono }; } : null,
+      contatto: x.contatto, recapiti: x.telefono ? async function () { return { telefono: x.telefono }; }
+        : !sito ? null : async function () {   /* dal suo sito web: il numero lo da' solo la function, come in richieste-stato.js */
+          var t = ((((await sb.auth.getSession()) || {}).data || {}).session || {}).access_token || '';
+          var r = await fetch('/.netlify/functions/contatto-preventivo', { method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + t }, body: JSON.stringify({ preventivo_id: Number(id) }) });
+          return r.ok ? await r.json() : {};
+        },
       rispondi: rispondi, chiudi: function () { stato('chiusa'); }, riapri: function () { stato('vista'); },
       dopo: function (esito, j) {
         statiRighe[String(id)] = Object.assign(x, { visto: true, esito: esito, esitoIl: j.esito_il || null }, 'avvisato' in j ? { avvisato: j.avvisato } : {});

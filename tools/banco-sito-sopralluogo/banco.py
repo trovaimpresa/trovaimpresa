@@ -68,14 +68,14 @@ with sync_playwright() as p:
         pg.wait_for_timeout(1200)
         prova('casella sopralluogo c\'è e i giorni sono nascosti', pg.locator('#m-sopr').count() == 1 and pg.locator('#m-sopr-box').is_hidden())
         # senza casella: si invia come prima, niente data
-        pg.fill('#m-nome', 'Mario'); pg.fill('#m-tel', '3331234567'); pg.fill('#m-email', 'mario@esempio.it'); pg.fill('#m-desc', 'Bagno da rifare')
+        pg.click('#m-come label:has([value=telefono])'); pg.fill('#m-nome', 'Mario'); pg.fill('#m-tel', '3331234567'); pg.fill('#m-email', 'mario@esempio.it'); pg.fill('#m-desc', 'Bagno da rifare')
         pg.click('#m-invia'); pg.wait_for_timeout(600)
         ins = pg.evaluate('window.__ins')
         prova('senza sopralluogo: richiesta salvata senza data', len(ins) == 1 and ins[0]['r'].get('data_preferita') is None and ins[0]['r'].get('note_aggiuntive') is None, ins)
         # di nuovo, con la casella
         pg.goto('http://prova.local/sito/rossi'); pg.wait_for_timeout(1200)
         pg.evaluate('window.__ins=[]')
-        pg.fill('#m-nome', 'Mario'); pg.fill('#m-tel', '3331234567'); pg.fill('#m-email', 'mario@esempio.it')
+        pg.click('#m-come label:has([value=telefono])'); pg.fill('#m-nome', 'Mario'); pg.fill('#m-tel', '3331234567'); pg.fill('#m-email', 'mario@esempio.it')
         pg.locator('#m-sopr').check()
         prova('spuntata: si aprono i giorni', pg.locator('#m-sopr-box').is_visible())
         n = pg.locator('.sp-g').count()
