@@ -59,7 +59,9 @@
     vista:      { lab: '👁 Vista',            cls: 'badge-inviato' },
     preventivo: { lab: '🧾 Preventivo fatto', cls: 'badge-inviato' },
     chiusa:     { lab: '✔ Chiusa',            cls: 'badge-inviato' },
-    risposto:   { lab: '✅ Risposto',          cls: 'badge-inviato' }
+    risposto:   { lab: '✅ Risposto',          cls: 'badge-inviato' },
+    parlato:    { lab: 'Parlato',             cls: 'badge-inviato' },   /* 24 dic 2026: colonna esito */
+    non_posso:  { lab: 'Non posso',           cls: 'badge-inviato' }
   };
   var statiRighe = {};   /* id -> {stato, visto, risposto} letti dal database */
 
@@ -67,11 +69,24 @@
     var id = idImpresa();
     if (!id || typeof sb === 'undefined') return;
     try {
-      var r = await sb.from('incarichi_richieste').select('id,stato,visto_il,risposta_at').eq('professionista_id', id);
+      var r = await sb.from('incarichi_richieste').select('id,stato,visto_il,risposta_at,created_at,esito,esito_il,non_posso_avviso_at').eq('professionista_id', id);
       var m = {};
       ((r && r.data) || []).forEach(function (x) {
-        m[String(x.id)] = { stato: x.stato, visto: !!x.visto_il, risposto: !!x.risposta_at };
+        m[String(x.id)] = { stato: x.stato, visto: !!x.visto_il, risposto: !!x.risposta_at,
+          quando: x.created_at, esito: x.esito, esitoIl: x.esito_il, avvisato: !!x.non_posso_avviso_at };
       });
+      /* 24 dic 2026 — quelle del suo sito web stanno in `preventivi`, e lo stato
+         chiusa/preventivo in gest_dalsito (come imprese e artigiani) */
+      var p = await sb.from('preventivi_safe').select('id,visto_il,risposta_at,created_at,esito,esito_il,non_posso_avviso_at').eq('impresa_id', id);
+      var righeP = (p && p.data) || [];
+      if (righeP.length) {
+        var g = await sb.from('gest_dalsito').select('preventivo_id,stato').eq('user_id', impresaCorrente.user_id).in('preventivo_id', righeP.map(function (x) { return x.id; }));
+        var gs = {}; ((g && g.data) || []).forEach(function (x) { gs[String(x.preventivo_id)] = x.stato; });
+        righeP.forEach(function (x) {
+          m[String(x.id)] = { stato: gs[String(x.id)] || '', visto: !!x.visto_il, risposto: !!x.risposta_at,
+            quando: x.created_at, esito: x.esito, esitoIl: x.esito_il, avvisato: !!x.non_posso_avviso_at };
+        });
+      }
       statiRighe = m;
     } catch (e) {}
   }
@@ -81,10 +96,24 @@
     var st = (['vista', 'preventivo', 'chiusa'].indexOf(x.stato) >= 0) ? x.stato : 'nuova';
     if (st === 'nuova' && x.visto) st = 'vista';
     if (x.risposto && (st === 'nuova' || st === 'vista')) st = 'risposto';
+    if (x.esito && (st === 'nuova' || st === 'vista')) st = x.esito;
     return st;
   }
 
+  /* id di sole cifre = richiesta del suo sito web (tabella preventivi) */
+  function tabDi(id) { return /^\d+$/.test(String(id)) ? 'preventivi' : 'incarichi_richieste'; }
+
   async function scriviStato(id, stato) {
+    if (tabDi(id) === 'preventivi') {
+      try {
+        var g = await sb.from('gest_dalsito').upsert({ user_id: impresaCorrente.user_id, preventivo_id: Number(id), stato: stato, letta_il: new Date().toISOString() },
+          { onConflict: 'user_id,preventivo_id' }).select('id');
+        if (g.error || !g.data || !g.data.length) { alert('Non sono riuscito a salvare. Riprova.'); return false; }
+        try { await sb.rpc('segna_preventivo_visto', { p_id: Number(id) }); } catch (e) {}
+        statiRighe[String(id)] = Object.assign(statiRighe[String(id)] || {}, { stato: stato, visto: true });
+        return true;
+      } catch (e) { alert('Non sono riuscito a salvare. Riprova.'); return false; }
+    }
     try {
       var agg = { stato: stato };
       var x = statiRighe[String(id)];
@@ -102,22 +131,32 @@
     var st = statoDi(id), d = STATI[st] || STATI.nuova;
     badge.textContent = d.lab;
     badge.classList.remove('badge-nuovo', 'badge-inviato'); badge.classList.add(d.cls);
-    var t = card.querySelector('.rs-tasto');
-    if (!t) {
-      t = document.createElement('button');
-      t.type = 'button'; t.className = 'rs-tasto';
-      t.style.cssText = 'margin-left:8px;background:#fff;color:#0a2a4d;border:2px solid #0a2a4d;border-radius:10px;padding:8px 14px;font:inherit;font-size:15px;font-weight:700;cursor:pointer';
-      var piede = card.querySelector('.prev-footer') || card;
-      piede.appendChild(t);
-      t.addEventListener('click', async function (e) {
-        e.stopPropagation();
-        var nuovo = statoDi(id) === 'chiusa' ? 'vista' : 'chiusa';
-        if (await scriviStato(id, nuovo)) { sistemaCard(card); contaDaGuardare(); window.avvisoRichiesteRicontrolla(); }
-      });
+    /* 24 dic 2026 — i tre tasti, uguali a impresa e artigiano (js/richieste-esito.js) */
+    var pf = card.querySelector('.prev-footer'), sito = tabDi(id) === 'preventivi';
+    if (pf) { pf.style.flexWrap = 'wrap'; pf.style.gap = '8px'; }
+    var dt = card.querySelector('.prev-data'); if (dt) dt.style.display = 'none';   /* la data sta sotto i tasti */
+    var vecchio = card.querySelector(sito ? '[data-dal-sito]' : '[onclick^="toggleRisposta("]');
+    if (vecchio) vecchio.style.display = 'none';
+    var hv = card.querySelector('.av-visto'); if (hv) hv.remove();
+    var x = statiRighe[String(id)] || {};
+    function rispondi() {
+      if (sito) { window.apriModal(id); return; }
+      var r = document.getElementById('risp-' + id);
+      if (r && r.style.display === 'none') window.toggleRisposta(id);
+      setTimeout(function () { var ta = document.getElementById('risp-testo-' + id); if (ta) { ta.scrollIntoView({ block: 'center' }); ta.focus({ preventScroll: true }); } }, 200);
     }
-    t.textContent = st === 'chiusa' ? '↩ Riapri' : '✔ Segna chiusa';
-    var hv = card.querySelector('.av-visto'); if (hv && st !== 'nuova') hv.remove();
-    var pf = card.querySelector('.prev-footer'); if (pf) { pf.style.flexWrap = 'wrap'; pf.style.gap = '8px'; }
+    var n = (card.querySelector('.prev-nome') || {}).textContent || '';
+    n = n.replace(/[^\p{L}\p{N}' .-]/gu, ' ').trim().split(/\s+/).filter(Boolean);
+    if (n.length > 1 && n[0].length === 1) n.shift();   /* il tondino con l'iniziale */
+    async function stato(s2) { if (await scriviStato(id, s2)) { sistemaCard(card); contaDaGuardare(); window.avvisoRichiesteRicontrolla(); } }
+    window.richiestaEsito.disegna(card, {
+      client: sb, tab: tabDi(id), id: id, nome: n[0], stato: st, quando: x.quando, esitoIl: x.esitoIl, avvisato: x.avvisato, dalSito: sito,
+      rispondi: rispondi, chiudi: function () { stato('chiusa'); }, riapri: function () { stato('vista'); },
+      dopo: function (esito, j) {
+        statiRighe[String(id)] = Object.assign(x, { visto: true, esito: esito, esitoIl: j.esito_il || null }, 'avvisato' in j ? { avvisato: j.avvisato } : {});
+        sistemaCard(card); contaDaGuardare(); window.avvisoRichiesteRicontrolla();
+      }
+    });
   }
 
   /* il numerino sulla card del riepilogo: solo quelle ancora da guardare */
@@ -169,33 +208,12 @@
   // Ogni card ha il pulsante «Elimina» con l'id: da lì si ricava la richiesta
   function idDaCard(card) {
     var m = (card.innerHTML || '').match(/eliminaIncarico\('([0-9a-fA-F-]+)'\)/);
-    return m ? m[1] : null;
+    if (m) return m[1];
+    var s = card.querySelector('[data-dal-sito]');
+    return s ? s.getAttribute('data-dal-sito') : null;
   }
 
-  function decora() {
-    var cards = document.querySelectorAll('#lista-preventivi .prev-card');
-    cards.forEach(function (card) {
-      var id = idDaCard(card);
-      var badge = card.querySelector('.prev-badge');
-      var nuova = badge && badge.classList.contains('badge-nuovo');
-      if (!id || !nuova || statoDi(id) !== 'nuova' || card.querySelector('.av-visto')) return;
-      var footer = card.querySelector('.prev-footer');
-      if (!footer) return;
-      var bt = document.createElement('button');
-      bt.type = 'button';
-      bt.className = 'av-visto';
-      bt.textContent = '✓ Ho visto';
-      bt.addEventListener('click', async function () {
-        bt.disabled = true;
-        var ok = await segna(id);
-        if (!ok) { bt.disabled = false; alert('Non sono riuscito a segnarla come vista. Riprova.'); return; }
-        bt.remove();
-        sistemaCard(card); contaDaGuardare();
-        window.avvisoRichiesteRicontrolla();
-      });
-      footer.appendChild(bt);
-    });
-  }
+  function decora() {}   /* 24 dic 2026: «Ho visto» non serve piu', ci sono i tre tasti */
 
   // Aprire «Rispondi» vuol dire averla letta
   var origRisp = window.toggleRisposta;

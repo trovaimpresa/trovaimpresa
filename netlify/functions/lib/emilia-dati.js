@@ -56,7 +56,7 @@ async function datiPannello(supabase, impresaId) {
     prova(supabase.rpc('profilo_stato', { _id: impresaId })),
     prova(supabase.from('preventivi')
       .select('id, nome, tipo_lavoro, citta, created_at')
-      .eq('impresa_id', impresaId).is('risposta', null)
+      .eq('impresa_id', impresaId).is('risposta', null).is('esito', null)   /* 24 dic 2026: ne' «Ci ho parlato» ne' «Non posso» */
       .order('created_at', { ascending: false }).limit(40)),
     uid ? prova(supabase.from('gest_dalsito').select('preventivo_id, stato').eq('user_id', uid)) : null,
     prova(supabase.from('feedback_clienti')

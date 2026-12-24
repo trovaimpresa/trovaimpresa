@@ -10,7 +10,7 @@
    Qui, nei pannelli impresa e artigiano: avvolge caricaPreventivi() e
    apriModal() della pagina, senza cambiarle. Dopo che la lista e' disegnata:
    - il bollino della card dice lo stato vero;
-   - c'e' il tasto «Segna chiusa» / «Riapri»;
+   - ci sono i tre tasti di js/richieste-esito.js (24 dic 2026);
    - il numerino delle richieste da guardare non conta chiuse e preventivi fatti.
    Aprire una richiesta = averla vista (come nel gestionale). */
 (function () {
@@ -19,11 +19,13 @@
     vista:      { lab: "👁 Vista",            cls: "badge-inviato" },   /* non «nuovo»: se no avviso-richieste.js ci rimette «Ho visto» */
     preventivo: { lab: "🧾 Preventivo fatto", cls: "badge-inviato" },
     chiusa:     { lab: "✔ Chiusa",            cls: "badge-inviato" },
-    risposto:   { lab: "✅ Risposto",          cls: "badge-inviato" }
+    risposto:   { lab: "✅ Risposto",          cls: "badge-inviato" },
+    parlato:    { lab: "Parlato",             cls: "badge-inviato" },   /* 24 dic 2026: preventivi.esito */
+    non_posso:  { lab: "Non posso",           cls: "badge-inviato" }
   };
   var mappa = {};   /* id richiesta -> stato in gest_dalsito */
   var visti = {};   /* id richiesta -> true se gia' letta («Ho visto», preventivi.visto_il) */
-  var arrivo = {};  /* 28 nov 2026: id richiesta -> data di arrivo (per «ti resta 1 giorno») */
+  var righe = {};   /* id richiesta -> riga letta (arrivo, esito, da dove arriva) */
 
   /* `sb` e `impresaCorrente` sono const/let della pagina: non stanno su window,
      ma da un altro script classico si vedono per nome (stesso spazio globale) */
@@ -41,9 +43,9 @@
       var r = await sb.from("gest_dalsito").select("preventivo_id,stato").eq("user_id", uid).in("preventivo_id", ids.map(Number));
       var m = {};
       ((r && r.data) || []).forEach(function (x) { m[String(x.preventivo_id)] = x.stato; });
-      var v = await sb.from("preventivi_safe").select("id,visto_il,created_at").in("id", ids.map(Number));
-      visti = {};
-      ((v && v.data) || []).forEach(function (x) { if (x.visto_il) visti[String(x.id)] = true; if (x.created_at) arrivo[String(x.id)] = x.created_at; });
+      var v = await sb.from("preventivi_safe").select("id,visto_il,created_at,descrizione,esito,esito_il,non_posso_avviso_at").in("id", ids.map(Number));
+      visti = {}; righe = {};
+      ((v && v.data) || []).forEach(function (x) { if (x.visto_il) visti[String(x.id)] = true; righe[String(x.id)] = x; });
       return m;
     } catch (e) { return {}; }
   }
@@ -70,6 +72,8 @@
   function statoDi(card) {
     var id = idDaCard(card), st = mappa[String(id)] || (visti[String(id)] ? "vista" : "nuova");
     if ((st === "nuova" || st === "vista") && card.getAttribute("data-risposto") === "1") return "risposto";
+    var es = (righe[String(id)] || {}).esito;
+    if (es && (st === "nuova" || st === "vista")) return es;
     return st;
   }
 
@@ -81,43 +85,26 @@
     var st = statoDi(card), d = STATI[st] || STATI.nuova;
     badge.textContent = d.lab;
     badge.classList.remove("badge-nuovo", "badge-inviato"); badge.classList.add(d.cls);
-    var t = card.querySelector(".rs-tasto");
-    if (!t) {
-      t = document.createElement("button");
-      t.type = "button"; t.className = "rs-tasto";
-      t.style.cssText = "margin-left:8px;background:#fff;color:#0a2a4d;border:2px solid #0a2a4d;border-radius:10px;padding:8px 14px;font:inherit;font-size:15px;font-weight:700;cursor:pointer";
-      var piede = card.querySelector(".prev-footer") || card;
-      piede.appendChild(t);
-      t.addEventListener("click", async function (e) {
-        e.stopPropagation();
-        var ora = statoDi(card);
-        var nuovo = (ora === "chiusa") ? "vista" : "chiusa";
-        if (await segna(id, nuovo)) { sistemaCard(card); contaDaGuardare(); }
-      });
-    }
-    t.textContent = st === "chiusa" ? "↩ Riapri" : "✔ Segna chiusa";
-    /* 28 nov 2026 — IL GIRO NUOVO: «Rispondi a Mario» sulle richieste ancora aperte.
-       Prima per rispondere bisognava passare da «Genera preventivo con AI»: la
-       casella della risposta compariva solo dopo. Adesso si apre subito. */
-    var rp = card.querySelector(".rs-rispondi");
-    if (!rp) {
-      rp = document.createElement("button");
-      rp.type = "button"; rp.className = "rs-rispondi";
-      rp.style.cssText = "background:#ff8800;color:#fff;border:0;border-radius:10px;padding:10px 18px;font:inherit;font-size:16px;font-weight:800;cursor:pointer";
-      (card.querySelector(".prev-footer") || card).appendChild(rp);
-      rp.addEventListener("click", function (e) { e.stopPropagation(); window.rispondiA(id); });
-    }
-    rp.textContent = "Rispondi a " + nomeCard(card);
-    rp.style.display = (st === "nuova" || st === "vista") ? "" : "none";
-    var dt = card.querySelector(".prev-data"), tm = card.querySelector(".rs-tempo");
-    if (dt && !tm) { tm = document.createElement("span"); tm.className = "rs-tempo"; tm.style.cssText = "color:#9a3412;font-weight:700"; dt.appendChild(tm); }
-    if (tm) {
-      var ore = arrivo[String(id)] ? (Date.now() - new Date(arrivo[String(id)]).getTime()) / 36e5 : 99;
-      tm.textContent = ((st === "nuova" || st === "vista") && ore < 48) ? " · " + (ore < 24 ? "ti restano 2 giorni per rispondere" : "ti resta 1 giorno per rispondere") : "";
-    }
-    /* «Ho visto» serve solo sulle nuove */
-    var hv = card.querySelector(".av-visto"); if (hv && st !== "nuova") hv.remove();
-    var pf = card.querySelector(".prev-footer"); if (pf) { pf.style.flexWrap = "wrap"; pf.style.gap = "8px"; }
+    /* 24 dic 2026 — I TRE TASTI (js/richieste-esito.js): «Rispondi a Mario»,
+       «Ci ho parlato», «Non posso». Prendono il posto dei quattro sparsi nel
+       piede della card, che resta nella pagina ma non si vede. */
+    var pf = card.querySelector(".prev-footer"); if (pf) pf.style.display = "none";
+    var x = righe[String(id)] || {};
+    window.richiestaEsito.disegna(card, {
+      client: client(), tab: "preventivi", id: id, nome: nomeCard(card), stato: st, quando: x.created_at,
+      esitoIl: x.esito_il, avvisato: !!x.non_posso_avviso_at, dalSito: /\(Richiesta arrivata dal /.test(x.descrizione || ""),
+      rispondi: function () { window.rispondiA(id); },
+      emilia: function () { window.apriModal(Number(id)); },
+      apri: function () { window.apriModal(Number(id)); },
+      chiudi: async function () { if (await segna(id, "chiusa")) { sistemaCard(card); contaDaGuardare(); } },
+      riapri: async function () { if (await segna(id, "vista")) { sistemaCard(card); contaDaGuardare(); } },
+      dopo: function (esito, j) {
+        righe[String(id)] = Object.assign(x, { esito: esito, esito_il: j.esito_il || null }, "avvisato" in j ? { non_posso_avviso_at: j.avvisato ? (x.non_posso_avviso_at || j.esito_il) : null } : {});
+        visti[String(id)] = true; if (!mappa[String(id)]) mappa[String(id)] = "vista";
+        sistemaCard(card); contaDaGuardare();
+        try { if (window.avvisoRichiesteRicontrolla) window.avvisoRichiesteRicontrolla(); } catch (e) {}
+      }
+    });
   }
 
   function nomeCard(card) {

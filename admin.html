@@ -6915,7 +6915,7 @@ async function caricaPreventivi() {
   document.getElementById('stat-preventivi').textContent = (pr || []).length;
   const sett = Date.now() - 7 * 86400000;
   _set('rc-prev', righe.length);
-  _set('rc-senza', righe.filter(r => !r.risposta_at).length);
+  _set('rc-senza', righe.filter(r => !r.risposta_at && !r.esito).length);
   _set('rc-7', righe.filter(r => new Date(r.created_at).getTime() >= sett).length);
   _set('rc-ctrl', righe.filter(r => r._mot.length).length);
   _crePrevLista = pr || [];
@@ -6927,7 +6927,7 @@ function renderPreventiviAdmin() {
   const tbody = document.getElementById('table-preventivi');
   if (!tbody) return;
   const f = (document.getElementById('pr-filtro') || {}).value || '';
-  const lista = PRA.filter(r => f === 'senza' ? !r.risposta_at : f === 'controllo' ? r._mot.length : true);
+  const lista = PRA.filter(r => f === 'senza' ? (!r.risposta_at && !r.esito) : f === 'controllo' ? r._mot.length : true);
   if (!lista.length) {
     tbody.innerHTML = '<tr><td colspan="6"><div class="empty-table">' + (PRA.length ? 'Nessuna richiesta con questo filtro' : 'Nessuna richiesta ancora') + '</div></td></tr>';
     return;
@@ -6943,6 +6943,8 @@ function renderPreventiviAdmin() {
     const g = _prGiorni(r.created_at);
     let stato;
     if (r.risposta_at) stato = `<span class="pr-st ok">Ha risposto</span><div class="rc-piccolo">il ${_data(r.risposta_at)}</div>`;
+    else if (r.esito === 'parlato') stato = `<span class="pr-st ok">Ci ha parlato</span><div class="rc-piccolo">il ${_data(r.esito_il)}</div>`;
+    else if (r.esito === 'non_posso') stato = `<span class="pr-st ok">Ha detto che non può</span><div class="rc-piccolo">il ${_data(r.esito_il)}</div>`;
     else stato = `<span class="pr-st no">Senza risposta</span><div class="rc-piccolo">da ${g <= 0 ? 'oggi' : g === 1 ? '1 giorno' : g + ' giorni'}</div>`;
     if (r.alternative_inviate_at) stato += '<div class="rc-piccolo">mandate altre imprese al cliente</div>';
     const contatti = [

@@ -479,6 +479,26 @@
   }
   window.dsPrevSalvato=dsPrevSalvato;
 
+  /* 24 dic 2026 — «Ci ho parlato» / «Non posso», come nei pannelli: scrive e
+     avvisa il cliente netlify/functions/richiesta-esito.js. */
+  async function dsEsito(pid,esito){
+    const r=dsCache.find(x=>String(x.id)===String(pid)); if(!r)return;
+    const chi=String(r.nome||"il cliente").trim().split(/\s+/)[0];
+    const sito=/\(Richiesta arrivata dal /.test(r.descrizione||"");
+    if(esito==="non_posso"&&!(await tiChiedi("Avvisiamo "+chi+" che non puoi seguire il lavoro"+(sito?"":" e proponiamo altri nomi della zona")+". Va bene?",{si:"Sì, non posso",no:"Torna indietro"})))return;
+    try{
+      const s=await sb.auth.getSession(), tk=s&&s.data&&s.data.session&&s.data.session.access_token;
+      const res=await fetch("/.netlify/functions/richiesta-esito",{method:"POST",
+        headers:{"Content-Type":"application/json","Authorization":"Bearer "+(tk||"")},
+        body:JSON.stringify({tab:r._inc?"incarichi_richieste":"preventivi",id:String(pid),esito:esito})});
+      const j=await res.json().catch(()=>({}));
+      if(!res.ok||!j.ok){toast(j.error||"Non sono riuscito a salvare. Riprova.");return;}
+      r._stato=j.esito||"vista";
+      toast(esito==="riapri"?"Riaperta":esito==="parlato"?"Segnato: ci hai parlato":(j.avvisato?"Fatto: abbiamo avvisato "+chi:"Segnato"));
+      closeSheet();rinfresca("dalsito");try{contaDalSito();}catch(e){}
+    }catch(e){toast("Non sono riuscito a salvare. Controlla la rete e riprova.");}
+  }
+
   async function dsChiudi(pid,riapri){
     /* 24 nov 2026 (collaudo studio): «Riapri» su una richiesta gia' trasformata la
        rimetteva «Vista» e tornava «Crea il preventivo», come se il preventivo non ci

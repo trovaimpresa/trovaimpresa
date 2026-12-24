@@ -252,6 +252,9 @@
     if(a==="ds-prev-apri"){const _r=dsCache.find(x=>String(x.id)===String(id));if(!_r||!_r._prevId){toast("Non trovo il preventivo di questa richiesta");return;}closeSheet();return window.apriCosa("prev",_r._prevId);}
     if(a==="ds-chiudi")return dsChiudi(id,false);
     if(a==="ds-riapri")return dsChiudi(id,true);
+    if(a==="ds-parlato")return dsEsito(id,"parlato");
+    if(a==="ds-nonposso")return dsEsito(id,"non_posso");
+    if(a==="ds-esitovia")return dsEsito(id,"riapri");
     if(a==="edit-prev")return prevForm(prevCache.find(p=>p.id===id));
     /* dal Riepilogo: prevCache può essere ancora vuota (scheda Preventivi mai aperta),
        quindi il preventivo si prende dalla lista già caricata per il blocco. */

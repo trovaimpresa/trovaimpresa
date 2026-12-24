@@ -6,6 +6,7 @@
    - una volta sola per richiesta (alternative_inviate_at, preso prima di mandare)
    - solo richieste che hanno gia' avuto l'email «arrivata» (arrivata_inviata_at,
      nata il 28 nov 2026): quelle vecchie non ricevono un'email a settimane di distanza
+   - niente a chi ha segnato «Ci ho parlato» o «Non posso» (esito, 24 dic 2026)
    - solo fino a 7 giorni: dopo non ha piu' senso
    - massimo 20 email per giro (tetto di Resend gratuito: 100 al giorno in tutto)
    ⛔ Le due righe vanno insieme: l'import di `schedule` e `exports.handler = schedule(...)`. */
@@ -23,7 +24,7 @@ async function handler() {
   for (const tab of ['preventivi', 'incarichi_richieste']) {
     const { data: righe, error } = await sb.from(tab).select('*')
       .lt('created_at', prima).gte('created_at', dopo)
-      .is('alternative_inviate_at', null).is('risposta_at', null).not('email', 'is', null).not('arrivata_inviata_at', 'is', null)
+      .is('alternative_inviate_at', null).is('risposta_at', null).is('esito', null).not('email', 'is', null).not('arrivata_inviata_at', 'is', null)
       .order('created_at', { ascending: true }).limit(PER_GIRO);
     if (error) { console.error('[richieste-2-giorni]', tab, error.message); continue; }
     for (const r of righe || []) {
@@ -42,10 +43,7 @@ async function handler() {
       if (!preso || !preso.length) continue;
       const altre = await giro.alternative(sb, c, imp, 3);
       const nImp = giro.nomeImpresa(imp);
-      const schede = altre.map(a => '<div style="border:1px solid #e6ebf1;border-radius:10px;padding:14px 16px;margin:10px 0">'
-        + '<div style="font-weight:700;font-size:16px">' + giro.esc(a.nome) + '</div>'
-        + '<div style="font-size:15px;color:#5b6574;margin:2px 0 10px">' + giro.esc(a.mestiere) + (a.citta ? ' · ' + giro.esc(a.citta) : '') + '</div>'
-        + '<a href="' + a.link + '" style="display:inline-block;background:#0066ff;color:#fff;padding:10px 16px;border-radius:8px;font-weight:700;font-size:15px;text-decoration:none">Guarda e scrivi</a></div>').join('');
+      const schede = giro.schedeAltre(altre);
       const corpo = '<p>Ciao <b>' + giro.esc(giro.primoNome(c.nome)) + '</b>,</p><p>sono passati 2 giorni e <b>' + giro.esc(nImp)
         + '</b> non ti ha ancora risposto. La tua richiesta resta aperta: se ti risponde, ti avvisiamo.</p>'
         + (altre.length

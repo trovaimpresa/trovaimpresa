@@ -937,12 +937,12 @@
     const ids=(mie.data||[]).map(x=>x.id);
     if(!ids.length)return [];
     const [r,rs]=await Promise.all([
-      sb.from("preventivi").select("id,nome,cognome,data_preferita,note_aggiuntive").in("impresa_id",ids).not("data_preferita","is",null),
+      sb.from("preventivi").select("id,nome,cognome,data_preferita,note_aggiuntive,esito").in("impresa_id",ids).not("data_preferita","is",null),
       sb.from("gest_dalsito").select("preventivo_id,stato").eq("user_id",sbUid)
     ]);
     if(!r||r.error)return null;
     const chiuse={};((rs&&rs.data)||[]).forEach(x=>{ if(x.stato==="chiusa")chiuse[String(x.preventivo_id)]=1; });
-    return (r.data||[]).filter(x=>!chiuse[String(x.id)]).map(x=>{
+    return (r.data||[]).filter(x=>!chiuse[String(x.id)]&&x.esito!=="non_posso").map(x=>{
       const f=calFascia(x.note_aggiuntive);
       return {id:x.id,data:String(x.data_preferita).slice(0,10),fatta:false,_sopr:true,
         titolo:"Sopralluogo: "+([x.nome,x.cognome].filter(Boolean).join(" ")||"cliente")+(f?" · "+f:""),

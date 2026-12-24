@@ -82,7 +82,10 @@
     document.getElementById('titolo').textContent='La tua richiesta a '+imp;
     document.getElementById('sotto').textContent=[r.lavoro, r.dove, r.quando ? new Date(r.quando).toLocaleDateString('it-IT',{day:'numeric',month:'long'}) : ''].filter(Boolean).join(' · ');
     var h='';
-    h+= d.risposto ? '<span class="stato ok">✅ '+esc(imp)+' ti ha risposto</span>' : '<span class="stato">⏳ Arrivata: in attesa di risposta</span>';
+    h+= d.risposto ? '<span class="stato ok">✅ '+esc(imp)+' ti ha risposto</span>'
+      : d.esito==='parlato' ? '<span class="stato ok">✅ '+esc(imp)+' ha segnato che vi siete sentiti</span>'
+      : d.esito==='non_posso' ? '<span class="stato">'+esc(imp)+' non può seguire questo lavoro</span>'
+      : '<span class="stato">⏳ Arrivata: in attesa di risposta</span>';
     if(r.lavoro) h+='<div class="riga"><span class="k">Lavoro</span><span class="v">'+esc(r.lavoro)+'</span></div>';
     if(r.dove) h+='<div class="riga"><span class="k">Dove</span><span class="v">'+esc(r.dove)+'</span></div>';
     if(r.testo) h+='<div class="riga"><span class="k">Hai scritto</span><span class="v" style="font-weight:400">'+esc(r.testo)+'</span></div>';
@@ -92,6 +95,8 @@
         var suo=m.mittente==='impresa';
         h+='<div class="msg '+(suo?'suo':'mio')+'">'+(suo?'<b>'+esc(imp)+'</b>\n':'')+esc(m.testo)+'<small>'+(suo?'':'Tu · ')+esc(quando(m.created_at))+'</small></div>';
       });
+    } else if(d.esito){
+      h+='<div class="vuoto">Nessun messaggio scritto.</div>';
     } else {
       h+='<div class="vuoto">Ancora nessuna risposta. Quando '+esc(imp)+' ti risponde, ti arriva un’email.</div>';
     }
@@ -100,7 +105,7 @@
         +'<button class="btn" id="manda" type="button">Manda</button><div class="err" id="err" role="alert"></div>';
     }
     if(d.altre && d.altre.length){
-      h+='<div class="tit">Altre imprese vicino a te</div><p style="margin:0 0 6px">'+esc(imp)+' non ha ancora risposto. Scegli tu a chi scrivere: non abbiamo dato i tuoi dati a nessuno.</p>';
+      h+='<div class="tit">Altre imprese vicino a te</div><p style="margin:0 0 6px">'+esc(imp)+(d.esito==='non_posso'?' non può seguire il lavoro.':' non ha ancora risposto.')+' Scegli tu a chi scrivere: non abbiamo dato i tuoi dati a nessuno.</p>';
       d.altre.forEach(function(a){
         h+='<div class="altra"><div><b>'+esc(a.nome)+'</b><span>'+esc(a.mestiere)+(a.citta?' · '+esc(a.citta):'')+'</span></div><a class="btn blu" href="'+esc(a.link)+'">Guarda e scrivi</a></div>';
       });

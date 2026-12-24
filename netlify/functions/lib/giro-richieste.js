@@ -37,7 +37,8 @@ function campi(tab, r) {
     testo: (inc ? r.note : r.descrizione) || '',
     created_at: r.created_at, risposta: r.risposta || '', risposta_at: r.risposta_at,
     token: r.token_cliente, conv: r.chat_conv || null,
-    arrivata: r.arrivata_inviata_at, alternative: r.alternative_inviate_at
+    arrivata: r.arrivata_inviata_at, alternative: r.alternative_inviate_at,
+    esito: r.esito || null   /* 24 dic 2026: parlato / non_posso */
   };
 }
 
@@ -205,5 +206,13 @@ async function alternative(sb, c, imp, quante) {
     link: SITO + '/profilo-impresa?id=' + x.id }));
 }
 
-module.exports = { avvisaRisposta, alternative, SITO, PANNELLI, esc, campi, nomeImpresa, primoNome, linkRichiesta, linkPannello,
+/* Le schede delle altre imprese dentro un'email (richieste-2-giorni e richiesta-esito). */
+function schedeAltre(altre) {
+  return altre.map(a => '<div style="border:1px solid #e6ebf1;border-radius:10px;padding:14px 16px;margin:10px 0">'
+    + '<div style="font-weight:700;font-size:16px">' + esc(a.nome) + '</div>'
+    + '<div style="font-size:15px;color:#5b6574;margin:2px 0 10px">' + esc(a.mestiere) + (a.citta ? ' · ' + esc(a.citta) : '') + '</div>'
+    + '<a href="' + a.link + '" style="display:inline-block;background:#0066ff;color:#fff;padding:10px 16px;border-radius:8px;font-weight:700;font-size:15px;text-decoration:none">Guarda e scrivi</a></div>').join('');
+}
+
+module.exports = { avvisaRisposta, alternative, schedeAltre, SITO, PANNELLI, esc, campi, nomeImpresa, primoNome, linkRichiesta, linkPannello,
   emailPagina, riquadro, tabella, mandaEmail, daToken, daConv, impresaDi, assicuraConv };

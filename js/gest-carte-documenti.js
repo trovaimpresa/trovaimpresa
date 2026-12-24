@@ -744,7 +744,10 @@
     preventivo: {lab:"Preventivo fatto", bar:"fatto",    tono:"t-ok",     bg:"var(--ok-bg)",     fg:"var(--ok)"},
     chiusa:     {lab:"Chiusa",           bar:"fatto",    tono:"t-neutro", bg:"var(--sfondo)",    fg:"var(--testo-2)"},
     /* 8 nov 2026: risposta mandata dal pannello (preventivi.risposta_at) */
-    risposto:   {lab:"Risposto dal sito", bar:"fatto",    tono:"t-ok",     bg:"var(--ok-bg)",     fg:"var(--ok)"}
+    risposto:   {lab:"Risposto dal sito", bar:"fatto",    tono:"t-ok",     bg:"var(--ok-bg)",     fg:"var(--ok)"},
+    /* 24 dic 2026: colonna `esito`, la scrive netlify/functions/richiesta-esito.js */
+    parlato:    {lab:"Ci hai parlato",   bar:"fatto",    tono:"t-ok",     bg:"var(--ok-bg)",     fg:"var(--ok)"},
+    non_posso:  {lab:"Non puoi",         bar:"fatto",    tono:"t-neutro", bg:"var(--sfondo)",    fg:"var(--testo-2)"}
   };
   /* Le viste devono coprire TUTTI gli stati: una richiesta con il preventivo
      gia' fatto finiva solo in "Tutte" e sembrava sparita. */
@@ -774,7 +777,7 @@
     if(!ids.length)return [];
     const [r1,r2]=await Promise.all([
       sb.from("preventivi")
-        .select("id,nome,cognome,citta,via,categoria_lavoro,tipo_lavoro,descrizione,data_preferita,urgenza,budget,foto,mq,piano,note_aggiuntive,risposta_at,visto_il,created_at")
+        .select("id,nome,cognome,citta,via,categoria_lavoro,tipo_lavoro,descrizione,data_preferita,urgenza,budget,foto,mq,piano,note_aggiuntive,risposta_at,visto_il,created_at,esito")
         .in("impresa_id",ids)
         .order("created_at",{ascending:false}).limit(300),
       sb.from("gest_dalsito").select("preventivo_id,stato,preventivo_creato_id").eq("user_id",sbUid)
@@ -788,6 +791,7 @@
       let st=(s&&s.stato)||"nuova";
       if(st==="nuova"&&r.visto_il)st="vista";          /* letta dal pannello («Ho visto») */
       if(r.risposta_at&&(st==="nuova"||st==="vista"))st="risposto";
+      if(r.esito&&(st==="nuova"||st==="vista"))st=r.esito;
       return Object.assign({},r,{_stato:st,_prevId:(s&&s.preventivo_creato_id)||null});
     }).concat(await dsIncarichi(ids))
       .sort((a,b)=>String(b.created_at||"").localeCompare(String(a.created_at||"")));
@@ -806,7 +810,7 @@
          Se la colonna manca si rilegge senza (paracadute). */
       const _q=c=>sb.from("incarichi_richieste").select(c)
         .in("professionista_id",ids).order("created_at",{ascending:false}).limit(300);
-      const _base="id,nome,email,telefono,prestazione,comune,urgenza,note,documenti,stato,risposta,onorario,risposta_at,visto_il,created_at";
+      const _base="id,nome,email,telefono,prestazione,comune,urgenza,note,documenti,stato,risposta,onorario,risposta_at,visto_il,created_at,esito";
       let r=await _q(_base+",preventivo_creato_id");
       if(r.error)r=await _q(_base);
       if(r.error)return [];
@@ -814,6 +818,7 @@
         let st=["vista","preventivo","chiusa"].includes(x.stato)?x.stato:"nuova";
         if(st==="nuova"&&x.visto_il)st="vista";
         if(x.risposta_at&&(st==="nuova"||st==="vista"))st="risposto";
+        if(x.esito&&(st==="nuova"||st==="vista"))st=x.esito;
         return {id:String(x.id),_inc:true,nome:x.nome,citta:x.comune,categoria_lavoro:x.prestazione,
           descrizione:x.note,urgenza:x.urgenza,risposta_at:x.risposta_at,visto_il:x.visto_il,
           created_at:x.created_at,email:x.email,telefono:x.telefono,
@@ -866,6 +871,11 @@
     else if(r._prevId)v.push({lab:"🧾 Apri il preventivo",action:"ds-prev-apri",data:{id:r.id},top:true,prima:true});
     v.push({lab:"📇 Vedi i contatti",action:"ds-apri",data:{id:r.id}});
     v.push({sep:true});
+    /* 24 dic 2026: gli stessi tasti dei pannelli */
+    if(r._stato==="nuova"||r._stato==="vista"){
+      v.push({lab:"✓ Ci ho parlato",action:"ds-parlato",data:{id:r.id}});
+      v.push({lab:"✕ Non posso",action:"ds-nonposso",data:{id:r.id}});
+    }else if(r._stato==="parlato"||r._stato==="non_posso")v.push({lab:"↩ Da rispondere di nuovo",action:"ds-esitovia",data:{id:r.id}});
     if(r._stato==="chiusa")v.push({lab:"↩ Riapri",action:"ds-riapri",data:{id:r.id}});
     else v.push({lab:"✔ Segna chiusa",action:"ds-chiudi",data:{id:r.id}});
     return v;
@@ -900,13 +910,13 @@
     const conta={
       da_fare:aperte.length,
       nuove:dsCache.filter(r=>r._stato==="nuova").length,
-      fatte:dsCache.filter(r=>r._stato==="preventivo"||r._stato==="chiusa"||r._stato==="risposto").length,
+      fatte:dsCache.filter(r=>r._stato!=="nuova"&&r._stato!=="vista").length,
       tutte:dsCache.length
     };
     let L=dsCache;
     if(dsFilter==="da_fare")L=aperte;
     else if(dsFilter==="nuove")L=dsCache.filter(r=>r._stato==="nuova");
-    else if(dsFilter==="fatte")L=dsCache.filter(r=>r._stato==="preventivo"||r._stato==="chiusa"||r._stato==="risposto");
+    else if(dsFilter==="fatte")L=dsCache.filter(r=>r._stato!=="nuova"&&r._stato!=="vista");
 
     renderTabella({
       id:"ds", box:"#ds-list",

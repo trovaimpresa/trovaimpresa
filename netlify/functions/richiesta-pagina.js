@@ -34,7 +34,8 @@ exports.handler = async (event) => {
       }
       const risposto = !!c.risposta || messaggi.some(m => m.mittente === 'impresa');
       let altre = [];
-      if (!risposto && (c.alternative || Date.now() - new Date(c.created_at).getTime() > DUE_GIORNI)) {
+      /* 24 dic 2026: se si sono gia' sentiti non si propone nessun altro */
+      if (!risposto && c.esito !== 'parlato' && (c.alternative || c.esito === 'non_posso' || Date.now() - new Date(c.created_at).getTime() > DUE_GIORNI)) {
         altre = await giro.alternative(sb, c, imp, 3);
       }
       /* il cliente ha aperto la sua pagina: le risposte dell'impresa sono lette */
@@ -44,7 +45,7 @@ exports.handler = async (event) => {
         richiesta: { lavoro: c.lavoro, dove: c.dove, testo: c.testo, quando: c.created_at, nome: giro.primoNome(c.nome) },
         puoScrivere: !!c.email,
         puoAnnullare: !risposto && c.tab === 'preventivi',   /* 5 dic 2026: «Annulla la richiesta» (richiesta-annulla.js) */
-        risposto, messaggi, altre
+        risposto, messaggi, altre, esito: risposto ? null : c.esito
       });
     }
 

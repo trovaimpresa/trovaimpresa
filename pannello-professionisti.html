@@ -4250,7 +4250,7 @@ async function apriModal(prevId) {
     <div class="ric-row"><span class="ric-key">Nome:</span><span>${escHtml(data.nome)}</span></div>
     <div class="ric-row"><span class="ric-key">Lavoro:</span><span>${escHtml(data.tipo_lavoro || '—')}</span></div>
     <div class="ric-row"><span class="ric-key">Descrizione:</span><span>${escHtml(data.descrizione || '—')}</span></div>
-    <div class="ric-row"><span class="ric-key">Indirizzo:</span><span>${escHtml(data.indirizzo || '—')}</span></div>
+    <div class="ric-row"><span class="ric-key">Indirizzo:</span><span>${escHtml([data.via, data.citta].filter(Boolean).join(', ') || '—')}</span></div>
     <div class="ric-row"><span class="ric-key">Urgenza:</span><span>${escHtml(data.urgenza || '—')}</span></div>
     <div class="ric-row"><span class="ric-key">Budget:</span><span>${escHtml(data.budget || '—')}</span></div>
     ${data.superficie ? `<div class="ric-row"><span class="ric-key">Superficie:</span><span>${escHtml(String(data.superficie))} mq</span></div>` : ''}
@@ -4837,7 +4837,8 @@ document.addEventListener('DOMContentLoaded', function () {
 <!-- 26 set 2026 — grafica di «Foto dei lavori» e «Messaggi» (solo aspetto, le funzioni restano quelle) -->
 <script src="/js/sezioni-vetrina.js"></script>
 <!-- 19 ott 2026 — avviso «richieste da leggere» che lampeggia finche' non le vedi -->
-<script src="/js/avviso-incarichi.js?v=2"></script>
+<script src="/js/richieste-esito.js?v=1"></script>
+<script src="/js/avviso-incarichi.js?v=3"></script>
 <script src="/js/forum-card.js?v=3"></script>
 <script src="/js/lavoro-card.js?v=3"></script>
 <script src="/js/chiedi-recensione.js" defer></script>
