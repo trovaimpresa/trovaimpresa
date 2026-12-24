@@ -28,7 +28,7 @@
 try{if(/TrovaImpresaApp/i.test(navigator.userAgent)){
   document.documentElement.classList.add('ti-app');
   var tiTogli=function(){var l=document.querySelectorAll('a,button');for(var i=0;i<l.length;i++){var t=(l[i].textContent||'').replace(/\s+/g,' ').trim();if(/^Torna al pannello$/i.test(t)){l[i].style.display='none';}}};
-    document.addEventListener('DOMContentLoaded',function(){var sd=document.querySelector('.side');if(sd&&!sd.querySelector('.ti-reparti')){var rb=document.createElement('button');rb.type='button';rb.className='ti-reparti';rb.setAttribute('data-action','home');rb.innerHTML='<svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Reparti</span>';sd.insertBefore(rb,sd.firstChild);}tiTogli();new MutationObserver(tiTogli).observe(document.body,{childList:true,subtree:true});});
+    document.addEventListener('DOMContentLoaded',function(){var sd=document.querySelector('.side');if(sd&&!sd.querySelector('.ti-reparti')){var rb=document.createElement('button');rb.type='button';rb.className='ti-reparti';rb.setAttribute('data-casa','torna');rb.innerHTML='<svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Inizio</span>';sd.insertBefore(rb,sd.firstChild);}tiTogli();new MutationObserver(tiTogli).observe(document.body,{childList:true,subtree:true});});
 }}catch(e){}
 </script>
 
@@ -289,7 +289,7 @@ try{if(/TrovaImpresaApp/i.test(navigator.userAgent)){
   <!-- TAPPA 2: barra del reparto. Prima entrando in un reparto l'header spariva del tutto. -->
   <header class="topbar">
     <div class="tb-left">
-      <button class="tb-back" data-action="home" title="Cambia reparto" aria-label="Cambia reparto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg><span class="tb-back-t">Reparti</span></button>
+      <button class="tb-back" data-casa="torna" title="Torna all'inizio" aria-label="Torna all'inizio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg><span class="tb-back-t">Inizio</span></button>
       
       <div class="tb-id">
         <strong><span class="rep-dot" id="tb-rep-dot"></span><span id="tb-panel-name">—</span></strong>
@@ -848,7 +848,7 @@ try{if(/TrovaImpresaApp/i.test(navigator.userAgent)){
 <script src="/js/gest-fornitori.js?v=b020c237fb"></script>
 <script src="/js/gest-mezzi.js?v=5cf7a9c65b"></script>
 <script src="/js/gest-ai-cantiere.js?v=c9bd50d159"></script>
-<script src="/js/gest-invia-cliente.js?v=14c25c952f"></script>
+<script src="/js/gest-invia-cliente.js?v=3d550a07cd"></script>
 <!-- il punto delle migliaia nelle caselle in euro: basta `data-euro` sulla casella -->
 <script src="/js/euro-casella.js?v=215f7c73a3"></script>
 <!-- Le tavole del decreto parametri (DM 17 giugno 2016): servono solo agli
@@ -860,7 +860,7 @@ try{if(/TrovaImpresaApp/i.test(navigator.userAgent)){
 <!-- 13 dic 2026: profilo incompleto = il gestionale si guarda ma non si usa -->
 <script src="/js/profilo-gestionale.js?v=9ee8257687"></script>
 <script src="/js/gest-reparti.js?v=459c7c86c4"></script>
-<script src="/js/gest-ingresso.js?v=889534dfa4"></script>
+<script src="/js/gest-ingresso.js?v=11aeebc63a"></script>
 <script src="/js/ctr-regole.js?v=3e2094ba1d"></script>
 <script src="/js/gest-ai-moduli.js?v=68601ce950"></script>
 <script src="/js/gest-riepilogo-schede.js?v=9e22e3fe40"></script>
@@ -880,7 +880,7 @@ try{if(/TrovaImpresaApp/i.test(navigator.userAgent)){
 <script src="/js/gest-elimina-reparto.js?v=8db555b684"></script>
 <script src="/js/gest-ore-spese.js?v=6b6b22428a"></script>
 <script src="/js/gest-rapportino-firma.js?v=ba6ec5ed48"></script>
-<script src="/js/gest-preventivi.js?v=eafbfa8f5c"></script>
+<script src="/js/gest-preventivi.js?v=e573b2db64"></script>
 <!-- 13 dic 2026: il preventivo fatto gratis su /preventivo-gratis entra da solo nei Preventivi -->
 <script src="/js/preventivo-gratis-ponte.js?v=3ca5ecb657" defer></script>
 <script src="/js/gest-cestino.js?v=c8330d01af"></script>
@@ -903,6 +903,8 @@ try{if(/TrovaImpresaApp/i.test(navigator.userAgent)){
 <!-- 28/09/2026 — il menu corto: 8 voci in vista, le altre sotto «Altre N voci» -->
 <script src="/js/gest-menu-corto.js?v=f090328163"></script>
 <script src="/js/gest-primi-passi.js?v=ab478c9211"></script>
+<!-- 24 dic 2026 — «Cosa vuoi fare?» e il preventivo guidato -->
+<script src="/js/gest-casa.js?v=290ea3b33e"></script>
 <script src="/js/gest-torna-noleggio.js?v=1b8dd87baf"></script>
 <script src="/js/gest-bordo-blu.js?v=a7633e06d0" defer></script>
 <script src="/js/gest-dettato.js?v=18b7e33708" defer></script>

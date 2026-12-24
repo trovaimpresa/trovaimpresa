@@ -195,7 +195,16 @@
     /* aperta dal capitolato: i capitolati vanno dentro (se il cliente non ha gia' firmato) */
     if(opz.capitolati&&!(link&&link.firmato_il)) caps.forEach(function(c){ sel.caps[c.id]=true; });
     _inv={p:p,righe:(res[0].data||[]),az:res[1].data||{},cli:res[2]||{},link:link,caps:caps,sel:sel,cambiato:false,sms:null,smsFatta:null,smsOk:true,mail:null,mailUltimo:null,mailMio:""};
+    /* 24 dic 2026 — chi non ha ancora compilato i Dati azienda mandava «La tua impresa»:
+       si usano nome, telefono, email e P.IVA dell'iscrizione. Non si scrive niente nel database. */
+    if(!T(_inv.az.nome)){
+      try{
+        var ri=await sb.from("imprese").select("nome_attivita,telefono,email,partita_iva").eq("user_id",sbUid).limit(1), im=ri.data&&ri.data[0];
+        if(im) _inv.az={nome:T(im.nome_attivita),tel:T(_inv.az.tel)||T(im.telefono),email:T(_inv.az.email)||T(im.email),piva:T(_inv.az.piva)||T(im.partita_iva)};
+      }catch(e){}
+    }
     if(!(await salvaFoto())) return;
+    if(opz.zitto) return true;   /* solo il link pronto: la schermata la disegna js/gest-casa.js */
     await smsLeggi();
     await mailLeggi();
     invDisegna();
@@ -612,4 +621,5 @@
   });
 
   window.gestInviaCliente=invApri;
+  window.gestInviaPrepara=function(id){ return invApri(id,{zitto:true}); };
 })();

@@ -224,7 +224,8 @@ const VUOTO = /Il cestino è vuoto|Ancora nessun|Non hai ancora|Nessun[oa]? (lav
 const PAGINE = {
   app: {
     url: "/gestionale-app.html",
-    entra: async (page) => { await page.waitForSelector('[data-action="enter"]', { timeout: 20000 }); await page.click('[data-action="enter"]'); await page.waitForSelector("section.active", { timeout: 15000 }); await aspetta(page, 1500); },
+    /* 24 dic 2026: con un reparto solo si entra da soli su «Cosa vuoi fare?» (js/gest-casa.js). Il banco passa al Riepilogo; la casa la prova tools/banco-casa.js */
+    entra: async (page) => { await page.waitForSelector("body.casa-su #casa [data-casa=resto]", { timeout: 25000 }); await page.evaluate(() => document.querySelector('nav.tabs button[data-tab="riepilogo"]').click()); await page.waitForSelector("section.active", { timeout: 15000 }); await aspetta(page, 1500); },
     sezioni: (page) => page.evaluate(() => Object.keys(RENDER_TAB).filter(t => { const b = document.querySelector('nav.tabs button[data-tab="' + t + '"]'); return b && getComputedStyle(b).display !== "none"; })),
     apri: (page, t) => page.evaluate(t => { const b = document.querySelector('nav.tabs button[data-tab="' + t + '"]'); if (b) b.click(); }, t),
     ridisegna: (page, t) => page.evaluate(t => { try { Promise.resolve(RENDER_TAB[t]()).catch(() => {}); } catch (e) {} }, t),
@@ -377,7 +378,7 @@ async function giro(browser, base, nome, larghezza) {
 /* 13 nov 2026 — gli attrezzi del banco servono anche a chi fa le FOTO
    (tools/foto-gestionale.js): se il file e' chiamato da un altro, non parte
    il giro, presta solo il sito finto e il database finto. */
-if (require.main !== module) { module.exports = { servi, collega, PAGINE, chromium, aspetta, DATI, UID, REPARTO }; }
+if (require.main !== module) { module.exports = { servi, collega, PAGINE, chromium, aspetta, misura, DATI, UID, REPARTO }; }
 else (async () => {
   const quali = process.argv[2] && PAGINE[process.argv[2]] ? [process.argv[2]] : Object.keys(PAGINE);
   const srv = await servi(), base = "http://127.0.0.1:" + srv.address().port;

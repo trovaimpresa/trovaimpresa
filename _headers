@@ -106,6 +106,9 @@
 /js/gest-carte-documenti.js
   Cache-Control: public, max-age=31536000, immutable
 
+/js/gest-casa.js
+  Cache-Control: public, max-age=31536000, immutable
+
 /js/gest-cestino.js
   Cache-Control: public, max-age=31536000, immutable
 

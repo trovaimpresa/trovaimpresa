@@ -376,6 +376,7 @@
              sono la prima apertura: il link diretto con `#tab` e il
              rientro da noleggio/negozio/config (riga ~13038). */
           _landingDisegna(ps,rows);
+          _entraSeUnoSolo(ps);
           return;
         }
         /* se non riesce non si dice niente e non si blocca niente: resta
@@ -384,7 +385,20 @@
     }
     _landingDisegna(ps,rows);
     /* deep link + un solo reparto: entra da solo */
-    if(_deepTab&&ps.length===1)enterPanel(ps[0].id);
+    if(_deepTab&&ps.length===1&&!cur)enterPanel(ps[0].id);
+    else _entraSeUnoSolo(ps);
+  }
+  /* 24 dic 2026 (ok di Alex) — CHI HA UN REPARTO SOLO ENTRA DRITTO.
+     Cambia la scelta del 20 settembre qui sopra: su 94 imprese 89 hanno un
+     reparto solo, e la prima cosa che leggevano era «scegli il reparto».
+     Chi ne ha due o piu' vede l'elenco come prima. Ci si torna da «Tutto il
+     resto › Reparti e account»: li' _vuoleReparti tiene ferma la schermata. */
+  let _vuoleReparti=false;
+  function _entraSeUnoSolo(ps){
+    const vivi=(ps||[]).filter(p=>!p.cestinato);
+    if(cur||_vuoleReparti||_landingGuasta||vivi.length!==1)return;
+    if(document.querySelector(".rientro-abb"))return;   /* il promemoria «scarica i tuoi dati» si deve leggere */
+    enterPanel(vivi[0].id);
   }
 
   /* una volta per sessione: due renderLanding di fila non fanno due reparti */
@@ -558,6 +572,8 @@
     $$("nav.tabs button").forEach(x=>x.classList.toggle("active",x.dataset.tab==="riepilogo"));
     $$("section").forEach((s,i)=>s.classList.toggle("active",s.id==="riepilogo"));
     renderAll();window.scrollTo(0,0);
+    /* 24 dic 2026 — «Cosa vuoi fare?» (js/gest-casa.js). Prima del link diretto: se c'e' #preventivi, comanda lui */
+    if(typeof window.casaMostra==="function")window.casaMostra();
     _applyDeepTab(); /* link diretto tipo #preventivi: apre subito la scheda richiesta */
     _riapriUltimaSezione();
   }
@@ -602,7 +618,8 @@
     if(acq&&typeof acqApri==="function")setTimeout(function(){try{acqApri();}catch(e){}},300);
   }
   function goHome(){
-    cur=null;
+    cur=null;_vuoleReparti=true;
+    if(typeof window.casaChiudi==="function")window.casaChiudi();
     /* chi torna alla schermata dei reparti CI VUOLE STARE: si dimentica
        l'ultimo, se no al prossimo giro lo si rispedisce dentro da solo. */
     try{localStorage.removeItem(GEST_ULTIMO);}catch(e){}

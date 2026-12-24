@@ -1028,6 +1028,7 @@
         ruoloUtente==='professionista'?prevParcellaNuova():{});
       /* 13 dic 2026 — dal preventivo gratis (js/preventivo-gratis-ponte.js) arriva anche l'IVA scelta */
       if(ruoloUtente!=='professionista'&&extra&&extra.iva_perc!=null&&extra.iva_perc!=="")_nuovoAI.iva_perc=+extra.iva_perc||0;
+      if(extra&&extra.cliente_id)_nuovoAI.cliente_id=extra.cliente_id;   /* 24 dic 2026: dal preventivo guidato (js/gest-casa.js) */
       let {data:np,error}=await sb.from("gest_preventivi").insert(_nuovoAI).select().single();
       if(error&&eColonnaParcellaMancante(error)){
         ({data:np,error}=await sb.from("gest_preventivi").insert(senzaCampiParcella(_nuovoAI,error)).select().single());
