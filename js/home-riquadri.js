@@ -89,7 +89,7 @@
 
   var due = document.createElement('div'); due.id = 'ho-due';
   var R1 = riquadro('hr-clienti', 'I tuoi clienti', 'Chi ti cerca e chi aspetta una risposta');
-  var R2 = riquadro('hr-vetrina', 'La tua vetrina', 'Quello che i clienti vedono di te');
+  var R2 = riquadro('hr-vetrina', 'La tua pagina', 'Quello che i clienti vedono di te');
   due.appendChild(R1); due.appendChild(R2);
   var L1 = R1.querySelector('.hr-lista'), L2 = R2.querySelector('.hr-lista');
 
@@ -192,7 +192,7 @@
     /* visite alla vetrina */
     var cvv = testo($('#cv-visite')); var mv = cvv.match(/(\d+)\s+person/);
     var nv = mv ? parseInt(mv[1], 10) : 0;
-    scrivi(rVis, nv, 'Visite alla tua vetrina', nv > 0 ? (nv === 1 ? 'persona ha aperto la tua pagina negli ultimi 30 giorni' : 'persone hanno aperto la tua pagina negli ultimi 30 giorni') : 'Nessuna visita negli ultimi 30 giorni');
+    scrivi(rVis, nv, 'Visite alla tua pagina', nv > 0 ? (nv === 1 ? 'persona ha aperto la tua pagina negli ultimi 30 giorni' : 'persone hanno aperto la tua pagina negli ultimi 30 giorni') : 'Nessuna visita negli ultimi 30 giorni');
     var url = $('#cv-url'); var tx = rVis.querySelector('.hr-tx');
     var a = tx.querySelector('.hr-url');
     if (url && url.href) {

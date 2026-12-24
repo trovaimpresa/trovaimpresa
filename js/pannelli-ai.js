@@ -196,7 +196,7 @@ const EM_POSTI = {
   qr:           { nome: 'QR Code profilo', card: 'qr-profilo' },
   video:        { nome: 'I tuoi video', url: '/crea-profilo.html#video' },
   accesa:       { nome: 'Accendi o spegni la tua pagina', url: '/crea-profilo.html#accesa' },
-  visibile:     { nome: 'Visite alla tua vetrina', box: '#hr-clienti [data-k="vis"]' },
+  visibile:     { nome: 'Visite alla tua pagina', box: '#hr-clienti [data-k="vis"]' },
   pubblicita:   { nome: 'Pubblicità', url: 'pubblicita.html' },
   inserzioni:   { nome: 'Le tue inserzioni', url: 'le-mie-inserzioni.html' },
   forum:        { nome: 'Forum Edilizia', box: '.fx' },
