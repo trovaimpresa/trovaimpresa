@@ -36,11 +36,10 @@ exports.handler = async (event) => {
       const gruppo = await giro.gruppo(sb, c);
       const mandate = await Promise.all(gruppo.map(async g => {
         const { data: x } = await sb.from('imprese').select('id,nome_attivita,nome,tipo,citta,provincia,mestiere,mestieri,logo_url').eq('id', g.impresaId).maybeSingle();
-        /* ⛔ negli incarichi il professionista legge il codice della SUA riga (select *): da li'
-           non deve arrivare alle altre. Il cliente ha comunque il link di ognuna nelle email. */
-        const suo = c.tab === 'preventivi';
-        return Object.assign(giro.scheda(x || {}), { segui: suo ? giro.linkRichiesta(g.token).replace(giro.SITO, '') : '',
-          stato: !suo ? '' : await giro.haRisposto(sb, g) ? 'risposto' : (g.esito || '') });
+        /* ⛔ il link delle altre si da' solo perche' ne' l'impresa ne' il professionista possono
+           leggere il codice della loro riga (sql/2026-12-24-incarichi-codice-segreto.sql) */
+        return Object.assign(giro.scheda(x || {}), { segui: giro.linkRichiesta(g.token).replace(giro.SITO, ''),
+          stato: await giro.haRisposto(sb, g) ? 'risposto' : (g.esito || '') });
       }));
       let altre = [];
       const posti = giro.ALTRE_MAX - gruppo.length;

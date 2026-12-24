@@ -99,7 +99,7 @@ let n = 0, ko = 0; const ok = (c, t) => { n++; if (!c) { ko++; log('ROSSA  ' + t
   da_capo({ impresa_id: 180, tipo_lavoro: 'Edilizia / Muratura' }); g = await G(); ok(g.altre.length === 1 && g.altre[0].id === 36, 'da una prova: solo prove'); r = await M('7'); ok(r.code === 409, 'da una prova: mai imprese vere');
   da_capo({}, {}); const TI = '22222222-2222-2222-2222-222222222222'; g = await G(TI); ok(g.altre.length === 1 && g.altre[0].id === 21 && g.professionista && !g.conNumero, 'geometra: solo geometri');
   r = await M('21', TI); const I = DB.incarichi_richieste[1]; ok(r.ok && I.professionista_id === 21 && I.documenti[0] === '21/1_pianta.pdf' && I.note === 'Bagno', 'incarico copiato');
-  g = await G(TI); ok(g.mandate.length === 1 && !JSON.stringify(g).includes(I.token_cliente), 'incarichi: il codice dell’altra non esce');
+  g = await G(TI); ok(g.mandate.length === 1 && g.mandate[0].segui.includes(I.token_cliente), 'incarichi: il cliente ha il link dell’altra');
   r = await M('5', '33333333-3333-3333-3333-333333333333'); ok(r.code === 404, 'codice inventato');
 
   /* la pagina vera */

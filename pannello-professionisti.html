@@ -3774,7 +3774,10 @@ async function inizializza() {
 
 // CARICA RICHIESTE DI INCARICO (riusa la card/sezione ex "preventivi")
 async function caricaPreventivi() {
-  const { data } = await sb.from('incarichi_richieste').select('*')
+  /* 24 dic 2026 — ⛔ mai select('*'): il codice segreto del cliente (token_cliente) il
+     database non lo fa leggere, e con '*' torna errore e l'elenco resta vuoto. */
+  const { data } = await sb.from('incarichi_richieste')
+    .select('id,created_at,nome,email,telefono,prestazione,comune,urgenza,note,documenti,stato,risposta,onorario,risposta_at')
     .eq('professionista_id', impresaCorrente.id)
     .order('created_at', { ascending: false });
 
