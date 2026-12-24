@@ -50,7 +50,7 @@ function da_capo(p, i) {
   MAIL = []; MAILOK = true;
   const imp = (id, u, x) => Object.assign({ id, user_id: u, nome: 'Impresa ' + id, tipo: 'impresa', citta: 'Rieti', provincia: 'RI', email: 'imp' + id + '@x.it', is_test: false }, x);
   DB = { imprese: [imp(1, 'u1'), imp(2, 'u2'), imp(3, 'u3', { tipo: 'professionista' })], gest_dalsito: [], chat_messaggi: [],
-    imprese_pubbliche: [imp(1, 'u1'), imp(5, 'x', { nome: 'Vicina' }), imp(6, 'x', { nome: 'Vicina due' })],
+    imprese_pubbliche: [imp(1, 'u1'), imp(5, 'x', { nome: 'Vicina', mestiere: 'Coperture e tetti' }), imp(6, 'x', { nome: 'Vicina due', mestiere: 'Ristrutturazione' })],
     preventivi: [Object.assign({ id: 10, impresa_id: 1, nome: 'Mario Rossi', email: 'mario@c.it', citta: 'Rieti', tipo_lavoro: 'Tetto', descrizione: 'Perde', created_at: ORE(5), arrivata_inviata_at: ORE(5), token_cliente: TOK }, p)],
     incarichi_richieste: i ? [Object.assign({ id: INC, professionista_id: 3, nome: 'Lia', email: 'lia@c.it', comune: 'Rieti', prestazione: 'CILA', stato: 'nuova', created_at: ORE(5), arrivata_inviata_at: ORE(5) }, i)] : [] };
 }

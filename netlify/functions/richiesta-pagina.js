@@ -12,7 +12,6 @@ const haLink = require('./lib/niente-link');
 
 const H = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' };
 const out = (code, obj) => ({ statusCode: code, headers: H, body: JSON.stringify(obj) });
-const DUE_GIORNI = 48 * 3600 * 1000;
 
 exports.handler = async (event) => {
   if (!process.env.SUPABASE_SERVICE_KEY) return out(500, { error: 'Configurazione mancante' });
@@ -33,10 +32,23 @@ exports.handler = async (event) => {
         messaggi = [{ mittente: 'impresa', testo: c.risposta, created_at: c.risposta_at }];
       }
       const risposto = !!c.risposta || messaggi.some(m => m.mittente === 'impresa');
+      /* 24 dic 2026 — a chi l'ha gia' mandata («Manda anche a questa»), e altre imprese da proporre */
+      const gruppo = await giro.gruppo(sb, c);
+      const mandate = await Promise.all(gruppo.map(async g => {
+        const { data: x } = await sb.from('imprese').select('id,nome_attivita,nome,tipo,citta,provincia,mestiere,mestieri,logo_url').eq('id', g.impresaId).maybeSingle();
+        /* ⛔ negli incarichi il professionista legge il codice della SUA riga (select *): da li'
+           non deve arrivare alle altre. Il cliente ha comunque il link di ognuna nelle email. */
+        const suo = c.tab === 'preventivi';
+        return Object.assign(giro.scheda(x || {}), { segui: suo ? giro.linkRichiesta(g.token).replace(giro.SITO, '') : '',
+          stato: !suo ? '' : await giro.haRisposto(sb, g) ? 'risposto' : (g.esito || '') });
+      }));
       let altre = [];
-      /* 24 dic 2026: se si sono gia' sentiti non si propone nessun altro */
-      if (!risposto && c.esito !== 'parlato' && (c.alternative || c.esito === 'non_posso' || Date.now() - new Date(c.created_at).getTime() > DUE_GIORNI)) {
-        altre = await giro.alternative(sb, c, imp, 3);
+      const posti = giro.ALTRE_MAX - gruppo.length;
+      if (c.email && posti > 0 && giro.siPropone(c, risposto)) {
+        const tutte = await giro.alternative(sb, c, imp, 500, gruppo);
+        /* dal pulsante dell'email (&a=): quella impresa sta per prima */
+        const chiesta = String((event.queryStringParameters || {}).a || '');
+        altre = tutte.filter(x => String(x.id) === chiesta).concat(tutte.filter(x => String(x.id) !== chiesta)).slice(0, posti);
       }
       /* il cliente ha aperto la sua pagina: le risposte dell'impresa sono lette */
       if (c.conv) await sb.from('chat_messaggi').update({ letto: true }).eq('conversation_id', c.conv).eq('mittente', 'impresa').eq('letto', false);
@@ -45,7 +57,8 @@ exports.handler = async (event) => {
         richiesta: { lavoro: c.lavoro, dove: c.dove, testo: c.testo, quando: c.created_at, nome: giro.primoNome(c.nome) },
         puoScrivere: !!c.email,
         puoAnnullare: !risposto && c.tab === 'preventivi',   /* 5 dic 2026: «Annulla la richiesta» (richiesta-annulla.js) */
-        risposto, messaggi, altre, esito: risposto ? null : c.esito
+        conNumero: !!c.telefono, professionista: c.tab === 'incarichi_richieste',
+        risposto, messaggi, altre, mandate, esito: risposto ? null : c.esito
       });
     }
 

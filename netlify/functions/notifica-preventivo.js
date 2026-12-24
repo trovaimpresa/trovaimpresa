@@ -268,7 +268,8 @@ exports.handler = async function(event) {
             + giro.tabella([['Lavoro', c.lavoro], ['Dove', c.dove], ['Cosa hai scritto', c.testo], ['Contatto preferito', c.contatto]])
             + '<p>Quando ti risponde ti arriva un\'email. Puoi seguire tutto dalla pagina della tua richiesta.</p>',
             'Vedi la tua richiesta', giro.linkRichiesta(c.token),
-            senzaAltre ? 'I tuoi dati li vede solo questa impresa: non li giriamo a nessuno.'
+            c.copia ? 'I tuoi dati li vedono solo le imprese a cui hai scelto di mandare la richiesta.'
+              : senzaAltre ? 'I tuoi dati li vede solo questa impresa: non li giriamo a nessuno.'
               : 'Se entro 2 giorni non ti risponde, ti mandiamo altre imprese della tua zona. Scegli tu a chi scrivere: i tuoi dati non li giriamo a nessuno.',
             'cliente');
           const ok = await giro.mandaEmail(c.email, '✅ La tua richiesta è arrivata a ' + String(nImp).replace(/[<>]/g, ''), htmlCli);

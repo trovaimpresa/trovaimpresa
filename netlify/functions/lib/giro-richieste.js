@@ -14,6 +14,7 @@
    ritrova nella sua sezione Messaggi e le email in tutti e due i versi le manda
    gia' chat-avviso.js. Il codice conversazione e' in `chat_conv` della richiesta. */
 const crypto = require('crypto');
+const { voto } = require('./mestieri-simili');
 const SITO = 'https://trovaimpresa.com';
 const PANNELLI = {
   impresa: 'pannello-impresa.html', artigiano: 'pannello-artigiano.html',
@@ -40,7 +41,10 @@ function campi(tab, r) {
     token: r.token_cliente, conv: r.chat_conv || null,
     arrivata: r.arrivata_inviata_at, alternative: r.alternative_inviate_at,
     contatto: COME[r.contatto] || '',   /* 24 dic 2026: contatto preferito dal cliente */
-    esito: r.esito || null   /* 24 dic 2026: parlato / non_posso */
+    esito: r.esito || null,   /* 24 dic 2026: parlato / non_posso */
+    radice: r.mandata_da || r.id, copia: !!r.mandata_da,   /* «Manda anche a questa» */
+    /* dal sito Studio Web dell'impresa: sito.html scrive le due date nello stesso istante */
+    soloQuesta: !!r.alternative_inviate_at && Math.abs(new Date(r.alternative_inviate_at) - new Date(r.created_at)) < 2000
   };
 }
 
@@ -182,39 +186,80 @@ async function avvisaRisposta(sb, tab, id) {
   return ok ? { code: 200, body: JSON.stringify({ ok: true }) } : { code: 500, body: 'Email non partita' };
 }
 
-/* Fino a 3 altre imprese vicine al cliente, per «ti proponiamo altre imprese».
-   Prima la stessa citta' scritta dal cliente, poi la provincia dell'impresa che
-   aveva scelto (il cliente l'ha scelta vicino a se'). Stesso tipo; per imprese e
-   artigiani vanno bene tutti e due. Solo schede pubbliche (imprese_pubbliche:
-   niente prove, email confermata, vetrina accesa). ⛔ Al cliente si mostrano le
-   schede: i suoi dati NON vanno a nessuna di loro. */
-async function alternative(sb, c, imp, quante) {
-  quante = quante || 3;
-  const tipi = (imp && imp.tipo === 'professionista') ? ['professionista'] : ['impresa', 'artigiano'];
-  const sel = 'id,nome_attivita,nome,tipo,citta,provincia,mestiere';
-  const prese = [], visti = new Set([Number(c.impresaId)]);
-  const aggiungi = rows => (rows || []).forEach(x => { if (prese.length < quante && !visti.has(Number(x.id))) { visti.add(Number(x.id)); prese.push(x); } });
-  const dove = String(c.dove || '').replace(/[,()%*]/g, ' ').trim();
-  if (dove) {
-    const { data } = await sb.from('imprese_pubbliche').select(sel).in('tipo', tipi).ilike('citta', dove).limit(10);
-    aggiungi(data);
-  }
-  if (prese.length < quante && imp && imp.provincia) {
-    const { data } = await sb.from('imprese_pubbliche').select(sel).in('tipo', tipi).ilike('provincia', String(imp.provincia).replace(/[,()%*]/g, ' ').trim()).limit(20);
-    aggiungi(data);
-  }
-  return prese.map(x => ({ id: x.id, nome: x.nome_attivita || x.nome || 'Impresa', citta: x.citta || '', provincia: x.provincia || '',
-    mestiere: x.mestiere || (x.tipo === 'artigiano' ? 'Artigiano' : x.tipo === 'professionista' ? 'Professionista' : 'Impresa'),
-    link: SITO + '/profilo-impresa?id=' + x.id }));
+/* ---- «MANDA ANCHE A QUESTA» (24 dic 2026) ----
+   La stessa richiesta mandata ad altre imprese: tante righe con lo stesso `mandata_da`
+   (l'id della prima). Il cliente la manda a ALTRE_MAX altre imprese, non di piu'. */
+const ALTRE_MAX = 3;
+
+/* Le altre righe della stessa richiesta (la prima e le copie), senza quella aperta. */
+async function gruppo(sb, c) {
+  const una = await sb.from(c.tab).select('*').eq('id', c.radice).limit(1);
+  const copie = await sb.from(c.tab).select('*').eq('mandata_da', c.radice).limit(20);
+  if (una.error || copie.error) throw new Error('gruppo: ' + (una.error || copie.error).message);
+  return [].concat(una.data || [], copie.data || []).filter(r => String(r.id) !== String(c.id)).map(r => campi(c.tab, r));
 }
 
-/* Le schede delle altre imprese dentro un'email (richieste-2-giorni e richiesta-esito). */
-function schedeAltre(altre) {
-  return altre.map(a => '<div style="border:1px solid #e6ebf1;border-radius:10px;padding:14px 16px;margin:10px 0">'
-    + '<div style="font-weight:700;font-size:16px">' + esc(a.nome) + '</div>'
-    + '<div style="font-size:15px;color:#5b6574;margin:2px 0 10px">' + esc(a.mestiere) + (a.citta ? ' · ' + esc(a.citta) : '') + '</div>'
-    + '<a href="' + a.link + '" style="display:inline-block;background:#0066ff;color:#fff;padding:10px 16px;border-radius:8px;font-weight:700;font-size:15px;text-decoration:none">Guarda e scrivi</a></div>').join('');
+async function haRisposto(sb, c) {
+  if (c.risposta) return true;
+  if (!c.conv) return false;
+  const { data } = await sb.from('chat_messaggi').select('id').eq('conversation_id', c.conv).eq('mittente', 'impresa').limit(1);
+  return !!(data && data.length);
 }
 
-module.exports = { avvisaRisposta, alternative, schedeAltre, SITO, PANNELLI, esc, campi, nomeImpresa, primoNome, linkRichiesta, linkPannello,
+/* Quando la pagina propone altre imprese: «non posso», oppure 2 giorni senza risposta.
+   Mai se si sono sentiti, mai se la richiesta arriva dal sito Studio Web dell'impresa. */
+function siPropone(c, risposto) {
+  if (risposto || c.soloQuesta || c.esito === 'parlato') return false;
+  return !!c.alternative || c.esito === 'non_posso' || Date.now() - new Date(c.created_at).getTime() > 48 * 3600 * 1000;
+}
+
+/* Altre imprese vicine al cliente che fanno QUEL lavoro (lib/mestieri-simili.js).
+   Prima chi ha quel mestiere, poi le imprese edili che di solito lo fanno; a pari
+   merito prima la citta' scritta dal cliente, poi la provincia dell'impresa che
+   aveva scelto. Solo schede pubbliche (imprese_pubbliche: niente prove, email
+   confermata, vetrina accesa). ⛔ Al cliente si mostrano le schede: i suoi dati
+   vanno solo a quelle che sceglie lui («Manda anche a questa»).
+   Da un'impresa di PROVA si propongono solo altre prove: mai imprese vere. */
+async function alternative(sb, c, imp, quante, giaMandate) {
+  const prof = c.tab === 'incarichi_richieste' || !!(imp && imp.tipo === 'professionista');
+  const tipi = prof ? ['professionista'] : ['impresa', 'artigiano'];
+  const via = new Set([c.impresaId].concat((giaMandate || []).map(g => g.impresaId)).map(Number));
+  const base = () => (imp && imp.is_test
+    ? sb.from('imprese').select('id,nome_attivita,nome,tipo,citta,provincia,mestiere,mestieri,prestazioni,logo_url').eq('is_test', true)
+    : sb.from('imprese_pubbliche').select('id,nome_attivita,nome,tipo,citta,provincia,mestiere,mestieri,prestazioni,logo_url,profilo_completo')).in('tipo', tipi);
+  const pulito = v => String(v || '').replace(/[,()%*]/g, ' ').trim();
+  const trovate = [], cerca = async (col, v, posto) => {
+    if (!v) return;
+    const { data, error } = await base().ilike(col, v).limit(400);
+    if (error) console.error('[giro-richieste] altre imprese:', error.message);
+    (data || []).forEach(x => {
+      if (via.has(Number(x.id))) return;
+      const v0 = voto(c.lavoro, imp, x, prof);
+      if (v0 === null) return;
+      via.add(Number(x.id)); trovate.push({ x, v: v0, posto });
+    });
+  };
+  await cerca('citta', pulito(c.dove), 0);
+  await cerca('provincia', pulito(imp && imp.provincia), 1);
+  trovate.sort((p, q) => p.v - q.v || p.posto - q.posto || (q.x.profilo_completo ? 1 : 0) - (p.x.profilo_completo ? 1 : 0) || Number(p.x.id) - Number(q.x.id));
+  return trovate.slice(0, quante || 3).map(({ x }) => scheda(x));
+}
+function scheda(x) {
+  const m = String(x.mestiere && !/^altro$/i.test(x.mestiere) ? x.mestiere : (x.mestieri || []).find(k => k && !/^altro$/i.test(k)) || '').replace(/_/g, ' ').trim();
+  return { id: x.id, nome: x.nome_attivita || x.nome || 'Impresa', citta: x.citta || '', provincia: x.provincia || '',
+    mestiere: m ? m.charAt(0).toUpperCase() + m.slice(1) : (x.tipo === 'artigiano' ? 'Artigiano' : x.tipo === 'professionista' ? 'Professionista' : 'Impresa'),
+    logo: /^https:\/\//i.test(x.logo_url || '') ? x.logo_url : '', link: SITO + '/profilo-impresa?id=' + x.id };
+}
+
+/* Le schede delle altre imprese dentro un'email (richieste-2-giorni e richiesta-esito).
+   Il pulsante apre la pagina del cliente su quella impresa: a mandare e' lui, da li'. */
+function schedeAltre(altre, c) {
+  return altre.map(a => '<div style="border:1px solid #dbe4ee;border-radius:12px;padding:16px;margin:12px 0">'
+    + '<div style="font-weight:700;font-size:18px">' + esc(a.nome) + '</div>'
+    + '<div style="font-size:16px;color:#5b6574;margin:2px 0 12px">' + esc(a.mestiere) + (a.citta ? ' · ' + esc(a.citta) : '') + '</div>'
+    + '<a href="' + esc(linkRichiesta(c.token) + '&a=' + a.id) + '" style="display:inline-block;background:#0066ff;color:#fff;padding:13px 20px;border-radius:10px;font-weight:700;font-size:17px;text-decoration:none">Manda anche a questa</a>'
+    + '<div style="margin-top:12px"><a href="' + esc(a.link) + '" style="color:#0052cc;font-weight:700;font-size:16px">Guarda la scheda</a></div></div>').join('');
+}
+
+module.exports = { avvisaRisposta, alternative, gruppo, haRisposto, siPropone, scheda, ALTRE_MAX, schedeAltre, SITO, PANNELLI, esc, campi, nomeImpresa, primoNome, linkRichiesta, linkPannello,
   emailPagina, riquadro, tabella, mandaEmail, daToken, daConv, impresaDi, assicuraConv };

@@ -7,6 +7,7 @@
    - solo richieste che hanno gia' avuto l'email «arrivata» (arrivata_inviata_at,
      nata il 28 nov 2026): quelle vecchie non ricevono un'email a settimane di distanza
    - niente a chi ha segnato «Ci ho parlato» o «Non posso» (esito, 24 dic 2026)
+   - niente per le copie («Manda anche a questa», mandata_da): una email basta
    - solo fino a 7 giorni: dopo non ha piu' senso
    - massimo 20 email per giro (tetto di Resend gratuito: 100 al giorno in tutto)
    ⛔ Le due righe vanno insieme: l'import di `schedule` e `exports.handler = schedule(...)`. */
@@ -24,7 +25,7 @@ async function handler() {
   for (const tab of ['preventivi', 'incarichi_richieste']) {
     const { data: righe, error } = await sb.from(tab).select('*')
       .lt('created_at', prima).gte('created_at', dopo)
-      .is('alternative_inviate_at', null).is('risposta_at', null).is('esito', null).not('email', 'is', null).not('arrivata_inviata_at', 'is', null)
+      .is('mandata_da', null).is('alternative_inviate_at', null).is('risposta_at', null).is('esito', null).not('email', 'is', null).not('arrivata_inviata_at', 'is', null)
       .order('created_at', { ascending: true }).limit(PER_GIRO);
     if (error) { console.error('[richieste-2-giorni]', tab, error.message); continue; }
     for (const r of righe || []) {
@@ -43,13 +44,13 @@ async function handler() {
       if (!preso || !preso.length) continue;
       const altre = await giro.alternative(sb, c, imp, 3);
       const nImp = giro.nomeImpresa(imp);
-      const schede = giro.schedeAltre(altre);
+      const schede = giro.schedeAltre(altre, c);
       const corpo = '<p>Ciao <b>' + giro.esc(giro.primoNome(c.nome)) + '</b>,</p><p>sono passati 2 giorni e <b>' + giro.esc(nImp)
         + '</b> non ti ha ancora risposto. La tua richiesta resta aperta: se ti risponde, ti avvisiamo.</p>'
         + (altre.length
-          ? '<p>Intanto queste imprese lavorano vicino a te. <b>Scegli tu</b> a chi scrivere:</p>' + schede
+          ? '<p>Intanto queste imprese lavorano vicino a te. <b>Scegli tu</b> a chi mandare la richiesta, senza riscriverla:</p>' + schede
             + '<p style="font-size:15px;color:#5b6574">Non abbiamo dato i tuoi dati a nessuna di loro.</p>'
-          : '<p>Nella tua zona per ora non ci sono altre imprese iscritte. Puoi chiedere nel <b>Forum Edilizia</b>: rispondono le imprese di tutta Italia.</p>');
+          : '<p>Nella tua zona per ora non ci sono altre imprese iscritte per questo lavoro. Puoi chiedere nel <b>Forum Edilizia</b>: rispondono le imprese di tutta Italia.</p>');
       const html = giro.emailPagina('Ti proponiamo altre imprese', corpo,
         altre.length ? 'Vedi la tua richiesta' : 'Chiedi nel Forum Edilizia',
         altre.length ? giro.linkRichiesta(c.token) : giro.SITO + '/forum', null, 'cliente');

@@ -46,10 +46,29 @@
   .annulla-box p{margin:0 0 12px;font-size:17px}
   .btn.blu{background:#0066ff;display:inline-block;width:auto;padding:10px 16px;font-size:15px;margin:0}
   .err{display:none;margin-top:10px;padding:12px 14px;border-radius:8px;background:#fdecea;color:#a61b1b;font-size:15px;font-weight:700}
-  .altra{border:1px solid #e6ebf1;border-radius:10px;padding:14px 16px;margin:10px 0;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-  .altra b{display:block;font-size:16px}
-  .altra span{font-size:15px;color:#5b6574}
   .nota{font-size:14px;color:#64748b;line-height:1.5;margin-top:14px}
+  /* 24 dic 2026 — «Manda anche a questa» (foto approvata da Alessio) */
+  .scatola{max-width:820px}
+  .altra{border:2px solid #dbe4ee;border-radius:14px;padding:18px;margin:14px 0}
+  .altra .su{display:flex;align-items:center;gap:14px}
+  .altra .su>div:last-child{flex:1;min-width:0;overflow-wrap:anywhere}
+  .altra .logo-i{flex:0 0 60px;width:60px;height:60px;border-radius:12px;background:#e8f0ff;color:#0052cc;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;overflow:hidden}
+  .altra .logo-i img{width:100%;height:100%;object-fit:contain;background:#fff}
+  .altra .su b{display:block;font-size:20px;line-height:1.25}
+  .altra .su span{display:block;font-size:17px;line-height:1.4;color:#5b6574}
+  .altra a{display:inline-block;margin-top:8px;padding:8px 0;font-size:17px;font-weight:700;color:#0052cc}
+  .altra button{font:inherit;font-size:19px;font-weight:800;min-height:58px;border-radius:12px;padding:12px 16px;cursor:pointer;border:2px solid #0066ff;background:#0066ff;color:#fff;width:100%;margin-top:12px}
+  .altra button:hover{background:#0052cc}
+  .altra button:disabled{opacity:.6;cursor:default}
+  .altra button.no,.altra button.no:hover{background:#fff;color:#0a2a4d;border-color:#cfd9e5}
+  .altra button:focus-visible,.altra a:focus-visible{outline:3px solid #ff8800;outline-offset:2px}
+  .altra .chiedi{margin-top:12px;padding-top:14px;border-top:1.5px solid #dbe4ee}
+  .altra .chiedi p{font-size:18px;line-height:1.45;color:#0a2a4d;margin:0}
+  .altra .due{display:grid;grid-template-columns:2fr 1fr;gap:12px}
+  .altra.fatta{border-color:#1e8e3e;background:#f1faf4}
+  .altra .ok{margin-top:14px;font-size:19px;font-weight:800;color:#166534}
+  .tit.gr{font-size:24px;line-height:1.25;margin-top:30px}
+  .intro{font-size:18px;line-height:1.5;margin:0 0 6px}
   @media(max-width:480px){.riga{flex-direction:column;gap:2px}.riga .k{min-width:0;font-size:14px}.msg{max-width:92%}}
 </style>
 </head>
@@ -62,6 +81,7 @@
 <script>
 (function(){
   var t = new URLSearchParams(location.search).get('t') || '';
+  var chiesta = (new URLSearchParams(location.search).get('a') || '').replace(/\D/g,'');
   var API = '/.netlify/functions/richiesta-pagina';
   function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
   function quando(d){
@@ -89,6 +109,7 @@
     if(r.lavoro) h+='<div class="riga"><span class="k">Lavoro</span><span class="v">'+esc(r.lavoro)+'</span></div>';
     if(r.dove) h+='<div class="riga"><span class="k">Dove</span><span class="v">'+esc(r.dove)+'</span></div>';
     if(r.testo) h+='<div class="riga"><span class="k">Hai scritto</span><span class="v" style="font-weight:400">'+esc(r.testo)+'</span></div>';
+    h+=altreImprese(d);
     h+='<div class="tit">I messaggi</div>';
     if(d.messaggi.length){
       d.messaggi.forEach(function(m){
@@ -104,12 +125,6 @@
       h+='<div class="tit">Scrivi a '+esc(imp)+'</div><textarea id="testo" maxlength="3000" placeholder="Scrivi qui"></textarea>'
         +'<button class="btn" id="manda" type="button">Manda</button><div class="err" id="err" role="alert"></div>';
     }
-    if(d.altre && d.altre.length){
-      h+='<div class="tit">Altre imprese vicino a te</div><p style="margin:0 0 6px">'+esc(imp)+(d.esito==='non_posso'?' non può seguire il lavoro.':' non ha ancora risposto.')+' Scegli tu a chi scrivere: non abbiamo dato i tuoi dati a nessuno.</p>';
-      d.altre.forEach(function(a){
-        h+='<div class="altra"><div><b>'+esc(a.nome)+'</b><span>'+esc(a.mestiere)+(a.citta?' · '+esc(a.citta):'')+'</span></div><a class="btn blu" href="'+esc(a.link)+'">Guarda e scrivi</a></div>';
-      });
-    }
     if(d.puoAnnullare){
       h+='<div class="annulla-box" id="annulla-box"><b>Hai cambiato idea?</b><button type="button" id="an1">Annulla la richiesta</button></div>';
     }
@@ -119,6 +134,44 @@
     if(b) b.onclick=manda;
     var an=document.getElementById('an1');
     if(an) an.onclick=function(){ chiediAnnulla(imp); };
+    Array.prototype.forEach.call(document.querySelectorAll('.altra img'),function(i){ i.onerror=function(){ i.parentNode.textContent=i.getAttribute('data-ini'); }; });
+    Array.prototype.forEach.call(document.querySelectorAll('.altra .anche'),function(x){ var box=x.closest('.altra');
+      x.onclick=function(){ chiediManda(box,d); };
+      if(chiesta && box.getAttribute('data-id')===chiesta){ chiediManda(box,d); box.scrollIntoView({block:'center'}); } });   /* dal pulsante dell'email: la domanda e' gia' aperta, a mandare e' lui */
+  }
+  /* 24 dic 2026 — «MANDA ANCHE A QUESTA»: prima quelle a cui l'ha gia' mandata, poi le altre */
+  var avviso='';
+  function carta(a,dentro,cl){
+    var ini=String(a.nome).split(/\s+/).map(function(x){return x.charAt(0);}).join('').slice(0,2).toUpperCase();
+    return '<div class="altra'+(cl||'')+'" data-id="'+esc(a.id)+'"><div class="su"><div class="logo-i">'+(a.logo?'<img src="'+esc(a.logo)+'" alt="" data-ini="'+esc(ini)+'">':esc(ini))+'</div>'
+      +'<div><b>'+esc(a.nome)+'</b><span>'+esc(a.mestiere)+'</span>'+(a.citta?'<span>'+esc(a.citta)+'</span>':'')+'</div></div>'+dentro+'</div>';
+  }
+  function altreImprese(d){
+    var imp=d.impresa.nome, m=d.mandate||[], a=d.altre||[], una=d.professionista?'un altro professionista':'un’altra impresa', h='';
+    if(!m.length && !a.length) return '';
+    h+='<div class="tit gr" id="altre">'+(a.length?'Mandala anche a '+una:'L’hai mandata anche a')+'</div>';
+    if(a.length) h+='<p class="intro">'+esc(imp)+(d.esito==='non_posso'?' non può seguire il lavoro.':' non ha ancora risposto.')+' Scegli tu a chi mandarla. Non devi riscrivere niente.</p>';
+    if(avviso) h+='<div class="err" style="display:block" role="status">'+esc(avviso)+'</div>';
+    m.forEach(function(x){
+      var s={risposto:'✅ Ti ha risposto',parlato:'✅ Vi siete sentiti',non_posso:'Non può seguire il lavoro'}[x.stato]||'✅ Richiesta mandata';
+      h+=carta(x,'<div class="ok">'+s+'</div>'+(x.segui?'<a href="'+esc(x.segui)+'">'+(x.stato==='risposto'?'Leggi la risposta':'Segui la risposta')+'</a>':'<p style="margin:6px 0 0;font-size:17px">Il link per seguirla è nella tua email.</p>'),' fatta');
+    });
+    a.forEach(function(x){ h+=carta(x,'<a href="'+esc(x.link)+'" target="_blank" rel="noopener">Guarda la scheda</a><div class="qui"><button type="button" class="anche">Manda anche a '+(d.professionista?'questo':'questa')+'</button></div>'); });
+    return h;
+  }
+  function chiediManda(box,d){
+    var q=box.querySelector('.qui'), id=box.getAttribute('data-id'), a=d.altre.filter(function(x){return String(x.id)===id;})[0], prima=q.innerHTML;
+    q.innerHTML='<div class="chiedi"><p>Mandiamo a <strong>'+esc(a.nome)+'</strong> la tua richiesta, con il tuo nome'+(d.conNumero?', il numero e l’email?':' e l’email?')+'</p><div class="due"><button type="button" class="si">Sì, manda</button><button type="button" class="no">No</button></div><div class="err" role="alert"></div></div>';
+    var si=q.querySelector('.si'), no=q.querySelector('.no'), e=q.querySelector('.err');
+    try{ si.focus({preventScroll:true}); }catch(x){}
+    no.onclick=function(){ q.innerHTML=prima; q.querySelector('.anche').onclick=function(){ chiediManda(box,d); }; };
+    si.onclick=function(){
+      si.disabled=no.disabled=true; si.textContent='Invio…'; e.style.display='none';
+      fetch('/.netlify/functions/richiesta-manda-anche',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({t:t,impresa:id})})
+        .then(function(r){ return r.json().catch(function(){return {};}).then(function(j){ if(!r.ok) throw new Error(j.error||'Non è partita. Riprova.'); return j; }); })
+        .then(function(j){ avviso=j.persi?'La richiesta è partita, ma '+(j.persi===1?'un file non è passato':j.persi+' file non sono passati')+'.':''; chiesta=''; carica('altre'); })
+        .catch(function(x){ si.disabled=no.disabled=false; si.textContent='Sì, manda'; e.textContent=x.message&&!/fetch|network|load failed/i.test(x.message)?x.message:'Non è partita. Riprova.'; e.style.display='block'; });
+    };
   }
   function chiediAnnulla(imp){
     var box=document.getElementById('annulla-box');
@@ -138,11 +191,11 @@
         .catch(function(err){ si.disabled=false; si.textContent='Sì, annulla'; e.textContent=err.message||'Non sono riuscito ad annullarla. Riprova.'; e.style.display='block'; });
     };
   }
-  function carica(){
+  function carica(dove){
     if(!/^[0-9a-f-]{36}$/i.test(t)) return ko('Il collegamento non è completo. Riaprilo dall’email che ti abbiamo mandato.');
-    fetch(API+'?t='+encodeURIComponent(t),{cache:'no-store'}).then(function(r){
+    fetch(API+'?t='+encodeURIComponent(t)+(chiesta?'&a='+chiesta:''),{cache:'no-store'}).then(function(r){
       return r.json().then(function(j){ if(!r.ok) throw new Error(j.error||'errore'); return j; });
-    }).then(disegna).catch(function(){ ko('Il collegamento non è valido, oppure la richiesta è stata cancellata.'); });
+    }).then(function(d){ disegna(d); var e=dove==='altre'&&document.getElementById(dove); if(e) e.scrollIntoView({block:'start'}); }).catch(function(){ ko('Il collegamento non è valido, oppure la richiesta è stata cancellata.'); });
   }
   function manda(){
     var ta=document.getElementById('testo'), b=document.getElementById('manda'), e=document.getElementById('err');

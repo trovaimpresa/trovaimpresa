@@ -22,9 +22,9 @@ function emailNonPosso(c, imp, altre, conAltre) {
   const corpo = '<p>Ciao <b>' + giro.esc(giro.primoNome(c.nome)) + '</b>,</p><p><b>' + giro.esc(nImp)
     + '</b> ha letto la tua richiesta' + (c.lavoro ? ' «' + giro.esc(c.lavoro) + '»' : '') + ', ma questa volta non può seguire il lavoro.</p>'
     + (altre.length
-      ? '<p>Queste imprese lavorano vicino a te. <b>Scegli tu</b> a chi scrivere:</p>' + giro.schedeAltre(altre)
-        + '<p style="font-size:15px;color:#5b6574">Non abbiamo dato i tuoi dati a nessuna di loro.</p>'
-      : conAltre ? '<p>Nella tua zona per ora non ci sono altre imprese iscritte. Puoi chiedere nel <b>Forum Edilizia</b>: rispondono le imprese di tutta Italia.</p>' : '');
+      ? '<p>Queste imprese lavorano vicino a te. <b>Scegli tu</b> a chi mandare la richiesta, senza riscriverla:</p>' + giro.schedeAltre(altre, c)
+        + '<p style="font-size:15px;color:#5b6574">Non abbiamo dato i tuoi dati a queste imprese.</p>'
+      : conAltre ? '<p>Nella tua zona per ora non ci sono altre imprese iscritte per questo lavoro. Puoi chiedere nel <b>Forum Edilizia</b>: rispondono le imprese di tutta Italia.</p>' : '');
   const forum = conAltre && !altre.length;
   return {
     oggetto: String(nImp).replace(/[<>]/g, '') + ' non può seguire il lavoro' + (altre.length ? ': ecco altre imprese vicino a te' : ''),
@@ -73,12 +73,14 @@ exports.handler = async (event) => {
     const vecchia = Date.now() - new Date(r.created_at).getTime() > MAX_GIORNI * 864e5;
     const prova = imp.is_test && !/^info@trovaimpresa\.com$/i.test(c.email);
     if (esito === 'non_posso' && !avvisato && c.email && r.arrivata_inviata_at && !vecchia && !prova) {
-      const conAltre = !r.alternative_inviate_at;
+      /* gia' mandata a tutte quelle che si puo': niente altre proposte */
+      const giaMandate = await giro.gruppo(sb, c);
+      const conAltre = !r.alternative_inviate_at && giaMandate.length < giro.ALTRE_MAX;
       const presa = { non_posso_avviso_at: ora };
       if (conAltre) presa.alternative_inviate_at = ora;
       const { data: preso } = await sb.from(tab).update(presa).eq('id', id).is('non_posso_avviso_at', null).select('id');
       if (preso && preso.length) {
-        const altre = conAltre ? await giro.alternative(sb, c, imp, 3) : [];
+        const altre = conAltre ? await giro.alternative(sb, c, imp, 3, giaMandate) : [];
         const e = emailNonPosso(c, imp, altre, conAltre);
         avvisato = await giro.mandaEmail(c.email, e.oggetto, e.html);
         if (!avvisato) {
