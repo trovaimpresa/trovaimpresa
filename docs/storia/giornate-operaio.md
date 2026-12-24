@@ -86,5 +86,5 @@
 - Calendario colorato e ore del mese in `js/op-giornate.js` (`mgCalendario`). Giorni e ore contano anche quelle che aspettano.
 - «Giorno dimenticato»: lun-ven, niente feste, ultimi 14 giorni, solo dopo il primo giorno segnato. «Non c'era lavoro» resta sul telefono (`op_dimenticati_v1`).
 - ⛔ L'elenco spese del PDF e' `#oh-sp-elenco`, nascosto in fondo a «Le mie giornate»: non toglierlo.
-- Banco: `tools/banco-giornate-operaio/oggi.js`. Emilia operai aggiornata; il banco delle 100 domande NON rifatto (serve `emilia-banco` accesa, col permesso di Alex).
+- Banco: `tools/banco-giornate-operaio/oggi.js`. Emilia operai aggiornata; banco delle domande rifatto la sera del 24 (138 domande diverse, lette tutte; vedi il LEGGIMI del banco), `emilia-banco` rispenta.
 - Stesso giorno, Mezzi come nell'app del suo capo: `sql/2026-12-24-mezzi-scheda-completa.sql`, `tools/banco-mezzi-operaio.js`.

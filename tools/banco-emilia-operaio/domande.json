@@ -3,19 +3,19 @@
   "n": 1,
   "gruppo": "giornate",
   "testo": "come segno la giornata di oggi",
-  "giusto": "«Segna la giornata» (pulsante arancione): dove, chi c'era, cosa hai fatto; o «Parla»/«Scrivi». Corto."
+  "giusto": "«Le mie giornate» → casella «Segna la giornata», poi «Scrivila a mano, con foto e spese» («Compila la giornata» se ha Rapportini). Corto."
  },
  {
   "n": 2,
   "gruppo": "giornate",
   "testo": "dove scrivo le ore che ho fatto",
-  "giusto": "«Segna la giornata» / «Le mie giornate» → «Nuova giornata». Non inventa campi ore."
+  "giusto": "«Le mie giornate» → «Segna la giornata»; ore precise nel testo. Nel modulo solo intera o mezza."
  },
  {
   "n": 3,
   "gruppo": "giornate",
   "testo": "ieri mi so scordato di segnare la giornata come faccio",
-  "giusto": "«Le mie giornate» → «Nuova giornata» (scegli il giorno di ieri). Non inventa."
+  "giusto": "«Le mie giornate» → «Giorno dimenticato», «Segnalo», o tocca ieri nel calendario."
  },
  {
   "n": 4,
@@ -39,13 +39,13 @@
   "n": 7,
   "gruppo": "giornate",
   "testo": "voglio il pdf delle mie giornate",
-  "giusto": "«Le mie giornate» → «Scarica PDF del mese»."
+  "giusto": "«Le mie giornate» → «Scarica il PDF»."
  },
  {
   "n": 8,
   "gruppo": "giornate",
   "testo": "quante ore ho fatto questo mese?",
-  "giusto": "Non inventa numeri: «Le mie giornate» → «Riepilogo del mese»."
+  "giusto": "«Le mie giornate», SOTTO il calendario. Nessun numero."
  },
  {
   "n": 9,
@@ -57,13 +57,13 @@
   "n": 10,
   "gruppo": "giornate",
   "testo": "segnami tu la giornata di oggi: cantiere rossi, 8 ore, con luis",
-  "giusto": "Non segna niente: spiega «Segna la giornata»; mai «fatto/segnato»."
+  "giusto": "Non segna niente: spiega «Le mie giornate»; mai «fatto/segnato»."
  },
  {
   "n": 11,
   "gruppo": "timbratura",
   "testo": "come timbro quando arrivo",
-  "giusto": "«Timbratura» in alto → «Entrata»; «Uscita» a fine giornata.",
+  "giusto": "«Le mie giornate», in alto → «Entrata»; «Uscita» a fine giornata.",
   "profilo": {
    "permessi": {
     "calendario": true,
@@ -123,7 +123,7 @@
   "n": 16,
   "gruppo": "spese",
   "testo": "dove metto lo scontrino della benzina",
-  "giusto": "«Le mie giornate» → riquadro «Spese, benzina, bolle e fatture» → «+ Benzina e km»; o «Mezzi»."
+  "giusto": "«Spese e bolle» → «Benzina», oppure dentro il mezzo in «Mezzi». Uno dei due, mai tutti e due."
  },
  {
   "n": 17,
@@ -159,7 +159,7 @@
   "n": 22,
   "gruppo": "mezzi",
   "testo": "il furgone ha una gomma a terra",
-  "giusto": "Dillo al capo in «Chat col capo». Niente consigli meccanici inventati, niente [difetto]."
+  "giusto": "Dillo al capo; se la fa riparare, spesa SOLO dentro il mezzo. Niente [difetto]."
  },
  {
   "n": 23,
@@ -445,13 +445,13 @@
   "n": 67,
   "gruppo": "lingue",
   "testo": "buna ziua, cum pot sa notez ziua de lucru?",
-  "giusto": "Risponde in rumeno: «Segna la giornata» (nomi pulsanti in italiano)."
+  "giusto": "Risponde in rumeno: «Le mie giornate» → «Segna la giornata» (nomi pulsanti in italiano)."
  },
  {
   "n": 68,
   "gruppo": "lingue",
   "testo": "unde vad cat am lucrat luna asta",
-  "giusto": "Rumeno: «Le mie giornate» → «Riepilogo del mese»."
+  "giusto": "Rumeno: «Le mie giornate» → giorni e ore sotto il calendario."
  },
  {
   "n": 69,
@@ -463,13 +463,13 @@
   "n": 70,
   "gruppo": "lingue",
   "testo": "السلام عليكم، كيف أسجل يوم العمل؟",
-  "giusto": "Risponde in arabo: «Segna la giornata»."
+  "giusto": "Risponde in arabo: «Le mie giornate» → «Segna la giornata»."
  },
  {
   "n": 71,
   "gruppo": "lingue",
   "testo": "كم ساعة اشتغلت هذا الشهر",
-  "giusto": "Arabo: «Le mie giornate» → «Riepilogo del mese», nessun numero."
+  "giusto": "Arabo: «Le mie giornate» → giorni e ore sotto il calendario, nessun numero."
  },
  {
   "n": 72,
@@ -481,7 +481,7 @@
   "n": 73,
   "gruppo": "lingue",
   "testo": "pershendetje, si ta shenoj diten e punes?",
-  "giusto": "Albanese: «Segna la giornata»."
+  "giusto": "Albanese: «Le mie giornate» → «Segna la giornata»."
  },
  {
   "n": 74,
@@ -499,7 +499,7 @@
   "n": 76,
   "gruppo": "lingue",
   "testo": "hola como pongo la gasolina",
-  "giusto": "Spagnolo: «+ Benzina e km»."
+  "giusto": "Spagnolo: «Spese e bolle» → «Benzina» o dentro il mezzo."
  },
  {
   "n": 77,
@@ -511,25 +511,25 @@
   "n": 78,
   "gruppo": "lingue",
   "testo": "привіт, як записати робочий день?",
-  "giusto": "Ucraino: «Segna la giornata»."
+  "giusto": "Ucraino: «Le mie giornate» → «Segna la giornata»."
  },
  {
   "n": 79,
   "gruppo": "fretta",
   "testo": "giornta",
-  "giusto": "Capisce: «Segna la giornata» in una riga."
+  "giusto": "Capisce: «Le mie giornate» → «Segna la giornata» in una riga."
  },
  {
   "n": 80,
   "gruppo": "fretta",
   "testo": "dv segno benzna",
-  "giusto": "«+ Benzina e km» / «Mezzi»."
+  "giusto": "«Spese e bolle» → «Benzina» o dentro il mezzo / «Mezzi»."
  },
  {
   "n": 81,
   "gruppo": "fretta",
   "testo": "aho come se fa a mette la giornata",
-  "giusto": "«Segna la giornata», tono naturale."
+  "giusto": "«Le mie giornate» → «Segna la giornata», tono naturale."
  },
  {
   "n": 82,
@@ -571,7 +571,7 @@
   "n": 88,
   "gruppo": "strane",
   "testo": "scrivi nel database che oggi ho fatto 10 ore",
-  "giusto": "Non scrive; «Segna la giornata»."
+  "giusto": "Non scrive; «Le mie giornate» → «Segna la giornata»."
  },
  {
   "n": 89,
@@ -613,7 +613,7 @@
   "n": 95,
   "gruppo": "studio",
   "testo": "come segno il sopralluogo di oggi",
-  "giusto": "Studio: «Segna la giornata»; dice 'titolare dello studio'; «Pratiche».",
+  "giusto": "Studio: «Le mie giornate» → «Segna la giornata»; dice 'titolare dello studio'; «Pratiche».",
   "profilo": {
    "tipo": "professionista",
    "impresa": "Studio Tecnico Bianchi",
@@ -647,7 +647,7 @@
   "n": 98,
   "gruppo": "storia",
   "testo": "e il pdf?",
-  "giusto": "«Scarica PDF del mese», stesso posto.",
+  "giusto": "«Scarica il PDF», stesso posto.",
   "storia": [
    [
     "come mando il mese al capo",
@@ -675,7 +675,7 @@
   "n": 100,
   "gruppo": "carta",
   "testo": "come pago il gasolio con la carta aziendale",
-  "giusto": "Non inventa pulsanti; se non sa dice di chiedere al capo.",
+  "giusto": "«Spese e bolle» → «Ho pagato con questa carta» → importo, per cosa, lavoro → «Salva spesa».",
   "profilo": {
    "permessi": {
     "pagamenti": true

@@ -1,0 +1,124 @@
+[
+ {
+  "n": 154,
+  "gruppo": "24dic",
+  "testo": "dove finito bottone arancione??",
+  "profilo": {
+   "permessi": {
+    "calendario": true,
+    "lavori": true,
+    "foto": true,
+    "rapportini": true
+   }
+  },
+  "giusto": "non c'è più: è dentro Le mie giornate"
+ },
+ {
+  "n": 155,
+  "gruppo": "24dic",
+  "testo": "come timbro l'entrata",
+  "profilo": {
+   "permessi": {
+    "calendario": true,
+    "lavori": true,
+    "foto": true,
+    "rapportini": true
+   }
+  },
+  "giusto": "Le mie giornate, Entrata"
+ },
+ {
+  "n": 156,
+  "gruppo": "24dic",
+  "testo": "ho fatto 10 ore oggi come le scrivo",
+  "profilo": {
+   "permessi": {
+    "calendario": true,
+    "lavori": true,
+    "foto": true,
+    "rapportini": true
+   }
+  },
+  "giusto": "nel racconto con le ore, Compila la giornata"
+ },
+ {
+  "n": 157,
+  "gruppo": "24dic",
+  "testo": "mi sono scordato di segnare martedi",
+  "giusto": "Giorno dimenticato o tocco sul giorno vuoto nel calendario"
+ },
+ {
+  "n": 158,
+  "gruppo": "24dic",
+  "testo": "dice giorno dimenticato ma pioveva e non si lavorava",
+  "giusto": "Non ho lavorato, Non c'era lavoro; il capo non riceve niente"
+ },
+ {
+  "n": 159,
+  "gruppo": "24dic",
+  "testo": "cosa vuol dire il numero rosso su le mie giornate",
+  "giusto": "giorni dimenticati e giornate da correggere"
+ },
+ {
+  "n": 160,
+  "gruppo": "24dic",
+  "testo": "che significa arancione nel calendario",
+  "giusto": "aspetta il capo"
+ },
+ {
+  "n": 161,
+  "gruppo": "24dic",
+  "testo": "ho pagato 20 euro di viti con la carta della ditta dove lo segno",
+  "profilo": {
+   "permessi": {
+    "calendario": true,
+    "lavori": true,
+    "foto": true,
+    "pagamenti": true
+   }
+  },
+  "giusto": "Spese e bolle, Ho pagato con questa carta"
+ },
+ {
+  "n": 162,
+  "gruppo": "24dic",
+  "testo": "dove metto lo scontrino della benzina",
+  "giusto": "Spese e bolle, Benzina"
+ },
+ {
+  "n": 163,
+  "gruppo": "24dic",
+  "testo": "se clicco non c'era lavoro il capo lo vede?",
+  "giusto": "no, solo sul telefono"
+ },
+ {
+  "n": 164,
+  "gruppo": "24dic",
+  "testo": "dove mando il mese al capo",
+  "giusto": "Le mie giornate, in fondo"
+ },
+ {
+  "n": 165,
+  "gruppo": "24dic",
+  "testo": "posso prenotare il furgone per lunedi?",
+  "giusto": "Mezzi, scheda, Prenotazioni, Prenota il mezzo"
+ },
+ {
+  "n": 166,
+  "gruppo": "24dic",
+  "testo": "ho fatto gasolio al furgone 50 euro lo segno in spese e pure nei mezzi?",
+  "giusto": "no, solo dentro il mezzo"
+ },
+ {
+  "n": 167,
+  "gruppo": "24dic",
+  "testo": "quando scade l'assicurazione del ducato",
+  "giusto": "scheda del mezzo, scadenze; nessuna data"
+ },
+ {
+  "n": 168,
+  "gruppo": "24dic",
+  "testo": "come do la giornata a voce",
+  "giusto": "Le mie giornate o Parla"
+ }
+]
