@@ -304,6 +304,10 @@
   }
   function chiudi() { document.body.classList.remove("casa-su", "casa-cerca"); }
   window.casaMostra = mostra; window.casaChiudi = chiudi;
+  /* il reparto si e' aperto prima che arrivasse questo file (rete lenta): la
+     casa si apre adesso, ma solo se si e' ancora li', sul Riepilogo */
+  if (window.casaInAttesa && attiva() === "riepilogo" && document.getElementById("appview").style.display !== "none") mostra();
+  window.casaInAttesa = false;
 
   document.addEventListener("click", function (ev) {
     var n = ev.target.closest && ev.target.closest("nav.tabs button[data-tab]");

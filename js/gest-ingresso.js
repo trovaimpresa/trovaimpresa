@@ -573,7 +573,10 @@
     $$("section").forEach((s,i)=>s.classList.toggle("active",s.id==="riepilogo"));
     renderAll();window.scrollTo(0,0);
     /* 24 dic 2026 — «Cosa vuoi fare?» (js/gest-casa.js). Prima del link diretto: se c'e' #preventivi, comanda lui */
+    /* gest-casa.js sta piu' in basso nella pagina: con la rete lenta si arriva
+       qui prima che ci sia. Si lascia detto, e la apre lui appena arriva. */
     if(typeof window.casaMostra==="function")window.casaMostra();
+    else window.casaInAttesa=!_deepTab;
     _applyDeepTab(); /* link diretto tipo #preventivi: apre subito la scheda richiesta */
     _riapriUltimaSezione();
   }
