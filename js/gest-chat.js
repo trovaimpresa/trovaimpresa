@@ -1137,6 +1137,43 @@
     box.appendChild(div);
   }
 
+  /* ⛔ 24 dic 2026 — LA RISPOSTA CADUTA PER STRADA. Se la rete cade mentre
+     Emilia scrive, il server finisce lo stesso e la salva: a schermo pero'
+     usciva «Adesso non riesco a risponderti» e partiva una richiesta
+     all'assistenza per una domanda gia' risposta. Qui la si va a riprendere
+     dal database, provando ogni 2 secondi (la function dura al massimo 30).
+     Torna il testo, oppure '' se non c'e'. `dopo` = da che ora cercare. */
+  async function recuperaRisposta(conv, domanda, dopo, quantoMs, fermo) {
+    if (!window._gc || !window._gc.from) return '';
+    var fineAttesa = Date.now() + quantoMs;
+    while (true) {
+      if (fermo && fermo.aborted) { var ab = new Error('fermata'); ab.name = 'AbortError'; throw ab; }
+      try {
+        var res = await window._gc.from('gest_chat_messaggi')
+          .select('ruolo,testo,errore,created_at')
+          .eq('conversazione_id', conv).is('eliminato_il', null)
+          .gte('created_at', new Date(dopo).toISOString())
+          .order('created_at', { ascending: false }).order('ruolo', { ascending: true })
+          .limit(4);
+        var m = (res && !res.error && res.data) || [];
+        if (m[0] && m[0].ruolo === 'ai') {
+          /* non riuscita davvero: si fa come prima */
+          if (m[0].errore) return '';
+          /* deve essere la risposta a QUESTA domanda */
+          if (m[1] && m[1].ruolo === 'utente' && String(m[1].testo || '').indexOf(domanda) === 0) return m[0].testo || '';
+        }
+      } catch (e) { /* la rete non e' ancora tornata: si riprova */ }
+      if (Date.now() >= fineAttesa) return '';
+      await new Promise(function (ok) { setTimeout(ok, 2000); });
+    }
+  }
+  var RECUPERO = 'La connessione &egrave; caduta: recupero la risposta&hellip;';
+  /* il modulo non si salva nel database: se diceva di averlo aperto, si avvisa */
+  function notaCaduta(testo) {
+    return '<br><span class="asst-nota">La connessione era caduta e ho recuperato la risposta.'
+      + (/\bapert[oaie]\b|premi «/i.test(testo) ? ' La finestra per&ograve; non si &egrave; aperta: se ti serve, richiedimela.' : '') + '</span>';
+  }
+
   async function caricaArchivio() {
     var box = document.getElementById('chat-elenco');
     if (!box || !window._gc || !window._gc.rpc) return;
@@ -1279,6 +1316,7 @@
     scordaAllegato();
     var attesa = scrivi('attesa', 'Sto guardando&hellip;');
 
+    var convQui = chiacchierata(), partita = Date.now(), segnale = annulla ? annulla.signal : null, risposto = false;
     try {
       var r = await fetch(FUNZIONE, {
         method: 'POST',
@@ -1286,7 +1324,7 @@
         signal: annulla ? annulla.signal : undefined,
         body: JSON.stringify({
           domanda: domanda,
-          conversazione_id: chiacchierata(),
+          conversazione_id: convQui,
           mestiere_id: mid,
           sezione: sezioneAperta(),
           /* 7 nov 2026 — impresa, artigiano o studio: serve alla chat per
@@ -1313,6 +1351,7 @@
             resto lo trovi riaprendo la chat, perche' il server la finisce
             comunque e la salva intera.
          ============================================================ */
+      risposto = true;   /* il server ha risposto: da qui in poi si sa che la domanda e' arrivata */
       var tipo = '';
       try { tipo = r.headers.get('content-type') || ''; } catch (e) {}
       var aPezzi = r.ok && tipo.indexOf('ndjson') >= 0 && r.body && typeof r.body.getReader === 'function';
@@ -1325,7 +1364,9 @@
         var dec = new TextDecoder();
         var resto = '', testo = '', fine = null;
         while (true) {
-          var p = await lettore.read();
+          var p;
+          /* se la rete cade qui, non si butta via tutto: si recupera sotto */
+          try { p = await lettore.read(); } catch (cad) { if (cad && cad.name === 'AbortError') throw cad; break; }
           if (p.done) break;
           resto += dec.decode(p.value, { stream: true });
           var lin = resto.split('\n');
@@ -1343,6 +1384,19 @@
             }
             if (o.fine) fine = o;
           }
+        }
+        /* 24 dic 2026 — manca l'ultima riga (`fine`): la rete e' caduta a meta' */
+        var recuperata = false;
+        if (!fine) {
+          bolla.innerHTML = (testo ? testoRisposta(testo) + '<br>' : '') + '<span class="asst-nota">' + RECUPERO + '</span>';
+          if (scatola) scatola.scrollTop = scatola.scrollHeight;
+          var oraServer = Date.parse(r.headers.get('date') || '');   /* l'orologio del server, non quello del telefono */
+          /* la domanda porta l'ora di arrivo, qualche secondo prima: si parte da 30 s indietro */
+          var ripresa = await recuperaRisposta(convQui, domanda, (oraServer || partita) - 30000, 40000, segnale);
+          if (ripresa) { testo = ripresa; recuperata = true; }
+          bolla.innerHTML = testoRisposta(testo) + (recuperata ? notaCaduta(testo)
+            : (testo ? '<br><span class="asst-nota">La risposta si &egrave; interrotta qui: la rete &egrave; caduta.</span>' : ''));
+          if (testo) caricaArchivio();
         }
         if (!testo) {
           /* 16 dic 2026 — non ha risposto: la domanda la prende in carico lei */
@@ -1418,7 +1472,14 @@
         scrivi('ai', 'Va bene, ho lasciato perdere.<br>'
           + '<span class="asst-nota">Il messaggio era gi&agrave; partito, quindi resta contato.</span>');
       } else {
-        scrivi('ai', 'Non sono riuscito a risponderti: la rete non ha risposto. Riprova.');
+        /* 24 dic 2026 — la domanda puo' essere arrivata lo stesso: si guarda
+           per poco (se non e' mai partita non c'e' niente da aspettare) */
+        var bollaC = scrivi('ai', '<span class="asst-nota">' + RECUPERO + '</span>');
+        var ripresaC = '';
+        if (!risposto) { try { ripresaC = await recuperaRisposta(convQui, domanda, partita - 5000, 14000, segnale); } catch (f) { fermato = true; } }
+        if (bollaC) bollaC.innerHTML = ripresaC ? testoRisposta(ripresaC) + notaCaduta(ripresaC)
+          : fermato ? 'Va bene, ho lasciato perdere.' : 'Non sono riuscita a risponderti: la rete non ha risposto. Riprova.';
+        if (ripresaC) caricaArchivio();
       }
     }
 
