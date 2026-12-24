@@ -87,6 +87,9 @@ window.vistaTelAdmin=function(id){try{
     font-weight:700; font-size:1rem; cursor:pointer; transition:all 0.2s;
   }
   .login-btn:hover { background:var(--verde2); }
+  .login-volto { display:none; background:#fff; color:var(--verde); border:2px solid var(--verde); margin-top:12px; }
+  .login-volto:hover { background:#eaf2ff; }
+  .login-btn:disabled { opacity:.6; cursor:default; }
   .login-err { color:var(--rosso); font-size:0.82rem; margin-top:8px; display:none; }
 
   /* LAYOUT ADMIN */
@@ -911,6 +914,7 @@ body .stat-card,body .chart-card,body .table-wrap,body .cre-card,body .loc-card,
       <button class="toggle-pw" type="button" onclick="togglePassword('login-pass', this)" tabindex="-1"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
     </div>
     <button class="login-btn" onclick="doLogin()"><svg class="ti-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Accedi</button>
+    <button type="button" class="login-btn login-volto" id="login-volto" onclick="entraColVolto()"><svg class="ti-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 10v1M15 10v1M9.5 15a3.5 3.5 0 0 0 5 0"/></svg> Entra col volto</button>
     <div class="login-err" id="login-err"><svg class="ti-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg> Credenziali errate</div>
   </div>
 </div>
@@ -2442,7 +2446,7 @@ body .stat-card,body .chart-card,body .table-wrap,body .cre-card,body .loc-card,
 <script>
 const SUPABASE_URL = 'https://nacvrsgkyfavykxjxszu.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_TnPNRwYVQu3IlwY4GpZsUg_okv0sI0R';
-const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { experimental: { passkey: true } } });
 
 function esc(s){return String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));}
 
@@ -2704,6 +2708,42 @@ async function entraDaFondatore(){
     adminTok = false; mostraCasellaPassword(); return false;
   }
 }
+/* 24 dicembre 2026 — ENTRARE COL VOLTO O CON L'IMPRONTA (passkey, la stessa di
+   login-impresa.html). Il volto apre la sessione del sito; poi e' il SERVER
+   (admin-fondatore.js) a dire se e' davvero il fondatore. Con un altro account
+   non si entra. La password resta sempre. */
+let voltoInCorso = false;
+function erroreVolto(t){
+  const e = document.getElementById('login-err');
+  if (e._originale == null) e._originale = e.innerHTML;
+  e.textContent = t; e.style.display = 'block';
+}
+async function entraColVolto(){
+  if (voltoInCorso) return;
+  const b = document.getElementById('login-volto');
+  voltoInCorso = true; b.disabled = true;
+  document.getElementById('login-err').style.display = 'none';
+  try {
+    let r;
+    try { r = await sb.auth.signInWithPasskey(); } catch (e) { r = { error: e }; }
+    if (r.error) {
+      const m = String((r.error.code || r.error.name || '') + ' ' + (r.error.message || ''));
+      if (/credential.not.found/i.test(m)) erroreVolto('Il volto salvato su questo dispositivo non vale più. Entra con la password.');
+      else if (/failed to fetch|network|load failed/i.test(m)) erroreVolto('Internet non risponde. Riprova.');
+      else erroreVolto('Non ti ho riconosciuto. Riprova o entra con la password.');
+      return;
+    }
+    const s = (await sb.auth.getSession()).data.session;
+    if (String((s && s.user && s.user.email) || '').toLowerCase() !== FONDATORE_ADMIN) {
+      await sb.auth.signOut({ scope: 'local' });
+      erroreVolto('Questo volto apre un altro account, non quello del fondatore.');
+      return;
+    }
+    if (!await entraDaFondatore()) erroreVolto('Il controllo non è riuscito. Riprova o entra con la password.');
+  } finally { voltoInCorso = false; b.disabled = false; }
+}
+try { if (window.PublicKeyCredential && sb.auth.signInWithPasskey && !/TrovaImpresaApp/.test(navigator.userAgent)) document.getElementById('login-volto').style.display = 'block'; } catch (e) {}
+
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', entraDaFondatore);
 else setTimeout(entraDaFondatore, 0);
 
