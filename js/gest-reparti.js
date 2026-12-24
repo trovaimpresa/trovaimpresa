@@ -200,7 +200,7 @@
     }
     if(ruoloUtente==='professionista'){
       const sub=document.querySelector('.landing-sub');
-      if(sub)sub.textContent="Ogni reparto è separato: pratiche, clienti, collaboratori e calendario non si mischiano.";
+      if(sub)sub.textContent="Ogni reparto è separato: pratiche, clienti e calendario non si mischiano.";
       const fsearch=document.querySelector('#f-search'); /* placeholder in HTML statico: per-ruolo via JS, non dal translator */
       if(fsearch)fsearch.placeholder="Cerca cliente o pratica...";
       /* la ricerca unica: allo studio tecnico non si dice «lavoro», si dice
@@ -679,6 +679,13 @@
     ['Nessun lavoro aperto','Nessuna pratica aperta'],
     ['Nessun lavoro assegnato','Nessuna pratica assegnata'],
     ['Ancora nessun lavoro finito','Ancora nessuna pratica finita'],
+    /* 24 dic 2026 — le Pratiche vuote dicevano ancora «lavoro» */
+    ['Ancora nessun lavoro','Ancora nessuna pratica'],
+    ['Nessun lavoro in ritardo','Nessuna pratica in ritardo'],
+    ['Nessun lavoro in programma','Nessuna pratica in programma'],
+    ['Nessun lavoro con data di oggi','Nessuna pratica con data di oggi'],
+    ['Crea il primo lavoro','Crea la prima pratica'],
+    ['Messaggi del lavoro','Messaggi della pratica'],
     ['+ Lavoro in questa data','+ Pratica in questa data'],
     ['Questo operatore non ha lavori assegnati','Questo collaboratore non ha pratiche assegnate'],
     ['Assegna i lavori a una persona dalla scheda del lavoro','Assegna le pratiche a una persona dalla scheda della pratica'],

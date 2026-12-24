@@ -229,7 +229,7 @@
     if(_tabScad)_tabScad.style.display=(ruoloUtente==='professionista')?'':'none';
     if(ruoloUtente==='professionista'){
       const sub=document.querySelector('.landing-sub');
-      if(sub)sub.textContent="Ogni reparto è separato: pratiche, clienti, collaboratori e calendario non si mischiano.";
+      if(sub)sub.textContent="Ogni reparto è separato: pratiche, clienti e calendario non si mischiano.";
       const lt=document.querySelector('.landing-top h1'); /* titolo landing statico: adattato per ruolo via JS, fuori dal translator */
       if(lt)lt.textContent="Gestionale Studio";
       const fsearch=document.querySelector('#f-search'); /* placeholder in HTML statico: per-ruolo via JS, non dal translator */

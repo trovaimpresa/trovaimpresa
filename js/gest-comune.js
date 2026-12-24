@@ -1034,7 +1034,7 @@
        gest-preventivi.js, gest-invia-cliente.js). Quello che serve SUBITO
        (nomeFileCliente, ORD_PAGAMENTI, ORD_PAG_TESTO) sta più su, qui. */
     "documenti-pdf":{
-      src:"/js/gest-documenti-pdf.js?v=3c1c886453",
+      src:"/js/gest-documenti-pdf.js?v=1e30efca12",
       fn:["prevPdf","incaricoForm","incaricoPdf","ordineForm","ordinePdf","verbaleForm","verbalePdf"],
       sezioni:["preventivi"]
     },

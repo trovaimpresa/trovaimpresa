@@ -504,3 +504,17 @@ input.emilia-scritto,textarea.emilia-scritto,select.emilia-scritto,
 @media (max-width:600px){
   .sheet :is(.quick-add,.marg-scheda,a.mp-ap):not(#t){ min-height:50px !important; }
 }
+
+/* 24 dic 2026 (collaudo) — sul telefono il tondino «i» usciva ovale: lo schiacciava
+   il min-height:50px dei pulsanti delle sezioni. */
+@media(max-width:600px){
+  #appview section button.ti-i:not(#t){width:30px!important;height:30px!important;min-width:30px!important;min-height:30px!important;max-height:30px!important;flex:0 0 30px!important;padding:0!important}
+}
+/* 24 dic 2026 — fra 861 e 1180 px il nome del reparto in alto spariva («p…»)
+   sotto i pulsanti: ora i pulsanti vanno su una seconda riga. */
+@media(min-width:861px) and (max-width:1180px){
+  #appview .topbar{flex-wrap:wrap!important;height:auto!important;flex:0 0 auto!important;min-height:56px;row-gap:6px;padding-top:6px!important;padding-bottom:6px!important}
+  #appview .topbar .tb-actions{margin-left:auto}
+  #appview .topbar .tb-left,#appview .topbar .tb-id{flex-shrink:0!important;min-width:max-content!important}
+  #appview .topbar .tb-panel-name{max-width:180px}
+}

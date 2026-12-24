@@ -322,10 +322,10 @@
     const l=pol.mancano;
     const elenco=l.length===1?l[0]:l.slice(0,-1).join(", ")+" e "+l[l.length-1];
     tiAvviso("Non posso preparare la lettera d'incarico.\n\n"
-      +"Nei Dati azienda manca "+elenco+".\n\n"
+      +"Nei Dati dello studio manca "+elenco+".\n\n"
       +"La legge (art. 9 comma 4 del DL 1/2012) vuole che gli estremi della tua "
       +"polizza professionale siano scritti nella lettera che firma il cliente.\n\n"
-      +"Ti apro adesso i Dati azienda: compila il riquadro «Polizza professionale» "
+      +"Ti apro adesso i Dati dello studio: compila il riquadro «Polizza professionale» "
       +"e salva. Lo fai una volta sola, poi resta lì.");
   }
   /* Stesso discorso per il cliente. Fino a oggi la lettera usciva lo stesso:
