@@ -20,12 +20,12 @@ const via=async p=>{await p.waitForTimeout(700);await p.evaluate(()=>history.bac
  await via(p);v("freccia: chiude la foto, resta il lavoro",!(await su(p,"#op-fg"))&&await su(p,"#view-lavoro"));
  await via(p);v("freccia: dal lavoro all'elenco",!(await su(p,"#view-lavoro"))&&await p.evaluate(()=>document.body.classList.contains("oh-sez")));
  await via(p);v("freccia: dall'elenco alla casa",await p.evaluate(()=>document.body.classList.contains("oh-casa")));
- await p.click("#btn-rapido");await p.waitForTimeout(500);await p.click('[data-tipo="completa"]');await p.waitForTimeout(500);
+ await p.evaluate(()=>opGiornataCompleta(""));await p.waitForTimeout(500);
  const passo=()=>p.evaluate(()=>RV.passo);const p1=await passo();
  await p.evaluate(()=>{if(RV.passo===2)document.querySelector("#rv-corpo [data-lav]").click()});await p.waitForTimeout(500);await p.fill("#gc-cosa","prova muro");
  await via(p);v("freccia: un passo indietro, non fuori",await passo()===2,await passo());
  await p.evaluate(()=>document.querySelector("#rv-corpo [data-lav]").click());await p.waitForTimeout(400);v("quello scritto c'è ancora",await p.inputValue("#gc-cosa")==="prova muro");
- await via(p);await via(p);v("freccia: prima schermata",await passo()===1,await passo());await via(p);v("freccia: chiede prima di buttare",await su(p,"#tif-ov"));
+ await via(p);v("freccia: torna ai lavori",await passo()===2,await passo());await via(p);v("freccia: chiede prima di buttare",await su(p,"#tif-ov"));
  await via(p);v("freccia sulla domanda: si continua",!(await su(p,"#tif-ov"))&&await su(p,"#rv-ov"));
  await p.click("#rv-x");await p.waitForTimeout(300);await p.click(".tif-si");await p.waitForTimeout(1500);
  v("chiuso con la X: la storia è pulita",await p.evaluate(()=>!(history.state&&history.state.opStrato)));
@@ -34,11 +34,11 @@ const via=async p=>{await p.waitForTimeout(700);await p.evaluate(()=>history.bac
 
  console.log("\nSenza lavori: la «‹» non gira a vuoto · ultimi posti");
  p=await A.apri({db:{gest_lavori:[]}});
- for(const [d,i] of [["Via Roma 12","5"],["Villa Rossi","7,50"]]){await p.click('[data-oh="spese"]');await p.waitForTimeout(500);await p.fill("#gc-dove",d);await p.fill("#gc-imp-0",i);await p.click("#gc-manda");await p.waitForTimeout(1500);}
- await p.click('[data-oh="spese"]');await p.waitForTimeout(500);const po=await p.$$eval(".gc-posti button",b=>b.map(x=>x.textContent));v("ultimi posti, in cima l'ultimo",po.join("|")==="Villa Rossi|Via Roma 12",po);
+ for(const [d,i] of [["Via Roma 12","5"],["Villa Rossi","7,50"]]){await p.evaluate(()=>opSoloSpese());await p.waitForTimeout(500);await p.fill("#gc-dove",d);await p.fill("#gc-imp-0",i);await p.click("#gc-manda");await p.waitForTimeout(1500);}
+ await p.evaluate(()=>opSoloSpese());await p.waitForTimeout(500);const po=await p.$$eval(".gc-posti button",b=>b.map(x=>x.textContent));v("ultimi posti, in cima l'ultimo",po.join("|")==="Villa Rossi|Via Roma 12",po);
  await p.click(".gc-posti button:nth-child(2)");v("un tocco lo scrive",await p.inputValue("#gc-dove")==="Via Roma 12");await p.foto("spese-posti");
- await p.fill("#gc-dove","");await p.click("#rv-indietro");await p.waitForTimeout(400);if(await su(p,"#tif-ov"))await p.click(".tif-si");await p.waitForTimeout(300);v("«‹» in Spese e bolle esce",!(await su(p,"#rv-ov")));
- await p.click("#btn-rapido");await p.waitForTimeout(400);await p.click('[data-tipo="completa"]');await p.waitForTimeout(500);await p.click("#rv-indietro");await p.waitForTimeout(300);v("«‹» nella giornata torna alla prima",await p.evaluate(()=>RV.passo)===1);
+ await p.fill("#gc-dove","");await p.click("#rv-x");await p.waitForTimeout(400);if(await su(p,"#tif-ov"))await p.click(".tif-si");await p.waitForTimeout(300);v("la X in Spese e bolle esce",!(await su(p,"#rv-ov")));
+ await p.evaluate(()=>opGiornataCompleta(""));await p.waitForTimeout(500);v("senza lavori la giornata non ha la freccia «‹»",!(await su(p,"#rv-indietro")));
 
  console.log("\nSpese approvate, senza il permesso Pagamenti");
  const M=A.oggi();p=await A.apri({perm:Object.assign({},A.TUTTI,{pagamenti:false}),db:{gest_giornate_proposte:[{id:"g1",user_id:A.UID,membro_id:A.UID,operatore_id:A.OP,data:M,dove:"X",stato:"approvata",extra:{solo_spese:true,fatte_spese:true,spese:[{cosa:"viti",importo:19.8}]}}]}});
@@ -46,14 +46,14 @@ const via=async p=>{await p.waitForTimeout(700);await p.evaluate(()=>history.bac
 
  console.log("\nSenza rete");
  p=await A.apri({db:{gest_foto:foto}});await p.waitForTimeout(1000);
- await p.click("#btn-rapido");await p.waitForTimeout(400);await p.click("#tmb-btn");await p.waitForTimeout(1500);
+ await p.click('[data-oh="giornate"]');await p.waitForTimeout(400);await p.click("#tmb-btn");await p.waitForTimeout(1500);
  v("entrata arrivata",p.S.db.gest_timbrature.length===1);
  p.S.rete=false;await p.reload();await p.waitForTimeout(5000);
  v("si apre lo stesso, col nome",/Giovanni/.test(await p.t("#hd-name"))&&!(await su(p,"#gate")),await p.t());
  v("dice «Manca la rete»",/Manca la rete/.test(await p.t("#op-rete")||""));await p.foto("senza-rete");
- await p.click("#btn-rapido");await p.waitForTimeout(500);v("sa che è già entrato",/Uscita/.test(await p.t("#tmb-btn")),await p.t("#tmb-btn"));
+ await p.click('[data-oh="giornate"]');await p.waitForTimeout(500);v("sa che è già entrato",/Uscita/.test(await p.t("#tmb-btn")),await p.t("#tmb-btn"));
  await p.waitForTimeout(4100);await p.click("#tmb-btn");await p.waitForTimeout(600);v("l'uscita resta in attesa",await p.evaluate(()=>tmbCodaLeggi().length)===1);
- await p.click("#rv-x");await p.click('[data-oh="lavori"]');await p.waitForTimeout(500);v("i lavori ci sono",/Via 1/.test(await p.t("#op-lista")),await p.t("#op-lista"));
+ await p.click("#oh-back");await p.waitForTimeout(400);await p.click('[data-oh="lavori"]');await p.waitForTimeout(500);v("i lavori ci sono",/Via 1/.test(await p.t("#op-lista")),await p.t("#op-lista"));
  p.S.rete=true;await p.evaluate(()=>window.dispatchEvent(new Event("online")));await p.waitForTimeout(3500);
  v("torna la rete: la striscia sparisce",!(await su(p,"#op-rete")));v("e l'uscita parte da sola",p.S.db.gest_timbrature.length===2&&p.S.db.gest_timbrature[1].tipo==="uscita",p.S.db.gest_timbrature);
  await p.click("#btn-esci");await p.waitForTimeout(1200);v("«Esci» cancella la copia",await p.evaluate(()=>!localStorage.getItem("op_fotografia_v1")));

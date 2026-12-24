@@ -79,3 +79,12 @@
 - Pulsanti «Vai a Cantiere» («Da fare» allo studio) e «Vai a Materiale» in chat (`VAI` in `js/gest-chat.js`).
 - Manuale del sito (`lib/emilia-manuale.js`, riga «LE APP»): «Manda al capo», non «Manda al titolare», e dove si prende il link.
 - Banchi: operai 153 domande, gestionale 124 + 26 vere, lette tutte; pannelli solo 6 domande sull'app (è cambiata una riga). `emilia-banco` rispenta.
+
+## 24 dic 2026, «Segna la giornata» dentro «Le mie giornate» (foto approvate da Alex)
+- Via il pulsante arancione dalla prima pagina. `js/op-oggi.js` monta la parte in alto di «Le mie giornate» SPOSTANDO i pezzi veri (`#tmb-card`, `#ci-btn`, `#rv-sotto`). `#btn-rapido` resta nella pagina, nascosto: dice chi puo' segnare.
+- Doppioni tolti: schermata con Ore/Materiale/Nota/Spesa (il motore RV resta, ci passa il racconto), linguetta «Correggi», 4 strade per le spese → pagina «Spese e bolle» (`#op-p-spese`) con dentro la carta. In quelle due pagine niente «Scrivi» e «Parla».
+- Calendario colorato e ore del mese in `js/op-giornate.js` (`mgCalendario`). Giorni e ore contano anche quelle che aspettano.
+- «Giorno dimenticato»: lun-ven, niente feste, ultimi 14 giorni, solo dopo il primo giorno segnato. «Non c'era lavoro» resta sul telefono (`op_dimenticati_v1`).
+- ⛔ L'elenco spese del PDF e' `#oh-sp-elenco`, nascosto in fondo a «Le mie giornate»: non toglierlo.
+- Banco: `tools/banco-giornate-operaio/oggi.js`. Emilia operai aggiornata; il banco delle 100 domande NON rifatto (serve `emilia-banco` accesa, col permesso di Alex).
+- Stesso giorno, Mezzi come nell'app del suo capo: `sql/2026-12-24-mezzi-scheda-completa.sql`, `tools/banco-mezzi-operaio.js`.

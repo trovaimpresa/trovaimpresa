@@ -89,7 +89,7 @@ function rvNomeLavoro(l){
 }
 function rvDisegna(){
   const corpo=$("#rv-corpo"), tit=$("#rv-tit"), back=$("#rv-indietro");
-  back.classList.toggle("hidden", RV.passo<=1);
+  back.classList.toggle("hidden", RV.passo<=2);   /* 24 dic 2026: la schermata con le scelte (Ore, Materiale, Nota, Spesa) non si vede piu' */
 
   if(RV.passo===1){
     tit.textContent="Segna la giornata";
@@ -276,7 +276,7 @@ async function vocePensa(){
 
   if(SQUADRA===null)await caricaSquadra();
   const gente=voceGente();
-  if(!gente.length){toast("Non riesco a leggere la squadra di questo lavoro. Segna a mano con «Ore».");return;}
+  if(!gente.length){toast("Non riesco a leggere la squadra di questo lavoro. Scrivila a mano.");return;}
 
   if(b){b.disabled=true;b.textContent="Sto ascoltando…";}
   const rimetti=()=>{const x=$("#rv-pensa"); if(x){x.disabled=false;x.textContent="Fammi vedere cosa hai capito";}};
@@ -306,7 +306,7 @@ async function vocePensa(){
          messaggio deve mandarlo dal capo, non farlo sentire in difetto. */
       if(r.status===402){
         toast(risp&&risp.reason==="plan_without_ai"
-          ? "L’impresa non ha le funzioni AI. Segna a mano con «Ore»."
+          ? "L’impresa non ha le funzioni AI. Scrivila a mano."
           : "L’impresa ha finito i crediti AI del mese. Dillo al capo, intanto segna a mano.");
       }else if(r.status===400&&/non riconosciuta/i.test((risp&&risp.error)||"")){
         /* l'app e' piu' avanti del server: succede se il telefono ha gia' la

@@ -207,7 +207,7 @@
   function disegnaRv() {
     if (RV.tipo === "completa" && RV.passo === 2 && typeof rvLavori === "function" && !rvLavori().length) { RV.passo = 3; RV.lavoro = null; }
     if (RV.tipo === "completa" && RV.passo === 3) {
-      var back = document.getElementById("rv-indietro"); if (back) back.classList.remove("hidden");
+      var back = document.getElementById("rv-indietro"); if (back) back.classList.toggle("hidden", !(typeof rvLavori === "function" && rvLavori().length));   /* senza lavori non c'e' un passo prima: la freccia non faceva niente */
       if (!GC) GC = nuovo("");
       return modulo();
     }
@@ -467,18 +467,19 @@
   /* «Racconta la tua giornata» (Le mie giornate) e la voce di «Parla»
      portano qui: un posto solo per mandare la giornata al capo */
   /* «Spese e bolle», «+ Foto bolla», «+ Benzina»: solo scontrini, niente ore */
-  window.opSoloSpese = function (cosa) { apri("", { cosa: cosa || "" }); };
-  function apri(testo, solo) {
+  window.opSoloSpese = function (cosa) { apri("", { cosa: cosa || "" }); };   /* pagina «Spese e bolle» */
+  function apri(testo, solo, giorno) {
     if (typeof rvApri !== "function") return;
     rvApri();
     GC = nuovo(testo || "");
     if (solo) { GC.solo = true; GC.spese = [{ importo: "", cosa: solo.cosa }]; segnaEra(); }
     RV.tipo = "completa";
-    var uno = typeof rvUnicoDiOggi === "function" ? rvUnicoDiOggi() : null;
+    if (giorno && giorno <= oggi()) GC.data = giorno;   /* 24 dic 2026: un giorno passato, dal calendario o da «Giorno dimenticato» */
+    var uno = GC.data === oggi() && typeof rvUnicoDiOggi === "function" ? rvUnicoDiOggi() : null;
     if (uno) { RV.lavoro = uno; RV.passo = 3; RV.autoLavoro = true; } else { RV.lavoro = null; RV.passo = 2; RV.autoLavoro = false; }
     window.rvDisegna();
   }
-  window.opGiornataCompleta = function (t) { apri(t); };
+  window.opGiornataCompleta = function (t, giorno) { apri(t, null, giorno); };
   window.mgRacconta = window.opGiornataCompleta;
   document.addEventListener("click", function (ev) {
     var b = ev.target.closest && ev.target.closest('#mie-giornate [data-mg="racconta"]');

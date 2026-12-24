@@ -53,20 +53,13 @@
     + "#view-lavoro #btn-back{position:absolute;left:0;top:50%;transform:translateY(-50%);width:52px!important;height:52px!important;min-width:0!important;padding:0!important;margin:0!important;display:flex;align-items:center;justify-content:center;background:#fff!important;border:1.5px solid #d5dbe3!important;border-radius:14px!important;color:#0a2a4d!important}"
     + "#view-lavoro #btn-back span{display:none}#view-lavoro #btn-back svg{width:26px;height:26px}"
     + "body.oh-sez-giornate #mie-giornate>.label{display:none}"
-    + "#oh-mg-box{display:none;background:#fff;border-radius:20px;padding:16px;margin:14px 0 18px;box-shadow:0 1px 3px rgba(10,42,77,.08)}"
-    + "body.oh-sez-giornate #oh-mg-box{display:block}"
     + ".oh-mg-az{display:none;flex-direction:column;gap:12px;margin:14px 0 0}"
     + "body.oh-sez-giornate .oh-mg-az{display:flex}"
     + ".oh-mg-az button{width:100%;padding:16px;border:2px solid #1d4f91;border-radius:16px;background:#fff;color:#1d4f91;font:inherit;font-size:19px;font-weight:800;cursor:pointer}"
     + ".oh-mg-az button.oh-mg-manda{background:#ff8800;border-color:#ff8800;color:#fff}"
-    + ".oh-mg-seg{display:flex;background:#eceae5;border-radius:14px;padding:5px;margin-bottom:14px}"
-    + ".oh-mg-seg button{flex:1;border:0;background:transparent;border-radius:11px;padding:12px 6px;font:inherit;font-size:18px;font-weight:800;color:#6b7280;cursor:pointer}"
-    + ".oh-mg-seg button.on{background:#fff;color:#0a2a4d;box-shadow:0 1px 3px rgba(0,0,0,.12)}"
     + "#oh-mg-testo{width:100%;box-sizing:border-box;min-height:120px;border:2px solid #dcdad5;border-radius:16px;padding:14px;font:inherit;font-size:19px;resize:vertical;background:#f7f6f3}"
-    + "#oh-mg-vai{width:100%;margin-top:12px;padding:16px;border:0;border-radius:16px;background:#ff8800;color:#fff;font:inherit;font-size:19px;font-weight:800;cursor:pointer}"
     + ".oh-mg-nota{font-size:15px;color:#64707c;margin-top:8px}"
     + "#oh-mg-ai{width:100%;margin-top:12px;padding:16px;border:0;border-radius:16px;background:#ff8800;color:#fff;font:inherit;font-size:19px;font-weight:800;cursor:pointer}"
-    + "#oh-mg-mano{display:block;margin:14px auto 0;background:none;border:0;color:#64707c;font:inherit;font-size:17px;text-decoration:underline;cursor:pointer}"
     + "body.oh-sez #op-p-foto>.op-h:first-child,body.oh-sez #op-p-chat>.op-h:first-child,body.oh-sez #op-p-lavori>.op-h,body.oh-sez #op-p-archivio>.op-h:first-child,body.oh-sez #op-p-mezzi>.op-h:first-child{display:none}"
     + ".oh-sp-att{display:inline-block;margin-top:4px;padding:3px 8px;border-radius:8px;background:#fff1e0;color:#a85a00;font-size:13px;font-weight:700}"
     + "#oh-bz-lav{background:#fff7ed;border:2px solid #ff8800;border-radius:20px;padding:16px;margin:0 0 18px}#oh-bz-lav h3{margin:2px 0 10px;font-size:21px;color:#0a2a4d}"
@@ -75,19 +68,15 @@
     + ".oh-bz-r{padding:12px 0;border-top:1px solid #fde1c2}.oh-bz-r b{display:block;font-size:17px;color:#0a2a4d}.oh-bz-r small{display:block;font-size:14px;color:#64707c;margin:2px 0 8px}"
     + ".oh-bz-az{display:flex;gap:8px}.oh-bz-az button{flex:1;padding:12px;border-radius:12px;font:inherit;font-size:16px;font-weight:800;cursor:pointer}"
     + ".oh-bz-apri{border:0;background:#ff8800;color:#fff}.oh-bz-via{border:1.5px solid #d5dbe3;background:#fff;color:#b3261e}"
-    + "#oh-sp-card{background:#fff;border-radius:20px;padding:16px;margin:0 0 18px;box-shadow:0 1px 3px rgba(10,42,77,.08)}"
-    + "#oh-sp-card h3{margin:2px 0 12px;font-size:21px;color:#0a2a4d}"
-    + ".oh-sp-add{display:block;width:100%;text-align:left;margin-bottom:10px;padding:16px;border:0;border-radius:14px;background:#eceae5;color:#0a2a4d;font:inherit;font-size:19px;font-weight:800;cursor:pointer}"
     + ".oh-sp-tot{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 12px}"
     + ".oh-sp-tot div{background:#f4f3f0;border-radius:14px;padding:12px}.oh-sp-tot span{display:block;font-size:15px;color:#64707c}.oh-sp-tot b{font-size:22px;color:#0a2a4d}"
     + ".oh-sp-r{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid #eceae5}.oh-sp-r b{font-size:17px;color:#0a2a4d}.oh-sp-r small{display:block;font-size:14px;color:#64707c;margin-top:2px}.oh-sp-r .imp{font-weight:800;white-space:nowrap}"
     + ".oh-sp-carta{display:inline-block;margin-top:4px;padding:3px 8px;border-radius:8px;background:#e8f5ec;color:#1e7a3c;font-size:13px;font-weight:700}"
-    + "body.oh-sez-giornate.oh-mg-corr #oh-mg-nuova{display:none}"
     + ".oh-vrow{position:relative;display:flex;align-items:center;justify-content:center;min-height:56px;margin:6px 0 14px;padding:0 64px;text-align:center}"
     + "#oh-back{display:flex;align-items:center;gap:10px;width:100%;background:#fff;border:1.5px solid #d5dbe3;border-radius:14px;padding:14px 16px;font:inherit;font-size:19px;font-weight:800;color:#0a2a4d;margin:4px 0 16px;cursor:pointer}"
     + "#oh-back b{flex:1;text-align:left}"
-    + "body.oh-casa #btn-rapido{background:#ff8800!important;border-color:#ff8800!important;color:#fff!important;border-radius:18px!important;padding:18px 16px!important;text-align:left;display:flex!important;align-items:center;gap:14px}"
-    + "#btn-rapido .oh-sub{display:block;font-size:15px;font-weight:600;opacity:.92;margin-top:3px}"
+    /* 24 dic 2026 — «Segna la giornata» sta dentro «Le mie giornate» (js/op-oggi.js) */
+    + "body.oh-on #btn-rapido,body.oh-casa #ci-btn,body.oh-on:not(.oh-sez-spese) #carta-panel{display:none!important}"
     + "#oh-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0 18px}"
     + ".oh-t{background:#fff;border:1px solid #e3e8ef!important;border-radius:18px;padding:16px 10px 18px;text-align:center;font:inherit;color:#0b1220;cursor:pointer;box-shadow:0 2px 8px rgba(10,42,77,.07)}"
     + ".oh-t:active{transform:scale(.98)}"
@@ -104,25 +93,27 @@
     + "body.oh-casa header .h-name{display:inline;font-size:22px!important}"
     + "body.oh-casa header .h-imp{font-size:14px}"
     + "body.oh-casa #view-agenda{padding-top:10px}"
-    + "body.oh-casa #btn-rapido{padding:12px 14px!important;font-size:19px;border-radius:16px!important;margin-bottom:0}"
-    + "body.oh-casa #btn-rapido .oh-sub{font-size:14px}"
     + "body.oh-casa #oh-grid{grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0 100px}"
     + "body.oh-casa .oh-t{padding:12px 6px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:104px}"
     + "body.oh-casa .oh-t .oh-ic{width:46px;height:46px;margin:0 auto 8px;border-radius:13px}"
     + "body.oh-casa .oh-t b{font-size:15.5px;line-height:1.2}"
-    + "body.oh-casa .oh-t small{display:none}";
+    + "body.oh-casa .oh-t small{display:none}body.oh-casa .oh-t[data-oh='giornate'] small{display:block;font-size:14px;font-weight:700;color:#b45309;line-height:1.15;margin-top:3px}"
+    /* 24 dic 2026 — «Spese e bolle» e' una pagina; in giornate e spese niente «Scrivi» e «Parla» (c'e' gia' il microfono nella casella) */
+    + "#op-p-spese{padding-bottom:40px}#op-p-spese #carta-panel{margin:0 0 16px;border-radius:20px}#op-p-spese .og-b:first-of-type{margin-top:0}"
+    + "body.oh-sez-giornate #gv-btn,body.oh-sez-spese #gv-btn,body.oh-sez-giornate #gv-scrivi,body.oh-sez-spese #gv-scrivi{display:none!important}body.oh-sez-giornate::after,body.oh-sez-spese::after{display:none!important}"
+    + ".oh-sp-mese{display:flex;align-items:center;gap:10px;margin-bottom:10px}.oh-sp-mese b{flex:1;font-size:21px;color:#0a2a4d}.oh-sp-mese button{width:50px;height:50px;border:1.5px solid #d5dbe3;border-radius:12px;background:#fff;color:#0a2a4d;font-size:22px;cursor:pointer}";
 
   var SEZ = null;   /* null = casa */
   /* 22 dic 2026 — sotto «Segna la giornata» si legge la timbratura (js/op-timbratura.js) */
   var SOTTO = "";
-  window.opSotto = function (t) { SOTTO = t || "Lavoro, foto e spese"; var s = document.querySelector("#btn-rapido .oh-sub"); if (s && s.textContent !== SOTTO) s.textContent = SOTTO; };
+  window.opSotto = function (t) { SOTTO = String(t || "").replace("Sei entrato alle", "Entrato alle"); var s = document.querySelector('#oh-grid [data-oh="giornate"] small'); if (s && s.textContent !== sotto()) s.textContent = sotto(); };
+  function sotto() { return SOTTO || (typeof puo === "function" && puo("rapportini") ? "Timbra e segna" : "Segna la giornata"); }
 
   function voci() {
     var V = [];
     var mg = document.getElementById("mie-giornate");
     if (mg) {
-      var tot = mg.querySelector(".mg-tot b");
-      V.push({ k: "giornate", ic: "giornate", t: "Le mie giornate", s: tot ? tot.textContent.trim() + " questo mese" : "Il mese" });
+      V.push({ k: "giornate", ic: "giornate", t: "Le mie giornate", n: window.opOggi ? opOggi.quanti() || "" : "", s: sotto() });   /* il numero: giorni dimenticati e giornate da correggere */
     }
     if (vede(tab("lavori"))) {
       /* 23 dic 2026 — «Cantiere» (js/op-cantiere.js) al posto di «Lavori»: il numero sono quelli di oggi */
@@ -130,7 +121,7 @@
     }
     if (vede(tab("mezzi"))) V.push({ k: "mezzi", ic: "mezzi", t: "Mezzi", s: "Prendi e riporta" });
     if (window.opMateriale && opMateriale.serve() && vede(tab("lavori"))) V.push({ k: "manca", ic: "manca", t: "Manca materiale", s: "Lo dici al capo" });   /* 23 dic 2026 — js/op-materiale.js */
-    if (vede($("#btn-rapido"))) V.push({ k: "spese", ic: "spese", t: "Spese e bolle", s: "Scontrini e bolle del materiale" });
+    if (vede($("#btn-rapido")) || (typeof MIA_CARTA !== "undefined" && MIA_CARTA)) V.push({ k: "spese", ic: "spese", t: "Spese e bolle", s: "Scontrini e bolle del materiale" });
     if (vede(tab("chat"))) {
       var n = $("#op-n-chat"), nn = n ? (n.textContent.match(/\d+/) || [""])[0] : "";
       V.push({ k: "chat", ic: "chat", t: "Chat col capo", n: nn, s: "Messaggi e foto" });
@@ -155,7 +146,7 @@
     var g = $("#oh-grid");
     if (!g) {
       g = document.createElement("div"); g.id = "oh-grid";
-      var dopo = $("#ci-btn") || $("#btn-rapido");   /* 23 dic 2026: «Come ieri» (js/op-come-ieri.js) resta sopra i riquadri */
+      var dopo = $("#btn-rapido");
       if (dopo && dopo.parentNode === va) va.insertBefore(g, dopo.nextSibling); else va.insertBefore(g, va.firstChild);
       g.addEventListener("click", function (ev) { var b = ev.target.closest("[data-oh]"); if (b) apri(b.getAttribute("data-oh")); });
     }
@@ -167,12 +158,6 @@
       va.insertBefore(tt, va.firstChild); tt.appendChild(b);
       b.setAttribute("aria-label", "Indietro");
       b.onclick = function () { if (location.hash.indexOf("#sez-") === 0) history.back(); else casa(); };
-    }
-    var r = $("#btn-rapido");
-    if (r && !r.querySelector(".oh-sub")) {
-      var testo = Array.prototype.slice.call(r.childNodes).filter(function (x) { return x.nodeType === 3 && x.textContent.trim(); });
-      var w = document.createElement("span"); w.innerHTML = "<b style='font-size:21px'>" + e(testo.map(function (x) { return x.textContent.trim(); }).join(" ") || "Segna la giornata") + "</b><span class='oh-sub'>" + e(SOTTO || "Lavoro, foto e spese") + "</span>";
-      testo.forEach(function (x) { x.remove(); }); r.appendChild(w);
     }
     var V = voci();
     g.innerHTML = V.map(function (v) {
@@ -189,6 +174,7 @@
     B.classList.toggle("oh-sez", !!sez);
     B.classList.toggle("oh-sez-giornate", sez === "giornate");
     B.classList.toggle("oh-sez-altro", sez === "altro");
+    B.classList.toggle("oh-sez-spese", sez === "spese");
     if (sez !== "lavori" && window.opCantiere) opCantiere.casa();
     B.classList.toggle("oh-sez-lavori", sez === "lavori");
     B.classList.toggle("oh-sez-mezzi", sez === "mezzi");   /* 22 dic 2026 — js/op-mezzi.js */
@@ -196,14 +182,15 @@
     var alt = $("#oh-altro"); if (alt) alt.style.display = sez === "altro" ? "" : "none";
     var b = $("#oh-back");
     if (b && sez) {
-      var nomi = { giornate: "Le mie giornate", lavori: window.opCantiere ? opCantiere.nome() : "Lavori", mezzi: "Mezzi", manca: "Manca materiale", nonlav: "Non lavoro", chat: "Chat col capo", foto: "Foto", altro: "Altro", preventivi: "Preventivi", archivio: "Lavori vecchi" };
+      var nomi = { giornate: "Le mie giornate", lavori: window.opCantiere ? opCantiere.nome() : "Lavori", mezzi: "Mezzi", manca: "Manca materiale", spese: "Spese e bolle", nonlav: "Non lavoro", chat: "Chat col capo", foto: "Foto", altro: "Altro", preventivi: "Preventivi", archivio: "Lavori vecchi" };
       b.innerHTML = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>';
       var tt = $("#oh-tit-t");
       if (tt && sez === "emilia") tt.innerHTML = '<span class="ope-faccia"></span>Emilia';
       else if (tt) tt.textContent = nomi[sez] || "";
     }
     if (!sez) disegna();
-    if (sez === "giornate") { mgBox(); speseMese(); }
+    if (sez === "giornate") { mgBox(); if (window.opOggi) opOggi.apri(); speseMese(); }
+    if (sez === "spese") spesePagina();
     if (sez === "lavori" && window.opCantiere) opCantiere.disegna();
     if (sez === "nonlav" && window.opNonLavoro) opNonLavoro.apri();
     if (sez === "manca" && window.opMateriale) opMateriale.apri();
@@ -213,14 +200,6 @@
   function casa() { modo(null); }
 
   function apri(k, daStoria) {
-    if (k === "spese") {
-      if (window.opSoloSpese && typeof puo === "function" && puo("lavori")) { window.opSoloSpese(); return; }   /* 23 dic 2026: scontrini da soli, senza ore */
-      if (typeof rvApri === "function") {
-        rvApri();
-        setTimeout(function () { var c = document.querySelector('#rv-corpo [data-tipo="completa"]') || document.querySelector('#rv-corpo [data-tipo="spesa"]'); if (c) c.click(); }, 60);
-      }
-      return;
-    }
     if (k.indexOf("v-") === 0) {   /* Clienti, Scadenze, Fatture: le viste di prima */
       var nb = $("#nav-" + k.slice(2)); if (nb) nb.click();
       if (!daStoria) history.pushState({ oh: k }, "", "#sez-" + k);
@@ -276,11 +255,7 @@
     document.head.appendChild(st);
     var b = document.createElement("button"); b.type = "button"; b.id = "gv-scrivi";
     b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>Scrivi';
-    b.onclick = function () {
-      if (typeof rvApri !== "function") return;
-      rvApri();
-      setTimeout(function () { var v = document.querySelector('#rv-corpo [data-tipo="voce"]'); if (v) v.click(); }, 60);
-    };
+    b.onclick = function () { if (window.opOggi) opOggi.racconta(""); };
     document.body.appendChild(b);
     function posto() {
       var p = document.getElementById("gv-btn"), ov = document.getElementById("rv-ov");
@@ -291,98 +266,75 @@
     posto(); setInterval(posto, 700); window.addEventListener("resize", posto);
   }
 
+  /* 24 dic 2026 — la parte in alto e' js/op-oggi.js: qui restano le giornate salvate da
+     mandare, i due pulsanti in fondo e l'elenco delle spese che legge il PDF (nascosto) */
   function mgBox() {
-      /* 28 nov 2026 — in «Le mie giornate» si segna la giornata da li' */
       var mg = document.getElementById("mie-giornate");
-      /* come la pagina «Giornate di cantiere» del capo: Nuova giornata / Correggi */
-      if (mg && !document.getElementById("oh-mg-box")) {
-        var bx = document.createElement("div"); bx.id = "oh-mg-box";
-        bx.innerHTML = '<div class="oh-mg-seg"><button type="button" class="on" data-mgv="nuova">Nuova giornata</button><button type="button" data-mgv="corr">Correggi</button></div>'
-          + '<div id="oh-mg-nuova"><textarea id="oh-mg-testo" placeholder="🎤 «Oggi a Campoloniano, rifatto il tetto»"></textarea>'
-          + '<button type="button" id="oh-mg-ai" class="emilia-btn">Compila la giornata</button>'
-          + '<button type="button" id="oh-mg-mano">Oppure scrivila a mano</button></div>'
-          + '<div id="oh-mg-corrnota" class="oh-mg-nota" style="display:none">Qui sotto le tue giornate del mese. Quelle che aspettano il capo le correggi col pulsante «Correggi». Quelle già approvate le corregge il capo: scrivigli in Chat.</div>';
-        mg.parentNode.insertBefore(bx, mg.nextSibling);
-        var sp = document.createElement("div"); sp.id = "oh-sp-card";
-        sp.innerHTML = '<h3>Spese, benzina, bolle e fatture</h3>'
-          + '<button type="button" class="oh-sp-add" data-spa="spesa">+ Spesa</button>'
-          + '<button type="button" class="oh-sp-add" data-spa="benzina">+ Benzina e km</button>'
-          + '<button type="button" class="oh-sp-add" data-spa="bolla">+ Foto bolla o fattura</button>'
-          + '<div id="oh-sp-elenco"></div>';
-        sp.addEventListener("click", function (ev) {
-          var a = ev.target.closest("[data-spa]"); if (!a) return;
-          var k = a.getAttribute("data-spa");
-          if (k === "benzina" && document.querySelector('#oh-grid [data-oh="mezzi"]') && (!window.opMezziQuanti || window.opMezziQuanti())) { apri("mezzi"); return; }
-          if (k === "spesa" && typeof puo === "function" && puo("pagamenti") && typeof rvApri === "function") {
-            rvApri(); setTimeout(function () { var v = document.querySelector('#rv-corpo [data-tipo="spesa"]'); if (v) v.click(); else window.opSoloSpese(); }, 60); return;
-          }
-          if (typeof window.opGiornataCompleta === "function") window.opSoloSpese(k === "benzina" ? "Benzina" : "");
-        });
+      if (mg && !window._ohMg) {
+        var oggi = window.opOggi && opOggi.monta(); if (!oggi) return;
         var bzc = document.createElement("div"); bzc.id = "oh-bz-card"; bzc.style.display = "none";
         bzc.addEventListener("click", async function (ev) {
           var a = ev.target.closest("[data-bz]"); if (!a || !window.opBozze) return;
           var id = a.getAttribute("data-bz");
           if (a.classList.contains("oh-bz-apri")) { window.opBozze.apri(id); return; }
-          var si = typeof window.tiChiedi === "function" ? await window.tiChiedi("Buttare via questa giornata salvata? Foto e spese dentro si perdono.", { si: "Butta via", no: "Tienila", rosso: true }) : confirm("Buttare via questa giornata salvata?");
+          var si = await window.tiChiedi("Buttare via questa giornata salvata? Foto e spese dentro si perdono.", { si: "Butta via", no: "Tienila", rosso: true });
           if (si) window.opBozze.via(id);
         });
-        window._ohMg = { bx: bx, sp: sp, bz: bzc };
-        /* «Le mie giornate» si ridisegna da sola: dopo ogni giro riquadro e spese
-           tornano subito sotto il totale, e le righe dei giorni restano in fondo */
-        var metti = function () {
-          var tot = mg.querySelector(".mg-tot"); if (!tot) return;
-          var az = window._ohMg && window._ohMg.az;
-          var primo = az || bx;
-          if (primo.previousElementSibling !== tot || primo.parentNode !== mg) mg.insertBefore(primo, tot.nextSibling);
-          if (az && bx.previousElementSibling !== az) mg.insertBefore(bx, az.nextSibling);
-          var bz = window._ohMg && window._ohMg.bz;
-          if (bz && bz.previousElementSibling !== bx) mg.insertBefore(bz, bx.nextSibling);
-          var prima = bz || bx;
-          if (sp.previousElementSibling !== prima) mg.insertBefore(sp, prima.nextSibling);
-        };
-        new MutationObserver(metti).observe(mg, { childList: true });
-        metti(); speseMese(); bozzeDisegna();
+        document.getElementById("og-bozze").appendChild(bzc);
         var az = document.createElement("div"); az.className = "oh-mg-az";
-        az.innerHTML = '<button type="button" data-mgaz="manda" class="oh-mg-manda">📤 Manda il mese al capo</button><button type="button" data-mgaz="pdf">📄 Scarica il PDF</button>';
-        window._ohMg.az = az; mg.insertBefore(az, bx);
+        az.innerHTML = '<button type="button" data-mgaz="manda" class="oh-mg-manda">Manda il mese al capo</button><button type="button" data-mgaz="pdf">Scarica il PDF</button>';
         az.addEventListener("click", function (ev) {
           var a = ev.target.closest("[data-mgaz]"); if (!a) return;
           pdfMese(a, a.getAttribute("data-mgaz") === "manda");
         });
-        bx.addEventListener("click", function (ev) {
-          var v = ev.target.closest("[data-mgv]");
-          if (v) {
-            bx.querySelectorAll("[data-mgv]").forEach(function (x) { x.classList.toggle("on", x === v); });
-            var corr = v.getAttribute("data-mgv") === "corr";
-            document.body.classList.toggle("oh-mg-corr", corr);
-            document.getElementById("oh-mg-corrnota").style.display = corr ? "" : "none";
-            if (corr) { var r1 = mg.querySelector(".mg-r,.mg-vuoto"); if (r1) r1.scrollIntoView({ behavior: "smooth", block: "center" }); }
-            return;
-          }
-          var t = document.getElementById("oh-mg-testo");
-          if (ev.target.closest("#oh-mg-mano")) {
-            if (typeof window.opGiornataCompleta === "function") { window.opGiornataCompleta(t.value.trim()); t.value = ""; }
-            return;
-          }
-          if (ev.target.closest("#oh-mg-ai")) {
-            var testo = t.value.trim();
-            if (!testo) { if (typeof toast === "function") toast("Scrivi o detta prima com'è andata la giornata"); t.focus(); return; }
-            var conAI = typeof puo === "function" && puo("rapportini") && typeof rvApri === "function";
-            if (!conAI) { window.opGiornataCompleta(testo); t.value = ""; return; }
-            rvApri();
-            setTimeout(function () { var v = document.querySelector('#rv-corpo [data-tipo="voce"]'); if (v) { RV.detto = testo; v.click(); } else window.opGiornataCompleta(testo);   /* 22 dic: il testo PRIMA del tocco, se no la casella usciva vuota */ t.value = ""; }, 60);
-          }
-        });
+        var sp = document.createElement("div"); sp.id = "oh-sp-elenco"; sp.style.display = "none";
+        window._ohMg = { bz: bzc, az: az };
+        /* «Le mie giornate» si ridisegna da sola: i due pulsanti tornano in fondo */
+        var metti = function () { if (mg.lastElementChild !== sp && mg.querySelector(".mg-tot")) { mg.appendChild(az); mg.appendChild(sp); } };
+        new MutationObserver(metti).observe(mg, { childList: true });
+        metti(); bozzeDisegna();
       }
+  }
+
+  /* 24 dic 2026 (Alex) — «SPESE E BOLLE», UN POSTO SOLO: la carta, cosa segnare e le spese del mese */
+  var spM = "";
+  function spesePagina() {
+    var p = document.getElementById("op-p-spese"), pl = document.getElementById("op-p-lavori"); if (!pl) return;
+    if (!p) {
+      p = document.createElement("div"); p.id = "op-p-spese";
+      p.innerHTML = '<div id="sp-carta"></div><div class="og-c" id="sp-cosa"><h3>Cosa segni?</h3><button type="button" class="og-b p" data-spa="spesa">Spesa con scontrino</button><button type="button" class="og-b" data-spa="bolla">Foto di una bolla o fattura</button><button type="button" class="og-b" data-spa="benzina">Benzina</button></div>'
+        + '<div class="og-c"><div class="oh-sp-mese"><button type="button" data-spm="-1" aria-label="Mese prima">‹</button><b id="sp-mese"></b><button type="button" data-spm="1" aria-label="Mese dopo">›</button></div><div id="sp-elenco"></div></div>';
+      pl.parentNode.insertBefore(p, pl.nextSibling);
+      var c = document.getElementById("carta-panel"); if (c) document.getElementById("sp-carta").appendChild(c);
+      p.addEventListener("click", function (ev) {
+        var m = ev.target.closest("[data-spm]"), a = ev.target.closest("[data-spa]");
+        if (m) { spM = window.tiCal.sposta(spM, +m.getAttribute("data-spm")); speseMese(); return; }
+        if (!a) return;
+        var k = a.getAttribute("data-spa");
+        if (k === "benzina" && vede(tab("mezzi")) && window.opMezziQuanti && window.opMezziQuanti()) { apri("mezzi"); return; }
+        window.opSoloSpese(k === "benzina" ? "Benzina" : "");
+      });
+    }
+    p.classList.remove("hidden");
+    var cb = document.getElementById("btn-carta-spesa"); if (cb) cb.textContent = "Ho pagato con questa carta";
+    document.getElementById("sp-cosa").style.display = vede($("#btn-rapido")) ? "" : "none";
+    spM = window.tiCal.oggi().slice(0, 7); speseMese();
   }
 
   /* 28 nov 2026 — le spese del mese che ha segnato lui: quelle sui lavori
      (gest_spese, solo le sue: lo dice il database) e quelle col bancomat
      della ditta (la sua carta). In cima le ultime. */
-  async function speseMese() {
-    var box = document.getElementById("oh-sp-elenco"); if (!box || typeof sb === "undefined" || !MIO || !MIO.impresaId) return;
+  /* due elenchi: quello che si vede in «Spese e bolle» e quello del mese delle giornate, per il PDF */
+  function speseMese() {
+    var t = document.getElementById("sp-mese"); if (t && spM) t.textContent = maiu(new Date(spM + "-01T12:00:00").toLocaleDateString("it-IT", { month: "long", year: "numeric" }));
+    if (spM) speseElenco("sp-elenco", spM);
+    return speseElenco("oh-sp-elenco", window.mgMese ? window.mgMese() : "");
+  }
+  function maiu(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
+  async function speseElenco(dove, mm0) {
+    var box = document.getElementById(dove); if (!box || typeof sb === "undefined" || !MIO || !MIO.impresaId) return;
     /* 22 dic 2026 — le spese del mese che si sta guardando (nel PDF di novembre finivano quelle di dicembre) */
-    var mm0 = window.mgMese ? window.mgMese() : "", d = mm0 ? new Date(mm0 + "-01T12:00:00") : new Date(), a = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-01";
+    var g0 = box._giro = (box._giro || 0) + 1, d = mm0 ? new Date(mm0 + "-01T12:00:00") : new Date(), a = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-01";
     var n = new Date(d.getFullYear(), d.getMonth() + 1, 1), b = n.getFullYear() + "-" + String(n.getMonth() + 1).padStart(2, "0") + "-01";
     var righe = [], totS = 0, totC = 0;
     var lav = {}; (typeof LAVORI !== "undefined" ? LAVORI : []).forEach(function (l) { lav[l.id] = l.descrizione || ""; });
@@ -407,6 +359,7 @@
         });
       }
     } catch (_) {}
+    if (box._giro !== g0) return;   /* intanto ha cambiato mese */
     righe.sort(function (x, y) { return String(y.quando || "").localeCompare(String(x.quando || "")); });
     var eu = function (v) { return (v || 0).toLocaleString("it-IT", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €"; };
     var GG = ["dom", "lun", "mar", "mer", "gio", "ven", "sab"], MM = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"];
@@ -493,7 +446,8 @@
     doc.setFont("helvetica", "bold"); doc.setFontSize(18); doc.text("Le mie giornate — " + mese, M, y); y += 8;
     doc.setFont("helvetica", "normal"); doc.setFontSize(12);
     if (nome) { doc.text(nome, M, y); y += 6; }
-    doc.text("Giorni lavorati: " + (tot || "0"), M, y); y += oreT ? 6 : 10;
+    var oreM = ((mg.querySelector(".mg-ore") || {}).textContent || "").trim();
+    doc.text("Giorni lavorati: " + (tot || "0") + (oreM ? "   ·   Ore: " + oreM : ""), M, y); y += oreT ? 6 : 10;
     if (attesa) { y -= oreT ? 0 : 4; doc.text("Aspettano il capo: " + attesa + (attesa === 1 ? " giornata" : " giornate"), M, y); y += oreT ? 6 : 10; }
     if (oreT) { doc.text(oreT, M, y); y += 10; }
     if (!righe.length) { doc.text("Nessuna giornata segnata in questo mese.", M, y); y += 8; }
@@ -553,6 +507,7 @@
       frecceViste();
       if (MIO.tipoStudio === "professionista") document.body.classList.add("oh-studio");
       if (location.hash.indexOf("#sez-") === 0) history.replaceState(null, "", location.pathname + location.search);
+      if (window.opOggi) { opOggi.monta(); opOggi.cerca(); }
       casa();
       scrivi();
       /* 22 dic 2026 — il link «Il capo ti ha scritto» (?chat=1) apriva la prima pagina */
@@ -578,6 +533,7 @@
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", parti); else parti();
   window.addEventListener("op-mezzi-pronti", function () { if (!SEZ && document.body.classList.contains("oh-on")) disegna(); });
+  window.opCasaDisegna = function () { if (!SEZ && document.body.classList.contains("oh-on")) disegna(); };
   window.opCasa = casa;
   window.opCasaApri = apri;
 })();

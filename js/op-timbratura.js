@@ -161,10 +161,10 @@ function tmbDisegna(){
   const ultima = righe.length ? righe[righe.length-1] : null;
   const dentro = !!(ultima && ultima.tipo === "entrata");
 
-  /* la timbratura sta dentro «Segna la giornata»: sul pulsante arancione si legge a che punto sei */
+  /* la timbratura sta in «Le mie giornate» (js/op-oggi.js): sotto il riquadro si legge a che punto sei */
   if(window.opSotto) window.opSotto(coda.length ? (coda.length === 1 ? "1 timbratura da mandare" : coda.length + " timbrature da mandare")
     : dentro ? "Sei entrato alle " + tmbOraHM(ultima.quando)
-    : righe.length ? "Uscito alle " + tmbOraHM(ultima.quando) : "Timbratura, lavoro, foto e spese");
+    : righe.length ? "Uscito alle " + tmbOraHM(ultima.quando) : "");
 
   /* la striscia arancione della coda */
   const cd = $("#tmb-coda");

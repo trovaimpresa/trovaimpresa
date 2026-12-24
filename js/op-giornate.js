@@ -29,7 +29,11 @@
     + "#mie-giornate .mg-mese{display:flex;align-items:center;gap:10px;margin:6px 0 12px}"
     + "#mie-giornate .mg-mese b{flex:1;font-size:22px}"
     + "#mie-giornate .mg-mese button{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:#fff;font-size:22px;cursor:pointer}"
-    + "#mie-giornate .mg-tot{background:var(--green-l);border-radius:14px;padding:16px;margin-bottom:12px}"
+    + "#mie-giornate .mg-tot{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;background:var(--green-l);border-radius:14px;padding:16px;margin:16px 0 12px}#mie-giornate .mg-tot>span{grid-column:1/-1}"
+    + "#mg-cal .mc-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}#mg-cal .mc-g i{font-style:normal;text-align:center;font-size:15px;font-weight:700;color:#374151;padding:2px 0 4px}"
+    + "html body #mg-cal .mc-g button{width:100%;min-width:0!important;min-height:48px;box-sizing:border-box;padding:0;border:2px solid #d5dce6;border-radius:11px;background:#fff;font:inherit;font-size:19px;font-weight:800;color:#0b1220;cursor:pointer}html body #mg-cal .mc-g button.f{color:#6b7280}html body #mg-cal .mc-g button:disabled{color:#a3abb7;border-color:#eceff3;cursor:default}"
+    + "html body #mg-cal .mc-g button.ok{background:#dcf3e3;border-color:#1c7a43;color:#0b1220}html body #mg-cal .mc-g button.at{background:#fff1e0;border-color:#f5820d;color:#0b1220}html body #mg-cal .mc-g button.no{background:#fdeaea;border-color:#c62828;color:#0b1220}html body #mg-cal .mc-g button.nl{background:#e3edff;border-color:#5b8def;color:#0b1220;opacity:1}html body #mg-cal .mc-g button.og{box-shadow:0 0 0 3px #1a3f7d}"
+    + "#mg-cal .mc-l{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:16px;color:#1f2937}#mg-cal .mc-l span{display:flex;align-items:center;gap:6px}#mg-cal .mc-l i{width:16px;height:16px;border-radius:5px;border:2px solid;box-sizing:border-box}#mg-cal .mc-l .ok{background:#dcf3e3;border-color:#1c7a43}#mg-cal .mc-l .at{background:#fff1e0;border-color:#f5820d}#mg-cal .mc-l .no{background:#fdeaea;border-color:#c62828}#mg-cal .mc-l .nl{background:#e3edff;border-color:#5b8def}"
     + "#mie-giornate .mg-tot span{display:block;font-size:16px;color:var(--muted)}"
     + "#mie-giornate .mg-tot b{display:block;font-size:40px;line-height:1.1}"
     + "#mie-giornate .mg-r{border-top:1px solid var(--line);padding:10px 0}"
@@ -68,6 +72,10 @@
       if ((b.dataset.ticalSett || b.dataset.ticalUno) && racconta) { leggiModulo(); if (!racconta.st.scelti.length) { racconta.st.scelti = [racconta.data]; racconta.st.ultimo = racconta.data; } if (b.dataset.ticalSett) window.tiCal.settimana(racconta.st, oggi()); else window.tiCal.uno(racconta.st); racconta.data = racconta.st.scelti[0]; disegna(); return; }
       if (b.dataset.ticalNav && racconta) { leggiModulo(); racconta.calYm = sposta(racconta.calYm || racconta.data.slice(0, 7), +b.dataset.ticalNav); disegna(); return; }
       if (b.dataset.mg === "prev" || b.dataset.mg === "next") { qui = ""; mese = sposta(mese, b.dataset.mg === "next" ? 1 : -1); disegna(); }
+      if (b.dataset.g1) { var g1 = b.dataset.g1, c1 = CAL.st[g1];
+        if (c1) { qui = g1; p.querySelectorAll(".mg-qui").forEach(function (x) { x.classList.remove("mg-qui", "no"); }); var r1 = segnaQui(); if (r1) r1.scrollIntoView({ behavior: "smooth", block: "center" }); }
+        else if (typeof window.opGiornataCompleta === "function") window.opGiornataCompleta("", g1);
+        return; }
       if (b.dataset.mg === "segna" && typeof rvApri === "function") rvApri();
       if (b.dataset.mg === "racconta") { apriRacconto(""); }
       if (b.dataset.mg === "annulla") { racconta = null; disegna(); }
@@ -77,6 +85,26 @@
     });
     return p;
   }
+
+  /* 24 dic 2026 (foto approvate da Alex) — IL CALENDARIO COLORATO: verde approvata, arancio
+     aspetta il capo, rosso da correggere, azzurro non lavoro. Un giorno segnato porta alla sua
+     riga, uno vuoto apre la giornata di quel giorno. */
+  var CAL = { mese: "", st: {} };
+  function calendario() {
+    var box = document.getElementById("mg-cal"); if (!box || !CAL.mese || !window.tiCal) return;
+    var NL = window.opNonLavoro && opNonLavoro.presi ? opNonLavoro.presi() || {} : {}, q = CAL.mese.split("-").map(Number), og = oggi();
+    var nG = new Date(q[0], q[1], 0).getDate(), off = (new Date(q[0], q[1] - 1, 1).getDay() + 6) % 7, FE = window.tiCal.feste(q[0]), usati = {};
+    var NOMI = { ok: "approvata", at: "aspetta il capo", no: "da correggere", nl: "non lavoro" };
+    var h = ["lun", "mar", "mer", "gio", "ven", "sab", "dom"].map(function (x) { return "<i>" + x + "</i>"; }).join("");
+    for (var i = 0; i < off; i++) h += "<span></span>";
+    for (var d = 1; d <= nG; d++) {
+      var g = CAL.mese + "-" + String(d).padStart(2, "0"), s = CAL.st[g] || (NL[g] ? "nl" : ""), w = (off + d - 1) % 7; if (s) usati[s] = 1;
+      h += '<button type="button" data-g1="' + g + '" class="' + s + (w > 4 || FE[g] ? " f" : "") + (g === og ? " og" : "") + '"' + (s === "nl" || (g > og && !s) ? " disabled" : "") + ' aria-label="' + e(giorno(g)) + (s ? ", " + (s === "nl" ? NL[g] : NOMI[s]) : "") + '">' + d + "</button>";
+    }
+    var leg = [["ok", "Approvata"], ["at", "Aspetta il capo"], ["no", "Da correggere"], ["nl", "Non lavoro"]].filter(function (x) { return usati[x[0]]; });
+    box.innerHTML = '<div class="mc-g">' + h + "</div>" + (leg.length ? '<div class="mc-l">' + leg.map(function (x) { return '<span><i class="' + x[0] + '"></i>' + x[1] + "</span>"; }).join("") + "</div>" : "");
+  }
+  window.mgCalendario = calendario;
 
   var MG_MIE = {};
   /* 23 dic 2026 — scontrini mandati da soli: non sono una giornata di lavoro */
@@ -165,13 +193,20 @@
       var T = scrive ? await timbri(mese) : {}, messo = {};
       var tmb = function (d) { if (!T[d] || messo[d]) return ""; messo[d] = 1; return '<div class="mg-tmb">Timbratura ' + e(T[d].t) + '</div>'; };
       var minT = Object.keys(T).reduce(function (s, d) { return s + T[d].min; }, 0);
+      /* 24 dic 2026 — giorni e ore: approvate + quelle che aspettano (mezza = 4 ore, mai piu' di 8 al giorno finche' il capo non le guarda) */
+      CAL = { mese: mese, st: {} };
+      var oreA = 0, oreP = {};
+      ore.forEach(function (o) { CAL.st[o.data] = "ok"; oreA += +o.ore || 0; });
+      mie.forEach(function (m) { if (soloSp(m)) return; if (m.stato === "scartata") { CAL.st[m.data] = "no"; return; } if (CAL.st[m.data] !== "no") CAL.st[m.data] = "at"; oreP[m.data] = Math.min(8, (oreP[m.data] || 0) + (+(m.extra && m.extra.ore) || 8)); giorni[m.data] = 1; });
+      n = Object.keys(giorni).length;
+      var oreM = Math.round((oreA + Object.keys(oreP).reduce(function (s, d) { return s + oreP[d]; }, 0)) * 100) / 100;
       var attesa = mie.map(function (m) {
         /* 28 nov 2026 — finche' il capo non l'approva, si corregge o si butta */
         MG_MIE[m.id] = m;
-        return '<div class="mg-r"' + (soloSp(m) ? ' data-solo="1"' : '') + ' data-d="' + e(m.data) + '" data-g="' + e(giorno(m.data)) + '"><small>' + e(giorno(m.data)) + (m.stato === "scartata" ? '<span class="mg-att no">il capo l\'ha scartata</span>' : '<span class="mg-att">aspetta il capo</span>') + '</small><div>' + e(m.dove) + (soloSp(m) ? " — solo spese" : (m.cosa ? " — " + e(m.cosa) : "") + (m.extra && +m.extra.ore === 4 ? " (mezza giornata)" : "")) + '</div>' + (m.stato === "scartata" && m.extra && m.extra.motivo ? '<div class="mg-perche">' + (MIO.tipoStudio === "professionista" ? "Il titolare" : "Il capo") + ': «' + e(m.extra.motivo) + '»</div>' : "")
+        return { d: m.data, h: '<div class="mg-r"' + (soloSp(m) ? ' data-solo="1"' : '') + ' data-d="' + e(m.data) + '" data-g="' + e(giorno(m.data)) + '"><small>' + e(giorno(m.data)) + (m.stato === "scartata" ? '<span class="mg-att no">il capo l\'ha scartata</span>' : '<span class="mg-att">aspetta il capo</span>') + '</small><div>' + e(m.dove) + (soloSp(m) ? " — solo spese" : (m.cosa ? " — " + e(m.cosa) : "") + (m.extra && +m.extra.ore === 4 ? " (mezza giornata)" : "")) + '</div>' + (m.stato === "scartata" && m.extra && m.extra.motivo ? '<div class="mg-perche">' + (MIO.tipoStudio === "professionista" ? "Il titolare" : "Il capo") + ': «' + e(m.extra.motivo) + '»</div>' : "")
           + (m.stato === "scartata" || soloSp(m) ? "" : tmb(m.data))
-          + '<div class="mg-corr"><button type="button" data-mg="corr" data-id="' + e(m.id) + '">Correggi</button><button type="button" data-mg="butta" data-id="' + e(m.id) + '">Butta via</button></div></div>';
-      }).join("");
+          + '<div class="mg-corr"><button type="button" data-mg="corr" data-id="' + e(m.id) + '">Correggi</button><button type="button" data-mg="butta" data-id="' + e(m.id) + '">Butta via</button></div></div>' };
+      });
       var righe = ore.map(function (o) {
         var t = note[o.rapportino_id] || "";
         var mezza = (+o.ore || 0) < 8 ? " (" + String(+o.ore).replace(".", ",") + " ore)" : "";
@@ -179,15 +214,18 @@
       });
       /* timbrato ma senza la giornata: si vede lo stesso, al suo posto */
       Object.keys(T).forEach(function (d) { if (!messo[d]) righe.push({ d: d, h: '<div class="mg-r" data-d="' + e(d) + '" data-g="' + e(giorno(d)) + '"><small>' + e(giorno(d)) + '</small><div>Giornata non segnata</div>' + tmb(d) + '</div>' }); });
+      righe = attesa.concat(righe);   /* tutte in fila per giorno, le ultime in cima */
       righe = righe.map(function (x, i) { x.i = i; return x; }).sort(function (x, y) { return y.d.localeCompare(x.d) || x.i - y.i; }).map(function (x) { return x.h; }).join("");
       p.innerHTML = '<div class="label">Le mie giornate</div>'
         + '<div class="mg-mese"><button type="button" data-mg="prev" aria-label="Mese prima">‹</button><b>' + e(nomeMese(mese)) + '</b><button type="button" data-mg="next" aria-label="Mese dopo">›</button></div>'
-        + '<div class="mg-tot"><span>Hai lavorato</span><b>' + n + (n === 1 ? " giorno" : " giorni") + '</b><span>' + (mese === ym(new Date()) ? "questo mese" : "in " + e(nomeMese(mese).toLowerCase())) + '</span>' + (minT ? '<span class="mg-ore-t">Ore timbrate: ' + hh(minT) + '</span>' : "") + '</div>'
-        + attesa + (righe || (attesa ? '' : '<div class="mg-vuoto">Nessuna giornata segnata in questo mese.</div>'))
+        + '<div id="mg-cal"></div>'
+        + '<div class="mg-tot"><div><span>Giorni</span><b>' + n + '</b></div><div><span>Ore</span><b class="mg-ore">' + String(oreM).replace(".", ",") + '</b></div>' + (minT ? '<span class="mg-ore-t">Ore timbrate: ' + hh(minT) + '</span>' : "") + '</div>'
+        + (righe || '<div class="mg-vuoto">Nessuna giornata segnata in questo mese.</div>')
         /* 7 nov 2026 — chi puo' scrivere ha gia' «Segna la giornata» grande in alto:
            qui era un doppione. Resta «Racconta la tua giornata» per chi non puo'. */
-        + (scrive ? ''
+        + (scrive || window.opOggi ? ''   /* 24 dic 2026: la casella «Segna la giornata» sta in alto per tutti */
                   : (racconta ? modulo() : '<button type="button" class="btn-fill" data-mg="racconta" style="margin-top:12px">Racconta la tua giornata</button>'));
+      calendario();
     } catch (err) {
       p.innerHTML = '<div class="label">Le mie giornate</div><div class="mg-vuoto">Non riesco a leggerle adesso.</div>';
     } finally { gira = false; segnaQui(); if (speseDi !== mese && window.opSpeseMese) { speseDi = mese; setTimeout(window.opSpeseMese, 30); /* dopo che il riquadro e' tornato nella pagina */ } }

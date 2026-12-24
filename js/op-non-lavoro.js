@@ -16,7 +16,7 @@
   "use strict";
   const CODA="op_nonlav_coda_v1", VISTE="op_nonlav_viste_v1";
   const TIPI=[["ferie","Ferie"],["permesso","Permesso"],["malattia","Malattia"]], NOME={ferie:"Ferie",permesso:"Permesso",malattia:"Malattia"};
-  let R=[], letto=false, manda=null, giro=0, F=null;   /* F = {tipo, mezza, ym, st, msg, invio} */
+  let R=[], letto=false, manda=null, giro=0, verso="", F=null;   /* F = {tipo, mezza, ym, st, msg, invio} */
   const el=id=>document.getElementById(id);
   const pronto=()=>typeof MIO!=="undefined"&&!!sb&&!!MIO.uid&&!!MIO.impresaId&&!!MIO.operatoreId;
   const oggi=()=>ymd(new Date());
@@ -135,7 +135,7 @@
     R=R.filter(y=>y.id!==id); tieni(); disegna(); casa(); toast("Tolta ✔");
   }
   /* «Come ieri» guarda se oggi non lavoro */
-  function casa(){try{if(window.opComeIeri&&opComeIeri.rifai)opComeIeri.rifai();}catch(e){}}
+  function casa(){try{if(window.opComeIeri&&opComeIeri.rifai)opComeIeri.rifai();if(window.mgCalendario)window.mgCalendario();if(window.opOggi)opOggi.cerca();}catch(e){}}
 
   const css=document.createElement("style");
   css.textContent="#op-p-nonlav{padding-bottom:110px}#nl-form{padding:14px 12px}#nl-form .tical-box{padding:6px}#nl-form .tical-h,#nl-form .tical-g{gap:4px}#nl-form .tical .cg{aspect-ratio:auto;height:46px;width:100%;min-width:0}#nl-form .cn-gr{margin:14px 0 0}#nl-form .cn-gr:disabled{opacity:.6}"
@@ -154,7 +154,11 @@
     serve:pronto,
     /* oggi non lavora per tutto il giorno (chiesto o gia' detto si') */
     oggi:function(){const d=oggi();return tutte().some(r=>r.stato!=="no"&&!r.mezza&&(r.giorni||[]).indexOf(d)>=0);},
-    apri:function(){const p=pannello();if(!p)return;p.classList.remove("hidden");F=nuovo();disegna();carica();},
+    /* giorno -> tipo, per il calendario e il «Giorno dimenticato»; null = non ancora letti */
+    presi:function(){return letto?presi():null;},
+    /* 24 dic 2026 — aperto da un giorno dimenticato: il giorno e' gia' scelto */
+    vai:function(d){verso=d;window.opCasaApri("nonlav");},
+    apri:function(){const p=pannello();if(!p)return;p.classList.remove("hidden");F=nuovo();if(verso){F.st.scelti=[verso];F.ym=verso.slice(0,7);verso="";}disegna();carica();},
     dimentica:function(){R=[];letto=false;F=null;giro++;try{localStorage.removeItem(VISTE);}catch(e){}const p=el("op-p-nonlav");if(p)p.remove();}
   };
 })();

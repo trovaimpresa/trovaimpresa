@@ -8,10 +8,10 @@ const L1="00000000-0000-4000-8000-000000000901";
 let k=0;const pr=(n,o)=>({id:"pr"+(++k),user_id:A.UID,membro_id:A.UID,operatore_id:A.OP,data:g(n),dove:"Casa Rossi",cosa:"Massetto del soggiorno",stato:"da_vedere",lavoro_id:L1,extra:{spese:[{importo:9,cosa:"viti"}],foto:[{path:"a"}],bolle:[]},...o});
 const or=(n,o)=>({data:g(n),ore:8,cantiere:"Lavoro 1",rapportino_id:"r"+(++k),...o});
 async function apri(prop,ore,o){o=o||{};let O=ore||[];const p=await A.apri(Object.assign({w:375,h:760},o,{db:Object.assign({gest_giornate_proposte:prop||[]},o.db||{}),rpcs:{gest_mie_giornate:a=>O.filter(x=>x.data>=a.p_da&&x.data<a.p_a)}}));
- p.ore=x=>{O=x};await p.evaluate(()=>{window.__s=[];if(window.avvSquadra)window.avvSquadra.suona=async(a,b)=>{window.__s.push([a,b]);return 1}});return p;}
+ p.ore=x=>{O=x};await p.evaluate(()=>{window.__s=[];if(window.avvSquadra)window.avvSquadra.suona=async(a,b)=>{window.__s.push([a,b]);return 1}});await p.evaluate(()=>window.opCasaApri&&opCasaApri("giornate"));await p.waitForTimeout(500);return p;}
 const mandate=p=>p.S.ins.filter(x=>x[0]==="gest_giornate_proposte").flatMap(x=>x[1]);
 (async()=>{await A.avvia();let p,t,m;
- const vis=async(n,prop,ore,atteso,o)=>{const q=await apri(prop,ore,o);const t=await q.t("#ci-btn");if(t)v(n+": subito sotto «Segna la giornata»",await q.evaluate(()=>document.getElementById("btn-rapido").getBoundingClientRect().bottom<=document.getElementById("ci-btn").getBoundingClientRect().top&&document.getElementById("ci-btn").getBoundingClientRect().bottom<=document.getElementById("oh-grid").getBoundingClientRect().top));v(n,atteso===null?t===null:!!t&&atteso.test(t),t);v(n+": nessun errore",!((await q.err())||[]).length,await q.err());await q.context().close();};
+ const vis=async(n,prop,ore,atteso,o)=>{const q=await apri(prop,ore,o);const t=await q.t("#ci-btn");if(t)v(n+": nel riquadro «Oggi», sopra «Segna la giornata»",await q.evaluate(()=>!!document.querySelector("#og-oggi #ci-btn")&&document.getElementById("ci-btn").offsetHeight>40&&document.getElementById("ci-btn").getBoundingClientRect().bottom<=document.getElementById("og-segna").getBoundingClientRect().top));v(n,atteso===null?t===null:!!t&&atteso.test(t),t);v(n+": nessun errore",!((await q.err())||[]).length,await q.err());await q.context().close();};
  /* quando si vede */
  await vis("ieri mandata",[pr(-1)],[],/^Come ieri Casa Rossi · Massetto del soggiorno$/);
  await vis("ieri approvata",[pr(-1,{stato:"approvata"})],[or(-1)],/^Come ieri Casa Rossi · Massetto/);
@@ -37,7 +37,7 @@ const mandate=p=>p.S.ins.filter(x=>x[0]==="gest_giornate_proposte").flatMap(x=>x
  /* due tocchi */
  p=await apri([pr(-1)],[]);await p.foto("ci-casa");await p.click("#ci-btn");await p.waitForTimeout(400);await p.foto("ci-uno");t=await p.t(".rv-box");
  v("finestra",/Come ieri/.test(t)&&/Oggi, /.test(t)&&/Casa Rossi Massetto del soggiorno Giornata intera Mezza giornata Manda al capo Cambia/.test(t),t);
- v("niente freccia, timbratura o avviso",await p.evaluate(()=>["rv-indietro","rv-sopra","rv-sotto"].every(i=>!document.getElementById(i)||!document.getElementById(i).offsetWidth)));
+ v("niente freccia, timbratura o avviso",await p.evaluate(()=>["#rv-indietro","#rv-ov #tmb-card","#rv-ov #op-avviso-sera"].every(i=>!document.querySelector(i)||!document.querySelector(i).offsetWidth)));
  v("testi da 13 in su",await p.evaluate(()=>[...document.querySelectorAll("#ci-btn *,.rv-box *")].filter(e=>e.offsetWidth&&!e.children.length&&e.textContent.trim()&&parseFloat(getComputedStyle(e).fontSize)*.88<13).map(e=>e.textContent)).then(x=>!x.length));
  await p.dblclick('[data-ci="manda"]').catch(()=>{});await p.waitForTimeout(1500);m=mandate(p);
  v("mandata una volta, di oggi, senza foto ne' spese",m.length===1&&m[0].data===g(0)&&m[0].dove==="Casa Rossi"&&m[0].cosa==="Massetto del soggiorno"&&m[0].lavoro_id===L1&&m[0].operatore_id===A.OP&&!m[0].extra.ore&&!m[0].extra.spese.length&&!m[0].extra.foto.length,m);
@@ -56,7 +56,7 @@ const mandate=p=>p.S.ins.filter(x=>x[0]==="gest_giornate_proposte").flatMap(x=>x
  await p.fill("#ci-d0","Via Milano 3");await p.click('[data-ci="manda"]');await p.waitForTimeout(1200);m=mandate(p);v("cambiata: posto nuovo, senza il lavoro vecchio",m.length===1&&m[0].dove==="Via Milano 3"&&m[0].cosa==="Intonaco"&&m[0].lavoro_id===null&&!m[0].extra.ore,m);await p.context().close();
  /* X senza scrivere, freccia del telefono, poi «Segna la giornata» com'era */
  p=await apri([pr(-1)],[]);await p.click("#ci-btn");await p.waitForTimeout(700);await p.goBack();await p.waitForTimeout(500);v("la freccia chiude senza chiedere",await p.evaluate(()=>document.getElementById("rv-ov").classList.contains("hidden"))&&!await p.$(".tif-si"));
- await p.click("#btn-rapido");await p.waitForTimeout(400);v("«Segna la giornata» e' quella di prima",/La giornata completa/.test(await p.t("#rv-corpo"))&&!/Come ieri/.test(await p.t(".rv-box")));await p.context().close();
+ await p.click("#oh-mg-mano");await p.waitForTimeout(400);v("poi la giornata a mano e' vuota",!/Come ieri/.test(await p.t(".rv-box")));await p.context().close();
  /* due posti */
  p=await apri([pr(-1,{extra:{ore:4}}),pr(-1,{dove:"Condominio Via Roma",cosa:"Intonaco scale",lavoro_id:null,extra:{ore:4}})],[]);await p.click("#ci-btn");await p.waitForTimeout(400);await p.foto("ci-due");
  await p.click('[data-ci="manda"]');await p.waitForTimeout(1200);m=mandate(p);v("due posti: due mezze",m.length===2&&m.every(x=>x.extra.ore===4&&x.data===g(0))&&(await p.evaluate(()=>window.__s)).length===1,m);await p.context().close();

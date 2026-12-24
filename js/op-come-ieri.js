@@ -130,12 +130,12 @@
   /* ---- il pulsante nella prima pagina ---- */
   const IC='<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>';
   function bottone(){
-    const su=el("btn-rapido"); if(!su)return;
+    const su=el("og-ieri"); if(!su)return;   /* 24 dic 2026: dentro «Le mie giornate» (js/op-oggi.js) */
     let b=el("ci-btn");
     const c=pronto()&&coda().some(x=>x.data===giorno(0)), u=pronto()&&!c&&!(window.opNonLavoro&&opNonLavoro.oggi())?ultima():null;   /* oggi in ferie, permesso o malattia: niente */
     if(!c&&!u){if(b)b.remove();return;}
     if(!b){b=document.createElement("button");b.type="button";b.id="ci-btn";b.onclick=apri;}
-    if(su.nextElementSibling!==b)su.after(b);
+    if(b.parentNode!==su)su.appendChild(b);
     b.disabled=c;
     const h=IC+(c?'<span><b>Giornata di oggi salvata</b><small>Parte quando torna la rete</small></span>'
       :'<span><b>'+nome(u.data)+'</b><small>'+esc(u.posti.length>1?u.posti.map(x=>x.dove).join(" + "):[u.posti[0].dove,u.posti[0].cosa.split("\n")[0]].filter(Boolean).join(" · "))+'</small></span>');
