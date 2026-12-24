@@ -518,3 +518,17 @@ input.emilia-scritto,textarea.emilia-scritto,select.emilia-scritto,
   #appview .topbar .tb-left,#appview .topbar .tb-id{flex-shrink:0!important;min-width:max-content!important}
   #appview .topbar .tb-panel-name{max-width:180px}
 }
+
+/* 24 dic 2026 — chat stretta (computer): la casella su tutta la riga, i tasti sotto */
+@media (min-width:881px){
+  #chat .chat-col{ container:emchat / inline-size; }
+  @container emchat (max-width:719px){
+    #chat .asst-scrivi{ flex-wrap:wrap; }
+    #chat .asst-scrivi textarea{ flex:1 0 100%; min-height:58px!important; height:58px!important; }
+    #chat .em-testa{ padding-top:0; padding-bottom:0; }
+    #chat .em-faccia{ width:40px; height:40px; flex-basis:40px; }
+    #chat .em-nome{ font-size:28px; }
+    #chat .asst-msgs{ padding-top:10px; padding-bottom:10px; }
+    #chat .asst-scrivi > .btn{ flex:1 0 auto; min-height:52px; justify-content:center; }
+  }
+}
