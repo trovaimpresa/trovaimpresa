@@ -66,8 +66,10 @@
       var accessoGest = /^\/login-impresa/.test(path) && /[?&]redirect=gestionale(&|$)/.test(location.search);
       var logo = (/^\/gestionale/.test(path) || accessoGest) ? '/img/trovaimpresa-gestionale-logo.svg' : (/^\/forum/.test(path) ? '/img/trovaimpresa-forum-edilizia-logo.svg' : (/^\/lavoro-edilizia/.test(path) ? '/img/trovaimpresa-lavoro-edilizia-logo.svg' : (/^\/sito-web/.test(path) ? '/img/sito-web/trovaimpresa-sito-web-logo.svg' : '/img/trovaimpresa-logo.svg')));
       var home = /^\/gestionale/.test(path) ? '/gestionale' : (/^\/forum/.test(path) ? '/forum' : (/^\/lavoro-edilizia/.test(path) ? '/lavoro-edilizia' : (/^\/sito-web/.test(path) ? '/sito-web' : '/')));
+      var altraCasa = home !== '/' || accessoGest;
       var h = '<div class="tbm-top"><a class="tbm-logo" href="' + home + '"><img src="' + logo + '" alt="TrovaImpresa"></a><button type="button" class="tbm-mn" aria-expanded="false">&#9776; Menu</button></div><div class="tbm-panel">' +
-        '<a class="tbm-btn" href="' + (path === '/' || path === '/index' ? '/login-impresa' : '/') + '">Accedi al sito TrovaImpresa</a>' +
+        /* 24 dic 2026 (Alex): nel sito la voce porta al pannello; «Accedi al sito» resta solo dove si e' in un'altra casa */
+        (altraCasa ? '<a class="tbm-btn" href="/">Accedi al sito TrovaImpresa</a>' : '<a class="tbm-btn" href="/login-impresa">Accedi al tuo pannello</a>') +
         '<a class="tbm-btn" href="' + (/^\/gestionale/.test(path) ? '/login-impresa?redirect=gestionale' : '/gestionale') + '">Accedi al gestionale</a>' +
         '<a class="tbm-btn" href="' + (/^\/sito-web/.test(path) ? '/login-impresa' : '/sito-web') + '">Accedi al sito web</a>' +
         '<a class="tbm-btn" href="' + (/^\/forum/.test(path) ? '/login-impresa?redirect=forum' : '/forum') + '">Accedi al forum</a>' +
@@ -75,7 +77,7 @@
         (/^\/lavoro-edilizia/.test(path) ? '' : '<a class="tbm-btn" href="/lavoro-edilizia">Accedi a Lavoro Edilizia</a>');
       LINKS.forEach(function (l) { h += '<a class="tbm-l' + (voceAccesa(path) === l[0] ? ' on' : '') + '" href="' + l[0] + '">' + l[1] + '</a>'; });
       var pren = document.querySelector('#nav-prenota');
-      if (pren) h = h.replace('<a class="tbm-btn" href="/">', '<a class="tbm-btn tbm-pren" href="#">' + (pren.textContent || 'Prenota').trim() + '</a><a class="tbm-btn" href="/">');
+      if (pren) h = h.replace('<div class="tbm-panel">', '<div class="tbm-panel"><a class="tbm-btn tbm-pren" href="#">' + (pren.textContent || 'Prenota').trim() + '</a>');
       h += '</div>';
       var st = document.createElement('style');
       /* 23 dic 2026: la barra .tbm ha la sua forma a QUALSIASI larghezza, se no allargando la finestra il logo diventa gigante */
@@ -179,7 +181,7 @@
       if (el.getAttribute('data-tb-nuovo')) el.setAttribute('data-abs', '1');
       var accessoGestPc = /^\/login-impresa/.test(path) && /[?&]redirect=gestionale(&|$)/.test(location.search);
       var h = '<div class="tb-top"><a class="tb-logo" href="/"><img src="' + (accessoGestPc ? '/img/trovaimpresa-gestionale-logo.svg' : '/img/trovaimpresa-logo.svg') + '" alt="TrovaImpresa"></a>' +
-        '<a class="tb-btn" href="/login-impresa">Accedi al sito TrovaImpresa</a><a class="tb-btn" href="/gestionale">Accedi al gestionale</a><a class="tb-btn" href="/sito-web">Accedi al sito web</a><a class="tb-btn" href="/forum">Accedi al forum</a><a class="tb-btn" href="/lavoro-edilizia">Accedi a Lavoro Edilizia</a></div><div class="tb-links">';
+        '<a class="tb-btn" href="/login-impresa">Accedi al tuo pannello</a><a class="tb-btn" href="/gestionale">Accedi al gestionale</a><a class="tb-btn" href="/sito-web">Accedi al sito web</a><a class="tb-btn" href="/forum">Accedi al forum</a><a class="tb-btn" href="/lavoro-edilizia">Accedi a Lavoro Edilizia</a></div><div class="tb-links">';
       LINKS.forEach(function (l) {
         h += '<a href="' + l[0] + '"' + (voceAccesa(path) === l[0] ? ' class="on"' : '') + '>' + l[1] + '</a>';
       });
