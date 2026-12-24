@@ -50,6 +50,8 @@
     + '@media(max-width:880px){html.ti-app body.casa-su #appview{padding-left:0!important}html.ti-app body.casa-su #appview .main{width:calc(100vw/.88)!important}}'
     + '@media(max-width:600px){#appview #casa{zoom:1.1364}}#appview #casa .dt-mic{display:none!important}#appview #casa .dt-box>textarea{padding-right:15px!important}'
     + '#casa{display:none}body.casa-su #casa{display:block}'
+    /* la barra in alto del menu si vede solo sotto gli 881 px. Nell'app iPhone resta com'era: li' c'e' «Inizio» nel menu */
+    + '#appview .side .back.back-casa{display:none}html:not(.ti-app) #appview .side .back[data-action="home"]{display:none}html:not(.ti-app) #appview .side .back.back-casa{display:block;width:auto!important;padding:0 12px;font-size:17px;font-weight:700;white-space:nowrap}'
     + 'body.casa-su #appview .side,body.casa-su #appview .topbar,body.casa-su #appview .main>.wrap,body.casa-su #barra-basso,body.casa-su #gv-btn,body.casa-su #gv-foto,body.casa-su #gv-scrivi{display:none!important}'
     + 'body.casa-su:not(.casa-cerca) #ct-barra{display:none!important}'
     + '#casa{min-height:100vh;color:var(--testo,#0a1626);font-family:inherit}#appview #casa *{box-sizing:border-box}#appview #casa svg{width:1em;height:1em;flex:none}'
