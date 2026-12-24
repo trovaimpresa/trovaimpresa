@@ -175,8 +175,11 @@
   }
 
   /* ---------- il preventivo, una domanda per volta ---------- */
+  function forf() { return typeof fattForfettario === "function" && fattForfettario(); }
+  /* i Dati azienda dicono se sei forfettario: senza, a Fatture mai aperta non si sa */
+  function azienda() { return typeof fattAziendaPronta === "function" ? fattAziendaPronta() : null; }
   function sottoPrezzo() {
-    if (!pro()) return "IVA esclusa";
+    if (!pro()) return forf() ? "Senza IVA" : "IVA esclusa";
     var p = {}; try { p = prevParcellaNuova(); } catch (_) {}
     var x = [+p.cassa_perc > 0 ? "cassa" : "", +p.iva_perc > 0 ? "IVA" : ""].filter(Boolean);
     return x.length ? "più " + x.join(" e ") : "";
@@ -222,7 +225,7 @@
   function p4() {
     var s = sottoPrezzo();
     passo(4, "Va bene così?", '<div class="cs-f"><p>Cliente<b class="cm-testo">' + e(G.chi) + '</b></p><p>' + (pro() ? "Incarico" : "Lavoro") + '<b class="cm-testo">' + e(G.lav) + '</b></p><p>Prezzo<b>' + e(eur(G.eur)) + (s ? ' · ' + s : '') + '</b></p></div>',
-      '<button type="button" class="cs-w p" data-casa="salva-manda">' + I.wa + 'Salva e manda</button><button type="button" class="cs-w" data-casa="salva">Salva e basta</button><button type="button" class="cs-lk" data-casa="voci">' + (pro() ? "Cambia cassa, IVA o spese" : "Aggiungi IVA, sconto o acconto") + '</button>');
+      '<button type="button" class="cs-w p" data-casa="salva-manda">' + I.wa + 'Salva e manda</button><button type="button" class="cs-w" data-casa="salva">Salva e basta</button><button type="button" class="cs-lk" data-casa="voci">' + (pro() ? "Cambia cassa, IVA o spese" : (forf() ? "Aggiungi sconto o acconto" : "Aggiungi IVA, sconto o acconto")) + '</button>');
   }
   function pronto(id, ok) {
     disegna("pronto", testa("Preventivo", "inizio") + '<div class="cs-c"><h1>Preventivo salvato</h1><div class="cs-f"><p>Per<b class="cm-testo">' + e(G.chi) + '</b></p><p>Prezzo<b>' + e(eur(G.eur)) + '</b></p></div>'
@@ -327,7 +330,12 @@
     if (a === "cli-apri") { G.aperta = true; return clienti(); }
     if (a === "cli") { var c = (G.lista || []).filter(function (x) { return String(x.id) === String(id); })[0]; if (c) { G.chi = c.nome; G.cid = c.id; document.getElementById("cs-chi").value = c.nome; p2(); } return; }
     if (a === "p1" || a === "p2" || a === "p3") { leggi(true); return { p1: p1, p2: p2, p3: p3 }[a](); }
-    if (a === "avanti") { if (leggi()) ({ p1: p2, p2: p3, p3: p4 }[vista])(); return; }
+    if (a === "avanti") {
+      if (!leggi()) return;
+      var qui = vista;
+      if (qui === "p2") { await azienda(); if (vista !== qui || !G) return; }
+      ({ p1: p2, p2: p3, p3: p4 }[qui])(); return;
+    }
     if (a === "voci") { leggi(true); return salva("voci"); }
     if (a === "salva") return salva("");
     if (a === "salva-manda") return salva("manda");

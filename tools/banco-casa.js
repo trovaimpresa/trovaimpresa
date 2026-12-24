@@ -14,7 +14,7 @@ const cors = { "access-control-allow-origin": "*", "access-control-allow-headers
 async function apri(br, base, W, tipo, o) {
   o = o || {};
   for (const k of Object.keys(B.DATI)) B.DATI[k] = o.pieno ? JSON.parse(JSON.stringify(PIENI[k])) : [];
-  const mio = { gest_mestieri: o.reparti || (o.pieno ? [{ id: B.REPARTO, user_id: B.UID, nome: "Rossi", icona: "wrench", ordine: 1 }] : []), gest_azienda: [], gest_preventivi_link: [], scritti: [] };
+  const mio = { gest_mestieri: o.reparti || (o.pieno ? [{ id: B.REPARTO, user_id: B.UID, nome: "Rossi", icona: "wrench", ordine: 1 }] : []), gest_azienda: o.azienda || [], gest_preventivi_link: [], scritti: [] };
   const tel = W < 800, ctx = await br.newContext(tel ? { viewport: { width: W, height: 700 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2, userAgent: o.ua } : { viewport: { width: W, height: 900 } });
   const p = await ctx.newPage(), st = { rete: true, scritture: [] };
   await B.collega(p, st);
@@ -105,6 +105,21 @@ async function apri(br, base, W, tipo, o) {
   for (const g of ["gest_clienti", "gest_preventivi"]) { const { p, mio, ctx } = await apri(br, base, 375, "artigiano", { guasto: { t: g, n: 1 } }); await tocca(p, '[data-casa="prev"]'); await p.fill("#cs-chi", "PROVA"); await tocca(p, '[data-casa="avanti"]'); await p.fill("#cs-lav", "Muro"); await tocca(p, '[data-casa="avanti"]'); await p.fill("#cs-eur", "100"); await tocca(p, '[data-casa="avanti"]'); await tocca(p, '[data-casa="salva"]'); await B.aspetta(p, 1000);
     di(/4 di 4/.test(await testo(p)) && await p.locator('[data-casa="salva"]').isEnabled(), g + " guasto: si resta lì e si può riprovare"); await tocca(p, '[data-casa="salva"]'); await B.aspetta(p, 1500); const n = x => mio.scritti.filter(s => s[0] === x).length; di(n("gest_clienti") === 1 && n("gest_preventivi") === 1, g + " guasto: al secondo giro uno e uno (" + n("gest_clienti") + "," + n("gest_preventivi") + ")"); await ctx.close(); }
   { const { p, st, ctx } = await apri(br, base, 375, "artigiano", { pieno: true }); st.rete = false; await p.evaluate(() => document.querySelector('nav.tabs button[data-tab="riepilogo"]').click()); await p.evaluate(() => casaMostra()); await B.aspetta(p, 12000); di(/Non riesco a leggere/.test(await testo(p)), "senza rete lo dice"); await ctx.close(); }
+  console.log("· forfettario");
+  for (const tipo of ["artigiano", "professionista"]) for (const reg of ["RF19", "RF01"]) {
+    const { p, mio, ctx } = await apri(br, base, 375, tipo, { azienda: [{ user_id: B.UID, regime_fiscale: reg }] }), f = reg === "RF19", S = tipo === "professionista";
+    await tocca(p, '[data-casa="prev"]'); await p.fill("#cs-chi", "PROVA CONTROLLORE"); await tocca(p, '[data-casa="avanti"]'); await p.fill("#cs-lav", "Muro"); await tocca(p, '[data-casa="avanti"]');
+    const t3 = await testo(p);
+    if (S) di(f ? !/IVA/.test(t3) : /IVA/.test(t3), tipo + " " + reg + " passo 3: " + t3.replace(/\n/g, " "));
+    else di(f ? /Senza IVA/.test(t3) && !/esclusa/.test(t3) : /IVA esclusa/.test(t3), tipo + " " + reg + " passo 3: " + t3.replace(/\n/g, " "));
+    await p.fill("#cs-eur", "1000"); await tocca(p, '[data-casa="avanti"]');
+    const t4 = await testo(p); if (!S) di(f ? /Senza IVA/.test(t4) && !/esclusa|Aggiungi IVA/.test(t4) : /IVA esclusa/.test(t4), tipo + " " + reg + " passo 4: " + t4.replace(/\n/g, " "));
+    if (FOTO) await p.screenshot({ path: FOTO + "/regime-" + tipo + "-" + reg + ".png" });
+    await tocca(p, '[data-casa="salva"]'); await B.aspetta(p, 1500);
+    const pr = mio.scritti.filter(x => x[0] === "gest_preventivi")[0];
+    if (S) di(pr && +pr[1].iva_perc === (f ? 0 : 22), tipo + " " + reg + ": IVA salvata " + (pr && pr[1].iva_perc));
+    await ctx.close();
+  }
   await br.close(); srv.close();
   console.log("\nBANCO DELLA CASA: " + ok + " prove a posto, " + no.length + " difetti" + (no.length ? ":\n" + no.map(x => "  ✗ " + x).join("\n") : "")); process.exit(no.length ? 1 : 0);
 })().catch(e => { console.error("Il banco si è rotto:", e); process.exit(2); });
