@@ -169,6 +169,11 @@
         sistemaCard(card); contaDaGuardare(); window.avvisoRichiesteRicontrolla();
       }
     });
+    /* 24 dic 2026: «Elimina» in fondo alla scheda, a destra, lontano dai tasti che si usano */
+    if (pf && pf.querySelector('button[onclick^="eliminaIncarico("]')) {
+      pf.style.justifyContent = 'flex-end';
+      if (card.lastElementChild !== pf) card.appendChild(pf);
+    }
   }
 
   /* il numerino sulla card del riepilogo: solo quelle ancora da guardare */
