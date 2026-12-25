@@ -489,14 +489,25 @@
   '.sw-vt.attivo .sw-vt-on-top{display:block;position:absolute;top:36px;right:36px;text-align:right}' +
   '.sw-vt-on-s{display:inline-flex;align-items:center;gap:14px;font-size:40px;font-weight:800;color:#fff;line-height:1.15}' +
   '.sw-vt-pallino{flex:0 0 20px;width:20px;height:20px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 7px rgba(34,197,94,.3)}' +
-  '.sw-vt-on-top a{display:inline-block;margin-top:12px;background:#fff;color:#0a2a4d;font-size:30px;font-weight:800;padding:10px 22px;border-radius:10px;text-decoration:none;word-break:break-all}' +
-  '.sw-vt-on-top a::after{content:" ↗"}' +
+  /* 25 dic 2026: «Questo è il tuo link», col link che si apre davvero (foto approvate da Alex) */
+  '.sw-vt.attivo .sw-vt-link{display:block}.sw-vt-link{display:none;background:#fff;color:#0a2a4d;border-radius:14px;padding:26px 28px;margin:26px 0}' +
+  '.sw-vt-link-t{font-size:24px;font-weight:800}' +
+  '.sw-vt-link-u{display:inline-block;margin:8px 0 6px;font-size:38px;font-weight:800;line-height:1.2;color:#0066ff;text-decoration:none;overflow-wrap:anywhere}' +
+  '.sw-vt-link-u:hover{text-decoration:underline}' +
+  '.sw-vt-link-f{font-size:20px;color:#3f4652;line-height:1.45}' +
+  '.sw-vt-link-b{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}' +
+  '.sw-vt-link-b a,.sw-vt-link-b button{flex:1 1 220px;display:inline-flex;align-items:center;justify-content:center;gap:10px;font:inherit;font-size:20px;font-weight:700;line-height:1.2;padding:16px 20px;border-radius:8px;border:2px solid #0a2a4d;background:#fff;color:#0a2a4d;cursor:pointer;text-decoration:none;box-sizing:border-box}' +
+  '.sw-vt-link-b svg{width:24px;height:24px;flex:0 0 24px}' +
+  '.sw-vt-link-b .apri{background:#ff8800;border-color:#ff8800}.sw-vt-link-b .wa{background:#0a7a3a;border-color:#0a7a3a;color:#fff}' +
+  '.sw-vt-link-b .copia:hover{background:#eef3fb}.sw-vt-link-b .apri:hover{background:#ff9a26;border-color:#ff9a26}.sw-vt-link-b .wa:hover{background:#0c8f45;border-color:#0c8f45}' +
+  '.sw-vt-link-a{margin-top:16px;padding:14px 16px;border-radius:10px;background:#fff4e2;font-size:18px;line-height:1.45;color:#0a2a4d}' +
+  '@media(max-width:600px){.sw-vt-link{padding:20px 16px;margin:20px 0}.sw-vt-link-t{font-size:21px}.sw-vt-link-u{font-size:24px}.sw-vt-link-f{font-size:18px}.sw-vt-link-b a,.sw-vt-link-b button{flex:1 1 100%;padding:16px 8px;white-space:nowrap}}' +
   '.sw-vt.attivo .sw-vt-piani,.sw-vt.attivo .sw-vt-giu{display:none}.sw-vt.attivo .sw-vt-on{display:flex}' +
   '.sw-vt-on .sw-vt-stat{margin-right:auto;font-size:22px;color:#d6e2f4;line-height:1.5;text-align:left}' +
   '.sw-vt-on .sw-vt-stat b{font-size:28px;color:#fff}' +
   '.sw-vt-on .sw-vt-stat a{color:#ffb347;font-weight:800;font-size:20px}' +
   '@media(max-width:900px){.sw-vt-piani{grid-template-columns:minmax(0,1fr)}.sw-vt-piani.uno .sw-vt-p{grid-template-columns:minmax(0,1fr)}.sw-vt-piani.uno .sw-vt-p ul{margin:16px 0 0;padding:16px 0 0;border-left:0;border-top:2px solid rgba(255,255,255,.3)}.sw-vt-piani.uno .sw-vt-foto{height:240px}.sw-vt.attivo .sw-vt-on-top{position:static;text-align:left;margin-bottom:20px}.sw-vt-on-s{font-size:32px}}' +
-  '@media(max-width:600px){.sw-vt{padding:22px 18px}.sw-vt-logo img{height:84px}.sw-vt-tit{font-size:32px}.sw-vt-sub{font-size:18px}.sw-vt-nome{font-size:26px}.sw-vt-p{padding:20px 18px}.sw-vt-foto{height:200px}.sw-vt-btn{width:100%}.sw-vt-on-s{font-size:26px}.sw-vt-pallino{flex-basis:16px;width:16px;height:16px}.sw-vt-on-top a{font-size:17px;padding:10px 16px}}' +
+  '@media(max-width:600px){.sw-vt{padding:22px 18px}.sw-vt-logo img{height:84px}.sw-vt-tit{font-size:32px}.sw-vt-sub{font-size:18px}.sw-vt-nome{font-size:26px}.sw-vt-p{padding:20px 18px}.sw-vt-foto{height:200px}.sw-vt-btn{width:100%}.sw-vt-on-s{font-size:26px}.sw-vt-pallino{flex-basis:16px;width:16px;height:16px}}' +
   '#sec-sito-web .sw-mp-intro{font-size:18px;color:#1a1a1a;line-height:1.5;margin:0 0 18px;font-weight:600}' +
   '#sec-sito-web .sw-mp-passi{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:12px;counter-reset:mp}' +
   '#sec-sito-web .sw-mp-passi li{counter-increment:mp;display:flex;gap:14px;align-items:flex-start;font-size:17px;line-height:1.5;color:#1a1a1a;border:1.5px solid #e3e8ef;border-radius:12px;padding:14px 16px;background:#fbfcfe}' +
@@ -584,7 +595,7 @@
     vt.className = 'sw-vt';
     vt.id = 'sw-vt';
     vt.innerHTML =
-      '<div class="sw-vt-on-top"><span class="sw-vt-on-s"><i class="sw-vt-pallino"></i>Il tuo sito è online</span><br><a id="sw-vt-link" href="#" target="_blank" rel="noopener"></a></div>' +
+      '<div class="sw-vt-on-top"><span class="sw-vt-on-s"><i class="sw-vt-pallino"></i>Il tuo sito è online</span></div>' +
       '<div class="sw-vt-logo"><img src="/img/sito-web/trovaimpresa-sito-web-logo-bianco.svg" alt="TrovaImpresa Studio Web" width="170" height="104"></div>' +
       '<div class="sw-vt-testa"><div class="sw-vt-tit">Il tuo sito web</div>' +
         '<div class="sw-vt-sub"><b style="color:#fff">Facciamo tutto noi.</b> Tu rispondi a 13 domande e il sito è pronto, con i tuoi lavori e le tue foto.</div></div>' +
@@ -600,6 +611,13 @@
             voce('Modulo preventivi, WhatsApp e Chiama') + voce('<b>Logo, locandina A4 e QR</b> compresi') +
             voce('Lo mandiamo noi a <b>Google e Bing</b>') + voce('Pagina <b>Privacy e cookie</b> già pronta') + '</ul></div>' +
       '</div>' +
+      '<div class="sw-vt-link"><div class="sw-vt-link-t">Questo è il tuo link</div>' +
+        '<a class="sw-vt-link-u" id="sw-vt-link" href="#" target="_blank" rel="noopener"></a>' +
+        '<div class="sw-vt-link-f">Aprilo dove vuoi e mandalo a chi vuoi.</div>' +
+        '<div class="sw-vt-link-b"><a class="apri" id="sw-vt-apri" href="#" target="_blank" rel="noopener">' + ic('<path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/>') + ' Apri</a>' +
+          '<button type="button" class="copia" id="sw-vt-copia">' + ic('<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>') + ' <span aria-live="polite">Copia</span></button>' +
+          '<a class="wa" id="sw-vt-wa" href="#" target="_blank" rel="noopener">' + ic('<path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 21l2.1-5.4A8.5 8.5 0 1 1 21 11.5z"/>') + ' Manda su WhatsApp</a></div>' +
+        '<div class="sw-vt-link-a" id="sw-vt-arrivo" hidden></div></div>' +
       '<div class="sw-vt-perche"><h3>Perché si paga ogni mese?</h3>' +
         '<p><b>Il sito è tuo.</b> Testi e foto restano salvati nel tuo pannello anche se smetti, e li scarichi quando vuoi.</p>' +
         '<p><b>Non paghi il sito:</b> paghi perché resti online, sicuro e aggiornato, e perché c’è qualcuno che ti risponde.</p>' +
@@ -622,7 +640,8 @@
     var votoVai = function (sito) {
       location.href = '/voto-impresa?' + (sito ? 'sito=' + encodeURIComponent(sito) + '&' : '') + 'torna=' + encodeURIComponent(location.pathname);
     };
-    vt.querySelector('#sw-vt-voto').onclick = function () { votoVai(urlSito()); };
+    vt.querySelector('#sw-vt-voto').onclick = function () { votoVai(linkVivo()); };
+    vt.querySelector('#sw-vt-copia').onclick = copiaLink;
     vt.querySelector('#sw-vt-voto-no').onclick = function () { votoVai(''); };
 
     var P = window.SITO_PIANI;
@@ -1457,7 +1476,7 @@
     var vt = $('sw-vt'), acceso = !!(S.riga && S.riga.stato === 'attivo');
     if (vt) {
       vt.classList.toggle('attivo', acceso);
-      if (acceso) { $('sw-vt-link').href = urlSito(); $('sw-vt-link').textContent = urlSito().replace('https://', ''); statistiche(); }
+      if (acceso) { disegnaLink(); provaDominio(); statistiche(); }
     }
 
     /* lavori */
@@ -1684,6 +1703,50 @@
     return 'https://' + (S.indirizzo || 'nome') + '.trovaimpresa.com';
   }
 
+  /* 25 dic 2026 — IL LINK CHE SI APRE DAVVERO. Dopo il pagamento il .it lo registra
+     Alex a mano (entro 48 ore): fino ad allora www.nome.it non si apre. Qui si carica
+     dal .it una nostra immagine: se arriva, il dominio e' collegato a noi e si mostra
+     il .it; se no si mostra trovaimpresa.com/sito/nome, che funziona sempre.
+     S.dominioVivo = il dominio provato e buono · S.dominioProvato = l'ultimo provato
+     · S.dominioNo = provato e non collegato (esce la riga «in arrivo»). */
+  function linkVivo() {
+    var r = S.riga;
+    if (r && r.stato === 'attivo' && r.dominio && r.indirizzo && S.dominioVivo !== r.dominio) return 'https://trovaimpresa.com/sito/' + encodeURIComponent(r.indirizzo);
+    return urlSito();
+  }
+  function disegnaLink() {
+    var u = linkVivo(), no = S.riga.dominio && S.dominioNo === S.riga.dominio;
+    $('sw-vt-link').href = $('sw-vt-apri').href = u;
+    $('sw-vt-link').textContent = u.replace('https://', '');
+    $('sw-vt-wa').href = 'https://wa.me/?text=' + encodeURIComponent('Ecco il mio sito: ' + u);
+    $('sw-vt-arrivo').hidden = !no;
+    /* pagato da poco = sta arrivando; acceso da tempo = il .it non risponde adesso */
+    var nuovo = !S.riga.attivato_il || Date.now() - new Date(S.riga.attivato_il) < 3 * 86400000;
+    $('sw-vt-arrivo').innerHTML = !no ? '' : '<b>www.' + esc(S.riga.dominio) + (nuovo ? ' è in arrivo</b>, entro 48 ore. Questo link si apre già adesso.' : ' adesso non risponde.</b> Intanto usa questo link.');
+  }
+  function provaDominio() {
+    var d = S.riga.dominio;
+    if (!d || S.dominioProvato === d) return;
+    S.dominioProvato = d;
+    var img = new Image(), finito = false;
+    var fine = function (vivo) {
+      if (finito) return;
+      finito = true;
+      if (!S.riga || S.riga.dominio !== d || S.riga.stato !== 'attivo') return;
+      if (vivo) S.dominioVivo = d; else S.dominioNo = d;
+      disegnaLink(); disegnaStato(); statistiche();
+    };
+    img.onload = function () { fine(true); };
+    img.onerror = function () { fine(false); };
+    setTimeout(function () { fine(false); }, 10000);
+    img.src = 'https://www.' + d + '/img/sito-web/trovaimpresa-sito-web-logo-bianco.svg?v=' + Date.now();
+  }
+  async function copiaLink() {
+    var t = this.querySelector('span'), u = linkVivo();
+    try { await navigator.clipboard.writeText(u); t.textContent = 'Copiato ✓'; setTimeout(function () { t.textContent = 'Copia'; }, 2500); }
+    catch (e) { window.prompt('Copia il tuo link:', u); }
+  }
+
   /* 6 dic 2026 — STATISTICHE del sito (foto approvate da Alex): una riga nella
      VETRINA grande della home del pannello, a sinistra di «Se vuoi fare delle modifiche
      entra» (7 dic: spostata da sw-stato, dove la vedeva solo chi entrava a modificare);
@@ -1700,7 +1763,7 @@
       var n = function (x) { return '<b>' + Number(x || 0).toLocaleString('it-IT') + '</b>'; };
       el.innerHTML = 'Ultimi 30 giorni: ' + n(d.visite) + ' visite · ' + n(d.richieste) + ' richieste · ' +
         n((d.chiama || 0) + (d.whatsapp || 0)) + ' «Chiama» o WhatsApp' +
-        '<br><a href="' + esc(urlSito()) + '/#agenda" target="_blank" rel="noopener">Vedi tutte le statistiche →</a>';
+        '<br><a href="' + esc(linkVivo()) + (linkVivo() === urlSito() ? '/' : '') + '#agenda" target="_blank" rel="noopener">Vedi tutte le statistiche →</a>';
       el.hidden = false;
     } catch (e) { /* la riga resta nascosta */ }
   }
@@ -1712,7 +1775,7 @@
     if (r.stato === 'attivo') {
       var prova = r.prova_fino && new Date(r.prova_fino) > new Date();
       el.className = 'sw-stato vedi';
-      el.innerHTML = '<b>Il tuo sito è online</b><br><a href="' + esc(urlSito()) + '" target="_blank" rel="noopener">' + esc(urlSito().replace('https://', '')) + '</a>' +
+      el.innerHTML = '<b>Il tuo sito è online</b><br><a href="' + esc(linkVivo()) + '" target="_blank" rel="noopener">' + esc(linkVivo().replace('https://', '')) + '</a>' +
         (prova ? '<br>Prova gratis fino al ' + esc(data(r.prova_fino)) + '.' : '') +
         '<div class="sw-stato-btn"><button type="button" class="sw-btn bianco" id="sw-portale">' + (prova ? 'Aggiungi la carta' : 'Pagamento e disdetta') + '</button>' +
         BTN_SCARICA + '</div><div class="sw-scarica-nota" id="sw-scarica-nota"></div>';
