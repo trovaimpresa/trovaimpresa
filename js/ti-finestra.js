@@ -259,3 +259,62 @@
   window.tiModuloScritto = haScritto;
   window.tiModuloPulito = pulisci;
 })();
+
+/* =====================================================================
+   25 dic 2026 — LA TASTIERA DEL TELEFONO NON COPRE «SALVA».
+   La tastiera si apre SOPRA la pagina: il fondo della finestra, con dentro
+   «Annulla / Salva», finiva sotto. Qui la finestra aperta si accorcia
+   fino al bordo della tastiera, e torna intera quando si chiude.
+   ⚠️ Le misure si prendono con una «sonda» (un quadro invisibile grande
+   quanto lo schermo) perche' il gestionale ha lo zoom (.88, e 1.2 nel
+   noleggio): cosi' i conti tornano senza sapere quanto vale.
+   Dove la tastiera accorcia gia' la pagina da sola non fa niente.
+   ===================================================================== */
+(function () {
+  'use strict';
+  var vv = window.visualViewport;
+  if (!vv || window.__tiTastiera) return;
+  window.__tiTastiera = true;
+  var QUALI = '#overlay,.ai-ov,#tif-ov', sonda = null, attesa = 0, su = false;
+  function scrive() {
+    var a = document.activeElement;
+    return !!a && (a.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName));
+  }
+  function pulisci() {
+    su = false;
+    document.querySelectorAll(QUALI).forEach(function (o) {
+      if (!o.__tast) return;
+      o.style.removeProperty('top'); o.style.removeProperty('bottom'); o.__tast = false;
+    });
+  }
+  function misura() {
+    attesa = 0;
+    if (!document.body) return;
+    /* telefono, casella aperta, pagina non ingrandita con le dita */
+    if (!scrive() || Math.abs(vv.scale - 1) > .05 || Math.min(screen.width, screen.height) > 600) { if (su) pulisci(); return; }
+    if (!sonda) {
+      sonda = document.createElement('div');
+      sonda.setAttribute('aria-hidden', 'true');
+      sonda.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;visibility:hidden;pointer-events:none;z-index:-1';
+      document.body.appendChild(sonda);
+    }
+    var cs = getComputedStyle(sonda), L = parseFloat(cs.width), H = parseFloat(cs.height);
+    if (!L || !H || !vv.width) return;
+    var k = L / vv.width, sopra = Math.max(0, vv.offsetTop * k), sotto = H - (vv.offsetTop + vv.height) * k;
+    if (sopra + sotto < 100 * k) { if (su) pulisci(); return; }
+    var prima = !su; su = true;
+    document.querySelectorAll(QUALI).forEach(function (o) {
+      if (!o.offsetWidth) return;
+      if (!o.__tast) { o.__tast = true; o.__alto = parseFloat(getComputedStyle(o).top) || 0; }
+      if (sopra > o.__alto) o.style.setProperty('top', sopra + 'px', 'important'); else o.style.removeProperty('top');
+      o.style.setProperty('bottom', Math.max(0, sotto) + 'px', 'important');
+    });
+    var a = document.activeElement;
+    if (prima && a.closest && a.closest(QUALI)) requestAnimationFrame(function () { try { a.scrollIntoView({ block: 'center' }); } catch (_) {} });
+  }
+  function dopo() { if (!attesa) attesa = requestAnimationFrame(misura); }
+  vv.addEventListener('resize', dopo);
+  vv.addEventListener('scroll', dopo);
+  document.addEventListener('focusin', dopo);
+  document.addEventListener('focusout', function () { setTimeout(dopo, 60); });
+})();

@@ -410,6 +410,13 @@ body .wrap section .tab-tot.tab-tot-conta span{color:#334155 !important;font-siz
 
 /* 28 nov 2026 — sul telefono tutto il gestionale piu' piccolo del 12% (ok di Alex). Sul computer resta grande. */
 @media (max-width:600px){html{zoom:.88}}
+/* 25 dic 2026 — le finestre arrivano in fondo allo schermo: 100dvh con lo zoom .88 diventava l'88% e sotto
+   «Annulla / Salva» restava una striscia con la pagina dietro. Si prende l'altezza della cornice (#overlay),
+   che lo zoom non lo sente. La tastiera aperta la gestisce js/ti-finestra.js. */
+@media (max-width:600px){
+html body #overlay#overlay .sheet.sheet--grande{height:100%;max-height:100%;min-height:0}
+html body #overlay#overlay .sheet:not(.sheet--grande){min-height:100%}
+}
 /* 29 nov 2026 — con lo zoom .88 i pulsanti da 44 px diventano 39: freccia, menu e × a 50 px (=44 veri) */
 @media (max-width:600px){#appview .side .back,#appview .burger,.ct-x{width:50px !important;height:50px !important}}
 /* 29 nov 2026 — da toccare sul telefono: 50 px nel codice = 44 veri con lo zoom .88 (:not(#t) per battere i vecchi !important di mobile.css) */
