@@ -265,6 +265,9 @@
    La tastiera si apre SOPRA la pagina: il fondo della finestra, con dentro
    «Annulla / Salva», finiva sotto. Qui la finestra aperta si accorcia
    fino al bordo della tastiera, e torna intera quando si chiude.
+   La cornice resta alta fino in fondo (si allarga il suo bordo di sotto):
+   su iPhone fra i tasti e la tastiera c'e' una fascia, e li' spuntava la
+   pagina dietro. Sotto la finestra grande il fondo e' bianco pieno.
    ⚠️ Le misure si prendono con una «sonda» (un quadro invisibile grande
    quanto lo schermo) perche' il gestionale ha lo zoom (.88, e 1.2 nel
    noleggio): cosi' i conti tornano senza sapere quanto vale.
@@ -284,7 +287,7 @@
     su = false;
     document.querySelectorAll(QUALI).forEach(function (o) {
       if (!o.__tast) return;
-      o.style.removeProperty('top'); o.style.removeProperty('bottom'); o.__tast = false;
+      ['top', 'padding-bottom', 'background'].forEach(function (k) { o.style.removeProperty(k); }); o.__tast = false;
     });
   }
   function misura() {
@@ -305,9 +308,10 @@
     var prima = !su; su = true;
     document.querySelectorAll(QUALI).forEach(function (o) {
       if (!o.offsetWidth) return;
-      if (!o.__tast) { o.__tast = true; o.__alto = parseFloat(getComputedStyle(o).top) || 0; }
+      if (!o.__tast) { o.__tast = true; var c = getComputedStyle(o); o.__alto = parseFloat(c.top) || 0; o.__sotto = parseFloat(c.paddingBottom) || 0; }
       if (sopra > o.__alto) o.style.setProperty('top', sopra + 'px', 'important'); else o.style.removeProperty('top');
-      o.style.setProperty('bottom', Math.max(0, sotto) + 'px', 'important');
+      o.style.setProperty('padding-bottom', (o.__sotto + Math.max(0, sotto)) + 'px', 'important');
+      if (o.id === 'overlay') o.style.setProperty('background', '#fff', 'important');
     });
     var a = document.activeElement;
     if (prima && a.closest && a.closest(QUALI)) requestAnimationFrame(function () { try { a.scrollIntoView({ block: 'center' }); } catch (_) {} });
