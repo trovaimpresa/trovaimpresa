@@ -247,7 +247,7 @@ export function rpc(T, nome, a) {
   if (nome === 'chat_liquidita') {
     const m = a.p_mestiere;
     const e = T.gest_fatture.filter(f => f.user_id === U && f.mestiere_id === m && f.stato !== 'bozza' && !f.data_pagata)
-      .map(f => ({ scad: f.scadenza || piu(f.data, 30), totale: T.gest_fatture_totali.find(x => x.fattura_id === f.id).totale }));
+      .map(f => ({ scad: f.scadenza || piu(f.data, 30), totale: T.gest_fatture_totali.find(x => x.fattura_id === f.id).resto })).filter(x => x.totale !== 0);
     const u = T.gest_fatture_fornitori.filter(x => x.user_id === U && x.mestiere_id === m && !x.data_pagata).map(x => ({ scad: x.scadenza, totale: x.importo }));
     const fascia = (rows, da, a2) => { const s = rows.filter(x => x.scad && (da == null || x.scad >= da) && (a2 == null || x.scad <= a2)); return { quante: s.length, totale: tot(s, 'totale') }; };
     const blocchi = rows => ({ gia_scadute: fascia(rows, null, piu(OGGI, -1)), entro_7_giorni: fascia(rows, OGGI, piu(OGGI, 7)), da_8_a_14_giorni: fascia(rows, piu(OGGI, 8), piu(OGGI, 14)), da_15_a_30_giorni: fascia(rows, piu(OGGI, 15), piu(OGGI, 30)) });

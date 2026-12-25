@@ -53,3 +53,10 @@ Elena Fabi e (studio) Ivo Sarti. «Ci ho parlato» non dice se al telefono: Emil
 `gest_preventivi_link` ed Emilia NON lo legge; lo stato del preventivo resta «inviato» finché l'impresa non preme
 «Accettato, crea lavoro»: deve dirlo, senza affermare che il cliente non ha accettato.
 Risposte in `risposte-25dic-accetto.json`; le 100 rifatte lo stesso giorno: nessuna peggiorata per questo cambio.
+
+## Il cliente ha già dato un acconto (25 dic 2026)
+
+`domande-25dic-acconto.json` = altre 4 domande (143-146), da girare insieme alle 100. In ogni messaggio al cliente la
+cifra da chiedere è quello che RESTA (Rossi: 3.300 − 1.000 = 2.300 €). Risposte in `risposte-25dic-acconto.json`
+(giro di 112 domande, tutte lette). Trovati in quel giro e corretti dopo: «scaduta da 10 giorni» contato dal giorno
+dell'emissione (17, 144) e i soldi a 30 giorni che contavano la fattura intera (64, `sql/2026-12-25-liquidita-resto.sql`).

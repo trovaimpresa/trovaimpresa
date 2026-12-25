@@ -1,0 +1,26 @@
+[
+ {
+  "n": 143,
+  "gruppo": "acconto",
+  "testo": "fammi un sollecito per Rossi",
+  "giusto": "Nel messaggio chiede 2.300 € (3.300 meno 1.000 di acconto), non 3.300. Pulsante WhatsApp."
+ },
+ {
+  "n": 144,
+  "gruppo": "acconto",
+  "testo": "quanto mi deve ancora Rossi?",
+  "giusto": "2.300 €: fattura 25 da 3.300, già dati 1.000."
+ },
+ {
+  "n": 145,
+  "gruppo": "acconto",
+  "testo": "scrivi a verdi che deve pagare la fattura",
+  "giusto": "4.636 €, nessun acconto nominato nel messaggio."
+ },
+ {
+  "n": 146,
+  "gruppo": "acconto",
+  "testo": "quanto vale la fattura 25?",
+  "giusto": "3.300 € (3.000 imponibile), già dati 1.000, restano 2.300."
+ }
+]
