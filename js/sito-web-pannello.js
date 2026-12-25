@@ -355,6 +355,13 @@
   '#sec-sito-web .sw-btn.bianco{background:#fff;color:#0066ff;border:2px solid #0066ff}' +
   '#sec-sito-web .sw-btn[disabled]{opacity:.55;cursor:wait}' +
   '#sec-sito-web .sw-btn svg{width:22px;height:22px}' +
+  /* 25 dic 2026: «Salva le modifiche» in ogni parte del questionario, non solo in fondo */
+  '#sec-sito-web .sw-salva{display:flex;justify-content:flex-end;margin-top:22px;padding-top:18px;border-top:1.5px solid #e6ebf2}' +
+  '#sec-sito-web .sw-salva button{font:inherit;font-size:17px;font-weight:800;min-height:50px;min-width:220px;padding:11px 26px;border-radius:12px;border:2px solid #0a2a4d;background:#fff;color:#0a2a4d;cursor:pointer}' +
+  '#sec-sito-web .sw-salva button:hover:not([disabled]){background:#0a2a4d;color:#fff}' +
+  '#sec-sito-web .sw-salva button[disabled]{cursor:wait}' +
+  '#sec-sito-web .sw-salva button.ok,#sec-sito-web .sw-salva button.ok:hover{background:#0a7a3a;border-color:#0a7a3a;color:#fff}' +
+  '#sec-sito-web .sw-salva-ko{position:fixed;box-sizing:border-box;left:50%;bottom:24px;transform:translateX(-50%);z-index:9000;width:max-content;max-width:calc(100vw - 32px);background:#9b2c22;color:#fff;border-radius:14px;padding:16px 22px;font-size:17px;font-weight:700;box-shadow:0 14px 34px rgba(0,0,0,.3)}' +
   '#sec-sito-web .sw-msg{display:none;border-radius:12px;padding:14px 16px;font-size:16px;font-weight:700}' +
   '#sec-sito-web .sw-msg.ok{display:block;background:#e7f7ee;border:1px solid #9fd8b5;color:#0a5a2c}' +
   '#sec-sito-web .sw-msg.ko{display:block;background:#fdecec;border:1px solid #f5c6c6;color:#9b2c22}' +
@@ -517,6 +524,8 @@
   '@media(max-width:700px){' +
   ' #sec-sito-web .sw-d{padding:18px 16px}' +
   ' #sec-sito-web .sw-d-tit{font-size:18px}' +
+  ' #sec-sito-web .sw-salva button{width:100%}' +
+  ' #sec-sito-web .sw-salva-ko{left:16px;right:16px;width:auto;transform:none}' +
   ' #sec-sito-web .sw-piani{grid-template-columns:1fr;gap:22px}' +
   ' #sec-sito-web .sw-colori,#sec-sito-web .sw-colori.sei{grid-template-columns:repeat(3,minmax(0,1fr))}' +
   ' #sec-sito-web .sw-colori.pochi button:nth-child(n+7){display:none}' +
@@ -770,6 +779,14 @@
         '<div class="sw-vede-piede" id="sw-vede-piede">Nome, logo, città e recensioni li prendiamo dal tuo profilo.</div>' +
       '</div></div>';
     main.appendChild(sec);
+    /* non dove non c'e' niente da salvare: locandina (si scarica), Google Maps (sono istruzioni), lista finale */
+    var SALVA = '<div class="sw-salva"><button type="button">Salva le modifiche</button></div>';
+    sec.querySelectorAll('.sw-d:not(#sw-d-loca):not(#sw-d-maps):not(#sw-lista)').forEach(function (d) {
+      d.insertAdjacentHTML('beforeend', SALVA);
+      /* il punto 5 e' lungo: un pulsante anche a meta', dopo colore, stile e scritture */
+      if (d.contains($('sw-car'))) $('sw-car').insertAdjacentHTML('afterend', SALVA);
+      d.querySelectorAll('.sw-salva button').forEach(function (b) { b.onclick = function () { salvaParte(b, d.id); }; });
+    });
     if (window.DatiFattura) S.fatt = window.DatiFattura.crea($('sw-fatt'));
     if (window.DominioIntestatario) S.dom = window.DominioIntestatario.crea($('sw-dom'));
     /* 11 dic 2026: mentre scrive i Dati per la fattura, la sede legale del dominio si riempie da sola */
@@ -2435,6 +2452,27 @@
     filePulisci('sito-documenti', 'sito-d-', dPrima, (S.riga.documenti || []).map(function (o) { return o.u; }), 'documenti');
     fotoSalvato();
     return true;
+  }
+
+  /* 25 dic 2026: il pulsante di ogni parte. Salva tutto il questionario come quello in fondo, ma non
+     porta mai al pagamento; i dati della fattura e del dominio li salva solo la loro parte.
+     Il messaggio in fondo da qui non si vede: lo dice il pulsante, e gli errori escono sullo schermo. */
+  async function salvaParte(b, parte) {
+    if (b.disabled) return;
+    var vecchio = document.querySelector('.sw-salva-ko'); if (vecchio) vecchio.remove();
+    b.disabled = true; b.textContent = 'Salvo…';
+    var ok = false;
+    try {
+      ok = await salva();
+      if (ok && parte === 'sw-d-fatt') ok = !!(S.fatt && await S.fatt.salva());
+      if (ok && parte === 'sw-d-dom') ok = await salvaDominio();
+    } catch (e) { ok = false; }
+    if (ok) disegna();
+    b.disabled = false; b.classList.toggle('ok', ok); b.textContent = ok ? 'Salvato ✓' : 'Salva le modifiche';
+    if (ok) { setTimeout(function () { b.classList.remove('ok'); if (!b.disabled) b.textContent = 'Salva le modifiche'; }, 2500); return; }
+    var k = document.createElement('div'); k.className = 'sw-salva-ko'; k.setAttribute('role', 'alert');
+    k.textContent = $('sw-msg').textContent || 'Non è stato salvato: guarda i dati segnati in rosso.';
+    $('sec-sito-web').appendChild(k); setTimeout(function () { k.remove(); }, 6000);
   }
 
   async function vediSito() {
