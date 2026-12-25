@@ -243,6 +243,7 @@ formazione, legge con fatica → risposte corte, passi numerati, numeri tra →�
 - Prima di prendere un indirizzo nuovo, cercarlo in `netlify.toml` (può essere già un redirect).
 - **`/q/<id>` è STAMPATO sui cartelloni dei cantieri** (22 dic 2026, `js/adesivo-cantiere.js`): non togliere mai quel redirect. Dopo un cambio: `tools/banco-adesivo.js` + `tools/leggi-codice.py`.
 - `emailRedirectTo` non viene usato: il modello della mail di conferma su Supabase punta a mano a `conferma.html`.
+- **«Vetro liquido» nei siti Studio Web** (25 dic 2026): terza scelta di «Lo stile» nel questionario (`aspetto.bordi = 'vetro'`), CSS `body.vetro` e `mettiVetro()` in `sito.html`; colori solo da `--c1`/`--c2`; `backdrop-filter` SOLO su menu e testata (sulle card il telefono rallenta).
 - **Email di ogni mese a chi ha Studio Web** (23 dic 2026): `sito-email-mese.js`, parte SOLO con `sito_impostazioni.email_mese_sito` = `accesa`; i conti sono gli stessi di `mio_sito_statistiche()` (si cambiano insieme). Banco `tools/banco-sito-email-mese.js`.
 - **Voto di una recensione** (23 dic 2026): `feedback_clienti.stelle` e `imprese.num_recensioni` sono SEMPRE vuote/zero: il voto è la media delle 4 colonne `stelle_*` (`sitoVoto` in `js/sito-web-comune.js` e `sito_pubblico()`), il numero si conta. Banco `tools/banco-sito-recensioni.py`.
 - «Scrivi a tutti» (Resend) manda a gruppi, non a una persona sola; la quota Resend finisce davvero.

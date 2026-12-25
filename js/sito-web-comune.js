@@ -162,8 +162,9 @@
     galleria: { griglia: 'A griglia', scorrimento: 'A scorrimento' },
     /* 7 dic 2026 (funzione 5): la forma dei riquadri (servizi, foto, recensioni, domande, contatti) */
     angoli:   { morbidi: 'Morbidi', squadrati: 'Squadrati', tondi: 'Molto tondi' },
-    /* 15 dic 2026: card e pulsanti col loro riquadro, oppure solo la scritta */
-    bordi:    { con: 'Con il riquadro', scritta: 'Solo la scritta' }
+    /* 15 dic 2026: card e pulsanti col loro riquadro, oppure solo la scritta.
+       25 dic 2026: «Vetro liquido», nel colore scelto (body.vetro in sito.html) */
+    bordi:    { con: 'Con il riquadro', scritta: 'Solo la scritta', vetro: 'Vetro liquido' }
   };
   window.sitoRitocchi = function (piano, a) {
     var R = window.SITO_RITOCCHI, star = true, x = a || {};   /* 6 dic 2026 sera: solo Studio Web */

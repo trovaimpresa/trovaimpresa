@@ -244,6 +244,16 @@
   '#sec-sito-web .sw-rs.bor em{border-radius:10px}' +
   '#sec-sito-web .sw-rs.bor.scr b{border-color:transparent;box-shadow:none;background:transparent}' +
   '#sec-sito-web .sw-rs.bor.scr em{background:transparent;color:var(--tc1);padding:9px 4px}' +
+  /* 25 dic 2026: «Vetro liquido» (body.vetro in sito.html) */
+  '#sec-sito-web .sw-rs.bor.vet{background:radial-gradient(70% 90% at 0 10%,color-mix(in srgb,var(--tc1) 75%,#fff),transparent 75%),radial-gradient(70% 90% at 100% 90%,var(--tc2),transparent 75%),#e9eef6}' +
+  '#sec-sito-web .sw-rs.bor.vet b{background:linear-gradient(135deg,rgba(255,255,255,.92),rgba(255,255,255,.72));border-color:#fff;border-radius:14px;box-shadow:0 6px 14px rgba(10,42,77,.2)}' +
+  '#sec-sito-web .sw-rs.bor.vet em{border-radius:999px}' +
+  '#sec-sito-web #sw-rit-bordi{grid-template-columns:repeat(3,minmax(0,1fr))}' +
+  '@media(max-width:600px){#sec-sito-web #sw-rit-bordi{gap:8px}#sec-sito-web #sw-rit-bordi button{padding:5px 5px 9px;font-size:14px}#sec-sito-web #sw-rit-bordi .sw-rs{flex-direction:column;gap:6px;padding:6px 2px;height:104px}#sec-sito-web #sw-rit-bordi .sw-rs :is(b,em){padding:7px 9px;font-size:13px}}' +
+  '#sec-sito-web .sw-m.vetro .sw-m-sez{background:radial-gradient(50% 70% at 0 20%,color-mix(in srgb,var(--c1) 26%,#fff),transparent 72%),radial-gradient(50% 70% at 100% 80%,color-mix(in srgb,var(--c2) 30%,#fff),transparent 72%)}' +
+  '#sec-sito-web .sw-m.vetro.scuro .sw-m-sez{background:var(--sf)}' +
+  '#sec-sito-web .sw-m.vetro :is(.sw-m-card div,.sw-m-rec div,.sw-m-passi div){background:rgba(255,255,255,.65);border-color:#fff}' +
+  '#sec-sito-web .sw-m.vetro.scuro :is(.sw-m-card div,.sw-m-rec div,.sw-m-passi div){background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.26)}' +
   '#sec-sito-web .sw-m.pul-squadrati .sw-m-btn span,#sec-sito-web .sw-m.pul-squadrati .sw-m-prev i.bt{border-radius:3px}' +
   '#sec-sito-web .sw-m-foto.scorri{display:flex;overflow:hidden;position:relative}' +
   '#sec-sito-web .sw-m-foto.scorri div{flex:0 0 44%;aspect-ratio:3/2}' +
@@ -642,13 +652,13 @@
           '<div class="sw-sotto">Oppure scegli tu il colore</div>' +
           '<div class="sw-colori" id="sw-colori"></div>' +
           '<div class="sw-mio" id="sw-mio"></div>' +
+          '<div class="sw-sotto">Lo stile</div><div class="sw-rit" id="sw-rit-bordi"></div>' +   /* 25 dic 2026: prima «Card e pulsanti», in fondo */
           '<div class="sw-sotto">La scrittura dei titoli</div><div class="sw-car" id="sw-car"></div>' +
           '<div class="sw-sotto">La parte in alto</div><div class="sw-testate" id="sw-testate"></div>' +
           '<div class="sw-sotto">Le parti del sito</div><div class="sw-sezioni" id="sw-sezioni"></div>' +
           '<div id="sw-ritocchi"><div class="sw-sotto">Chiaro o scuro</div><div class="sw-rit due" id="sw-rit-tema"></div>' +
           '<div class="sw-sotto">La forma dei pulsanti</div><div class="sw-rit" id="sw-rit-pulsanti"></div>' +
           '<div class="sw-sotto">La forma dei riquadri</div><div class="sw-rit" id="sw-rit-angoli"></div>' +
-          '<div class="sw-sotto">Card e pulsanti</div><div class="sw-rit due" id="sw-rit-bordi"></div>' +
           '<div class="sw-sotto">Le foto dei lavori</div><div class="sw-rit due" id="sw-rit-galleria"></div></div></div>' +
 
         '<div class="sw-d"><div class="sw-d-tit"><span class="sw-n">6</span>Le foto dei tuoi lavori</div>' +
@@ -1950,7 +1960,7 @@
       tema: function (k) { return '<div class="sw-rs tema' + (k === 'scuro' ? ' scuro' : '') + '"><u></u><i style="width:58%"></i><i style="width:40%"></i><s><b></b><b></b><b></b></s></div>'; },
       pulsanti: function (k) { return '<div class="sw-rs"><em style="border-radius:' + ({ arrotondati: '10px', tondi: '999px', squadrati: '3px' })[k] + '">Chiama</em></div>'; },
       angoli: function (k) { var r = ({ morbidi: '8px', squadrati: '2px', tondi: '18px' })[k]; return '<div class="sw-rs ang"><b style="border-radius:' + r + '"></b><b style="border-radius:' + r + '"></b></div>'; },
-      bordi: function (k) { return k === 'scritta' ? '<div class="sw-rs bor scr"><b>Idraulico</b><em>Chiama</em></div>' : '<div class="sw-rs bor"><b>Idraulico</b><em>Chiama</em></div>'; },
+      bordi: function (k) { return k === 'vetro' ? '<div class="sw-rs bor vet"><b>Idraulico</b><em>Chiama</em></div>' : k === 'scritta' ? '<div class="sw-rs bor scr"><b>Idraulico</b><em>Chiama</em></div>' : '<div class="sw-rs bor"><b>Idraulico</b><em>Chiama</em></div>'; },
       galleria: function (k) { return k === 'griglia' ? '<div class="sw-rs gal"><b></b><b></b><b></b><b></b><b></b><b></b></div>' : '<div class="sw-rs gal scorri"><b></b><b></b><b></b><span class="fr">›</span></div>'; }
     };
     ['tema', 'pulsanti', 'angoli', 'bordi', 'galleria'].forEach(function (g) {
@@ -2007,6 +2017,7 @@
     m.classList.toggle('ang-squadrati', R.angoli === 'squadrati');
     m.classList.toggle('ang-tondi', R.angoli === 'tondi');
     m.classList.toggle('solo-scritta', R.bordi === 'scritta');
+    m.classList.toggle('vetro', R.bordi === 'vetro');
     var V = window.sitoVariabili(S.colore, aspettoOra());
     Object.keys(V).forEach(function (k) { m.style.setProperty(k, V[k]); });
     var F = window.SITO_CARATTERI[S.carattere] || window.SITO_CARATTERI.moderno;

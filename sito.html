@@ -596,13 +596,93 @@
   body.scuro .pd-testo p{color:var(--tx2)}
   body.scuro .pd-vai,body.scuro .pd-testo h3 .ic,body.scuro a.lavoro .vai,body.scuro .comprende li .ic{color:var(--c2)}
   @media(max-width:820px){.pd-griglia{grid-template-columns:1fr}.pd-testo{padding:20px}.pd-testo h3{font-size:22px}}
+  /* 25 dic 2026 — «VETRO LIQUIDO» (aspetto.bordi = 'vetro'), foto approvate da Alex.
+     Menu e testata = vetro sopra la foto (o le onde); il resto della pagina ha macchie
+     morbide nel colore scelto e card trasparenti. Tutto parte da --c1/--c2: funziona con
+     ogni colore. backdrop-filter SOLO su menu e testata: su tante card il telefono rallenta. */
+  body.vetro{--v1:color-mix(in srgb,var(--c1) 26%,#fff);--v2:color-mix(in srgb,var(--c2) 30%,#fff);--vb:#fff;--vt:var(--c1);
+    --vetro:linear-gradient(135deg,rgba(255,255,255,.9),rgba(255,255,255,.76));
+    --vcard:linear-gradient(135deg,rgba(255,255,255,.86),rgba(255,255,255,.5));
+    --vlu:inset 0 2px 1px #fff,0 16px 38px color-mix(in srgb,var(--c1) 20%,transparent)}
+  body.vetro.scuro{--v1:color-mix(in srgb,var(--c1) 72%,#1b2028);--v2:color-mix(in srgb,var(--c2) 26%,var(--sf));--vb:rgba(255,255,255,.26);--vt:#fff;
+    --vetro:linear-gradient(135deg,rgba(18,22,30,.84),rgba(18,22,30,.68));
+    --vcard:linear-gradient(135deg,rgba(255,255,255,.13),rgba(255,255,255,.05));
+    --vlu:inset 0 1px 1px rgba(255,255,255,.3),0 16px 38px rgba(0,0,0,.35)}
+  /* stesso colore ma piu' vivo (color-mix col bianco lo ingrigiva); dove manca resta la riga sopra */
+  @supports (color:oklch(from red l c h)){body.vetro:not(.scuro){--v1:oklch(from var(--c1) .85 min(c * .8, .06) h);--v2:oklch(from var(--c2) .91 min(c * .5, .07) h)}}
+  body.vetro .menu{top:12px;background:none;box-shadow:none;padding:0 18px;margin:14px 0 -106px}
+  body.vetro .menu .box{height:92px;max-width:1280px;padding:0 18px 0 26px;border-radius:999px;background:var(--vetro);border:1.5px solid var(--vb);box-shadow:var(--vlu);-webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%)}
+  body.vetro .menu .box:has(.marca-logo){height:92px}
+  body.vetro .menu .marca-logo svg{height:66px}
+  body.vetro .menu .btn{border-radius:999px}
+  body.vetro .eroe{min-height:680px;overflow:hidden;color:var(--vt)}
+  body.vetro .eroe::before{display:block;background:linear-gradient(115deg,color-mix(in srgb,var(--c1) 55%,transparent),color-mix(in srgb,var(--c1) 12%,transparent) 60%,transparent)}
+  /* l'onda in fondo, nel colore scelto */
+  body.vetro .eroe::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:130px;background:color-mix(in srgb,var(--c1) 72%,transparent);
+    -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 130' preserveAspectRatio='none'%3E%3Cpath d='M0 70C260 0 520 130 800 76S1260 6 1440 40V130H0Z'/%3E%3C/svg%3E") center/100% 100% no-repeat;
+    mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 130' preserveAspectRatio='none'%3E%3Cpath d='M0 70C260 0 520 130 800 76S1260 6 1440 40V130H0Z'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+  body.vetro .eroe .box{z-index:1;padding-top:148px;padding-bottom:92px}
+  body.vetro .eroe .vt{position:relative;z-index:1;width:fit-content;max-width:780px;padding:40px 44px;border-radius:36px;background:var(--vetro);border:1.5px solid var(--vb);box-shadow:var(--vlu);-webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%)}
+  body.vetro .eroe .vt>:last-child{margin-bottom:0}
+  body.vetro .eroe h1{color:var(--vt)}
+  body.vetro .eroe .frase,body.vetro .eroe .punti{color:#1a1a1a}
+  body.vetro .eroe .punti .ic{color:var(--c2s)}
+  body.vetro .eroe .voto-su{color:#1a1a1a}
+  body.vetro .eroe .btn.linea,body.vetro .eroe .btn.scura{background:#fff;color:var(--c1);border:1.5px solid #fff;box-shadow:0 8px 20px color-mix(in srgb,var(--c1) 16%,transparent)}
+  body.vetro .rp-chip span{background:rgba(255,255,255,.7);border-color:#fff;color:var(--c1)}
+  body.vetro.scuro .eroe :is(.frase,.punti,.voto-su){color:#eef1f5}
+  body.vetro.scuro .eroe .punti .ic{color:var(--c2)}
+  body.vetro.scuro .eroe :is(.btn.linea,.btn.scura),body.vetro.scuro .rp-chip span{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.4);box-shadow:none}
+  /* senza foto: le onde nel colore scelto */
+  body.vetro .eroe:is(.a-colore,.a-logo,:not(.ha-foto):not(.a-meta)),body.vetro .eroe.a-meta .testo{background-color:var(--v1);background-size:100% 100%;background-repeat:no-repeat;background-position:0 0;
+    background-image:radial-gradient(60% 70% at 88% 12%,var(--v2),transparent 70%),radial-gradient(55% 80% at 4% 30%,color-mix(in srgb,var(--c1) 58%,transparent),transparent 72%),radial-gradient(50% 60% at 60% 100%,color-mix(in srgb,var(--c2) 42%,transparent),transparent 70%)}
+  body.vetro .eroe:is(.a-colore,.a-logo)::before{display:none}
+  body.vetro .eroe:is(.a-colore,.a-logo):not(.pag) .vt{margin:0 auto}
+  body.vetro .eroe.pag{min-height:0}
+  body.vetro .eroe.a-meta::before{display:none}
+  body.vetro .eroe.a-meta .testo{padding-top:148px;padding-bottom:92px}
+  body.vetro .eroe.a-meta .vt{max-width:664px}
+  /* le sezioni: macchie morbide, card di vetro */
+  body.vetro .sez{background:radial-gradient(46% 60% at 0 20%,var(--v1),transparent 72%),radial-gradient(44% 60% at 100% 78%,var(--v2),transparent 72%),#f7f9fc}
+  body.vetro .sez.grigia{background:radial-gradient(46% 60% at 100% 16%,var(--v1),transparent 72%),radial-gradient(44% 60% at 0 84%,var(--v2),transparent 72%),#f0f3f8}
+  body.vetro.scuro .sez{background:radial-gradient(46% 60% at 0 20%,var(--v1),transparent 72%),radial-gradient(44% 60% at 100% 78%,var(--v2),transparent 72%),var(--sf)}
+  body.vetro.scuro .sez.grigia{background:radial-gradient(46% 60% at 100% 16%,var(--v1),transparent 72%),radial-gradient(44% 60% at 0 84%,var(--v2),transparent 72%),var(--sf2)}
+  body.vetro :is(.lavoro,.rec,.passo,.faq details,.cont,.offerta,.documento,.reparto,.pd,.modulo){background:var(--vcard);border:1.5px solid var(--vb);box-shadow:var(--vlu)}
+  body.vetro .rp-foto.senza{background:transparent}
+  body.vetro .altri a{background:var(--vcard);border-color:var(--vb)}
+  @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){body.vetro{--vetro:rgba(255,255,255,.95)}body.vetro.scuro{--vetro:rgba(18,22,30,.94)}}
+  @media (prefers-reduced-transparency:reduce){body.vetro{--vetro:#fff;--vcard:#fff}body.vetro.scuro{--vetro:#12161e;--vcard:var(--card)}}
+  @media(max-width:900px){
+    body.vetro .eroe{min-height:640px}
+    body.vetro .eroe.a-meta .lato{min-height:380px}
+    body.vetro .eroe.a-meta .testo{padding:34px 24px 80px}
+  }
+  @media(max-width:600px){
+    body.vetro .menu{top:8px;padding:0 10px;margin:10px 0 -76px}
+    body.vetro .menu .box,body.vetro .menu .box:has(.marca-logo){height:66px;padding:0 9px 0 18px}
+    body.vetro .menu .marca-logo svg{height:auto;max-height:44px}
+    /* telefono: la foto si vede sopra, il vetro sta sotto */
+    body.vetro .eroe.ha-foto{min-height:0}
+    body.vetro .eroe .box{padding:100px 12px 34px}
+    body.vetro .eroe.ha-foto .box{padding-top:240px}
+    body.vetro .eroe .vt{width:auto;max-width:none;padding:24px 20px 20px;border-radius:28px}
+    body.vetro .eroe.a-meta .testo{padding:20px 12px 34px}
+    body.vetro .eroe .frase{margin-bottom:18px}
+    body.vetro .eroe .punti{gap:8px;margin-bottom:20px}
+    body.vetro .eroe .punti li{font-size:18px}
+    /* Preventivo a tutta riga, WhatsApp e Chiama affiancati */
+    body.vetro .eroe .bottoni{flex-direction:row;gap:10px}
+    body.vetro .eroe .bottoni .btn{flex:1 1 calc(50% - 5px);width:auto;padding:15px 8px;font-size:18px}
+    body.vetro .eroe .bottoni .btn.pieno{flex-basis:100%}
+    body.vetro .eroe::after{height:80px}
+  }
 </style>
 <!-- 12 dic 2026 — VELOCITA' (PageSpeed telefono): supabase-js NON blocca piu' la pagina.
      Si scarica DOPO che il sito e' disegnato (scPronto() qui sotto). I dati del sito
      li scrive gia' il server dentro la pagina (window.__SITO_D, da sito-host.js),
      cosi' non si aspetta nemmeno la chiamata a sito_pubblico. -->
 <link rel="preconnect" href="https://nacvrsgkyfavykxjxszu.supabase.co">
-<script src="/js/sito-web-comune.js?v=18"></script>
+<script src="/js/sito-web-comune.js?v=20"></script>
 <script src="/js/sito-logo.js?v=5"></script>
 <script src="/js/emilia-star.js?v=5"></script>
 </head>
@@ -1513,6 +1593,7 @@ function titoloDescr(D){
     document.body.classList.toggle('ang-squadrati', R.angoli === 'squadrati');
     document.body.classList.toggle('ang-tondi', R.angoli === 'tondi');
     document.body.classList.toggle('solo-scritta', R.bordi === 'scritta');
+    document.body.classList.toggle('vetro', R.bordi === 'vetro');
     if (R.tema === 'scuro') mc.content = getComputedStyle(document.body).getPropertyValue('--sf2').trim() || C.c1;
     CITTA_LINK = i.citta || '';
     var pz = pezziChiesti(), P = null, Z = null;
@@ -1534,6 +1615,7 @@ function titoloDescr(D){
       }
     }
     document.getElementById('sito').innerHTML = avviso + (Z ? paginaZona(D, P, Z) : P ? paginaLavoro(D, P) : sitoStar(D));
+    if (R.bordi === 'vetro') mettiVetro();
     legaPd();
     legaSfondi();
     window.__sitoReparto = P ? P.lavoro : '';   /* Emilia sa in che reparto e' il cliente */
@@ -1544,6 +1626,18 @@ function titoloDescr(D){
     legaPrivacy(D); legaArea(D);
     legaWaFisso(D);
     contaSito(D);
+  }
+
+  /* 25 dic 2026 — «Vetro liquido»: il testo della testata va dentro la lastra (.vt).
+     Si fa qui, in un posto solo, per la home e per le pagine dei reparti e delle zone. */
+  function mettiVetro() {
+    var e = document.querySelector('.eroe'); if (!e) return;
+    var dentro = e.querySelector('.testo>div');
+    if (dentro) { dentro.classList.add('vt'); return; }
+    var box = e.querySelector('.box'); if (!box) return;
+    var v = document.createElement('div'); v.className = 'vt';
+    while (box.firstChild) v.appendChild(box.firstChild);
+    box.appendChild(v);
   }
 
   /* 12 dic 2026 — VELOCITA': le foto di sfondo lontane dall'alto (es. «Chi siamo»)
