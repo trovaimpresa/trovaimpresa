@@ -84,6 +84,12 @@
   .spunta input{width:24px;height:24px;flex:0 0 auto;margin-top:2px}
   .msg{font-size:16px;text-align:center;min-height:0;margin-top:8px}
   .msg.err{color:#dc2626;font-weight:600}
+  .due .bott{display:flex;align-items:center;justify-content:center;line-height:1.3;padding:6px 8px}
+  .bott--ok:hover{filter:brightness(.92)}
+  #apri-firma:not(.bott--ok):hover,#no-accetto:hover{background:#eef4ff}
+  .chiedi{text-align:center}
+  .chiedi .quanto{font-size:30px;font-weight:800;margin:2px 0 14px}
+  .chiedi input{margin-bottom:12px}
   .vuoto{text-align:center;padding:40px 10px;font-size:18px}
   .piede{text-align:center;font-size:14px;color:var(--t2);margin-top:28px}
   .piede a{color:var(--blu);text-decoration:none;font-weight:600}
@@ -188,8 +194,20 @@
   }
 
   /* ---------------- la firma ---------------- */
+  /* 25 dic 2026: «Accetto» con un clic, senza disegno: nel nome resta scritto CLIC */
+  var CLIC=" (con un clic)";
+  function cosaAccetti(){
+    if(S.includi_prev===false)return "il capitolato";
+    return (S.tipo==="parcella"?"la parcella":"il preventivo")+((S.capitolati||[]).length?" e il capitolato":"");
+  }
+  function chiHaNome(){return String(S.cliente||"").trim().length>=3;}
   function bloccoFirma(){
     if(S.firmato_il){
+      var chi=String(S.firma_nome||"");
+      if(chi.slice(-CLIC.length)===CLIC){
+        var cosa=S.includi_prev===false?"Capitolato accettato":(S.tipo==="parcella"?"Parcella accettata":"Preventivo accettato");
+        return '<div class="banda"><b>'+cosa+' da '+esc(chi.slice(0,-CLIC.length))+'</b> il '+esc(ora(S.firmato_il))+'.</div>';
+      }
       return '<div class="banda"><b>Firmato da '+esc(S.firma_nome||"")+'</b> il '+esc(ora(S.firmato_il))+'.'
         +(S.firma_img?'<img src="'+esc(S.firma_img)+'" alt="Firma">':'')+'</div>';
     }
@@ -199,7 +217,15 @@
         +'<p style="font-size:16px;color:#475569;margin:8px 0 18px">Ti arriva un codice sul telefono e firmi il documento.</p>'
       :'';
     return '<div class="firma" id="firma">'+sms
-      +'<button type="button" class="bott'+(sms?'':' bott--ok')+'" id="apri-firma">'+(sms?'Oppure firma col dito':'Accetto e firmo')+'</button>'
+      /* se l'impresa ha chiesto la firma con SMS, il clic solo non c'e' */
+      +(sms?'':'<button type="button" class="bott bott--ok" id="accetto">Accetto '+esc(cosaAccetti())+'</button>'
+        +'<div class="carta chiedi" id="chiedi" hidden><h2>Accetti '+esc(cosaAccetti())+'?</h2>'
+        +(S.includi_prev!==false&&S.totale?'<div class="quanto">'+esc(S.totale[1])+'</div>':'')
+        +(chiHaNome()?'':'<label for="c-nome">Nome e cognome</label><input type="text" id="c-nome" autocomplete="name" maxlength="100">')
+        +'<button type="button" class="bott bott--ok" id="si-accetto">Sì, accetto</button>'
+        +'<button type="button" class="bott" id="no-accetto">No, torna indietro</button>'
+        +'<div class="msg" id="c-msg" aria-live="polite"></div></div>')
+      +'<button type="button" class="bott" id="apri-firma">Oppure firma col dito</button>'
       +'<div id="modulo-firma" hidden><div class="carta">'
       +  '<h2>Accetto e firmo</h2>'
       +  '<label for="f-nome">Nome e cognome</label><input type="text" id="f-nome" autocomplete="name" maxlength="120">'
@@ -252,6 +278,25 @@
       .catch(function(){b.disabled=false;b.textContent="Conferma la firma";m.className="msg err";m.textContent="Manca la connessione. Riprova fra un attimo.";});
   }
 
+  function apriChiedi(si){
+    $("accetto").hidden=si;$("apri-firma").hidden=si;$("chiedi").hidden=!si;
+    if(si)$("chiedi").scrollIntoView({behavior:"smooth",block:"nearest"});
+  }
+  function mandaAccetto(){
+    var b=$("si-accetto"),m=$("c-msg"),c=$("c-nome"),nome=c?c.value.trim():"";
+    m.className="msg";m.textContent="";
+    if(c&&nome.length<3){m.className="msg err";m.textContent="Scrivi il tuo nome e cognome.";c.focus();return;}
+    function no(testo){b.disabled=false;b.textContent="Sì, accetto";m.className="msg err";m.textContent=testo;}
+    b.disabled=true;b.textContent="Invio…";
+    fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({t:t,nome:nome,accetto:true,unclic:true})})
+      .then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j};});})
+      .then(function(r){
+        if(!r.ok){no((r.j&&r.j.error)||"Non è andata. Riprova.");return;}
+        S.firmato_il=r.j.firmato_il;S.firma_nome=r.j.firma_nome;S.firma_img=null;disegna();window.scrollTo(0,0);
+      })
+      .catch(function(){no("Manca la connessione. Riprova fra un attimo.");});
+  }
+
   /* ---------------- la pagina ---------------- */
   function disegna(){
     var imp=S.impresa||{};
@@ -294,7 +339,10 @@
       ["prev","cap"].forEach(function(k){var p=$("p-"+k);if(p)p.style.display=k===scheda?"":"none";});return;}
     if(e.target.closest("#stampa")){window.print();return;}
     if(e.target.closest("#scrivi")){$("contatti").classList.toggle("on");return;}
-    if(e.target.closest("#apri-firma")){$("apri-firma").hidden=true;$("modulo-firma").hidden=false;preparaTela();$("modulo-firma").scrollIntoView({behavior:"smooth",block:"start"});return;}
+    if(e.target.closest("#accetto")){apriChiedi(true);return;}
+    if(e.target.closest("#no-accetto")){apriChiedi(false);return;}
+    if(e.target.closest("#si-accetto")){mandaAccetto();return;}
+    if(e.target.closest("#apri-firma")){$("apri-firma").hidden=true;if($("accetto"))$("accetto").hidden=true;$("modulo-firma").hidden=false;preparaTela();$("modulo-firma").scrollIntoView({behavior:"smooth",block:"start"});return;}
     if(e.target.closest("#f-cancella")){preparaTela();return;}
     if(e.target.closest("#f-manda")){mandaFirma();return;}
   });

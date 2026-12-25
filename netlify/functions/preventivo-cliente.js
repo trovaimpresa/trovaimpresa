@@ -7,6 +7,10 @@
 //
 //   GET  ?t=...                       -> la fotografia del preventivo
 //   POST {t, nome, firma, accetto}    -> la firma del cliente
+//   POST {t, accetto, unclic}         -> «Accetto» con un clic (25 dic 2026):
+//        niente disegno, il nome e' quello scritto dall'impresa nel
+//        preventivo (se manca lo scrive il cliente) + « (con un clic)».
+//        Mai se l'impresa ha preparato la firma con SMS.
 //
 // ⛔ CHI SEI LO DICE SOLO IL LINK. Il browser non manda mai l'id del
 //    preventivo ne' dell'impresa: si ricavano dal token.
@@ -67,6 +71,21 @@ async function leggi(sb, token) {
   return link;
 }
 
+/* 8 nov 2026 — la firma con codice SMS, se l'impresa l'ha preparata
+   per QUESTA versione (stessa impronta della fotografia) */
+async function cercaFirmaSms(sb, link) {
+  try {
+    const impronta = crypto.createHash('sha256').update(JSON.stringify(link.dati || {})).digest('hex');
+    const { data: fs } = await sb.from('gest_firme_sms').select('url_firma, stato, dati_hash')
+      .eq('preventivo_id', link.preventivo_id).eq('user_id', link.user_id)
+      .in('stato', ['WAIT_VALIDATION', 'WAIT_SIGN', 'WAIT_SIGNERS', 'WAIT_OTP'])
+      .order('creato_il', { ascending: false }).limit(1);
+    const f = fs && fs[0];
+    if (f && f.url_firma && f.dati_hash === impronta && /^https:\/\//.test(f.url_firma)) return f.url_firma;
+  } catch (e) { /* la tabella puo' non esserci ancora: si va avanti senza */ }
+  return null;
+}
+
 /* le foto dei capitolati: link firmati che durano due ore */
 async function firmaFoto(sb, dati, userId) {
   const caps = Array.isArray(dati.capitolati) ? dati.capitolati : [];
@@ -109,20 +128,7 @@ exports.handler = async (event) => {
         aperture: (link.aperture || 0) + 1
       }).eq('token', t);
 
-      // 8 nov 2026 — la firma con codice SMS, se l'impresa l'ha preparata
-      // per QUESTA versione (stessa impronta della fotografia)
-      let firmaSms = null;
-      if (!link.firmato_il) {
-        try {
-          const impronta = crypto.createHash('sha256').update(JSON.stringify(dati)).digest('hex');
-          const { data: fs } = await sb.from('gest_firme_sms').select('url_firma, stato, dati_hash')
-            .eq('preventivo_id', link.preventivo_id).eq('user_id', link.user_id)
-            .in('stato', ['WAIT_VALIDATION', 'WAIT_SIGN', 'WAIT_SIGNERS', 'WAIT_OTP'])
-            .order('creato_il', { ascending: false }).limit(1);
-          const f = fs && fs[0];
-          if (f && f.url_firma && f.dati_hash === impronta && /^https:\/\//.test(f.url_firma)) firmaSms = f.url_firma;
-        } catch (e) { /* la tabella puo' non esserci ancora: si va avanti senza */ }
-      }
+      const firmaSms = link.firmato_il ? null : await cercaFirmaSms(sb, link);
 
       return rispondi(200, Object.assign({}, dati, {
         capitolati,
@@ -143,13 +149,21 @@ exports.handler = async (event) => {
     if (!link) return rispondi(404, { error: 'Questo link non è più attivo.' });
     if (link.firmato_il) return rispondi(409, { error: 'Questo preventivo è già stato firmato.' });
 
-    const nome = String(corpo.nome || '').replace(/\s+/g, ' ').trim().slice(0, 120);
-    const firma = String(corpo.firma || '');
+    const unclic = corpo.unclic === true;
+    const pulito = v => String(v || '').replace(/\s+/g, ' ').trim().slice(0, 100);
+    const scritto = unclic ? pulito((link.dati || {}).cliente) : '';
+    let nome = scritto.length >= 3 ? scritto : pulito(corpo.nome);
+    const firma = unclic ? null : String(corpo.firma || '');
     if (nome.length < 3) return rispondi(400, { error: 'Scrivi il tuo nome e cognome.' });
-    if (require('./lib/niente-link')(nome)) return rispondi(400, { error: 'Scrivi solo nome e cognome, senza link.' });
+    if (scritto.length < 3 && require('./lib/niente-link')(nome)) return rispondi(400, { error: 'Scrivi solo nome e cognome, senza link.' });
     if (!corpo.accetto) return rispondi(400, { error: 'Spunta la casella per dire che accetti.' });
-    if (!FIRMA_OK.test(firma) || firma.length < 200) return rispondi(400, { error: 'Manca la firma: firma col dito nel riquadro.' });
-    if (firma.length > FIRMA_MAX) return rispondi(400, { error: 'La firma è troppo grande. Cancellala e rifalla.' });
+    if (unclic) {
+      if (await cercaFirmaSms(sb, link)) return rispondi(409, { error: 'Per questo documento serve la firma con codice SMS. Ricarica la pagina.' });
+      nome += ' (con un clic)';
+    } else {
+      if (!FIRMA_OK.test(firma) || firma.length < 200) return rispondi(400, { error: 'Manca la firma: firma col dito nel riquadro.' });
+      if (firma.length > FIRMA_MAX) return rispondi(400, { error: 'La firma è troppo grande. Cancellala e rifalla.' });
+    }
 
     const h = event.headers || {};
     const ip = String(h['x-nf-client-connection-ip'] || h['client-ip'] || (h['x-forwarded-for'] || '').split(',')[0] || '').trim().slice(0, 64) || null;
@@ -170,11 +184,12 @@ exports.handler = async (event) => {
       const a = u && u.user && u.user.email;
       const cosa = (d.includi_prev === false ? 'il capitolato' : (d.tipo === 'parcella' ? 'la parcella' : 'il preventivo'))
         + (d.numero ? ' n. ' + d.numero : '');
-      await mandaEmail(a, 'Il cliente ha firmato ' + cosa,
+      const fatta = unclic ? 'accettato' : 'firmato';
+      await mandaEmail(a, 'Il cliente ha ' + fatta + ' ' + cosa,
         '<div style="font-family:Arial,sans-serif;font-size:16px;color:#0f172a;max-width:560px">'
-        + '<p><b>' + esc(nome) + '</b> ha accettato e firmato ' + esc(cosa)
+        + '<p><b>' + esc(nome) + '</b> ha accettato' + (unclic ? ' ' : ' e firmato ') + esc(cosa)
         + (d.titolo ? ' — <b>' + esc(d.titolo) + '</b>' : '') + '.</p>'
-        + '<p style="color:#475569">Firmato il ' + esc(new Date(adesso).toLocaleString('it-IT', { timeZone: 'Europe/Rome', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })) + '.</p>'
+        + '<p style="color:#475569">' + (unclic ? 'Accettato' : 'Firmato') + ' il ' + esc(new Date(adesso).toLocaleString('it-IT', { timeZone: 'Europe/Rome', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })) + '.</p>'
         + '<p>Lo trovi nel gestionale: apri il preventivo e premi «Invia al cliente».</p>'
         + '<p><a href="https://trovaimpresa.com/login-impresa?redirect=gestionale" style="background:#0066ff;color:#fff;padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:700">Apri il gestionale</a></p>'
         + '</div>');

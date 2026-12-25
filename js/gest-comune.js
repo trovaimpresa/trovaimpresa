@@ -1024,7 +1024,7 @@
        «📋 Capitolato» (Preventivi, Computo, Chat con AI) lo regge il «ponte»
        qui sotto: al primo clic scarica il file e apre il capitolato. */
     "capitolato":{
-      src:"/js/gest-capitolato.js?v=e1ba184b26",
+      src:"/js/gest-capitolato.js?v=a5e5807266",
       fn:["renderCapitolati"],
       sezioni:["capitolati"]
     },

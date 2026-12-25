@@ -213,19 +213,22 @@
   function statoHtml(){
     var l=_inv.link;
     if(l.firmato_il){
-      return '<div class="aic-banda aic-banda--ok"><b>Firmato da '+esc(l.firma_nome||"")+'</b> il '+esc(oraIt(l.firmato_il))+'.'
+      var clic=conClic(l);
+      return '<div class="aic-banda aic-banda--ok"><b>'+(clic?'Accettato':'Firmato')+' da '+esc(l.firma_nome||"")+'</b> il '+esc(oraIt(l.firmato_il))+'.'
         +(l.firma_img?'<img src="'+esc(l.firma_img)+'" alt="Firma del cliente" style="display:block;max-width:220px;width:100%;margin-top:10px;background:#fff;border:1px solid var(--bordo);border-radius:8px">':'')
         +'</div>'
-        +(_inv.cambiato?'<div class="aic-banda aic-banda--attesa" style="margin-top:10px"><b>Hai cambiato il preventivo dopo la firma.</b> Il cliente ha firmato la versione di prima.'
+        +(_inv.cambiato?'<div class="aic-banda aic-banda--attesa" style="margin-top:10px"><b>Hai cambiato il preventivo dopo '+(clic?'il sì del cliente':'la firma')+'.</b> Il cliente ha '+(clic?'accettato':'firmato')+' la versione di prima.'
           +'<button type="button" class="aic-btn" data-action="inv-nuova">Manda la versione nuova</button>'
-          +'<div class="campo-aiuto">La firma si toglie e il cliente dovrà firmare di nuovo.</div></div>':'');
+          +'<div class="campo-aiuto">'+(clic?'Il sì si toglie e il cliente dovrà accettare di nuovo.':'La firma si toglie e il cliente dovrà firmare di nuovo.')+'</div></div>':'');
     }
     if(l.aperto_il){
       return '<div class="aic-banda aic-banda--attesa"><b>Il cliente l\'ha aperto</b> '
-        +esc(oraIt(l.ultimo_aperto||l.aperto_il))+(l.aperture>1?' ('+l.aperture+' volte)':'')+'. Non ha ancora firmato.</div>';
+        +esc(oraIt(l.ultimo_aperto||l.aperto_il))+(l.aperture>1?' ('+l.aperture+' volte)':'')+'. Non ha ancora accettato.</div>';
     }
     return '<div class="aic-banda">Non ancora aperto dal cliente.</div>';
   }
+  /* 25 dic 2026: accettato col tasto, senza firma (preventivo-cliente.js) */
+  function conClic(l){ return / \(con un clic\)$/.test(String((l&&l.firma_nome)||"")); }
   function oraIt(iso){
     var d=new Date(iso); if(isNaN(d.getTime())) return "";
     return fdate(d.toISOString().slice(0,10))+" alle "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
@@ -314,7 +317,7 @@
         +'<div style="font-weight:700;font-size:17px;margin-bottom:8px">Manda per email</div>'
         +'<div style="margin:4px 0"><b>A:</b> '+esc(a)+'</div>'
         +'<div style="margin:4px 0"><b>Allegato:</b> '+esc(mailNomeFile())+'</div>'
-        +'<div style="margin:4px 0"><b>Nel testo:</b> il link per '+(ruoloUtente==="professionista"?"vederla e firmarla":"vederlo e firmarlo")+' dal telefono</div>'
+        +'<div style="margin:4px 0"><b>Nel testo:</b> il link per '+(ruoloUtente==="professionista"?"vederla e accettarla":"vederlo e accettarlo")+' dal telefono</div>'
         +(r?'<div class="campo-aiuto" style="margin-top:6px">Se il cliente risponde, la risposta arriva a '+esc(r)+'.</div>':'')
         +'<div class="aic-fila" style="margin-top:12px">'
         +  '<button type="button" class="aic-btn" data-action="inv-mail-annulla"'+(s==="invio"?' disabled':'')+'>Annulla</button>'
@@ -403,11 +406,11 @@
     var p=_inv.p, d=_inv.link.dati||{}, nome=T(_inv.az.nome);
     var cosa=d.includi_prev===false?"il capitolato":((ruoloUtente==="professionista"?"la parcella":"il preventivo")+" n. "+(p.numero||""));
     var conCap=d.includi_prev!==false&&(d.capitolati||[]).length?" con il capitolato":"";
-    /* 19 nov 2026 — «la parcella … La trova qui, accettarla e firmarla» (era «Lo trova… accettarlo») */
+    /* 19 nov 2026 — «la parcella … La trova qui, accettarla» (25 dic: basta accettare, col tasto) */
     var fem=(d.includi_prev!==false&&ruoloUtente==="professionista"&&!conCap);
     var lo=fem?"la":"lo";
     return "Buongiorno, le mando "+cosa+(p.titolo?" «"+T(p.titolo)+"»":"")+conCap+". "+(fem?"La":"Lo")+" trova qui:\n"+invUrl()
-      +"\n\nSe va bene, può accettar"+lo+" e firmar"+lo+" direttamente dal telefono."+(nome?"\n\n"+nome:"");
+      +"\n\nSe va bene, può accettar"+lo+" direttamente dal telefono."+(nome?"\n\n"+nome:"");
   }
 
   async function cambiaScelta(k,acceso){
@@ -421,7 +424,7 @@
   }
 
   async function versioneNuova(){
-    if(!(await gconfirm("Mandare la versione nuova? La firma del cliente si toglie e dovrà firmare di nuovo."))) return;
+    if(!(await gconfirm(conClic(_inv.link)?"Mandare la versione nuova? Il sì del cliente si toglie e dovrà accettare di nuovo.":"Mandare la versione nuova? La firma del cliente si toglie e dovrà firmare di nuovo."))) return;
     var up=await sb.from("gest_preventivi_link").update({firmato_il:null,dati:fotografia()})
       .eq("preventivo_id",_inv.p.id).eq("user_id",sbUid).select("*");
     if(up.error||!up.data||!up.data.length){ toast("Non aggiornato: "+((up.error&&up.error.message)||"riprova")); return; }
@@ -442,7 +445,7 @@
       +'<style>body{font-family:Arial,sans-serif;text-align:center;padding:40px;color:#0f172a}h1{font-size:28px;margin:0 0 8px}p{font-size:18px;margin:6px 0}img{width:320px;height:320px;margin:24px auto;display:block}</style></head><body>'
       +(nome?'<h1>'+e(nome)+'</h1>':'')
       +'<p>'+e((ruoloUtente==="professionista"?"Parcella":"Preventivo")+" n. "+(p.numero||"")+(p.titolo?" — "+p.titolo:""))+'</p>'
-      +'<img src="'+src+'" alt="QR"><p><b>Inquadra col telefono</b> per vedere e firmare.</p>'
+      +'<img src="'+src+'" alt="QR"><p><b>Inquadra col telefono</b> per vedere e accettare.</p>'
       +'<script>window.onload=function(){window.print();}<\/script></body></html>');
     w.document.close();
   }
@@ -481,7 +484,7 @@
 
     /* il link e' firmato (col dito, o con l'SMS della versione di adesso): niente da chiedere */
     if(l&&l.firmato_il){
-      return '<div class="sh-b">'+tit+(fattaHtml||'<div class="campo-aiuto" style="font-size:15px">Il cliente ha già firmato col dito. Se cambi il preventivo e mandi la versione nuova, puoi chiedergli la firma con SMS.</div>')+'</div>';
+      return '<div class="sh-b">'+tit+(fattaHtml||'<div class="campo-aiuto" style="font-size:15px">Il cliente ha già '+(conClic(l)?'accettato con un clic':'firmato col dito')+'. Se cambi il preventivo e mandi la versione nuova, puoi chiedergli la firma con SMS.</div>')+'</div>';
     }
     var sotto=fatta?'<div class="campo-aiuto" style="font-size:15px;margin-top:12px">Questa firma è della versione di prima. Per la versione nuova:</div>':'';
 

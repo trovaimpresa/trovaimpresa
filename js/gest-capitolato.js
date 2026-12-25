@@ -992,7 +992,7 @@
   function stessoTesto(a,b){ return JSON.stringify(inOrdine(a||{capitolati:[]}))===JSON.stringify(inOrdine(b||{capitolati:[]})); }
   async function caricaVersioni(id){
     var r=await sb.from("gest_capitolato_versioni").select("id,capitolato,creato_il").eq("preventivo_id",id).eq("user_id",sbUid).order("creato_il",{ascending:false}).limit(30);
-    var l=await sb.from("gest_preventivi_link").select("firmato_il,aggiornato_il,creato_il").eq("preventivo_id",id).maybeSingle();
+    var l=await sb.from("gest_preventivi_link").select("firmato_il,firma_nome,aggiornato_il,creato_il").eq("preventivo_id",id).maybeSingle();
     if(String(_stato.id)!==String(id)) return;
     _stato.ver=(r&&!r.error&&r.data)||[];
     _stato.link=(l&&!l.error&&l.data)||null;
@@ -1023,7 +1023,7 @@
        si allarga l'inizio di 15 secondi. Si salva «Invia al cliente» subito dopo il Salva. */
     var a=dal?new Date(dal).getTime()-15000:0, b=al?new Date(al).getTime()-15000:Infinity;
     var dentro=function(x){ if(!x) return false; var t=new Date(x).getTime(); return t>=a&&t<b; };
-    if(dentro(L.firmato_il)) return '<span class="aic-pill aic-pill--ok" style="margin-left:6px">Firmata dal cliente</span>';
+    if(dentro(L.firmato_il)) return '<span class="aic-pill aic-pill--ok" style="margin-left:6px">'+(/ \(con un clic\)$/.test(L.firma_nome||"")?"Accettata":"Firmata")+' dal cliente</span>';
     if(dentro(L.aggiornato_il)) return '<span class="aic-pill aic-pill--attesa" style="margin-left:6px">Mandata al cliente</span>';
     return "";
   }
