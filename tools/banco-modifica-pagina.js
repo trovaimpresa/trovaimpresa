@@ -137,6 +137,12 @@ const FILE = { impresa: 'impresa', artigiano: 'artigiano', professionista: 'prof
       const f = scheda(p), art = () => f.locator('#foto-lavori-grid article h3').allInnerTexts(), DB = () => p.evaluate(() => __db()), scr = () => p.evaluate(() => __chiamate.filter(c => c[1] !== 'profilo').length);
       ok(t + 'testi >= 14px', await p.evaluate(() => [...document.querySelectorAll('.pan *')].filter(e => e.offsetParent && [...e.childNodes].some(c => c.nodeType === 3 && c.textContent.trim())).every(e => parseFloat(getComputedStyle(e).fontSize) >= 14)));
       ok(t + 'pubblica spento', await p.locator('#pubblica').isDisabled());
+      /* 25 dic 2026: «Vetro liquido» e 48 colori (se ne vedono 16) */
+      await vai('stile'); const vt = () => f.evaluate(() => document.body.classList.contains('sn-vetro')); ok(t + 'di base niente vetro', !(await vt()) && await on.locator('[data-k=bordi][data-x=con]').getAttribute('aria-pressed') === 'true');
+      await on.locator('[data-k=bordi][data-x=vetro]').click(); await p.waitForTimeout(500); ok(t + 'vetro liquido nella scheda', await vt()); ok(t + 'P. IVA leggibile sul vetro', await f.evaluate(() => [...document.querySelectorAll('.hero-badges .hb')].filter(e => e.offsetParent).every(e => getComputedStyle(e).color !== getComputedStyle(e).backgroundColor)));
+      await on.locator('[data-k=bordi][data-x=con]').click(); await p.waitForTimeout(500); ok(t + 'e si toglie', !(await vt()));
+      await vai('colore'); ok(t + '16 colori in vista', await on.locator('.cl').count() === 16); await on.locator('[data-tutti]').click(); ok(t + '48 aperti', await on.locator('.cl').count() === 48 && await p.evaluate(() => Object.keys(SITO_COLORI).length) === 48);
+      const pr = await on.locator('.cl[aria-pressed=true]').getAttribute('data-x'); await on.locator('.cl[data-x=perla]').click(); await on.locator('[data-tutti]').click(); ok(t + 'il colore scelto resta in vista', await on.locator('.cl').count() === 16 && await on.locator('.cl[data-x=perla][aria-pressed=true]').isVisible()); await on.locator('.cl[data-x=' + pr + ']').click();
       await vai('foto'); ok(t + 'foto: anche la nascosta e quella vuota', await on.locator('.lv').count() === 4); ok(t + 'il cliente ne vede 2', (await art()).join() === 'Bagno completo,Tetto rifatto', await art());
       ok(t + 'una sola «Prima foto»', await on.locator('b.st').count() === 1);
       await on.locator('[data-a="prima:1"]').click(); await p.waitForTimeout(500); ok(t + 'per prima in anteprima', (await art())[0] === 'Tetto rifatto', await art());

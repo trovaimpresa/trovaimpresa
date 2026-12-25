@@ -37,6 +37,7 @@
   };
 
   /* ------------------------------------------------------------ stile */
+  var tuttiColori = false;   /* «Vedi tutti i colori» aperto? */
   var CSS = '' +
   '#sec-sito-web .sw-duo{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(420px,1fr);gap:26px;align-items:start}' +
   '#sec-sito-web .sw-domande{display:flex;flex-direction:column;gap:18px}' +
@@ -120,6 +121,8 @@
   '#sec-sito-web .sw-pd-add{width:100%;margin-top:12px;padding:14px;border:2px dashed #0066ff;border-radius:12px;background:#f4f8ff;color:#0066ff;font:inherit;font-size:17px;font-weight:800;cursor:pointer}' +
   '#sec-sito-web .sw-conta{margin-top:10px;font-size:15px;font-weight:700;color:#3f4652}' +
   '#sec-sito-web .sw-colori{display:grid;grid-template-columns:repeat(8,1fr);gap:12px}#sec-sito-web .sw-colori.sei{grid-template-columns:repeat(6,1fr)}' +
+  '#sec-sito-web .sw-colori.pochi button:nth-child(n+9),#sec-sito-web .sw-colori.sei.pochi button:nth-child(n+7){display:none}' +
+  '#sec-sito-web .sw-tutti{display:block;margin:16px auto 4px;min-height:48px;font:inherit;font-size:17px;font-weight:800;color:#0066ff;background:#fff;border:2px solid #0066ff;border-radius:12px;padding:10px 26px;cursor:pointer}#sec-sito-web .sw-tutti:hover{background:#0066ff;color:#fff}' +
   /* 11 dic 2026 (idea 2): «Com'e' la tua impresa?» sopra i colori */
   '#sec-sito-web .sw-stili{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:6px}' +
   '#sec-sito-web .sw-stili button{border:2px solid #d6dde7;border-radius:14px;padding:8px 8px 12px;cursor:pointer;background:#fff;font:inherit;font-size:17px;font-weight:800;color:#0a2a4d;text-align:center}' +
@@ -515,7 +518,9 @@
   ' #sec-sito-web .sw-d{padding:18px 16px}' +
   ' #sec-sito-web .sw-d-tit{font-size:18px}' +
   ' #sec-sito-web .sw-piani{grid-template-columns:1fr;gap:22px}' +
-  ' #sec-sito-web .sw-colori,#sec-sito-web .sw-colori.sei{grid-template-columns:repeat(4,1fr)}' +
+  ' #sec-sito-web .sw-colori,#sec-sito-web .sw-colori.sei{grid-template-columns:repeat(3,minmax(0,1fr))}' +
+  ' #sec-sito-web .sw-colori.pochi button:nth-child(n+7){display:none}' +
+  ' #sec-sito-web .sw-tutti{width:100%}' +
   ' #sec-sito-web .sw-stili{grid-template-columns:repeat(2,minmax(0,1fr))}' +
   ' #sec-sito-web .sw-car{grid-template-columns:repeat(2,1fr)}' +
   ' #sec-sito-web .sw-mio-tit{flex:1 1 100%}' +
@@ -651,7 +656,7 @@
           '<div class="sw-sotto" style="margin-top:4px">Com\'è la tua impresa?</div><div class="sw-stili" id="sw-stili"></div>' +
           '<div class="sw-sotto">Oppure scegli tu il colore</div>' +
           '<div class="sw-colori" id="sw-colori"></div>' +
-          '<div class="sw-sotto">Pastello</div><div class="sw-colori sei" id="sw-pastello"></div>' +
+          '<div class="sw-sotto">Pastello</div><div class="sw-colori sei" id="sw-pastello"></div><button type="button" class="sw-tutti" id="sw-tutti"></button>' +
           '<div class="sw-mio" id="sw-mio"></div>' +
           '<div class="sw-sotto">Lo stile</div><div class="sw-rit" id="sw-rit-bordi"></div>' +   /* 25 dic 2026: prima «Card e pulsanti», in fondo */
           '<div class="sw-sotto">La scrittura dei titoli</div><div class="sw-car" id="sw-car"></div>' +
@@ -1475,9 +1480,14 @@
     var unColore = function (k) {
       return '<button type="button" class="sw-col' + (k === S.colore ? ' on' : '') + '" data-c="' + k + '"><i style="background:linear-gradient(90deg,' + C[k].c1 + ' 65%,' + C[k].c2 + ' 65%)"></i>' + C[k].nome + '</button>';
     };
-    var past = function (k) { return !!C[k].pastello; };
-    $('sw-colori').innerHTML = Object.keys(C).filter(function (k) { return !past(k); }).map(unColore).join('');
-    $('sw-pastello').innerHTML = Object.keys(C).filter(past).map(unColore).join('');
+    /* si vedono i primi 8 + 6 (telefono 6 + 6), poi «Vedi tutti i colori» */
+    var inFila = function (p) { return window.sitoColoriInFila(p, S.colore, tuttiColori, 6).map(unColore).join(''); };
+    $('sw-colori').innerHTML = inFila(false);
+    $('sw-pastello').innerHTML = inFila(true);
+    ['sw-colori', 'sw-pastello'].forEach(function (id) { $(id).classList.toggle('pochi', !tuttiColori); });
+    $('sw-tutti').textContent = tuttiColori ? 'Vedi meno colori' : 'Vedi tutti i colori (' + Object.keys(C).length + ')';
+    $('sw-tutti').setAttribute('aria-expanded', tuttiColori ? 'true' : 'false');
+    $('sw-tutti').onclick = function () { tuttiColori = !tuttiColori; disegna(); };
     document.querySelectorAll('#sw-colori button,#sw-pastello button').forEach(function (b) { b.onclick = function () { S.colore = b.dataset.c; disegna(); }; });
     disegnaMio();
     /* scrittura: si carica una volta sola la pagina dei caratteri, poi si mostra la parola d'esempio */

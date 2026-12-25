@@ -23,6 +23,15 @@
     prugna:   { nome: 'Prugna',   c1: '#4a2545', c2: '#e0a43a' },
     mare:     { nome: 'Mare',     c1: '#0e5e63', c2: '#f2a541' },
     cantiere: { nome: 'Cantiere', c1: '#1d1d1d', c2: '#f5c400' },
+    /* 25 dic 2026 (secondo giro): altri 8 colori forti e 12 pastello, stesse regole di contrasto */
+    cobalto:  { nome: 'Cobalto', c1: '#1746a2', c2: '#ffb52e' },
+    viola:    { nome: 'Viola', c1: '#4b2a8c', c2: '#ff9f5a' },
+    fucsia:   { nome: 'Fucsia', c1: '#8e1f5c', c2: '#ffa9c4' },
+    rubino:   { nome: 'Rubino', c1: '#9b1c31', c2: '#f2c9a1' },
+    smeraldo: { nome: 'Smeraldo', c1: '#0b6b4b', c2: '#f4c542' },
+    ghiaccio: { nome: 'Ghiaccio', c1: '#12395b', c2: '#8fd6f5' },
+    lime:     { nome: 'Lime', c1: '#1e2a22', c2: '#a8e05f' },
+    fuoco:    { nome: 'Fuoco', c1: '#2a1a1a', c2: '#ff6a4a' },
     /* 25 dic 2026: 12 colori pastello (idea di Alex, foto approvate). c1 regge le scritte
        bianche (contrasto >= 5,7); c2 e' chiaro: non si usa MAI come scritta su bianco.
        ⚠️ COPIA in netlify/functions/sito-immagine.mjs */
@@ -37,7 +46,19 @@
     menta:    { nome: 'Menta', c1: '#2f6f66', c2: '#b5e3d3', pastello: true },
     salvia:   { nome: 'Salvia', c1: '#4f6b57', c2: '#c5dbc3', pastello: true },
     burro:    { nome: 'Burro', c1: '#7a6128', c2: '#f5e0a3', pastello: true },
-    tortora:  { nome: 'Tortora', c1: '#6e5d55', c2: '#dfd0c4', pastello: true }
+    tortora:  { nome: 'Tortora', c1: '#6e5d55', c2: '#dfd0c4', pastello: true },
+    confetto: { nome: 'Confetto', c1: '#9c3f6d', c2: '#f9c6dd', pastello: true },
+    malva:    { nome: 'Malva', c1: '#6f4a68', c2: '#dcc3d8', pastello: true },
+    lilla:    { nome: 'Lilla', c1: '#6a4fa3', c2: '#ddd0fa', pastello: true },
+    pervinca: { nome: 'Pervinca', c1: '#4a55a0', c2: '#c8cff7', pastello: true },
+    cielo:    { nome: 'Cielo', c1: '#1f6798', c2: '#bfe3fb', pastello: true },
+    turchese: { nome: 'Turchese', c1: '#006d77', c2: '#86e3ea', pastello: true },
+    pistacchio: { nome: 'Pistacchio', c1: '#55692a', c2: '#d6e6a8', pastello: true },
+    limone:   { nome: 'Limone', c1: '#6d600f', c2: '#f8efa0', pastello: true },
+    albicocca: { nome: 'Albicocca', c1: '#96521a', c2: '#ffd9a0', pastello: true },
+    caramello: { nome: 'Caramello', c1: '#7f4d1c', c2: '#e9c08c', pastello: true },
+    sabbia:   { nome: 'Sabbia', c1: '#77603c', c2: '#ecdcbb', pastello: true },
+    perla:    { nome: 'Perla', c1: '#565f6b', c2: '#d8dee6', pastello: true }
   };
   /* 6 dic 2026: 4 scritture, file in /fonts (niente Google). Si sceglie in siti_imprese.aspetto.carattere */
   window.SITO_CARATTERI = {
@@ -92,6 +113,17 @@
   };
   window.SITO_MIO_DEF = { c1: '#0a2a4d', c2: '#e8733a' };
   /* il colore vero del sito: uno dei 16, oppure quello scelto a mano */
+  /* 25 dic 2026: 48 colori riempivano la pagina. Si vedono i primi, poi «Vedi tutti i colori».
+     In fila per Studio Web e «Modifica la tua pagina»: prima questi, poi gli altri; il colore scelto,
+     se resterebbe nascosto, passa all'ultimo posto in vista (quanti = quanti se ne vedono). */
+  var PRIMI = ['blu', 'rosso', 'verde', 'cantiere', 'azzurro', 'viola', 'fucsia', 'terra', 'rosa', 'lavanda', 'polvere', 'menta', 'burro', 'pesca', 'cielo', 'corallo'];
+  window.sitoColoriInFila = function (pastello, scelto, tutti, quanti) {
+    var C = window.SITO_COLORI, l = Object.keys(C).filter(function (k) { return !!C[k].pastello === pastello; });
+    l = PRIMI.filter(function (k) { return l.indexOf(k) >= 0; }).concat(l.filter(function (k) { return PRIMI.indexOf(k) < 0; }));
+    var n = l.indexOf(scelto);
+    if (!tutti && n >= quanti) { l.splice(n, 1); l.splice(quanti - 1, 0, scelto); }
+    return l;
+  };
   window.sitoColore = function (colore, aspetto) {
     if (colore === 'mio') {
       var m = (aspetto && aspetto.mio) || {}, c1 = window.sitoScurisci(m.c1), c2 = esa(m.c2);

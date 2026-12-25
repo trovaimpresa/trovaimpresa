@@ -5,7 +5,7 @@
    gli stessi di prima, solo spostati: qui non si rifa' niente di loro.
 
    Le scelte dell'impresa stanno in imprese.personalizzazione.scheda:
-     { colore, car, alto:'foto'|'meta'|'colore', frase,
+     { colore, car, bordi:'con'|'vetro', alto:'foto'|'meta'|'colore', frase,
        sez:[['lavori',1],...], prima:{ <id foto>: url } }
    Chi non ha scelto niente ha la scheda gia' bella coi suoi dati.
    ⛔ Le recensioni si possono spostare ma NON nascondere: servono al cliente.
@@ -140,6 +140,7 @@
     b.style.setProperty('--ft', F.tit); b.style.setProperty('--fp', F.peso);
     var f = $('sn-font'); if (!f) { f = document.createElement('style'); f.id = 'sn-font'; document.head.appendChild(f); }
     var css = window.sitoCaratteriCss(window.SITO_CARATTERI[S.car] ? S.car : 'moderno'); if (f.textContent !== css) f.textContent = css;
+    b.classList.toggle('sn-vetro', S.bordi === 'vetro');
     var n = $('profile-name'); ['font-family', 'color'].forEach(function (p) { n.style.removeProperty(p); });
     var fr = $('sn-frase'); if (fr) { fr.textContent = String(S.frase || '').slice(0, 90); fr.hidden = !fr.textContent; }
     /* senza logo: le iniziali, coi colori scelti */

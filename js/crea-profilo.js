@@ -21,7 +21,7 @@
   function $(id) { return document.getElementById(id); }
   function sfondo(u) { return u ? "background-image:url('" + esc(String(u).replace(/['\\\n]/g, encodeURIComponent)) + "')" : ''; }
 
-  var uid = null, D = null, S = {}, L = [], PZ = [], VI = [], pzMossi = false, tab = 'stile', sporco = false, inCorso = 0, salvo = false, pronta = false;
+  var uid = null, D = null, S = {}, L = [], PZ = [], VI = [], pzMossi = false, tab = 'stile', sporco = false, inCorso = 0, salvo = false, pronta = false, tuttiColori = false;
   /* ---- 22 dic 2026 — EMILIA SCRIVE I TESTI ----
      Nata dal «Scrivimelo tu» di Studio Web (js/sito-web-pannello.js): stessa proposta sotto il campo,
      stessi pulsanti. Emilia PROPONE e basta: nel campo entra con «Usa questo», online con «Pubblica».
@@ -158,8 +158,12 @@
   function pannello() {
     var prima = L.filter(sivede)[0], C = coloreOra(), car = window.SITO_CARATTERI[S.car] ? S.car : 'moderno', sez = window.snSezioni(S.sez), alto = S.alto || 'foto', noColore = !window.SITO_COLORI[S.colore] && !(D.personalizzazione || {}).colore_header;
     var H = {
-      stile: '<div class="gr g4 sc">' + window.SITO_STILI.map(function (s) { var c = window.SITO_COLORI[s.colore], f = window.SITO_CARATTERI[s.carattere]; return '<button type="button" class="op" data-st="' + s.k + '" aria-pressed="' + (S.colore === s.colore && S.car === s.carattere) + '"><div class="m" style="background:' + c.c1 + ';color:#fff;font-family:' + f.tit + ';font-weight:' + f.peso + '">Abc<i style="background:' + c.c2 + '"></i></div>' + esc(s.nome) + '</button>'; }).join('') + '</div>',
-      colore: [false, true].map(function (past) { return (past ? '<b class="et2">Pastello</b>' : '') + '<div class="gr g8">' + Object.keys(window.SITO_COLORI).filter(function (k) { return !!window.SITO_COLORI[k].pastello === past; }).map(function (k) { var c = window.SITO_COLORI[k]; return '<button type="button" class="cl" data-k="colore" data-x="' + k + '" title="' + c.nome + '" aria-label="' + c.nome + '" aria-pressed="' + (S.colore === k || (noColore && k === 'blu')) + '" style="background:linear-gradient(135deg,' + c.c1 + ' 62%,' + c.c2 + ' 62%)"></button>'; }).join('') + '</div>'; }).join(''),
+      stile: '<div class="gr g4 sc">' + window.SITO_STILI.map(function (s) { var c = window.SITO_COLORI[s.colore], f = window.SITO_CARATTERI[s.carattere]; return '<button type="button" class="op" data-st="' + s.k + '" aria-pressed="' + (S.colore === s.colore && S.car === s.carattere) + '"><div class="m" style="background:' + c.c1 + ';color:#fff;font-family:' + f.tit + ';font-weight:' + f.peso + '">Abc<i style="background:' + c.c2 + '"></i></div>' + esc(s.nome) + '</button>'; }).join('') + '</div>' +
+        /* 25 dic 2026: lo stesso «Vetro liquido» di Studio Web (body.sn-vetro in css/scheda-nuova.css) */
+        '<b class="et2">L’effetto</b><div class="gr g2">' + op('bordi', 'con', '<div class="m ve" style="background:' + C.c1 + '"><b style="background:#fff;color:' + C.c1 + '">Abc</b></div>', 'Normale', S.bordi === 'vetro' ? 'vetro' : 'con') +
+        op('bordi', 'vetro', '<div class="m ve liq" style="--a:' + C.c1 + ';--b:' + C.c2 + '"><b style="color:' + C.c1 + '">Abc</b></div>', 'Vetro liquido', S.bordi) + '</div>',
+      colore: [false, true].map(function (past) { return (past ? '<b class="et2">Pastello</b>' : '') + '<div class="gr g8">' + window.sitoColoriInFila(past, S.colore, tuttiColori, 8).slice(0, tuttiColori ? 99 : 8).map(function (k) { var c = window.SITO_COLORI[k]; return '<button type="button" class="cl" data-k="colore" data-x="' + k + '" title="' + c.nome + '" aria-label="' + c.nome + '" aria-pressed="' + (S.colore === k || (noColore && k === 'blu')) + '" style="background:linear-gradient(135deg,' + c.c1 + ' 62%,' + c.c2 + ' 62%)"></button>'; }).join('') + '</div>'; }).join('') +
+        '<button type="button" class="tutti" data-tutti="1" aria-expanded="' + tuttiColori + '">' + (tuttiColori ? 'Vedi meno colori' : 'Vedi tutti i colori (' + Object.keys(window.SITO_COLORI).length + ')') + '</button>',
       car: '<div class="gr g4 sc">' + Object.keys(window.SITO_CARATTERI).map(function (k) { var f = window.SITO_CARATTERI[k]; return op('car', k, '<div class="m" style="background:#e7eef8;color:#0a2a4d;font-size:30px;font-family:' + f.tit + ';font-weight:' + f.peso + '">Casa</div>', f.nome, car); }).join('') + '</div>',
       alto: '<div class="gr g3 sc">' + [['foto', 'Foto grande', 'linear-gradient(#7fb0d0 58%,' + C.c1 + ' 58%)'], ['meta', 'Foto a metà', 'linear-gradient(90deg,' + C.c1 + ' 50%,#7fb0d0 50%)'], ['colore', 'Solo colore', C.c1]].map(function (a) { return op('alto', a[0], '<div class="m" style="background:' + a[2] + '"></div>', a[1], alto); }).join('') + '</div>',
       foto: '<div class="cima">' + cima('cop') + cima('logo') + '</div><b class="et2">I tuoi lavori</b>' +
@@ -202,6 +206,7 @@
     if (b.id === 'pubblica') { pubblica(); return; }
     if (d.em) { var k = b.closest('[data-emk]').dataset.emk; if (d.em === 'si') emUsa(k); else if (d.em === 'no') { delete EM[k]; disegnaEm({ k: k }); } else emChiedi(k, d.em === 'altra'); return; }
     if (d.sp != null) { sposta(d.sp); return; }
+    if (d.tutti) { tuttiColori = !tuttiColori; pannello(); return; }
     if (d.tab) { tab = d.tab; SP = null; pannello(); $('gg').querySelector('.g.on').scrollTop = 0; $('pan').scrollTop = 0; if (parte()) manda(parte()); centra(); return; }
     if (d.a) { fai(d.a.split(':')[0], +d.a.split(':')[1]); return; }
     var vai = 'su';

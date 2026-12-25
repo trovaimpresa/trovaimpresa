@@ -124,3 +124,34 @@ body.sn{background:#fff !important;font-size:18px;--sc:color-mix(in srgb,var(--c
 /* dentro «Crea il tuo profilo»: solo la scheda, niente finestre sopra */
 .sn-crea nav,.sn-crea .tbm,.sn-crea #ti-video-promo,.sn-crea footer,.sn-crea #em-bolla,.sn-crea #em-nome,.sn-crea #em-box,.sn-crea #cookie-banner,.sn-crea #ti-app-invito,.sn-crea .cta-bar-mobile,.sn-crea .cnv-fascia,.sn-crea a.pub-link{display:none !important}
 @media(prefers-reduced-motion:reduce){.sn *{transition:none !important}}
+
+/* 25 dic 2026 — «VETRO LIQUIDO» (personalizzazione.scheda.bordi = 'vetro'), come nei siti Studio Web (body.vetro in sito.html).
+   Tutto da --c1/--c2. backdrop-filter SOLO sul riquadro in alto: su tutte le parti il telefono rallenta. */
+body.sn-vetro{--v1:color-mix(in srgb,var(--c1) 26%,#fff);--v2:color-mix(in srgb,var(--c2) 30%,#fff);
+ --vlu:inset 0 2px 1px #fff,0 16px 38px color-mix(in srgb,var(--c1) 20%,transparent);--vg:28px;--vr:32px}
+@supports (color:oklch(from red l c h)){body.sn-vetro{--v1:oklch(from var(--c1) .85 min(c * .8, .06) h);--v2:oklch(from var(--c2) .91 min(c * .5, .07) h)}}
+.sn-vetro .hero{color:#1a1a1a;overflow:hidden;background:radial-gradient(60% 90% at 96% 100%,var(--v2),transparent 72%),radial-gradient(60% 90% at 2% 70%,color-mix(in srgb,var(--c1) 46%,transparent),transparent 74%),var(--v1) !important}
+.sn-vetro .hero .hero-riga,.sn-vetro .hero.ha-mestieri .hero-riga{position:relative;z-index:2;margin:var(--vg);padding:28px 34px;border-radius:var(--vr);background:linear-gradient(135deg,rgba(255,255,255,.9),rgba(255,255,255,.74));border:1.5px solid #fff;box-shadow:var(--vlu);-webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%)}
+.sn-vetro.sn-foto .hero.sn-cop .hero-riga{margin-top:-64px}
+.sn-vetro.sn-meta .hero.sn-cop .hero-riga{padding:36px;align-self:center}
+.sn-vetro.sn-colore .hero .hero-riga{padding:44px 34px}
+.sn-vetro .hero .hero-nome{color:var(--c1) !important}
+.sn-vetro .hero .hero-loc,.sn-vetro .hero .hero-num .hn-l,.sn-vetro .hero .hero-num .hn-n{color:#1a1a1a !important}
+.sn-vetro .hero .hero-num .hn-i,.sn-vetro .hero .hero-num .hn-i svg,.sn-vetro .hero .hero-loc svg{color:var(--c1) !important}
+.sn-vetro .hero .hero-badges .hb{background:#fff !important;color:var(--c1) !important;border-color:#fff !important;text-shadow:none}
+.sn-vetro .hero .hero-cbtn,.sn-vetro .hero .hero-sito{background:#fff;border:1.5px solid #fff;box-shadow:0 8px 20px color-mix(in srgb,var(--c1) 18%,transparent)}
+.sn-vetro .sn-cta,.sn-vetro .hero .hero-cbtn{border-radius:999px}
+.sn-vetro .main-layout{background:radial-gradient(760px 620px at 0 14%,var(--v1),transparent 74%),radial-gradient(760px 620px at 100% 38%,var(--v2),transparent 74%),radial-gradient(760px 620px at 0 64%,var(--v1),transparent 74%),radial-gradient(760px 620px at 100% 90%,var(--v2),transparent 74%),#f4f7fb}
+.sn-vetro .main-layout .col-sinistra{padding:var(--vg)}
+.sn-vetro .main-layout .card,.sn-vetro .main-layout .contacts-card,.sn-vetro .main-layout .card.sn-pari,.sn-vetro .main-layout .contacts-card.sn-pari{background:linear-gradient(135deg,rgba(255,255,255,.88),rgba(255,255,255,.56)) !important;border:1.5px solid #fff !important;border-radius:var(--vr) !important;box-shadow:var(--vlu) !important;margin:0 0 24px !important}
+.sn-vetro .main-layout #rec-altri{background:none !important;border:0 !important;box-shadow:none !important;margin:0 !important}
+.sn-vetro .sn-f,.sn-vetro .sn-pd{border-radius:22px}
+.sn-vetro .sn-fine{border-radius:var(--vr);background:linear-gradient(135deg,var(--c1),color-mix(in srgb,var(--c1) 78%,var(--c2)))}
+.sn-vetro .sn-fine h2{color:#fff}
+@media(prefers-reduced-transparency:reduce){.sn-vetro .hero .hero-riga,.sn-vetro .main-layout .card,.sn-vetro .main-layout .contacts-card{background:#fff !important}}
+@media(max-width:768px){
+ body.sn-vetro{--vg:12px;--vr:26px}
+ .sn-vetro .hero .hero-riga,.sn-vetro .hero.ha-mestieri .hero-riga,.sn-vetro.sn-meta .hero.sn-cop .hero-riga,.sn-vetro.sn-colore .hero .hero-riga{padding:18px !important}
+ .sn-vetro.sn-foto .hero.sn-cop .hero-riga,.sn-vetro.sn-meta .hero.sn-cop .hero-riga{margin-top:-34px}
+ .sn-vetro .main-layout .card,.sn-vetro .main-layout .contacts-card{margin-bottom:14px !important;padding:26px 18px !important}
+}

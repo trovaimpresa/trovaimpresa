@@ -112,7 +112,9 @@
      Su bianco non si legge: scritte e icone passano al colore principale. */
   function leggibile(c1, c2) {
     var h = String(c2).replace('#', '');
-    return Math.min.apply(null, [0, 2, 4].map(function (i) { return parseInt(h.substr(i, 2), 16); })) >= 144 ? c1 : c2;
+    var v = [0, 2, 4].map(function (i) { return parseInt(h.substr(i, 2), 16); });
+    var L = v.reduce(function (t, x, i) { x /= 255; return t + [0.2126, 0.7152, 0.0722][i] * (x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4)); }, 0);
+    return Math.min.apply(null, v) >= 144 || L >= 0.5 ? c1 : c2;   /* anche i colori vivi troppo chiari (lime, ghiaccio, giallo) */
   }
   window.sitoLogoSvg = function (o) {
     var c1 = o.c1 || '#0a2a4d', c2 = o.c2 || '#e8733a', cs = o.testo ? c2 : leggibile(c1, c2);

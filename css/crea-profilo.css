@@ -23,6 +23,12 @@ svg.i{width:1.25em;height:1.25em;fill:none;stroke:currentColor;stroke-width:1.8;
 .op[aria-pressed=true]{border-color:#0a2a4d;box-shadow:0 0 0 2px #0a2a4d}
 .op .m{height:82px;border-radius:9px;margin-bottom:7px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;font-size:25px;line-height:1;overflow:hidden}
 .op .m i{display:block;width:44px;height:9px;border-radius:9px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.gr + .et2{margin-top:24px}
+.m.ve b{font-size:24px;padding:12px 26px;border-radius:9px}
+.m.ve.liq{background:radial-gradient(70% 90% at 100% 0,var(--b),transparent 72%),radial-gradient(80% 110% at 0 100%,var(--a),transparent 76%),#dfe8f4}
+.m.ve.liq b{border-radius:999px;background:linear-gradient(135deg,rgba(255,255,255,.92),rgba(255,255,255,.66));border:1.5px solid #fff;box-shadow:0 6px 16px rgba(10,42,77,.22)}
+.tutti{display:block;width:100%;min-height:50px;margin-top:20px;border:2px solid #0a2a4d;border-radius:12px;background:#fff;color:#0a2a4d;font-size:18px;font-weight:800}
+.tutti:hover{background:#0a2a4d;color:#fff}
 .cl{aspect-ratio:1;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #d6dde7;width:100%}
 .cl[aria-pressed=true]{box-shadow:0 0 0 4px #0a2a4d}
 .fld{display:block;font-size:17px;font-weight:700;margin-bottom:14px}
