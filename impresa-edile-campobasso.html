@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://trovaimpresa.com/impresa-edile-campobasso">
+<!-- 20 dic 2026: una sola impresa. La stessa impresa stava gia' sulla pagina
+     citta' e su altre pagine mestiere: Google le vedeva come copie e le
+     scartava tutte («scansionata, ma non indicizzata»). La pagina resta per
+     chi ci arriva dal sito; torna su Google da sola con la seconda impresa. -->
+<meta name="robots" content="noindex, follow">
+<title>Impresa edile a Campobasso: prezzi 2026 e imprese | TrovaImpresa</title>
+<meta name="description" content="Impresa edile a Campobasso: da 400 a 1.800 €/mq, quando serve e cosa chiedere. Confronta i profili della zona e chiedi un preventivo.">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<style>
+  :root { --verde:#0066ff; --arancio:#e8733a; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'DM Sans',sans-serif; background:#f4f6f9; color:#1a1a1a; }
+  nav { background:white; padding:14px 24px; box-shadow:0 2px 12px rgba(0,0,0,0.06); display:flex; align-items:center; }
+  /* 21 set 2026 — il logo VERO al posto della scritta "TrovaImpresa".
+     Qui prima c'era solo testo: proprio su queste pagine, che sono quelle
+     che la gente trova da Google, il marchio non si vedeva mai. */
+  .nav-logo { text-decoration:none; display:flex; align-items:center; }
+  .nav-logo img { height:52px; width:auto; display:block; }
+  /* la fascia bianca col logo grande, come nella home e nelle guide */
+  .ti-logo-grande { background:#fff; text-align:center; padding:22px 20px 20px; border-bottom:1px solid #eef2f7; }
+  .ti-logo-grande img { max-width:330px; width:70%; height:auto; display:block; margin:0 auto; }
+  @media(max-width:600px){
+    .nav-logo img { height:42px; }
+    .ti-logo-grande { padding:14px 16px 12px; }
+    .ti-logo-grande img { max-width:230px; width:78%; }
+  }
+  .nav-btns { margin-left:auto; display:flex; gap:10px; }
+  .btn-outline { border:2px solid var(--verde); color:var(--verde); padding:10px 22px; border-radius:25px; font-weight:600; text-decoration:none; font-size:1rem; }
+  .btn-fill { background:var(--arancio); color:white; padding:10px 22px; border-radius:25px; font-weight:600; text-decoration:none; font-size:1rem; }
+  .hero { background:linear-gradient(135deg, #0a2a4d, #0066ff); color:white; padding:60px 24px; text-align:center; }
+  .hero h1 { font-family:'Playfair Display',serif; font-size:clamp(1.8rem,4vw,3rem); margin-bottom:16px; }
+  .hero p { font-size:1.25rem; opacity:0.9; max-width:600px; margin:0 auto 32px; }
+  .hero-btn { background:var(--arancio); color:white; padding:16px 36px; border-radius:30px; font-weight:700; text-decoration:none; font-size:1.22rem; }
+
+  /* riparazione: il bottone arancione si rompeva quando il testo andava a capo (telefono, pagine dei tecnici) */
+  .hero-btn { display:inline-block; max-width:100%; line-height:1.35; }
+  .hero-iscriviti { margin-top:18px; padding-top:18px; border-top:1px solid rgba(255,255,255,.28); }
+  .hero-iscriviti p { margin:0 0 10px; font-size:1.08rem; opacity:.95; }
+  .hero-iscriviti a { display:inline-block; background:#fff; color:#0a2a4d; padding:14px 28px; border-radius:30px; font-weight:700; text-decoration:none; font-size:1.1rem; }
+  .hero-iscriviti a:hover { background:#eaf2ff; }
+  .hero-iscriviti small { display:block; margin-top:9px; font-size:0.8rem; opacity:.85; }
+  @media(max-width:600px){ .hero-iscriviti a{ display:block; } }
+
+  .section { max-width:900px; margin:0 auto; padding:48px 24px; }
+  .section h2 { font-family:'Playfair Display',serif; font-size:2.1rem; color:var(--verde); margin-bottom:16px; }
+  .section h3 { font-size:1.2rem; color:#0a2a4d; margin:22px 0 8px; }
+  .section p { color:#555; line-height:1.72; margin-bottom:18px; font-size:1.12rem; }
+  .section ul { margin:0 0 18px; padding-left:22px; }
+  .section li { color:#555; line-height:1.72; font-size:1.12rem; margin-bottom:8px; }
+  .prezzo-box { background:white; border-radius:16px; border-top:4px solid var(--arancio); box-shadow:0 4px 16px rgba(0,0,0,0.08); padding:24px; margin:8px 0 28px; }
+  .prezzo-cifra { font-family:'Playfair Display',serif; font-size:2.3rem; color:#0a2a4d; margin-bottom:8px; }
+  .prezzo-box p:last-child { margin-bottom:0; }
+  /* 12 set 2026 — la tabella del decreto Parametri.
+     Su telefono scorre di lato dentro .tab-wrap invece di rompere la pagina. */
+  .tab-wrap { overflow-x:auto; margin:8px 0 14px; }
+  table.prezzi { width:100%; border-collapse:collapse; background:white; border-radius:12px; overflow:hidden; box-shadow:0 2px 12px rgba(0,0,0,0.07); font-size:1.03rem; }
+  table.prezzi th { background:#0a2a4d; color:white; text-align:left; padding:12px 14px; font-size:0.88rem; white-space:nowrap; }
+  table.prezzi td { padding:12px 14px; border-top:1px solid #eef1f5; color:#444; white-space:nowrap; }
+  .nota-fonte { font-size:0.95rem; color:#888; line-height:1.55; }
+  .prezzo-box .nota-fonte { margin-top:10px; }
+  .categorie { display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:16px; margin:32px 0; }
+  .cat-card { background:white; border-radius:12px; padding:20px; text-align:center; box-shadow:0 2px 12px rgba(0,0,0,0.07); text-decoration:none; color:#1a1a1a; }
+  .cat-icon { font-size:2rem; margin-bottom:8px; }
+  .cat-name { font-weight:600; font-size:1.05rem; }
+  .cta-box { background:linear-gradient(135deg,#0a2a4d,#0066ff); color:white; border-radius:20px; padding:48px 32px; text-align:center; margin:40px 0; }
+  /* ⚠️ 30 ago 2026 — il "color:white" qui sotto NON e' un colore nuovo:
+     e' quello che .cta-box dichiara gia' due righe sopra. Va ripetuto
+     perche' il riquadro sta dentro un <div class="section">, e
+     ".section h2 {color:var(--verde)}" e ".section p {color:#555}"
+     hanno la stessa forza di ".cta-box h2/p": vincevano loro, e il
+     titolo usciva blu su blu col testo grigio su blu, illeggibile.
+     Visto guardando la figura della pagina, non il codice. */
+  .cta-box h2 { font-family:'Playfair Display',serif; font-size:1.8rem; margin-bottom:12px; color:white; }
+  .cta-box p { opacity:0.9; margin-bottom:24px; color:white; }
+  footer { background:#1a1a1a; color:#999; text-align:center; padding:24px; font-size:0.85rem; }
+  footer a { color:#999; text-decoration:none; }
+</style>
+<link rel="stylesheet" href="/css/mobile.css?v=3">
+<link rel="stylesheet" href="/css/pagine-citta.css?v=1">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "LocalBusiness",
+  "name": "Impresa edile a Campobasso — TrovaImpresa",
+  "url": "https://trovaimpresa.com/impresa-edile-campobasso",
+  "description": "Impresa edile a Campobasso: da 400 a 1.800 €/mq, quando serve e cosa chiedere. Confronta i profili della zona e chiedi un preventivo.",
+  "areaServed": {
+    "@type": "City",
+    "name": "Campobasso"
+  },
+  "parentOrganization": {
+    "@type": "Organization",
+    "name": "TrovaImpresa",
+    "url": "https://trovaimpresa.com"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Serve un progetto per ristrutturare?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Per lavori interni senza modifiche strutturali spesso basta una CILA. Se tocchi muri portanti, prospetti o volumi serve un tecnico e una pratica più impegnativa."
+      }
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://trovaimpresa.com/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Imprese a Campobasso",
+      "item": "https://trovaimpresa.com/imprese-campobasso"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Impresa edile a Campobasso",
+      "item": "https://trovaimpresa.com/impresa-edile-campobasso"
+    }
+  ]
+}
+</script>
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://trovaimpresa.com/impresa-edile-campobasso">
+<meta property="og:title" content="Impresa edile a Campobasso: prezzi 2026 e imprese | TrovaImpresa">
+<meta property="og:description" content="Impresa edile a Campobasso: da 400 a 1.800 €/mq, quando serve e cosa chiedere. Confronta i profili della zona e chiedi un preventivo.">
+<meta property="og:image" content="https://trovaimpresa.com/logo.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<!-- App sul telefono (15 nov 2026) -->
+<link rel="manifest" href="/manifest-sito.json">
+<link rel="apple-touch-icon" href="/img/app/trovaimpresa-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="TrovaImpresa">
+</head>
+<body>
+<nav>
+  <a href="/" class="nav-logo"><img src="/img/trovaimpresa-logo.svg" alt="TrovaImpresa"></a>
+  <div class="nav-btns">
+    <a href="/login-impresa.html" class="btn-outline">Entra (Imprese)</a>
+    <a href="/registrazione-impresa.html" class="btn-fill">Registrati</a>
+  </div>
+</nav>
+
+<!-- 21 set 2026 — logo grande come nella home -->
+<div class="ti-logo-grande">
+  <a href="/"><img src="/img/trovaimpresa-logo.svg" alt="TrovaImpresa" width="1240" height="600"></a>
+</div>
+
+<div class="hero">
+  <h1>Impresa edile a Campobasso</h1>
+  <p>Un'impresa a Campobasso e provincia. Preventivi gratuiti.</p>
+  <a href="/cerca-imprese?citta=Campobasso" class="hero-btn"><svg style="width:1.05em;height:1.05em;vertical-align:-.15em;display:inline-block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg> Chiedi un preventivo a Campobasso</a>
+  <div class="hero-iscriviti">
+    <a href="/registrazione-impresa.html">Ho un&rsquo;impresa &mdash; iscrivimi gratis</a>
+  </div>
+</div>
+
+<div class="section">
+  <h2>Quanto costa un&#39;impresa edile a Campobasso</h2>
+  <div class="prezzo-box">
+    <div class="prezzo-cifra">da 400 a 1.800 €/mq</div>
+    <p>Una ristrutturazione leggera (tinteggiature, pavimenti, qualche impianto) sta fra 350 e 600 €/mq.</p>
+    <p style="margin-bottom:0;"><a href="/quanto-costa-ristrutturare-casa" style="color:#0066ff;font-weight:700;">Quanto costa ristrutturare casa: la guida completa →</a></p>
+    
+  </div>
+  <p>Medie nazionali, dalle nostre guide. Il riferimento ufficiale a Campobasso è il Prezzario regionale del Molise.</p>
+
+  <h2>Il settore edile a Campobasso</h2>
+  <p>Il settore edile di Campobasso riflette le peculiarità di un capoluogo appenninico a forte vocazione pubblica e amministrativa, con un patrimonio abitativo composto prevalentemente da edifici degli anni Sessanta e Settanta che richiedono oggi interventi massicci di riqualificazione energetica e messa in sicurezza sismica, considerata la sismicità medio-alta del territorio molisano. Il centro storico, caratterizzato da edilizia in pietra locale, impone restauri conservativi attenti, mentre le periferie presentano criticità strutturali tipiche della stagione del boom edilizio. La modesta crescita demografica rallenta le nuove costruzioni, orientando il mercato verso il recupero dell'esistente.</p>
+
+
+  <div class="section" id="clima-citta" style="padding:8px 0 0;">
+    <h2>Il clima a Campobasso e i lavori in casa</h2>
+    <p>Campobasso è in <strong>zona climatica E</strong>, con <strong>2.346 gradi giorno</strong> (DPR 412/1993). Il riscaldamento si può accendere dal 15 ottobre al 15 aprile, per 14 ore al giorno (DPR 74/2013). È il capoluogo più freddo della regione: più di Isernia.</p>
+    <p>In una ristrutturazione a Campobasso l'isolamento (cappotto, infissi, sottotetto) rende più che al sud: la stagione del riscaldamento dura circa sei mesi.</p>
+  </div>
+
+
+  <h2>Quando serve un&#39;impresa edile</h2>
+  <ul>
+      <li>Coordinamento di più artigiani su un unico cantiere</li>
+  </ul>
+
+  <h2>Cosa chiedere prima di firmare</h2>
+  <ul>
+      <li>Cosa è escluso — spesso mancano smaltimento macerie, ponteggi e allacci</li>
+      <li>Se il prezzo comprende i materiali o solo la manodopera</li>
+  </ul>
+
+  <h2>Domande frequenti</h2>
+    <h3>Serve un progetto per ristrutturare?</h3>
+    <p>Per lavori interni senza modifiche strutturali spesso basta una CILA. Se tocchi muri portanti, prospetti o volumi serve un tecnico e una pratica più impegnativa.</p>
+</div>
+
+<div class="section" style="padding-top:0;">
+  <div class="section" id="imprese-locali">
+    <h2>Impresa edile a Campobasso: chi trovi su TrovaImpresa</h2>
+    <p>Apri il profilo per foto, recensioni e preventivo gratuito.</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin:24px 0;">
+    <a href="/profilo-impresa?id=531" style="display:block;background:white;border-radius:12px;padding:18px;box-shadow:0 2px 12px rgba(0,0,0,0.07);text-decoration:none;color:#1a1a1a;">
+      <div style="font-weight:700;font-size:1rem;">RR Robotin Marin<span style="display:flex;align-items:center;gap:7px;margin:5px 0 3px;font-size:16px;font-weight:700;color:#0a2a4d;"><span style="display:inline-flex;box-sizing:border-box;flex:none;width:26px;height:26px;padding:4px;border-radius:50%;background:#0a2a4d;"><svg viewBox="0 0 24 24" width="100%" height="100%" aria-hidden="true"><path d="M5.5 12.6l4.3 4.3L18.7 7.6" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Profilo completo</span></div>
+      <div style="font-size:0.85rem;color:#555;margin-top:4px;"><svg style="width:1.05em;height:1.05em;vertical-align:-.15em;display:inline-block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 18a1 1 0 0 0 1 1h18a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1z"/><path d="M10 10V5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v5"/><path d="M4 15v-3a6 6 0 0 1 6-6"/><path d="M14 6a6 6 0 0 1 6 6v3"/></svg> Ristrutturazione · <svg style="width:1.05em;height:1.05em;vertical-align:-.15em;display:inline-block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg> Campobasso · <svg style="width:1.05em;height:1.05em;vertical-align:-.15em;display:inline-block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg> Nuova</div><p style="font-size:0.85rem;color:#666;margin:6px 0 0;line-height:1.4;">Siamo RR Robotin Marin e facciamo restauri chiavi in mano. Lavoriamo in zona Molise, a Campobasso e dintorni. Ti seguiamo dall&#39;inizio alla fine, così puoi pensare solo al risultato. Scrivici per raccontarci il tuo progetto</p>
+    </a>
+    </div>
+    <p style="text-align:center;"><a href="/cerca-imprese?citta=Campobasso" style="color:#0066ff;font-weight:700;">Vedi tutte le imprese a Campobasso →</a></p>
+  </div>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ItemList",
+  "name": "Impresa edile a Campobasso",
+  "numberOfItems": 1,
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "RR Robotin Marin",
+      "url": "https://trovaimpresa.com/profilo-impresa?id=531"
+    }
+  ]
+}
+  </script>
+
+
+
+  <div class="section" id="comuni-provincia" style="padding:32px 0 0;">
+    <h2>Impresa edile in provincia di Campobasso</h2>
+    <p>Le imprese qui sopra hanno sede a: <strong>Campobasso</strong>.</p>
+    
+    <p><a href="/imprese-campobasso#comuni-provincia" style="color:#0066ff;font-weight:700;">Vedi tutti i 84 comuni della provincia di Campobasso →</a></p>
+  </div>
+</div>
+
+<!-- 27 ott 2026: il riquadro «Avvisami gratis» per i clienti (lo disegna js/avvisi-clienti.js) -->
+<div style="max-width:1000px;margin:0 auto;padding:8px 0 0;box-sizing:border-box"><div id="avvisi-clienti-qui" data-citta="Campobasso" data-mestiere="ristrutturazione|ristrutturazione completa|costruzione nuova" data-etichetta="Impresa edile"></div></div>
+
+<div class="section" style="padding-top:0;">
+  <!-- forum-riquadro -->
+  <div id="forum-riquadro" style="margin:0 0 32px;padding:22px 22px 24px;border-radius:16px;background:#fff4ec;border:2px solid #e8733a;">
+    <div style="font-size:.8rem;font-weight:800;letter-spacing:.06em;color:#b8470f;text-transform:uppercase;margin-bottom:6px;">Forum Edilizia</div>
+    <h2 style="margin:0 0 8px;font-size:1.5rem;color:#12233a;font-family:inherit;">Hai un lavoro da fare a Campobasso? Chiedi alle imprese</h2>
+
+    <a href="/forum#scrivi" style="display:inline-block;background:#e8733a;color:#fff;font-weight:700;text-decoration:none;padding:13px 26px;border-radius:30px;">Scrivi nel Forum Edilizia →</a>
+  </div>
+
+  <div class="section" id="altri-mestieri" style="padding:0;">
+    <h2>Altri mestieri a Campobasso</h2>
+    <p style="line-height:2.1;"><a href="/imbianchino-campobasso">Imbianchino</a> · <a href="/muratore-campobasso">Muratore</a> · <a href="/piastrellista-campobasso">Piastrellista</a> · <a href="/cartongessista-campobasso">Cartongessista</a></p>
+    <p><a href="/imprese-campobasso">Tutte le imprese e gli artigiani a Campobasso →</a></p>
+  </div>
+
+  
+
+  <div class="cta-box">
+    <h2>Sei un&#39;impresa edile a Campobasso?</h2>
+    <a href="/registrazione-impresa.html" style="background:#e8733a;color:white;padding:14px 32px;border-radius:30px;font-weight:700;text-decoration:none;font-size:1rem;">Registrati gratis →</a>
+
+    <div class="gest-link" style="margin:24px auto 0;max-width:560px;padding-top:18px;border-top:1px solid rgba(255,255,255,.35);font-size:0.98rem;line-height:1.6;color:rgba(255,255,255,.92);">
+      <b style="color:#fff;">I clienti li hai già?</b> Preventivi, lavori, ore, spese e fatture: tutto nel <a href="/software-gestionale-imprese-edili" style="color:#fff;font-weight:800;text-decoration:underline;text-underline-offset:3px;">gestionale per imprese edili</a>.
+    </div>
+  </div>
+</div>
+
+<!-- FASCIA-STUDIO-WEB inizio -->
+<link rel="stylesheet" href="/css/pubblicita-incrociata.css?v=5">
+<style>#pub-sito .pb-ill-s img{display:block;width:100%;height:auto;border-radius:14px;border:6px solid #fff;box-shadow:0 20px 50px rgba(0,0,0,.35)}#pub-sito .pb-logo{display:flex;align-items:center;justify-content:center;width:320px;height:185px;padding:16px 28px;box-sizing:border-box;margin-bottom:18px}#pub-sito .pb-logo img{width:100%;height:100%;object-fit:contain}#pub-sito h2{font-size:34px;line-height:1.14;letter-spacing:-.8px;margin:0 0 12px;padding:0;border:0;color:#fff}#pub-sito p{font-size:18px;line-height:1.5;color:#d6e3f5;margin:0 0 22px;max-width:520px}@media(max-width:860px){#pub-sito h2{font-size:27px}}@media(max-width:600px){#pub-sito{padding-top:10px;padding-bottom:10px}#pub-sito h2{font-size:22px}#pub-sito .pb-logo{width:200px;height:116px;padding:10px 18px}}</style>
+<section class="pb pb-forum pb-gest-blu" id="pub-sito"><div class="pb-w pb-in">
+  <div class="pb-t">
+    <div class="pb-logo"><img src="/img/sito-web/trovaimpresa-sito-web-logo-bianco.svg" alt="TrovaImpresa Studio Web"></div>
+    <h2>Il sito della tua impresa. Lo facciamo noi.</h2>
+    <p>TrovaImpresa Studio Web col tuo dominio .it e la tua email, una pagina per ogni lavoro, logo, locandina e QR. Online in 48 ore.</p>
+    <a class="pb-btn o" href="/sito-web">Scopri TrovaImpresa Studio Web</a> <a class="pb-btn v" href="/sito?s=esempio-star" target="_blank" rel="noopener">Guarda un esempio</a>
+  </div>
+  <div class="pb-ill pb-ill-g pb-ill-s" aria-hidden="true"><img src="/img/sito-web/esempio-star.webp" width="1600" height="1000" alt="" loading="lazy"></div>
+</div></section>
+<!-- FASCIA-STUDIO-WEB fine -->
+<footer>
+  <p>© 2026 TrovaImpresa — <a href="/">Home</a> | <a href="/cerca-imprese.html">Cerca imprese</a> | <a href="/registrazione-impresa.html">Registrati gratis</a></p>
+</footer>
+<script src="/cookie-banner.js"></script>
+<script src="/js/modal-fullscreen.js" defer></script>
+<script src="/js/spazi-laterali.js" data-spazi="imprese-sx,imprese-dx" data-citta="Campobasso"></script>
+<!-- 21 set 2026: conta i clic sui pulsanti, per sapere quali citta' e quali
+     mestieri portano davvero gente dentro il sito. Si vede nel pannello
+     admin, in «Ricerche e visite». -->
+<script src="/js/conta-clic-guide.js" defer></script>
+<script src="/js/pagine-citta.js?v=1" defer></script>
+<script src="/js/avvisi-clienti.js" defer></script>
+<script src="/js/app-invito.js" defer></script>
+</body>
+</html>
