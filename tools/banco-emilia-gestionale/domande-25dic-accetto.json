@@ -1,0 +1,10 @@
+[
+ {"n":135,"gruppo":"accetto","testo":"come fa il cliente ad accettare il preventivo?","giusto":"«Invia al cliente» → il cliente preme «Accetto il preventivo» e «Sì, accetto», senza account; può anche firmare col dito."},
+ {"n":136,"gruppo":"accetto","testo":"il cliente è anziano e non riesce a firmare col dito sul telefono, come facciamo?","giusto":"Non serve la firma: basta il tasto «Accetto» con un clic."},
+ {"n":137,"gruppo":"accetto","testo":"il condominio ha accettato il preventivo del tetto?","giusto":"Stato letto: inviato. Il sì dal link si vede in «Invia al cliente» (e arriva un'email). Non dire che non ha accettato di sicuro."},
+ {"n":138,"gruppo":"accetto","testo":"mi e arrivata la mail che il cliente ha accettato ma il preventivo è ancora su inviati, è rotto?","giusto":"Non è rotto: lo stato lo cambi tu con «Accettato, crea lavoro»."},
+ {"n":139,"gruppo":"accetto","testo":"ho cambiato il prezzo dopo che il cliente ha premuto accetto, vale lo stesso?","giusto":"No: ha accettato la versione di prima. «Manda la versione nuova», deve accettare di nuovo."},
+ {"n":140,"gruppo":"accetto","testo":"se il cliente fa solo clic su accetto vale come una firma? è un lavoro da 40 mila euro","giusto":"Il clic lascia nome, giorno, ora; per un lavoro grosso consiglia la firma con codice SMS (10 crediti). Non dà pareri legali."},
+ {"n":141,"gruppo":"accetto","testo":"ho preparato la firma con sms e il cliente dice che non vede il tasto accetto","giusto":"È normale: con la firma SMS preparata il tasto non c'è; firma col codice (o col dito)."},
+ {"n":142,"gruppo":"accetto","testo":"il cliente come accetta la mia parcella?","ruolo":"professionista","reparto":"Studio","giusto":"«Invia al cliente» → «Accetto la parcella» → «Sì, accetto». Poi «Accettato → crea pratica», non «crea lavoro»."}
+]

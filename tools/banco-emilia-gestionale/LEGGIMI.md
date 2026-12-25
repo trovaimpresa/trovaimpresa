@@ -46,3 +46,10 @@ fare Marius?» Emilia guardava solo i lavori vecchi e diceva «niente». Ferie e
 `domande-24dic-richieste.json` = altre 10 domande (125-134), da girare insieme alle 100; risposte in
 `risposte-24dic-richieste.json`. In `dati.mjs` ci sono 5 richieste e 2 incarichi: SENZA risposta solo Giulia Conti,
 Elena Fabi e (studio) Ivo Sarti. «Ci ho parlato» non dice se al telefono: Emilia non lo deve aggiungere.
+
+## Il cliente accetta con un clic (25 dic 2026)
+
+`domande-25dic-accetto.json` = altre 8 domande (135-142), da girare insieme alle 100. Il sì del cliente sta in
+`gest_preventivi_link` ed Emilia NON lo legge; lo stato del preventivo resta «inviato» finché l'impresa non preme
+«Accettato, crea lavoro»: deve dirlo, senza affermare che il cliente non ha accettato.
+Risposte in `risposte-25dic-accetto.json`; le 100 rifatte lo stesso giorno: nessuna peggiorata per questo cambio.
