@@ -434,9 +434,10 @@
   function ctAzzera(){ const i=$("#ct-q"); if(i)i.value=""; ctChiudi(); }
   async function ctApriPrev(id){
     ctChiudi();
-    const {data,error}=await sb.from("gest_preventivi").select("*").eq("id",id).eq("user_id",sbUid).maybeSingle();
+    const [{data,error},_inElenco]=await Promise.all([sb.from("gest_preventivi").select("*").eq("id",id).eq("user_id",sbUid).maybeSingle(),azElencoPronto("preventivi",id)]);
     if(error){toast("Non riesco ad aprire il preventivo: "+error.message);return;}
     if(!data){toast("Questo preventivo non c'è più: forse è nel Cestino, o l'ha eliminato qualcun altro");return;}
+    if(_inElenco)azDaParte("preventivi",data);
     prevForm(data);
   }
   /* 10 nov 2026 — il computo si apre dalla SUA sezione: computoForm vuole la
@@ -464,9 +465,10 @@
   }
   async function ctApriFatt(id){
     ctChiudi();
-    const {data,error}=await sb.from("gest_fatture").select("*").eq("id",id).eq("user_id",sbUid).maybeSingle();
+    const [{data,error},_inElenco]=await Promise.all([sb.from("gest_fatture").select("*").eq("id",id).eq("user_id",sbUid).maybeSingle(),azElencoPronto("fatture",id)]);
     if(error){toast("Non riesco ad aprire la fattura: "+error.message);return;}
     if(!data){toast("Questa fattura non c'è più: forse è nel Cestino, o l'ha eliminata qualcun altro");return;}
+    if(_inElenco)azDaParte("fatture",data);
     fattForm(data);
   }
   async function ctRicarica(){

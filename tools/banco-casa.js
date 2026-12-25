@@ -107,6 +107,26 @@ async function apri(br, base, W, tipo, o) {
   for (const g of ["gest_clienti", "gest_preventivi"]) { const { p, mio, ctx } = await apri(br, base, 375, "artigiano", { guasto: { t: g, n: 1 } }); await tocca(p, '[data-casa="prev"]'); await p.fill("#cs-chi", "PROVA"); await tocca(p, '[data-casa="avanti"]'); await p.fill("#cs-lav", "Muro"); await tocca(p, '[data-casa="avanti"]'); await p.fill("#cs-eur", "100"); await tocca(p, '[data-casa="avanti"]'); await tocca(p, '[data-casa="salva"]'); await B.aspetta(p, 1000);
     di(/4 di 4/.test(await testo(p)) && await p.locator('[data-casa="salva"]').isEnabled(), g + " guasto: si resta lì e si può riprovare"); await tocca(p, '[data-casa="salva"]'); await B.aspetta(p, 1500); const n = x => mio.scritti.filter(s => s[0] === x).length; di(n("gest_clienti") === 1 && n("gest_preventivi") === 1, g + " guasto: al secondo giro uno e uno (" + n("gest_clienti") + "," + n("gest_preventivi") + ")"); await ctx.close(); }
   { const { p, st, ctx } = await apri(br, base, 375, "artigiano", { pieno: true }); st.rete = false; await p.evaluate(() => document.querySelector('nav.tabs button[data-tab="riepilogo"]').click()); await p.evaluate(() => casaMostra()); await B.aspetta(p, 12000); di(/Non riesco a leggere/.test(await testo(p)), "senza rete lo dice"); await ctx.close(); }
+  console.log("· i pulsanti in alto");
+  /* 25 dic 2026 — aprendo da «Le tue cose», dalla ricerca o dal Riepilogo ci sono gli STESSI pulsanti della sezione */
+  for (const [tipo, W] of [["impresa", 1440], ["artigiano", 375], ["professionista", 1440], ["professionista", 375]]) for (const [o, tab, az, primo, tipoR] of [["o-prev", "preventivi", "edit-prev", "prev-invia", "prev"], ["o-fatt", "fatture", "edit-fatt", "fatt-stato", "fatt"], ["o-lav", "lavori", "edit-job", "stato-supa", "lav"]]) {
+    const k = tipo + " " + W + " " + o, { p, mio, ctx } = await apri(br, base, W, tipo, { pieno: true });
+    const testa = () => p.evaluate(() => [...document.querySelectorAll("#sheet .sh-head-az button")].map(b => b.textContent.trim() + "|" + b.dataset.action + "|" + b.dataset.id).join("\n"));
+    const chiudi = async () => { await p.evaluate(() => closeSheet()); await B.aspetta(p, 900); };
+    const id = await p.locator('#casa [data-casa="' + o + '"]').first().getAttribute("data-id");
+    await tocca(p, '#casa [data-casa="' + o + '"]'); await B.aspetta(p, 900); const A = await testa(); if (W < 800) { const m = await p.evaluate(B.misura); di(m.scorre <= 2 && !m.fuori.length && !m.piccole.length, k + ": esce dallo schermo o scritte piccole " + m.fuori.concat(m.piccole).slice(0, 3)); }
+    di(A.split("\n")[0].includes(primo) && (o === "o-lav" || A.includes(id)), k + ": mancano i pulsanti in alto"); await chiudi();
+    if (tipoR !== "lav") { await p.evaluate(([t, i]) => window.apriCosa(t, i), [tipoR, id]); await B.aspetta(p, 1500); di(await testa() === A, k + ": dalla ricerca i pulsanti sono altri"); await chiudi(); }
+    if (o === "o-lav") { await tocca(p, '#casa [data-casa="o-lav"]'); await B.aspetta(p, 700); await p.evaluate(() => document.querySelector('#sheet [data-action="chat-lavoro"]').click()); await B.aspetta(p, 900); di(await p.evaluate(() => document.getElementById("overlay").classList.contains("open") && !!document.getElementById("ch-gest")), k + ": «Messaggi del lavoro» non resta aperto"); await chiudi(); }
+    if (o === "o-prev") { /* segnato rifiutato da qui: sparisce da «Le tue cose», e riaperto non dice piu' «Segna inviato» */
+      const n = mio.scritti.length; await tocca(p, '#casa [data-casa="o-prev"][data-id="' + id + '"]'); await B.aspetta(p, 700); await p.evaluate(() => document.querySelector('#sheet [data-action="prev-stato"][data-v="inviato"]').click()); await B.aspetta(p, 1800);
+      di(mio.scritti.length > n && /In attesa/.test(await p.locator('#casa [data-id="' + id + '"]').innerText()), k + ": segnato inviato, l'elenco resta vecchio");
+      await tocca(p, '#casa [data-casa="o-prev"][data-id="' + id + '"]'); await B.aspetta(p, 900); const C = await testa(); di(!/Segna inviato/.test(C) && /prev-to-lavoro/.test(C), k + ": riaperto ha i pulsanti di prima"); await chiudi(); }
+    const D = o === "o-prev" ? null : A;
+    await p.evaluate(t => document.querySelector('nav.tabs button[data-tab="' + t + '"]').click(), tab); await B.aspetta(p, 1500); await p.locator('section.active [data-action="' + az + '"][data-id="' + id + '"]').first().click(); await B.aspetta(p, 900);
+    if (D) di(await testa() === D, k + ": nella sezione i pulsanti sono altri"); else di((await testa()).includes(primo), k + ": nella sezione mancano"); await chiudi();
+    const err = (await p.evaluate(() => window.__bancoErr)).filter(x => !/Failed to fetch|NetworkError/.test(x)); di(!err.length, k + ": errori " + err.slice(0, 3)); await ctx.close();
+  }
   console.log("· forfettario");
   for (const tipo of ["artigiano", "professionista"]) for (const reg of ["RF19", "RF01"]) {
     const { p, mio, ctx } = await apri(br, base, 375, tipo, { azienda: [{ user_id: B.UID, regime_fiscale: reg }] }), f = reg === "RF19", S = tipo === "professionista";

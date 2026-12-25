@@ -44,6 +44,7 @@
       if(tb===t){_tabSporchi.delete(tb);const fn=RENDER_TAB[tb];if(fn)fn();}
       else _tabSporchi.add(tb);
     }
+    if(window.casaRileggi)window.casaRileggi();
     renderContatori();
   }
   /* 12 agosto 2026 — il Cestino non si aggiornava MAI dopo una cancellazione:
@@ -419,7 +420,8 @@
   /* 16 agosto 2026 (4) — anche i Lavori come tutte le altre sezioni: fuori
      solo «Apri», dentro la finestra Avvia / Segna fatto / Riapri e tutte le
      voci che prima stavano sotto i «...». */
-  function schedaAzioniLavoro(l,withFoto,fatto,dp,menuTab){
+  function lavoroVoci(l,withFoto,menuTab){
+    const fatto=l.stato==="fatto", dp=esc(l.data_prevista||"");
     const az=[{lab:"✏ Modifica",action:"edit-job",data:{id:l.id}}];
     /* 28 nov 2026 — allo studio niente «Avvia»: decide «A che punto sta» */
     if(withFoto&&l.stato==="da_fare"&&ruoloUtente!=='professionista')az.push({lab:"▶ Inizio i lavori",action:"stato-supa",data:{id:l.id,v:"in_corso",dp:dp}});
@@ -429,13 +431,19 @@
     /* 13 dic 2026 — POS guidato (js/gest-pos.js): solo imprese e artigiani, lavori non finiti. «inVista» = sta fuori da «Altro ▾» */
     if(withFoto&&!fatto&&ruoloUtente!=='professionista'&&typeof posApri==="function")az.push({lab:"⛑️ Fai il POS",action:"pos-apri",data:{id:l.id},inVista:true});
     /* le voci che stavano nei «...»: le ha gia' preparate renderTabella */
-    const extra=menuTab?((TAB_MENU[menuTab]||{})[String(l.id)]||[]):[];
+    let extra=menuTab?((TAB_MENU[menuTab]||{})[String(l.id)]||[]):[];
+    /* 25 dic 2026 — aperto senza passare dalla scheda (o scheda nascosta da un filtro) */
+    if(menuTab==="lav"&&!extra.length)extra=lavVoci(l,_waLavoro(l,lavTel[l.operatore_id]||"",""));
     extra.forEach(function(v){
       if(!v||v.sep)return;
       /* niente doppioni con i tre pulsanti qui sopra */
       if(v.action==="edit-job"||v.action==="stato-supa")return;
       az.push(v);
     });
+    return az;
+  }
+  function schedaAzioniLavoro(l,withFoto,fatto,dp,menuTab){
+    const az=lavoroVoci(l,withFoto,menuTab);
     const uno=schedaUnPulsante(az);
     /* 26 nov 2026 (giro nuovo, sessione 1, sì di Alex) — sul lavoro FINITO e
        non ancora in fattura, «Crea fattura» sta in vista accanto ad «Apri»:

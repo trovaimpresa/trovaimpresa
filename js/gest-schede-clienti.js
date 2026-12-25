@@ -45,6 +45,33 @@
     AZ_APRI[String(apri.action)+":"+String(rid)]=resto;
     return schedaApri(apri.action,apri.data,"Apri");
   }
+  /* 25 dic 2026 — LE AZIONI IN ALTO CI SONO DA QUALUNQUE STRADA SI APRA.
+     Le metteva da parte solo la scheda dell'elenco: aprendo un preventivo, una
+     fattura o un lavoro da «Le tue cose», dalla ricerca o dal Riepilogo mancavano
+     «Invia al cliente», «Accettato», «Ha pagato»... Adesso chi apre senza passare
+     dalla scheda chiama questa. L'elenco si legge se non e' mai stato letto (o e'
+     vecchio): senza, i pulsanti ci sarebbero ma non troverebbero il documento.
+     Se la lettura cade, la finestra si apre lo stesso, senza pulsanti. */
+  const AZ_ELENCO={
+    preventivi:{c:()=>prevCache, v:r=>prevVoci(r)},
+    fatture:   {c:()=>fattCache, v:r=>fattVoci(r)},
+    lavori:    {c:()=>lavCache,  v:r=>lavoroVoci(r,true,"lav")}
+  };
+  async function azElencoPronto(tab,id){
+    const c=()=>(AZ_ELENCO[tab].c()||[]).some(x=>String(x.id)===String(id));
+    try{
+      if(_tabSporchi.has(tab)||!c()){
+        _tabSporchi.delete(tab);
+        await RENDER_TAB[tab]();
+        if(!c())_tabSporchi.add(tab);
+      }
+      return c();
+    }catch(e){ _tabSporchi.add(tab); return false; }
+  }
+  function azDaParte(tab,riga){
+    try{ _azPendenti=AZ_ELENCO[tab].v(riga).filter(x=>x&&!(x.action&&AZ_APERTURA.test(String(x.action)))); }
+    catch(e){ _azPendenti=null; console.warn("[azioni]",tab,e); }
+  }
   /* 16 agosto 2026 (3) — DOVE STANNO LE AZIONI DENTRO LA FINESTRA
      Prima erano tutte e nove in fondo, in fila con Annulla e Salva. Ma sono
      due cose diverse: «Annulla» e «Salva» riguardano quello che stai

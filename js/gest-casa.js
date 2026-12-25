@@ -303,6 +303,8 @@
     inizio();
   }
   function chiudi() { document.body.classList.remove("casa-su", "casa-cerca"); }
+  /* 25 dic 2026 — cambiato qualcosa da una finestra aperta da qui: si rileggono «le tue cose» */
+  window.casaRileggi = function () { if (su() && vista === "casa") inizio(); };
   window.casaMostra = mostra; window.casaChiudi = chiudi;
 
   document.addEventListener("click", function (ev) {

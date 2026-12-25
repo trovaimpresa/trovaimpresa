@@ -13,6 +13,11 @@ function chatGestApri(titolo,ctx){
 document.addEventListener("click",function(e){
   const t=e.target.closest&&e.target.closest("[data-action=chat-squadra],[data-action=chat-lavoro]");
   if(!t)return;
+  /* 25 dic 2026 — il pulsante in alto in una finestra (data-chiudi) la chiude: l'ascoltatore
+     che lo fa parte DOPO questo e chiudeva anche i Messaggi appena aperti. Si aspetta. */
+  if(t.dataset.chiudi)setTimeout(function(){chatGestClic(t);},0); else chatGestClic(t);
+});
+function chatGestClic(t){
   if(typeof tabChiudiPop==="function")tabChiudiPop();
   const a=t.dataset.action,id=t.dataset.id;
   const tel=function(opId){const o=(typeof dipCache!=="undefined"&&dipCache||[]).find(function(x){return String(x.id)===String(opId);});return o?o.telefono:"";};
@@ -28,7 +33,7 @@ document.addEventListener("click",function(e){
       destinatario:"la squadra",telDestinatario:t.dataset.op?tel(t.dataset.op):"",
       linkAvviso:location.origin+"/gestionale-operatore.html?lavoro="+id}));
   }
-});
+}
 
 /* 12 ottobre 2026 — LINK DIRETTO: il messaggio WhatsApp dell'operaio apre il gestionale
    gia' sulla chat giusta (?chat=<persona> oppure ?chatlavoro=<lavoro>). */

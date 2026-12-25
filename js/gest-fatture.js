@@ -150,38 +150,10 @@
     return +data;
   }
 
-  /* ---------- la scheda della fattura ---------- */
-  function fattCard(f,gg){
-    const c=fattConti(f);
-    const scaduta=fattScaduta(f,gg);
-    const gio=f.stato==="emessa"?fattGiorniDa(f.data):null;
+  /* le azioni di una fattura: le usa la scheda dell'elenco e chi la apre da
+     un'altra strada (azDaParte, gest-schede-clienti.js) */
+  function fattVoci(f){
     const pdf=fatturaPdfCache[f.id];
-    const nLav=(fattLavori[f.id]||[]).length;
-    const tono = f.stato==="pagata" ? "t-ok"
-               : scaduta            ? "t-err"
-               : f.stato==="emessa" ? "t-attesa"
-               : f.stato==="annullata" ? "t-neutro" : "t-info";
-    const statoLab = scaduta ? "Scaduta, non pagata" : (FATT_STATO_LAB[f.stato]||f.stato);
-    const cli=fattCliCache.find(x=>String(x.id)===String(f.cliente_id));
-    const nome=f.cli_nome||(cli&&cli.nome)||"—";
-
-    const meta=[
-      "🧾 "+esc(fattNumero(f)),
-      "📅 "+fdate(f.data),
-      /* 7 nov 2026 — collaudo della semplicita': il cliente sta gia' nel titolo
-         della scheda, qui era scritto due volte. (`nome` resta: lo usa il titolo) */
-      /* 9 agosto 2026 — questa riga vive dentro .fatt-info, che il traduttore
-         salta apposta: la parola giusta va scelta qui. */
-      nLav?("🛠 "+nLav+(ruoloUtente==='professionista'?(nLav===1?" pratica":" pratiche"):(nLav===1?" lavoro":" lavori"))):"",
-      f.stato==="emessa"&&gio!=null
-        ? '<span'+(scaduta?' style="color:var(--err);font-weight:700"':'')+'>⏳ aspetti da '+gio+(gio===1?" giorno":" giorni")+'</span>'
-        : "",
-      (f.tipo&&f.tipo!=="fattura"&&FATT_TIPO_LAB[f.tipo]) ? "📄 "+FATT_TIPO_LAB[f.tipo] : "",
-      /* 7 nov 2026 — via «nessun PDF allegato»: non diceva niente di utile */
-      /* 29/09/2026 — a che punto e' con lo SDI */
-      f.sdi_stato ? '<span class="sdi-meta sdi-m-'+esc(f.sdi_stato)+'">✉ SDI: '+esc((typeof SDI_STATO_LAB!=="undefined"&&SDI_STATO_LAB[f.sdi_stato])||f.sdi_stato)+(f.sdi_ambiente==="test"?" (prova)":"")+'</span>' : ""
-    ];
-
     const az=[];
     /* 7 nov 2026 — top/prima: cosa resta in vista nella finestra (gest-schede-clienti.js) */
     if(f.stato==="bozza")   az.push({lab:"📤 Emetti",       action:"fatt-stato",data:{id:f.id,v:"emessa"},top:true,prima:true});
@@ -211,6 +183,41 @@
     else    az.push({lab:"📎 Allega un PDF tuo",   action:"upload-fattura",data:{id:f.id}});
     /* una fattura gia' partita allo SDI esiste per il Fisco: non si butta */
     if(!sdiPartita) az.push({lab:"🗑 Elimina",action:"del-fatt",data:{id:f.id},del:true});
+    return az;
+  }
+
+  /* ---------- la scheda della fattura ---------- */
+  function fattCard(f,gg){
+    const c=fattConti(f);
+    const scaduta=fattScaduta(f,gg);
+    const gio=f.stato==="emessa"?fattGiorniDa(f.data):null;
+    const nLav=(fattLavori[f.id]||[]).length;
+    const tono = f.stato==="pagata" ? "t-ok"
+               : scaduta            ? "t-err"
+               : f.stato==="emessa" ? "t-attesa"
+               : f.stato==="annullata" ? "t-neutro" : "t-info";
+    const statoLab = scaduta ? "Scaduta, non pagata" : (FATT_STATO_LAB[f.stato]||f.stato);
+    const cli=fattCliCache.find(x=>String(x.id)===String(f.cliente_id));
+    const nome=f.cli_nome||(cli&&cli.nome)||"—";
+
+    const meta=[
+      "🧾 "+esc(fattNumero(f)),
+      "📅 "+fdate(f.data),
+      /* 7 nov 2026 — collaudo della semplicita': il cliente sta gia' nel titolo
+         della scheda, qui era scritto due volte. (`nome` resta: lo usa il titolo) */
+      /* 9 agosto 2026 — questa riga vive dentro .fatt-info, che il traduttore
+         salta apposta: la parola giusta va scelta qui. */
+      nLav?("🛠 "+nLav+(ruoloUtente==='professionista'?(nLav===1?" pratica":" pratiche"):(nLav===1?" lavoro":" lavori"))):"",
+      f.stato==="emessa"&&gio!=null
+        ? '<span'+(scaduta?' style="color:var(--err);font-weight:700"':'')+'>⏳ aspetti da '+gio+(gio===1?" giorno":" giorni")+'</span>'
+        : "",
+      (f.tipo&&f.tipo!=="fattura"&&FATT_TIPO_LAB[f.tipo]) ? "📄 "+FATT_TIPO_LAB[f.tipo] : "",
+      /* 7 nov 2026 — via «nessun PDF allegato»: non diceva niente di utile */
+      /* 29/09/2026 — a che punto e' con lo SDI */
+      f.sdi_stato ? '<span class="sdi-meta sdi-m-'+esc(f.sdi_stato)+'">✉ SDI: '+esc((typeof SDI_STATO_LAB!=="undefined"&&SDI_STATO_LAB[f.sdi_stato])||f.sdi_stato)+(f.sdi_ambiente==="test"?" (prova)":"")+'</span>' : ""
+    ];
+
+    const az=fattVoci(f);
 
     return schedaJob({
       tono,

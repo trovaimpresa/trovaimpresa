@@ -258,7 +258,7 @@
     if(a==="edit-prev")return prevForm(prevCache.find(p=>p.id===id));
     /* dal Riepilogo: prevCache può essere ancora vuota (scheda Preventivi mai aperta),
        quindi il preventivo si prende dalla lista già caricata per il blocco. */
-    if(a==="rie-prev"){const p=rieprevCache.find(x=>String(x.id)===String(id));if(p)prevForm(p);return;}
+    if(a==="rie-prev")return ctApriPrev(id);
     if(a==="save-prev")return savePrev(id||null);
     if(a==="prev-nota-add"){const b=$("#pv-note-lista");if(b){b.insertAdjacentHTML("beforeend",prevNotaRigaHtml(""));const ult=b.querySelector("[data-nota]:last-child .nt-txt");if(ult)ult.focus();}return;}
     if(a==="prev-nota-del"){const d=t.closest("[data-nota]");if(d){const b=$("#pv-note-lista");d.remove();
@@ -464,7 +464,7 @@
         let giri=0;
         (function apri(){
           const f=(typeof fattCache!=="undefined"&&fattCache)?fattCache.find(x=>String(x.id)===String(id)):null;
-          if(f){ try{ fattForm(f); }catch(e){} return; }
+          if(f){ ctApriFatt(id); return; }
           if(++giri<12) setTimeout(apri,400);
         })();
       }
@@ -594,13 +594,13 @@
        riga dopo leggeva data.data_prevista su null. Risultato: la finestra si
        chiudeva e NON SUCCEDEVA NIENTE, senza un messaggio. Mancava anche il
        filtro sull'utente, che c'e' in tutte le altre letture puntuali. */
-    const{data}=await sb.from('gest_lavori').select('*').eq('id',id).eq('user_id',sbUid).maybeSingle();
+    const _miei=_azPendenti; _azPendenti=null;   /* quelle della scheda cliccata, se si viene da li' */
+    const [{data},_inElenco]=await Promise.all([sb.from('gest_lavori').select('*').eq('id',id).eq('user_id',sbUid).maybeSingle(),_miei?false:azElencoPronto("lavori",id)]);
     if(!data){toast("Questo lavoro non c'è più: forse è nel Cestino, o l'ha eliminato qualcun altro");return;}
-    /* 24 nov 2026 (giro della pratica) — tornando nella pratica da un'altra
-       finestra (fattura del fornitore, ecc.) i pulsanti in alto («Segna fatto»,
-       «Foto», «Altro ▾») sparivano: arrivano solo col clic sulla scheda. Si
-       riprendono da li', se la scheda e' a schermo. */
-    try{if(!_azPendenti&&typeof AZ_APRI!=="undefined")_azPendenti=AZ_APRI["edit-job:"+String(id)]||null;}catch(_){}
+    /* 24 nov 2026, rifatto il 25 dic — i pulsanti in alto («Segna fatto», «Foto»,
+       «Altro ▾») arrivavano solo col clic sulla scheda: da ogni altra strada
+       (prima schermata, Riepilogo, ritorno da un'altra finestra) si fanno qui. */
+    if(_miei)_azPendenti=_miei; else if(_inElenco)azDaParte("lavori",data);
     jobForm({...data, dataPrevista:data.data_prevista, clienteId:data.cliente_id, assegnatoId:data.operatore_id, fattStato:data.fatt_stato, /* 9/8/2026: mancava la traduzione di questi due, e la casella 'Cosa è stato fatto' si apriva VUOTA: al primo Salva il consuntivo scritto la volta prima veniva cancellato. */ lavoroSvolto:data.lavoro_svolto, note:data.note});if(editing){editing.realId = data.id;renderSpeseBlock(data.id,+data.importo||0);renderMezziBlock(data.id);renderLavMedia();renderLavScadenze();renderOreBlock(data.id);renderRapportiniBlock(data.id);renderDocLavoro(data.id);renderLavPreventivo(data.id);}
     try{_lavFoto=_lavValori();}catch(_){_lavFoto=null;}
   }
@@ -658,7 +658,7 @@
     if(a==="fatt-da-prev")return fattDaPreventivoScegli();
     if(a==="fatt-da-prev-ok")return fattDaPreventivoConferma();
     if(a==="edit-fatt"){const f=fattCache.find(x=>String(x.id)===String(id));if(f)fattForm(f);return;}
-    if(a==="lav-prev-apri"){const _pp=prevCache.find(x=>String(x.id)===String(id));closeSheet();if(_pp)return prevForm(_pp);const _bt=document.querySelector('nav.tabs button[data-tab="preventivi"]');if(_bt)_bt.click();return;}
+    if(a==="lav-prev-apri"){closeSheet();if(id)return ctApriPrev(id);const _bt=document.querySelector('nav.tabs button[data-tab="preventivi"]');if(_bt)_bt.click();return;}
     if(a==="save-fatt")return saveFattura(id||null);
     if(a==="fatt-riga-add"){$("#fatt-righe").insertAdjacentHTML("beforeend",fattRigaHtml());fattTotaleLive();return;}
     if(a==="fatt-riga-del"){const d=t.closest("[data-riga]");if(d){d.remove();fattTotaleLive();}return;}
