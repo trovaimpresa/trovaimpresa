@@ -501,7 +501,7 @@
   '.sw-vt-link-b .apri{background:#ff8800;border-color:#ff8800}.sw-vt-link-b .wa{background:#0a7a3a;border-color:#0a7a3a;color:#fff}' +
   '.sw-vt-link-b .copia:hover{background:#eef3fb}.sw-vt-link-b .apri:hover{background:#ff9a26;border-color:#ff9a26}.sw-vt-link-b .wa:hover{background:#0c8f45;border-color:#0c8f45}' +
   '.sw-vt-link-a{margin-top:16px;padding:14px 16px;border-radius:10px;background:#fff4e2;font-size:18px;line-height:1.45;color:#0a2a4d}' +
-  '@media(max-width:600px){.sw-vt-link{padding:20px 16px;margin:20px 0}.sw-vt-link-t{font-size:21px}.sw-vt-link-u{font-size:24px}.sw-vt-link-f{font-size:18px}.sw-vt-link-b a,.sw-vt-link-b button{flex:1 1 100%;padding:16px 8px;white-space:nowrap}}' +
+  '@media(max-width:600px){.sw-vt-link{padding:20px 16px;margin:20px 0}.sw-vt-link-t{font-size:21px}.sw-vt-link-u{font-size:20px}.sw-vt-link-f{font-size:18px}.sw-vt-link-b a,.sw-vt-link-b button{flex:1 1 100%;padding:16px 8px}.sw-vt-link-b a{white-space:nowrap}.sw-vt-link-b .copia{gap:8px;font-size:19px;padding:16px 4px}}' +
   '.sw-vt.attivo .sw-vt-piani,.sw-vt.attivo .sw-vt-giu{display:none}.sw-vt.attivo .sw-vt-on{display:flex}' +
   '.sw-vt-on .sw-vt-stat{margin-right:auto;font-size:22px;color:#d6e2f4;line-height:1.5;text-align:left}' +
   '.sw-vt-on .sw-vt-stat b{font-size:28px;color:#fff}' +
@@ -1717,7 +1717,8 @@
   function disegnaLink() {
     var u = linkVivo(), no = S.riga.dominio && S.dominioNo === S.riga.dominio;
     $('sw-vt-link').href = $('sw-vt-apri').href = u;
-    $('sw-vt-link').textContent = u.replace('https://', '');
+    /* <wbr>: un link lungo va a capo sui punti e sulle barre, non a meta' parola */
+    $('sw-vt-link').innerHTML = esc(u.replace('https://', '')).replace(/([./])/g, '<wbr>$1');
     $('sw-vt-wa').href = 'https://wa.me/?text=' + encodeURIComponent('Ecco il mio sito: ' + u);
     $('sw-vt-arrivo').hidden = !no;
     /* pagato da poco = sta arrivando; acceso da tempo = il .it non risponde adesso */
@@ -1741,10 +1742,25 @@
     setTimeout(function () { fine(false); }, 10000);
     img.src = 'https://www.' + d + '/img/sito-web/trovaimpresa-sito-web-logo-bianco.svg?v=' + Date.now();
   }
+  /* Prima la copia «vecchia» (textarea + execCommand), subito dentro il clic: va anche
+     dove navigator.clipboard e' bloccato (browser dentro le app). window.prompt li' non esiste. */
+  function copiaVecchia(u) {
+    var x = document.createElement('textarea'), ok = false;
+    x.value = u;
+    x.setAttribute('readonly', '');
+    x.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px';
+    document.body.appendChild(x);
+    try { x.focus({ preventScroll: true }); x.select(); x.setSelectionRange(0, u.length); ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    x.remove();
+    return ok;
+  }
   async function copiaLink() {
-    var t = this.querySelector('span'), u = linkVivo();
-    try { await navigator.clipboard.writeText(u); t.textContent = 'Copiato ✓'; setTimeout(function () { t.textContent = 'Copia'; }, 2500); }
-    catch (e) { window.prompt('Copia il tuo link:', u); }
+    var b = this, t = b.querySelector('span'), u = linkVivo(), ok = copiaVecchia(u);
+    if (!ok) { try { await navigator.clipboard.writeText(u); ok = true; } catch (e) { ok = false; } }
+    b.focus({ preventScroll: true });
+    t.textContent = ok ? 'Copiato ✓' : 'Tieni premuto sul link';
+    clearTimeout(b._t);
+    b._t = setTimeout(function () { t.textContent = 'Copia'; }, ok ? 2500 : 5000);
   }
 
   /* 6 dic 2026 — STATISTICHE del sito (foto approvate da Alex): una riga nella
