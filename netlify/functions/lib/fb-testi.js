@@ -365,7 +365,12 @@ const IG_SITO = [
   { id: 'gestionale-2', righe: ['📱 Basta fogli e quaderni nel furgone.', '', 'Con il gestionale di TrovaImpresa il preventivo lo fai dal telefono, in cantiere.', 'Il cliente lo firma da un link e dal preventivo nasce la fattura.', '', '✅ Gratis per chi si iscrive a TrovaImpresa.'] },
   { id: 'forum', righe: ['💬 Un problema in casa o un lavoro da fare?', '', 'Nel Forum Edilizia di TrovaImpresa fai la tua domanda e ti rispondono imprese e artigiani veri.', '', 'Gratis, anche senza iscriverti.'] },
   { id: 'lavoro', righe: ['👷 Subappalti e lavoro in edilizia.', '', 'Le imprese trovano subappaltatori, squadre e operai.', 'Chi cerca lavoro trova gli annunci della sua zona.', '', '✅ Pubblicare e cercare è gratis.'] },
-  { id: 'guide', righe: ['💶 Quanto costa rifare il bagno? E imbiancare casa?', '', 'Nelle guide di TrovaImpresa trovi i prezzi veri dei lavori, con i calcolatori.', '', 'Prima di chiamare un\'impresa, sai già quanto spendi.'] }
+  { id: 'guide', righe: ['💶 Quanto costa rifare il bagno? E imbiancare casa?', '', 'Nelle guide di TrovaImpresa trovi i prezzi veri dei lavori, con i calcolatori.', '', 'Prima di chiamare un\'impresa, sai già quanto spendi.'] },
+  { id: 'emilia', righe: ['✨ Non sai da dove iniziare? Chiedi a Emilia.', '', 'Scrivi il lavoro o manda una foto: ti dice i passaggi da fare.', 'Alle imprese scrive anche i testi del profilo.'] },
+  { id: 'capitolato', righe: ['📄 Controlla il preventivo prima di firmare.', '', 'Carichi il preventivo ricevuto e vedi quali lavori mancano e come deve venire il lavoro finito.', '', '✅ Gratis, senza registrarti.'] },
+  { id: 'voto', righe: ['⭐ Che voto ha il tuo sito?', '', 'Controllo gratis per imprese, artigiani e professionisti: velocità sul telefono, Google e cosa sistemare, in parole semplici.'] },
+  { id: 'bandi', righe: ['💰 Bandi e fondi perduti.', '', 'Per imprese edili e artigiani: bandi raccolti con importi, scadenze e link ufficiali per fare domanda.'] },
+  { id: 'sito-star', righe: ['🌐 TrovaImpresa Studio Web: il sito della tua impresa, fatto da noi.', '', 'Dominio .it, email, una pagina per ogni lavoro, logo, locandina e QR compresi.', '', '29 € al mese, disdici quando vuoi.'] }
 ];
 // quale tocca: conta i giorni (ora di Roma), 2 per giorno, sera = il secondo
 function igSitoDelTurno(turno, d = new Date()) {
@@ -390,8 +395,28 @@ function igSeraDelGiorno(d = new Date()) {
     : tipo === 'sito' ? IG_SITO_TUTTE[n % IG_SITO_TUTTE.length] : tipo;
   return IG_SITO.find(x => x.id === id);
 }
+// 25 dic 2026 (Alex: «Munerotto deve uscire ma una volta a settimana», «su
+// Instagram mettiamo anche le tante funzioni del sito»): la MATTINA Instagram
+// non segue piu' la Vetrina di Facebook (usciva sempre lui), ha il suo giro:
+//   lun Munerotto · mar gio sab una funzione del sito · mer ven dom un'altra impresa
+const IG_FISSA = 419; // Munerotto Silvio impianti
+const IG_FUNZIONI = ['emilia', 'sito-star', 'capitolato', 'gestionale', 'voto', 'forum', 'bandi', 'gestionale-2', 'guide'];
+function igMattina(d = new Date()) {
+  const g = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Rome' }).format(d);
+  const n = Math.floor(Date.parse(g + 'T12:00:00Z') / 864e5);
+  const wd = GIORNI[new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: 'Europe/Rome' }).format(d)];
+  if (wd === 1) return { fissa: IG_FISSA };
+  if (![2, 4, 6].includes(wd)) return { altra: true };
+  // conta i mar/gio/sab passati, partendo da sabato 26 dic 2026
+  const passati = n - Math.floor(Date.parse('2026-12-26T12:00:00Z') / 864e5);
+  const k = Math.floor(passati / 7) * 3 + ({ 6: 0, 2: 1, 4: 2 })[wd];
+  const L = IG_FUNZIONI.length;
+  let id = IG_FUNZIONI[((k % L) + L) % L];
+  if (id.split('-')[0] === igSeraDelGiorno(d).id.split('-')[0]) id = IG_FUNZIONI[(((k + 1) % L) + L) % L]; // mai due uguali lo stesso giorno
+  return { funzione: IG_SITO.find(x => x.id === id) };
+}
 function testoIgSito(x) {
   return [...x.righe, '', '👉 trovaimpresa.com: link nella bio 👆', '', IG_TAG].join('\n');
 }
 
-module.exports = { IG_SITO, igSitoDelTurno, igSeraDelGiorno, testoIgSito, testoInstagram, immaginiInstagram, testoVetrina, SITO, MARCHI, GIRO, marchioDelGiorno, testoSubappalto, testoOfferta, testoIscritto, testoMarchio, GESTIONALE, gestionaleDelGiorno, testoGestionale, SEZIONI, sezioneDelGiorno, testoSezione, STAR, starDelGiorno, testoStar };
+module.exports = { igMattina, IG_FISSA, IG_SITO, igSitoDelTurno, igSeraDelGiorno, testoIgSito, testoInstagram, immaginiInstagram, testoVetrina, SITO, MARCHI, GIRO, marchioDelGiorno, testoSubappalto, testoOfferta, testoIscritto, testoMarchio, GESTIONALE, gestionaleDelGiorno, testoGestionale, SEZIONI, sezioneDelGiorno, testoSezione, STAR, starDelGiorno, testoStar };

@@ -14,7 +14,7 @@
 // Ogni post consegnato si scrive in fb_pubblicati: se Make richiama, quel
 // post non torna (niente doppioni sulla pagina).
 // ⛔ Il gruppo NO: Facebook non lascia pubblicare nei gruppi in automatico.
-const { igSeraDelGiorno, testoIgSito, testoInstagram, immaginiInstagram, SITO, marchioDelGiorno, gestionaleDelGiorno, testoVetrina, testoSubappalto, testoOfferta, testoIscritto, testoMarchio, testoGestionale, sezioneDelGiorno, testoSezione, starDelGiorno, testoStar } = require('./lib/fb-testi');
+const { igMattina, IG_FISSA, igSeraDelGiorno, testoIgSito, testoInstagram, immaginiInstagram, SITO, marchioDelGiorno, gestionaleDelGiorno, testoVetrina, testoSubappalto, testoOfferta, testoIscritto, testoMarchio, testoGestionale, sezioneDelGiorno, testoSezione, starDelGiorno, testoStar } = require('./lib/fb-testi');
 
 const SUPABASE_URL = process.env.SUPABASE_URL || 'https://nacvrsgkyfavykxjxszu.supabase.co';
 const SERVICE_KEY = process.env.SUPABASE_SERVICE_KEY;
@@ -38,11 +38,41 @@ async function vetrina(giorno, turno) {
   });
   const id = r.ok ? await r.json() : null;
   if (!id) return null;
+  const s = await scheda(id);
+  return s && { chiave: `vet:${giorno}:${turno}`, _t: 'vet', _id: s.i.id, _dove: s.i.citta, ...testoVetrina(s.i, s.foto) };
+}
+
+async function scheda(id) {
   const [i] = await get(`imprese_pubbliche?id=eq.${id}&select=id,user_id,tipo,nome_attivita,nome,mestiere,citta,provincia`);
   if (!i) return null;
   const foto = (await get(`lavori_foto?owner_id=eq.${i.user_id}&pubblico=eq.true&foto=like.https*&select=foto&order=ordine.desc,created_at.desc&limit=4`))
     .map(f => f.foto).filter(u => /^https:\/\//.test(u || ''));
-  return { chiave: `vet:${giorno}:${turno}`, _t: 'vet', _id: i.id, _dove: i.citta, ...testoVetrina(i, foto) };
+  return { i, foto };
+}
+
+// 25 dic 2026: il post della MATTINA solo per Instagram (vedi igMattina).
+// Le imprese gia' uscite si leggono da fb_pubblicati (chiavi «igv:<id>:<giorno>»),
+// cosi' «un'altra impresa» e' davvero diversa ogni volta.
+async function instagramMattina(giorno) {
+  const usciti = await get('fb_pubblicati?chiave=like.ig*&select=chiave&limit=2000');
+  if (usciti.some(x => /^ig[mv]:/.test(x.chiave) && x.chiave.endsWith(':' + giorno))) return null; // oggi gia' fatto
+  const m = igMattina();
+  if (m.funzione) return { chiave: `igm:${m.funzione.id}:${giorno}`, _t: 'igs', _id: m.funzione.id, solo_ig: true, titolo: 'Instagram: ' + m.funzione.id, testo: testoIgSito(m.funzione) };
+  let id = m.fissa;
+  if (!id) {
+    const visti = new Set([IG_FISSA, ...usciti.filter(x => x.chiave.startsWith('igv:')).map(x => Number(x.chiave.split(':')[1]))]);
+    const conFoto = await get('lavori_foto?pubblico=eq.true&foto=like.https*&select=owner_id&limit=5000');
+    const quante = {};
+    conFoto.forEach(f => { quante[f.owner_id] = (quante[f.owner_id] || 0) + 1; });
+    const tutte = (await get('imprese_pubbliche?select=id,user_id&order=id.asc&limit=5000')).filter(i => quante[i.user_id] && i.id !== IG_FISSA);
+    // prima quelle mai uscite con almeno 2 foto (carosello); finite tutte, si ricomincia
+    const nuove = tutte.filter(i => !visti.has(i.id));
+    const scelta = nuove.find(i => quante[i.user_id] >= 2) || nuove[0] || tutte[Math.floor(Date.now() / 864e5) % tutte.length];
+    id = scelta && scelta.id;
+  }
+  const s = id && await scheda(id);
+  if (!s || !s.foto.length) return null;
+  return { chiave: `igv:${s.i.id}:${giorno}`, _t: 'vet', _id: s.i.id, solo_ig: true, ...testoVetrina(s.i, s.foto) };
 }
 
 // 28 nov 2026 (Alex: «mandami una e-mail quando un post su fb viene
@@ -96,13 +126,15 @@ exports.handler = async (event) => {
     const v = await vetrina(giorno, turno);
     if (v) post.push(v);
     // 28 nov 2026: un post SOLO per Instagram sul sito.
-    // 2 dic 2026 (scelta B): la mattina su Instagram va la Vetrina 1;
+    // 25 dic 2026: la mattina Instagram ha il suo giro (instagramMattina);
     // la sera la locandina del giorno della settimana (igSeraDelGiorno).
     if (turno === 3) {
       const ig = igSeraDelGiorno();
       post.push({ chiave: `igs:${giorno}:${turno}`, _t: 'igs', _id: ig.id, solo_ig: true, titolo: 'Instagram: ' + ig.id, testo: testoIgSito(ig) });
     }
     if (turno === 1) {
+      const im = await instagramMattina(giorno);
+      if (im) post.push(im);
       // 72 ore: se un giro salta, il mattino dopo i post ci sono ancora; i doppioni li ferma fb_pubblicati.
       const da = encodeURIComponent(new Date(Date.now() - 3 * 864e5).toISOString());
       (await get(`imprese_pubbliche?created_at=gte.${da}&select=id,tipo,nome_attivita,nome,mestiere,citta,provincia&order=created_at.asc&limit=10`))
@@ -140,10 +172,10 @@ exports.handler = async (event) => {
       // 28 nov 2026: INSTAGRAM. ig_foto = la prima immagine (post a foto
       // singola); ig_carosello = tutte, solo se sono almeno 2 (post a carosello).
       ...(() => {
-        // solo la Vetrina del mattino va anche su Instagram (2 dic 2026)
-        const vetIg = p._t === 'vet' && turno === 1;
+        // 25 dic 2026: la Vetrina va su Instagram solo col post del mattino fatto apposta
+        const vetIg = p._t === 'vet' && !!p.solo_ig;
         const im = p._t === 'vet' && !vetIg ? [] : immaginiInstagram(p._t, p._id, p.foto);
-        let igt = p.solo_ig ? p.testo : testoInstagram(p.testo);
+        let igt = p.solo_ig && !vetIg ? p.testo : testoInstagram(p.testo);
         if (vetIg) igt = igt.replace('Ecco alcuni dei suoi lavori 👇', im.length > 1 ? 'Scorri le foto dei suoi lavori ➡️' : 'Ecco uno dei suoi lavori');
         return {
           ...(p.solo_ig ? { solo_ig: true } : {}),
