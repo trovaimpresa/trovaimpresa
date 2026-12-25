@@ -108,8 +108,14 @@
      IL LOGO — o = { modello:1|2|3, scritta, sotto, icona, c1, c2 }
      Torna un <svg> completo (con viewBox), che si allarga a piacere.
      ===================================================================== */
+  /* 25 dic 2026: il colore dei pulsanti e' un pastello (tutti e tre i valori alti)?
+     Su bianco non si legge: scritte e icone passano al colore principale. */
+  function leggibile(c1, c2) {
+    var h = String(c2).replace('#', '');
+    return Math.min.apply(null, [0, 2, 4].map(function (i) { return parseInt(h.substr(i, 2), 16); })) >= 144 ? c1 : c2;
+  }
   window.sitoLogoSvg = function (o) {
-    var c1 = o.c1 || '#0a2a4d', c2 = o.c2 || '#e8733a';
+    var c1 = o.c1 || '#0a2a4d', c2 = o.c2 || '#e8733a', cs = o.testo ? c2 : leggibile(c1, c2);
     /* 6 dic 2026 (gradino 4): sul sito scuro la scritta del logo e' bianca (o.testo) */
     var tx = o.testo || c1;
     var scritta = String(o.scritta || '').trim() || 'La tua impresa';
@@ -128,7 +134,7 @@
         '<circle cx="' + cx + '" cy="62" r="49" fill="none" stroke="' + c2 + '" stroke-width="4"/>' +
         icona(ico, cx - 30, 32, 60, '#fff', 2) +
         '<text x="' + cx + '" y="' + (138 + s2 * 0.72) + '" text-anchor="middle" font-family="' + FONT + '" font-weight="800" font-size="' + s2 + '" fill="' + tx + '">' + esc(scritta) + '</text>' +
-        (t2 ? '<text x="' + cx + '" y="' + (h - 12) + '" text-anchor="middle" font-family="' + FONT + '" font-weight="700" font-size="' + z2 + '" letter-spacing="3" fill="' + c2 + '">' + esc(t2) + '</text>' : '');
+        (t2 ? '<text x="' + cx + '" y="' + (h - 12) + '" text-anchor="middle" font-family="' + FONT + '" font-weight="700" font-size="' + z2 + '" letter-spacing="3" fill="' + cs + '">' + esc(t2) + '</text>' : '');
     } else if (m === 3) {
       /* INIZIALI: le lettere nel cerchio, una riga di colore, il nome in maiuscolo */
       var ini = window.sitoIniziali(scritta);
@@ -141,7 +147,7 @@
         '<rect x="124" y="16" width="5" height="80" rx="2.5" fill="' + c2 + '"/>' +
         (t3
           ? '<text x="142" y="' + (54) + '" font-family="' + FONT + '" font-weight="800" font-size="' + s3 + '" letter-spacing="1" fill="' + tx + '">' + esc(up) + '</text>' +
-            '<text x="142" y="' + (54 + z3 + 14) + '" font-family="' + FONT + '" font-weight="700" font-size="' + z3 + '" fill="' + c2 + '">' + esc(t3) + '</text>'
+            '<text x="142" y="' + (54 + z3 + 14) + '" font-family="' + FONT + '" font-weight="700" font-size="' + z3 + '" fill="' + cs + '">' + esc(t3) + '</text>'
           : '<text x="142" y="' + (56 + s3 * 0.36) + '" font-family="' + FONT + '" font-weight="800" font-size="' + s3 + '" letter-spacing="1" fill="' + tx + '">' + esc(up) + '</text>');
     } else {
       /* CLASSICO: quadrato col l'icona del mestiere, il nome a fianco */
@@ -154,7 +160,7 @@
         icona(ico, 24, 22, 62, '#fff', 2) +
         (t1
           ? '<text x="132" y="' + (58) + '" font-family="' + FONT + '" font-weight="800" font-size="' + s1 + '" fill="' + tx + '">' + esc(scritta) + '</text>' +
-            '<text x="133" y="' + (58 + z1 + 16) + '" font-family="' + FONT + '" font-weight="700" font-size="' + z1 + '" letter-spacing="2.5" fill="' + c2 + '">' + esc(t1) + '</text>'
+            '<text x="133" y="' + (58 + z1 + 16) + '" font-family="' + FONT + '" font-weight="700" font-size="' + z1 + '" letter-spacing="2.5" fill="' + cs + '">' + esc(t1) + '</text>'
           : '<text x="132" y="' + (56 + s1 * 0.36) + '" font-family="' + FONT + '" font-weight="800" font-size="' + s1 + '" fill="' + tx + '">' + esc(scritta) + '</text>');
     }
     w = Math.ceil(w);
@@ -214,7 +220,7 @@
         var x = x0 + cc * (colW + 80), y = ly + 80 + rr * 210;
         var sl = adatta(l, 74, colW - 210, 44, 700);
         p.push('<circle cx="' + (x + 72) + '" cy="' + (y + 72) + '" r="72" fill="' + c2 + '"/>');
-        p.push(icona(window.sitoIconaLavoro(l), x + 26, y + 26, 92, '#fff', 2));
+        p.push(icona(window.sitoIconaLavoro(l), x + 26, y + 26, 92, leggibile(c1, c2) === c1 ? c1 : '#fff', 2));
         p.push('<text x="' + (x + 180) + '" y="' + (y + 72 + sl * 0.35) + '" font-family="' + FONT + '" font-weight="700" font-size="' + sl + '" fill="#1a1a1a">' + esc(l) + '</text>');
       });
     }
@@ -382,12 +388,12 @@
       });
       yFine = 80 + rg.length * sn * 1.1;
     }
-    if (sub && !o.logo) p.push('<text x="' + lx + '" y="' + (yFine + 70) + '" font-family="' + FONT + '" font-weight="700" font-size="74" fill="' + c2 + '">' + esc(sub) + '</text>');
+    if (sub && !o.logo) p.push('<text x="' + lx + '" y="' + (yFine + 70) + '" font-family="' + FONT + '" font-weight="700" font-size="74" fill="' + leggibile(c1, c2) + '">' + esc(sub) + '</text>');
     /* telefono */
     if (o.telefono) {
       var st = adatta(o.telefono, 190, lmax - 190, 100, 800);
       var ty = Math.max(yFine + 150, 560);
-      p.push(icona(o.whatsapp ? 'wa' : 'tel', lx, ty, 150, c2, 2));
+      p.push(icona(o.whatsapp ? 'wa' : 'tel', lx, ty, 150, leggibile(c1, c2), 2));
       p.push('<text x="' + (lx + 190) + '" y="' + (ty + 125) + '" font-family="' + FONT + '" font-weight="800" font-size="' + st + '" fill="' + c1 + '">' + esc(o.telefono) + '</text>');
     }
     if (o.url) {

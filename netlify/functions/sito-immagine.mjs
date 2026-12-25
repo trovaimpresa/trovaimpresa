@@ -28,7 +28,10 @@ export const COLORI = {
   blu: ['#0a2a4d', '#e8733a'], rosso: ['#7a1f14', '#c9a227'], verde: ['#1f4d2e', '#d9a13b'], grafite: ['#2b2f36', '#f2b705'],
   azzurro: ['#0b5c8a', '#ff7a45'], terra: ['#5a3a22', '#d98c3d'], notte: ['#141b2d', '#d4a73c'], bordeaux: ['#5c1a2b', '#d18b47'],
   petrolio: ['#0f4c5c', '#e36b3d'], bosco: ['#24452f', '#9bbf3f'], ardesia: ['#3d4b5c', '#e8a33d'], mattone: ['#8a3a24', '#f0b44c'],
-  oliva: ['#4a5320', '#d9822b'], prugna: ['#4a2545', '#e0a43a'], mare: ['#0e5e63', '#f2a541'], cantiere: ['#1d1d1d', '#f5c400']
+  oliva: ['#4a5320', '#d9822b'], prugna: ['#4a2545', '#e0a43a'], mare: ['#0e5e63', '#f2a541'], cantiere: ['#1d1d1d', '#f5c400'],
+  rosa: ['#8c4a5c', '#f3c1cb'], cipria: ['#8a5a50', '#f0cdbf'], pesca: ['#94503a', '#ffcfb3'], corallo: ['#a3434a', '#ffb8ae'],
+  lavanda: ['#5f5590', '#cfc4ee'], glicine: ['#7a4b86', '#e3c2ea'], polvere: ['#48648c', '#bfd3ee'], acqua: ['#2f6a7c', '#b4dfe8'],
+  menta: ['#2f6f66', '#b5e3d3'], salvia: ['#4f6b57', '#c5dbc3'], burro: ['#7a6128', '#f5e0a3'], tortora: ['#6e5d55', '#dfd0c4']
 };
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export function iniziali(n) {

@@ -119,7 +119,7 @@
   '#sec-sito-web .sw-pd-togli{background:none;border:0;color:#c62828;font:inherit;font-size:15px;font-weight:800;cursor:pointer;padding:6px 4px}' +
   '#sec-sito-web .sw-pd-add{width:100%;margin-top:12px;padding:14px;border:2px dashed #0066ff;border-radius:12px;background:#f4f8ff;color:#0066ff;font:inherit;font-size:17px;font-weight:800;cursor:pointer}' +
   '#sec-sito-web .sw-conta{margin-top:10px;font-size:15px;font-weight:700;color:#3f4652}' +
-  '#sec-sito-web .sw-colori{display:grid;grid-template-columns:repeat(8,1fr);gap:12px}' +
+  '#sec-sito-web .sw-colori{display:grid;grid-template-columns:repeat(8,1fr);gap:12px}#sec-sito-web .sw-colori.sei{grid-template-columns:repeat(6,1fr)}' +
   /* 11 dic 2026 (idea 2): «Com'e' la tua impresa?» sopra i colori */
   '#sec-sito-web .sw-stili{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:6px}' +
   '#sec-sito-web .sw-stili button{border:2px solid #d6dde7;border-radius:14px;padding:8px 8px 12px;cursor:pointer;background:#fff;font:inherit;font-size:17px;font-weight:800;color:#0a2a4d;text-align:center}' +
@@ -515,7 +515,7 @@
   ' #sec-sito-web .sw-d{padding:18px 16px}' +
   ' #sec-sito-web .sw-d-tit{font-size:18px}' +
   ' #sec-sito-web .sw-piani{grid-template-columns:1fr;gap:22px}' +
-  ' #sec-sito-web .sw-colori{grid-template-columns:repeat(4,1fr)}' +
+  ' #sec-sito-web .sw-colori,#sec-sito-web .sw-colori.sei{grid-template-columns:repeat(4,1fr)}' +
   ' #sec-sito-web .sw-stili{grid-template-columns:repeat(2,minmax(0,1fr))}' +
   ' #sec-sito-web .sw-car{grid-template-columns:repeat(2,1fr)}' +
   ' #sec-sito-web .sw-mio-tit{flex:1 1 100%}' +
@@ -651,6 +651,7 @@
           '<div class="sw-sotto" style="margin-top:4px">Com\'è la tua impresa?</div><div class="sw-stili" id="sw-stili"></div>' +
           '<div class="sw-sotto">Oppure scegli tu il colore</div>' +
           '<div class="sw-colori" id="sw-colori"></div>' +
+          '<div class="sw-sotto">Pastello</div><div class="sw-colori sei" id="sw-pastello"></div>' +
           '<div class="sw-mio" id="sw-mio"></div>' +
           '<div class="sw-sotto">Lo stile</div><div class="sw-rit" id="sw-rit-bordi"></div>' +   /* 25 dic 2026: prima «Card e pulsanti», in fondo */
           '<div class="sw-sotto">La scrittura dei titoli</div><div class="sw-car" id="sw-car"></div>' +
@@ -1471,10 +1472,13 @@
     });
     /* colori */
     var C = window.SITO_COLORI;
-    $('sw-colori').innerHTML = Object.keys(C).map(function (k) {
+    var unColore = function (k) {
       return '<button type="button" class="sw-col' + (k === S.colore ? ' on' : '') + '" data-c="' + k + '"><i style="background:linear-gradient(90deg,' + C[k].c1 + ' 65%,' + C[k].c2 + ' 65%)"></i>' + C[k].nome + '</button>';
-    }).join('');
-    $('sw-colori').querySelectorAll('button').forEach(function (b) { b.onclick = function () { S.colore = b.dataset.c; disegna(); }; });
+    };
+    var past = function (k) { return !!C[k].pastello; };
+    $('sw-colori').innerHTML = Object.keys(C).filter(function (k) { return !past(k); }).map(unColore).join('');
+    $('sw-pastello').innerHTML = Object.keys(C).filter(past).map(unColore).join('');
+    document.querySelectorAll('#sw-colori button,#sw-pastello button').forEach(function (b) { b.onclick = function () { S.colore = b.dataset.c; disegna(); }; });
     disegnaMio();
     /* scrittura: si carica una volta sola la pagina dei caratteri, poi si mostra la parola d'esempio */
     caricaCaratteri();

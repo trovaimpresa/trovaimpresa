@@ -22,7 +22,22 @@
     oliva:    { nome: 'Oliva',    c1: '#4a5320', c2: '#d9822b' },
     prugna:   { nome: 'Prugna',   c1: '#4a2545', c2: '#e0a43a' },
     mare:     { nome: 'Mare',     c1: '#0e5e63', c2: '#f2a541' },
-    cantiere: { nome: 'Cantiere', c1: '#1d1d1d', c2: '#f5c400' }
+    cantiere: { nome: 'Cantiere', c1: '#1d1d1d', c2: '#f5c400' },
+    /* 25 dic 2026: 12 colori pastello (idea di Alex, foto approvate). c1 regge le scritte
+       bianche (contrasto >= 5,7); c2 e' chiaro: non si usa MAI come scritta su bianco.
+       ⚠️ COPIA in netlify/functions/sito-immagine.mjs */
+    rosa:     { nome: 'Rosa', c1: '#8c4a5c', c2: '#f3c1cb', pastello: true },
+    cipria:   { nome: 'Cipria', c1: '#8a5a50', c2: '#f0cdbf', pastello: true },
+    pesca:    { nome: 'Pesca', c1: '#94503a', c2: '#ffcfb3', pastello: true },
+    corallo:  { nome: 'Corallo', c1: '#a3434a', c2: '#ffb8ae', pastello: true },
+    lavanda:  { nome: 'Lavanda', c1: '#5f5590', c2: '#cfc4ee', pastello: true },
+    glicine:  { nome: 'Glicine', c1: '#7a4b86', c2: '#e3c2ea', pastello: true },
+    polvere:  { nome: 'Polvere', c1: '#48648c', c2: '#bfd3ee', pastello: true },
+    acqua:    { nome: 'Acqua', c1: '#2f6a7c', c2: '#b4dfe8', pastello: true },
+    menta:    { nome: 'Menta', c1: '#2f6f66', c2: '#b5e3d3', pastello: true },
+    salvia:   { nome: 'Salvia', c1: '#4f6b57', c2: '#c5dbc3', pastello: true },
+    burro:    { nome: 'Burro', c1: '#7a6128', c2: '#f5e0a3', pastello: true },
+    tortora:  { nome: 'Tortora', c1: '#6e5d55', c2: '#dfd0c4', pastello: true }
   };
   /* 6 dic 2026: 4 scritture, file in /fonts (niente Google). Si sceglie in siti_imprese.aspetto.carattere */
   window.SITO_CARATTERI = {
