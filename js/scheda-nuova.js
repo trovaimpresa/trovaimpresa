@@ -141,6 +141,7 @@
     var f = $('sn-font'); if (!f) { f = document.createElement('style'); f.id = 'sn-font'; document.head.appendChild(f); }
     var css = window.sitoCaratteriCss(window.SITO_CARATTERI[S.car] ? S.car : 'moderno'); if (f.textContent !== css) f.textContent = css;
     b.classList.toggle('sn-vetro', S.bordi === 'vetro');
+    if (S.bordi === 'vetro' && h && !h.querySelector('.sn-goccia')) h.insertAdjacentHTML('beforeend', '<i class="sn-goccia sg1" aria-hidden="true"></i><i class="sn-goccia sg2" aria-hidden="true"></i>');
     var n = $('profile-name'); ['font-family', 'color'].forEach(function (p) { n.style.removeProperty(p); });
     var fr = $('sn-frase'); if (fr) { fr.textContent = String(S.frase || '').slice(0, 90); fr.hidden = !fr.textContent; }
     /* senza logo: le iniziali, coi colori scelti */

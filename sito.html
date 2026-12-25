@@ -651,8 +651,37 @@
   body.vetro :is(.lavoro,.rec,.passo,.faq details,.cont,.offerta,.documento,.reparto,.pd,.modulo){background:var(--vcard);border:1.5px solid var(--vb);box-shadow:var(--vlu)}
   body.vetro .rp-foto.senza{background:transparent}
   body.vetro .altri a{background:var(--vcard);border-color:var(--vb)}
-  @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){body.vetro{--vetro:rgba(255,255,255,.95)}body.vetro.scuro{--vetro:rgba(18,22,30,.94)}}
-  @media (prefers-reduced-transparency:reduce){body.vetro{--vetro:#fff;--vcard:#fff}body.vetro.scuro{--vetro:#12161e;--vcard:var(--card)}}
+  /* 25 dic 2026 sera — VETRO PIU' FORTE (Alex: «mi sembra normale»). Si vedeva poco, e con la trasparenza
+     di Windows spenta (prefers-reduced-transparency) i riquadri diventavano bianchi pieni: adesso restano
+     vetro, solo un po' meno trasparenti. Le gocce le mette mettiVetro() dentro .vtg. */
+  body.vetro:not(.scuro){
+   --vetro:linear-gradient(120deg,rgba(255,255,255,.66),rgba(255,255,255,.4) 60%,rgba(255,255,255,.2));
+   --vcard:linear-gradient(135deg,rgba(255,255,255,.72),rgba(255,255,255,.3));--vb:rgba(255,255,255,.95);
+   --vlu:inset 0 2px 1px #fff,inset 2px 0 1px rgba(255,255,255,.7),inset 0 -14px 26px rgba(255,255,255,.4),inset 0 -1px 1px color-mix(in srgb,var(--c1) 22%,transparent),0 22px 46px color-mix(in srgb,var(--c1) 30%,transparent)}
+  body.vetro:not(.scuro) .eroe.ha-foto{--vetro:linear-gradient(100deg,rgba(255,255,255,.8),rgba(255,255,255,.68) 58%,rgba(255,255,255,.3))}
+  body.vetro .menu .box,body.vetro .eroe .vt{-webkit-backdrop-filter:blur(13px) saturate(190%);backdrop-filter:blur(13px) saturate(190%)}
+  body.vetro:not(.scuro) .menu .box{background:linear-gradient(180deg,rgba(255,255,255,.76),rgba(255,255,255,.5))}
+  /* riflesso */
+  body.vetro .eroe .vt::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;background:linear-gradient(118deg,rgba(255,255,255,.55) 0,transparent 24%,transparent 62%,rgba(255,255,255,.28) 74%,transparent 86%)}
+  body.vetro.scuro .eroe .vt::before{opacity:.28}
+  /* gocce di colore dietro al vetro */
+  body.vetro .eroe .goccia{position:absolute;border-radius:50%;pointer-events:none;z-index:0;background:radial-gradient(circle at 32% 28%,color-mix(in srgb,var(--g) 55%,#fff),var(--g) 62%,color-mix(in srgb,var(--g) 82%,#000));box-shadow:inset -10px -14px 30px rgba(0,0,0,.14),inset 8px 10px 22px rgba(255,255,255,.5)}
+  body.vetro .eroe .g1{--g:var(--c1);width:250px;height:250px;right:-96px;bottom:-70px;animation:gocciola 11s ease-in-out infinite alternate}
+  body.vetro .eroe .g2{--g:var(--c2);width:150px;height:150px;left:-70px;top:-52px;animation:gocciola 9s ease-in-out infinite alternate-reverse}
+  body.vetro .eroe .g3{--g:color-mix(in srgb,var(--c1) 50%,var(--c2));width:86px;height:86px;right:70px;top:-40px;animation:gocciola 7s ease-in-out infinite alternate}
+  @keyframes gocciola{to{transform:translate(16px,-22px) scale(1.06)}}
+  @media(prefers-reduced-motion:reduce){body.vetro .eroe .goccia{animation:none}}
+  body.vetro .eroe .vtg{position:relative;width:fit-content;max-width:780px}
+  body.vetro .eroe .btn{border-radius:999px}
+  body.vetro:not(.scuro) .eroe .btn.linea,body.vetro:not(.scuro) .eroe .btn.scura{background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(255,255,255,.62));border:1.5px solid #fff;box-shadow:inset 0 2px 1px #fff,0 8px 20px color-mix(in srgb,var(--c1) 20%,transparent)}
+  body.vetro .eroe .btn.pieno{border:1.5px solid rgba(255,255,255,.7);box-shadow:inset 0 2px 2px rgba(255,255,255,.7),inset 0 -8px 14px rgba(0,0,0,.07),0 10px 22px color-mix(in srgb,var(--c1) 26%,transparent)}
+  /* le parti sotto: colore anche DIETRO alle card, se no il vetro non ha niente da far vedere */
+  body.vetro:not(.scuro) .sez{background:radial-gradient(34% 58% at 22% 62%,var(--v1),transparent 74%),radial-gradient(32% 60% at 82% 44%,var(--v2),transparent 74%),radial-gradient(30% 50% at 54% 92%,color-mix(in srgb,var(--v1) 70%,transparent),transparent 74%),#f7f9fc}
+  body.vetro:not(.scuro) .sez.grigia{background:radial-gradient(34% 58% at 80% 60%,var(--v1),transparent 74%),radial-gradient(32% 60% at 20% 46%,var(--v2),transparent 74%),radial-gradient(30% 50% at 48% 92%,color-mix(in srgb,var(--v1) 70%,transparent),transparent 74%),#f0f3f8}
+  body.vetro:not(.scuro) :is(.lavoro,.rec,.passo,.faq details,.cont,.offerta,.documento,.reparto,.pd,.modulo){--vcard:linear-gradient(135deg,rgba(255,255,255,.7),rgba(255,255,255,.26))}
+  body.vetro .eroe:is(.a-colore,.a-logo):not(.pag) .vtg{margin:0 auto}
+  @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){body.vetro:not(.scuro),body.vetro:not(.scuro) .eroe.ha-foto{--vetro:rgba(255,255,255,.95)}body.vetro.scuro{--vetro:rgba(18,22,30,.94)}}
+  @media (prefers-reduced-transparency:reduce){body.vetro.scuro{--vetro:rgba(18,22,30,.88)}}
   @media(max-width:900px){
     body.vetro .eroe{min-height:640px}
     body.vetro .eroe.a-meta .lato{min-height:380px}
@@ -677,6 +706,7 @@
     body.vetro .eroe .bottoni .btn.pieno{flex-basis:100%}
     body.vetro .eroe .onda{height:80px}
   }
+  @media(max-width:600px){body.vetro .eroe .vtg{width:auto;max-width:none}body.vetro .eroe .g1{width:150px;height:150px;right:-34px;bottom:-34px}body.vetro .eroe .g2{width:92px;height:92px;left:-26px;top:-34px}body.vetro .eroe .g3{width:54px;height:54px;right:34px;top:-26px}}
 </style>
 <!-- 12 dic 2026 — VELOCITA' (PageSpeed telefono): supabase-js NON blocca piu' la pagina.
      Si scarica DOPO che il sito e' disegnato (scPronto() qui sotto). I dati del sito
@@ -1634,12 +1664,14 @@ function titoloDescr(D){
   function mettiVetro() {
     var e = document.querySelector('.eroe'); if (!e) return;
     var o = document.createElement('div'); o.className = 'onda'; o.setAttribute('aria-hidden', 'true'); e.appendChild(o);
-    var dentro = e.querySelector('.testo>div');
-    if (dentro) { dentro.classList.add('vt'); return; }
+    /* .vtg = il riquadro di vetro (.vt) con le gocce di colore DIETRO */
+    var v = e.querySelector('.testo>div'), g = document.createElement('div'); g.className = 'vtg';
+    g.innerHTML = '<i class="goccia g1" aria-hidden="true"></i><i class="goccia g2" aria-hidden="true"></i><i class="goccia g3" aria-hidden="true"></i>';
+    if (v) { v.classList.add('vt'); v.parentNode.insertBefore(g, v); g.appendChild(v); return; }
     var box = e.querySelector('.box'); if (!box) return;
-    var v = document.createElement('div'); v.className = 'vt';
+    v = document.createElement('div'); v.className = 'vt';
     while (box.firstChild) v.appendChild(box.firstChild);
-    box.appendChild(v);
+    g.appendChild(v); box.appendChild(g);
   }
 
   /* 12 dic 2026 — VELOCITA': le foto di sfondo lontane dall'alto (es. «Chi siamo»)
