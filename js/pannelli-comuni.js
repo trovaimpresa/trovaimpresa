@@ -49,3 +49,16 @@ async function eliminaNota(id) {
   if (error) { alert('Errore: ' + error.message); return; }
   await caricaNote();
 }
+
+/* 26 dic 2026: un CLIENTE che apre il pannello di un'impresa va nel suo (pannello-cliente.html) */
+(function () {
+  function guarda() {
+    try {
+      sb.auth.getSession().then(function (r) {
+        var u = r && r.data && r.data.session && r.data.session.user;
+        if (u && (u.user_metadata || {}).tipo === 'cliente') location.replace('/pannello-cliente.html');
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', guarda); else guarda();
+})();

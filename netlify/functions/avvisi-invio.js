@@ -23,7 +23,7 @@ const { schedule } = require('@netlify/functions');
 const { createClient } = require('@supabase/supabase-js');
 const { SITO, esc, mailAvvisi, invia, linkCancella, NOMI_TIPO } = require('./_avvisi-email');
 
-const MAX_24H = 20;          // righe di avvisi_inviati nelle ultime 24 ore
+const MAX_24H = 300;         // righe di avvisi_inviati nelle ultime 24 ore (26 dic 2026: era 20, ma dal 5 dic c'e' Resend Pro e i clienti iscritti crescono)
 const FINESTRA_GIORNI = 7;   // le iscrizioni piu' vecchie di cosi' non si annunciano piu'
 
 const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
@@ -71,6 +71,8 @@ function mail(email, righe, token) {
       corpo: '<table role="presentation" width="100%" cellpadding="0" cellspacing="0">' + card + '</table>',
       cta: primo.tipo === 'mestiere' && /^[a-z0-9-]+$/.test(primo.origine || '')
         ? { url: SITO + '/' + primo.origine, testo: esc(primo.etichetta || 'Vedi tutti') + ' a ' + esc(citta) + ' &rarr;' }
+        : primo.tipo === 'mestiere'   /* 26 dic 2026: avviso chiesto dalla rubrica, senza pagina mestiere+citta' */
+        ? { url: SITO + '/pannello-cliente.html#' + encodeURIComponent('cerca=' + (primo.etichetta || '') + ' ' + citta), testo: 'Apri la tua rubrica &rarr;' }
         : { url: SITO + '/' + (PAGINA[primo.tipo] || 'cerca-imprese.html') + '?citta=' + encodeURIComponent(citta), testo: { impresa: 'Vedi tutte le imprese', artigiano: 'Vedi tutti gli artigiani', professionista: 'Vedi tutti i professionisti' }[primo.tipo] + ' a ' + esc(citta) + ' &rarr;' },
       sotto: 'Ricevi questa email perché hai chiesto di essere avvisato su TrovaImpresa.',
       cancella: linkCancella(token)

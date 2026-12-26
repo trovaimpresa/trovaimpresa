@@ -227,6 +227,16 @@ function mostra(quale){
     /* entrata col link: niente «profilo attivato», niente benvenuto (la persona
        e' gia' iscritta e gia' confermata): si apre il suo pannello */
     if (IN_ACCESSO) { await entraNelPannello(); return; }
+    /* 26 dic 2026: il cliente. Niente benvenuto da impresa, niente «la tua scheda e' online» */
+    if (await eCliente()) {
+      const box = document.getElementById('fatto'), a = box.querySelector('a.btn');
+      box.querySelector('h1').textContent = 'La tua rubrica è pronta';
+      box.querySelector('p').textContent = 'Cerca chi ti serve e salvalo: lo ritrovi sempre qui.';
+      a.href = '/pannello-cliente.html'; a.textContent = 'Apri la mia rubrica';
+      try { document.getElementById('pk-titolo').textContent = 'Account attivato! Entri col volto?'; await offriPasskey(true); } catch (e2) {}
+      mostra('fatto');
+      return;
+    }
     mostra('fatto');
     /* ⛔ 15 settembre 2026 — CHI ARRIVA DAL GESTIONALE NON VA NEL PANNELLO.
        Il modulo di iscrizione manda `emailRedirectTo` con dentro
@@ -318,6 +328,12 @@ function avviso(titolo, testo, etichetta, azione){
    spenta) va nel gestionale, tutti gli altri nel pannello del loro tipo.
    ⛔ Verifica in due passaggi: se l'account ce l'ha, il link da solo NON basta —
    si esce e si chiede di entrare con la password, dove il codice viene chiesto. */
+async function eCliente(){
+  try {
+    const g = await sb.auth.getUser(), u = g.data && g.data.user;
+    return !!u && String((u.user_metadata || {}).tipo || '') === 'cliente';
+  } catch (e) { return false; }
+}
 async function entraNelPannello(){
   mostra('attesa');
   try {
@@ -337,6 +353,14 @@ async function entraNelPannello(){
     const r = await sb.from('imprese').select('tipo, vetrina_attiva').eq('user_id', u.id).maybeSingle();
     if (r.error) throw r.error;
     if (!r.data) {
+      /* 26 dic 2026: un cliente non ha la scheda, ha la rubrica */
+      const c = await sb.from('clienti').select('user_id').eq('user_id', u.id).maybeSingle();
+      if (c.error) throw c.error;
+      if (c.data) {
+        try { await offriPasskey(); } catch (e) {}
+        location.replace('/pannello-cliente.html');
+        return;
+      }
       await sb.auth.signOut();
       avviso('Manca la scheda della tua attività',
              'Il tuo account esiste, ma la scheda no: è un problema nostro, non tuo. Scrivici a info@trovaimpresa.com con questa email e te la sistemiamo.',

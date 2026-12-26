@@ -53,7 +53,10 @@
       return sb.from('imprese').select('tipo').eq('user_id', utente.id).maybeSingle()
         .then(function (q) {
           var tipo = q && q.data && q.data.tipo;
-          vai(PANNELLI[tipo] || '/');
+          if (PANNELLI[tipo]) return vai(PANNELLI[tipo]);
+          /* 26 dic 2026: i clienti hanno il loro pannello */
+          return sb.from('clienti').select('user_id').eq('user_id', utente.id).maybeSingle()
+            .then(function (c) { vai(c && c.data ? '/pannello-cliente.html' : '/'); });
         });
     }).catch(function () { vai('/'); });
   } catch (e) {

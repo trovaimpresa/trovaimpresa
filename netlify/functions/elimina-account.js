@@ -186,7 +186,21 @@ exports.handler = async function(event) {
     // di cui scriverla. Tutto dentro un try suo: qualunque cosa vada
     // storta qui, sotto si cancella comunque.
     // ---------------------------------------------------------------
-    try {
+    // 26 dic 2026 — UN CLIENTE che se ne va: via anche i suoi avvisi (sono legati
+    // all'email, non all'account). Rubrica e dati li toglie la cascata. Niente riga
+    // di congedo: quella conta le IMPRESE uscite, e un cliente non deve finirci.
+    const { data: cliente, error: errCliente } = await supabaseAdmin
+      .from('clienti').select('user_id').eq('user_id', user.id).maybeSingle();
+    if (errCliente) console.error('[elimina-account] lettura clienti:', errCliente.message);
+    if (cliente && user.email) {
+      const { error: errAvvisi } = await supabaseAdmin
+        .from('avvisi_clienti').delete().eq('email', user.email.toLowerCase());
+      if (errAvvisi) {
+        console.error('[elimina-account] avvisi non cancellati:', errAvvisi.message);
+        return { statusCode: 500, headers: corsHeaders, body: JSON.stringify({ error: 'Non riesco a cancellare adesso. Riprova fra poco.' }) };
+      }
+    }
+    if (!cliente) try {
       const { data: imp } = await supabaseAdmin
         .from('imprese')
         .select('email,nome_attivita,tipo,citta,provincia,piano,created_at')

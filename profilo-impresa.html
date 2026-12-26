@@ -1403,7 +1403,16 @@ const SK='sb_publishable_TnPNRwYVQu3IlwY4GpZsUg_okv0sI0R';
 const sc=(window.supabase && window.supabase.createClient)
   ? window.supabase.createClient(SU,SK) : null;
 let sessioneUtente = null;
-if(sc) sc.auth.onAuthStateChange((event, session) => { sessioneUtente = session; });
+if(sc) sc.auth.onAuthStateChange((event, session) => { sessioneUtente = session; riempiCliente(session); });
+/* 26 dic 2026: al cliente registrato nome ed email si scrivono da soli (se le caselle sono vuote) */
+function riempiCliente(s){
+  try{
+    var m=s&&s.user&&s.user.user_metadata;if(!m||m.tipo!=='cliente')return;
+    var metti=function(){[['prev-nome',m.nome],['prev-email',s.user.email],['inc-nome',m.nome],['inc-email',s.user.email]].forEach(function(c){
+      var e=document.getElementById(c[0]);if(e&&!e.value&&c[1])e.value=c[1];});};
+    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',metti);else metti();
+  }catch(e){}
+}
 
 /* messaggio unico quando la libreria manca e serviva per scrivere sul database */
 function _senzaLibreria(){
@@ -2235,6 +2244,7 @@ function _visitatore(){
 }
 function segnaContatto(tipo){
   if(window.snAnteprima)return;   /* dentro «Crea il tuo profilo» non si conta */
+  rubricaContatto(tipo);
   try{
     /* ⛔ 2 settembre 2026, difetto preso PRIMA di pubblicare: qui c'era
        `getImpresaId()`, che pero' e' dichiarata dentro la scatola della chat
@@ -2252,6 +2262,19 @@ function segnaContatto(tipo){
       body:JSON.stringify({p_impresa_id:Number(id),p_tipo:tipo,p_visitatore:_visitatore()}),
       keepalive:true
     }).catch(function(){});
+  }catch(e){}
+}
+/* 26 dic 2026 — LA RUBRICA DEL CLIENTE SI RIEMPIE DA SOLA: se chi contatta e' un
+   cliente registrato (js/pannello-cliente.js), l'impresa entra nella sua rubrica.
+   Il preventivo lo segna gia' il database. Chi non e' cliente: il database non fa niente. */
+function rubricaContatto(tipo){
+  try{
+    if(!sessioneUtente||['telefono','whatsapp','email'].indexOf(tipo)<0)return;
+    if(((sessioneUtente.user||{}).user_metadata||{}).tipo!=='cliente')return;
+    var id=Number(new URLSearchParams(location.search).get('id'));if(!id)return;
+    fetch(SU+'/rest/v1/rpc/cliente_contatto',{method:'POST',keepalive:true,
+      headers:{'Content-Type':'application/json','apikey':SK,'Authorization':'Bearer '+sessioneUtente.access_token},
+      body:JSON.stringify({_impresa:id,_tipo:tipo})}).catch(function(){});
   }catch(e){}
 }
 window.mostraNumero=function(){

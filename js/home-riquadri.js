@@ -113,7 +113,24 @@
   bv.appendChild(bDove); bv.appendChild(bCerca);
   var rEm = riga('em', 'E', 'em'); rEm.addEventListener('click', clic(function () { return carta('supporto'); }));
   rEm.querySelector('.hr-btns').appendChild(btn('Chiedi a Emilia', '', clic(function () { return carta('supporto'); })));
-  [rPrev, rMsg, rCon, rVis, rEm].forEach(function (r) { L1.appendChild(r); });
+  /* 26 dic 2026 (deciso con Alex) — IL NUMERO NELLA RUBRICA DEI CLIENTI. Nasce NO
+     (imprese.numero_in_rubrica); il si' accende «Chiama» nella rubrica di chi ha salvato
+     o contattato l'impresa (js/pannello-cliente.js). */
+  var rNum = riga('num', '☎️'); rNum.classList.add('largo'); rNum.style.cursor = 'default'; rNum.querySelector('.hr-n').style.display = 'none';
+  var bNo = btn('No', '', function () { numero(false); }), bSi = btn('Sì', '', function () { numero(true); });
+  rNum.querySelector('.hr-btns').appendChild(bNo); rNum.querySelector('.hr-btns').appendChild(bSi);
+  var numErr = '';
+  async function numero(si) {
+    try {
+      if (si && !String(impresaCorrente.telefono || '').trim()) { numErr = 'Prima scrivi il tuo numero in «Modifica profilo»'; return aggiorna(); }
+      bNo.disabled = bSi.disabled = true;
+      var r = await sb.from('imprese').update({ numero_in_rubrica: si }).eq('id', impresaCorrente.id).select('id');
+      if (r.error || !r.data || !r.data.length) throw new Error('no');
+      impresaCorrente.numero_in_rubrica = si; numErr = '';
+    } catch (e) { numErr = 'Non salvato. Riprova.'; }
+    bNo.disabled = bSi.disabled = false; aggiorna();
+  }
+  [rPrev, rMsg, rCon, rNum, rVis, rEm].forEach(function (r) { L1.appendChild(r); });
 
   /* ---------- 2. LA TUA VETRINA ---------- */
   function rigaCarta(id, ic, titolo, sotto, bottone) {
@@ -188,6 +205,14 @@
     } else {
       scrivi(rCon, 0, 'Chiamate e messaggi', testo($('#dash-stat-contatti-sub')) || '');
     }
+
+    /* il numero nella rubrica dei clienti: si vede solo quando si sa la risposta */
+    var ns; try { ns = impresaCorrente.numero_in_rubrica; } catch (e) {}
+    rNum.style.display = typeof ns === 'boolean' ? '' : 'none';
+    put(rNum.querySelector('b'), 'Vuoi che i clienti ti chiamino?');
+    put(rNum.querySelector('small'), numErr || (ns ? 'Chi ti ha nella sua rubrica vede «Chiama» col tuo numero' : 'Adesso chi ti ha nella sua rubrica può solo scriverti'));
+    bSi.classList.toggle('pieno', ns === true); bNo.classList.toggle('pieno', ns === false);
+    bSi.setAttribute('aria-pressed', String(ns === true)); bNo.setAttribute('aria-pressed', String(ns === false));
 
     /* visite alla vetrina */
     var cvv = testo($('#cv-visite')); var mv = cvv.match(/(\d+)\s+person/);

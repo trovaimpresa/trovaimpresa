@@ -97,7 +97,7 @@ body .card{background-color:#0a2a4d!important;background-image:linear-gradient(r
 
   <div class="card">
     <h1><svg class="ti-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 11V6a2 2 0 0 0-4 0v5"/><path d="M14 10V4a2 2 0 0 0-4 0v6"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2a8 8 0 0 1-8-8"/></svg> Bentornato!</h1>
-    <p id="accedi-sotto">Accedi al tuo pannello impresa</p>
+    <p id="accedi-sotto">Accedi al tuo pannello</p>
     <!-- 28 nov 2026: aperta dal gestionale (anche dall'app iPhone «Gestionale Edilizia») -->
     <script>
 /* 30 nov 2026: chi voleva comprare uno spazio pubblicitario (pubblicita.html
@@ -117,7 +117,7 @@ window.tiTornaPubblicita = function () {
   } catch (e) { return null; }
 };
 </script>
-<script>if(/[?&]redirect=gestionale(&|$)/.test(location.search)){document.getElementById('accedi-sotto').textContent='Accedi al tuo gestionale';}</script>
+<script>if(/[?&]redirect=gestionale(&|$)/.test(location.search)){document.getElementById('accedi-sotto').textContent='Accedi al tuo gestionale';}if(/[?&]cliente=1(&|$)/.test(location.search)){document.getElementById('accedi-sotto').textContent='Accedi alla tua rubrica';document.addEventListener('DOMContentLoaded',function(){var l=document.querySelector('.links a');if(l){l.href='/iscriviti-cliente';l.textContent='Non hai la rubrica? Creala gratis';}});}</script>
 
     <div class="errore" id="errore"></div>
 
@@ -442,6 +442,24 @@ window.tiTornaPubblicita = function () {
            credere che il profilo non esistesse e buttava fuori l'utente */
         if (errImp) {
           throw new Error('Sei dentro, ma non riesco a leggere il tuo profilo in questo momento. Riprova fra un attimo: i tuoi dati sono al sicuro.');
+        }
+        /* 26 dic 2026: e' un cliente? Ha il suo pannello, non una scheda in `imprese` */
+        let cliente = false;
+        if (!imp) {
+          const c = await supabaseClient.from('clienti').select('user_id').eq('user_id', data.user.id).maybeSingle();
+          if (c.error) throw new Error('Sei dentro, ma non riesco a leggere il tuo profilo in questo momento. Riprova fra un attimo: i tuoi dati sono al sicuro.');
+          cliente = !!c.data;
+        }
+        if (cliente) {
+          pannelloUtente = 'pannello-cliente.html';
+          let volto = false;
+          try {
+            volto = !!window.PublicKeyCredential && localStorage.getItem('pk_ok') !== '1' &&
+              (Date.now() - (Number(localStorage.getItem('pk_no')) || 0)) >= 7 * 86400000 &&
+              await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
+          } catch (e) { volto = false; }
+          window.location.href = volto ? '/conferma.html?accesso=1&sessione=1' : '/pannello-cliente.html';
+          return;
         }
         if (!imp) {
           await supabaseClient.auth.signOut();

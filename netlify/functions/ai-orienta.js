@@ -127,7 +127,7 @@ function rispostaAvvisi(testo, citta) {
   const c = CITTA_MAPPA[chiave(citta)] || '';
   return {
     categoria: null, pagina: null,
-    aiuto: 'Sì, gratis e senza iscriverti.\nNella pagina dei risultati, sotto le imprese, c\'è il riquadro «Sei un privato e cerchi un\'impresa?».\nScrivi il tuo comune, il lavoro e la tua email, poi premi «Avvisami gratis».\nConferma dal link nell\'email: ti scriviamo appena nella tua città arriva qualcuno per quel lavoro.\nTi cancelli con un clic.',
+    aiuto: 'Sì, è gratis.\nNella pagina dei risultati, sotto le imprese, c\'è il riquadro «Sei un privato e cerchi un\'impresa?».\nScegli il comune e il lavoro, poi premi «Avvisami gratis» e crea la tua rubrica: nome, città, email e password.\nConferma dal link nell\'email: ti scriviamo appena nella tua città arriva qualcuno per quel lavoro.\nGli avvisi li spegni quando vuoi.',
     link: { url: '/' + pagina + (c ? '?citta=' + encodeURIComponent(c) : '') + '#avvisi', testo: 'Apri la pagina e chiedi l\'avviso' }
   };
 }

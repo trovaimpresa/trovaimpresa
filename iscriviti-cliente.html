@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <link rel="canonical" href="https://trovaimpresa.com/iscriviti-cliente">
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- conta chi arriva davvero: senza cookie, prima di tutto il resto -->
+    <script src="/js/conta-visita.js" async></script>
+  <title>Crea la tua rubrica gratis - TrovaImpresa</title>
+  <meta name="description" content="Iscriviti gratis come cliente: la tua rubrica di imprese, artigiani e professionisti, i preventivi e gli avvisi della tua città.">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { color: #111; }
+    html, body {
+      background: #f4f6f9;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      padding: 20px;
+    }
+    /* 4 set 2026 — la pagina era larga quanto lo schermo (max-width:none): su un
+   monitor grande il modulo si stirava da un bordo all'altro e le righe
+   diventavano lunghissime da leggere. Adesso sta in una colonna. */
+    .container { max-width: 680px; margin: 40px auto; background: transparent; border-radius: 16px; overflow: hidden; box-shadow: none; padding: 0 24px; }
+    .header { background: #0066ff; color: white; padding: 32px 24px; text-align: center; }
+    .header h1 { font-size: 24px; margin-bottom: 8px; }
+    .header p { font-size: 14px; opacity: 0.9; }
+    .steps { display: flex; justify-content: space-between; padding: 20px 24px; background: #f8f9fa; border-bottom: 1px solid #e0e0e0; }
+    .step { display: flex; flex-direction: column; align-items: center; gap: 6px; flex: 1; }
+    .step-circle { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; background: #e0e0e0; color: #333; font-size: 15px; }
+    .step.active .step-circle { background: #0066ff; color: white; }
+    .step-label { font-size: 11px; color: #999; text-align: center; }
+    .step.active .step-label { color: #0066ff; font-weight: 600; }
+    /* ⛔ 15 set 2026 — il modulo si allargava per tutto lo schermo mentre
+       la testata blu restava stretta: su un monitor grande le caselle
+       erano lunghe →1700← px. Il `.container` da 680 px si chiude subito
+       dopo la testata, quindi `.content` non era dentro niente. Invece di
+       spostare i div — e rischiare di rompere un modulo che funziona —
+       gli diamo le stesse misure del contenitore: 680 px, centrato, con
+       gli stessi 24 px di lato. Cosi' testata e caselle sono allineate. */
+    .content { padding: 32px 24px; max-width: 680px; margin: 0 auto; box-sizing: border-box; }
+    .form-section { display: none; }
+    .form-section.active { display: block; }
+    .form-section h2 { font-size: 22px; color: #0a2a4d; margin-bottom: 24px; }
+    .form-group { margin-bottom: 18px; }
+    .form-group label { display: block; font-size: 16px; font-weight: 700; color: #0a2a4d; margin-bottom: 8px; }
+    .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 14px 13px; border: 1.5px solid #c9d4e3; border-radius: 9px; font-size: 16.5px; font-family: inherit; color: #0a2a4d; background: #fff; }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus { outline: none; border-color: #0066ff; box-shadow: 0 0 0 3px rgba(0,102,255,0.1); }
+    .form-group textarea { resize: vertical; min-height: 90px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .required { color: #ff6b6b; }
+    .buttons { display: flex; gap: 12px; margin-top: 28px; }
+    .btn-back { flex: 1; padding: 13px 24px; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; background: #e0e0e0; color: #111; }
+    .btn-next { flex: 1; padding: 17px 24px; border: none; border-radius: 10px; font-size: 18px; font-weight: 800; cursor: pointer; background: #0066ff; color: white; }
+    .btn-next:hover { background: #0052cc; }
+    .btn-next:disabled { opacity: 0.6; cursor: not-allowed; }
+    .upload-area { border: 2px dashed #ddd; border-radius: 8px; padding: 24px; text-align: center; cursor: pointer; background: #fafafa; }
+    .upload-area:hover { border-color: #0066ff; background: rgba(0,102,255,0.05); }
+    .upload-area .upload-icon { font-size: 36px; margin-bottom: 8px; }
+    .upload-area p { font-size: 14px; color: #222; margin-bottom: 4px; }
+    .upload-area small { font-size: 12px; color: #aaa; }
+    .file-selected { display: none; align-items: center; gap: 10px; background: #e8f0ff; border-radius: 8px; padding: 10px 14px; margin-top: 10px; }
+    .file-selected span { font-size: 13px; color: #0066ff; font-weight: 600; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .file-selected button { background: none; border: none; color: #aaa; font-size: 18px; cursor: pointer; }
+    .file-selected button:hover { color: #f44336; }
+    #logo-input { display: none; }
+    .piano-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 18px; }
+    .piano-card { border: 2px solid #ddd; border-radius: 10px; padding: 16px; cursor: pointer; text-align: center; transition: all 0.2s; }
+    .piano-card:hover { border-color: #0066ff; }
+    .piano-card.selected { border-color: #0066ff; background: #e8f0ff; }
+    .piano-card.selected-premium { border-color: #7b1fa2; background: #f3e5f5; }
+    .piano-card .piano-icon { font-size: 28px; margin-bottom: 6px; }
+    .piano-card .piano-nome { font-weight: 700; font-size: 15px; margin-bottom: 4px; }
+    .piano-card .piano-prezzo { font-size: 13px; color: #888; margin-bottom: 8px; }
+    .piano-card ul { list-style: none; text-align: left; font-size: 12px; color: #222; }
+    .piano-card ul li { padding: 2px 0; }
+    .piano-card ul li::before { content: "✓ "; color: #0066ff; font-weight: 700; }
+    .piano-card.selected-premium ul li::before { color: #7b1fa2; }
+    .password-wrapper { position: relative; }
+    body .password-wrapper input { padding-right: 52px !important; }
+    /* 25 nov 2026: Edge aggiunge il suo occhio accanto al nostro (doppio) */
+    .password-wrapper input::-ms-reveal, .password-wrapper input::-ms-clear { display: none; }
+    body .password-wrapper .toggle-pw { color: #64748b; right: 14px; }
+    .toggle-pw {
+      position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+      background: none; border: none; cursor: pointer; color: #aaa;
+      padding: 0; display: flex; align-items: center; transition: color 0.2s;
+    }
+    .toggle-pw:hover { color: #0066ff; }
+    .map-dd-item { padding: 10px 12px; cursor: pointer; font-size: 13px; color: #111; border-bottom: 1px solid #f0f0f0; }
+    .map-dd-item:hover { background: #e8f0ff; }
+    .map-dd-item:last-child { border-bottom: none; }
+    /* Blocco "altri dettagli": i campi facoltativi non allungano il modulo. */
+    details.extra { border:1.5px solid #dbe6f5; border-radius:12px; background:#f7fafd;
+      margin:14px 0 4px; padding:0 14px; }
+    details.extra > summary { cursor:pointer; list-style:none; padding:14px 2px;
+      font-size:16.5px; font-weight:700; color:#0066ff; }
+    details.extra > summary::-webkit-details-marker { display:none; }
+    details.extra > summary::before { content:'➕ '; }
+    details.extra[open] > summary::before { content:'➖ '; }
+    details.extra > summary small { display:block; font-weight:500; color:#666;
+      font-size:14.5px; margin-top:3px; }
+    details.extra .form-group:last-child { margin-bottom:14px; }
+      .form-group input::placeholder, .form-group textarea::placeholder { color: #7c8ba1; }
+</style>
+  
+<style>
+  /* MOBILE */
+  html, body { overflow-x: hidden; }
+  @media (max-width: 768px) {
+    body { padding: 10px !important; }
+    .container { margin: 16px auto !important; border-radius: 10px !important; }
+    .header { padding: 20px 16px !important; }
+    .header h1 { font-size: 1.3rem !important; }
+    .header p  { font-size: 0.85rem !important; }
+    .steps { padding: 12px 16px !important; gap: 6px; flex-wrap: wrap; }
+    .step  { font-size: 0.7rem !important; }
+    .content { padding: 16px !important; }
+    .form-section h2 { font-size: 19px !important; }
+    .form-grid { grid-template-columns: 1fr !important; }
+    .nav-buttons { gap: 8px !important; }
+    .btn-prev, .btn-next { padding: 15px 16px !important; font-size: 17px !important; }
+  }
+</style>
+<link rel="stylesheet" href="/css/mobile.css?v=3">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://trovaimpresa.com/iscriviti-cliente">
+  <meta property="og:title" content="Crea la tua rubrica gratis - TrovaImpresa">
+  <meta property="og:description" content="Iscriviti gratis come cliente: la tua rubrica di imprese, artigiani e professionisti, i preventivi e gli avvisi della tua città.">
+  <meta property="og:image" content="https://trovaimpresa.com/logo.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+<style>
+/* 22 set 2026 — le icone disegnate al posto delle faccine.
+   Dentro una frase: grandi come la riga e dello stesso colore del testo.
+   Da sole in un riquadro (le schede delle guide, i due banner): grandi
+   quanto era la faccina e del colore della scheda — blu, o arancione
+   dove la scheda e' arancione. */
+.ti-ic{width:1.1em;height:1.1em;vertical-align:-.18em;display:inline-block;flex:none}
+.ti-ic-solo{width:1em;height:1em;vertical-align:-.08em;color:var(--hc,#0066ff)}
+</style>
+<style>/* 5 ott 2026: come il Gestionale - sfondo #e7eef8 e bordo blu scuro sulle schede */
+body{background:#e7eef8 !important}
+body .prezzo-box,body .seo-box,body .card,body .nol-card,body .piano-card,body .gest-box,body .highlight-box,body .misura-card,body .riepilogo-box,body .periodo-box,body .info-box,body .annuncio-card,body .card-offerta,body .gratis-box,body .imprese-box,body .mappa-box,body .duebox>div,body .cat-card,body .ti-promo-cli,body .ti-promo-imp,body .ti-riga,body .faq-item,body .faq details{border:2px solid #0a2a4d !important}
+</style>
+<style>
+/* 10 ott 2026: grafica grande e messaggio "tutto gratis", come la pagina Iscriviti */
+.logobar{max-width:760px;margin:0 auto;padding:6px 24px 0;text-align:center}
+.logobar img{height:120px}
+.container{max-width:760px !important}
+.content{max-width:760px !important}
+.header{background-color:#0a2a4d;background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px);background-size:40px 40px !important;padding:44px 24px 36px !important;border-radius:20px}
+.header h1{font-size:36px !important;font-weight:900;margin-bottom:10px !important;letter-spacing:-.5px}
+.header p{font-size:20px !important;opacity:.95 !important}
+.gchips{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:22px}
+.gchips span{background:#fff;color:#0a2a4d;border-radius:14px;padding:10px 18px;font-weight:800;font-size:17px}
+.gchips b{display:inline-block;background:#ff8800;color:#fff;border-radius:8px;padding:1px 9px;margin-left:6px;letter-spacing:.5px}
+.form-group label{font-size:18px !important}
+.form-group input,.form-group select,.form-group textarea{font-size:18px !important;padding:16px 14px !important}
+.btn-next{font-size:20px !important;padding:20px 24px !important}
+@media(max-width:768px){.logobar img{height:84px}.header h1{font-size:26px !important}.header p{font-size:17px !important}.gchips span{font-size:15px;padding:8px 12px}}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@600&family=IBM+Plex+Sans:wght@500;600;700&display=swap">
+<style id="reg-grafica-11nov">
+/* 11 nov 2026 (sera) — la registrazione nello STILE C del gestionale (chiesto da Alex):
+   blu a quadretti #0a2a4d, linee bianche, arancione #ff8800, IBM Plex.
+   Tutto in UNA colonna al centro (prima il modulo stava spostato a destra):
+   «Cosa ottieni» e' una fascia sopra il modulo, sul telefono non si vede.
+   Chi arriva da ?da=gestionale (body.modo-gest) non vede la fascia ne' «Dove lavori». */
+.container > .header,.container > .content-reel{max-width:960px;margin-left:auto;margin-right:auto}
+.container{max-width:1000px!important;overflow:visible!important}
+.reg-riga{max-width:960px;margin:24px auto 0}
+.container > .content-reel .ti-reel.uno{max-width:960px!important}
+.reg-aside,.content{background-color:#0a2a4d!important;background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px)!important;background-size:40px 40px!important;color:#fff;font-family:'IBM Plex Sans',Inter,system-ui,sans-serif}
+.reg-aside{display:none}
+.content{border-radius:20px!important;border-top:4px solid #ff8800!important;box-shadow:0 10px 34px rgba(10,42,77,.25)!important;max-width:none!important;margin:0!important;padding:40px 44px 34px!important}
+.reg-blocco{border:1px solid rgba(255,255,255,.22);border-radius:16px;padding:24px 26px 6px;margin:0 0 22px;background:rgba(255,255,255,.04)}
+.reg-blocco h2{display:flex;align-items:center;gap:14px;font-size:23px;margin:0 0 20px;color:#fff;font-weight:700}
+.reg-blocco h2 .num{width:38px;height:38px;flex:0 0 38px;border-radius:10px;background:#ff8800;color:#fff;display:inline-flex;align-items:center;justify-content:center;font:600 20px 'IBM Plex Mono',monospace}
+.reg-blocco .form-group{margin-bottom:18px}
+.content label{color:#fff!important;font-weight:600!important}
+.content label span[style]{color:rgba(255,255,255,.72)!important}
+.content .required{color:#ff8800!important}
+.content #pw-strength-label{color:rgba(255,255,255,.75)!important}
+.content input:not([type=checkbox]):not([type=hidden]),.content select{background:#fff!important;color:#0a2a4d!important;border-radius:12px!important;border:2px solid transparent!important}
+.content input:focus,.content select:focus{border-color:#ff8800!important;box-shadow:0 0 0 4px rgba(255,136,0,.25)!important;outline:none!important}
+.content input[type=checkbox]{width:22px!important;height:22px!important;min-width:22px!important;flex:0 0 22px!important;margin:0!important;accent-color:#ff8800}
+.content label:has(#termini){display:flex!important;flex-wrap:nowrap!important;align-items:center!important}
+.content a{color:#ffb35c!important}
+.content .buttons button{background:#ff8800!important;color:#fff!important;border:0!important;border-radius:14px!important;font:700 22px 'IBM Plex Sans',Inter,sans-serif!important;min-height:66px!important;box-shadow:0 6px 18px rgba(255,136,0,.35)!important}
+.content .buttons button:hover{background:#ff9a26!important}
+.content > div > span[style],.content > p[style]{color:rgba(255,255,255,.8)!important}
+.content > div > a[href*="login"]{background:#fff!important;color:#0a2a4d!important}
+.content .reg-gratis{background:rgba(255,255,255,.08)!important;border-color:rgba(255,255,255,.25)!important;color:#fff!important}
+@media (min-width:1000px){
+  .reg-aside{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;border-radius:20px;padding:28px 32px;margin:0 0 20px}
+  .reg-aside h2{grid-column:1/-1;font-size:26px;margin:0;color:#fff}
+  .reg-aside .pt{display:flex;gap:14px;align-items:flex-start;font-size:17px;line-height:1.45;margin:0}
+  .reg-aside .pt b{display:block;font-size:19px;color:#ffb35c;margin-bottom:2px}
+  .reg-aside .ico{flex:0 0 46px;height:46px;border-radius:12px;background:#ff8800;display:flex;align-items:center;justify-content:center}
+  .reg-aside .ico svg{width:24px;height:24px}
+  .reg-aside .nota{grid-column:1/-1;border-top:1px solid rgba(255,255,255,.2);padding-top:16px;font-size:16px;opacity:.85}
+  #step-1 > .reg-gratis{display:none}
+  .reg-due{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+  body.modo-gest #step-1 > .reg-gratis{display:block}
+}
+@media (max-width:999px){
+  .content{padding:24px 16px 22px!important;border-radius:16px!important}
+  .reg-blocco{border:0;background:none;border-radius:0;padding:20px 0 4px;border-top:1px solid rgba(255,255,255,.2)}
+  .reg-blocco h2{font-size:21px}
+}
+body.modo-gest .reg-aside,body.modo-gest .reg-blocco--dove{display:none!important}
+body.modo-gest .reg-due{display:block!important}
+</style>
+<!-- App sul telefono (15 nov 2026) -->
+<link rel="manifest" href="/manifest-sito.json">
+<link rel="apple-touch-icon" href="/img/app/trovaimpresa-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="TrovaImpresa">
+</head>
+<body>
+  <div class="logobar"><img src="/img/trovaimpresa-logo.svg" alt="TrovaImpresa"></div>
+  <div class="container">
+    <div class="header">
+      <h1>Crea la tua rubrica</h1>
+      <p>Per chi ha un lavoro da fare in casa. È gratis.</p>
+      </div>
+<div class="reg-riga">
+<div class="content">
+
+      <!-- 26 dic 2026 — L'ISCRIZIONE DEL CLIENTE (approvata da Alex): 4 caselle, avvisi solo se li vuole -->
+<form id="modulo" novalidate>
+<p id="riga-avviso" class="cl-avviso" hidden></p>
+<div class="form-section active" id="step-1"><div class="reg-due">
+<div class="form-group"><label for="nome">Nome</label><input type="text" id="nome" autocomplete="given-name" maxlength="80" placeholder="Es. Laura"></div>
+<div class="form-group"><label for="citta">Città</label><input type="text" id="citta" list="comuni" autocomplete="off" maxlength="80" placeholder="Es. Roma"><datalist id="comuni"></datalist></div></div><div class="reg-due">
+<div class="form-group"><label for="email">Email</label><input type="email" id="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="200" placeholder="laura@esempio.it"></div>
+<div class="form-group"><label for="password">Password</label><div class="password-wrapper"><input type="password" id="password" autocomplete="new-password" placeholder="Almeno 8 caratteri"><button aria-label="Mostra la password" class="toggle-pw" type="button" onclick="togglePassword('password', this)">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button></div></div></div>
+<div class="form-group" style="margin-top:6px"><label class="riga-si"><input type="checkbox" id="termini"><span>Accetto i <a href="/termini-condizioni.html" target="_blank" rel="noopener">Termini di Servizio</a></span></label></div>
+<div class="form-group"><label class="riga-si"><input type="checkbox" id="avvisi"><span>Mandami avvisi e consigli utili <span class="fac">(se vuoi)</span></span></label></div></div>
+<input type="text" id="website_hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+<div id="form-msg" role="alert" hidden></div>
+<div class="buttons"><button class="btn-next" id="btn-next" type="submit" style="width:100%">Crea la mia rubrica</button></div></form>
+<div id="fatto" class="cl-fatto" hidden><h2>Controlla la tua email</h2><p>Ti abbiamo scritto a <b id="fatto-email"></b>. Premi il pulsante dentro e la tua rubrica è pronta.</p><p>Non la trovi? Guarda nello spam.</p><button type="button" id="rimanda">Mandamela di nuovo</button><p id="rimanda-msg" role="status"></p></div>
+<div class="cl-giu"><a class="acc" href="/login-impresa.html?cliente=1">Ho già la rubrica: entra</a><p>Hai un&rsquo;impresa o sei del mestiere? <a href="/iscriviti">Iscriviti qui</a></p><p>I tuoi dati non li vendiamo. <a href="/privacy-policy.html">Privacy</a></p></div>
+<style>.content label{font-size:19px!important}.content input:not([type=checkbox]):not(#website_hp){font-size:19px!important;min-height:58px}.riga-si{display:flex!important;gap:10px;align-items:center;flex-wrap:nowrap!important;cursor:pointer}.riga-si .fac{font-weight:400}.cl-giu{text-align:center;margin-top:18px;font-size:18px}.cl-giu p{margin:16px 0 0;color:#fff!important}.cl-giu .acc{display:inline-block;background:#fff;color:#0a2a4d!important;border-radius:12px;padding:14px 26px;font-weight:700;font-size:19px;text-decoration:none}.container>.header p{font-size:22px!important}
+#form-msg{background:#fff;color:#b3261e;border-radius:12px;padding:14px 18px;font-size:18px;font-weight:700;line-height:1.4;margin-top:8px}#form-msg a{color:#0a2a4d!important}.cl-avviso{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.3);border-radius:12px;padding:14px 18px;font-size:19px;font-weight:600;color:#fff;margin:0 0 20px;line-height:1.4}.cl-fatto{text-align:center;padding:20px 0}.cl-fatto h2{font-size:30px;color:#fff;margin:0 0 14px}.cl-fatto p{font-size:20px;line-height:1.5;color:#fff;margin:0 0 12px;overflow-wrap:anywhere}.cl-fatto button{background:transparent;border:2px solid rgba(255,255,255,.7);color:#fff;border-radius:12px;padding:14px 24px;font:700 19px 'IBM Plex Sans',Inter,sans-serif;cursor:pointer;margin:8px 0 12px}[hidden]{display:none!important}@media(max-width:768px){html{padding:0!important}body{padding:8px!important}.container{padding:0 4px!important;margin:8px auto!important}.header p{font-size:19px!important}}</style></div>
+    </div><!-- /reg-riga -->
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/js/geo-italia.js"></script>
+<script src="/js/comune-dal-testo.js?v=1"></script>
+<script src="/js/iscriviti-cliente.js?v=1"></script>
+<script src="/cookie-banner.js"></script>
+<script src="/js/modal-fullscreen.js" defer></script>
+<script src="/js/app-invito.js" defer></script>
+<footer style="background:#0a2a4d;color:white;font-size:13px;padding:15px;text-align:center">© 2026 TrovaImpresa – Alessio Pinto – Rieti (RI) – <a href="mailto:info@trovaimpresa.com" style="color:#a9c9f5">info@trovaimpresa.com</a><br>P.IVA 01285950570 | <a href="/termini-condizioni.html" style="color:#a9c9f5">Termini</a> | <a href="/cookie-policy.html" style="color:#a9c9f5">Cookie Policy</a> | <a href="/privacy-policy.html" style="color:#a9c9f5">Privacy</a> | <a href="/contatti.html" style="color:#a9c9f5">Contatti</a></footer>
+</body>
+</html>

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<!-- pannello-cliente.html — 26 dic 2026 (anteprima approvata da Alex)
+     Il pannello del CLIENTE: «La mia rubrica», la ricerca «vetraio Roma», le richieste, gli avvisi, l'account.
+     Il codice sta in js/pannello-cliente.js; i dati passano SOLO dalle funzioni cliente_* del database
+     (sql/2026-12-26-clienti-rubrica.sql). Banchi: tools/banco-clienti-rubrica.sql e tools/banco-pannello-cliente.py. -->
+<html lang="it"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>La mia rubrica - TrovaImpresa</title><meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/favicon.ico"><link rel="manifest" href="/manifest-sito.json"><link rel="apple-touch-icon" href="/img/app/trovaimpresa-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="TrovaImpresa">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#e7eef8;color:#0a2a4d;font-family:Inter,'Segoe UI',Arial,sans-serif;font-size:19px;line-height:1.4;-webkit-text-size-adjust:100%}
+button,input{font-family:inherit}svg{flex:none}
+.blu{background:#0a2a4d linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px);background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px);background-size:40px 40px;color:#fff}
+.w{max-width:1500px;margin:0 auto;padding:0 40px}
+.su{display:flex;justify-content:space-between;align-items:center;padding-top:20px}
+.su img{height:92px;display:block}
+.su div{display:flex;gap:12px}
+.su x{color:#fff;text-decoration:none;font-weight:700;font-size:20px;border:2px solid rgba(255,255,255,.6);border-radius:12px;padding:11px 22px;display:flex;gap:9px;align-items:center}
+.su svg{width:24px;height:24px}
+.testa h1{font-size:46px;line-height:1.1;margin:22px 0 20px;font-weight:800}
+.cerca{display:flex;gap:12px;padding-bottom:38px}
+.cerca label{flex:1;min-width:0;display:flex;align-items:center;gap:14px;background:#fff;border-radius:14px;padding:0 22px;color:#0a2a4d}
+.cerca svg{width:30px;height:30px}
+.cerca input{flex:1;min-width:0;border:0;outline:0;font-size:25px;font-weight:600;color:#0a2a4d;padding:22px 0;background:none}
+.cerca input::placeholder{color:#5f6c7b;font-weight:500}
+.cerca button,.b{background:#ff8800;color:#0a2a4d;border:2px solid #ff8800;border-radius:12px;font-weight:800;font-size:21px;padding:13px 24px;display:inline-flex;gap:9px;align-items:center;justify-content:center;white-space:nowrap}
+.cerca button{font-size:25px;padding:0 44px;border-radius:14px}
+.b svg{width:24px;height:24px}.b.v{background:#fff;border-color:#0a2a4d}
+.g{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:32px;padding-top:32px;padding-bottom:50px;align-items:start}
+.tit{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:16px;flex-wrap:wrap}
+h2{font-size:34px;margin:0;font-weight:800;line-height:1.15}
+.f{display:flex;gap:8px;flex-wrap:wrap}
+.r{background:#fff;border-radius:16px;box-shadow:0 4px 16px rgba(10,42,77,.09);padding:20px 24px;display:flex;align-items:center;gap:20px;margin-bottom:14px}
+.t{width:72px;height:72px;border-radius:50%;background:#0a2a4d;color:#fff;font-weight:800;font-size:26px;display:flex;align-items:center;justify-content:center;flex:none}
+.d{flex:1;min-width:0}.d b{display:block;font-size:25px;line-height:1.2}.d span{display:block;font-size:20px;font-weight:600;margin-top:2px}.d i{display:block;font-style:normal;font-size:18px;color:#46566a;margin-top:3px}
+.a{display:flex;gap:10px}
+.m a{display:flex;align-items:center;gap:16px;background:#fff;border-radius:16px;box-shadow:0 4px 16px rgba(10,42,77,.09);padding:21px 22px;margin-bottom:14px;font-weight:800;font-size:22px;color:#0a2a4d;text-decoration:none}
+.m svg{width:34px;height:34px;color:#ff8800}
+.no{background:#fff;border-radius:16px;padding:22px 24px;margin-bottom:16px;font-size:22px;font-weight:700;box-shadow:0 4px 16px rgba(10,42,77,.09)}
+.av{border-radius:16px;padding:26px;margin-top:20px}.av b{font-size:25px;display:block;margin-bottom:16px;line-height:1.25}
+@media(max-width:900px){
+.w{padding:0 16px}.su{padding-top:12px}.su img{height:58px}.su x{padding:10px 12px;font-size:0;gap:0}.su svg{width:26px;height:26px}
+.testa h1{font-size:30px;margin:14px 0}.cerca{padding-bottom:20px;gap:8px}.cerca label{padding:0 10px;gap:7px}.cerca input{font-size:18px;padding:18px 0}.cerca button{padding:0 15px;font-size:19px}.cerca svg{width:25px;height:25px}
+.g{display:block;padding-top:20px}h2{font-size:27px}.f x{white-space:nowrap;padding:7px 15px}
+.r{flex-wrap:wrap;padding:16px;gap:12px 14px}.t{width:58px;height:58px;font-size:22px}.d{flex-basis:calc(100% - 80px)}.d b{font-size:21px}.d span{font-size:18px}.d i{font-size:17px}.a{width:100%}.a .b{flex:1;padding:12px 8px;font-size:19px}
+.m{margin-top:26px}.m a{font-size:20px;padding:17px 18px;margin-bottom:10px}}
+
+button,a{cursor:pointer}a{color:inherit}[hidden]{display:none!important}
+:focus-visible{outline:4px solid #ff8800;outline-offset:3px}.cerca label:focus-within{outline:4px solid #ff8800;outline-offset:2px}
+.su button{font:inherit;color:#fff;background:none;font-weight:700;font-size:20px;border:2px solid rgba(255,255,255,.6);border-radius:12px;padding:11px 22px;display:flex;gap:9px;align-items:center}
+.f button{border:2px solid #0a2a4d;border-radius:99px;padding:7px 18px;font-weight:700;font-size:18px;background:#fff;color:#0a2a4d}.f button.on{background:#0a2a4d;color:#fff}
+.m button{font:inherit;text-align:left;width:100%;border:0;display:flex;align-items:center;gap:16px;background:#fff;border-radius:16px;box-shadow:0 4px 16px rgba(10,42,77,.09);padding:21px 22px;margin-bottom:14px;font-weight:800;font-size:22px;color:#0a2a4d}
+.m button.qui{outline:3px solid #0a2a4d}
+.b{text-decoration:none}.t{overflow:hidden}.t img{width:100%;height:100%;object-fit:contain;background:#fff}.t.lg{border:1px solid #d5deea;background:#fff}
+.d b a{text-decoration:none}.d b a:hover{text-decoration:underline}.d b{overflow-wrap:anywhere}
+.d i button{font:inherit;background:none;border:0;padding:6px 0 6px 10px;color:#46566a;text-decoration:underline}
+.ind{font:inherit;font-weight:700;font-size:19px;background:none;border:0;color:#0a2a4d;padding:6px 0;text-decoration:underline}
+.cx{background:#fff;border-radius:16px;box-shadow:0 4px 16px rgba(10,42,77,.09);padding:26px 28px;margin-bottom:18px}
+.cx h3{font-size:25px;margin:0 0 16px}.cx p{font-size:20px;margin:0 0 16px;font-weight:500}
+.cx label{display:block;font-weight:700;font-size:19px;margin:0 0 16px}.cx input{display:block;width:100%;margin-top:7px;border:2px solid #b9c7d8;border-radius:12px;padding:15px 16px;font-size:20px;color:#0a2a4d;background:#fff}
+.due{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}.esito{font-weight:700;font-size:19px;margin:14px 0 0;min-height:27px}.esito.no{color:#b3261e}
+.b.via{background:#fff;border-color:#b3261e;color:#b3261e}.b:disabled{opacity:.6}.fila{display:flex;gap:12px;flex-wrap:wrap}
+.ch{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.stato{border-radius:99px;padding:5px 16px;font-weight:800;font-size:17px;background:#e7eef8;white-space:nowrap}.stato.ok{background:#d9f2e2;color:#0c5a2c}
+.pie{text-align:center;font-size:16px;color:#33475f;padding:10px 16px 40px}
+#ti-volto{position:fixed;inset:0;background:#e7eef8;display:flex;align-items:center;justify-content:center;padding:20px;z-index:99}#ti-volto>div{border-radius:20px;border-top:4px solid #ff8800;padding:32px 22px;max-width:480px;width:100%;text-align:center}#ti-volto h2{font-size:27px;margin-bottom:12px}#ti-volto p{font-size:20px;margin:0 0 18px}#ti-volto .b{width:100%;margin-top:10px;min-height:60px}
+@media(max-width:900px){.su button{padding:10px 12px;font-size:0;gap:0}.f button{padding:7px 15px}.m button{font-size:20px;padding:17px 18px;margin-bottom:10px}.cx{padding:20px 18px}.due{display:block}.due+.fila .b,.cx .b{width:100%}}
+</style></head><body>
+<header class="blu testa"><div class="w"><div class="su"><a href="/" aria-label="TrovaImpresa, pagina principale" style="line-height:0"><img src="/img/trovaimpresa-logo-bianco.svg" alt="TrovaImpresa"></a><div><button type="button" data-v="account" aria-label="Il mio account"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg> Il mio account</button><button type="button" id="btn-esci" aria-label="Esci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg> Esci</button></div></div>
+<h1 id="ciao">Chi ti serve?</h1><form class="cerca" id="cerca" role="search"><label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg><input id="q" type="search" enterkeyhint="search" autocomplete="off" maxlength="120" placeholder="Es. vetraio Roma" aria-label="Chi ti serve e dove"></label><button type="submit">Cerca</button></form></div></header>
+<main class="w g"><div id="x" aria-live="polite"><p>Un attimo…</p></div><nav class="m" aria-label="Il tuo pannello"><button type="button" data-v="rubrica"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h13a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5z"/><path d="M2 8h3M2 12h3M2 16h3"/><circle cx="12.5" cy="10" r="2.2"/><path d="M9 16.5a3.5 3.5 0 0 1 7 0"/></svg> La mia rubrica</button><button type="button" data-v="richieste"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v12H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg> Le mie richieste</button><a href="/capitolato"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6v20h12V6z"/><path d="M14 2v4h4M9 14l2 2 4-4"/></svg> Controlla il preventivo</a><a href="/blog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6a7 7 0 1 0 0 12M4 10h9M4 14h9"/></svg> Guarda quanto costa</a><button type="button" data-v="avvisi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a2 2 0 0 0 3.4 0"/></svg> I miei avvisi</button></nav></main>
+<div class="pie">TrovaImpresa · P.IVA 01285950570 · <a href="/privacy-policy.html">Privacy</a> · <a href="/termini-condizioni.html">Termini</a> · <a href="/contatti.html">Contatti</a></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/js/geo-italia.js"></script><script src="/js/comune-dal-testo.js?v=1"></script><script src="/js/ricerca-problema.js?v=2"></script>
+<script src="/js/pannello-cliente.js?v=1"></script>
+</body></html>

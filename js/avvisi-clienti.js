@@ -12,8 +12,11 @@
    professionisti (decisione di Alex: se no si mischiano e la tendina diventa
    gigante). E se un giorno si aggiunge un mestiere al filtro, compare anche qui.
 
-   Salva con netlify/functions/avvisi-iscrivi.js; le mail le manda
-   avvisi-invio.js ogni ora.
+   26 dic 2026 (deciso con Alex): il riquadro E' L'ISCRIZIONE DEL CLIENTE. Niente piu'
+   email qui: si sceglie comune e lavoro e si va su iscriviti-cliente.html, che accende
+   l'avviso quando il cliente conferma l'email (chi e' gia' dentro lo accende subito).
+   Le mail le manda sempre avvisi-invio.js ogni ora. avvisi-iscrivi.js resta solo per chi
+   ha ancora la pagina vecchia aperta.
    ============================================================ */
 (function () {
   'use strict';
@@ -33,33 +36,17 @@
     '.avvisi-form input,.avvisi-form select{font-size:19px;padding:16px 18px;border-radius:12px;border:0;color:#0a2a4d;background:#fff;font-family:inherit;margin:0}' +
     '.avvisi-form .av-citta{flex:0 0 200px;min-width:0;font-weight:600}' +
     '.avvisi-form select{flex:0 0 230px;min-width:0;font-weight:600;padding:16px 14px;cursor:pointer}' +
-    '.avvisi-form .av-email{flex:1;min-width:240px}' +
     '.avvisi-form button{font-size:20px;font-weight:800;padding:16px 30px;border-radius:12px;border:0;background:#ff8800;color:#fff;cursor:pointer;font-family:inherit}' +
     '.avvisi-form button[disabled]{opacity:.6;cursor:wait}' +
-    '.avvisi-form .av-hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}' +
     '.avvisi-noimp{margin:0 0 16px;background:#fff3e0;color:#0a2a4d;border-radius:12px;padding:12px 16px;font-size:18px;font-weight:700;line-height:1.4}' +
     '.avvisi-noimp a{color:#c25e00;font-weight:800;text-decoration:underline;white-space:nowrap}' +
-    '.avvisi-err a{color:#fff;text-decoration:underline}' +
     '.avvisi-nota{margin-top:12px;font-size:16px;color:#fff;opacity:.85}' +
     '.avvisi-err{margin-top:12px;font-size:17px;font-weight:700;color:#ffb35c}' +
     '.avvisi-fatto{margin-top:18px;background:#fff;color:#0a2a4d;border-radius:14px;padding:18px 20px;font-size:19px;font-weight:700;line-height:1.45}' +
-    '@media(max-width:700px){.avvisi-box{flex-direction:column;align-items:flex-start;padding:26px 20px;gap:16px;margin:24px 0}.avvisi-ico{flex-basis:64px;width:64px;height:64px}.avvisi-ico svg{width:34px;height:34px}.avvisi-testo h3{font-size:24px}.avvisi-box .avvisi-testo p{font-size:18px !important}#avvisi-clienti-qui .avvisi-box{margin:24px 12px}.avvisi-form input,.avvisi-form button,.avvisi-form select,.avvisi-form .av-citta,.avvisi-form .av-email{width:100%;flex:1 1 100%}}';
+    '@media(max-width:700px){.avvisi-box{flex-direction:column;align-items:flex-start;padding:26px 20px;gap:16px;margin:24px 0}.avvisi-ico{flex-basis:64px;width:64px;height:64px}.avvisi-ico svg{width:34px;height:34px}.avvisi-testo h3{font-size:24px}.avvisi-box .avvisi-testo p{font-size:18px !important}#avvisi-clienti-qui .avvisi-box{margin:24px 12px}.avvisi-form input,.avvisi-form button,.avvisi-form select,.avvisi-form .av-citta{width:100%;flex:1 1 100%}}';
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function $(id) { return document.getElementById(id); }
-
-  function regioneDi(citta) {
-    try {
-      var g = window.GEO_ITALIA || {}, c = String(citta || '').toLowerCase().trim();
-      for (var r in g) for (var p in g[r]) {
-        var cc = g[r][p];
-        if (Array.isArray(cc)) for (var k = 0; k < cc.length; k++) if (String(cc[k]).toLowerCase() === c) return r;
-        if (String(p).toLowerCase() === c) return r;
-      }
-    } catch (e) {}
-    var sel = $('regioneSelect');
-    return (sel && sel.value) || '';
-  }
 
   function monta() {
     // pagine mestiere+citta' (piastrellista-roma...): il generatore lascia un posto
@@ -92,17 +79,15 @@
         '<h3>Sei un privato e cerchi un\'impresa?</h3>' +
         '<div class="avvisi-noimp">Sei un\'impresa o un artigiano? Questo riquadro non è per te: <a href="/iscriviti.html">iscrivi la tua attività gratis &rarr;</a></div>' +
         (MESTIERE
-          ? '<p>Non hai trovato chi cercavi? Ogni volta che arriva una nuova impresa per <b style="color:#ffb35c">' + esc(MESTIERE.etichetta) + '</b> nella tua città, ti avvisiamo noi.</p>'
-          : '<p>Non hai trovato chi cercavi? Lascia la tua email: quando nella tua città arriva una nuova impresa per quel lavoro, ti avvisiamo noi.</p>') +
+          ? '<p>Non hai trovato chi cercavi? Crea la tua rubrica gratis: quando arriva una nuova impresa per <b style="color:#ffb35c">' + esc(MESTIERE.etichetta) + '</b> nella tua città, ti avvisiamo noi.</p>'
+          : '<p>Non hai trovato chi cercavi? Crea la tua rubrica gratis: quando nella tua città arriva una nuova impresa per quel lavoro, ti avvisiamo noi.</p>') +
         '<form class="avvisi-form" novalidate>' +
           '<input class="av-citta" type="text" maxlength="80" placeholder="Il tuo comune" aria-label="Il tuo comune" autocomplete="off" list="av-comuni">' +
           (MESTIERE ? '' : '<select class="av-mest" aria-label="Lavoro">' + opzioni + '</select>') +
-          '<input class="av-email" type="email" maxlength="200" placeholder="La tua email" aria-label="La tua email" autocomplete="email">' +
-          '<input class="av-hp" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">' +
           '<button type="submit">Avvisami gratis</button>' +
         '</form>' +
         '<div class="avvisi-err" role="alert" hidden></div>' +
-        '<div class="avvisi-nota">Niente password. Ti cancelli con un clic.</div>' +
+        '<div class="avvisi-nota">È gratis. Gli avvisi li spegni quando vuoi.</div>' +
       '</div>';
     if (qui) qui.appendChild(box); else ris.parentNode.insertBefore(box, ris.nextSibling);
 
@@ -124,7 +109,6 @@
     }
 
     var fCitta = box.querySelector('.av-citta'), fMest = box.querySelector('.av-mest'),
-        fEmail = box.querySelector('.av-email'), fHp = box.querySelector('.av-hp'),
         form = box.querySelector('form'), btn = box.querySelector('button'), err = box.querySelector('.avvisi-err');
     var cittaToccata = false, mestToccato = false;
 
@@ -149,38 +133,23 @@
     // i filtri della pagina cambiano anche da codice (chip, link): si ricontrolla ogni tanto
     if (!MESTIERE) setInterval(segui, 1500);
 
-    function errore(t, html) { if (html) err.innerHTML = t; else err.textContent = t; err.hidden = !t; }
+    window.addEventListener('pageshow', function () { btn.disabled = false; btn.textContent = 'Avvisami gratis'; });
+    function errore(t) { err.textContent = t; err.hidden = !t; }
 
     form.addEventListener('submit', function (ev) {
       ev.preventDefault();
       errore('');
-      var citta = fCitta.value.trim(), email = fEmail.value.trim();
+      var citta = fCitta.value.trim();
       if (citta.length < 2) { errore('Scrivi il tuo comune.'); fCitta.focus(); return; }
       var vero = comuneVero(citta);
       if (!vero) { errore('Scegli il tuo comune dall\'elenco che compare mentre scrivi.'); fCitta.focus(); return; }
       citta = vero; fCitta.value = vero;
-      if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email)) { errore('Scrivi un indirizzo email valido.'); fEmail.focus(); return; }
       btn.disabled = true; btn.textContent = 'Un attimo…';
-      fetch('/.netlify/functions/avvisi-iscrivi', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: email, citta: citta, regione: regioneDi(citta),
-          tipo: MESTIERE ? 'mestiere' : TIPO, mestiere: MESTIERE ? MESTIERE.db : fMest.value, etichetta: MESTIERE ? MESTIERE.etichetta : '',
-          origine: location.pathname.replace(/^\//, '').replace(/\.html$/, '').slice(0, 60), sito_web_extra: fHp.value })
-      }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
-        .then(function (x) {
-          if (x.j && x.j.impresa) { var e2 = new Error(x.j.error); e2.html = true; throw e2; }
-          if (!x.ok || !x.j.ok) throw new Error((x.j && x.j.error) || 'Non sono riuscito a salvare. Riprova fra poco.');
-          var cosa = MESTIERE ? MESTIERE.etichetta + ' a ' + citta
-            : (fMest.value ? fMest.options[fMest.selectedIndex].textContent + ' a ' : 'novità a ') + citta;
-          var testo = x.j.stato === 'attivo'
-            ? 'Fatto! Ti scriviamo noi quando arriva qualcuno di nuovo: <b>' + esc(cosa) + '</b>.'
-            : 'Ci siamo quasi: ti abbiamo mandato una email a <b>' + esc(email) + '</b>. Clicca il pulsante dentro per attivare gli avvisi. Se non la trovi, guarda nello spam.';
-          form.outerHTML = '<div class="avvisi-fatto">' + testo + '</div>';
-        })
-        .catch(function (e) {
-          btn.disabled = false; btn.textContent = 'Avvisami gratis';
-          errore(e && e.message ? e.message : 'Non sono riuscito a salvare. Riprova fra poco.', e && e.html);
-        });
+      var p = new URLSearchParams({ citta: citta, tipo: MESTIERE ? 'mestiere' : TIPO,
+        mestiere: MESTIERE ? MESTIERE.db : fMest.value,
+        etichetta: MESTIERE ? MESTIERE.etichetta : (fMest.value ? fMest.options[fMest.selectedIndex].textContent.trim() : ''),
+        origine: location.pathname.replace(/^\//, '').replace(/\.html$/, '').slice(0, 60) });
+      location.href = '/iscriviti-cliente?' + p.toString();
     });
   }
 

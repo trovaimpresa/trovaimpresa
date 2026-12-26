@@ -18,6 +18,7 @@
 
   var AREE = [
     { nome: 'Area clienti', tutto: '/area-clienti', voci: [
+      ['/pannello-cliente.html', 'La mia rubrica', 'Chi hai salvato e contattato, sempre a portata di mano'],
       ['/cerca-imprese', 'Cerca un\'impresa', 'Trovi chi fa il lavoro e lo chiami tu'],
       ['/capitolato', 'Capitolato', 'Controlla il preventivo: cosa manca prima di firmare'],
       ['/blog', 'Guide e costi', 'Quanto costa un lavoro, coi prezzi veri'],
