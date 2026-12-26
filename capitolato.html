@@ -605,13 +605,13 @@
       <p class="senza-carta">Gratis, senza registrarti. I prezzi li teniamo senza nomi.</p>
     </div>
     <form class="vt-box" id="cp-modulo" novalidate>
-      <label class="vt-lab">Il tuo preventivo</label>
+      <label class="vt-lab">Il tuo preventivo o computo</label>
       <p class="vt-lab" style="margin:0;font-size:20px">Il lavoro è per:</p>
       <div class="cp-tipo" id="cp-tipo"><button type="button" class="sel" data-tipo="privato">Casa privata</button><button type="button" data-tipo="condominio">Condominio</button><button type="button" data-tipo="ente">Ente pubblico</button></div>
       <label class="vt-lab" for="cp-prov" style="font-size:20px">In che provincia è il lavoro?</label>
       <select class="cp-prov" id="cp-prov" required><option value="">Scegli la provincia</option></select>
       <input type="file" id="cp-file" accept="image/*,application/pdf" multiple hidden>
-      <button class="vt-car" type="button" id="cp-carica">&#128247; Carica foto o PDF</button>
+      <button class="vt-car" type="button" id="cp-carica">&#128247; Carica il tuo preventivo o computo<small>foto o PDF</small></button>
       <p class="cp-file-nome" id="cp-file-nome" hidden></p>
       <div id="cp-scrivi-box" hidden>
         <label class="vt-lab" for="cp-testo" style="font-size:20px">Scrivi il lavoro</label>
@@ -626,6 +626,7 @@
 <style id="vt-pagina">
 .vt-box{background:#fff;border-radius:14px;padding:30px 30px 26px;box-shadow:0 12px 30px rgba(0,0,0,.3);display:flex;flex-direction:column;gap:14px;color:#0a2a4d}
 .vt-lab{font-size:22px;font-weight:700}
+.vt-car small{display:block;font-size:18px;font-weight:600;margin-top:4px}
 .vt-box input{font:inherit;font-size:22px;padding:16px 18px;border:2px solid #0a2a4d;border-radius:10px;color:#0a2a4d;width:100%;box-sizing:border-box}
 .vt-btn{font:inherit;font-size:23px;font-weight:700;background:#ff8800;color:#0a2a4d;border:none;border-radius:10px;padding:18px;cursor:pointer}
 .vt-nosito{font-size:19px;font-weight:700;color:#0a2a4d;text-align:center}

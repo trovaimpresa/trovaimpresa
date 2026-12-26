@@ -810,7 +810,7 @@ export default async function (req, context) {
   } catch (e) {
     console.error('[capitolato] lettura:', e && e.message);
     await restituisci();
-    return rispondi(502, { error: 'Emilia non è riuscita a leggere. Non ti abbiamo contato la prova: riprova.' });
+    return rispondi(502, { error: file.length ? 'Emilia non è riuscita a leggere. Se il documento è lungo, carica solo le pagine del lavoro che ti interessa. Non ti abbiamo contato la prova.' : 'Emilia non è riuscita a leggere. Non ti abbiamo contato la prova: riprova.' });
   }
   if ((haPrev && !lettura.e_preventivo) || !lettura.blocchi.length) {
     await restituisci();

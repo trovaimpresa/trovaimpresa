@@ -84,6 +84,8 @@
       'html body .ma-casa.ma-casa.ma-casa{justify-content:flex-start !important;column-gap:clamp(24px,2.6vw,56px) !important}' +
       'html body .ma-voce.ma-voce > a.ma-trig.ma-trig{font-size:clamp(18px,1.15vw,22px) !important;padding:10px clamp(14px,1.2vw,24px) !important}' +
       'html body .ma-due{display:contents}' +
+      /* scorrendo, js/barra-stretta.js nasconde le voci del menu: questi due pulsanti restano, se no non si trova piu' «Accedi» */
+      'html.ti-stretta body .ma-voce.ma-voce > a.ma-trig.ma-trig.ma-trig{display:inline-flex !important}' +
       /* clienti accanto al logo, imprese spinta tutta a destra (prima di Facebook, Instagram e «Accedi ▾») */
       'html body .ma-imprese.ma-voce{margin-left:auto !important}' +
       /* Emilia sta in basso a destra: con la tendina imprese aperta si nasconde, se no copre l'ultima riga */

@@ -32,7 +32,7 @@
     if (!/^\/(admin|pannello-|login-|gestionale-(app|negozio|noleggio|operatore|config|invito))/i.test(pv) &&
         !document.querySelector('script[src*="menu-aree"]')) {
       var ma = document.createElement('script');
-      ma.src = '/js/menu-aree.js?v=9';
+      ma.src = '/js/menu-aree.js?v=10';
       (document.head || document.documentElement).appendChild(ma);
     }
   } catch (e) {}
