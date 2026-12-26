@@ -21,7 +21,8 @@
 //    mandare email a chi vuole lei.
 // ⛔ UNA EMAIL OGNI 30 MINUTI per conversazione e per verso (tabella
 //    `chat_avvisi`), e al massimo 20 avvisi al giorno a una stessa impresa:
-//    dieci messaggi di fila fanno un avviso solo.
+//    dieci messaggi di fila fanno un avviso solo. Quelli scritti nella pausa e non
+//    letti li avvisa dopo chat-avviso-ritardo.js (26 dic 2026).
 // ⚠️ Resend sul piano gratuito manda 100 email al giorno in tutto il sito.
 // =====================================================================
 const { createClient } = require('@supabase/supabase-js');
@@ -75,6 +76,47 @@ async function mandaEmail(a, oggetto, html) {
   return r.ok;
 }
 
+/* L'email vera e propria. La usa anche chat-avviso-ritardo.js (26 dic 2026), per i
+   messaggi scritti durante la pausa di 30 minuti. `msgs` dal piu' nuovo. */
+async function avvisa(sb, { conv, verso, imp, msgs, testo }) {
+  const ultimo = msgs[0], nomeImpresa = imp.nome_attivita || imp.nome || 'l’impresa';
+  let a, oggetto, html;
+  if (verso === 'impresa') {
+    a = imp.email;
+    const chi = ultimo.cliente_nome || 'Un cliente';
+    oggetto = '💬 ' + chi + ' ti ha scritto su TrovaImpresa';
+    html = pagina('Hai un messaggio nuovo',
+      '<p>Ciao <b>' + esc(nomeImpresa) + '</b>,</p><p><b>' + esc(chi) + '</b> ti ha scritto dalla tua scheda su TrovaImpresa:</p>'
+      + riquadro(testo)
+      + '<p style="color:#5b6574;font-size:15px">Chi risponde presto di solito prende il lavoro. Rispondi dal tuo pannello, nella sezione Messaggi.</p>' + require('./lib/avviso-sicurezza')('impresa'),
+      'Apri il pannello e rispondi', 'https://trovaimpresa.com/' + (PANNELLI[imp.tipo] || 'pannello-impresa.html') + '#messaggi');
+  } else {
+    const dalCliente = msgs.find(x => x.mittente === 'cliente' && x.cliente_email);
+    a = dalCliente && dalCliente.cliente_email;
+    if (!a) return 'senza-email';
+    let link = 'https://trovaimpresa.com/profilo-impresa.html?id=' + encodeURIComponent(imp.id) + '&chat=' + encodeURIComponent(conv);
+    /* 28 nov 2026 — se la chat e' quella di una richiesta di preventivo/incarico,
+       il cliente torna sulla pagina della SUA richiesta (richiesta.html) */
+    try { const ric = await require('./lib/giro-richieste').daConv(sb, conv); if (ric && ric.token) {
+      link = require('./lib/giro-richieste').linkRichiesta(ric.token);
+      /* ⛔ 24 dic 2026 — quel link e' la chiave del cliente: va SOLO all'email scritta nella richiesta,
+         mai a quella letta dai messaggi (l'impresa puo' scriverne nella sua chat) */
+      a = ric.email;
+    } } catch (e) {}
+    oggetto = '💬 ' + nomeImpresa + ' ti ha risposto';
+    html = pagina(esc(nomeImpresa) + ' ti ha risposto',
+      '<p>Ciao' + (dalCliente.cliente_nome ? ' <b>' + esc(dalCliente.cliente_nome) + '</b>' : '') + ',</p>'
+      + '<p><b>' + esc(nomeImpresa) + '</b> ha risposto al tuo messaggio su TrovaImpresa:</p>'
+      + riquadro(testo)
+      + '<p style="color:#5b6574;font-size:15px">Tocca il pulsante per leggere tutta la conversazione e rispondere. Il link è solo tuo: non girarlo ad altri.</p>' + require('./lib/avviso-sicurezza')('cliente'),
+      'Leggi e rispondi', link);
+  }
+
+  const ok = await mandaEmail(a, oggetto, html);
+  if (ok) await sb.from('chat_avvisi').upsert({ conversation_id: conv, verso, inviato_il: new Date().toISOString() });
+  return ok ? 'mandato' : 'non-partito';
+}
+
 exports.handler = async (event) => {
   if (event.httpMethod !== 'POST') return risposta(405, { error: 'Metodo non consentito' });
   let corpo;
@@ -105,7 +147,6 @@ exports.handler = async (event) => {
     const { data: imp } = await sb.from('imprese')
       .select('id, user_id, nome, nome_attivita, email, tipo').eq('id', ultimo.impresa_id).maybeSingle();
     if (!imp) return risposta(404, { error: 'Impresa non trovata' });
-    const nomeImpresa = imp.nome_attivita || imp.nome || 'l’impresa';
 
     if (verso === 'cliente') {
       const { data: u, error: eu } = await sb.auth.getUser(gettone);
@@ -124,45 +165,13 @@ exports.handler = async (event) => {
       if ((count || 0) >= TETTO_IMPRESA_GIORNO) return risposta(200, { ok: true, avviso: 'tetto' });
     }
 
-    let a, oggetto, html;
-    if (verso === 'impresa') {
-      a = imp.email;
-      const chi = ultimo.cliente_nome || 'Un cliente';
-      oggetto = '💬 ' + chi + ' ti ha scritto su TrovaImpresa';
-      html = pagina('Hai un messaggio nuovo',
-        '<p>Ciao <b>' + esc(nomeImpresa) + '</b>,</p><p><b>' + esc(chi) + '</b> ti ha scritto dalla tua scheda su TrovaImpresa:</p>'
-        + riquadro(ultimo.testo)
-        + '<p style="color:#5b6574;font-size:15px">Chi risponde presto di solito prende il lavoro. Rispondi dal tuo pannello, nella sezione Messaggi.</p>' + require('./lib/avviso-sicurezza')('impresa'),
-        'Apri il pannello e rispondi', 'https://trovaimpresa.com/' + (PANNELLI[imp.tipo] || 'pannello-impresa.html') + '#messaggi');
-    } else {
-      const dalCliente = msgs.find(x => x.mittente === 'cliente' && x.cliente_email);
-      a = dalCliente && dalCliente.cliente_email;
-      if (!a) return risposta(200, { ok: true, avviso: 'senza-email' });
-      let link = 'https://trovaimpresa.com/profilo-impresa.html?id=' + encodeURIComponent(imp.id) + '&chat=' + encodeURIComponent(conv);
-      /* 28 nov 2026 — se la chat e' quella di una richiesta di preventivo/incarico,
-         il cliente torna sulla pagina della SUA richiesta (richiesta.html) */
-      try { const ric = await require('./lib/giro-richieste').daConv(sb, conv); if (ric && ric.token) {
-        link = require('./lib/giro-richieste').linkRichiesta(ric.token);
-        /* ⛔ 24 dic 2026 — quel link e' la chiave del cliente: va SOLO all'email scritta nella richiesta,
-           mai a quella letta dai messaggi (l'impresa puo' scriverne nella sua chat) */
-        a = ric.email;
-      } } catch (e) {}
-      oggetto = '💬 ' + nomeImpresa + ' ti ha risposto';
-      html = pagina(esc(nomeImpresa) + ' ti ha risposto',
-        '<p>Ciao' + (dalCliente.cliente_nome ? ' <b>' + esc(dalCliente.cliente_nome) + '</b>' : '') + ',</p>'
-        + '<p><b>' + esc(nomeImpresa) + '</b> ha risposto al tuo messaggio su TrovaImpresa:</p>'
-        + riquadro(ultimo.testo)
-        + '<p style="color:#5b6574;font-size:15px">Tocca il pulsante per leggere tutta la conversazione e rispondere. Il link è solo tuo: non girarlo ad altri.</p>' + require('./lib/avviso-sicurezza')('cliente'),
-        'Leggi e rispondi', link);
-    }
-
-    const ok = await mandaEmail(a, oggetto, html);
-    if (ok) {
-      await sb.from('chat_avvisi').upsert({ conversation_id: conv, verso, inviato_il: new Date().toISOString() });
-    }
-    return risposta(200, { ok: true, avviso: ok ? 'mandato' : 'non-partito' });
+    const esito = await avvisa(sb, { conv, verso, imp, msgs, testo: ultimo.testo });
+    return risposta(200, { ok: true, avviso: esito });
   } catch (e) {
     console.error('chat-avviso:', e);
     return risposta(500, { error: 'Qualcosa non ha funzionato' });
   }
 };
+exports._avvisa = avvisa;
+exports._PAUSA_MS = PAUSA_MS;
+exports._TETTO = TETTO_IMPRESA_GIORNO;

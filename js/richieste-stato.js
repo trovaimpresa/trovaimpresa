@@ -43,7 +43,7 @@
       var r = await sb.from("gest_dalsito").select("preventivo_id,stato").eq("user_id", uid).in("preventivo_id", ids.map(Number));
       var m = {};
       ((r && r.data) || []).forEach(function (x) { m[String(x.preventivo_id)] = x.stato; });
-      var v = await sb.from("preventivi_safe").select("id,visto_il,created_at,descrizione,esito,esito_il,non_posso_avviso_at,contatto").in("id", ids.map(Number));
+      var v = await sb.from("preventivi_safe").select("id,visto_il,risposta_at,created_at,descrizione,esito,esito_il,non_posso_avviso_at,contatto").in("id", ids.map(Number));
       visti = {}; righe = {};
       ((v && v.data) || []).forEach(function (x) { if (x.visto_il) visti[String(x.id)] = true; righe[String(x.id)] = x; });
       return m;
@@ -71,7 +71,7 @@
   /* lo stato da mostrare: la risposta mandata vince su «nuova/vista» */
   function statoDi(card) {
     var id = idDaCard(card), st = mappa[String(id)] || (visti[String(id)] ? "vista" : "nuova");
-    if ((st === "nuova" || st === "vista") && card.getAttribute("data-risposto") === "1") return "risposto";
+    if ((st === "nuova" || st === "vista") && (card.getAttribute("data-risposto") === "1" || (righe[String(id)] || {}).risposta_at)) return "risposto";
     var es = (righe[String(id)] || {}).esito;
     if (es && (st === "nuova" || st === "vista")) return es;
     return st;

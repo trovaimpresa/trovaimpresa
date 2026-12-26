@@ -148,6 +148,7 @@
       if (sito) { window.apriModal(id); return; }
       var r = document.getElementById('risp-' + id);
       if (r && r.style.display === 'none') window.toggleRisposta(id);
+      if (window.richiestaMessaggi) window.richiestaMessaggi(sb, 'incarichi_richieste', id, document.getElementById('risp-msg-' + id), n[0]);   /* 26 dic 2026 */
       setTimeout(function () { var ta = document.getElementById('risp-testo-' + id); if (ta) { ta.scrollIntoView({ block: 'center' }); ta.focus({ preventScroll: true }); } }, 200);
     }
     var n = (card.querySelector('.prev-nome') || {}).textContent || '';

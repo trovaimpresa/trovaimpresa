@@ -140,6 +140,7 @@
         </div>
         <div class="sh-b" style="border:2px solid #ff8800;background:#fff8ef">
         <div class="sh-tit">Rispondi a ${esc(String(r.nome||"il cliente").trim().split(/\s+/)[0])}</div>
+        <div id="ds-messaggi" style="display:none"></div>
         <div id="ds-scrivi-box">
           <p style="margin:0 0 8px;font-size:16px">${r.risposta_at?"Hai già risposto: se scrivi ancora, gli arriva un altro messaggio.":"Gli arriva un'email e legge la risposta sulla pagina della sua richiesta. Gratis, niente crediti."}</p>
           <textarea id="ds-scrivi-txt" maxlength="3000" placeholder="Es. Buongiorno, possiamo passare giovedì mattina per vedere il lavoro. Le va bene?" style="width:100%;min-height:110px;font:18px/1.45 system-ui;padding:12px;border:1px solid #cfd6df;border-radius:10px;box-sizing:border-box"></textarea>
@@ -160,6 +161,8 @@
          preventivo non c'e', ed e' giusto. */
       `<button class="btn b-cancel" data-action="close">Chiudi</button>`,
       dsVoci(r).filter(v=>!v||v.action!=="ds-apri"));   /* «Vedi i contatti» qui dentro c'e' gia' */
+    /* 26 dic 2026: quello che il cliente ha aggiunto dopo (js/richiesta-messaggi.js) */
+    if(window.richiestaMessaggi)richiestaMessaggi(sb,r._inc?"incarichi_richieste":"preventivi",r.id,$("#ds-messaggi"),r.nome);
     const _go=$("#ds-risp-go"); if(_go)_go.onclick=function(){dsRisposta(r);};
     const _sc=$("#ds-scrivi-go"); if(_sc)_sc.onclick=function(){dsScrivi(r);};
     document.querySelectorAll("[data-ds-doc]").forEach(b=>b.onclick=async function(){

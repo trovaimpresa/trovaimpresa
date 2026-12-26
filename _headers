@@ -319,6 +319,9 @@
 /js/profilo-gestionale.js
   Cache-Control: public, max-age=31536000, immutable
 
+/js/richiesta-messaggi.js
+  Cache-Control: public, max-age=31536000, immutable
+
 /js/ti-calendario.js
   Cache-Control: public, max-age=31536000, immutable
 

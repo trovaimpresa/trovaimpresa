@@ -34,7 +34,7 @@ function tabella(t) {
   };
   return q;
 }
-const finto = { from: tabella, auth: { getUser: async t => ({ data: { user: { tk1: { id: 'u1' }, tk2: { id: 'u2' } }[t] || null } }) } };
+const finto = { rpc: async () => ({ data: true, error: null }), from: tabella, auth: { getUser: async t => ({ data: { user: { tk1: { id: 'u1' }, tk2: { id: 'u2' } }[t] || null } }) } };
 const vero = Module._load;
 Module._load = function (n, ...x) {
   if (n === '@supabase/supabase-js') return { createClient: () => finto };
