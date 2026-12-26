@@ -7986,10 +7986,10 @@ function renderClientiIscritti() {
   const impDaEmail = {};
   (tutteImprese || []).forEach(i => { if (i.email) impDaEmail[String(i.email).toLowerCase().trim()] = i.nome_attivita || i.nome || 'impresa'; });
   const soloClienti = AVVCLI.filter(a => !impDaEmail[String(a.email || '').toLowerCase().trim()]);
-  const nClienti = new Set(soloClienti.map(a => String(a.email).toLowerCase())).size;
+  const nClienti = new Set(soloClienti.filter(a => !clientiSeiTu(a.email)).map(a => String(a.email).toLowerCase())).size;
   _set('cli-n-avv', AVVCLI.length);
   /* 26 dic 2026 — «Clienti» = registrati + chi ha solo gli avvisi, ogni email una volta sola */
-  const tuttiClienti = soloClienti.concat(clientiRegistratiEmail());
+  const tuttiClienti = soloClienti.concat(clientiRegistratiEmail()).filter(a => !clientiSeiTu(a.email));
   _set('badge-clienti-iscritti', new Set(tuttiClienti.map(a => String(a.email).toLowerCase())).size);
   /* 10 nov 2026 — anche in Dashboard, accanto a «Iscritti oggi» */
   _set('stat-clienti-iscr', new Set(tuttiClienti.map(a => String(a.email).toLowerCase())).size);
@@ -8973,7 +8973,7 @@ document.addEventListener('click',function(e){
   if(e.target.closest && e.target.closest('.sidebar .nav-item, .sidebar .apri-gest')) menuTel(false);
 });
 </script>
-<script src="/js/admin-clienti.js?v=1"></script>
+<script src="/js/admin-clienti.js?v=2"></script>
 <script src="/js/adatta-immagine.js?v=6"></script>
 <script src="/js/ritaglio-annuncio.js?v=2"></script>
 <script src="/js/app-tocco-avviso.js?v=0c1cfdc820"></script>

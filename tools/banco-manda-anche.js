@@ -31,7 +31,9 @@ function tabella(t) {
   };
   return q;
 }
-const finto = { from: tabella, auth: { getUser: async () => ({ data: { user: { id: 'u1' } } }) },
+/* chi ha gia' un account (funzione SQL email_ha_account): rotta=true finge il guasto */
+let ACCOUNT = [], RPCKO = false;
+const finto = { from: tabella, rpc: async (f, a) => f !== 'email_ha_account' || RPCKO ? { data: null, error: { message: 'boom' } } : { data: ACCOUNT.includes(a._email), error: null }, auth: { getUser: async () => ({ data: { user: { id: 'u1' } } }) },
   storage: { from: d => ({ copy: async (da, a) => { if (COPIAKO) return { error: { message: 'boom' } }; COPIE.push([d, da, a]); return { error: null }; } }) } };
 const vero = Module._load;
 Module._load = function (n, ...x) {
@@ -102,14 +104,21 @@ let n = 0, ko = 0; const ok = (c, t) => { n++; if (!c) { ko++; log('ROSSA  ' + t
   g = await G(TI); ok(g.mandate.length === 1 && g.mandate[0].segui.includes(I.token_cliente), 'incarichi: il cliente ha il link dell’altra');
   r = await M('5', '33333333-3333-3333-3333-333333333333'); ok(r.code === 404, 'codice inventato');
 
+  /* 26 dic 2026 — l'invito al pannello nella pagina della richiesta */
+  const P = async (t = TOK) => { const r = await pag.handler({ httpMethod: 'POST', body: JSON.stringify({ t, a: 'pannello' }) }); return Object.assign({ code: r.statusCode }, JSON.parse(r.body)); };
+  da_capo(); g = await G(); ok(g.pannello === true && !/mario@c/.test(JSON.stringify(g)), 'invito: sì a chi non ha account, senza dare l’email'); r = await P(); ok(r.ok && r.email === 'mario@c.it' && r.citta === 'Rieti' && r.nome === 'Mario' && !JSON.stringify(r).includes(TOK), 'invito: email, città e nome');
+  ACCOUNT = ['mario@c.it']; g = await G(); r = await P(); ok(g.pannello === false && r.code === 409 && !r.email, 'invito: no a chi ha già un account'); ACCOUNT = [];
+  RPCKO = true; g = await G(); r = await P(); ok(g.pannello === false && r.code === 409, 'invito: nel dubbio no'); RPCKO = false;
+  r = await P('33333333-3333-3333-3333-333333333333'); ok(r.code === 404 && !r.email, 'invito: codice inventato'); da_capo({ email: '' }); g = await G(); ok(g.pannello === false, 'invito: richiesta senza email');
+
   /* la pagina vera */
   let chromium; try { ({ chromium } = require('playwright')); } catch (e) { ({ chromium } = require('/opt/npm-tools/node_modules/playwright')); }
   const srv = http.createServer(async (q, s) => {
     const u = new URL(q.url, 'http://x'); let b = ''; for await (const x of q) b += x;
     const f = { 'richiesta-pagina': pag, 'richiesta-manda-anche': manda }[u.pathname.split('/').pop()];
     if (/^\/\.netlify/.test(u.pathname) && f) { const r = await f.handler({ httpMethod: q.method, body: b, queryStringParameters: Object.fromEntries(u.searchParams) }); s.writeHead(r.statusCode, r.headers); return s.end(r.body); }
-    const p = path.join(SITO, u.pathname === '/richiesta' ? 'richiesta.html' : u.pathname); if (!fs.existsSync(p) || fs.statSync(p).isDirectory()) { s.writeHead(404); return s.end(); }
-    s.writeHead(200, { 'Content-Type': /html$/.test(p) ? 'text/html' : /png$/.test(p) ? 'image/png' : 'text/plain' }); s.end(fs.readFileSync(p));
+    const p = path.join(SITO, u.pathname === '/richiesta' ? 'richiesta.html' : u.pathname === '/iscriviti-cliente' ? 'iscriviti-cliente.html' : u.pathname); if (!fs.existsSync(p) || fs.statSync(p).isDirectory()) { s.writeHead(404); return s.end(); }
+    s.writeHead(200, { 'Content-Type': /html$/.test(p) ? 'text/html' : /png$/.test(p) ? 'image/png' : /js$/.test(p) ? 'text/javascript' : 'text/plain' }); s.end(fs.readFileSync(p));
   }).listen(0); await new Promise(k => setTimeout(k, 50));
   const br = await chromium.launch(), base = 'http://localhost:' + srv.address().port, foto = process.argv[2];
   for (const mob of [true, false]) {
@@ -125,7 +134,17 @@ let n = 0, ko = 0; const ok = (c, t) => { n++; if (!c) { ko++; log('ROSSA  ' + t
     await p.locator('.fatta a').click(); await p.waitForFunction(() => /Pavimenti Sabina/.test(document.getElementById('titolo').textContent)); ok(/L’hai mandata anche a/.test(await p.locator('#altre').textContent()), T + 'segui la risposta');
     da_capo(); await p.goto(base + '/richiesta?t=' + TOK + '&a=4'); await p.waitForSelector('.chiedi'); ok(/Posa Verdi/.test(await p.locator('.chiedi').textContent()) && DB.preventivi.length === 1, T + 'dall’email: domanda aperta, niente mandato');
     DB.preventivi[0].risposta = 'ok'; await p.locator('.si').click(); await p.waitForFunction(() => { const e = document.querySelector('.chiedi .err'); return e && e.offsetParent; }); ok(await p.locator('.si').isEnabled(), T + 'errore leggibile e si può riprovare');
-    const piccoli = await p.evaluate(() => [...document.querySelectorAll('.altra *')].filter(e => e.offsetParent && parseFloat(getComputedStyle(e).fontSize) < 14).length); ok(!piccoli && !err.length, T + 'niente testo piccolo, zero errori ' + err); await c.close();
+    const piccoli = await p.evaluate(() => [...document.querySelectorAll('.altra *')].filter(e => e.offsetParent && parseFloat(getComputedStyle(e).fontSize) < 14).length); ok(!piccoli && !err.length, T + 'niente testo piccolo, zero errori ' + err);
+    /* l'invito: si tocca, il modulo e' gia' scritto, il codice non finisce da nessuna parte */
+    const URLS = []; p.on('request', q => URLS.push(q.url() + ' ' + (q.headers().referer || '')));
+    await p.route('**/*', q => { const u = q.request().url(); return u.startsWith(base) && !/cookie-banner|conta-visita/.test(u) ? q.continue() : /supabase-js/.test(u) ? q.fulfill({ contentType: 'text/javascript', body: 'window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{}})}})}' }) : q.abort(); });
+    da_capo(); await p.goto(base + '/richiesta?t=' + TOK); await p.waitForSelector('#pann'); ok(await largo(), T + 'invito: non esce di lato'); URLS.length = 0;
+    await p.locator('#pann').click(); await p.waitForURL('**/iscriviti-cliente'); await p.waitForTimeout(600);
+    ok((await p.evaluate(() => ['nome', 'citta', 'email'].map(x => document.getElementById(x).value).join())) === 'Mario,Rieti,mario@c.it', T + 'invito: modulo già scritto');
+    ok(!URLS.some(x => x.includes(TOK)) && await p.evaluate(() => !sessionStorage.length && !document.referrer) && !err.length, T + 'invito: il codice non esce ' + err);
+    await p.reload(); ok(await p.inputValue('#email') === '', T + 'invito: si legge una volta sola');
+    ACCOUNT = ['mario@c.it']; await p.goto(base + '/richiesta?t=' + TOK); await p.waitForSelector('#manda'); ok(!await p.locator('#pann').count(), T + 'invito: chi ha l’account non lo vede'); ACCOUNT = [];
+    await c.close();
   }
   await br.close(); srv.close();
   log(ko ? ko + ' rosse su ' + n : 'BANCO OK: ' + n + ' prove verdi'); process.exit(ko ? 1 : 0);

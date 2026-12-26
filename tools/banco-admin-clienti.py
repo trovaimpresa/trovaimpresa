@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Banco della voce «Clienti» del pannello admin (26 dic 2026): registrati, da invitare, invito via email, modulo gia' scritto.
 Serve Postgres locale, database «tiadm»: tools/banco-pannello-cliente-base.sql, i tre sql del 2026-12-26 dei clienti,
-`alter table auth.users add last_sign_in_at timestamptz; alter table imprese add email text`, poi sql/2026-12-26-admin-clienti.sql.
+`alter table auth.users add last_sign_in_at timestamptz; alter table imprese add email text`, poi sql/2026-12-26-admin-clienti.sql e sql/2026-12-26-invito-richiesta.sql.
 Le email sono finte (non parte niente). Uso: SUPABASE_JS=<supabase.js 2.39.8 umd> python3 tools/banco-admin-clienti.py [cartella foto]"""
 import json,subprocess,sys,time,urllib.request,os
 from playwright.sync_api import sync_playwright
@@ -71,7 +71,16 @@ try:
         if FOTO: h.screenshot(path=FOTO+'/modulo.png')
         ok(f('avvisi-gestione',{'a':'invito','t':'00000000-0000-0000-0000-000000000000'})[0]==404,'codice finto')
         b.close()
+    for r in('anon','authenticated'): ok('permission denied' in q("select email_ha_account('maria@x.it')",r),r+' chiede chi e iscritto')
+    ok([q(f"select email_ha_account('{e}')",'service_role') for e in(' MARIA@x.it','edil@x.it','luca@x.it')]==['t','t','f'],'chi ha un account')
     q("insert into auth.users(email,email_confirmed_at,raw_user_meta_data) values ('sara@x.it',now(),'{\"tipo\":\"cliente\",\"consigli\":\"no\",\"nome\":\"Sara\",\"citta\":\"Torino\"}')")
     d=f('admin-clienti',{**A,'a':'lista'})[1]; ok([x['invito'] for x in d['registrati'] if x['email']=='sara@x.it']==[True] and len(d['invitare'])==2,'chi entra passa fra i registrati')
+    q("update clienti set del_fondatore=true where user_id=(select id from auth.users where email='maria@x.it')")
+    with sync_playwright() as pw:   # «Sei tu»: si vede, non si conta
+        b=pw.chromium.launch(executable_path='/usr/bin/google-chrome'); g=b.new_context(viewport={'width':1440,'height':900}).new_page(); g.route('**/*',lambda r: r.continue_() if '127.0.0.1' in r.request.url else (r.fulfill(body=open(LIB).read(),content_type='text/javascript') if LIB and 'supabase-js' in r.request.url else r.abort()))
+        g.goto(S+'/admin.html',wait_until='domcontentloaded'); g.wait_for_timeout(2000)
+        g.evaluate("()=>{adminU='a';adminP='p';document.getElementById('login-screen').style.display='none';for(let e=document.getElementById('sec-clienti-iscritti').parentElement;e&&e!==document.body;e=e.parentElement)if(getComputedStyle(e).display==='none')e.style.display='block';showSection('clienti-iscritti')}"); g.wait_for_timeout(2500)
+        ok(g.locator('#cli-corpo tr').count()==3 and g.locator('#cli-corpo tr:has-text("Sei tu")').count()==1 and 'maria@x.it' in g.inner_text('#cli-corpo tr:has-text("Sei tu")'),'Sei tu nella riga giusta')
+        ok(g.inner_text('#cli-n-reg')=='2' and '2 clienti registrati' in g.inner_text('#cli-count') and g.inner_text('#cli-numeri .v >> nth=0')=='2','Sei tu contato'); ok(g.text_content('#badge-clienti-iscritti')=='7','badge con Sei tu: '+g.text_content('#badge-clienti-iscritti')); b.close()
 finally: srv.kill()
 print('prove',n,'difetti',len(male))

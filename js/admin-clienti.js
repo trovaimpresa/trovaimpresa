@@ -19,6 +19,9 @@
     var g = Math.round((new Date(new Date().toDateString()) - new Date(new Date(v).toDateString())) / 86400000);
     return g <= 0 ? 'oggi' : g === 1 ? 'ieri' : fmtDataLav(v);
   }
+  /* 26 dic 2026 — l'account da cliente di Alex (clienti.del_fondatore): si vede con «Sei tu», non si conta */
+  var veri = function () { return D.registrati.filter(function (r) { return !r.tu; }); };
+  window.clientiSeiTu = function (email) { return D.registrati.some(function (r) { return r.tu && r.email === String(email || '').toLowerCase().trim(); }); };
   var daMandare = function () { return D.invitare.filter(function (r) { return !r.invitato; }); };
 
   window.clientiRegistratiEmail = function () { return D.registrati.map(function (r) { return { email: r.email, creato_il: r.creato }; }); };
@@ -35,12 +38,12 @@
     var avvisi = vista === 'avvisi';
     document.querySelectorAll('#cli-ling button').forEach(function (b) { b.classList.toggle('on', b.dataset.cli === vista); });
     $('cli-vista').hidden = avvisi; $('cli-avvisi').hidden = !avvisi;
-    var no = errore ? '–' : null, dim = daMandare().length;
-    $('cli-n-reg').textContent = no || D.registrati.length;
+    var no = errore ? '–' : null, tot = veri().length, dim = daMandare().length;
+    $('cli-n-reg').textContent = no || tot;
     $('cli-n-inv').textContent = no || dim;
-    var gg = function (n) { var da = new Date(new Date().toDateString()) - n * 86400000; return D.registrati.filter(function (r) { return new Date(r.creato) >= da; }).length; };
+    var gg = function (n) { var da = new Date(new Date().toDateString()) - n * 86400000; return veri().filter(function (r) { return new Date(r.creato) >= da; }).length; };
     var carta = function (e, v) { return '<div class="u-num"><div class="v">' + v + '</div><div class="e">' + e + '</div></div>'; };
-    $('cli-numeri').innerHTML = carta('Registrati', no || D.registrati.length) + carta('Oggi', no || gg(0)) + carta('Ultimi 7 giorni', no || gg(6)) + carta('Da invitare', no || dim);
+    $('cli-numeri').innerHTML = carta('Registrati', no || tot) + carta('Oggi', no || gg(0)) + carta('Ultimi 7 giorni', no || gg(6)) + carta('Da invitare', no || dim);
     if (avvisi) return;
 
     var q = $('cli-search').value.toLowerCase().trim(), corpo = $('cli-corpo'), testa = $('cli-testa'), tutti = $('cli-tutti');
@@ -49,11 +52,11 @@
     if (vista === 'registrati') {
       testa.innerHTML = '<tr><th>Nome</th><th>Email</th><th>Città</th><th>Stato</th><th>In rubrica</th><th>La mia casa</th><th>Ultimo accesso</th><th>Iscritto il</th></tr>';
       var l = cerca(D.registrati, function (r) { return [r.nome, r.email, r.citta]; });
-      $('cli-count').textContent = errore ? '–' : q ? l.length + ' su ' + D.registrati.length : D.registrati.length + (D.registrati.length === 1 ? ' cliente registrato' : ' clienti registrati');
+      $('cli-count').textContent = errore ? '–' : q ? l.length + ' su ' + D.registrati.length : tot + (tot === 1 ? ' cliente registrato' : ' clienti registrati');
       if (errore) return vuotoLav(corpo, 8, '⚠️', 'Errore caricamento: ' + esc(errore));
       if (!l.length) return vuotoLav(corpo, 8, '👤', q ? 'Nessun cliente trovato' : 'Ancora nessun cliente registrato');
       corpo.innerHTML = l.map(function (r) {
-        return '<tr><td><strong>' + (esc(r.nome) || '–') + '</strong>' + (r.invito ? '<br><small style="color:var(--light)">dall\'invito</small>' : '') + '</td><td>' + esc(r.email) + '</td>' +
+        return '<tr><td><strong>' + (esc(r.nome) || '–') + '</strong>' + (r.tu ? ' <span class="badge badge-att">Sei tu</span>' : '') + (r.invito ? '<br><small style="color:var(--light)">dall\'invito</small>' : '') + '</td><td>' + esc(r.email) + '</td>' +
           '<td style="white-space:nowrap">📍 ' + (esc(r.citta) || '–') + '</td>' +
           '<td style="white-space:nowrap"><span class="badge ' + (r.confermato ? 'badge-v">✅ Attivo' : 'badge-att">Da confermare') + '</span></td>' +
           '<td style="text-align:center">' + Number(r.rubrica) + '</td><td style="text-align:center">' + (r.casa ? 'Sì' : '–') + '</td>' +

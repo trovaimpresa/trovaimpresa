@@ -37,6 +37,17 @@
         if (c && !$('citta').value) $('citta').value = c.citta;
       }).catch(function () {});
   }
+  /* 26 dic 2026 — dal riquadro nella pagina della richiesta (richiesta.html): si legge una volta e si butta */
+  try {
+    var dr = JSON.parse(sessionStorage.getItem('ti_da_richiesta') || 'null');
+    sessionStorage.removeItem('ti_da_richiesta');
+    if (dr) {
+      var cr = ComuneDalTesto.trova(dr.citta || '');
+      if (!$('email').value) $('email').value = dr.email || '';
+      if (cr && !$('citta').value) $('citta').value = cr.citta;
+      if (!$('nome').value) $('nome').value = String(dr.nome || '').slice(0, 80);
+    }
+  } catch (e) {}
   /* chi e' gia' dentro non si iscrive due volte */
   sb.auth.getSession().then(function (r) {
     if (r.data && r.data.session) sb.from('clienti').select('user_id').maybeSingle().then(function (c) { 

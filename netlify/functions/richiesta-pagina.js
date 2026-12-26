@@ -3,6 +3,8 @@
                                risposta) altre imprese della zona
    POST {t, testo}          -> il cliente scrive all'impresa; all'impresa parte
                                l'avviso della chat (chat-avviso.js), con le sue pause.
+   POST {t, a:'pannello'}   -> email, citta' e nome per il modulo d'iscrizione, solo al
+                               tocco del pulsante e solo se non ha gia' un account
    ⛔ Il codice del link e' l'unica chiave: chi ce l'ha e' il cliente. Non si
    restituiscono MAI telefono ed email del cliente (li ha gia' lui) ne' quelli
    dell'impresa: si parla solo da qui. */
@@ -12,6 +14,15 @@ const haLink = require('./lib/niente-link');
 
 const H = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' };
 const out = (code, obj) => ({ statusCode: code, headers: H, body: JSON.stringify(obj) });
+
+/* 26 dic 2026 — l'invito al pannello: solo a chi non ha gia' un account (cliente o impresa).
+   Nel dubbio (errore) niente invito. */
+async function daInvitare(sb, email) {
+  if (!email) return false;
+  const { data, error } = await sb.rpc('email_ha_account', { _email: email });
+  if (error) console.error('[richiesta-pagina] account:', error.message);
+  return !error && data === false;
+}
 
 exports.handler = async (event) => {
   if (!process.env.SUPABASE_SERVICE_KEY) return out(500, { error: 'Configurazione mancante' });
@@ -54,7 +65,7 @@ exports.handler = async (event) => {
       return out(200, {
         impresa: { id: c.impresaId, nome: giro.nomeImpresa(imp), tipo: imp && imp.tipo },
         richiesta: { lavoro: c.lavoro, dove: c.dove, testo: c.testo, quando: c.created_at, nome: giro.primoNome(c.nome) },
-        puoScrivere: !!c.email,
+        puoScrivere: !!c.email, pannello: await daInvitare(sb, c.email),
         puoAnnullare: !risposto && c.tab === 'preventivi',   /* 5 dic 2026: «Annulla la richiesta» (richiesta-annulla.js) */
         conNumero: !!c.telefono, professionista: c.tab === 'incarichi_richieste',
         risposto, messaggi, altre, mandate, esito: risposto ? null : c.esito
@@ -63,6 +74,12 @@ exports.handler = async (event) => {
 
     if (event.httpMethod === 'POST') {
       let b; try { b = JSON.parse(event.body || '{}'); } catch { return out(400, { error: 'Dati non validi' }); }
+      if (b.a === 'pannello') {
+        const c = await giro.daToken(sb, b.t);
+        if (!c) return out(404, { error: 'Link non valido' });
+        if (!await daInvitare(sb, c.email)) return out(409, { error: 'Hai già un account.' });
+        return out(200, { ok: true, email: c.email, citta: c.dove, nome: giro.primoNome(c.nome) === 'il cliente' ? '' : giro.primoNome(c.nome) });
+      }
       const testo = String(b.testo || '').trim();
       if (!testo) return out(400, { error: 'Scrivi il messaggio.' });
       if (testo.length > 3000) return out(400, { error: 'Il messaggio è troppo lungo.' });
