@@ -9,6 +9,9 @@
    Le voci vecchie non si cancellano: si nascondono (classe ma-via).
    26 dic 2026 (chiesto da Alex): le due voci sono SEPARATE e COLORATE. Clienti = verde #1a7a48, tutta a
    sinistra; imprese = mattone #b5432a, a destra. Scritte bianche su tutti e due. Sul telefono i due pulsanti stanno in cima al menu, uno a sinistra e uno a destra.
+   26 dic 2026 sera (chiesto da Alex): «Accedi» e' la prima voce di tutte e due le tendine, prima di «Iscriviti
+   gratis»; l'«Accedi ▾» in alto e gli «Accedi al …» del menu del telefono si nascondono (erano un doppione).
+   Si nascondono SOLO dove le due aree ci sono davvero: senza, l'accesso resta com'era.
    La carica cookie-banner.js su tutte le pagine pubbliche. Tutto in try/catch:
    se qualcosa va storto il menu resta com'era. */
 (function () {
@@ -18,8 +21,13 @@
 
   var VECCHIE = /^\/(forum|gestionale|sito-web|bandi|blog|capitolato|lavoro-edilizia|prezzi|pubblicita|area-clienti|area-imprese)$/;
 
+  /* da dentro il gestionale o il forum, l'impresa dopo l'accesso torna li' */
+  var QUI = location.pathname;
+  var ACCEDI_IMPRESE = '/login-impresa' + (/^\/gestionale/.test(QUI) ? '?redirect=gestionale' : /^\/forum/.test(QUI) ? '?redirect=forum' : '');
+
   var AREE = [
     { nome: 'Area clienti', cl: 'ma-clienti', tutto: '/area-clienti', voci: [
+      ['/login-impresa.html?cliente=1', 'Accedi', 'Hai gi\u00e0 la rubrica? Entra da qui'],
       ['/iscriviti-cliente', 'Iscriviti gratis', 'La tua rubrica con chi ti serve per la casa'],
       ['/pannello-cliente.html', 'La mia rubrica', 'Chi hai salvato e contattato, sempre a portata di mano'],
       ['/cerca-imprese', 'Cerca un\'impresa', 'Trovi chi fa il lavoro e lo chiami tu'],
@@ -30,6 +38,7 @@
       ['/forum', 'Forum Edilizia', 'Fai una domanda, rispondono le imprese']
     ] },
     { nome: 'Area imprese', cl: 'ma-imprese', tutto: '/area-imprese', voci: [
+      [ACCEDI_IMPRESE, 'Accedi', 'Sei gi\u00e0 iscritto? Entra da qui'],
       ['/iscriviti', 'Iscriviti gratis', 'La tua vetrina: i clienti ti trovano'],
       ['/gestionale', 'Gestionale Edilizia', 'Preventivi, lavori e fatture con l\'AI'],
       ['/capitolato', 'Capitolato', 'Controlla il tuo preventivo prima di mandarlo'],
@@ -46,6 +55,7 @@
 
   var CSS = '' +
     'html body .ma-via{display:none !important}' +
+    'html.ma-ok body #ti-acc-riga,html.ma-ok body #ti-acc-box,html.ma-ok body .tbm-panel .tbm-btn:not(.tbm-pren),html.ma-ok body .navbar .nav-login,html.ma-ok body .navbar.menu-aperto .nav-login{display:none !important}' +
     'html body .ma-voce{position:relative;display:inline-block;flex:0 0 auto}' +
     'html body .ma-voce > a.ma-trig{display:inline-flex !important;align-items:center;gap:8px;cursor:pointer;white-space:nowrap}' +
     'html body .ma-voce > a.ma-trig .ma-fr{font-size:.7em;transition:transform .15s}' +
@@ -183,6 +193,7 @@
       due.appendChild(v);
     });
     vecchie.forEach(function (a) { a.classList.add('ma-via'); });
+    document.documentElement.classList.add('ma-ok');
     return true;
   }
 

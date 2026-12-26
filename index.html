@@ -1469,8 +1469,7 @@ html.naz-scritta body :is(section.hcard,.ti-reel) *:not(a.o):not(.pb-btn):not(.p
         </div>
     </nav>
 <!-- 20 dic 2026 (deciso con Alex): SUL COMPUTER niente striscia bianca. Il logo va nella riga del menu,
-     prima di «Forum»; i 5 «Accedi al …» diventano UN «Accedi ▾» nella striscia arancione (quella della
-     città). Il telefono non cambia (lì c'è il bottone «Menu»). -->
+     prima di «Forum»; l'accesso e' la prima voce di «Area clienti» e «Area imprese» (js/menu-aree.js, 26 dic 2026). Il telefono non cambia (lì c'è il bottone «Menu»). -->
 <style id="riga-unica-dic20">
 .nav-logo-riga{display:none}
 @media(min-width:1100px){
@@ -1480,55 +1479,8 @@ html.naz-scritta body :is(section.hcard,.ti-reel) *:not(a.o):not(.pb-btn):not(.p
 .nav-logo-riga{display:block;flex:0 0 auto;line-height:0;margin-right:clamp(8px,1vw,24px)}
 .nav-logo-riga img{height:clamp(64px,4.7vw,92px);width:auto;display:block}
 .navbar .nav-a,.navbar .nav-a.nav-forum,.navbar .nav-a.nav-gest,.navbar .nav-a.nav-bandi,.navbar .nav-a.nav-guide,.navbar .nav-a.nav-pub{font-size:clamp(15px,.98vw,19px) !important}
-.ti-dove a.ti-acc-btn{display:inline-flex;align-items:center;gap:8px;background:#fff;color:#0a2a4d;font-weight:800;font-size:19px;padding:11px 24px;border-radius:12px;text-decoration:none;cursor:pointer}
-.ti-dove a.ti-acc-btn svg{width:18px;height:18px}
 }
-.ti-acc-box{position:absolute;z-index:999999;min-width:330px;background:#fff;border:2px solid #0a2a4d;border-radius:12px;box-shadow:0 12px 30px rgba(10,42,77,.22);padding:8px;display:flex;flex-direction:column}
-.ti-acc-box[hidden]{display:none}
-.ti-acc-box a{display:block;padding:13px 16px;border-radius:8px;color:#0a2a4d;font:800 19px/1.3 "DM Sans",sans-serif;text-decoration:none;white-space:nowrap}
-.ti-acc-box a:hover,.ti-acc-box a:focus{background:#eaf2ff}
 </style>
-<script>
-/* l'«Accedi ▾» nella striscia arancione: la striscia la fa js/citta-automatica.js e puo' rinascere
-   (cambio citta'), quindi il bottone si rimette ogni volta che manca. Solo computer. */
-(function () {
-  try {
-    var mq = window.matchMedia('(min-width:1100px)');
-    var VOCI = [['/login-impresa.html', 'Accedi al tuo pannello'], ['/gestionale', 'Accedi al gestionale'], ['/sito-web', 'Accedi al sito web'], ['/forum', 'Accedi al forum'], ['/lavoro-edilizia', 'Accedi a Lavoro Edilizia']];
-    var box = null, trig = null;
-    function chiudi() { if (box) box.hidden = true; if (trig) trig.setAttribute('aria-expanded', 'false'); }
-    function apri() {
-      if (!box) {
-        box = document.createElement('div'); box.className = 'ti-acc-box'; box.hidden = true; box.setAttribute('role', 'menu');
-        VOCI.forEach(function (v) { var a = document.createElement('a'); a.href = v[0]; a.textContent = v[1]; a.setAttribute('role', 'menuitem'); box.appendChild(a); });
-        document.body.appendChild(box);
-      }
-      var r = trig.getBoundingClientRect();
-      box.hidden = false;
-      var x = r.left + window.scrollX, larga = box.offsetWidth;
-      if (r.left + larga > document.documentElement.clientWidth - 8) x = r.right + window.scrollX - larga;
-      box.style.left = Math.max(8, x) + 'px'; box.style.top = (r.bottom + window.scrollY + 8) + 'px';
-      trig.setAttribute('aria-expanded', 'true');
-    }
-    function metti() {
-      if (!mq.matches) return;
-      var dentro = document.querySelector('.ti-dove .in');
-      if (!dentro || dentro.querySelector('.ti-acc-btn')) return;
-      trig = document.createElement('a'); trig.href = '/login-impresa.html'; trig.className = 'ti-acc-btn';
-      trig.setAttribute('role', 'button'); trig.setAttribute('aria-haspopup', 'true'); trig.setAttribute('aria-expanded', 'false');
-      trig.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Accedi <span aria-hidden="true" style="font-size:.8em">&#9662;</span>';
-      trig.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); if (!box || box.hidden) apri(); else chiudi(); });
-      dentro.appendChild(trig);
-    }
-    document.addEventListener('click', function (e) { if (box && !box.contains(e.target)) chiudi(); });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') chiudi(); });
-    window.addEventListener('scroll', chiudi, { passive: true });
-    window.addEventListener('resize', chiudi);
-    metti();
-    new MutationObserver(metti).observe(document.body, { childList: true, subtree: true });
-  } catch (e) {}
-})();
-</script>
 <!-- 18 dic 2026 (CLS): sul telefono la barra uguale nasce subito, non dopo (prima spingeva giu' la pagina) -->
 <script src="/js/barra-unica.js?v=11" data-subito></script>
 <!-- STRISCIA-SOCIAL inizio -->
