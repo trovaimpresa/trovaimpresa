@@ -1,6 +1,7 @@
 // AVVISI CLIENTI — conferma e cancellazione (27 ottobre 2026)
 // La chiama avvisi.html coi link delle email:
 //   a=conferma  → l'avviso si accende
+//   a=invito    → iscriviti-cliente#invito=<token>: email e citta' da scrivere nel modulo
 //   a=cancella  → si spengono TUTTI gli avvisi di quella email («ti cancelli con un clic»)
 
 const { createClient } = require('@supabase/supabase-js');
@@ -22,13 +23,16 @@ exports.handler = async function (event) {
 
   let t = '', a = '';
   try { const b = JSON.parse(event.body || '{}'); t = String(b.t || '').trim(); a = String(b.a || '').trim(); } catch (e) {}
-  if (!/^[a-f0-9-]{36}$/i.test(t) || !['conferma', 'cancella'].includes(a)) return risposta(400, { error: 'Link non valido.' });
+  if (!/^[a-f0-9-]{36}$/i.test(t) || !['conferma', 'cancella', 'invito'].includes(a)) return risposta(400, { error: 'Link non valido.' });
 
   const sb = createClient(SUPABASE_URL, SUPABASE_SERVICE_KEY, { auth: { persistSession: false } });
   try {
     const { data: r } = await sb.from('avvisi_clienti').select('id, email, citta, tipo, mestiere, etichetta, origine, confermato_il, attivo')
       .eq('token', t).maybeSingle();
     if (!r) return risposta(404, { error: 'Questo link non è valido.' });
+
+    /* 26 dic 2026 — dall'email d'invito al pannello: chi ha il codice (arrivato a quella email) trova i campi gia' scritti */
+    if (a === 'invito') return risposta(200, { ok: true, email: r.email, citta: r.citta });
 
     if (a === 'conferma') {
       if (!r.confermato_il || !r.attivo) {

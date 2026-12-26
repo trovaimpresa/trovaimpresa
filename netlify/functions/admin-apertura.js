@@ -33,6 +33,7 @@ const FUNZIONI = {
   'admin-arrivi':                 [() => require('./admin-arrivi'),                 () => true],
   'admin-clienti-cercano':        [() => require('./admin-clienti-cercano'),        () => true],
   'admin-clienti-categoria':      [() => require('./admin-clienti-categoria'),      () => true],
+  'admin-clienti':                [() => require('./admin-clienti'),                b => b.a === 'lista'],
   'admin-download-app':           [() => require('./admin-download-app'),           () => true],
   'admin-statistiche-pubblicita': [() => require('./admin-statistiche-pubblicita'), () => true],
   'admin-pagamenti':              [() => require('./admin-pagamenti'),              () => true]

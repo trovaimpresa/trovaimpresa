@@ -968,7 +968,7 @@ body .stat-card,body .chart-card,body .table-wrap,body .cre-card,body .loc-card,
       </div>
       <!-- 27 ottobre 2026 - i clienti che lasciano l'email nel riquadro «Avvisami gratis» delle ricerche. -->
       <div class="nav-item" onclick="showSection('clienti-iscritti',this)">
-        <span class="nav-icon"><svg class="ti-ic ti-ic-solo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span> Clienti iscritti
+        <span class="nav-icon"><svg class="ti-ic ti-ic-solo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span> Clienti
         <span class="nav-badge" id="badge-clienti-iscritti">0</span>
       </div>
       <div class="nav-item" onclick="showSection('imprese',this)">
@@ -1887,8 +1887,26 @@ body .stat-card,body .chart-card,body .table-wrap,body .cre-card,body .loc-card,
          Una riga = un avviso: la stessa email puo' avere piu' righe (Roma artigiani, Rieti idraulica...). -->
     <div class="section" id="sec-clienti-iscritti">
       <div class="topbar">
-        <div class="topbar-title"><svg class="ti-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg> Tutti i clienti iscritti</div>
+        <div class="topbar-title"><svg class="ti-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg> Clienti</div>
       </div>
+      <div class="lav-ling" id="cli-ling" role="tablist">
+        <button type="button" data-cli="registrati" class="on" onclick="clientiVista('registrati')">Registrati <span class="lav-n" id="cli-n-reg">–</span></button>
+        <button type="button" data-cli="invitare" onclick="clientiVista('invitare')">Da invitare <span class="lav-n" id="cli-n-inv">–</span></button>
+        <button type="button" data-cli="avvisi" onclick="clientiVista('avvisi')">Avvisi <span class="lav-n" id="cli-n-avv">–</span></button>
+      </div>
+      <div class="u-numeri" id="cli-numeri"></div>
+      <!-- 26 dic 2026: «Registrati» e «Da invitare» li disegna js/admin-clienti.js -->
+      <div id="cli-vista">
+        <div class="table-header" style="flex-wrap:wrap;gap:10px">
+          <div class="table-title" id="cli-count">–</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+            <input id="cli-search" class="search-input" placeholder="🔍 Cerca nome, email, città..." oninput="clientiCerca()">
+            <button type="button" id="cli-tutti" hidden onclick="clientiInvitaTutti()" style="font-family:inherit;font-size:1rem;font-weight:700;padding:11px 18px;border-radius:12px;border:0;background:#0a2a4d;color:#fff;min-height:46px;cursor:pointer"></button>
+          </div>
+        </div>
+        <div class="table-wrap"><table><thead id="cli-testa"></thead><tbody id="cli-corpo"><tr><td class="loading">Caricamento...</td></tr></tbody></table></div>
+      </div>
+      <div id="cli-avvisi" hidden>
       <div class="table-header" style="flex-wrap:wrap;gap:10px">
         <div class="table-title" id="avv-count">–</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
@@ -1904,6 +1922,7 @@ body .stat-card,body .chart-card,body .table-wrap,body .cre-card,body .loc-card,
           </thead>
           <tbody id="table-clienti-iscritti"><tr><td colspan="8" class="loading">Caricamento...</td></tr></tbody>
         </table>
+      </div>
       </div>
     </div>
 
@@ -2612,6 +2631,7 @@ const ADMIN_FN = /\/\.netlify\/functions\/(admin-[a-z-]+|invia-annuncio|invia-em
     'admin-abbandoni': b => !b.elimina,
     'admin-visite': 1, 'admin-cruscotto': 1, 'admin-utilizzo': 1, 'admin-chi-entra': 1,
     'admin-ricerche': 1, 'admin-arrivi': 1, 'admin-clienti-cercano': 1, 'admin-clienti-categoria': 1,
+    'admin-clienti': b => b.a === 'lista',
     'admin-download-app': 1, 'admin-statistiche-pubblicita': 1, 'admin-pagamenti': 1
   };
   const MEMORIA_MS = 5 * 60 * 1000;
@@ -7931,7 +7951,8 @@ async function caricaClientiIscritti() {
   const tbody = document.getElementById('table-clienti-iscritti');
   tbody.innerHTML = '<tr><td colspan="8" class="loading">Caricamento...</td></tr>';
   try {
-    const r = await Promise.all([adminApi('list', 'avvisi_clienti'), adminApi('list', 'avvisi_inviati')]);
+    /* il terzo: registrati e da invitare (js/admin-clienti.js), non fallisce mai */
+    const r = await Promise.all([adminApi('list', 'avvisi_clienti'), adminApi('list', 'avvisi_inviati'), caricaClientiAdmin()]);
     AVVCLI = r[0] || []; AVVINV = r[1] || [];
     /* 16 dic 2026 — per riconoscere le imprese che si iscrivono qui per sbaglio */
     if (!tutteImprese || !tutteImprese.length) { try { tutteImprese = (await adminLista('imprese')) || []; } catch (e2) {} }
@@ -7966,13 +7987,16 @@ function renderClientiIscritti() {
   (tutteImprese || []).forEach(i => { if (i.email) impDaEmail[String(i.email).toLowerCase().trim()] = i.nome_attivita || i.nome || 'impresa'; });
   const soloClienti = AVVCLI.filter(a => !impDaEmail[String(a.email || '').toLowerCase().trim()]);
   const nClienti = new Set(soloClienti.map(a => String(a.email).toLowerCase())).size;
-  _set('badge-clienti-iscritti', nClienti);
+  _set('cli-n-avv', AVVCLI.length);
+  /* 26 dic 2026 — «Clienti» = registrati + chi ha solo gli avvisi, ogni email una volta sola */
+  const tuttiClienti = soloClienti.concat(clientiRegistratiEmail());
+  _set('badge-clienti-iscritti', new Set(tuttiClienti.map(a => String(a.email).toLowerCase())).size);
   /* 10 nov 2026 — anche in Dashboard, accanto a «Iscritti oggi» */
-  _set('stat-clienti-iscr', nClienti);
+  _set('stat-clienti-iscr', new Set(tuttiClienti.map(a => String(a.email).toLowerCase())).size);
   const _oggiC = new Date().toLocaleDateString('sv-SE'), _setteC = new Date(Date.now() - 7 * 24 * 3600 * 1000);
   const _mail = l => new Set(l.map(a => String(a.email).toLowerCase())).size;
-  _set('stat-clienti-iscr-sub', 'oggi ' + _mail(soloClienti.filter(a => a.creato_il && new Date(a.creato_il).toLocaleDateString('sv-SE') === _oggiC))
-    + ' · 7 giorni ' + _mail(soloClienti.filter(a => a.creato_il && new Date(a.creato_il) >= _setteC)));
+  _set('stat-clienti-iscr-sub', 'oggi ' + _mail(tuttiClienti.filter(a => a.creato_il && new Date(a.creato_il).toLocaleDateString('sv-SE') === _oggiC))
+    + ' · 7 giorni ' + _mail(tuttiClienti.filter(a => a.creato_il && new Date(a.creato_il) >= _setteC)));
 
   const lista = AVVCLI.filter(a => {
     if (ft && a.tipo !== ft) return false;
@@ -8949,6 +8973,7 @@ document.addEventListener('click',function(e){
   if(e.target.closest && e.target.closest('.sidebar .nav-item, .sidebar .apri-gest')) menuTel(false);
 });
 </script>
+<script src="/js/admin-clienti.js?v=1"></script>
 <script src="/js/adatta-immagine.js?v=6"></script>
 <script src="/js/ritaglio-annuncio.js?v=2"></script>
 <script src="/js/app-tocco-avviso.js?v=0c1cfdc820"></script>

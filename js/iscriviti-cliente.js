@@ -24,6 +24,19 @@
     $('riga-avviso').textContent = 'Ti avvisiamo quando arriva qualcuno di nuovo: ' + cosa + ' a ' + avviso.citta + '.';
     $('riga-avviso').hidden = false;
   }
+  /* 26 dic 2026 — dall'email d'invito (admin-clienti.js): #invito=<codice> → email e citta' gia' scritte.
+     Il codice si toglie subito dall'indirizzo. Se qualcosa va storto il modulo resta vuoto e funziona lo stesso. */
+  var inv = (location.hash.match(/^#invito=([a-f0-9-]{36})$/i) || [])[1];
+  if (inv) {
+    history.replaceState(null, '', location.pathname);
+    fetch('/.netlify/functions/avvisi-gestione', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ a: 'invito', t: inv }) })
+      .then(function (r) { return r.json(); }).then(function (d) {
+        if (!d || !d.ok) return;
+        if (!$('email').value) $('email').value = d.email || '';
+        var c = ComuneDalTesto.trova(d.citta || '');
+        if (c && !$('citta').value) $('citta').value = c.citta;
+      }).catch(function () {});
+  }
   /* chi e' gia' dentro non si iscrive due volte */
   sb.auth.getSession().then(function (r) {
     if (r.data && r.data.session) sb.from('clienti').select('user_id').maybeSingle().then(function (c) { 
