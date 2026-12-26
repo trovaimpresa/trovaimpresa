@@ -7,6 +7,8 @@
    (Gestionale, Capitolato, Sito web…), Forum / Lavoro Edilizia (.fs-links),
    barra fatta da barra-unica.js (.tb-links) e il menu del telefono (.tbm-panel).
    Le voci vecchie non si cancellano: si nascondono (classe ma-via).
+   26 dic 2026 (chiesto da Alex): le due voci sono SEPARATE e COLORATE. Clienti = verde #1a7a48, tutta a
+   sinistra; imprese = mattone #b5432a, a destra. Scritte bianche su tutti e due. Sul telefono i due pulsanti stanno in cima al menu, uno a sinistra e uno a destra.
    La carica cookie-banner.js su tutte le pagine pubbliche. Tutto in try/catch:
    se qualcosa va storto il menu resta com'era. */
 (function () {
@@ -17,7 +19,7 @@
   var VECCHIE = /^\/(forum|gestionale|sito-web|bandi|blog|capitolato|lavoro-edilizia|prezzi|pubblicita|area-clienti|area-imprese)$/;
 
   var AREE = [
-    { nome: 'Area clienti', tutto: '/area-clienti', voci: [
+    { nome: 'Area clienti', cl: 'ma-clienti', tutto: '/area-clienti', voci: [
       ['/iscriviti-cliente', 'Iscriviti gratis', 'La tua rubrica con chi ti serve per la casa'],
       ['/pannello-cliente.html', 'La mia rubrica', 'Chi hai salvato e contattato, sempre a portata di mano'],
       ['/cerca-imprese', 'Cerca un\'impresa', 'Trovi chi fa il lavoro e lo chiami tu'],
@@ -27,7 +29,7 @@
       ['/bonus-edilizi-2026', 'Bonus edilizi 2026', 'Quanto ti torna indietro dalle tasse'],
       ['/forum', 'Forum Edilizia', 'Fai una domanda, rispondono le imprese']
     ] },
-    { nome: 'Area imprese', tutto: '/area-imprese', voci: [
+    { nome: 'Area imprese', cl: 'ma-imprese', tutto: '/area-imprese', voci: [
       ['/iscriviti', 'Iscriviti gratis', 'La tua vetrina: i clienti ti trovano'],
       ['/gestionale', 'Gestionale Edilizia', 'Preventivi, lavori e fatture con l\'AI'],
       ['/capitolato', 'Capitolato', 'Controlla il tuo preventivo prima di mandarlo'],
@@ -54,19 +56,33 @@
     'html body .ma-tendina a:hover,html body .ma-tendina a:focus{background:#eaf2ff !important}' +
     'html body .ma-tendina a b{display:block;font:800 19px/1.25 "DM Sans","IBM Plex Sans",sans-serif;color:#0a2a4d}' +
     'html body .ma-tendina a span{display:block;font:500 15px/1.35 "DM Sans","IBM Plex Sans",sans-serif;color:#33465c;margin-top:2px}' +
-    'html body .ma-tendina a.ma-tutto{margin-top:6px !important;border-top:2px solid #e3e8ef !important;border-radius:0 0 8px 8px !important;font:800 18px/1.3 "DM Sans","IBM Plex Sans",sans-serif !important;color:#ff8800 !important}' +
+    'html body .ma-tendina a.ma-tutto{margin-top:8px !important;text-align:center !important;font:800 18px/1.3 "DM Sans","IBM Plex Sans",sans-serif !important}' +
+    /* i due colori: clienti verde, imprese mattone, scritte bianche */
+    'html body .ma-voce.ma-voce > a.ma-trig.ma-trig{box-sizing:border-box;border:2px solid transparent !important;border-radius:12px !important;font-weight:800 !important;text-decoration:none !important}' +
+    'html body .ma-clienti.ma-voce > a.ma-trig.ma-trig,html body .ma-clienti .ma-tendina a.ma-tutto{background:#1a7a48 !important;color:#fff !important}' +
+    'html body .ma-imprese.ma-voce > a.ma-trig.ma-trig,html body .ma-imprese .ma-tendina a.ma-tutto{background:#b5432a !important;color:#fff !important}' +
+    'html body .ma-clienti.ma-voce > a.ma-trig.ma-trig:hover,html body .ma-clienti .ma-tendina a.ma-tutto:hover{background:#12603a !important}' +
+    'html body .ma-imprese.ma-voce > a.ma-trig.ma-trig:hover,html body .ma-imprese .ma-tendina a.ma-tutto:hover{background:#8f3420 !important}' +
+    /* sul Forum la regola delle voci del menu toglieva lo spazio ai lati anche dentro la tendina */
+    'html body .ma-tendina.ma-tendina.ma-tendina a.ma-r{padding:11px 14px !important}' +
+    'html body .ma-clienti .ma-tendina{border-color:#1a7a48}' +
+    'html body .ma-imprese .ma-tendina{border-color:#b5432a}' +
+    'html body .ma-imprese .ma-tendina a:not(.ma-tutto):hover,html body .ma-imprese .ma-tendina a:not(.ma-tutto):focus{background:#fbece8 !important}' +
+    'html body .ma-clienti .ma-tendina a:not(.ma-tutto):hover,html body .ma-clienti .ma-tendina a:not(.ma-tutto):focus{background:#e8f6ee !important}' +
     /* computer: le due voci vicine, subito dopo il logo, scritte grandi */
     '@media(min-width:1100px){' +
       'html body .ma-casa.ma-casa.ma-casa{justify-content:flex-start !important;column-gap:clamp(24px,2.6vw,56px) !important}' +
-      'html body .ma-voce.ma-voce > a.ma-trig.ma-trig{font-size:clamp(18px,1.15vw,22px) !important;font-weight:800 !important;color:#0a2a4d !important}' +
-      /* dopo le due voci si spinge a destra quello che segue (Facebook, Instagram, «Accedi ▾»), come prima */
-      'html body .ma-voce + .ma-voce{margin-right:auto !important}' +
+      'html body .ma-voce.ma-voce > a.ma-trig.ma-trig{font-size:clamp(18px,1.15vw,22px) !important;padding:10px clamp(14px,1.2vw,24px) !important}' +
+      'html body .ma-due{display:contents}' +
+      /* clienti accanto al logo, imprese spinta tutta a destra (prima di Facebook, Instagram e «Accedi ▾») */
+      'html body .ma-imprese.ma-voce{margin-left:auto !important}' +
     '}' +
-    /* telefono: la tendina si apre sotto la voce, dentro il menu, larga quanto il menu */
+    /* telefono: i due pulsanti affiancati, la tendina si apre sotto, larga quanto il menu */
     '@media(max-width:1099px){' +
-      'html body .ma-voce{display:block;width:100%}' +
-      'html body .ma-voce > a.ma-trig{display:flex !important;justify-content:space-between;width:100%;box-sizing:border-box}' +
-      'html body .ma-tendina{position:static;width:auto;box-shadow:none;margin:4px 0 10px}' +
+      'html body .ma-due{display:grid;grid-template-columns:1fr 1fr;gap:0 10px;margin:8px 0 12px}' +
+      'html body .ma-voce{display:contents}' +
+      'html body .ma-voce.ma-voce > a.ma-trig.ma-trig{display:flex !important;justify-content:center;gap:6px;width:100%;margin:0 !important;padding:14px 4px !important;font-size:clamp(16px,4.8vw,20px) !important;line-height:1.3 !important;grid-row:1}' +
+      'html body .ma-tendina{position:static;grid-column:1/-1;grid-row:2;width:auto;max-height:none;box-shadow:none;margin:8px 0 0}' +
     '}';
 
   function percorso(a) {
@@ -79,7 +95,7 @@
 
   function vocePerMenu(area, modello) {
     var box = document.createElement('div');
-    box.className = 'ma-voce';
+    box.className = 'ma-voce ' + area.cl;
     var t = document.createElement('a');
     t.href = area.tutto;
     t.className = (modello.className || '').replace(/\b(on|active|attiva|nav-gest|nav-forum|nav-bandi|nav-guide|nav-pub|nav-sitoweb)\b/g, '').trim() + ' ma-trig';
@@ -93,7 +109,7 @@
     tend.setAttribute('role', 'menu');
     var h = '';
     area.voci.forEach(function (v) {
-      h += '<a role="menuitem" href="' + v[0] + '"><b>' + v[1] + '</b><span>' + v[2] + '</span></a>';
+      h += '<a role="menuitem" class="ma-r" href="' + v[0] + '"><b>' + v[1] + '</b><span>' + v[2] + '</span></a>';
     });
     h += '<a role="menuitem" class="ma-tutto" href="' + area.tutto + '">Vedi tutta l\'' + area.nome + ' &rarr;</a>';
     tend.innerHTML = h;
@@ -107,7 +123,14 @@
       tend.hidden = false; box.classList.add('ma-su'); t.setAttribute('aria-expanded', 'true');
       if (window.innerWidth >= 1100) {
         tend.style.left = '0px';
+        tend.style.maxHeight = '';
         var r = tend.getBoundingClientRect();
+        /* la tendina non finisce mai sotto il bordo dello schermo */
+        if (r.bottom > window.innerHeight - 12) {
+          /* sulle pagine «ingrandite» (zoom) i px della tendina valgono di piu': si divide per l'ingrandimento */
+          var ingr = r.width / (parseFloat(getComputedStyle(tend).width) || r.width) || 1;
+          tend.style.maxHeight = Math.max(240, window.innerHeight - 12 - r.top) / Math.max(1, ingr) + 'px';
+        }
         if (r.right > window.innerWidth - 8) tend.style.left = (window.innerWidth - 8 - r.right) + 'px';
       }
     }
@@ -143,12 +166,17 @@
     var prima = vecchie[0];
     var ordine = '';
     try { ordine = getComputedStyle(prima).order; } catch (e) {}
+    var due = document.createElement('div');
+    due.className = 'ma-due';
+    /* nel menu del telefono i due pulsanti vanno in cima, prima degli «Accedi» */
+    if (casa.classList.contains('tbm-panel')) casa.insertBefore(due, casa.firstChild);
+    else prima.parentNode.insertBefore(due, prima);
     AREE.forEach(function (area) {
       var v = vocePerMenu(area, prima);
       /* nelle barre a due righe (Gestionale, Capitolato, Forum) le voci del menu hanno un «order» per stare
          nella riga sotto: le due voci nuove prendono lo stesso */
       if (ordine && ordine !== '0') v.style.order = ordine;
-      prima.parentNode.insertBefore(v, prima);
+      due.appendChild(v);
     });
     vecchie.forEach(function (a) { a.classList.add('ma-via'); });
     return true;
