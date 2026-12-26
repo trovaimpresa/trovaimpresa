@@ -1,5 +1,5 @@
 /* js/pannello-cliente-casa.js — 26 dic 2026: «La mia casa» nel pannello del cliente.
-   Scadenze · Lavori fatti · La casa. Si carica PRIMA di js/pannello-cliente.js, che le passa gli attrezzi (P).
+   Scadenze · Lavori fatti · Foto e PDF · La casa · Condominio (js/pannello-cliente-condominio.js). Si carica PRIMA di js/pannello-cliente.js, che le passa gli attrezzi (P).
    Dati: solo le funzioni cliente_* di sql/2026-12-26-cliente-casa.sql (guardano chi e' entrato); i documenti in sql/2026-12-26-cliente-documenti.sql.
    ⛔ I tempi non li inventiamo: la caldaia ha «ogni quanto» scelto dal cliente, le altre la data la mette lui. */
 (function () {
@@ -36,7 +36,7 @@
   }
   function euro(n) { return Number(n).toLocaleString('it-IT', { minimumFractionDigits: Number(n) % 1 ? 2 : 0, maximumFractionDigits: 2, useGrouping: 'always' }) + ' €'; }
   function testa(k) {
-    return '<div class="tit"><h2>La mia casa</h2><div class="f">' + [['casa', 'Scadenze'], ['casa-lavori', 'Lavori fatti'], ['casa-file', 'Foto e PDF'], ['casa-scheda', 'La casa']].map(function (t) {
+    return '<div class="tit"><h2>La mia casa</h2><div class="f">' + [['casa', 'Scadenze'], ['casa-lavori', 'Lavori fatti'], ['casa-file', 'Foto e PDF'], ['casa-scheda', 'La casa'], ['casa-condominio', 'Condominio']].map(function (t) {
       return '<button type="button" data-v="' + t[0] + '" aria-pressed="' + (t[0] === k) + '"' + (t[0] === k ? ' class="on"' : '') + '>' + t[1] + '</button>'; }).join('') + '</div></div>';
   }
   function scelta(nome, titolo, voci, su, piu) {
@@ -397,6 +397,7 @@
       b.classList.toggle('on', su); b.setAttribute('aria-pressed', su);
     }); },
     apri: function (h) {
+      if (/^casa-condominio(=|$)/.test(h)) { giro++; return IlCondominio.apri(h, { el: P.X, X: X, e: e, ico: ico, testa: testa, scelta: scelta, preso: preso, bella: bella, di: di, perche: perche, oggi: function () { return iso(oggi()); }, rpc: P.rpc, vai: P.vai, dove: P.dove, guasto: P.guasto, io: P.io }); }
       if (h === 'casa-file') return leggiFile(file);
       if (h.indexOf('casa-file=') === 0) return leggiFile(function () { unFile(h.slice(10)); });
       leggi(h === 'casa-lavori' ? lavori : h === 'casa-scheda' ? scheda : h.indexOf('casa-lavoro=') === 0 ? function () { lavoro(h.slice(12)); } : h.indexOf('casa-documento=') === 0 ? function () { documento(h.slice(15)); } : h.indexOf('casa-scadenza=') === 0 ? function () { scadenza(h.slice(14)); } : scadenze);

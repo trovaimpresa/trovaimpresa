@@ -2,7 +2,7 @@
 """Banco del pannello cliente (26 dic 2026): iscrizione, conferma, accesso, rubrica, ricerca, avvisi, account.
 Pagine vere in Chrome; al posto di Supabase un database Postgres LOCALE con dentro lo stesso
 sql/2026-12-26-clienti-rubrica.sql, quindi permessi e funzioni sono quelli veri.
-Serve: postgres locale (database «ti»: tools/banco-pannello-cliente-base.sql, poi i sql del 2026-12-26 clienti-rubrica, cliente-casa, cliente-documenti e cliente-file), il sito servito su
+Serve: postgres locale (database «ti»: tools/banco-pannello-cliente-base.sql, poi i sql del 2026-12-26 clienti-rubrica, cliente-casa, cliente-documenti, cliente-file e cliente-condominio), il sito servito su
 http://localhost:8123 e supabase-js (umd) passato come primo argomento.
 Uso: python3 tools/banco-pannello-cliente.py <supabase.js> [cartella foto]"""
 import base64, json, subprocess, sys, time, uuid
@@ -69,8 +69,9 @@ def finto(route):
         if p.startswith('/rest/v1/rpc/'):
             fn=p.split('/')[-1]
             if not fn.startswith('cliente_'): return out(None)
-            tp={'_impresa':'bigint','_voci':'text[]','_altro':'text[]','_id':'uuid' if fn=='cliente_avviso_togli' else 'bigint','_ultimo':'date','_data':'date','_ogni':'int','_spesa':'numeric','_scadenza':'bigint','_peso':'bigint','_si':'boolean'}
+            tp={'_impresa':'bigint','_voci':'text[]','_altro':'text[]','_id':'uuid' if fn=='cliente_avviso_togli' else 'bigint','_ultimo':'date','_data':'date','_ogni':'int','_spesa':'numeric','_scadenza':'bigint','_peso':'bigint','_si':'boolean','_cent':'bigint','_da':'bigint','_a':'bigint','_chi':'jsonb' if fn=='cliente_condominio_salva' else 'text','_quote':'jsonb'}
             def v(k,x):
+                if tp.get(k)=='jsonb': return lit(json.dumps(x))+'::jsonb'
                 if isinstance(x,list): return 'array['+','.join(map(lit,x))+']::text[]'
                 return lit(x)+('::'+tp.get(k,'text'))
             return out(json.loads(come(uid,"select coalesce(to_json(public.%s(%s))::text,'null')"%(fn,','.join('%s=>%s'%(k,v(k,x)) for k,x in d.items()))) or 'null'))
@@ -273,8 +274,49 @@ with sync_playwright() as pw:
     for w in (320,344,360,374,375,390):
         t.set_viewport_size({'width':w,'height':760}); t.wait_for_timeout(80); ok('emilia: striscia intera a %d'%w,t.evaluate("(()=>{const s=document.querySelector('.em-via').getBoundingClientRect(),b=document.querySelector('.em-via .fr').getBoundingClientRect();return b.right<=s.right-8&&document.documentElement.scrollWidth<=innerWidth})()"))
     t.set_viewport_size({'width':375,'height':812})
+    # 4e. IL CONDOMINIO — Laura al computer, poi Marco al telefono
+    def vaic(p,h,s): p.goto(SITO+'/pannello-cliente.html#'+h); p.reload(); p.wait_for_selector(s)
+    def salva(p,dopo='.tit.sp'): p.click('#c-f [type=submit]'); p.wait_for_selector(dopo)
+    def spesa(p,t,e,da=None,fra_via=(),come=None):
+        p.click('[data-v="casa-condominio=spesa"]'); p.wait_for_selector('#c-euro'); p.fill('#c-tit',t); p.fill('#c-euro',e)
+        if da: p.click('[data-scelta=da] button:text-is("%s")'%da)
+        for x in fra_via: p.click('[data-scelta=fra] button:text-is("%s")'%x)
+        if come: sc(p,'come',come)
+        p.wait_for_timeout(60)
+    vaic(g,'casa','.f [data-v=casa-condominio]'); g.click('.f [data-v=casa-condominio]'); g.wait_for_selector('.cx h3'); ok('cond: parte con Comincia','Comincia' in g.inner_text('#x') and g.locator('.tit.sp').count()==0)
+    g.click('[data-v="casa-condominio=chi"]'); g.wait_for_selector('#c-f'); ok('cond: prima solo una domanda',not g.is_visible('[data-scelta=div]')); sc(g,'quanti','9'); g.wait_for_timeout(60); ok('cond: oltre 8 serve l amministratore','1129' in g.inner_text('#c-oltre') and not g.is_visible('#c-f [type=submit]')); foto(g,'cond-oltre-pc')
+    sc(g,'quanti','3'); g.wait_for_timeout(60); g.click('#c-f [type=submit]'); ok('cond: chiede come dividete','come dividete' in g.inner_text('#c-esito')); sc(g,'div','uguali'); g.wait_for_timeout(60); ok('cond: parti uguali, tutti d accordo','1123' in g.inner_text('#c-ug') and g.locator('[data-k=mill]').count()==0); foto(g,'cond-uguali-pc')
+    sc(g,'div','millesimi'); g.wait_for_timeout(60); N=g.locator('[data-k=nome]'); MI=g.locator('[data-k=mill]'); ok('cond: il mio nome c e gia',N.nth(0).input_value()!=''); N.nth(0).fill('Laura'); N.nth(1).fill('<i>Marta</i>'); MI.nth(0).fill('400'); MI.nth(1).fill('350'); MI.nth(2).fill('240')
+    g.click('#c-f [type=submit]'); ok('cond: manca un nome','nome di tutti' in g.inner_text('#c-esito')); N.nth(2).fill('Laura'); g.click('#c-f [type=submit]'); ok('cond: millesimi non tornano','990' in g.inner_text('#c-esito')); MI.nth(2).fill('250'); g.click('#c-f [type=submit]'); g.wait_for_function("/stesso nome/.test(document.getElementById('c-esito').textContent)"); ok('cond: due nomi uguali fermati',True)
+    N.nth(2).fill('Luca'); foto(g,'cond-chi-pc'); salva(g); ok('cond: vuoto invita',g.locator('.co').count()==0 and 'grondaie' in g.inner_text('.no'))
+    g.click('[data-v="casa-condominio=spesa"]'); g.wait_for_selector('#c-euro'); g.click('#c-f [type=submit]'); ok('cond: chiede per cosa','per cosa' in g.inner_text('#c-esito')); g.fill('#c-tit','Riparare le scale'); ok('cond: scale, dice la legge',g.is_visible('#c-lg')); g.fill('#c-tit','Scalda acqua'); ok('cond: scalda non e scale',not g.is_visible('#c-lg'))
+    g.fill('#c-tit','Pulizia <b>grondaie</b>'); g.click('#c-f [type=submit]'); ok('cond: chiede quanto','quanto' in g.inner_text('#c-esito')); g.fill('#c-euro','240'); ok('cond: parti a millesimi',g.locator('#c-q b').all_inner_texts()==['96,00 €','84,00 €','60,00 €']); foto(g,'cond-spesa-pc'); salva(g)
+    ok('cond: due devono a me','a te' in g.inner_text('.co') and g.locator('.gi').count()==2 and '84,00 €' in g.inner_text('.co') and '60,00 €' in g.inner_text('.co')); ok('cond: testo innocuo','<b>grondaie</b>' in g.inner_text('.r') and '<i>Marta</i>' in g.inner_text('.co'))
+    spesa(g,'Luce','100,00',da='Luca',fra_via=['Io']); ok('cond: solo fra due',g.locator('#c-q b').all_inner_texts()==['58,33 €','41,67 €']); salva(g); ok('cond: ultima in cima e non mia','Luce' in g.locator('.r').first.inner_text() and 'la tua parte' not in g.locator('.r').first.inner_text())
+    spesa(g,'Scale','1.000,10',come='io'); ok('cond: scrivo io, mancano','Mancano 1.000,10' in g.inner_text('#c-resta')); Q=g.locator('[data-q]'); Q.nth(0).fill('500,10'); Q.nth(1).fill('300'); g.click('#c-f [type=submit]'); ok('cond: se non torna non salva','devono fare 1.000,10' in g.inner_text('#c-esito')); Q.nth(2).fill('200'); ok('cond: torna','Torna' in g.inner_text('#c-resta') and g.inner_text('#c-esito')==''); foto(g,'cond-scrivo-pc'); salva(g)
+    S=lambda u: q("select coalesce(string_agg(saldo::text,',' order by chi),'') from _condominio_saldi('%s')"%u)
+    ok('cond: saldi giusti',S(L)=='64400,-44233,-20167'); foto(g,'cond-conto-pc')
+    g.evaluate("window.__m='';window.open=function(u){__m=decodeURIComponent(u);return {}}"); g.click('#c-manda'); g.wait_for_timeout(100); m=g.evaluate('__m'); ok('cond: messaggio coi nomi veri','wa.me' in m and 'deve dare 442,33 € a Laura' in m and ' te' not in m and 'ha pagato Luca' in m)
+    # cambiare i millesimi non tocca le spese gia' segnate
+    g.click('.ind[data-v="casa-condominio=chi"]'); g.wait_for_selector('[data-k=mill]'); g.locator('[data-k=mill]').nth(0).fill('300,5'); g.locator('[data-k=mill]').nth(1).fill('449,5'); salva(g); ok('cond: il passato resta',S(L)=='64400,-44233,-20167')
+    g.locator('.r',has_text='grondaie').locator('.a button').click(); g.wait_for_selector('#c-q b'); ok('cond: spesa riaperta con le parti di allora',g.locator('#c-q b').first.inner_text()=='96,00 €'); g.fill('#c-tit','Grondaie'); salva(g); ok('cond: solo il titolo cambia',S(L)=='64400,-44233,-20167' and 'Grondaie' in g.inner_text('#x'))
+    g.click('.ind[data-v="casa-condominio=chi"]'); g.wait_for_selector('[data-k=mill]'); sc(g,'quanti','2'); g.wait_for_timeout(60); g.locator('[data-k=mill]').nth(1).fill('699,5'); g.click('#c-f [type=submit]'); g.wait_for_function("/spese segnate/.test(document.getElementById('c-esito').textContent)"); ok('cond: chi ha spese non si toglie',q("select count(*) from cliente_condominio_chi where user_id='%s'"%L)=='3')
+    vaic(g,'casa-condominio','.co'); g.locator('[data-pag]').first.click(); ok('cond: Pagato chiede conferma','Sì, pagato' in g.inner_text('.co') and q("select count(*) from cliente_condominio_mosse where a is not null")=='0'); g.locator('[data-pag]').first.click(); g.wait_for_selector('.t.ok'); ok('cond: pagato una volta',S(L)=='20167,0,-20167' and g.locator('.gi').count()==1)
+    g.locator('[data-pag]').click(); q("delete from cliente_condominio_mosse where user_id='%s' and titolo='Scale'"%L); g.locator('[data-pag]').click(); g.wait_for_function("/cambiato/.test(document.getElementById('c-esito').textContent)"); ok('cond: conto vecchio non si paga',q("select count(*) from cliente_condominio_mosse where a is not null")=='1')
+    g.reload(); g.wait_for_selector('.co'); g.locator('.r',has=g.locator('.t.ok')).locator('.a button').click(); g.wait_for_selector('#c-via'); g.click('#c-via'); ok('cond: togli chiede conferma','Sì, toglilo' in g.inner_text('#c-via')); g.click('#c-via'); g.wait_for_selector('.tit.sp'); ok('cond: pagato tolto',g.locator('.t.ok').count()==0)
+    # la somma torna sempre, e chi paga chi chiude tutto a zero
+    ok('cond: 20.000 divisioni al centesimo',g.evaluate("""()=>{const C=IlCondominio.conti;for(let k=0;k<20000;k++){const n=2+Math.floor(Math.random()*7),t=1+Math.floor(Math.random()*99999999),p=[...Array(n)].map((_,i)=>[i+1,Math.ceil(Math.random()*999000)/1000]),q=C.parti(t,p),s=p.reduce((a,x)=>a+x[1],0);let z=0;for(const [i,w] of p){if(!Number.isInteger(q[i])||q[i]<0||Math.abs(q[i]-t*w/s)>=1.001)return false;z+=q[i]}if(z!==t)return false;const c=p.map(([i])=>({id:i,saldo:(i===1?t:0)-q[i]})),g=C.giri(c),r={};c.forEach(x=>r[x.id]=x.saldo);if(g.length>n-1)return false;g.forEach(x=>{r[x.da]+=x.cent;r[x.a]-=x.cent});if(Object.values(r).some(v=>v))return false}return C.cent('1.234,56')===123456&&C.cent('2280,805')===228081&&C.cent('ciao')===null}"""))
+    # Marco: vuoto, non apre le spese di Laura; le pagine stanno nei telefoni stretti
+    idL=q("select min(id) from cliente_condominio_mosse where user_id='%s'"%L); vaic(t,'casa-condominio='+idL,'.cx h3'); t.wait_for_timeout(300); ok('cond: Marco non apre la spesa di Laura','Comincia' in t.inner_text('#x') and 'Grondaie' not in t.inner_text('#x'))
+    come(M,"select cliente_condominio_salva('uguali','[{\"nome\":\"Marco\"},{\"nome\":\"Massimiliano Interno 4\"},{\"nome\":\"Anna\"}]')"); vaic(t,'casa-condominio','.tit.sp'); spesa(t,'Spurgo del pozzetto','100'); ok('cond: parti uguali, niente millesimi',t.locator('#c-q b').all_inner_texts()==['33,34 €','33,33 €','33,33 €'] and t.locator('[data-val=millesimi]').count()==0); foto(t,'cond-spesa-tel'); salva(t); spesa(t,'Luce del cortile','12345,67',da='Massimiliano Interno 4'); salva(t); foto(t,'cond-conto-tel')
+    for w in (320,360,375,390):
+        t.set_viewport_size({'width':w,'height':760})
+        for h,s in (('casa-condominio','.co'),('casa-condominio=spesa','#c-euro'),('casa-condominio=chi','[data-k=nome]')):
+            vaic(t,h,s); t.wait_for_timeout(80); ok('cond: %s sta in %d'%(h,w),t.evaluate("[...document.querySelectorAll('#x *')].every(e=>{const r=e.getBoundingClientRect();return r.right<=innerWidth+.5&&(e.tagName!=='BUTTON'||e.scrollWidth<=e.clientWidth+1)})") and larga(t))
+            if w==360 and h=='casa-condominio': t.screenshot(path=(FOTO or '/tmp')+'/cond-conto-360.png',full_page=True)
+    t.set_viewport_size({'width':375,'height':812}); ok('cond: niente errori js',not g.errori and not t.errori)
     # 5. ELIMINA
-    g.click('[data-v=account]'); g.wait_for_selector('#via-1'); g.click('#via-1'); g.click('#via-no'); g.wait_for_timeout(200); ok('ci ripensa',not eliminati); g.click('#via-1'); g.click('#via-2'); g.wait_for_timeout(600); ok('eliminato',eliminati==[L] and 'Abbiamo cancellato' in g.inner_text('#x')); ok('casa sparita con l account',q("select (select count(*) from cliente_casa where user_id='%s')+(select count(*) from cliente_scadenze where user_id='%s')+(select count(*) from cliente_lavori where user_id='%s')"%(L,L,L))=='0'); ok('file: spariti con l account, quelli di Marco no',q("select count(*) from cliente_file where user_id='%s'"%L)=='0' and not [k for k in DEP if k.startswith(L)] and len([k for k in DEP if k.startswith(M)])==3); ok('rubrica sparita',q("select count(*) from cliente_rubrica where user_id='%s'"%L)=='0')
+    g.click('[data-v=account]'); g.wait_for_selector('#via-1'); g.click('#via-1'); g.click('#via-no'); g.wait_for_timeout(200); ok('ci ripensa',not eliminati); g.click('#via-1'); g.click('#via-2'); g.wait_for_timeout(600); ok('eliminato',eliminati==[L] and 'Abbiamo cancellato' in g.inner_text('#x')); ok('casa sparita con l account',q("select (select count(*) from cliente_condominio_mosse where user_id='%s')+(select count(*) from cliente_casa where user_id='%s')+(select count(*) from cliente_scadenze where user_id='%s')+(select count(*) from cliente_lavori where user_id='%s')"%(L,L,L,L))=='0'); ok('file: spariti con l account, quelli di Marco no',q("select count(*) from cliente_file where user_id='%s'"%L)=='0' and not [k for k in DEP if k.startswith(L)] and len([k for k in DEP if k.startswith(M)])==3); ok('rubrica sparita',q("select count(*) from cliente_rubrica where user_id='%s'"%L)=='0')
     # 6. CHI NON E' ENTRATO, E UN'IMPRESA
     s=pagina(375,812); s.goto(SITO+'/pannello-cliente.html'); s.wait_for_url('**/login-impresa.html?cliente=1'); ok('senza accesso va all ingresso',True)
     s.goto(SITO+'/pannello-cliente.html#casa'); s.wait_for_url('**/login-impresa.html?cliente=1'); s.fill('#email','marco.prova@example.com'); s.fill('#password','ProvaBuona2'); s.click('#btn-login'); s.wait_for_url('**/pannello-cliente.html*'); s.wait_for_selector('.casa'); ok('dalla mail: entra e arriva a La mia casa','La mia casa' in s.inner_text('#x h2'))
