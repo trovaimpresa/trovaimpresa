@@ -9,7 +9,7 @@ self.addEventListener('push', function (e) {
   var d = {};
   try { d = e.data ? e.data.json() : {}; } catch (x) { d = { testo: e.data ? e.data.text() : '' }; }
   e.waitUntil(self.registration.showNotification(d.titolo || 'TrovaImpresa', {
-    body: d.testo || '', icon: '/img/app/gestionale-192.png', badge: '/img/app/gestionale-192.png',
+    body: d.testo || '', icon: d.icona || '/img/app/gestionale-192.png', badge: d.icona || '/img/app/gestionale-192.png',
     tag: d.tag || 'sera', renotify: !d.muto, silent: !!d.muto, data: { url: d.url || '/gestionale-app.html' }
   }));
 });

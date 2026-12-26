@@ -10,6 +10,7 @@ Ultimo aggiornamento: 16 dic 2026 sera (Emilia, richieste a Claude) · prima: 15
 
 ## 📒 RUBRICA DEL CLIENTE (26 dic 2026)
 - Iscrizione, pannello con rubrica, «Iscriviti gratis» in cima al menu «Area clienti» (le due porte nella home tolte il 26 dic: Alex vuole la schermata di sempre), avvisi = iscrizione, elimina account: costruiti il 26 dic. RESTA: invito via email a chi era già iscritto agli avvisi (non li registriamo noi) · elenco dei clienti registrati nel pannello admin («Clienti iscritti» conta ancora solo gli avvisi) · email alle imprese che spiega il Sì al numero · i «consigli utili» promessi all'iscrizione: per ora partono solo gli avvisi dei nuovi arrivi · riconoscimento del volto su Android (versione nuova dell'app) · «Chiama» nella scheda pubblica dà già il numero: decidere con Alex.
+- 26 dic 🏠 «LA MIA CASA» (scheda, scadenze con avviso, lavori fatti): costruita, tabelle su Supabase. RESTA: i tempi consigliati delle altre scadenze (li decide Alex) · provare l'avviso sul telefono vero (lo fa Alex). DOPO, in altre chat: la stessa voce per le imprese · i documenti (solo la data di scadenza) · il piccolo condominio senza amministratore · quando esce la legge nuova sulle caldaie (sostituisce il DPR 74/2013) rileggere la scheda.
 - DOPO, in altre chat: preventivo e capitolato dentro il pannello · Quanto costa · Emilia · foto della stanza rifatta con AI (prima il costo).
 
 ## 🏠 GESTIONALE FACILE — «Cosa vuoi fare?» (24 dic 2026)

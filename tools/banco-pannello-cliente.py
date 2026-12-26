@@ -2,7 +2,7 @@
 """Banco del pannello cliente (26 dic 2026): iscrizione, conferma, accesso, rubrica, ricerca, avvisi, account.
 Pagine vere in Chrome; al posto di Supabase un database Postgres LOCALE con dentro lo stesso
 sql/2026-12-26-clienti-rubrica.sql, quindi permessi e funzioni sono quelli veri.
-Serve: postgres locale (database «ti», preparato da --base <file.sql>), il sito servito su
+Serve: postgres locale (database «ti»: tools/banco-pannello-cliente-base.sql, poi i sql del 2026-12-26 clienti-rubrica e cliente-casa), il sito servito su
 http://localhost:8123 e supabase-js (umd) passato come primo argomento.
 Uso: python3 tools/banco-pannello-cliente.py <supabase.js> [cartella foto]"""
 import base64, json, subprocess, sys, time, uuid
@@ -21,7 +21,7 @@ def come(uid,sql):
 def jwt(uid): 
     b=lambda o: base64.urlsafe_b64encode(json.dumps(o).encode()).decode().rstrip('=')
     return b({'alg':'HS256','typ':'JWT'})+'.'+b({'sub':uid,'role':'authenticated','exp':int(time.time())+3600,'aal':'aal1','amr':[{'method':'password'}]})+'.x'
-PW={}; mandate=[]; eliminati=[]
+PW={}; mandate=[]; eliminati=[]; telefono=[]
 def utente(uid):
     r=json.loads(q("select json_build_object('id',id,'aud','authenticated','role','authenticated','email',email,'email_confirmed_at',email_confirmed_at,'user_metadata',raw_user_meta_data,'app_metadata',json_build_object(),'identities',json_build_array(json_build_object('id',id)),'created_at',now()) from auth.users where id='%s'"%uid)); return r
 def sessione(uid): return {'access_token':jwt(uid),'token_type':'bearer','expires_in':3600,'expires_at':int(time.time())+3600,'refresh_token':'r'+uid,'user':utente(uid)}
@@ -53,7 +53,7 @@ def finto(route):
         if p.startswith('/rest/v1/rpc/'):
             fn=p.split('/')[-1]
             if not fn.startswith('cliente_'): return out(None)
-            tp={'_impresa':'bigint','_voci':'text[]','_id':'uuid'}
+            tp={'_impresa':'bigint','_voci':'text[]','_altro':'text[]','_id':'uuid' if fn=='cliente_avviso_togli' else 'bigint','_ultimo':'date','_data':'date','_ogni':'int','_spesa':'numeric','_scadenza':'bigint','_si':'boolean'}
             def v(k,x):
                 if isinstance(x,list): return 'array['+','.join(map(lit,x))+']::text[]'
                 return lit(x)+('::'+tp.get(k,'text'))
@@ -84,6 +84,9 @@ with sync_playwright() as pw:
             if 'supabase-js' in u: return r.fulfill(body=LIB,content_type='application/javascript')
             if '/.netlify/functions/elimina-account' in u:
                 tk=json.loads(r.request.post_data)['access_token']; p=tk.split('.')[1]; i=json.loads(base64.urlsafe_b64decode(p+'='*(-len(p)%4)))['sub']; eliminati.append(i); q("delete from auth.users where id='%s'"%i); return r.fulfill(body='{"success":true}')
+            if '/.netlify/functions/avviso-sera' in u:
+                if r.request.method=='GET': return r.fulfill(json={'chiave':'BPk'})
+                d=json.loads(r.request.post_data); telefono.append(d); return r.fulfill(json={'ok':True,'acceso':False,'casa':False})
             if u.startswith(SITO):
                 a=urlparse(u).path
                 # Netlify aggiunge questi due script in fondo a OGNI pagina (Snippet injection): senza, il banco non vede la barra che copre la pagina
@@ -141,10 +144,43 @@ with sync_playwright() as pw:
     t.wait_for_selector('.cx'); ok('Marco parte vuoto','Comincia' in t.inner_text('#x')); ok('pannello sta nello schermo',larga(t)); ok('sul telefono si vede la ricerca',t.is_visible('#q') and t.locator('.tbm').count()==0); foto(t,'vuota-tel')
     t.goto(SITO+'/entra'); t.wait_for_url('**/pannello-cliente.html'); ok('l app apre dritta il pannello',True)
     t.goto(SITO+'/pannello-cliente.html#cerca=vetraio%20Rieti'); t.reload(); t.wait_for_selector('#avvisami'); ok('link della mail apre la ricerca','Rieti' in t.inner_text('#x h2')); ok('ricerca sta nello schermo',larga(t)); foto(t,'vicini-tel')
+    # 4b. LA MIA CASA — Laura al computer
+    IDR=int(q("select id from imprese where nome='Termo Finta'"))
+    def sc(p,n,v): p.click('[data-scelta=%s] [data-val="%s"]'%(n,v))
+    def righe(p): return p.locator('.r').count()
+    import datetime; oggi=datetime.date.today(); fra=lambda n:(oggi+datetime.timedelta(days=n)).isoformat()
+    g.click('.m [data-v=casa]'); g.wait_for_selector('#c-f'); ok('casa: la prima volta apre la scheda','Dove vivi' in g.inner_text('#x') and 'qui' in g.get_attribute('.m [data-v=casa]','class'))
+    g.click('#c-f [type=submit]'); ok('casa: dice cosa manca','dove vivi' in g.inner_text('#c-esito')); ok('casa: caldaia chiusa finche non serve',not g.is_visible('#c-cal'))
+    sc(g,'tipo','indipendente'); sc(g,'possesso','mia'); sc(g,'caldaia','no'); g.wait_for_timeout(50); ok('casa: senza caldaia niente controllo',not g.is_visible('#c-cal')); sc(g,'caldaia','gas'); g.wait_for_timeout(50); ok('casa: con la caldaia chiede il controllo',g.is_visible('#c-cal'))
+    sc(g,'tetto','io'); sc(g,'altro','condizionatori'); sc(g,'altro','solare'); sc(g,'altro','solare'); foto(g,'casa-scheda-pc')
+    g.click('#c-f [type=submit]'); g.wait_for_selector('#c-avvisi b'); t0=g.inner_text('#x'); ok('casa: non sa ogni quanto, nessuna data inventata',righe(g)==3 and t0.count('Quando te lo ricordiamo')==3 and 'Chiedi al tecnico' in t0 and 'pannelli' not in t0)
+    g.click('.f [data-v=casa-scheda]'); g.wait_for_selector('#c-ult'); g.fill('#c-ult',(oggi-datetime.timedelta(days=706)).isoformat()); sc(g,'ogni','24'); g.click('#c-f [type=submit]'); g.wait_for_selector('#c-avvisi b'); r0=g.locator('.r').first
+    ok('casa: caldaia in cima con la data','caldaia' in r0.inner_text() and 'Entro' in r0.inner_text() and 'giorni' in r0.inner_text()); ok('casa: nessuno in rubrica, trova chi lo fa','caldaia' in g.get_attribute('.r .a [data-cerca]','data-cerca'))
+    g.click('.r .a [data-cerca]'); g.wait_for_selector('#avvisami'); ok('casa: la ricerca parla di caldaie','aldai' in g.inner_text('#x h2')); g.go_back(); g.wait_for_selector('#c-avvisi b')
+    come(L,"select cliente_salva(%d)"%IDR); g.reload(); g.wait_for_selector('#c-avvisi b'); r0=g.locator('.r').first; ok('casa: il nome dalla rubrica','Termo Finta' in r0.inner_text() and r0.locator('[data-chiama]').count()==0)
+    q("update imprese set numero_in_rubrica=true where id=%d"%IDR); g.reload(); g.wait_for_selector('#c-avvisi b'); ok('casa: col si compare Chiama',g.locator('.r').first.locator('[data-chiama]').count()==1)
+    g.locator('.r',has_text='tetto').locator('[data-v^=casa-scadenza]').click(); g.wait_for_selector('#c-data'); g.click('#c-f [type=submit]'); ok('casa: senza data non salva','Scegli la data' in g.inner_text('#c-esito')); g.fill('#c-data',fra(1)); g.click('#c-f [type=submit]'); g.wait_for_selector('#c-avvisi b'); ok('casa: domani in cima','domani' in g.locator('.r').first.inner_text())
+    g.click('[data-v="casa-scadenza=nuova"]'); g.wait_for_selector('#c-tit'); g.fill('#c-tit','<b>Assicurazione</b>'); g.fill('#c-data',fra(300)); sc(g,'ogni','12'); g.click('#c-f [type=submit]'); g.wait_for_selector('#c-avvisi b'); ok('casa: scadenza sua, testo innocuo','<b>Assicurazione</b>' in g.inner_text('#x') and righe(g)==4); foto(g,'casa-scadenze-pc')
+    g.locator('.r',has_text='caldaia').locator('[data-v^="casa-lavoro=fatto"]').click(); g.wait_for_selector('.sel'); ok('casa: Fatto gia scritto','caldaia' in g.input_value('#c-tit') and g.input_value('#c-data')==oggi.isoformat() and 'Termo Finta' in g.inner_text('#c-chi')); g.fill('#c-euro','1.090,50'); g.click('#c-f [type=submit]'); g.wait_for_selector('#c-avvisi b')
+    anni=q("select ultimo=current_date and data=(current_date+interval '24 months')::date from cliente_scadenze where chiave='caldaia' and user_id='%s'"%L); ok('casa: la prossima data avanza da sola',anni=='t'); ok('casa: soldi giusti',q("select spesa from cliente_lavori where user_id='%s'"%L)=='1090.50')
+    g.click('.f [data-v=casa-lavori]'); g.wait_for_selector('.sopra'); ok('casa: il lavoro e segnato','Termo Finta' in g.inner_text('.r') and '1.090,50 €' in g.inner_text('.r'))
+    g.click('[data-v="casa-lavoro=nuovo"]'); g.wait_for_selector('#c-cerca'); g.fill('#c-tit','Rifatto il bagno'); g.fill('#c-data','2020-03-08'); g.click('#c-f [type=submit]'); ok('casa: chiede il nome','elenco' in g.inner_text('#c-esito')); g.fill('#c-cerca','finta 2'); g.wait_for_selector('#c-lista [data-k]'); foto(g,'casa-scegli-pc'); g.click('#c-lista [data-k]'); g.click('#c-f [type=submit]'); g.wait_for_selector('.sopra'); ok('casa: ultimo salvato in cima anche se vecchio','bagno' in g.locator('.r').first.inner_text())
+    g.click('[data-v="casa-lavoro=nuovo"]'); g.wait_for_selector('#c-cerca'); g.fill('#c-cerca','qwerty'); g.wait_for_selector('#c-lista p'); ok('casa: non trovato lo dice','Qualcun altro' in g.inner_text('#c-lista')); sc(g,'chi','io'); g.fill('#c-tit','Imbiancato'); g.fill('#c-data','2024-05-01'); g.fill('#c-euro','boh'); g.click('#c-f [type=submit]'); ok('casa: spesa a parole fermata','numeri' in g.inner_text('#c-esito')); g.fill('#c-euro',''); g.click('#c-f [type=submit]'); g.wait_for_selector('.sopra'); ok('casa: fatto da me','Fatto da me' in g.locator('.r').first.inner_text()); foto(g,'casa-lavori-pc')
+    g.locator('.r .a button').first.click(); g.wait_for_selector('#c-via'); g.fill('#c-tit','Imbiancato tutto'); g.click('#c-f [type=submit]'); g.wait_for_selector('.sopra'); ok('casa: cambiato, non doppio',righe(g)==3 and 'tutto' in g.locator('.r').first.inner_text()); g.locator('.r .a button').first.click(); g.wait_for_selector('#c-via'); g.click('#c-via'); ok('casa: toglie solo al secondo tocco',q("select count(*) from cliente_lavori where user_id='%s'"%L)=='3'); g.click('#c-via'); g.wait_for_selector('.sopra'); ok('casa: tolto',righe(g)==2)
+    g.click('.f [data-v=casa]'); g.wait_for_selector('#c-em'); g.click('#c-tel'); ok('casa: dal computer manda al telefono','dal telefono' in g.inner_text('#c-av-msg')); g.click('#c-em'); g.wait_for_timeout(400); ok('casa: email spenta',q("select avviso_email from cliente_casa where user_id='%s'"%L)=='f')
+    ok('casa: niente errori js (computer)',not g.errori)
+    # MARCO dal telefono: niente di Laura
+    t.evaluate("localStorage.setItem('ti_volto_no',String(Date.now()))")
+    t.goto(SITO+'/pannello-cliente.html#casa'); t.reload(); t.wait_for_selector('#c-f'); ok('casa: Marco non vede la casa di Laura',t.locator('.casa .on').count()==1 and 'Termo' not in t.inner_text('#x')); ok('casa: scheda nello schermo',larga(t))
+    sc(t,'tipo','appartamento'); sc(t,'possesso','affitto'); sc(t,'caldaia','gas'); t.fill('#c-ult',(oggi-datetime.timedelta(days=400)).isoformat()); sc(t,'ogni','12'); sc(t,'tetto','condominio'); foto(t,'casa-scheda-tel'); t.click('#c-f [type=submit]'); t.wait_for_selector('#c-avvisi b'); ok('casa: scaduta lo dice',righe(t)==1 and 'Scaduto' in t.inner_text('.r')); ok('casa: scadenze nello schermo',larga(t)); foto(t,'casa-scadenze-tel')
+    sL=q("select min(id) from cliente_scadenze where user_id='%s'"%L); t.goto(SITO+'/pannello-cliente.html#casa-scadenza='+sL); t.reload(); t.wait_for_selector('#c-avvisi b'); ok('casa: Marco non apre una scadenza di Laura',righe(t)==1)
+    t.click('.f [data-v=casa-lavori]'); t.wait_for_selector('.sopra'); ok('casa: Marco senza lavori',righe(t)==0); t.click('[data-v="casa-lavoro=nuovo"]'); t.wait_for_selector('#c-cerca'); t.fill('#c-cerca','finta'); t.wait_for_selector('#c-lista [data-k]'); ok('casa: lavoro nello schermo',larga(t)); foto(t,'casa-lavoro-tel')
+    t.goto(SITO+'/pannello-cliente.html#rubrica'); t.reload(); t.wait_for_selector('.cx'); ok('casa: la rubrica resta com era',larga(t) and t.locator('.casa').count()==0)
     # 5. ELIMINA
-    g.click('[data-v=account]'); g.wait_for_selector('#via-1'); g.click('#via-1'); g.click('#via-no'); g.wait_for_timeout(200); ok('ci ripensa',not eliminati); g.click('#via-1'); g.click('#via-2'); g.wait_for_timeout(600); ok('eliminato',eliminati==[L] and 'Abbiamo cancellato' in g.inner_text('#x')); ok('rubrica sparita',q("select count(*) from cliente_rubrica where user_id='%s'"%L)=='0')
+    g.click('[data-v=account]'); g.wait_for_selector('#via-1'); g.click('#via-1'); g.click('#via-no'); g.wait_for_timeout(200); ok('ci ripensa',not eliminati); g.click('#via-1'); g.click('#via-2'); g.wait_for_timeout(600); ok('eliminato',eliminati==[L] and 'Abbiamo cancellato' in g.inner_text('#x')); ok('casa sparita con l account',q("select (select count(*) from cliente_casa where user_id='%s')+(select count(*) from cliente_scadenze where user_id='%s')+(select count(*) from cliente_lavori where user_id='%s')"%(L,L,L))=='0'); ok('rubrica sparita',q("select count(*) from cliente_rubrica where user_id='%s'"%L)=='0')
     # 6. CHI NON E' ENTRATO, E UN'IMPRESA
     s=pagina(375,812); s.goto(SITO+'/pannello-cliente.html'); s.wait_for_url('**/login-impresa.html?cliente=1'); ok('senza accesso va all ingresso',True)
+    s.goto(SITO+'/pannello-cliente.html#casa'); s.wait_for_url('**/login-impresa.html?cliente=1'); s.fill('#email','marco.prova@example.com'); s.fill('#password','ProvaBuona2'); s.click('#btn-login'); s.wait_for_url('**/pannello-cliente.html*'); s.wait_for_selector('.casa'); ok('dalla mail: entra e arriva a La mia casa','La mia casa' in s.inner_text('#x h2'))
     ok('niente errori js (telefono)',not t.errori)
     b.close()
 print(('BANCO OK: ' if not rosse else 'BANCO ROSSO: ')+f'{n-len(rosse)} su {n}', rosse or '')
