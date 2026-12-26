@@ -101,6 +101,15 @@
 
   function apriRec() { var f = $('rec-tab-form'), b = $('sn-apri-rec'); if (f) f.classList.remove('sn-nas'); if (b) b.classList.add('sn-nas'); }
 
+  /* 26 dic 2026 — marche e lavori particolari, dentro «Cosa facciamo» (js/sa-fare.js) */
+  function saFare() {
+    var sv = $('sn-servizi'), v = window.SaFare && window.SaFare.leggi(D && D.sa_fare); if (!sv || !v) return;
+    [['sn-lav', 'Lavori particolari', v.lavori.map(function (l) { return '<div class="cat"><span></span> ' + esc(l) + '</div>'; }).join('')],
+     ['sn-mar', 'Marche su cui lavoriamo', Object.keys(v.marche).map(function (k) { return '<div class="sn-ma"><b>' + esc(window.SaFare.COSE[k][0]) + '</b><span>' + esc(v.marche[k][0] === '*' ? 'Tutte le marche' : v.marche[k].join(', ')) + '</span></div>'; }).join('')]].forEach(function (x) {
+      var e = $(x[0]); if (!e) { e = document.createElement('div'); e.className = 'info-section'; e.id = x[0]; sv.appendChild(e); }
+      e.style.display = x[2] ? '' : 'none'; e.innerHTML = '<div class="info-label">' + (prof() && x[0] === 'sn-mar' ? 'Marche su cui lavoro' : x[1]) + '</div><div class="' + (x[0] === 'sn-lav' ? 'cats' : 'sn-mm') + '">' + x[2] + '</div>';
+    });
+  }
   /* l'ordine delle parti */
   function ordina() {
     var col = document.querySelector('.col-sinistra'), lista = window.snSezioni(S.sez), fuori = [];
@@ -117,7 +126,7 @@
     var col = document.querySelector('.col-sinistra'), n = 0; if (!col) return;
     var sv = $('sn-servizi');
     if (sv) {
-      var g = ['info-mestieri-wrap', 'info-prest-wrap', 'info-spec-wrap'].map($).filter(function (e) { return e && e.style.display !== 'none'; });
+      var g = ['info-mestieri-wrap', 'info-prest-wrap', 'info-spec-wrap', 'sn-lav', 'sn-mar'].map($).filter(function (e) { return e && e.style.display !== 'none'; });
       sv.style.display = g.length ? '' : 'none';
       /* un gruppo solo: il titolo grande basta */
       g.forEach(function (e) { var l = e.querySelector('.info-label'); if (l) l.classList.toggle('sn-nas', g.length === 1); });
@@ -218,7 +227,7 @@
       if (!d || d.tipo === 'negozio' || !window.sitoVariabili) return;
       D = d; var s = (d.personalizzazione || {}).scheda; S = (s && typeof s === 'object') ? s : {};
       document.body.classList.add('sn');
-      monta(); veste(); if (window.snExtra) window.snExtra(); ordina(); window.snFoto();
+      monta(); veste(); if (window.snExtra) window.snExtra(); saFare(); ordina(); window.snFoto();
       if (typeof window.adattaNomeHero === 'function') window.adattaNomeHero();
     } catch (e) { console.error('scheda nuova:', e); }
   };

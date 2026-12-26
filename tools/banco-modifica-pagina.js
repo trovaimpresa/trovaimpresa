@@ -179,5 +179,46 @@ const FILE = { impresa: 'impresa', artigiano: 'artigiano', professionista: 'prof
     }
     await p.context().close();
   }
+  /* ---- 26 dic 2026: «Cosa fai», marche e lavori particolari (js/sa-fare.js) ---- */
+  const CASI = [['idraulico', 'artigiano', { mestiere: 'Idraulica', mestieri: ['Idraulica'] }], ['edile', 'impresa', { mestiere: 'Ristrutturazione', mestieri: ['Ristrutturazione', 'Pittura e tinteggiatura'] }], ['geometra', 'professionista', { mestiere: 'geometra', mestieri: ['geometra'] }]];
+  for (const [nome, tipo, ex] of CASI) for (const w of [1440, 375]) {
+    const t = 'cosa fai ' + nome + ' ' + w + ': ', p = await apri(br, w, dati(tipo, ex)); await p.goto(B + 'crea-profilo.html#fare'); await p.waitForSelector('.g.on .sf'); await p.waitForTimeout(2500); await foto1(p, `fare-${nome}-${w}`);
+    if (!process.env.FOTO) {
+      const f = scheda(p), sf = x => p.locator(`.g.on [data-sf="${x}"]`), su = async x => await sf(x).getAttribute('aria-pressed') === 'true', DB = () => p.evaluate(() => __db().imprese[0].sa_fare), sv = async () => (await f.locator('#sn-servizi').innerText()).replace(/\s+/g, ' ');
+      const metti = async (k, v, invio) => { await p.locator(`.g.on [data-sfi="${k}"]`).fill(v); if (invio) await p.keyboard.press('Enter'); else await sf('+|' + k).click(); await p.waitForTimeout(300); };
+      ok(t + 'si apre qui', await p.locator('.g.on').getAttribute('data-g') === 'fare'); ok(t + 'pubblica spento', await p.locator('#pubblica').isDisabled());
+      ok(t + 'di lato non scappa', await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)); ok(t + 'tasti >= 44', await p.evaluate(() => [...document.querySelectorAll('.g.on button')].every(e => e.offsetHeight >= 44)));
+      ok(t + 'niente di vuoto nella scheda', !/Lavori particolari|Marche/.test(await sv()));
+      ok(t + 'marche solo a chi serve', await p.locator('.g.on .sfr').count() === (nome === 'idraulico' ? 5 : 0) && await p.locator('.g.on .piu[data-sf^="a|"]').count() === { idraulico: 11, edile: 16, geometra: 0 }[nome], await p.locator('.g.on .piu').count());
+      if (nome === 'idraulico') {
+        await sf('m|caldaie|Vaillant').click(); await sf('m|caldaie|Ariston').click(); await p.waitForTimeout(300); ok(t + 'due marche', await su('m|caldaie|Vaillant') && await su('m|caldaie|Ariston') && /Caldaie Vaillant, Ariston/.test(await sv()), await sv());
+        await sf('m|caldaie|*').click(); ok(t + 'tutte spegne le altre', await su('m|caldaie|*') && !(await su('m|caldaie|Vaillant'))); await sf('m|caldaie|Baxi').click(); ok(t + 'una spegne tutte', await su('m|caldaie|Baxi') && !(await su('m|caldaie|*')));
+        await metti('caldaie', 'vaillant'); ok(t + 'scritta = quella dell elenco', await su('m|caldaie|Vaillant') && await sf('m|caldaie|vaillant').count() === 0);
+        await metti('caldaie', 'Cosmogas "X" <b>', true); ok(t + 'marca sua con Invio', /Cosmogas "X" <b>/.test(await sv()), await sv());
+        await metti('caldaie', 'www.sito.it'); ok(t + 'niente link', await p.locator('.tst.ko').count() === 1 && !/sito\.it/.test(await sv())); await p.locator('.g.on [data-sfi=caldaie]').fill('');
+        await sf('a|elettrodomestici').click(); await sf('m|elettrodomestici|Bosch').click(); await p.waitForTimeout(300); ok(t + 'altro: lavatrici', /Lavatrici, forni e frigoriferi Bosch/.test(await sv()), await sv());
+        await p.locator('.g.on [data-sfi=lavori]').fill('Presepi in muratura'); await sf('l|Ricerca perdite').click(); await p.waitForTimeout(300); ok(t + 'quello che scrivo resta', await p.locator('.g.on [data-sfi=lavori]').inputValue() === 'Presepi in muratura');
+        await p.locator('#pubblica').click(); await p.waitForTimeout(1500); const d = await DB();
+        ok(t + 'salvato, anche lo scritto', JSON.stringify(d) === JSON.stringify({ marche: { caldaie: ['Baxi', 'Vaillant', 'Cosmogas "X" <b>'], elettrodomestici: ['Bosch'] }, lavori: ['Ricerca perdite', 'Presepi in muratura'] }), d);
+        await p.reload(); await p.waitForSelector('.g.on .sf'); await p.waitForTimeout(2500); ok(t + 'riaperta: c e tutto', await su('m|caldaie|Baxi') && await su('l|Presepi in muratura') && await p.locator('.g.on .sfr').count() === 6);
+        await sf('m|caldaie|Baxi').click(); await sf('l|Ricerca perdite').click(); await p.locator('#pubblica').click(); await p.waitForTimeout(1500); ok(t + 'tolte', !JSON.stringify(await DB()).match(/Baxi|perdite/));
+      } else {
+        const x = nome === 'edile' ? 'Muri a sassi' : 'Sanatorie difficili'; await sf('l|' + x).click(); await p.waitForTimeout(300); ok(t + 'lavoro in anteprima', (await sv()).includes('Lavori particolari ' + x), await sv());
+        if (nome === 'edile') { ok(t + 'vedi altri', await sf('t').count() === 1); await sf('t').click(); ok(t + 'elenco intero', await sf('l|Stucco veneziano').count() === 1 && await sf('t').count() === 0); }
+        await p.locator('#pubblica').click(); await p.waitForTimeout(1500); ok(t + 'salvato', JSON.stringify(await DB()) === JSON.stringify({ marche: {}, lavori: [x] }), await DB());
+      }
+      ok(t + 'nessun errore', !p.errori.length, p.errori);
+    }
+    await p.context().close();
+  }
+  /* il cliente apre la scheda: le vede; con dati rotti o vecchi la scheda regge */
+  if (!process.env.FOTO) for (const w of [1440, 375]) for (const [nome, v, vede] of [['piena', { marche: { caldaie: ['Vaillant'], clima: ['*'], inventata: ['X'] }, lavori: ['Muri a sassi', '<img src=x>'] }, true], ['vuota', null, false], ['rotta', { marche: 'x', lavori: 5 }, false]]) {
+    const t = 'cliente ' + nome + ' ' + w + ': ', p = await apri(br, w, dati('artigiano', { sa_fare: v, mestiere: 'Idraulica', email_confermata: true })); await p.goto(B + 'profilo-impresa.html?id=515'); await p.waitForTimeout(3000);
+    const s = (await p.locator('#sn-servizi').innerText()).replace(/\s+/g, ' ');
+    ok(t + 'testo', vede ? /Lavori particolari Muri a sassi <img src=x> Marche su cui lavoriamo Caldaie Vaillant Condizionatori Tutte le marche$/.test(s) : !/Lavori particolari|Marche/.test(s), s);
+    ok(t + 'di lato non scappa', await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)); ok(t + 'nessun errore', !p.errori.length, p.errori);
+    if (nome === 'piena') await p.locator('#sn-servizi').screenshot({ path: path.join(OUT, `fare-cliente-${w}.png`) });
+    await p.context().close();
+  }
   await br.close(); srv.close(); if (!process.env.FOTO) console.log(ko ? ko + ' ROSSE su ' + n : 'VERDE ' + n + '/' + n); process.exit(ko ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(2); });

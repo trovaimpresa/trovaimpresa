@@ -168,3 +168,8 @@ body.sn-vetro{--vlu:inset 0 2px 1px #fff,inset 2px 0 1px rgba(255,255,255,.7),in
  .sn-vetro .main-layout .card,.sn-vetro .main-layout .contacts-card{margin-bottom:14px !important;padding:26px 18px !important}
  .sn-vetro .hero .sg1{width:130px;height:130px}.sn-vetro .hero .sg2{width:84px;height:84px;left:20%}
 }
+
+/* 26 dic 2026 — marche su cui lavora */
+.sn .sn-ma{display:flex;gap:6px 28px;padding:13px 0;border-bottom:2px solid color-mix(in srgb,var(--c1) 18%,#fff);font-size:19px;color:#1a1a1a}
+.sn .sn-ma b{flex:0 0 290px}.sn .sn-ma span{min-width:0}
+@media(max-width:700px){.sn .sn-ma{flex-direction:column}.sn .sn-ma b{flex:none}}

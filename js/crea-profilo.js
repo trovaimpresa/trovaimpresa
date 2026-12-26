@@ -6,6 +6,7 @@
      imprese.personalizzazione.banner_url → la foto in alto (la stessa di sempre)
      imprese.nome_attivita / descrizione  → solo se cambiati
      lavori_foto → titoli, lavori nuovi, tolti, «Metti per prima», «Si vede»
+     imprese.sa_fare → «Cosa fai»: marche e lavori particolari (26 dic 2026, liste in js/sa-fare.js)
      prezzi_impresa, video_lavori → 22 dic 2026: prima stavano in tre sezioni del pannello
    Unica cosa che vale SUBITO, con la sua domanda: pagina accesa/spenta (imprese.vetrina_attiva).
    Le foto si caricano appena scelte (deposito foto-lavori, cartella dell'impresa),
@@ -82,7 +83,7 @@
   /* i numeri per l'admin: chi apre e chi pubblica (sql/2026-12-22-profilo-uso.sql). Se non va, la pagina non se ne accorge */
   function segna(che) { sb.rpc('profilo_segna', { _che: che }).then(function (r) { if (r.error) console.warn('[crea-profilo] conteggio', r.error.message); }, function () {}); }
 
-  var TAB = [['stile', 'Stile', 'Com’è la tua impresa?'], ['colore', 'Colore', 'Il tuo colore'], ['foto', 'Foto', 'Le tue foto'], ['testi', 'Nome', 'Nome e presentazione'], ['prezzi', 'Prezzi', 'I tuoi prezzi'], ['video', 'Video', 'I tuoi video'], ['car', 'Scritte', 'Il tipo di scritta'], ['alto', 'In alto', 'La parte in alto'], ['sez', 'Sezioni', 'Sposta o nascondi'], ['accesa', 'Accesa', 'Chi vede la tua pagina']];
+  var TAB = [['stile', 'Stile', 'Com’è la tua impresa?'], ['colore', 'Colore', 'Il tuo colore'], ['foto', 'Foto', 'Le tue foto'], ['fare', 'Cosa fai', 'Cosa sai fare'], ['testi', 'Nome', 'Nome e presentazione'], ['prezzi', 'Prezzi', 'I tuoi prezzi'], ['video', 'Video', 'I tuoi video'], ['car', 'Scritte', 'Il tipo di scritta'], ['alto', 'In alto', 'La parte in alto'], ['sez', 'Sezioni', 'Sposta o nascondi'], ['accesa', 'Accesa', 'Chi vede la tua pagina']];
   function spenta() { return D.vetrina_attiva === false; }
   /* quello che il cliente vedrebbe adesso: fuori le righe tolte, quelle a meta' e le foto nascoste */
   function http(u) { return /^https?:\/\//i.test(u || ''); }
@@ -107,7 +108,7 @@
     if (ev.origin !== location.origin || ev.source !== $('scheda').contentWindow || !ev.data || ev.data.ti !== 'sn-pronta') return;
     pronta = true; manda(); if (parte()) setTimeout(function () { manda(parte()); }, 1200);   /* arrivato con #prezzi: la scheda si mostra li' */
   });
-  function parte() { return { foto: 'lavori', prezzi: 'prezzi', video: 'video' }[tab] || ''; }
+  function parte() { return { foto: 'lavori', prezzi: 'prezzi', video: 'video', fare: 'servizi' }[tab] || ''; }
   function centra() { var z = $('tabs').querySelector('[aria-selected=true]'); $('tabs').scrollLeft = z.offsetLeft - ($('tabs').clientWidth - z.offsetWidth) / 2; }
   function cambiato(vai) { sporco = true; stato(); manda(vai); }
   function stato() { var b = $('pubblica'); b.disabled = salvo || inCorso > 0 || !sporco; b.textContent = salvo ? 'Salvo…' : inCorso ? 'Carico…' : 'Pubblica'; $('spe').hidden = !spenta(); }
@@ -155,6 +156,46 @@
   function tolto(t, a) { return '<div class="lv tolto"><span>' + esc(t) + '</span><button type="button" data-a="' + a + '">Rimetti</button></div>'; }
   function idee() { return D.tipo === 'professionista' ? IDEE_P : IDEE; }
   var IDEE = ['Rifacimento bagno completo', 'Tinteggiatura', 'Posa pavimento', 'Rifacimento tetto', 'Impianto elettrico', 'Cappotto termico'], IDEE_P = ['Pratica CILA', 'Pratica SCIA', 'Attestato APE', 'Rilievo e planimetria', 'Direzione lavori', 'Perizia tecnica'];
+  /* 26 dic 2026 — «Cosa fai»: marche e lavori particolari. Le liste stanno in js/sa-fare.js */
+  var SF = null, sfAperta = null, sfTutti = false;
+  function sfTasto(a, t, su) { return '<button type="button" class="sf" data-sf="' + esc(a) + '" aria-pressed="' + !!su + '">' + esc(t) + '</button>'; }
+  function sfAltro(k, scritta) { return '<div class="sfa"><input type="text" maxlength="40" data-sfi="' + k + '" placeholder="' + scritta + '" aria-label="' + scritta + '"><button type="button" data-sf="+|' + k + '">Aggiungi</button></div>'; }
+  function fare() {
+    var C = window.SaFare.COSE, mie = window.SaFare.cose(D), cose = mie.concat(Object.keys(SF.marche).filter(function (k) { return mie.indexOf(k) < 0; }));
+    if (sfAperta && cose.indexOf(sfAperta) < 0) cose.push(sfAperta);
+    var pro = D.tipo === 'professionista', altre = Object.keys(C).filter(function (k) { return cose.indexOf(k) < 0; });
+    var righe = cose.map(function (k) {
+      var su = SF.marche[k] || [], tutte = su[0] === '*', ap = sfAperta === k;
+      return '<div class="sfr' + (ap ? ' ap' : '') + '"><button type="button" class="sft" data-sf="a|' + k + '" aria-expanded="' + ap + '"><span><b>' + C[k][0] + '</b>' + (su.length ? '<i>' + esc(tutte ? 'Tutte le marche' : su.join(', ')) + '</i>' : '') + '</span>' + ic(ap ? 'su' : 'giu') + '</button>' +
+        (ap ? '<div class="sfl">' + sfTasto('m|' + k + '|*', 'Tutte le marche', tutte) + C[k][1].concat(su.filter(function (m) { return m !== '*' && C[k][1].indexOf(m) < 0; })).map(function (m) { return sfTasto('m|' + k + '|' + m, m, !tutte && su.indexOf(m) >= 0); }).join('') + '</div>' + sfAltro(k, 'Un’altra marca') : '') + '</div>';
+    }).join('');
+    var marche = pro ? '' : (cose.length ? '<b class="et2">Su quali marche lavori?</b>' + righe : '') + '<b class="et2">' + (cose.length ? 'Lavori anche su altro?' : 'Ripari o installi qualcosa?') + '</b><div class="sfl">' + altre.map(function (k) { return '<button type="button" class="sf piu" data-sf="a|' + k + '">' + ic('piu') + C[k][0] + '</button>'; }).join('') + '</div>';
+    var tuttiL = window.SaFare.lavori(D), L1 = tuttiL.concat(SF.lavori.filter(function (l) { return tuttiL.indexOf(l) < 0; })), vedo = sfTutti ? L1 : L1.filter(function (l, i) { return i < 14 || SF.lavori.indexOf(l) >= 0; });
+    var lavori = '<b class="et2">Quali lavori particolari fai?</b><div class="sfl">' + vedo.map(function (l) { return sfTasto('l|' + l, l, SF.lavori.indexOf(l) >= 0); }).join('') + (vedo.length < L1.length ? '<button type="button" class="sf piu" data-sf="t">Vedi altri ' + (L1.length - vedo.length) + '</button>' : '') + '</div>' + sfAltro('lavori', 'Un altro lavoro');
+    return mie.length ? marche + lavori : lavori + marche;
+  }
+  /* una scritta non e' una marca: niente link ne' numeri di telefono */
+  function sfMale(v) { return /https?:|www\.|@|\.(it|com|net|org|eu)\b|\d[\d ./-]{6,}/i.test(v); }
+  /* ridisegna tenendo quello che si stava scrivendo e il tasto appena toccato */
+  function sfDisegna(a, tolta) {
+    var t = {}; [].forEach.call(document.querySelectorAll('[data-sfi]'), function (e) { if (e.dataset.sfi !== tolta) t[e.dataset.sfi] = e.value; });
+    pannello();
+    [].forEach.call(document.querySelectorAll('[data-sfi]'), function (e) { if (t[e.dataset.sfi]) e.value = t[e.dataset.sfi]; });
+    var b = tolta ? document.querySelector('[data-sfi="' + tolta + '"]') : [].filter.call(document.querySelectorAll('[data-sf]'), function (e) { return e.dataset.sf === a; })[0]; if (b) b.focus({ preventScroll: true });
+  }
+  function sfFai(a) {
+    var p = a.split('|'), i, v;
+    if (p[0] === 'a') { sfAperta = sfAperta === p[1] ? '' : p[1]; sfDisegna(a); return; }
+    if (p[0] === 't') { sfTutti = true; sfDisegna(a); return; }
+    if (p[0] === '+') {
+      var c = document.querySelector('[data-sfi="' + p[1] + '"]'); v = c.value.replace(/[|*]/g, ' ').replace(/\s+/g, ' ').trim(); if (v.length < 2) { c.focus(); return; }
+      if (sfMale(v)) { dico('Qui va solo il nome, senza link e senza numeri di telefono', true); c.focus(); return false; }
+      var lista = p[1] === 'lavori' ? window.SaFare.lavori(D) : window.SaFare.COSE[p[1]][1], gia = lista.filter(function (x) { return x.toLowerCase() === v.toLowerCase(); })[0]; v = gia || v;
+      if (p[1] === 'lavori') { if (SF.lavori.indexOf(v) < 0) SF.lavori.push(v); } else { var q = (SF.marche[p[1]] || []).filter(function (m) { return m !== '*'; }); if (q.indexOf(v) < 0) q.push(v); SF.marche[p[1]] = q; }
+    } else if (p[0] === 'l') { i = SF.lavori.indexOf(p[1]); if (i < 0) SF.lavori.push(p[1]); else SF.lavori.splice(i, 1); }
+    else { var m = SF.marche[p[1]] || []; if (p[2] === '*') m = m[0] === '*' ? [] : ['*']; else { m = m.filter(function (x) { return x !== '*'; }); i = m.indexOf(p[2]); if (i < 0) m.push(p[2]); else m.splice(i, 1); } if (m.length) SF.marche[p[1]] = m; else delete SF.marche[p[1]]; }
+    D.sa_fare = SF; D._fare = true; sfDisegna(a, p[0] === '+' ? p[1] : ''); cambiato('servizi');
+  }
   function pannello() {
     var prima = L.filter(sivede)[0], C = coloreOra(), car = window.SITO_CARATTERI[S.car] ? S.car : 'moderno', sez = window.snSezioni(S.sez), alto = S.alto || 'foto', noColore = !window.SITO_COLORI[S.colore] && !(D.personalizzazione || {}).colore_header;
     var H = {
@@ -177,6 +218,7 @@
             '<div class="az">' + (l === prima ? '<b class="st">' + ic('ste') + 'Prima foto</b>' : l.pubblico === false ? '' : '<button type="button" class="st" data-a="prima:' + n + '">' + ic('ste') + 'Metti per prima</button>') +
             '<button type="button" class="tg" ' + (l.nuovo ? 'data-tl="' + n + '"' : 'data-a="foto-no:' + n + '"') + '>Togli il lavoro</button>' + ((S.prima || {})[l.id] ? '<button type="button" class="tg" data-tp="' + n + '">Togli il «prima»</button>' : '') + '</div></div>';
         }).join(''),
+      fare: fare(),
       prezzi: PZ.map(function (p, n) {
           if (p.via) return tolto('Prezzo tolto: ' + p.voce, 'pz-si:' + n);
           return '<div class="lv"><label class="cp">Il lavoro<input type="text" data-pz="' + n + ':voce" maxlength="120" placeholder="Es. ' + idee()[0] + '" value="' + esc(p.voce) + '"></label>' +
@@ -208,6 +250,7 @@
     if (d.sp != null) { sposta(d.sp); return; }
     if (d.tutti) { tuttiColori = !tuttiColori; pannello(); return; }
     if (d.tab) { tab = d.tab; SP = null; pannello(); $('gg').querySelector('.g.on').scrollTop = 0; $('pan').scrollTop = 0; if (parte()) manda(parte()); centra(); return; }
+    if (d.sf) { sfFai(d.sf); return; }
     if (d.a) { fai(d.a.split(':')[0], +d.a.split(':')[1]); return; }
     var vai = 'su';
     if (d.st) { var s = window.SITO_STILI.filter(function (x) { return x.k === d.st; })[0]; S.colore = s.colore; S.car = s.carattere; }
@@ -235,8 +278,10 @@
     if (fuoco) { var e = document.querySelector(fuoco); e.focus({ preventScroll: true }); e.closest('.lv').scrollIntoView({ block: 'center' }); }
   }
 
+  document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && D && e.target.dataset && e.target.dataset.sfi) { e.preventDefault(); sfFai('+|' + e.target.dataset.sfi); } });
   var tt; document.addEventListener('input', function (ev) {
     var t = ev.target, d = t.dataset, q; if (!D) return;
+    if (d.sfi) { if (t.value.trim()) { sporco = true; stato(); } return; }
     if (d.pub) { L[d.pub].pubblico = t.checked; L[d.pub].toccato = true; pannello(); cambiato('lavori'); return; }
     if (d.pz) { q = d.pz.split(':'); var p = PZ[q[0]]; p[q[1]] = t.type === 'checkbox' ? t.checked : t.value; if (q[1] === 'testo') p.prezzo = window.prezzoLeggi(t.value); p.toccato = true; clearTimeout(tt); tt = setTimeout(function () { cambiato('prezzi'); }, 400); sporco = true; stato(); return; }
     if (d.vi) { q = d.vi.split(':'); VI[q[0]][q[1]] = t.value; VI[q[0]].toccato = true; clearTimeout(tt); tt = setTimeout(function () { cambiato('video'); }, 400); sporco = true; stato(); return; }
@@ -289,6 +334,8 @@
     if (male) { tab = 'prezzi'; pannello(); dico(String(male.voce || '').trim().length < 2 ? 'Scrivi che lavoro è, vicino al prezzo' : 'Scrivi il prezzo di «' + male.voce.trim() + '» solo coi numeri, per esempio 6000', true); punta('[data-pz="' + PZ.indexOf(male) + (String(male.voce || '').trim().length < 2 ? ':voce"]' : ':testo"]')); return; }
     male = VI.filter(function (v) { return !v.via && (v.nuovo || v.toccato) && !viBuono(v); })[0];
     if (male) { tab = 'video'; pannello(); dico('Questo link non va: copia quello di un video YouTube o Vimeo', true); punta('[data-vi="' + VI.indexOf(male) + ':video_url"]'); return; }
+    /* scritto ma senza premere «Aggiungi»: si aggiunge da solo */
+    for (var ks = [].map.call(document.querySelectorAll('[data-sfi]'), function (e) { return e.value.trim().length > 1 ? e.dataset.sfi : ''; }).filter(Boolean), kn = 0; kn < ks.length; kn++) if (sfFai('+|' + ks[kn]) === false) { tab = 'fare'; sfDisegna(''); centra(); return; }
     clearTimeout(tt); salvo = true; stato();
     try {
       /* prima i lavori: un «prima» si aggancia all'id vero della foto */
@@ -331,10 +378,11 @@
       if (window.SITO_COLORI[S.colore]) P.colore_header = window.SITO_COLORI[S.colore].c1;
       var agg = { personalizzazione: P };
       if (D._logo) agg.logo_url = D.logo_url;
+      if (D._fare) agg.sa_fare = window.SaFare.leggi(SF);
       if (nome && nome !== D._nome) agg.nome_attivita = nome;
       if (String(D.descrizione || '').trim() !== D._descr) agg.descrizione = String(D.descrizione || '').trim();
       await riga(sb.from('imprese').update(agg).eq('id', D.id).select('id'), 'il profilo');
-      D.personalizzazione = P; D._cop = D._cpos = D._logo = D._lpos = false; SP = null; D._nome = nome || D._nome; D._descr = String(D.descrizione || '').trim();
+      D.personalizzazione = P; D._cop = D._cpos = D._logo = D._lpos = D._fare = false; SP = null; D._nome = nome || D._nome; D._descr = String(D.descrizione || '').trim();
       LILLA = {}; sporco = false; dico(spenta() ? 'Salvato. La pagina è spenta: i clienti non la vedono' : D.is_test ? 'Salvato' : 'Fatto: la tua pagina è online'); segna('pubblicata');
     } catch (e) { dico(e.message || 'Non sono riuscito a salvare. Riprova.', true); }
     salvo = false; stato(); pannello(); manda();
@@ -384,6 +432,7 @@
     if (!r.data || !r.data.length) { fermo('Con questo account non c’è una scheda impresa.', '/iscriviti', 'Iscriviti gratis'); return; }
     D = r.data[0]; D._nome = String(D.nome_attivita || '').trim(); D._descr = String(D.descrizione || '').trim(); $('ind').href = '/' + (PAN[D.tipo] || PAN.impresa);
     var s = (D.personalizzazione || {}).scheda; S = s && typeof s === 'object' ? JSON.parse(JSON.stringify(s)) : {};
+    SF = window.SaFare.leggi(D.sa_fare); sfAperta = window.SaFare.cose(D)[0] || '';
     var f = await sb.from('lavori_foto').select('*').eq('owner_id', uid).order('ordine', { ascending: false }).order('created_at', { ascending: false });
     if (f.error) { fermo('Non riesco a caricare le tue foto. Controlla la connessione.', location.pathname, 'Riprova'); return; }
     L = f.data || [];   /* 22 dic 2026: anche le nascoste e le righe rimaste senza foto, cosi' si possono togliere */

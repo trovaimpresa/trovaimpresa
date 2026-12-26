@@ -136,3 +136,19 @@ button.ag{width:100%;background:#fff}
 .mv input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;font-size:0}.mv:focus-within,.mv:focus-visible{outline:3px solid #ff8800;outline-offset:2px}
 .mv .i{width:20px;height:20px}.mv.ok{background:#0a2a4d;color:#fff}.tr{font-size:17px;font-weight:700;color:#0a2a4d}.cm .av{font-size:17px;margin:12px 0 10px;color:#1f2d3d}
 .et2{display:block;font-size:21px;font-weight:800;color:#0a2a4d;margin-bottom:14px}
+
+/* 26 dic 2026 — «Cosa fai»: marche e lavori particolari */
+.tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
+.sfl{display:flex;flex-wrap:wrap;gap:9px}
+.sf{display:inline-flex;align-items:center;gap:7px;border:2px solid #c3cddb;border-radius:999px;background:#fff;color:#0a2a4d;min-height:46px;padding:7px 16px;font-size:17px;font-weight:700;text-align:left}
+.sf[aria-pressed=true]{background:#0a2a4d;border-color:#0a2a4d;color:#fff}
+.sf.piu{border-style:dashed;border-color:#0a2a4d}
+.sfa{display:flex;gap:9px;margin-top:12px}
+.sfa input{flex:1;min-width:0;border:2px solid #d6dde7;border-radius:12px;padding:10px 14px;font-size:17px;min-height:50px}
+.sfa button{flex:none;border:2px solid #0a2a4d;border-radius:12px;background:#fff;color:#0a2a4d;padding:7px 16px;font-size:17px;font-weight:800}
+.sfr{border:2px solid #d6dde7;border-radius:14px;margin-bottom:10px;overflow:hidden}.sfr.ap{border-color:#0a2a4d}
+.sft{display:flex;align-items:center;gap:12px;width:100%;border:0;background:#fff;color:#0a2a4d;min-height:58px;padding:10px 16px;font-size:18px;text-align:left}
+.sft span{flex:1;min-width:0}.sft b{display:block;font-weight:800}.sft i{display:block;font-style:normal;font-size:16px;color:#1f2d3d}
+.sfr .sfl{padding:4px 14px 0}.sfr .sfa{padding:0 14px 14px}
+.g[data-g=fare] h2{display:none}.g[data-g=fare] .et2:not(:first-of-type){margin-top:28px}
+@media(max-width:900px){.g[data-g=fare] .et2{font-size:19px;margin-bottom:10px}}
