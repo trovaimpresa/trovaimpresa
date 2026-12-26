@@ -25,3 +25,6 @@ Il gestionale (`chat-gestionale.mjs`) è escluso: lavoro a parte.
 - 22 dic 2026 sera: rifatto dopo lo spostamento di foto, prezzi, video e pagina accesa/spenta
   dentro «Modifica la tua pagina». `domande-pagina.json` = 12 domande in piu' (anche coi nomi
   vecchi delle card). In `risposte-dopo.json` ci sono 100 + 15 + 12.
+- 26 dic 2026: rifatto per la linguetta «Cosa fai» e il mestiere «Riparazione elettrodomestici».
+  `domande-fare.json` = 14 domande in piu' (rifatte dopo l'ultimo ritocco al manuale). In
+  `risposte-dopo.json` ci sono 100 + 15 + 12 + 14. «EURO» su 85 e 215 sono i prezzi del sito: giusti.

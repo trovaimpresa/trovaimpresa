@@ -19,7 +19,7 @@
     // ---- ARTIGIANI (parametro: mestiere) ----
     { p:A, q:'mestiere', v:'Coperture / Tetti', k:['tetto','tetti','copertura','coperture','tegole','piove dal tetto','infiltrazione dal tetto','grondaia','grondaie','lattoneria'] },
     { p:A, q:'mestiere', v:'Impermeabilizzazione', k:['impermeabilizzazione','impermeabilizzare','guaina','terrazzo che perde','infiltrazione','infiltrazioni','umidita','muffa'] },
-    { p:A, q:'mestiere', v:'Idraulica', k:['idraulico','idraulica','tubo','tubi','perdita acqua','perdita d acqua','scarico','scarichi','rubinetto','water','sanitari','wc','lavandino','doccia','boiler','scaldabagno'] },
+    { p:A, q:'mestiere', v:'Idraulica', k:['idraulico','idraulica','tubo','tubi','perdita acqua','perdita d acqua','scarico','scarichi','rubinetto','water','sanitari','wc','lavandino','doccia','boiler','scaldabagno','scarico lavatrice','attacco lavatrice'] },
     { p:A, q:'mestiere', v:'Climatizzazione / Caldaie', k:['caldaia','caldaie','condizionatore','condizionatori','climatizzatore','aria condizionata','pompa di calore','termosifoni','radiatori','riscaldamento','clima'] },
     { p:A, q:'mestiere', v:'Impianti elettrici', k:['elettricista','impianto elettrico','elettrico','presa','prese','interruttore','quadro elettrico','corto circuito','luci','illuminazione','cablaggio','manca la corrente','senza corrente','salta la corrente','salta il salvavita','niente luce','black out'] },
     { p:A, q:'mestiere', v:'Pittura e tinteggiatura', k:['imbianchino','imbiancare','pittura','pitturare','tinteggiatura','tinteggiare','verniciare','dipingere','pareti da pitturare'] },
@@ -37,6 +37,7 @@
     { p:A, q:'mestiere', v:'Marmi e pietre', k:['marmo','marmi','granito','pietra','davanzale','davanzali','soglia','top cucina'] },
     { p:A, q:'mestiere', v:'Fotovoltaico / Pannelli solari', k:['fotovoltaico','pannelli solari','pannello solare','solare','batteria accumulo'] },
     { p:A, q:'mestiere', v:'Antennista / Allarmi', k:['antenna','antennista','allarme','antifurto','videosorveglianza','telecamere','citofono','videocitofono'] },
+    { p:A, q:'mestiere', v:'Riparazione elettrodomestici', k:['elettrodomestici','elettrodomestico','riparazione elettrodomestici','lavatrice','lavatrici','lavastoviglie','asciugatrice','frigorifero','frigoriferi','frigo','congelatore','forno','piano cottura','piano a induzione','microonde'] },
     { p:A, q:'mestiere', v:'Cappotti termici / Isolamento', k:['cappotto','cappotto termico','isolamento','isolare','coibentazione'] },
     { p:A, q:'mestiere', v:'Intonacatore', k:['intonaco','intonacare','intonacatore','rasatura','stucco pareti'] },
     { p:A, q:'mestiere', v:'Stufe e camini', k:['stufa','stufe','camino','camini','pellet','termocamino','caminetto'] },
@@ -46,7 +47,7 @@
     { p:A, q:'mestiere', v:'Asfalti', k:['asfalto','asfaltatura','asfaltare','bitume'] },
     { p:A, q:'mestiere', v:'Carpentiere', k:['carpentiere','carpenteria','struttura in legno','travi'] },
     { p:A, q:'mestiere', v:'Frigorista / Celle frigorifere', k:['frigorista','cella frigorifera','celle frigorifere','banco frigo'] },
-    { p:A, q:'mestiere', v:'Edilizia / Muratura', k:['muratore','muratura','muro','muri','mattoni','tramezzo','opere murarie'] },
+    { p:A, q:'mestiere', v:'Edilizia / Muratura', k:['muratore','muratura','muro','muri','mattoni','tramezzo','opere murarie','forno a legna'] },
     { p:A, q:'mestiere', v:'Ristrutturazione completa', k:['ristrutturazione','ristrutturare','rifare casa','rifare il bagno','rifare bagno','rifare la cucina','rinnovare casa','ristrutturare appartamento'] },
 
     // ---- IMPRESE EDILI (parametro: mestiere) ----
@@ -193,6 +194,7 @@
       ['Cottimisti', I,'mestiere','Cottimisti']
     ]],
     ['Servizi per la casa', [
+      ['Riparazione elettrodomestici', A,'mestiere','Riparazione elettrodomestici'],
       ['Pulizie e disinfestazioni', A,'mestiere','Pulizie / Disinfestazioni'],
       ['Sgomberi e traslochi', A,'mestiere','Sgomberi / Traslochi'],
       ['Spurghi e canna fumaria', A,'mestiere','Spurghi / Spazzacamino']
@@ -258,6 +260,7 @@
       ['Climatizzazione / Caldaie','Climatizzazione / Caldaie'],
       ['Fotovoltaico / Pannelli solari','Fotovoltaico / Pannelli solari'],
       ['Antennista / Allarmi','Antennista / Allarmi'],
+      ['Riparazione elettrodomestici','Riparazione elettrodomestici'],
       ['Coperture / Tetti','Coperture / Tetti'],
       ['Cappotti termici / Isolamento','Cappotti termici / Isolamento'],
       ['Fabbro / Cancelli / Recinzioni','Fabbro / Cancelli / Recinzioni'],

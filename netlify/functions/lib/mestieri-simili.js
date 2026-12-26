@@ -4,7 +4,7 @@
    voto(): 0 = e' il suo mestiere · 1 = impresa edile che di solito lo fa · null = non c'entra. */
 const GRUPPI = [
   ['edile', /ristruttur|edilizia|muratur|murator|costruzion|manutenzione edif/],
-  ['elettrico', /elettric/], ['allarmi', /antenn|allarm/], ['solare', /fotovolt|solari/],
+  ['elettrico', /elettric/], ['allarmi', /antenn|allarm/], ['elettrodomestici', /elettrodomestic/], ['solare', /fotovolt|solari/],
   ['idraulico', /idraul/], ['clima', /climatizz|caldai|condizionator/],
   ['cappotto', /cappott|isolament|facciat/], ['pittura', /pittur|tinteggi|imbianc/],
   ['pavimenti', /paviment|piastrell|parquet/], ['tetti', /copertur|\btett[oi]\b|lattoner/],

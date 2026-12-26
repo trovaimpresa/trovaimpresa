@@ -38,7 +38,7 @@ const EUR_IN = 1.84, EUR_OUT = 9.2;   // € per milione di gettoni (Sonnet 5.5)
 export const TETTO_MESE = 300, TETTO_GIORNO = 15;
 export const FRASE_PREZZO = 'Il prezzo non te lo so dire: lo dà l\'impresa, dopo aver capito bene il lavoro. Intanto ti aiuto a scrivere la richiesta.';
 
-export const SCELTE_SCHEDA = ['Edilizia / Muratura', 'Ristrutturazione completa', 'Cartongesso', 'Pittura e tinteggiatura', 'Pavimenti e piastrelle', 'Falegnameria', 'Serramenti / Infissi', 'Idraulica', 'Impianti elettrici', 'Climatizzazione / Caldaie', 'Fotovoltaico / Pannelli solari', 'Antennista / Allarmi', 'Coperture / Tetti', 'Cappotti termici / Isolamento', 'Fabbro / Cancelli / Recinzioni', 'Marmi e pietre', 'Vetraio', 'Tende da sole / Zanzariere', 'Giardinaggio / Esterni', 'Spurghi / Spazzacamino', 'Pulizie / Disinfestazioni', 'Sgomberi / Traslochi'];
+export const SCELTE_SCHEDA = ['Edilizia / Muratura', 'Ristrutturazione completa', 'Cartongesso', 'Pittura e tinteggiatura', 'Pavimenti e piastrelle', 'Falegnameria', 'Serramenti / Infissi', 'Idraulica', 'Impianti elettrici', 'Climatizzazione / Caldaie', 'Fotovoltaico / Pannelli solari', 'Antennista / Allarmi', 'Riparazione elettrodomestici', 'Coperture / Tetti', 'Cappotti termici / Isolamento', 'Fabbro / Cancelli / Recinzioni', 'Marmi e pietre', 'Vetraio', 'Tende da sole / Zanzariere', 'Giardinaggio / Esterni', 'Spurghi / Spazzacamino', 'Pulizie / Disinfestazioni', 'Sgomberi / Traslochi'];
 /* pura: «scheda-449» → 449, altrimenti null */
 export function idScheda(sito) { const m = /^scheda-(\d{1,10})$/.exec(String(sito || '')); return m ? +m[1] : null; }
 

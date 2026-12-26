@@ -180,7 +180,7 @@ const FILE = { impresa: 'impresa', artigiano: 'artigiano', professionista: 'prof
     await p.context().close();
   }
   /* ---- 26 dic 2026: «Cosa fai», marche e lavori particolari (js/sa-fare.js) ---- */
-  const CASI = [['idraulico', 'artigiano', { mestiere: 'Idraulica', mestieri: ['Idraulica'] }], ['edile', 'impresa', { mestiere: 'Ristrutturazione', mestieri: ['Ristrutturazione', 'Pittura e tinteggiatura'] }], ['geometra', 'professionista', { mestiere: 'geometra', mestieri: ['geometra'] }]];
+  const CASI = [['idraulico', 'artigiano', { mestiere: 'Idraulica', mestieri: ['Idraulica'] }], ['edile', 'impresa', { mestiere: 'Ristrutturazione', mestieri: ['Ristrutturazione', 'Pittura e tinteggiatura'] }], ['geometra', 'professionista', { mestiere: 'geometra', mestieri: ['geometra'] }], ['lavatrici', 'artigiano', { mestiere: 'Riparazione elettrodomestici', mestieri: ['Riparazione elettrodomestici'] }]];
   for (const [nome, tipo, ex] of CASI) for (const w of [1440, 375]) {
     const t = 'cosa fai ' + nome + ' ' + w + ': ', p = await apri(br, w, dati(tipo, ex)); await p.goto(B + 'crea-profilo.html#fare'); await p.waitForSelector('.g.on .sf'); await p.waitForTimeout(2500); await foto1(p, `fare-${nome}-${w}`);
     if (!process.env.FOTO) {
@@ -189,7 +189,7 @@ const FILE = { impresa: 'impresa', artigiano: 'artigiano', professionista: 'prof
       ok(t + 'si apre qui', await p.locator('.g.on').getAttribute('data-g') === 'fare'); ok(t + 'pubblica spento', await p.locator('#pubblica').isDisabled());
       ok(t + 'di lato non scappa', await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)); ok(t + 'tasti >= 44', await p.evaluate(() => [...document.querySelectorAll('.g.on button')].every(e => e.offsetHeight >= 44)));
       ok(t + 'niente di vuoto nella scheda', !/Lavori particolari|Marche/.test(await sv()));
-      ok(t + 'marche solo a chi serve', await p.locator('.g.on .sfr').count() === (nome === 'idraulico' ? 5 : 0) && await p.locator('.g.on .piu[data-sf^="a|"]').count() === { idraulico: 11, edile: 16, geometra: 0 }[nome], await p.locator('.g.on .piu').count());
+      ok(t + 'marche solo a chi serve', await p.locator('.g.on .sfr').count() === ({ idraulico: 5, lavatrici: 1 }[nome] || 0) && await p.locator('.g.on .piu[data-sf^="a|"]').count() === { idraulico: 11, edile: 16, geometra: 0, lavatrici: 15 }[nome], await p.locator('.g.on .piu').count());
       if (nome === 'idraulico') {
         await sf('m|caldaie|Vaillant').click(); await sf('m|caldaie|Ariston').click(); await p.waitForTimeout(300); ok(t + 'due marche', await su('m|caldaie|Vaillant') && await su('m|caldaie|Ariston') && /Caldaie Vaillant, Ariston/.test(await sv()), await sv());
         await sf('m|caldaie|*').click(); ok(t + 'tutte spegne le altre', await su('m|caldaie|*') && !(await su('m|caldaie|Vaillant'))); await sf('m|caldaie|Baxi').click(); ok(t + 'una spegne tutte', await su('m|caldaie|Baxi') && !(await su('m|caldaie|*')));
@@ -203,7 +203,7 @@ const FILE = { impresa: 'impresa', artigiano: 'artigiano', professionista: 'prof
         await p.reload(); await p.waitForSelector('.g.on .sf'); await p.waitForTimeout(2500); ok(t + 'riaperta: c e tutto', await su('m|caldaie|Baxi') && await su('l|Presepi in muratura') && await p.locator('.g.on .sfr').count() === 6);
         await sf('m|caldaie|Baxi').click(); await sf('l|Ricerca perdite').click(); await p.locator('#pubblica').click(); await p.waitForTimeout(1500); ok(t + 'tolte', !JSON.stringify(await DB()).match(/Baxi|perdite/));
       } else {
-        const x = nome === 'edile' ? 'Muri a sassi' : 'Sanatorie difficili'; await sf('l|' + x).click(); await p.waitForTimeout(300); ok(t + 'lavoro in anteprima', (await sv()).includes('Lavori particolari ' + x), await sv());
+        const x = { edile: 'Muri a sassi', lavatrici: 'Lavastoviglie' }[nome] || 'Sanatorie difficili'; if (nome === 'lavatrici') ok(t + 'marche gia aperte', await sf('m|elettrodomestici|Bosch').count() === 1); await sf('l|' + x).click(); await p.waitForTimeout(300); ok(t + 'lavoro in anteprima', (await sv()).includes('Lavori particolari ' + x), await sv());
         if (nome === 'edile') { ok(t + 'vedi altri', await sf('t').count() === 1); await sf('t').click(); ok(t + 'elenco intero', await sf('l|Stucco veneziano').count() === 1 && await sf('t').count() === 0); }
         await p.locator('#pubblica').click(); await p.waitForTimeout(1500); ok(t + 'salvato', JSON.stringify(await DB()) === JSON.stringify({ marche: {}, lavori: [x] }), await DB());
       }

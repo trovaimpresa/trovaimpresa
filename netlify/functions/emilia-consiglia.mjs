@@ -69,6 +69,7 @@ export const SETTORI = {
   tetto:            { n: 'tetti', parole: ['Copertur', 'tetti'], pag: 'cerca-imprese.html' },
   facciata_cappotto:{ n: 'facciate e cappotti', parole: ['Facciat', 'Cappott', 'Isolamento'], pag: 'cerca-imprese.html' },
   fotovoltaico:     { n: 'fotovoltaico', parole: ['Fotovoltaic'], pag: 'cerca-artigiani.html' },
+  elettrodomestici: { n: 'riparazione di elettrodomestici', parole: ['elettrodomestic'], pag: 'cerca-artigiani.html' },
   fabbro:           { n: 'lavori da fabbro', parole: ['Fabbro'], pag: 'cerca-artigiani.html' },
   falegname:        { n: 'lavori da falegname', parole: ['Falegnam'], pag: 'cerca-artigiani.html' },
   giardino:         { n: 'giardini', parole: ['Giardin'], pag: 'cerca-artigiani.html' },
@@ -78,7 +79,7 @@ export const SETTORI = {
 /* 16 dic 2026 — PEZZO 4: la richiesta pronta. COPIE di due elenchi fissi:
    SCHEDA = #prev-categoria di profilo-impresa.html (= SCELTE_SCHEDA di emilia-star.mjs),
    FORUM = MESTIERI di js/forum.js. Se cambia lì, cambia qui. */
-export const SCHEDA = ['Edilizia / Muratura', 'Ristrutturazione completa', 'Cartongesso', 'Pittura e tinteggiatura', 'Pavimenti e piastrelle', 'Falegnameria', 'Serramenti / Infissi', 'Idraulica', 'Impianti elettrici', 'Climatizzazione / Caldaie', 'Fotovoltaico / Pannelli solari', 'Antennista / Allarmi', 'Coperture / Tetti', 'Cappotti termici / Isolamento', 'Fabbro / Cancelli / Recinzioni', 'Marmi e pietre', 'Vetraio', 'Tende da sole / Zanzariere', 'Giardinaggio / Esterni', 'Spurghi / Spazzacamino', 'Pulizie / Disinfestazioni', 'Sgomberi / Traslochi'];
+export const SCHEDA = ['Edilizia / Muratura', 'Ristrutturazione completa', 'Cartongesso', 'Pittura e tinteggiatura', 'Pavimenti e piastrelle', 'Falegnameria', 'Serramenti / Infissi', 'Idraulica', 'Impianti elettrici', 'Climatizzazione / Caldaie', 'Fotovoltaico / Pannelli solari', 'Antennista / Allarmi', 'Riparazione elettrodomestici', 'Coperture / Tetti', 'Cappotti termici / Isolamento', 'Fabbro / Cancelli / Recinzioni', 'Marmi e pietre', 'Vetraio', 'Tende da sole / Zanzariere', 'Giardinaggio / Esterni', 'Spurghi / Spazzacamino', 'Pulizie / Disinfestazioni', 'Sgomberi / Traslochi'];
 export const FORUM = ['Muratore', 'Impresa edile', 'Idraulico', 'Elettricista', 'Imbianchino', 'Piastrellista', 'Falegname', 'Fabbro', 'Carpentiere', 'Cartongessista', 'Serramentista', 'Geometra', 'Architetto'];
 
 /* le 106 città (stessa lista di ai-orienta.js) */

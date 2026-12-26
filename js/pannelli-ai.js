@@ -191,6 +191,7 @@ const EM_POSTI = {
   sitoweb:      { nome: 'Il tuo sito web', box: '#sw-vt' },
   gestionale:   { nome: 'Il tuo gestionale', url: '/gestionale-app.html' },
   prezzi:       { nome: 'I tuoi prezzi', url: '/crea-profilo.html#prezzi' },
+  fare:         { nome: 'Cosa fai', url: '/crea-profilo.html#fare' },
   anteprima:    { nome: 'Guarda la tua pagina', card: 'anteprima' },
   personalizza: { nome: 'Modifica la tua pagina', url: '/crea-profilo.html' },   /* nome vecchio: resta per le risposte gia' scritte */
   qr:           { nome: 'QR Code profilo', card: 'qr-profilo' },
