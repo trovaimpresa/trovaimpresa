@@ -76,6 +76,8 @@
       'html body .ma-due{display:contents}' +
       /* clienti accanto al logo, imprese spinta tutta a destra (prima di Facebook, Instagram e «Accedi ▾») */
       'html body .ma-imprese.ma-voce{margin-left:auto !important}' +
+      /* Emilia sta in basso a destra: con la tendina imprese aperta si nasconde, se no copre l'ultima riga */
+      'html body:has(.ma-imprese.ma-su) #ti-bolla,html body:has(.ma-imprese.ma-su) #ti-bolla-nome{visibility:hidden !important}' +
     '}' +
     /* telefono: i due pulsanti affiancati, la tendina si apre sotto, larga quanto il menu */
     '@media(max-width:1099px){' +
@@ -131,7 +133,9 @@
           var ingr = r.width / (parseFloat(getComputedStyle(tend).width) || r.width) || 1;
           tend.style.maxHeight = Math.max(240, window.innerHeight - 12 - r.top) / Math.max(1, ingr) + 'px';
         }
-        if (r.right > window.innerWidth - 8) tend.style.left = (window.innerWidth - 8 - r.right) + 'px';
+        /* senza la barra di scorrimento, se no il bordo destro ci finisce sotto */
+        var largo = document.documentElement.clientWidth - 8;
+        if (r.right > largo) tend.style.left = (largo - r.right) / Math.max(1, r.width / (parseFloat(getComputedStyle(tend).width) || r.width)) + 'px';
       }
     }
     function chiudi() { tend.hidden = true; box.classList.remove('ma-su'); t.setAttribute('aria-expanded', 'false'); }
