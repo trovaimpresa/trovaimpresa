@@ -41,6 +41,7 @@ function campi(tab, r) {
     token: r.token_cliente, conv: r.chat_conv || null,
     arrivata: r.arrivata_inviata_at, alternative: r.alternative_inviate_at,
     contatto: COME[r.contatto] || '',   /* 24 dic 2026: contatto preferito dal cliente */
+    stato: r.stato || '', visto_il: r.visto_il || null, via: r.via || '', app: r.appuntamento || null,   /* 26 dic 2026: l'appuntamento (lib/appuntamenti.js) */
     esito: r.esito || null,   /* 24 dic 2026: parlato / non_posso */
     radice: r.mandata_da || r.id, copia: !!r.mandata_da,   /* «Manda anche a questa» */
     /* dal sito Studio Web dell'impresa: sito.html scrive le due date nello stesso istante */
@@ -200,7 +201,7 @@ async function gruppo(sb, c) {
 }
 
 async function haRisposto(sb, c) {
-  if (c.risposta) return true;
+  if (c.risposta || (c.app && c.app.stato !== 'annullato')) return true;   /* proporre un giorno e' rispondere */
   if (!c.conv) return false;
   const { data } = await sb.from('chat_messaggi').select('id').eq('conversation_id', c.conv).eq('mittente', 'impresa').limit(1);
   return !!(data && data.length);

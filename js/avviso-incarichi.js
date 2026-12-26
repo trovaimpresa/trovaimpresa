@@ -69,22 +69,22 @@
     var id = idImpresa();
     if (!id || typeof sb === 'undefined') return;
     try {
-      var r = await sb.from('incarichi_richieste').select('id,stato,visto_il,risposta_at,created_at,esito,esito_il,non_posso_avviso_at,contatto,telefono').eq('professionista_id', id);
+      var r = await sb.from('incarichi_richieste').select('id,stato,visto_il,risposta_at,created_at,esito,esito_il,non_posso_avviso_at,contatto,telefono,appuntamento').eq('professionista_id', id);
       var m = {};
       ((r && r.data) || []).forEach(function (x) {
         m[String(x.id)] = { stato: x.stato, visto: !!x.visto_il, risposto: !!x.risposta_at,
-          quando: x.created_at, esito: x.esito, esitoIl: x.esito_il, avvisato: !!x.non_posso_avviso_at, contatto: x.contatto, telefono: x.telefono };
+          quando: x.created_at, esito: x.esito, esitoIl: x.esito_il, avvisato: !!x.non_posso_avviso_at, contatto: x.contatto, telefono: x.telefono, app: x.appuntamento };
       });
       /* 24 dic 2026 — quelle del suo sito web stanno in `preventivi`, e lo stato
          chiusa/preventivo in gest_dalsito (come imprese e artigiani) */
-      var p = await sb.from('preventivi_safe').select('id,visto_il,risposta_at,created_at,esito,esito_il,non_posso_avviso_at,contatto').eq('impresa_id', id);
+      var p = await sb.from('preventivi_safe').select('id,visto_il,risposta_at,created_at,esito,esito_il,non_posso_avviso_at,contatto,appuntamento,data_preferita').eq('impresa_id', id);
       var righeP = (p && p.data) || [];
       if (righeP.length) {
         var g = await sb.from('gest_dalsito').select('preventivo_id,stato').eq('user_id', impresaCorrente.user_id).in('preventivo_id', righeP.map(function (x) { return x.id; }));
         var gs = {}; ((g && g.data) || []).forEach(function (x) { gs[String(x.preventivo_id)] = x.stato; });
         righeP.forEach(function (x) {
           m[String(x.id)] = { stato: gs[String(x.id)] || '', visto: !!x.visto_il, risposto: !!x.risposta_at,
-            quando: x.created_at, esito: x.esito, esitoIl: x.esito_il, avvisato: !!x.non_posso_avviso_at, contatto: x.contatto };
+            quando: x.created_at, esito: x.esito, esitoIl: x.esito_il, avvisato: !!x.non_posso_avviso_at, contatto: x.contatto, app: x.appuntamento, preferita: x.data_preferita };
         });
       }
       statiRighe = m;
@@ -164,6 +164,13 @@
             headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + t }, body: JSON.stringify({ preventivo_id: Number(id) }) });
           return r.ok ? await r.json() : {};
         },
+      app: x.app, preferita: x.preferita, studio: true,   /* 26 dic 2026: js/appuntamento.js */
+      dopoApp: function (a) {
+        var nuova = !x.risposto || !!x.esito;
+        statiRighe[String(id)] = Object.assign(x, { app: a, visto: true, risposto: true, esito: null, esitoIl: null });
+        if (nuova && !card.querySelector('.ap-e:not(:empty)')) sistemaCard(card);
+        contaDaGuardare(); window.avvisoRichiesteRicontrolla();
+      },
       rispondi: rispondi, chiudi: function () { stato('chiusa'); }, riapri: function () { stato('vista'); },
       dopo: function (esito, j) {
         statiRighe[String(id)] = Object.assign(x, { visto: true, esito: esito, esitoIl: j.esito_il || null }, 'avvisato' in j ? { avvisato: j.avvisato } : {});

@@ -31,6 +31,8 @@ insert into incarichi_richieste(professionista_id,nome,email,token_cliente,chat_
     IO = f"set role authenticated; set app.u='{U1}'; "
     ok(sql(IO + "select token_cliente from incarichi_richieste")[1] == T, 'PRIMA il codice si leggeva (il banco vede il difetto)')
     s, e = sql(open(f'{R}/sql/2026-12-24-incarichi-codice-segreto.sql').read()); assert s, e
+    # 26 dic 2026: la colonna dell'appuntamento (sql/2026-12-26-appuntamento.sql, provato da tools/banco-appuntamento.sql)
+    s, e = sql('alter table incarichi_richieste add column appuntamento jsonb; ' + re.search(r'grant select \(appuntamento\) on public\.incarichi_richieste to authenticated;', open(f'{R}/sql/2026-12-26-appuntamento.sql').read()).group(0)); assert s, e
     for c in ['token_cliente', 'chat_conv', 'mandata_da', '*']: ok(not sql(IO + f"select {c} from incarichi_richieste")[0], 'non si legge: ' + c)
     ok(not sql(IO + f"select id from incarichi_richieste where token_cliente='{T}'")[0], 'nemmeno per tentativi'); ok(not sql(IO + "update incarichi_richieste set stato='x' returning token_cliente")[0], 'nemmeno di ritorno da una scrittura')
     ok(not sql("set role anon; select id from incarichi_richieste")[0], 'chi non è entrato non legge niente')

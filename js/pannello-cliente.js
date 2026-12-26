@@ -10,6 +10,7 @@
   var P = {
     tel: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>',
     msg: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>', piu: '<path d="M12 5v14M5 12h14"/>', si: '<path d="M20 6 9 17l-5-5"/>',
+    cal: '<rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 10h18M8 2.5v4M16 2.5v4"/>',
     camp: '<path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a2 2 0 0 0 3.4 0"/>'
   };
   function ico(k) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + P[k] + '</svg>'; }
@@ -124,7 +125,14 @@
     if (g !== giro) return;
     X.innerHTML = '<div class="tit"><h2>Le mie richieste</h2></div>' + (l.length ? l.map(function (r) {
       var fatto = r.risposta ? ['Ti ha risposto', 1] : r.esito === 'non_posso' ? ['Non può', 0] : r.esito ? ['Vi siete parlati', 1] : ['In attesa', 0];
-      return '<div class="r"><div class="d"><b>' + esc(r.nome || 'Richiesta') + '</b><span>' + esc(bello(r.lavoro)) + '</span><i>Mandata ' + esc(giorno(r.quando)) + '</i></div><span class="stato' + (fatto[1] ? ' ok' : '') + '">' + fatto[0] + '</span><div class="a"><a class="b v" href="/richiesta.html?t=' + encodeURIComponent(r.t) + '">Apri</a></div></div>';
+      /* 26 dic 2026 — l'appuntamento: `app` arriva solo se e' ancora in ballo */
+      var a = r.app, quando = '';
+      if (a) {
+        fatto = { proposto: ['Va bene il giorno?', 0], altro_giorno: ['Hai chiesto un altro giorno', 0], fissato: ['Appuntamento fissato', 1] }[a.stato];
+        if (a.stato !== 'altro_giorno') { var g = new Date(a.giorno + 'T12:00:00').toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' });
+          quando = '<div class="ap' + (fatto[1] ? ' ok' : '') + '">' + ico('cal') + '<div>' + esc(g.charAt(0).toUpperCase() + g.slice(1)) + ' <em>' + (a.ora.slice(0, 2) === '01' ? 'all\u2019' : 'alle ') + esc(a.ora.replace(/^0/, '')) + '</em></div></div>'; }
+      }
+      return '<div class="r"><div class="d"><b>' + esc(r.nome || 'Richiesta') + '</b><span>' + esc(bello(r.lavoro)) + '</span><i>Mandata ' + esc(giorno(r.quando)) + '</i>' + quando + '</div><span class="stato' + (fatto[1] ? ' ok' : '') + '">' + fatto[0] + '</span><div class="a"><a class="b' + (a && a.stato === 'proposto' ? '' : ' v') + '" href="/richiesta.html?t=' + encodeURIComponent(r.t) + '">' + (a && a.stato === 'proposto' ? 'Rispondi' : 'Apri') + '</a></div></div>';
     }).join('') : '<div class="no">Non hai ancora chiesto preventivi. Cerca chi ti serve e premi «Scrivi».</div>');
   }
 

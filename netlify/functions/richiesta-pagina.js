@@ -10,6 +10,7 @@
    dell'impresa: si parla solo da qui. */
 const { createClient } = require('@supabase/supabase-js');
 const giro = require('./lib/giro-richieste');
+const ap = require('./lib/appuntamenti');
 const haLink = require('./lib/niente-link');
 
 const H = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' };
@@ -42,7 +43,7 @@ exports.handler = async (event) => {
       } else if (c.risposta) {
         messaggi = [{ mittente: 'impresa', testo: c.risposta, created_at: c.risposta_at }];
       }
-      const risposto = !!c.risposta || messaggi.some(m => m.mittente === 'impresa');
+      const risposto = !!c.risposta || (!!c.app && c.app.stato !== 'annullato') || messaggi.some(m => m.mittente === 'impresa');
       /* 24 dic 2026 — a chi l'ha gia' mandata («Manda anche a questa»), e altre imprese da proporre */
       const gruppo = await giro.gruppo(sb, c);
       const mandate = await Promise.all(gruppo.map(async g => {
@@ -68,6 +69,8 @@ exports.handler = async (event) => {
         puoScrivere: !!c.email, pannello: await daInvitare(sb, c.email),
         puoAnnullare: !risposto && c.tab === 'preventivi',   /* 5 dic 2026: «Annulla la richiesta» (richiesta-annulla.js) */
         conNumero: !!c.telefono, professionista: c.tab === 'incarichi_richieste',
+        appuntamento: c.app && { stato: c.app.stato, giorno: c.app.giorno, ora: c.app.ora, dove: c.app.dove || '', vuole: c.app.vuole || null, da: c.app.da, vivo: ap.vivo(c.app) },   /* appuntamento.js */
+        indirizzo: [c.via, c.dove].filter(Boolean).join(', '), conVia: !!c.via, studio: ap.studioDi(c, imp),
         risposto, messaggi, altre, mandate, esito: risposto ? null : c.esito
       });
     }

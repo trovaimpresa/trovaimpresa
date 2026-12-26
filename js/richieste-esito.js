@@ -10,6 +10,7 @@
      esitoIl, avvisato, dalSito (arrivata dal sito dell'impresa: niente altre imprese),
      contatto ('telefono' | 'whatsapp' | 'email', come vuole essere contattato),
      recapiti() -> { telefono, email } (solo quando si tocca il tasto),
+     app, preferita, studio, dopoApp(app): l'appuntamento (js/appuntamento.js),
      rispondi(), emilia() (facoltativa), chiudi(), riapri(), dopo(esito, risposta) */
 (function () {
   if (window.richiestaEsito) return;
@@ -110,7 +111,18 @@
     var box = card.querySelector('.re-box'); card.insertBefore(r, box);
   }
 
-  function disegna(card, o) {
+  /* 26 dic 2026 — l'appuntamento: sotto i tre tasti se la richiesta e' da fare, sopra «Hai risposto» se c'e' gia' */
+  function appunt(card, box, o) {
+    if (!window.TiAppuntamento) return;
+    var q = document.createElement('div'); q.className = 're-app';
+    var tre = box.querySelector('.re-tre');
+    if (tre) tre.insertAdjacentElement('afterend', q); else if (window.TiAppuntamento.vivo(o.app)) box.insertBefore(q, box.firstChild); else { var r = box.querySelector('.re-riga'); r.insertAdjacentElement('afterend', q); }
+    window.TiAppuntamento.disegna(q, { client: o.client, tab: o.tab, id: o.id, nome: o.nome, app: o.app, preferita: o.preferita, studio: o.studio,
+      fermo: o.stato === 'chiusa' || o.stato === 'non_posso', dopo: function (a) { o.app = a; if (o.dopoApp) o.dopoApp(a); } });
+  }
+
+  function disegna(card, o) { stato(card, o); appunt(card, card.querySelector('.re-box'), o); }
+  function stato(card, o) {
     var box = card.querySelector('.re-box');
     if (!box) { box = document.createElement('div'); box.className = 're-box'; card.appendChild(box); box.addEventListener('click', function (e) { e.stopPropagation(); }); }
     come(card, o);

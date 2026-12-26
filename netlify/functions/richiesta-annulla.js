@@ -30,6 +30,7 @@ exports.handler = async (event) => {
     if (!riga) return out(404, { error: 'Richiesta non trovata: forse è già stata annullata.' });
 
     /* già risposto = la risposta c'e' scritta, oppure nella conversazione ha scritto l'impresa */
+    if (require('./lib/appuntamenti').vivo(c.app)) return out(409, { error: 'C’è un appuntamento: annulla prima quello.' });
     let risposto = !!(riga.risposta && String(riga.risposta).trim()) || riga.stato === 'risposto';
     if (!risposto && riga.chat_conv) {
       const { data: m } = await sb.from('chat_messaggi').select('id').eq('conversation_id', riga.chat_conv).eq('mittente', 'impresa').limit(1);

@@ -28,3 +28,6 @@ Il gestionale (`chat-gestionale.mjs`) è escluso: lavoro a parte.
 - 26 dic 2026: rifatto per la linguetta «Cosa fai» e il mestiere «Riparazione elettrodomestici».
   `domande-fare.json` = 14 domande in piu' (rifatte dopo l'ultimo ritocco al manuale). In
   `risposte-dopo.json` ci sono 100 + 15 + 12 + 14. «EURO» su 85 e 215 sono i prezzi del sito: giusti.
+- 26 dic 2026 sera: rifatto per «L'appuntamento» (manuale e riga «Appuntamenti coi clienti» in `lib/emilia-dati.js`).
+  `domande-appuntamento.json` = 9 domande in piu' (501-509). In `risposte-dopo.json` ci sono 100 + 15 + 12 + 14 + 9:
+  nessuna vuota; «TELEFONATA» sulla 43 e «EURO» su 75, 85 e 215 sono falsi allarmi.

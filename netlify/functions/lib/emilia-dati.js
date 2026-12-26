@@ -14,6 +14,7 @@
 //    UN posto solo, le stesse che usano le card del pannello.
 // =====================================================================
 
+const ap = require('./appuntamenti');
 const TEMPO = 3000;
 
 function conTempo(p, ms) {
@@ -51,12 +52,12 @@ async function datiPannello(supabase, impresaId) {
   const uid = i.user_id;
   const oggi = oggiRoma();
 
-  const [req, stato, prev, dalsito, rec, fotoTot, scad, sito, ctt] = await Promise.all([
+  const [req, stato, prev, dalsito, rec, fotoTot, scad, sito, ctt, app1, app2] = await Promise.all([
     prova(supabase.rpc('emilia_requisiti', { _id: impresaId })),
     prova(supabase.rpc('profilo_stato', { _id: impresaId })),
     prova(supabase.from('preventivi')
       .select('id, nome, tipo_lavoro, citta, created_at')
-      .eq('impresa_id', impresaId).is('risposta', null).is('esito', null)   /* 24 dic 2026: ne' «Ci ho parlato» ne' «Non posso» */
+      .eq('impresa_id', impresaId).is('risposta', null).is('risposta_at', null).is('esito', null)   /* 26 dic: risposta_at, chi ha scritto in chat o proposto un giorno ha risposto; 24 dic 2026: ne' «Ci ho parlato» ne' «Non posso» */
       .order('created_at', { ascending: false }).limit(40)),
     uid ? prova(supabase.from('gest_dalsito').select('preventivo_id, stato').eq('user_id', uid)) : null,
     prova(supabase.from('feedback_clienti')
@@ -79,7 +80,10 @@ async function datiPannello(supabase, impresaId) {
       .select('tipo, visitatore, created_at')
       .eq('impresa_id', impresaId)
       .gte('created_at', piuGiorni(oggi, -60) + 'T00:00:00Z')
-      .order('created_at', { ascending: false }).limit(200))
+      .order('created_at', { ascending: false }).limit(200)),
+    /* 26 dic 2026: gli appuntamenti coi clienti (lib/appuntamenti.js) */
+    prova(supabase.from('preventivi').select('nome, appuntamento').eq('impresa_id', impresaId).not('appuntamento', 'is', null).limit(60)),
+    prova(supabase.from('incarichi_richieste').select('nome, appuntamento').eq('professionista_id', impresaId).not('appuntamento', 'is', null).limit(60))
   ]);
 
   const righe = [];
@@ -96,6 +100,14 @@ async function datiPannello(supabase, impresaId) {
         aperte.slice(0, 3).map(p => `${pulisci(p.nome, 30) || 'un cliente'}, ${pulisci(p.tipo_lavoro, 50) || 'lavoro non scritto'}${p.citta ? ', ' + pulisci(p.citta, 30) : ''}, arrivata il ${dataIt(p.created_at)}`).join(' · ') + '.');
     }
   }
+
+  const apps = [].concat((app1 && app1.data) || [], (app2 && app2.data) || []).filter(x => ap.vivo(x.appuntamento))
+    .sort((a, b) => (a.appuntamento.giorno + a.appuntamento.ora < b.appuntamento.giorno + b.appuntamento.ora ? -1 : 1));
+  if (!apps.length && app1 && Array.isArray(app1.data)) righe.push('Appuntamenti coi clienti in programma: nessuno.');
+  if (apps.length) righe.push(`Appuntamenti coi clienti: ` + apps.slice(0, 5).map(x => {
+    const a = x.appuntamento, chi = pulisci(x.nome, 30) || 'un cliente';
+    return a.stato === 'fissato' ? `${chi}, FISSATO ${ap.quando(a)}` : a.stato === 'proposto' ? `${chi}, proposto ${ap.quando(a)}, il cliente non ha ancora risposto`
+      : `${chi} non può ${ap.dettoGiorno(a.giorno)} e preferisce ${ap.vuole(a.vuole)}: va scelta l'ora`; }).join(' · ') + '.');
 
   /* recensioni senza risposta */
   if (rec && Array.isArray(rec.data)) {

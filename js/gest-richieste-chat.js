@@ -124,6 +124,10 @@
         ${riga("Cosa hai scritto",r.risposta)}
         ${riga("Onorario indicato",r.onorario)}
         </div>`:""}
+        <div class="sh-b" id="ds-app-box" style="display:none">
+        <div class="sh-tit">${_dsStudio(r)?"Appuntamento":"Sopralluogo"}</div>
+        <div id="ds-app"></div>
+        </div>
         </div><div class="sh-col">
         <div class="sh-b">
         <div class="sh-tit">Cosa chiede</div>
@@ -163,6 +167,16 @@
       dsVoci(r).filter(v=>!v||v.action!=="ds-apri"));   /* «Vedi i contatti» qui dentro c'e' gia' */
     /* 26 dic 2026: quello che il cliente ha aggiunto dopo (js/richiesta-messaggi.js) */
     if(window.richiestaMessaggi)richiestaMessaggi(sb,r._inc?"incarichi_richieste":"preventivi",r.id,$("#ds-messaggi"),r.nome);
+    /* 26 dic 2026 — l'appuntamento (js/appuntamento.js, lo stesso dei pannelli) */
+    if(window.TiAppuntamento&&(TiAppuntamento.vivo(r.appuntamento)||(r._stato!=="chiusa"&&r._stato!=="non_posso"))){
+      $("#ds-app-box").style.display="";
+      TiAppuntamento.disegna($("#ds-app"),{client:sb,tab:r._inc?"incarichi_richieste":"preventivi",id:r.id,nome:String(r.nome||"").trim().split(/\s+/)[0],
+        app:r.appuntamento,preferita:r.data_preferita,studio:_dsStudio(r),dopo:function(a){
+          r.appuntamento=a; if(!r.risposta_at)r.risposta_at=new Date().toISOString(); r.esito=null;
+          if(["nuova","vista","parlato","non_posso"].includes(r._stato))r._stato="risposto";
+          rinfresca("dalsito");try{contaDalSito();}catch(e){}try{rinfresca("calendario");}catch(e){}
+        }});
+    }
     const _go=$("#ds-risp-go"); if(_go)_go.onclick=function(){dsRisposta(r);};
     const _sc=$("#ds-scrivi-go"); if(_sc)_sc.onclick=function(){dsScrivi(r);};
     document.querySelectorAll("[data-ds-doc]").forEach(b=>b.onclick=async function(){

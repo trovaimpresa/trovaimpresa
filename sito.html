@@ -1977,13 +1977,16 @@ function titoloDescr(D){
         mostra('<div class="ar-carta"><p style="margin:0 0 14px;font-size:18px">Questo sito non è della tua impresa.</p></div>', true);
         return;
       }
-      var r = await sc.from('preventivi_safe').select('id,nome,cognome,citta,tipo_lavoro,categoria_lavoro,data_preferita,note_aggiuntive,contatto')
-        .eq('impresa_id', D.impresa.id).not('data_preferita', 'is', null);
+      var r = await sc.from('preventivi_safe').select('id,nome,cognome,citta,tipo_lavoro,categoria_lavoro,data_preferita,note_aggiuntive,contatto,appuntamento')
+        .eq('impresa_id', D.impresa.id).or('data_preferita.not.is.null,appuntamento.not.is.null');
       if (r.error) { mostra('<div class="ar-carta"><p class="ar-msg">Non riesco a leggere le richieste. Chiudi e riapri.</p></div>', true); return; }
       if (window.__sitoTitolare) window.__sitoTitolare();
       try { var rs = await sc.rpc('mio_sito_statistiche', { _impresa: D.impresa.id, _giorni: 30 }); stat = rs && !rs.error ? rs.data : null; } catch (_) { stat = null; }
-      righe = (r.data || []).map(function (x) {
-        return { id: x.id, giorno: String(x.data_preferita).slice(0, 10), fascia: arFascia(x.note_aggiuntive),
+      righe = (r.data || []).filter(function (x) {   /* 26 dic 2026: con l'appuntamento (js/appuntamento.js) conta quello */
+        var a = x.appuntamento; return a ? a.stato === 'fissato' || (a.stato === 'proposto' && a.giorno >= arYmd(new Date())) : x.data_preferita;
+      }).map(function (x) {
+        var a = x.appuntamento;
+        return { id: x.id, giorno: a ? a.giorno : String(x.data_preferita).slice(0, 10), fascia: a ? String(a.ora).replace(/^0/, '') + (a.stato === 'proposto' ? ', da confermare' : '') : arFascia(x.note_aggiuntive),
           nome: [x.nome, x.cognome].filter(Boolean).join(' ') || 'Cliente', lavoro: x.tipo_lavoro || x.categoria_lavoro || '', citta: x.citta || '', contatto: x.contatto || '' };
       }).sort(function (a, b) { return a.giorno < b.giorno ? -1 : a.giorno > b.giorno ? 1 : 0; });
       disegna();

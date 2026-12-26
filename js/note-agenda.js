@@ -277,19 +277,24 @@
      Il cliente sceglie il giorno nel modulo di TrovaImpresa Studio Web («Voglio anche un
      sopralluogo») o della scheda pubblica: sta in preventivi.data_preferita.
      Sul calendario un pallino BLU (le note restano arancio), nell'elenco la
-     riga «Sopralluogo: Nome · mattina» con «Apri la richiesta» (apriModal).
+     riga «Sopralluogo chiesto: Nome · mattina» con «Apri la richiesta» (apriModal).
      Lo stesso nel Calendario del gestionale (calSopralluoghi). */
   async function caricaSopralluoghi() {
     var imp = (typeof impresaCorrente !== 'undefined') ? impresaCorrente : null;
     S.sopr = [];
     if (!imp || !imp.id) return;
     try {
-      var r = await sb.from('preventivi_safe').select('id,nome,cognome,data_preferita,note_aggiuntive')
-        .eq('impresa_id', imp.id).not('data_preferita', 'is', null);
-      S.sopr = ((r && r.data) || []).map(function (x) {
+      var prof = imp.tipo === 'professionista';
+      var r = await sb.from('preventivi_safe').select('id,nome,cognome,data_preferita,note_aggiuntive,appuntamento')
+        .eq('impresa_id', imp.id).or('data_preferita.not.is.null,appuntamento.not.is.null');
+      var L = (r && r.data) || [];
+      /* 26 dic 2026 — gli incarichi dei professionisti: solo con l'appuntamento */
+      if (prof) { var q = await sb.from('incarichi_richieste').select('id,nome,appuntamento').eq('professionista_id', imp.id).not('appuntamento', 'is', null); L = L.concat((q && q.data) || []); }
+      S.sopr = L.filter(function (x) { return !x.appuntamento || window.TiAppuntamento.calendario(x.appuntamento, '', prof); }).map(function (x) {
+        if (x.appuntamento) { var c = window.TiAppuntamento.calendario(x.appuntamento, [x.nome, x.cognome].filter(Boolean).join(' ') || 'cliente', prof); return { id: x.id, giorno: c.giorno, titolo: c.testo }; }
         var f = String(x.note_aggiuntive || '').match(/sopralluogo:\s*(mattina|pomeriggio)/i);
         return { id: x.id, giorno: String(x.data_preferita).slice(0, 10),
-          titolo: 'Sopralluogo: ' + ([x.nome, x.cognome].filter(Boolean).join(' ') || 'cliente') + (f ? ' \u00b7 ' + f[1].toLowerCase() : '') };
+          titolo: 'Sopralluogo chiesto: ' + ([x.nome, x.cognome].filter(Boolean).join(' ') || 'cliente') + (f ? ' \u00b7 ' + f[1].toLowerCase() : '') };
       });
     } catch (e) { S.sopr = []; }
   }
@@ -359,6 +364,12 @@
 
   function clicLista(e) {
     var so = e.target.closest && e.target.closest('[data-sopr]');
+    if (so && /-/.test(so.getAttribute('data-sopr'))) {   /* un incarico: non ha la finestra, si va alla sua scheda */
+      try { showSectionById('preventivi'); } catch (x) {}
+      var sch = document.getElementById('risp-' + so.getAttribute('data-sopr')); sch = sch && sch.closest('.prev-card');
+      if (sch) setTimeout(function () { sch.scrollIntoView({ block: 'center' }); }, 150);
+      return;
+    }
     if (so) { if (typeof apriModal === 'function') apriModal(Number(so.getAttribute('data-sopr')) || so.getAttribute('data-sopr')); return; }
     var b = e.target.closest('button'); if (!b) return;
     if (b.hasAttribute('data-mod')) return iniziaModifica(trova(b.getAttribute('data-mod')));

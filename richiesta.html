@@ -77,6 +77,18 @@
   .pann button:hover{background:#14603a}
   .pann button:disabled{opacity:.6;cursor:default}
   .pann button:focus-visible{outline:3px solid #ff8800;outline-offset:2px}
+  /* 26 dic 2026 — l'appuntamento (foto approvata da Alessio): netlify/functions/appuntamento.js */
+  .ap{border:2px solid #ff8800;background:#fff7ed;border-radius:14px;padding:20px;margin:0 0 20px;color:#0a2a4d}
+  .ap.ok{border-color:#1a7a48;background:#f1faf4}.ap.gr{border-color:#cfd9e5;background:#f8fafc}
+  .ap .so{font-size:18px;line-height:1.4}.ap .q{font-size:29px;font-weight:800;line-height:1.2;margin-top:6px}.ap .q:first-child{margin-top:0}
+  .ap label{display:block;font-size:18px;font-weight:700;margin-top:16px}
+  .ap input{display:block;width:100%;min-width:0;margin-top:6px;border:2px solid #b9c7d8;border-radius:12px;padding:14px;font:600 19px system-ui,sans-serif;color:#0a2a4d;background:#fff;min-height:58px}
+  .ap .due{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+  .ap button{font:inherit;font-size:19px;font-weight:800;min-height:58px;border-radius:12px;padding:12px 10px;border:2px solid #0a2a4d;background:#fff;color:#0a2a4d;width:100%;cursor:pointer}
+  .ap button:disabled{opacity:.6;cursor:default}.ap button:focus-visible,.ap input:focus-visible{outline:3px solid #ff8800;outline-offset:2px}
+  .ap button.si{background:#1a7a48;border-color:#1a7a48;color:#fff}.ap button.on{background:#0a2a4d;color:#fff}.ap button.a{background:#ff8800;border-color:#ff8800;color:#fff;margin-top:16px}.ap button.ro{background:#c0392b;border-color:#c0392b;color:#fff}
+  .ap button.lin{border:0;background:none;min-height:0;padding:12px 0 0;font-size:17px;text-decoration:underline}
+  @media(max-width:480px){.ap{padding:16px}.ap .q{font-size:26px}.ap .due button{font-size:18px;padding:12px 4px}}
   @media(max-width:480px){.riga{flex-direction:column;gap:2px}.riga .k{min-width:0;font-size:14px}.msg{max-width:92%}}
 </style>
 </head>
@@ -110,7 +122,9 @@
     document.getElementById('titolo').textContent='La tua richiesta a '+imp;
     document.getElementById('sotto').textContent=[r.lavoro, r.dove, r.quando ? new Date(r.quando).toLocaleDateString('it-IT',{day:'numeric',month:'long'}) : ''].filter(Boolean).join(' · ');
     var h='';
-    h+= d.risposto ? '<span class="stato ok">✅ '+esc(imp)+' ti ha risposto</span>'
+    var a=d.appuntamento;
+    if(a) h+='<div id="app"></div>';
+    if(!a || !a.vivo) h+= d.risposto ? '<span class="stato ok">✅ '+esc(imp)+' ti ha risposto</span>'
       : d.esito==='parlato' ? '<span class="stato ok">✅ '+esc(imp)+' ha segnato che vi siete sentiti</span>'
       : d.esito==='non_posso' ? '<span class="stato">'+esc(imp)+' non può seguire questo lavoro</span>'
       : '<span class="stato">⏳ Arrivata: in attesa di risposta</span>';
@@ -124,7 +138,7 @@
         var suo=m.mittente==='impresa';
         h+='<div class="msg '+(suo?'suo':'mio')+'">'+(suo?'<b>'+esc(imp)+'</b>\n':'')+esc(m.testo)+'<small>'+(suo?'':'Tu · ')+esc(quando(m.created_at))+'</small></div>';
       });
-    } else if(d.esito){
+    } else if(d.esito || a){
       h+='<div class="vuoto">Nessun messaggio scritto.</div>';
     } else {
       h+='<div class="vuoto">Ancora nessuna risposta. Quando '+esc(imp)+' ti risponde, ti arriva un’email.</div>';
@@ -139,6 +153,7 @@
     }
     h+='<p class="nota">'+(d.puoScrivere?esc(imp)+' riceve un’email quando scrivi. ':'')+'Per la tua sicurezza: TrovaImpresa non ti chiede mai soldi, password o codici. Il link di questa pagina è solo tuo.</p>';
     document.getElementById('corpo').innerHTML=h;
+    if(a) appuntamento(d);
     var b=document.getElementById('manda');
     if(b) b.onclick=manda;
     var pa=document.getElementById('pann');
@@ -149,6 +164,48 @@
     Array.prototype.forEach.call(document.querySelectorAll('.altra .anche'),function(x){ var box=x.closest('.altra');
       x.onclick=function(){ chiediManda(box,d); };
       if(chiesta && box.getAttribute('data-id')===chiesta){ chiediManda(box,d); box.scrollIntoView({block:'center'}); } });   /* dal pulsante dell'email: la domanda e' gia' aperta, a mandare e' lui */
+  }
+  /* 26 dic 2026 — L'APPUNTAMENTO: l'impresa propone giorno e ora, qui si dice «Va bene» o «Non posso».
+     ⛔ Le mosse partono solo dal tocco, mai aprendo la pagina. */
+  function giornoLungo(g){ var s=new Date(g+'T12:00:00').toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'}); return s.charAt(0).toUpperCase()+s.slice(1); }
+  function oraDetta(o){ return (o.slice(0,2)==='01'?'all\u2019':'alle ')+o.replace(/^0/,''); }
+  function appuntamento(d){
+    var box=document.getElementById('app'), a=d.appuntamento, imp=esc(d.impresa.nome), Q='<div class="q">'+esc(giornoLungo(a.giorno))+'<br>'+esc(oraDetta(a.ora))+'</div>', E='<div class="err" role="alert"></div>';
+    function su(s,fn){ var b=box.querySelector(s); if(b) b.onclick=fn; }
+    box.oninput=function(){ var e=box.querySelector('.err'); if(e) e.style.display='none'; };
+    function errore(t){ var e=box.querySelector('.err'); e.textContent=t; e.style.display='block'; }
+    function mossa(dati){
+      var bt=box.querySelectorAll('button'); bt.forEach(function(b){ b.disabled=true; }); box.querySelector('.err').style.display='none';
+      fetch('/.netlify/functions/appuntamento',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({t:t},dati))})
+        .then(function(r){ return r.json().catch(function(){return {};}).then(function(j){ if(!r.ok) throw new Error(j.error||'Non è partito. Riprova.'); return j; }); })
+        .then(function(){ carica('app'); })
+        .catch(function(x){ bt.forEach(function(b){ b.disabled=false; }); errore(/fetch|network|load failed/i.test(x.message)?'Non è partito. Controlla la rete e riprova.':x.message); });
+    }
+    function altro(){
+      var q='', oggi=new Date().toLocaleString('sv-SE',{timeZone:'Europe/Rome'}).slice(0,10);
+      box.innerHTML='<div class="ap"><div class="q">Quando va meglio?</div><label>Giorno<input type="date" id="ap-g" min="'+oggi+'"></label><div class="due"><button type="button" data-q="mattina" aria-pressed="false">Mattina</button><button type="button" data-q="pomeriggio" aria-pressed="false">Pomeriggio</button></div><button type="button" class="a">Manda a '+imp+'</button><button type="button" class="lin">Torna indietro</button>'+E+'</div>';
+      box.querySelectorAll('[data-q]').forEach(function(b){ b.onclick=function(){ q=b.getAttribute('data-q'); box.oninput(); box.querySelectorAll('[data-q]').forEach(function(x){ x.classList.toggle('on',x===b); x.setAttribute('aria-pressed',x===b); }); }; });
+      su('.a',function(){ var g=document.getElementById('ap-g').value; if(!g) return errore('Scegli il giorno.'); if(!q) return errore('Scegli mattina o pomeriggio.'); mossa({a:'altro',giorno:g,quando:q}); });
+      su('.lin',function(){ appuntamento(d); });
+    }
+    function annulla(){
+      box.innerHTML='<div class="ap gr"><div class="q">Vuoi annullare?</div><div class="so" style="margin-top:6px">Avvisiamo noi '+imp+'.</div><div class="due"><button type="button" class="ro">Sì, annulla</button><button type="button" class="no">No</button></div>'+E+'</div>';
+      su('.ro',function(){ mossa({a:'annulla'}); }); su('.no',function(){ appuntamento(d); });
+    }
+    if(a.vivo && a.stato==='proposto'){
+      box.innerHTML='<div class="ap"><div class="so"><b>'+imp+'</b> '+(d.studio?'ti propone un appuntamento':'può venire a vedere il lavoro')+'</div>'+Q+'<label>A che indirizzo?'+(d.studio?' <span style="font-weight:400">(se serve)</span>':'')+'<input id="ap-d" maxlength="200" autocomplete="street-address" placeholder="Via e numero"></label><div class="due"><button type="button" class="si">Va bene</button><button type="button" class="no">Non posso</button></div>'+E+'</div>';
+      document.getElementById('ap-d').value=a.dove||(d.conVia?d.indirizzo:'');
+      su('.si',function(){ var v=document.getElementById('ap-d').value.trim(); if(v.length<5&&!(d.studio&&!v)){ errore('Scrivi l\u2019indirizzo.'); document.getElementById('ap-d').focus(); return; } mossa({a:'va_bene',giorno:a.giorno,ora:a.ora,dove:v}); });
+      su('.no',altro);
+    } else if(a.vivo && a.stato==='fissato'){
+      box.innerHTML='<div class="ap ok"><div class="so"><b>Appuntamento fissato</b> con '+imp+'</div>'+Q+(a.dove?'<div class="so" style="margin-top:6px">'+esc(a.dove)+'</div>':'')+'<div class="due"><button type="button" class="sp">Sposta</button><button type="button" class="an">Annulla</button></div></div>';
+      su('.sp',altro); su('.an',annulla);
+    } else if(a.vivo){
+      box.innerHTML='<div class="ap gr"><div class="so">Hai chiesto un altro giorno</div><div class="q">'+esc(giornoLungo(a.vuole.giorno))+'<br>di '+esc(a.vuole.quando)+'</div><div class="so" style="margin-top:6px">'+imp+' sceglie l\u2019ora e ti arriva un\u2019email.</div><div class="due"><button type="button" class="sp">Cambia</button><button type="button" class="an">Annulla</button></div></div>';
+      su('.sp',altro); su('.an',annulla);
+    } else {
+      box.innerHTML='<div class="ap gr"><div class="so">'+(a.stato==='annullato'?'<b>Appuntamento annullato</b>':a.stato==='fissato'?'Appuntamento con '+imp:'<b>Il giorno proposto è passato</b>')+'</div><div class="so">'+esc(giornoLungo(a.giorno))+' '+esc(oraDetta(a.ora))+'</div></div>';
+    }
   }
   /* 24 dic 2026 — «MANDA ANCHE A QUESTA»: prima quelle a cui l'ha gia' mandata, poi le altre */
   var avviso='';
@@ -215,7 +272,7 @@
     if(!/^[0-9a-f-]{36}$/i.test(t)) return ko('Il collegamento non è completo. Riaprilo dall’email che ti abbiamo mandato.');
     fetch(API+'?t='+encodeURIComponent(t)+(chiesta?'&a='+chiesta:''),{cache:'no-store'}).then(function(r){
       return r.json().then(function(j){ if(!r.ok) throw new Error(j.error||'errore'); return j; });
-    }).then(function(d){ disegna(d); var e=dove==='altre'&&document.getElementById(dove); if(e) e.scrollIntoView({block:'start'}); }).catch(function(){ ko('Il collegamento non è valido, oppure la richiesta è stata cancellata.'); });
+    }).then(function(d){ disegna(d); var e=dove&&document.getElementById(dove); if(e) e.scrollIntoView({block:'start'}); }).catch(function(){ ko('Il collegamento non è valido, oppure la richiesta è stata cancellata.'); });
   }
   function manda(){
     var ta=document.getElementById('testo'), b=document.getElementById('manda'), e=document.getElementById('err');

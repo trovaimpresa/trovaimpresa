@@ -60,3 +60,10 @@ Risposte in `risposte-25dic-accetto.json`; le 100 rifatte lo stesso giorno: ness
 cifra da chiedere è quello che RESTA (Rossi: 3.300 − 1.000 = 2.300 €). Risposte in `risposte-25dic-acconto.json`
 (giro di 112 domande, tutte lette). Trovati in quel giro e corretti dopo: «scaduta da 10 giorni» contato dal giorno
 dell'emissione (17, 144) e i soldi a 30 giorni che contavano la fattura intera (64, `sql/2026-12-25-liquidita-resto.sql`).
+
+## L'appuntamento col cliente del sito (26 dic 2026)
+
+`domande-26dic-appuntamento.json` = altre 8 domande (147-154), da girare insieme alle altre. In `dati.mjs` ci sono un
+appuntamento fissato (Testa), uno da confermare (Vinci), uno da rifare (Poli), uno annullato (Gatti) e uno dello studio
+(Ricci), con giorni che si spostano con oggi. Emilia dice «fissato» solo se `stato` è fissato, e non propone né sposta lei.
+Risposte in `risposte-26dic-appuntamento.json`; rifatte tutte le 164, nessuna peggiorata per questo cambio.

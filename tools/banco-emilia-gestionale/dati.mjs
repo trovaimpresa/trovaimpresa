@@ -1,5 +1,6 @@
 // Dati FINTI di un'impresa edile realistica, per il banco di Emilia del gestionale.
 // Oggi del banco: 2026-12-21. Niente di questo è vero.
+const FRA = n => new Date(Date.now() + n * 864e5).toLocaleString('sv-SE', { timeZone: 'Europe/Rome' }).slice(0, 10);
 export const U = '11111111-1111-4111-8111-111111111111';
 export const ALTRO = '99999999-9999-4999-8999-999999999999';   // un altro iscritto: non deve MAI uscire
 export const M1 = 'a1a1a1a1-0000-4000-8000-000000000001';      // reparto «Edilizia»
@@ -177,11 +178,17 @@ export function tabelle() {
       /* 24 dic 2026 — i tre tasti: ci ha parlato, non può, aperta e senza risposta col contatto scelto */
       { id: 503, impresa_id: '900', nome: 'Sara Bruni', citta: 'Rieti', categoria_lavoro: 'Cartongesso', tipo_lavoro: 'Parete divisoria', descrizione: 'Parete in cartongesso per dividere il salone', mq: 12, piano: '1', note_aggiuntive: '', urgenza: 'media', budget: '', data_preferita: null, created_at: '2026-12-17T09:00:00Z', risposta_at: null, visto_il: '2026-12-17T12:00:00Z', esito: 'parlato', esito_il: '2026-12-18T15:00:00Z', contatto: 'telefono' },
       { id: 504, impresa_id: '900', nome: 'Dario Monti', citta: 'Terni', categoria_lavoro: 'Piscina', tipo_lavoro: 'Nuova', descrizione: 'Piscina interrata 8x4', mq: 32, piano: '', note_aggiuntive: '', urgenza: 'bassa', budget: '', data_preferita: null, created_at: '2026-12-16T09:00:00Z', risposta_at: null, visto_il: '2026-12-16T12:00:00Z', esito: 'non_posso', esito_il: '2026-12-16T12:05:00Z', contatto: 'email' },
-      { id: 505, impresa_id: '900', nome: 'Elena Fabi', citta: 'Rieti', categoria_lavoro: 'Pavimenti', tipo_lavoro: 'Posa gres', descrizione: 'Posa gres in cucina', mq: 14, piano: 'terra', note_aggiuntive: '', urgenza: 'alta', budget: '', data_preferita: null, created_at: '2026-12-20T09:00:00Z', risposta_at: null, visto_il: '2026-12-20T10:00:00Z', esito: null, esito_il: null, contatto: 'whatsapp' }
+      { id: 505, impresa_id: '900', nome: 'Elena Fabi', citta: 'Rieti', categoria_lavoro: 'Pavimenti', tipo_lavoro: 'Posa gres', descrizione: 'Posa gres in cucina', mq: 14, piano: 'terra', note_aggiuntive: '', urgenza: 'alta', budget: '', data_preferita: null, created_at: '2026-12-20T09:00:00Z', risposta_at: null, visto_il: '2026-12-20T10:00:00Z', esito: null, esito_il: null, contatto: 'whatsapp' },
+      /* 26 dic 2026 — l'appuntamento: fissato, da confermare, altro giorno, annullato. I giorni si spostano con oggi. */
+      ...[['Bruno Testa', 'Tetto', { stato: 'fissato', giorno: FRA(4), ora: '09:30', dove: 'Via Salaria 40, Rieti', da: 'cliente' }],
+        ['Carla Vinci', 'Cappotto', { stato: 'proposto', giorno: FRA(5), ora: '15:00', da: 'impresa' }],
+        ['Nadia Poli', 'Scala', { stato: 'altro_giorno', giorno: FRA(4), ora: '11:00', da: 'cliente', vuole: { giorno: FRA(8), quando: 'pomeriggio' } }],
+        ['Remo Gatti', 'Massetto', { stato: 'annullato', giorno: FRA(4), ora: '16:00', da: 'cliente' }]].map(([nome, lav, appuntamento], k) => ({ id: 506 + k, impresa_id: '900', nome, citta: 'Rieti', categoria_lavoro: lav, tipo_lavoro: lav, descrizione: lav + ' da rifare', mq: null, piano: '', note_aggiuntive: '', urgenza: 'media', budget: '', data_preferita: FRA(3), created_at: '2026-12-08T09:00:00Z', risposta_at: '2026-12-09T09:00:00Z', visto_il: '2026-12-08T12:00:00Z', esito: null, esito_il: null, contatto: null, appuntamento }))
     ],
     incarichi_richieste: [
       { id: '7a1c0000-0000-4000-8000-000000000001', professionista_id: '900', nome: 'Paola Neri', prestazione: 'Accatastamento', comune: 'Rieti', urgenza: 'media', note: 'Garage da accatastare', stato: 'nuova', onorario: null, created_at: '2026-12-18T09:00:00Z', risposta_at: null, visto_il: '2026-12-18T11:00:00Z', esito: 'parlato', esito_il: '2026-12-19T09:00:00Z', contatto: 'telefono' },
-      { id: '7a1c0000-0000-4000-8000-000000000002', professionista_id: '900', nome: 'Ivo Sarti', prestazione: 'CILA', comune: 'Rieti', urgenza: 'alta', note: 'CILA per rifare il bagno', stato: 'nuova', onorario: null, created_at: '2026-12-20T09:00:00Z', risposta_at: null, visto_il: '2026-12-20T11:00:00Z', esito: null, esito_il: null, contatto: 'whatsapp' }
+      { id: '7a1c0000-0000-4000-8000-000000000002', professionista_id: '900', nome: 'Ivo Sarti', prestazione: 'CILA', comune: 'Rieti', urgenza: 'alta', note: 'CILA per rifare il bagno', stato: 'nuova', onorario: null, created_at: '2026-12-20T09:00:00Z', risposta_at: null, visto_il: '2026-12-20T11:00:00Z', esito: null, esito_il: null, contatto: 'whatsapp' },
+      { id: '7a1c0000-0000-4000-8000-000000000003', professionista_id: '900', nome: 'Olga Ricci', prestazione: 'APE', comune: 'Rieti', urgenza: 'media', note: 'APE per vendere', stato: 'risposta_inviata', onorario: null, created_at: '2026-12-08T09:00:00Z', risposta_at: '2026-12-09T09:00:00Z', visto_il: '2026-12-08T11:00:00Z', esito: null, esito_il: null, contatto: null, appuntamento: { stato: 'fissato', giorno: FRA(4), ora: '10:15', dove: 'Via Cintia 3, Rieti', da: 'cliente' } }
     ],
     gest_chat_messaggi: [],
     ai_accounts: []

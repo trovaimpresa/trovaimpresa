@@ -963,18 +963,27 @@
     if(!mie||mie.error)return null;
     const ids=(mie.data||[]).map(x=>x.id);
     if(!ids.length)return [];
-    const [r,rs]=await Promise.all([
-      sb.from("preventivi").select("id,nome,cognome,data_preferita,note_aggiuntive,esito").in("impresa_id",ids).not("data_preferita","is",null),
-      sb.from("gest_dalsito").select("preventivo_id,stato").eq("user_id",sbUid)
+    const [r,rs,ri]=await Promise.all([
+      sb.from("preventivi").select("id,nome,cognome,data_preferita,note_aggiuntive,esito,appuntamento").in("impresa_id",ids).or("data_preferita.not.is.null,appuntamento.not.is.null"),
+      sb.from("gest_dalsito").select("preventivo_id,stato").eq("user_id",sbUid),
+      sb.from("incarichi_richieste").select("id,nome,appuntamento").in("professionista_id",ids).not("appuntamento","is",null)
     ]);
-    if(!r||r.error)return null;
+    if(!r||r.error||!ri||ri.error)return null;
+    /* 26 dic 2026 — L'APPUNTAMENTO (js/appuntamento.js): c'e' lui? Vale lui, e il giorno
+       chiesto dal cliente non si mostra piu'. Anche gli incarichi degli studi. */
+    const _app=(ri.data||[]).map(x=>Object.assign({_inc:true},x)).concat((r.data||[]).filter(x=>x.appuntamento)).map(x=>{
+      const st=!!x._inc||(typeof ruoloUtente!=="undefined"&&ruoloUtente==="professionista");
+      const c=window.TiAppuntamento&&TiAppuntamento.calendario(x.appuntamento,[x.nome,x.cognome].filter(Boolean).join(" ")||"cliente",st);
+      return c&&{id:x.id,data:c.giorno,fatta:false,_sopr:true,titolo:c.testo,_ora:c.ora,_pre:"",_lab:"",
+        _az:'data-action="cal-vai" data-tab="dalsito" data-azione="ds-apri" data-id="'+esc(String(x.id))+'"'};
+    }).filter(Boolean).sort((a,b)=>a._ora<b._ora?-1:1);
     const chiuse={};((rs&&rs.data)||[]).forEach(x=>{ if(x.stato==="chiusa")chiuse[String(x.preventivo_id)]=1; });
-    return (r.data||[]).filter(x=>!chiuse[String(x.id)]&&x.esito!=="non_posso").map(x=>{
+    return _app.concat((r.data||[]).filter(x=>x.data_preferita&&!x.appuntamento&&!chiuse[String(x.id)]&&x.esito!=="non_posso").map(x=>{
       const f=calFascia(x.note_aggiuntive);
       return {id:x.id,data:String(x.data_preferita).slice(0,10),fatta:false,_sopr:true,
-        titolo:"Sopralluogo: "+([x.nome,x.cognome].filter(Boolean).join(" ")||"cliente")+(f?" · "+f:""),
+        titolo:"Sopralluogo chiesto: "+([x.nome,x.cognome].filter(Boolean).join(" ")||"cliente")+(f?" · "+f:""),
         _pre:"",_lab:"",_az:'data-action="cal-vai" data-tab="dalsito" data-azione="ds-apri" data-id="'+esc(String(x.id))+'"'};
-    });
+    }));
   }
   /* «Sopralluogo: mattina» scritto dal modulo di TrovaImpresa Studio Web */
   function calFascia(t){ const m=String(t||"").match(/sopralluogo:\s*(mattina|pomeriggio)/i); return m?m[1].toLowerCase():""; }

@@ -43,7 +43,7 @@
       var r = await sb.from("gest_dalsito").select("preventivo_id,stato").eq("user_id", uid).in("preventivo_id", ids.map(Number));
       var m = {};
       ((r && r.data) || []).forEach(function (x) { m[String(x.preventivo_id)] = x.stato; });
-      var v = await sb.from("preventivi_safe").select("id,visto_il,risposta_at,created_at,descrizione,esito,esito_il,non_posso_avviso_at,contatto").in("id", ids.map(Number));
+      var v = await sb.from("preventivi_safe").select("id,visto_il,risposta_at,created_at,descrizione,esito,esito_il,non_posso_avviso_at,contatto,appuntamento,data_preferita").in("id", ids.map(Number));
       visti = {}; righe = {};
       ((v && v.data) || []).forEach(function (x) { if (x.visto_il) visti[String(x.id)] = true; righe[String(x.id)] = x; });
       return m;
@@ -94,6 +94,14 @@
       client: client(), tab: "preventivi", id: id, nome: nomeCard(card), stato: st, quando: x.created_at,
       esitoIl: x.esito_il, avvisato: !!x.non_posso_avviso_at, dalSito: /\(Richiesta arrivata dal /.test(x.descrizione || ""),
       contatto: x.contatto,
+      app: x.appuntamento, preferita: x.data_preferita,
+      /* proporre un giorno vale come risposta: via i tre tasti; l'email non partita la dice la carta, quindi non si ridisegna quella */
+      dopoApp: function (a) { var ora = new Date().toISOString(), nuova = !x.risposta_at || !!x.esito;
+        righe[String(id)] = Object.assign(x, { appuntamento: a, risposta_at: x.risposta_at || ora, esito: null, esito_il: null }); visti[String(id)] = true;
+        if (nuova && !card.querySelector(".ap-e:not(:empty)")) sistemaCard(card);
+        contaDaGuardare();
+        try { if (window.avvisoRichiesteRicontrolla) window.avvisoRichiesteRicontrolla(); } catch (e) {}
+      },
       recapiti: async function () {   /* il numero lo da' solo la function, alla sua impresa */
         var s = await client().auth.getSession();
         var r = await fetch("/.netlify/functions/contatto-preventivo", { method: "POST",

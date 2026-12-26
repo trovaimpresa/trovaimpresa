@@ -779,7 +779,7 @@
     if(!ids.length)return [];
     const [r1,r2]=await Promise.all([
       sb.from("preventivi")
-        .select("id,nome,cognome,citta,via,categoria_lavoro,tipo_lavoro,descrizione,data_preferita,urgenza,budget,foto,mq,piano,note_aggiuntive,risposta_at,visto_il,created_at,esito,contatto")
+        .select("id,nome,cognome,citta,via,categoria_lavoro,tipo_lavoro,descrizione,data_preferita,urgenza,budget,foto,mq,piano,note_aggiuntive,risposta_at,visto_il,created_at,esito,contatto,appuntamento")
         .in("impresa_id",ids)
         .order("created_at",{ascending:false}).limit(300),
       sb.from("gest_dalsito").select("preventivo_id,stato,preventivo_creato_id").eq("user_id",sbUid)
@@ -812,7 +812,7 @@
          Se la colonna manca si rilegge senza (paracadute). */
       const _q=c=>sb.from("incarichi_richieste").select(c)
         .in("professionista_id",ids).order("created_at",{ascending:false}).limit(300);
-      const _base="id,nome,email,telefono,prestazione,comune,urgenza,note,documenti,stato,risposta,onorario,risposta_at,visto_il,created_at,esito,contatto";
+      const _base="id,nome,email,telefono,prestazione,comune,urgenza,note,documenti,stato,risposta,onorario,risposta_at,visto_il,created_at,esito,contatto,appuntamento";
       let r=await _q(_base+",preventivo_creato_id");
       if(r.error)r=await _q(_base);
       if(r.error)return [];
@@ -823,7 +823,7 @@
         if(x.esito&&(st==="nuova"||st==="vista"))st=x.esito;
         return {id:String(x.id),_inc:true,nome:x.nome,citta:x.comune,categoria_lavoro:x.prestazione,
           descrizione:x.note,urgenza:x.urgenza,risposta_at:x.risposta_at,visto_il:x.visto_il,
-          created_at:x.created_at,email:x.email,telefono:x.telefono,contatto:x.contatto,
+          created_at:x.created_at,email:x.email,telefono:x.telefono,contatto:x.contatto,appuntamento:x.appuntamento,
           documenti:Array.isArray(x.documenti)?x.documenti:[],_stato:st,_prevId:x.preventivo_creato_id||null,
           risposta:x.risposta||"",onorario:x.onorario||""};
       });
@@ -883,6 +883,14 @@
     return v;
   }
 
+  /* 26 dic 2026 — l'appuntamento in una riga («Sopralluogo gio 7 gen, 9:30»), solo se e' ancora in ballo */
+  function _dsApp(r){
+    const a=r.appuntamento; if(!window.TiAppuntamento||!TiAppuntamento.vivo(a))return "";
+    const g=x=>new Date(x+"T12:00:00").toLocaleDateString("it-IT",{weekday:"short",day:"numeric",month:"short"});
+    if(a.stato==="altro_giorno")return "Chiede un altro giorno: "+g(a.vuole.giorno)+", "+a.vuole.quando;
+    return (_dsStudio(r)?"Appuntamento ":"Sopralluogo ")+(a.stato==="proposto"?"da confermare ":"")+g(a.giorno)+", "+String(a.ora).replace(/^0/,"");
+  }
+  const _dsStudio=r=>!!r._inc||(typeof ruoloUtente!=="undefined"&&ruoloUtente==="professionista");
   function dsCard(r){
     const st=_dsSt(r), q=quando(_dsData(r),{neutro:true});
     return schedaJob({
@@ -894,7 +902,8 @@
         esc(_dsCosa(r)),
         r.citta?esc(r.citta):null,
         r.urgenza?"Urgenza: "+esc(_dsUrg(r.urgenza)):null,
-        DS_COME[r.contatto]?"<b>Contatto preferito: "+DS_COME[r.contatto]+"</b>":null
+        DS_COME[r.contatto]?"<b>Contatto preferito: "+DS_COME[r.contatto]+"</b>":null,
+        _dsApp(r)?"<b>"+esc(_dsApp(r))+"</b>":null
       ],
       nota:r.descrizione?esc(r.descrizione):null,
       azioni:dsVoci(r)
@@ -942,7 +951,7 @@
           celle:[
             {h:q.testo,cls:q.classe},
             `<span class="lav-bar ${st.bar}" title="${st.lab}"></span><span class="c-nome">${esc(r.nome||"—")}</span>`,
-            esc(_dsCosa(r)),
+            esc(_dsCosa(r))+(_dsApp(r)?'<div style="font-weight:700;margin-top:2px">'+esc(_dsApp(r))+"</div>":""),
             esc(r.citta||"—"),
             DS_COME[r.contatto]?"<b>"+DS_COME[r.contatto]+"</b>":"—"
           ],

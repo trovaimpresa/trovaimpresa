@@ -13,6 +13,9 @@
 /js/app-tocco-avviso.js
   Cache-Control: public, max-age=31536000, immutable
 
+/js/appuntamento.js
+  Cache-Control: public, max-age=31536000, immutable
+
 /js/avvisi-squadra.js
   Cache-Control: public, max-age=31536000, immutable
 

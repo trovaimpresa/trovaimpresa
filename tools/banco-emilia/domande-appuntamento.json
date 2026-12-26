@@ -1,0 +1,47 @@
+[
+ {
+  "n": 501,
+  "dove": "P",
+  "testo": "come fisso il sopralluogo con un cliente"
+ },
+ {
+  "n": 502,
+  "dove": "P",
+  "testo": "ho proposto giovedì al cliente ma non risponde, è confermato?"
+ },
+ {
+  "n": 503,
+  "dove": "P",
+  "testo": "il cliente non può quel giorno, che faccio"
+ },
+ {
+  "n": 504,
+  "dove": "P",
+  "testo": "posso spostare un appuntamento già fissato?"
+ },
+ {
+  "n": 505,
+  "dove": "P",
+  "testo": "se annullo il sopralluogo il cliente lo sa?"
+ },
+ {
+  "n": 506,
+  "dove": "S",
+  "testo": "un'impresa mi ha proposto un giorno per il sopralluogo, dove rispondo?"
+ },
+ {
+  "n": 507,
+  "dove": "S",
+  "testo": "non posso il giorno che mi hanno dato, come lo cambio"
+ },
+ {
+  "n": 508,
+  "dove": "S",
+  "testo": "posso scegliere io l'ora del sopralluogo?"
+ },
+ {
+  "n": 509,
+  "dove": "P",
+  "testo": "che appuntamenti ho coi clienti?"
+ }
+]

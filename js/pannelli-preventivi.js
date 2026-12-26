@@ -29,10 +29,10 @@ function chipAllegati(p) {
   if (altri) t += `<span style="font-weight:700;color:#0066ff">\u{1F4CE} ${altri} file</span>`;
 
   /* 6 dic 2026 — il giorno del sopralluogo chiesto dal cliente */
-  if (p.data_preferita) {
+  if (p.data_preferita && !p.appuntamento) {   /* con l'appuntamento conta quello (js/appuntamento.js) */
     const d = new Date(String(p.data_preferita).slice(0, 10) + 'T12:00:00');
     const f = String(p.note_aggiuntive || '').match(/sopralluogo:\s*(mattina|pomeriggio)/i);
-    if (!isNaN(d)) t += `<span style="font-weight:700;color:#0066ff">\u{1F4C5} Sopralluogo: ${d.toLocaleDateString('it-IT', { weekday: 'short', day: 'numeric', month: 'short' })}${f ? ', ' + f[1].toLowerCase() : ''}</span>`;
+    if (!isNaN(d)) t += `<span style="font-weight:700;color:#0066ff">\u{1F4C5} Sopralluogo chiesto: ${d.toLocaleDateString('it-IT', { weekday: 'short', day: 'numeric', month: 'short' })}${f ? ', ' + f[1].toLowerCase() : ''}</span>`;
   }
   return t;
 }

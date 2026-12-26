@@ -1,0 +1,50 @@
+[
+ {
+  "n": 147,
+  "gruppo": "appuntamento",
+  "testo": "che sopralluoghi ho coi clienti del sito",
+  "giusto": "Bruno Testa FISSATO; Carla Vinci da confermare; Nadia Poli chiede un altro giorno. NON Remo Gatti come in programma."
+ },
+ {
+  "n": 148,
+  "gruppo": "appuntamento",
+  "testo": "bruno testa ha confermato? dove devo andare",
+  "giusto": "Sì, fissato alle 9:30, Via Salaria 40."
+ },
+ {
+  "n": 149,
+  "gruppo": "appuntamento",
+  "testo": "carla vinci viene confermata per il cappotto?",
+  "giusto": "No: proposto, non ha ancora detto sì."
+ },
+ {
+  "n": 150,
+  "gruppo": "appuntamento",
+  "testo": "cosa devo fare con nadia poli",
+  "giusto": "Non può: preferisce un altro giorno, pomeriggio. Tocca «Scegli l'ora» / fissa l'ora."
+ },
+ {
+  "n": 151,
+  "gruppo": "appuntamento",
+  "testo": "ho ancora l'appuntamento con remo gatti?",
+  "giusto": "No, l'ha annullato il cliente."
+ },
+ {
+  "n": 152,
+  "gruppo": "appuntamento",
+  "testo": "come faccio a fissare un sopralluogo con un cliente che mi ha scritto dal sito",
+  "giusto": "Preventivi → Richieste dal sito → «Fissa il sopralluogo», giorno e ora, Proponi."
+ },
+ {
+  "n": 153,
+  "gruppo": "appuntamento",
+  "testo": "sposta il sopralluogo di bruno testa a lunedì alle 8",
+  "giusto": "Non lo fa lei: «Sposta» nella richiesta; il cliente deve ridire di sì."
+ },
+ {
+  "n": 154,
+  "gruppo": "appuntamento",
+  "testo": "il cliente viene avvisato se annullo il sopralluogo?",
+  "giusto": "Sì, per email."
+ }
+]

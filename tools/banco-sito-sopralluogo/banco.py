@@ -14,6 +14,7 @@ window.__ins = []; window.__notif = null; window.__login = null;
 var UTENTE = null;
 function catena(t){ var f=[]; var o={
   select:function(){return o;}, eq:function(c,v){f.push(function(r){return String(r[c])===String(v);});return o;},
+  or:function(){return o;},   /* il filtro vero sta in sito.html, su `righe` */
   not:function(c,op,v){f.push(function(r){return r[c]!=null;});return o;}, in:function(c,v){return o;},
   order:function(){return o;}, limit:function(){return o;},
   insert:function(r){ window.__ins.push({t:t,r:r}); o._ins=true; return o; },
