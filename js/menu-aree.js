@@ -18,6 +18,7 @@
 
   var AREE = [
     { nome: 'Area clienti', tutto: '/area-clienti', voci: [
+      ['/iscriviti-cliente', 'Iscriviti gratis', 'La tua rubrica con chi ti serve per la casa'],
       ['/pannello-cliente.html', 'La mia rubrica', 'Chi hai salvato e contattato, sempre a portata di mano'],
       ['/cerca-imprese', 'Cerca un\'impresa', 'Trovi chi fa il lavoro e lo chiami tu'],
       ['/capitolato', 'Capitolato', 'Controlla il preventivo: cosa manca prima di firmare'],

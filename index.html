@@ -1568,63 +1568,42 @@ html.naz-scritta body :is(section.hcard,.ti-reel) *:not(a.o):not(.pb-btn):not(.p
         <div class="hero-inner">
 <div class="hero-banda">
 <!-- 20 dic 2026: tolto il logo ripetuto nella parte blu (c'e' gia' in alto): titolo e bottoni salgono --><style>.hb-sx .hero-logo,.hero-banda .hero-logo{display:none !important}@media(min-width:1100px){.hb-sx .hero-h1{margin-top:28px}}</style>
-<div class="hb-grid pt"><div class="hb-sx pt-testa"><h1 class="hero-h1">Tutta l'edilizia <span class="ar">italiana</span></h1><!-- 20 dic 2026 (Alex): le persone passate dal sito, prese dal database (funzione visite_totali,
+<div class="hb-grid">
+ <div class="hb-sx">
+  <img src="/img/trovaimpresa-logo-bianco.svg" alt="TrovaImpresa" class="hero-logo">
+  <h1 class="hero-h1">Tutta l'edilizia <span class="ar">italiana</span></h1>
+  <p class="hero-claim">Una vetrina per cercare l&rsquo;impresa che ti serve. Una vetrina per farti trovare dai clienti. E un gestionale con l&rsquo;AI per portare avanti i lavori.</p>
+  <h2 class="hero-h2">Imprese, artigiani, professionisti e negozi per la casa, in tutta Italia</h2>
+  <!-- 20 dic 2026: il terzo bottone porta al Capitolato (controllo gratis del preventivo); largo come i due sopra -->
+  <div style="display:inline-grid;max-width:100%">
+  <div class="hb-btns"><a class="o" href="#citta-scelta">Cerca un&rsquo;impresa gratis</a><a class="v" href="/#registrati">Sei un&rsquo;impresa? Iscriviti</a></div>
+  <div class="hb-btns" style="margin-top:12px"><a class="v hb-cap" href="/capitolato">Controlla il preventivo</a></div>
+  </div>
+  <style>.hb-cap{flex:1;text-align:center}@media(max-width:700px){.hb-cap{flex:0 0 auto}}</style>
+  <!-- 20 dic 2026 (Alex): le persone passate dal sito, prese dal database (funzione visite_totali,
        sql/2026-12-20-visite-totali.sql), uguale alla pagina Iscriviti. Se non risponde resta nascosto. -->
   <style>.visite{display:inline-flex;align-items:baseline;gap:12px;margin:18px 0 4px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:12px 24px}.visite[hidden]{display:none}.visite b{font-size:2.4rem;line-height:1;color:#ffd24a;font-weight:800}.visite span{font-size:1.1rem;color:#fff}@media(max-width:700px){.visite{flex-direction:column;align-items:center;gap:4px;padding:12px 20px}.visite b{font-size:2rem}.visite span{font-size:1rem;text-align:center}}</style>
   <div><div class="visite" id="visite" hidden><b id="visite-n"></b><span>visite su TrovaImpresa</span></div></div>
   <script>(function(){try{fetch('https://nacvrsgkyfavykxjxszu.supabase.co/rest/v1/rpc/visite_totali',{method:'POST',headers:{'apikey':'sb_publishable_TnPNRwYVQu3IlwY4GpZsUg_okv0sI0R','Content-Type':'application/json'},body:'{}'})
   .then(function(r){return r.ok?r.json():null}).then(function(n){n=Number(n);if(!(n>0))return;
   document.getElementById('visite-n').textContent=String(Math.floor(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'.');document.getElementById('visite').hidden=false}).catch(function(){})}catch(e){}})();</script>
-  </div>
-<!-- 26 dic 2026 — LE DUE PORTE (anteprima approvata da Alex): a sinistra il cliente, a destra chi lavora
-     nell'edilizia. Valgono per la home nazionale e per le pagine citta' (/?citta=Roma): e' la stessa pagina. -->
-<style id="porte-home">
-.pt-due{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin:18px 0 0;font-family:'DM Sans',-apple-system,'Segoe UI',sans-serif}
-.pt-c{display:flex;flex-direction:column;border-radius:16px;padding:22px 20px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.3);color:#fff;text-align:left}
-.pt-c.cl{background:#fff;color:#0a2a4d;border-color:#fff}
-.pt-c h2{font-size:27px;line-height:1.15;font-weight:800;margin:0 0 6px;color:inherit}
-.pt-c p{font-size:18px;line-height:1.35;font-weight:600;margin:0 0 14px;color:inherit}
-.pt-c ul{list-style:none;margin:0 0 20px;padding:0;display:grid;gap:9px}
-.pt-c li{display:flex;gap:10px;align-items:flex-start;font-size:18px;line-height:1.3;font-weight:600}
-.pt-c li svg{flex:none;width:24px;height:24px;color:#ff8800}
-.pt-c li a{color:inherit;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px;text-decoration-color:#ff8800}
-.pt-c li i{display:none;font-style:normal}
-.pt-b{margin-top:auto;display:grid;gap:10px}
-.pt-b a{display:block;text-align:center;border-radius:12px;padding:16px 14px;font-size:19px;font-weight:800;text-decoration:none;background:#ff8800;color:#fff;border:2px solid #ff8800}
-.pt-b a.v{background:transparent;color:inherit;border-color:currentColor}
-.hb-grid.pt{display:block !important}
-.pt-testa .visite{flex-direction:row !important;margin:0 !important;align-items:baseline !important}
-.pt .hb-fid{margin:22px 0 0 !important;padding:0 !important}.pt .hb-fid span{align-items:center}
-@media(min-width:1100px){
-.pt-c li i{display:inline}.pt-testa{display:flex;justify-content:space-between;align-items:center}
-.pt .hero-h1{margin-top:22px !important;margin-bottom:24px !important}
-.pt-due{grid-template-columns:1fr 1fr;gap:26px;margin:0}
-.pt-c{padding:32px 34px}.pt-c h2{font-size:40px}.pt-c p{font-size:23px;margin-bottom:20px}
-.pt-c li{font-size:22px}.pt-c li svg{width:28px;height:28px}.pt-c ul{gap:12px;margin-bottom:26px}
-.pt-b{grid-template-columns:1fr 1fr}.pt-b a{font-size:22px;padding:19px 12px}.pt-b a.solo{grid-column:1/-1}
-.pt .hb-fid{flex-direction:row !important;justify-content:space-between !important;align-items:center !important;margin-top:30px !important}.pt .hb-fid span{font-size:28px}
-}</style>
-<div class="pt-due">
-<div class="pt-c cl"><h2>Devo fare un lavoro</h2><p>Per chi ha una casa da sistemare</p>
-<ul><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>La rubrica della tua casa</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Chiedi preventivi<i> e vedi chi risponde</i></span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><a href="/capitolato">Controlla il preventivo<i> prima di firmare</i></a></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><a href="/blog">Guarda quanto costa<i> il tuo lavoro</i></a></li></ul>
-<div class="pt-b"><a href="/iscriviti-cliente" id="pt-rubrica">Crea la mia rubrica</a><a class="v" href="#citta-scelta">Cerca subito</a></div></div>
-<div class="pt-c"><h2>Lavoro nell&rsquo;edilizia</h2><p>Per imprese, artigiani e professionisti</p>
-<ul><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>La tua pagina<i>, dove i clienti ti trovano</i></span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>I contatti non si pagano</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Il gestionale<i> per preventivi e lavori</i></span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Il forum e gli annunci<i> di lavoro</i></span></li></ul>
-<div class="pt-b"><a class="v solo" href="/#registrati">Iscriviti gratis</a></div></div>
-</div>
-<script>/* chi ha gia' la rubrica la apre; nella pagina di una citta' l'iscrizione parte da quella citta' */
-(function(){try{var a=document.getElementById('pt-rubrica'),c=new URLSearchParams(location.search).get('citta');if(c)a.href='/iscriviti-cliente?citta='+encodeURIComponent(c);
-var t=JSON.parse(localStorage.getItem('sb-nacvrsgkyfavykxjxszu-auth-token')||'null');if(t&&t.user&&(t.user.user_metadata||{}).tipo==='cliente'){a.href='/pannello-cliente.html';a.textContent='Apri la mia rubrica'}}catch(e){}})();</script>
-<style>.hb-fid{--fid-ink:#fff;--fid-blu:#ff9a2e;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:18px;margin:12px 0 0;padding:0 0 0 19px;max-width:none}.hb-fid span{font-size:23px;line-height:1.2;gap:14px;font-weight:800;font-family:'DM Sans',-apple-system,'Segoe UI',sans-serif}.hb-fid svg{width:34px;height:34px;margin:0 3px}.hb-fid .ti-bandiera{width:40px;height:27px;border-radius:5px}@media(max-width:374px){.hb-fid span{font-size:20px}}@media(min-width:1100px){.hb-fid{gap:24px;margin-top:20px;padding-left:25px}.hb-fid span{font-size:34px}.hb-fid svg{width:44px;height:44px;margin:0 5px}.hb-fid .ti-bandiera{width:54px;height:36px}}</style>
+  <div class="hb-chk"><span>Gratis per i clienti</span><span>Nessun vincolo</span><span>Ti trovano i clienti della tua zona</span></div>
+  <!-- 20 dic 2026 (Alex): tolta la striscia bianca «Seguici»; Facebook e Instagram stanno qui, accanto alle app -->
+  <div class="hb-app-riga"><div class="hb-app" data-app-store></div>
+  <div class="hb-soc"><div class="hb-soc-t">Seguici</div><div class="hb-soc-i"><a href="https://www.facebook.com/profile.php?id=61575390415610" target="_blank" rel="noopener" aria-label="Facebook di TrovaImpresa" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#1877f2"/><path fill="#fff" d="M16.67 15.47l.53-3.47h-3.33V9.75c0-.95.47-1.88 1.96-1.88h1.51V4.92s-1.37-.23-2.68-.23c-2.74 0-4.53 1.66-4.53 4.67V12H6.07v3.47h3.06V24h3.74v-8.53z"/></svg></a><a href="https://www.instagram.com/trovaimpresa/" target="_blank" rel="noopener" aria-label="Instagram di TrovaImpresa" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="soc-igg-hb" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#f09433"/><stop offset=".3" stop-color="#e6683c"/><stop offset=".55" stop-color="#dc2743"/><stop offset=".78" stop-color="#cc2366"/><stop offset="1" stop-color="#bc1888"/></linearGradient></defs><rect width="24" height="24" rx="6.5" fill="url(#soc-igg-hb)"/><g fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><rect x="5.2" y="5.2" width="13.6" height="13.6" rx="4"/><circle cx="12" cy="12" r="3.2"/></g><circle cx="16.4" cy="7.6" r="1" fill="#fff"/></svg></a></div></div></div>
+  <style>.soc-sotto.soc-su{display:none !important}.hb-app-riga{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 16px}.hb-soc{display:flex;flex-direction:column;align-items:flex-start;gap:6px}.hb-soc-t{display:flex;align-items:center;height:28px;font-size:14px;font-weight:700;color:#fff;line-height:1.1}.hb-soc-i{display:flex;gap:10px}.hb-soc-i a{display:block;width:44px;height:44px;line-height:0}.hb-soc-i a:hover{transform:scale(1.08)}.hb-soc-i svg{width:44px;height:44px;display:block}</style>
+ </div>
+ <div class="hb-dx">
+  <div class="hb-step"><b class="n">1</b><div><strong>Scegli chi ti serve</strong><span>Artigiano, impresa edile o professionista.</span></div></div>
+  <div class="hb-step"><b class="n">2</b><div><strong>Scegli il lavoro e la citt&agrave;</strong><span>Indichi cosa ti serve e dove.</span></div></div>
+  <div class="hb-step"><b class="n">3</b><div><strong>Chiami tu l&rsquo;impresa</strong><span>Nessun intermediario, nessuna provvigione.</span></div></div>
+  <!-- 24 dic 2026 (Alex): «100% italiana» stava in fondo, sotto Emilia; ora qui a destra, grande -->
+  <style>.hb-fid{--fid-ink:#fff;--fid-blu:#ff9a2e;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:18px;margin:12px 0 0;padding:0 0 0 19px;max-width:none}.hb-fid span{font-size:23px;line-height:1.2;gap:14px;font-weight:800;font-family:'DM Sans',-apple-system,'Segoe UI',sans-serif}.hb-fid svg{width:34px;height:34px;margin:0 3px}.hb-fid .ti-bandiera{width:40px;height:27px;border-radius:5px}@media(max-width:374px){.hb-fid span{font-size:20px}}@media(min-width:1100px){.hb-fid{gap:24px;margin-top:20px;padding-left:25px}.hb-fid span{font-size:34px}.hb-fid svg{width:44px;height:44px;margin:0 5px}.hb-fid .ti-bandiera{width:54px;height:36px}}</style>
   <div class="ti-fiducia hb-fid">
    <span><b class="ti-bandiera" aria-hidden="true"></b>100% italiana</span>
    <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Tutti i comuni d&rsquo;Italia</span>
    <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>Assistenza in italiano</span>
   </div>
-<div style="margin-top:26px"><!-- 20 dic 2026 (Alex): tolta la striscia bianca «Seguici»; Facebook e Instagram stanno qui, accanto alle app -->
-  <div class="hb-app-riga"><div class="hb-app" data-app-store></div>
-  <div class="hb-soc"><div class="hb-soc-t">Seguici</div><div class="hb-soc-i"><a href="https://www.facebook.com/profile.php?id=61575390415610" target="_blank" rel="noopener" aria-label="Facebook di TrovaImpresa" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#1877f2"/><path fill="#fff" d="M16.67 15.47l.53-3.47h-3.33V9.75c0-.95.47-1.88 1.96-1.88h1.51V4.92s-1.37-.23-2.68-.23c-2.74 0-4.53 1.66-4.53 4.67V12H6.07v3.47h3.06V24h3.74v-8.53z"/></svg></a><a href="https://www.instagram.com/trovaimpresa/" target="_blank" rel="noopener" aria-label="Instagram di TrovaImpresa" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="soc-igg-hb" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#f09433"/><stop offset=".3" stop-color="#e6683c"/><stop offset=".55" stop-color="#dc2743"/><stop offset=".78" stop-color="#cc2366"/><stop offset="1" stop-color="#bc1888"/></linearGradient></defs><rect width="24" height="24" rx="6.5" fill="url(#soc-igg-hb)"/><g fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><rect x="5.2" y="5.2" width="13.6" height="13.6" rx="4"/><circle cx="12" cy="12" r="3.2"/></g><circle cx="16.4" cy="7.6" r="1" fill="#fff"/></svg></a></div></div></div>
-  <style>.soc-sotto.soc-su{display:none !important}.hb-app-riga{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 16px}.hb-soc{display:flex;flex-direction:column;align-items:flex-start;gap:6px}.hb-soc-t{display:flex;align-items:center;height:28px;font-size:14px;font-weight:700;color:#fff;line-height:1.1}.hb-soc-i{display:flex;gap:10px}.hb-soc-i a{display:block;width:44px;height:44px;line-height:0}.hb-soc-i a:hover{transform:scale(1.08)}.hb-soc-i svg{width:44px;height:44px;display:block}</style>
  </div>
 </div>
 </div>
