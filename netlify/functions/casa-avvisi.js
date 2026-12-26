@@ -1,5 +1,6 @@
 // «LA MIA CASA» — gli avvisi delle scadenze (26 dicembre 2026)
 // Ogni mattina, tre giri (8-10 d'inverno, 9-11 d'estate). 30 giorni prima, 7 giorni prima, il giorno prima.
+// I documenti (s.documento, sql/2026-12-26-cliente-documenti.sql) anche 90 giorni prima: per loro niente «casa» e niente «chi chiamare».
 // casa_avvisi_prendi() da' le scadenze e le segna SUBITO (niente doppioni anche con due giri insieme);
 // se l'email non parte, casa_avvisi_lascia() le rimette e ci riprova il giro dopo.
 // Il telefono suona solo dopo che l'email e' partita (o se il cliente l'ha spenta).
@@ -14,18 +15,21 @@ const MESI = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'lug
 function il(iso) { const [a, m, g] = String(iso).split('-').map(Number); return (g === 8 || g === 11 ? 'l’' : 'il ') + g + ' ' + MESI[m - 1] + ' ' + a; }
 function fra(n) { return n <= 0 ? 'oggi' : n === 1 ? 'domani' : 'fra ' + n + ' giorni'; }
 
+// «scadenze della tua casa», «documenti che scadono», o tutti e due insieme
+function gruppo(l) { const n = l.filter(s => s.documento).length; return n === 0 ? 'scadenze della tua casa' : n === l.length ? 'documenti che scadono' : 'scadenze'; }
+
 function mail(nome, l) {
-  const una = l.length === 1;
+  const una = l.length === 1, g = gruppo(l);
   const corpo = '<table role="presentation" width="100%" cellpadding="0" cellspacing="0">' + l.map(s =>
     '<tr><td style="padding:0 0 10px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="border:2px solid #0a2a4d;border-radius:12px;padding:16px">' +
     '<div style="font-size:20px;font-weight:800;color:#0a2a4d">' + esc(s.titolo) + '</div>' +
-    '<div style="font-size:17px;color:#25384d;margin-top:4px">Entro ' + il(s.data) + ', <b>' + fra(s.mancano) + '</b></div>' +
+    '<div style="font-size:17px;color:#25384d;margin-top:4px">' + (s.documento ? 'Scade ' : 'Entro ') + il(s.data) + ', <b>' + fra(s.mancano) + '</b></div>' +
     (s.chi ? '<div style="font-size:16px;margin-top:8px;color:#25384d">Dalla tua rubrica: <a href="' + SITO + '/profilo-impresa?id=' + Number(s.chi.id) + '" style="font-weight:700;color:#0a2a4d">' + esc(s.chi.nome) + '</a></div>' : '') +
     '</td></tr></table></td></tr>').join('') + '</table>';
   return {
-    oggetto: una ? l[0].titolo + ': ' + fra(l[0].mancano) : l.length + ' scadenze della tua casa',
+    oggetto: una ? l[0].titolo + (l[0].documento ? ': scade ' : ': ') + fra(l[0].mancano) : l.length + ' ' + g,
     html: mailAvvisi({
-      titolo: una ? 'Una scadenza della tua casa' : 'Le scadenze della tua casa',
+      titolo: una ? (l[0].documento ? 'Un documento che scade' : 'Una scadenza della tua casa') : g === 'documenti che scadono' ? 'I documenti che scadono' : g === 'scadenze' ? 'Le tue scadenze' : 'Le scadenze della tua casa',
       sub: (nome ? 'Ciao ' + esc(nome) + ', c' : 'C') + 'i avevi chiesto di ricordartelo.',
       corpo, cta: { url: SITO + PAGINA, testo: 'Apri La mia casa &rarr;' },
       sotto: 'Ricevi questa email perché hai messo queste scadenze in «La mia casa». Per spegnerle apri La mia casa e premi «Spegni le email».'
@@ -33,7 +37,7 @@ function mail(nome, l) {
   };
 }
 function avviso(l) {
-  return { titolo: l.length === 1 ? l[0].titolo : l.length + ' scadenze della tua casa', testo: l.length === 1 ? 'Entro ' + il(l[0].data) + ', ' + fra(l[0].mancano) + '. Tocca per vedere chi chiamare.' : l.map(s => s.titolo).join(' · ').slice(0, 180),
+  return { titolo: l.length === 1 ? l[0].titolo : l.length + ' ' + gruppo(l), testo: l.length === 1 ? (l[0].documento ? 'Scade ' : 'Entro ') + il(l[0].data) + ', ' + fra(l[0].mancano) + (l[0].documento ? '.' : '. Tocca per vedere chi chiamare.') : l.map(s => s.titolo).join(' · ').slice(0, 180),
     url: PAGINA, tag: 'casa', icona: '/img/app/trovaimpresa-192.png', ttl: 43200 };
 }
 

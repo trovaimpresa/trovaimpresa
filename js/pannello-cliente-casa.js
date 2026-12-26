@@ -1,6 +1,6 @@
 /* js/pannello-cliente-casa.js — 26 dic 2026: «La mia casa» nel pannello del cliente.
    Scadenze · Lavori fatti · La casa. Si carica PRIMA di js/pannello-cliente.js, che le passa gli attrezzi (P).
-   Dati: solo le funzioni cliente_* di sql/2026-12-26-cliente-casa.sql (guardano chi e' entrato).
+   Dati: solo le funzioni cliente_* di sql/2026-12-26-cliente-casa.sql (guardano chi e' entrato); i documenti in sql/2026-12-26-cliente-documenti.sql.
    ⛔ I tempi non li inventiamo: la caldaia ha «ogni quanto» scelto dal cliente, le altre la data la mette lui. */
 (function () {
   'use strict';
@@ -11,6 +11,7 @@
     tetto: '<path d="M2 13 12 4l10 9M6 10v10h12V10"/>',
     solare: '<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',
     cancello: '<path d="M4 21V7M20 21V7M4 10c5-4 11-4 16 0M4 18h16M8 9v9M12 8v10M16 9v9"/>',
+    documento: '<rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="11" r="2"/><path d="M5 16a3 3 0 0 1 6 0M14 10h5M14 14h4"/>',
     altra: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
     pdf: '<path d="M14 2H6v20h12V6z"/><path d="M14 2v4h4M9 13h6M9 17h4"/>',
     casa: '<path d="M3 11 12 3l9 8"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/>',
@@ -28,10 +29,10 @@
   function mancano(s) { return Math.round((dt(s) - oggi()) / 864e5); }
   function bella(s) { var d = dt(s), x = { day: 'numeric', month: 'long' }; if (d.getFullYear() !== oggi().getFullYear() && Math.abs(mancano(s)) > 180) x.year = 'numeric'; return d.toLocaleDateString('it-IT', x); }
   function il(s) { var g = dt(s).getDate(); return (g === 8 || g === 11 ? 'l\u2019' : 'il ') + bella(s); }
-  function quando(s) {
+  function quando(s, doc) {
     var n = mancano(s);
     if (n < 0) return '<span class="tardi">Scaduto ' + il(s) + '</span>';
-    return '<span>Entro ' + il(s) + (n === 0 ? ', oggi' : n === 1 ? ', domani' : n <= 60 ? ', fra ' + n + ' giorni' : '') + '</span>';
+    return '<span>' + (doc ? 'Scade ' : 'Entro ') + il(s) + (n === 0 ? ', oggi' : n === 1 ? ', domani' : n <= 60 ? ', fra ' + n + ' giorni' : '') + '</span>';
   }
   function euro(n) { return Number(n).toLocaleString('it-IT', { minimumFractionDigits: Number(n) % 1 ? 2 : 0, maximumFractionDigits: 2, useGrouping: 'always' }) + ' €'; }
   function testa(k) {
@@ -64,7 +65,8 @@
     if (!D.casa) return scheda();
     X(testa('casa') + D.scadenze.map(function (s) {
       var chi = s.chi, n = chi ? String(chi.telefono || '').replace(/[^\d+]/g, '') : '', sotto = [], tasti = '';
-      if (s.data) {
+      if (s.documento) tasti = '<button type="button" class="b v" data-v="casa-documento=rinnovato:' + s.id + '">' + ico('si') + 'Rinnovato</button>';
+      else if (s.data) {
         if (chi) {
           sotto.push('Dalla tua rubrica: ' + e(chi.nome));
           tasti = (n.length > 5 ? '<a class="b" data-chiama="' + Number(chi.id) + '" href="tel:' + e(n) + '">' + ico('tel') + 'Chiama</a>' : '') + P.scrivi(chi);
@@ -72,13 +74,13 @@
         tasti += '<button type="button" class="b v' + (n.length > 5 ? ' int' : '') + '" data-v="casa-lavoro=fatto:' + s.id + '">' + ico('si') + 'Fatto</button>';
       } else tasti = '<button type="button" class="b v" data-v="casa-scadenza=' + s.id + '">Scegli la data</button>';
       if (!s.data && s.chiave === 'caldaia' && !s.ogni) sotto.push('Chiedi al tecnico ogni quanto va controllata');
-      return '<div class="r" data-sc="' + s.id + '"><div class="t">' + ico(s.chiave || 'altra') + '</div><div class="d"><b>' + e(s.titolo) + '</b>' + (s.data ? quando(s.data) : '<span>Quando te lo ricordiamo?</span>') +
-        (sotto.length || s.data ? '<i>' + sotto.join('') + (s.data ? '<button type="button" data-v="casa-scadenza=' + s.id + '" aria-label="Cambia: ' + e(s.titolo) + '"' + (sotto.length ? '' : ' style="padding-left:0"') + '>Cambia</button>' : '') + '</i>' : '') + '</div><div class="a">' + tasti + '</div></div>';
-    }).join('') + '<div class="giu"><button type="button" class="b v" data-v="casa-scadenza=nuova">' + ico('piu') + 'Aggiungi una scadenza</button></div><div class="av blu" id="c-avvisi"></div>');
+      return '<div class="r" data-sc="' + s.id + '"><div class="t">' + ico(s.documento ? 'documento' : s.chiave || 'altra') + '</div><div class="d"><b>' + e(s.titolo) + '</b>' + (s.data ? quando(s.data, s.documento) : '<span>Quando te lo ricordiamo?</span>') +
+        (sotto.length || s.data ? '<i>' + sotto.join('') + (s.data ? '<button type="button" data-v="casa-' + (s.documento ? 'documento=' : 'scadenza=') + s.id + '" aria-label="Cambia: ' + e(s.titolo) + '"' + (sotto.length ? '' : ' style="padding-left:0"') + '>Cambia</button>' : '') + '</i>' : '') + '</div><div class="a">' + tasti + '</div></div>';
+    }).join('') + '<div class="giu fila"><button type="button" class="b v" data-v="casa-scadenza=nuova">' + ico('piu') + 'Aggiungi una scadenza</button><button type="button" class="b v" data-v="casa-documento=nuovo">' + ico('documento') + 'Aggiungi un documento</button></div><div class="av blu" id="c-avvisi"></div>');
     avvisi();
   }
   function scadenza(id) {
-    var nuova = id === 'nuova', s = nuova ? {} : trova(D.scadenze, id); if (!s) return P.vai('casa');
+    var nuova = id === 'nuova', s = nuova ? {} : trova(D.scadenze, id); if (!s || s.documento) return P.vai('casa');
     X('<div class="tit"><h2>' + (nuova ? 'Aggiungi una scadenza' : e(s.titolo)) + '</h2><button type="button" class="ind" data-v="casa">Torna alle scadenze</button></div><form class="cx" id="c-f">' +
       (s.chiave ? '' : '<label>Cosa ti ricordiamo?<input id="c-tit" maxlength="80" autocomplete="off" value="' + e(s.titolo || '') + '"></label>') +
       '<label>Quando?<input id="c-data" type="date" min="' + iso(oggi()) + '" value="' + e(s.data || '') + '"></label>' +
@@ -91,6 +93,36 @@
       b.disabled = true;
       try { if (!await P.rpc('cliente_scadenza_salva', { _id: nuova ? null : s.id, _titolo: s.chiave ? null : $('c-tit').value, _data: d, _ogni: Number(preso('ogni')) || null })) throw 0; P.vai('casa'); }
       catch (er) { b.disabled = false; di(perche(er), 1); }
+    };
+    if ($('c-via')) $('c-via').onclick = async function () {
+      this.disabled = true;
+      try { if (!await P.rpc('cliente_scadenza_togli', { _id: s.id })) throw 0; P.vai('casa'); } catch (er) { this.disabled = false; di(perche(er), 1); }
+    };
+  }
+
+  /* ---------- I DOCUMENTI: solo la data. ⛔ Mai il numero, mai la foto ---------- */
+  var DOCUMENTI = [['identita', 'Carta d\u2019identità'], ['patente', 'Patente'], ['passaporto', 'Passaporto'], ['sanitaria', 'Tessera sanitaria'], ['altro', 'Altro']];
+  function documento(cosa) {
+    var rin = cosa.indexOf('rinnovato:') === 0, nuovo = cosa === 'nuovo', s = nuovo ? {} : trova(D.scadenze, rin ? cosa.slice(10) : cosa); if (!s || (!nuovo && !s.documento)) return P.vai('casa');
+    X('<div class="tit"><h2>' + (nuovo ? 'Aggiungi un documento' : e(s.titolo)) + '</h2><button type="button" class="ind" data-v="casa">Torna alle scadenze</button></div><form class="cx" id="c-f">' +
+      (rin ? '' : scelta('documento', 'Quale documento?', DOCUMENTI, s.documento) + '<div id="c-altro"></div><label>Di chi è? (se vuoi)<input id="c-di" maxlength="40" autocomplete="off" placeholder="Es. Anna" value="' + e(s.di_chi || '') + '"></label>') +
+      '<label>' + (rin ? 'Quando scade quello nuovo?' : 'Quando scade?') + '<input id="c-data" type="date" min="' + iso(oggi()) + '" value="' + (rin ? '' : e(s.data || '')) + '"></label>' +
+      (rin ? '' : '<p class="noid">Basta la data: niente numero e niente foto.</p>') +
+      '<div class="fila"><button class="b" type="submit">Salva</button>' + (nuovo || rin ? '' : '<button type="button" class="b via" id="c-via">Togli</button>') + '</div><p class="esito" id="c-esito" role="status"></p></form>');
+    var base = s.documento === 'altro' ? (s.di_chi ? s.titolo.slice(0, -(' di ' + s.di_chi).length) : s.titolo) : '';
+    function altro() {
+      var z = $('c-altro'), si = preso('documento') === 'altro'; if (!z || si === !!$('c-tit')) return;
+      z.innerHTML = si ? '<label>Come si chiama?<input id="c-tit" maxlength="30" autocomplete="off" placeholder="Es. Patentino" value="' + e(base) + '"></label>' : '';
+    }
+    if (!rin) { altro(); P.X.querySelector('[data-scelta="documento"]').addEventListener('click', function () { setTimeout(altro, 0); }); }
+    $('c-f').onsubmit = async function (ev) {
+      ev.preventDefault(); var b = this.querySelector('[type=submit]'), d = $('c-data').value,
+        v = rin ? { _documento: s.documento, _nome: base, _di_chi: s.di_chi || null } : { _documento: preso('documento'), _nome: $('c-tit') ? $('c-tit').value : '', _di_chi: $('c-di').value.trim() || null };
+      if (!v._documento) return di('Scegli quale documento.', 1);
+      if (v._documento === 'altro' && v._nome.trim().length < 2) return di('Scrivi come si chiama.', 1);
+      if (!d) return di('Scegli la data.', 1);
+      v._id = nuovo ? null : s.id; v._data = d; b.disabled = true;
+      try { if (!await P.rpc('cliente_documento_salva', v)) throw 0; P.vai('casa'); } catch (er) { b.disabled = false; di(perche(er), 1); }
     };
     if ($('c-via')) $('c-via').onclick = async function () {
       this.disabled = true;
@@ -367,7 +399,7 @@
     apri: function (h) {
       if (h === 'casa-file') return leggiFile(file);
       if (h.indexOf('casa-file=') === 0) return leggiFile(function () { unFile(h.slice(10)); });
-      leggi(h === 'casa-lavori' ? lavori : h === 'casa-scheda' ? scheda : h.indexOf('casa-lavoro=') === 0 ? function () { lavoro(h.slice(12)); } : h.indexOf('casa-scadenza=') === 0 ? function () { scadenza(h.slice(14)); } : scadenze);
+      leggi(h === 'casa-lavori' ? lavori : h === 'casa-scheda' ? scheda : h.indexOf('casa-lavoro=') === 0 ? function () { lavoro(h.slice(12)); } : h.indexOf('casa-documento=') === 0 ? function () { documento(h.slice(15)); } : h.indexOf('casa-scadenza=') === 0 ? function () { scadenza(h.slice(14)); } : scadenze);
     }
   };
 })();

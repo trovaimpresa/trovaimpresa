@@ -1,5 +1,5 @@
 -- Base LOCALE (Postgres sul computer di prova, mai Supabase) per tools/banco-pannello-cliente.py.
--- Preparazione: createdb ti; psql -d ti -f questo file; poi i due sql del 2026-12-26 (clienti-rubrica, cliente-casa, cliente-file).
+-- Preparazione: createdb ti; psql -d ti -f questo file; poi i due sql del 2026-12-26 (clienti-rubrica, cliente-casa, cliente-documenti, cliente-file).
 do $$ begin create role anon; exception when duplicate_object then null; end $$;
 do $$ begin create role authenticated; exception when duplicate_object then null; end $$;
 do $$ begin create role service_role bypassrls; exception when duplicate_object then null; end $$;
