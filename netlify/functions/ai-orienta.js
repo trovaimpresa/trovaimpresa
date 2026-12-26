@@ -45,6 +45,8 @@ const { nonSo, registraNonSo, difetto, registraDifetto } = require('./lib/emilia
 const AIUTO_PAGINE = {
   forum: ['/forum', 'Vai al Forum Edilizia'],
   iscriviti: ['/iscriviti.html', 'Iscriviti gratis'],
+  /* 26 dic 2026: il cliente ha la SUA iscrizione (la rubrica): 'iscriviti' e' solo per chi lavora nell'edilizia */
+  iscriviti_cliente: ['/iscriviti-cliente', 'Iscriviti come cliente'],
   accedi: ['/login-impresa.html', 'Accedi'],
   lavoro: ['/lavoro-edilizia', 'Vai a Lavoro Edilizia'],
   offerte: ['/offerte-lavoro.html', 'Vedi le offerte di lavoro'],
@@ -306,7 +308,7 @@ exports.handler = async function (event) {
       .map(r => r.replace(/[ \t]+/g, ' ').trim()).filter(Boolean).slice(0, 7).join('\n').slice(0, 800);
     /* 16 dic: sugli avvisi il link porta alla pagina giusta, gia' sul riquadro */
     const lk = (CHIEDE_AVVISO.test(testo) && (!uscita.link || uscita.link === 'cerca'))
-      ? rispostaAvvisi(testo, cittaNelTesto(testo)).link : linkAiuto(uscita.link);
+      ? rispostaAvvisi(testo, cittaNelTesto(testo)).link : linkAiuto(uscita.link === 'iscriviti' && /rubrica|area clienti/i.test(aiuto) ? 'iscriviti_cliente' : uscita.link);
     return json(200, { categoria: null, pagina: null, aiuto: aiuto, link: lk });
   }
   /* 16 dic 2026: chi chiede di essere avvisato non va sulle 4 categorie */
