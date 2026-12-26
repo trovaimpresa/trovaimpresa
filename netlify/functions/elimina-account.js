@@ -192,6 +192,21 @@ exports.handler = async function(event) {
     const { data: cliente, error: errCliente } = await supabaseAdmin
       .from('clienti').select('user_id').eq('user_id', user.id).maybeSingle();
     if (errCliente) console.error('[elimina-account] lettura clienti:', errCliente.message);
+    // 26 dic 2026 — LE FOTO E I PDF DI «LA MIA CASA»: la cascata toglie le righe, NON i file nel
+    // deposito. Si tolgono qui, PRIMA dell'account: se non ci si riesce ci si ferma, perche' «abbiamo
+    // cancellato i tuoi dati» deve essere vero. (Se la lettura di `clienti` e' fallita si prova lo stesso.)
+    if (cliente || errCliente) {
+      const dep = supabaseAdmin.storage.from('casa-cliente');
+      let resta = true;
+      for (let giro = 0; giro < 5 && resta; giro++) {
+        const { data: lista, error: errLista } = await dep.list(user.id, { limit: 1000 });
+        if (errLista) { console.error('[elimina-account] foto della casa, elenco:', errLista.message); break; }
+        if (!lista.length) { resta = false; break; }
+        const { error: errFile } = await dep.remove(lista.map(function (f) { return user.id + '/' + f.name; }));
+        if (errFile) { console.error('[elimina-account] foto della casa non cancellate:', errFile.message); break; }
+      }
+      if (resta) return { statusCode: 500, headers: corsHeaders, body: JSON.stringify({ error: 'Non riesco a cancellare adesso. Riprova fra poco.' }) };
+    }
     if (cliente && user.email) {
       const { error: errAvvisi } = await supabaseAdmin
         .from('avvisi_clienti').delete().eq('email', user.email.toLowerCase());

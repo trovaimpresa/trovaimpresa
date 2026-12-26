@@ -145,7 +145,7 @@
     X.innerHTML = '<div class="tit"><h2>Il mio account</h2></div>' +
       '<form class="cx" id="f-dati"><h3>I miei dati</h3><div class="due"><label>Nome<input id="a-nome" maxlength="80" autocomplete="given-name" value="' + esc(io.nome) + '"></label><label>Città<input id="a-citta" maxlength="80" list="comuni" autocomplete="off" value="' + esc(io.citta) + '"></label></div><datalist id="comuni"></datalist><p>Email: <b>' + esc(utente.email) + '</b></p><button class="b" type="submit">Salva</button><p class="esito" role="status"></p></form>' +
       '<form class="cx" id="f-pw"><h3>Cambia password</h3><label>Password nuova<input id="a-pw" type="password" autocomplete="new-password" placeholder="Almeno 8 caratteri"></label><button class="b" type="submit">Cambia</button><p class="esito" role="status"></p></form>' +
-      '<div class="cx" id="f-via"><h3>Elimina il mio account</h3><p>Cancelliamo rubrica, la tua casa, avvisi e dati. Non si torna indietro.</p><button class="b via" type="button" id="via-1">Elimina il mio account</button><p class="esito no" role="alert"></p></div>';
+      '<div class="cx" id="f-via"><h3>Elimina il mio account</h3><p>Cancelliamo rubrica, la tua casa con foto e PDF, avvisi e dati. Non si torna indietro.</p><button class="b via" type="button" id="via-1">Elimina il mio account</button><p class="esito no" role="alert"></p></div>';
     $('comuni').innerHTML = ComuneDalTesto.elenco().map(function (c) { return '<option value="' + esc(c) + '">'; }).join('');
     function di(f, t, no) { var e = f.querySelector('.esito'); e.textContent = t; e.className = 'esito' + (no ? ' no' : ''); }
     $('f-dati').onsubmit = async function (ev) {
@@ -165,7 +165,7 @@
     };
     $('via-1').onclick = function () {
       var b = $('f-via');
-      b.innerHTML = '<h3>Sei sicuro?</h3><p>Cancelliamo rubrica, la tua casa, avvisi e dati. Non si torna indietro.</p><div class="fila"><button class="b via" type="button" id="via-2">Sì, elimina tutto</button><button class="b v" type="button" id="via-no">No, resto</button></div><p class="esito no" role="alert"></p>';
+      b.innerHTML = '<h3>Sei sicuro?</h3><p>Cancelliamo rubrica, la tua casa con foto e PDF, avvisi e dati. Non si torna indietro.</p><div class="fila"><button class="b via" type="button" id="via-2">Sì, elimina tutto</button><button class="b v" type="button" id="via-no">No, resto</button></div><p class="esito no" role="alert"></p>';
       $('via-no').onclick = account; $('via-no').focus();
       $('via-2').onclick = async function () {
         this.disabled = true; this.textContent = 'Un attimo\u2026';
@@ -183,6 +183,7 @@
 
   /* ---------- muoversi ---------- */
   LaMiaCasa.parti({ X: X, esc: esc, rpc: rpc, tondo: tondo, mestiere: mestiere, scrivi: scrivi, guasto: guasto, vai: function (h) { vai(h); }, dove: qui, io: function () { return io; },
+    deposito: function (n) { return sb.storage.from(n); },
     gettone: async function () { return (await sb.auth.getSession()).data.session.access_token; } });
   function qui() { return decodeURIComponent(location.hash.slice(1) || 'rubrica'); }
   var VISTE = { rubrica: rubrica, richieste: richieste, avvisi: avvisi, account: account };

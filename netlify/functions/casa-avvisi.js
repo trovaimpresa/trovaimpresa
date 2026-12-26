@@ -37,6 +37,18 @@ function avviso(l) {
     url: PAGINA, tag: 'casa', icona: '/img/app/trovaimpresa-192.png', ttl: 43200 };
 }
 
+/* «Foto e PDF» (sql/2026-12-26-cliente-file.sql): via i file rimasti senza padrone o caricati a meta', dopo un giorno.
+   Se non riesce, gli avvisi sono gia' partiti: ci riprova il giro dopo. */
+async function pulizie(sb) {
+  try {
+    const { data, error } = await sb.rpc('casa_file_orfani', { _quanti: 200 });
+    if (error) throw error;
+    if (data && data.length) { const r = await sb.storage.from('casa-cliente').remove(data); if (r.error) throw r.error; }
+    const m = await sb.rpc('casa_file_mezzi_togli'); if (m.error) throw m.error;
+    return (data || []).length;
+  } catch (e) { console.error('[casa-avvisi] pulizie:', e.message); return -1; }
+}
+
 async function handler() {
   const { SUPABASE_URL, SUPABASE_SERVICE_KEY, RESEND_API_KEY } = process.env;
   if (!SUPABASE_URL || !SUPABASE_SERVICE_KEY || !RESEND_API_KEY) { console.error('[casa-avvisi] variabili di ambiente mancanti'); return { statusCode: 500 }; }
@@ -63,9 +75,10 @@ async function handler() {
       }
       if (guasto) break;   // Resend non risponde: ci riprova il giro dopo, senza girare a vuoto
     }
-    console.log('[casa-avvisi]', { email, telefoni, saltate });
+    const puliti = await pulizie(sb);
+    console.log('[casa-avvisi]', { email, telefoni, saltate, puliti });
     return { statusCode: 200 };
   } catch (e) { console.error('[casa-avvisi]', e); return { statusCode: 500 }; }
 }
 exports.handler = schedule('10 7,8,9 * * *', handler);
-exports._interno = { mail, avviso, handler };
+exports._interno = { mail, avviso, handler, pulizie };

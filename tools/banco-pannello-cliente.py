@@ -2,11 +2,11 @@
 """Banco del pannello cliente (26 dic 2026): iscrizione, conferma, accesso, rubrica, ricerca, avvisi, account.
 Pagine vere in Chrome; al posto di Supabase un database Postgres LOCALE con dentro lo stesso
 sql/2026-12-26-clienti-rubrica.sql, quindi permessi e funzioni sono quelli veri.
-Serve: postgres locale (database «ti»: tools/banco-pannello-cliente-base.sql, poi i sql del 2026-12-26 clienti-rubrica e cliente-casa), il sito servito su
+Serve: postgres locale (database «ti»: tools/banco-pannello-cliente-base.sql, poi i sql del 2026-12-26 clienti-rubrica, cliente-casa e cliente-file), il sito servito su
 http://localhost:8123 e supabase-js (umd) passato come primo argomento.
 Uso: python3 tools/banco-pannello-cliente.py <supabase.js> [cartella foto]"""
 import base64, json, subprocess, sys, time, uuid
-from urllib.parse import urlparse, parse_qs
+from urllib.parse import urlparse, parse_qs, quote, unquote
 from playwright.sync_api import sync_playwright
 LIB=open(sys.argv[1],encoding='utf8').read(); FOTO=sys.argv[2] if len(sys.argv)>2 else None
 SITO='http://localhost:8123'
@@ -18,10 +18,11 @@ def lit(x): return 'null' if x is None else "'"+str(x).replace("'","''")+"'"
 def come(uid,sql):
     ruolo='authenticated' if uid else 'anon'
     return q("begin; set local request.jwt.claim.sub='%s'; set local role %s;\n%s;\ncommit;"%(uid or '',ruolo,sql)).replace('BEGIN','').replace('COMMIT','').strip()
+q2=come
 def jwt(uid): 
     b=lambda o: base64.urlsafe_b64encode(json.dumps(o).encode()).decode().rstrip('=')
     return b({'alg':'HS256','typ':'JWT'})+'.'+b({'sub':uid,'role':'authenticated','exp':int(time.time())+3600,'aal':'aal1','amr':[{'method':'password'}]})+'.x'
-PW={}; mandate=[]; eliminati=[]; telefono=[]
+DEP={}; rotto=[]; PW={}; mandate=[]; eliminati=[]; telefono=[]
 def utente(uid):
     r=json.loads(q("select json_build_object('id',id,'aud','authenticated','role','authenticated','email',email,'email_confirmed_at',email_confirmed_at,'user_metadata',raw_user_meta_data,'app_metadata',json_build_object(),'identities',json_build_array(json_build_object('id',id)),'created_at',now()) from auth.users where id='%s'"%uid)); return r
 def sessione(uid): return {'access_token':jwt(uid),'token_type':'bearer','expires_in':3600,'expires_at':int(time.time())+3600,'refresh_token':'r'+uid,'user':utente(uid)}
@@ -33,9 +34,24 @@ def finto(route):
     r=route.request; u=urlparse(r.url); qs=parse_qs(u.query); uid=chi(r); H={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'*','Access-Control-Allow-Methods':'*'}
     def out(o,st=200): route.fulfill(status=st,headers=H,content_type='application/json',body=json.dumps(o))
     if r.method=='OPTIONS': return out({})
-    d=json.loads(r.post_data or '{}') if r.method!='GET' else {}
+    d=json.loads(r.post_data or '{}') if r.method!='GET' and not u.path.startswith('/storage/v1/object/casa-cliente/') else {}
     try:
-        p=u.path
+        p=unquote(u.path)
+        if p.startswith('/storage/v1/'):
+            if p.startswith('/storage/v1/object/sign/casa-cliente') and r.method=='POST':
+                return out([dict(path=x,signedURL='/f?p='+quote(x),error=None) if q2(uid,"select count(*) from storage.objects where bucket_id='casa-cliente' and name=%s"%lit(x))=='1' else dict(path=x,signedURL=None,error='Either the object does not exist or you do not have access to it') for x in d['paths']])
+            if p=='/storage/v1/f': k=qs['p'][0]; return route.fulfill(status=200,headers=H,body=DEP[k][0],content_type=DEP[k][1])
+            if r.method=='DELETE':
+                x=json.loads(q2(uid,"with t as (delete from storage.objects where bucket_id='casa-cliente' and name=any(array[%s]) returning name) select coalesce(json_agg(t),'[]') from t"%','.join(map(lit,d['prefixes']))))
+                for y in x: DEP.pop(y['name'],None)
+                return out(x)
+            k=p.split('/object/casa-cliente/')[1]
+            if rotto: rotto.pop(); return route.abort()
+            b=r.post_data_buffer; t='application/pdf' if b'application/pdf' in b[:600] else 'image/jpeg'
+            i=b.find(b'%PDF' if t[0]=='a' else b'\xff\xd8'); c=b[i:b.rfind(b'\r\n--')]
+            try: q2(uid,"insert into storage.objects(bucket_id,name,metadata) values('casa-cliente',%s,'{\"size\":%d}')"%(lit(k),len(c)))
+            except RuntimeError: return out({'statusCode':'403','error':'Unauthorized','message':'new row violates row-level security policy'},400)
+            DEP[k]=(c,t); return out({'Key':'casa-cliente/'+k,'Id':'x'})
         if p=='/auth/v1/signup':
             gia=q("select id from auth.users where email=%s"%lit(d['email']))
             if gia: return out({'id':str(uuid.uuid4()),'email':d['email'],'identities':[],'user_metadata':{}})
@@ -53,7 +69,7 @@ def finto(route):
         if p.startswith('/rest/v1/rpc/'):
             fn=p.split('/')[-1]
             if not fn.startswith('cliente_'): return out(None)
-            tp={'_impresa':'bigint','_voci':'text[]','_altro':'text[]','_id':'uuid' if fn=='cliente_avviso_togli' else 'bigint','_ultimo':'date','_data':'date','_ogni':'int','_spesa':'numeric','_scadenza':'bigint','_si':'boolean'}
+            tp={'_impresa':'bigint','_voci':'text[]','_altro':'text[]','_id':'uuid' if fn=='cliente_avviso_togli' else 'bigint','_ultimo':'date','_data':'date','_ogni':'int','_spesa':'numeric','_scadenza':'bigint','_peso':'bigint','_si':'boolean'}
             def v(k,x):
                 if isinstance(x,list): return 'array['+','.join(map(lit,x))+']::text[]'
                 return lit(x)+('::'+tp.get(k,'text'))
@@ -83,7 +99,10 @@ with sync_playwright() as pw:
             if 'supabase.co' in u: return finto(r)
             if 'supabase-js' in u: return r.fulfill(body=LIB,content_type='application/javascript')
             if '/.netlify/functions/elimina-account' in u:
-                tk=json.loads(r.request.post_data)['access_token']; p=tk.split('.')[1]; i=json.loads(base64.urlsafe_b64decode(p+'='*(-len(p)%4)))['sub']; eliminati.append(i); q("delete from auth.users where id='%s'"%i); return r.fulfill(body='{"success":true}')
+                tk=json.loads(r.request.post_data)['access_token']; p=tk.split('.')[1]; i=json.loads(base64.urlsafe_b64decode(p+'='*(-len(p)%4)))['sub']; eliminati.append(i)
+                mie=[k for k in DEP if k.startswith(i+'/')]
+                for k in mie: DEP.pop(k); q("delete from storage.objects where name='%s'"%k)
+                q("delete from auth.users where id='%s'"%i); return r.fulfill(body='{"success":true}')
             if '/.netlify/functions/avviso-sera' in u:
                 if r.request.method=='GET': return r.fulfill(json={'chiave':'BPk'})
                 d=json.loads(r.request.post_data); telefono.append(d); return r.fulfill(json={'ok':True,'acceso':False,'casa':False})
@@ -169,15 +188,47 @@ with sync_playwright() as pw:
     g.locator('.r .a button').first.click(); g.wait_for_selector('#c-via'); g.fill('#c-tit','Imbiancato tutto'); g.click('#c-f [type=submit]'); g.wait_for_selector('.sopra'); ok('casa: cambiato, non doppio',righe(g)==3 and 'tutto' in g.locator('.r').first.inner_text()); g.locator('.r .a button').first.click(); g.wait_for_selector('#c-via'); g.click('#c-via'); ok('casa: toglie solo al secondo tocco',q("select count(*) from cliente_lavori where user_id='%s'"%L)=='3'); g.click('#c-via'); g.wait_for_selector('.sopra'); ok('casa: tolto',righe(g)==2)
     g.click('.f [data-v=casa]'); g.wait_for_selector('#c-em'); g.click('#c-tel'); ok('casa: dal computer manda al telefono','dal telefono' in g.inner_text('#c-av-msg')); g.click('#c-em'); g.wait_for_timeout(400); ok('casa: email spenta',q("select avviso_email from cliente_casa where user_id='%s'"%L)=='f')
     ok('casa: niente errori js (computer)',not g.errori)
+    # 4c. FOTO E PDF — Laura
+    import io; from PIL import Image
+    def jpg(w,h,c,gps=False):
+        o=io.BytesIO(); im=Image.new('RGB',(w,h),c); x=Image.Exif()
+        if gps: x[0x8825]={1:'N',2:(41.0,54.0,0.0),3:'E',4:(12.0,30.0,0.0)}; x[0x010F]='MarcaTelefono'
+        im.save(o,'JPEG',quality=95,exif=x); return o.getvalue()
+    PDF=b'%PDF-1.4 prova '+b'x'*3000
+    F=lambda n,m,b: dict(name=n,mimeType=m,buffer=b)
+    def tessere(p): return p.locator('.ft').count()
+    g.click('.f [data-v=casa-file]'); g.wait_for_selector('#c-scegli'); ok('file: parte vuota',tessere(g)==0 and 'garanzie' in g.inner_text('.no'))
+    g.set_input_files('#c-in',[F('prova.txt','text/plain',b'ciao')]); ok('file: solo foto e pdf','Solo foto e PDF' in g.inner_text('#c-esito'))
+    g.set_input_files('#c-in',[F("Carta_d_identita.pdf",'application/pdf',PDF)]); ok('file: niente documenti (dal nome del file)','identit' in g.inner_text('#c-esito') and g.locator('#c-f').count()==0)
+    g.set_input_files('#c-in',[F('grande.pdf','application/pdf',b'%PDF'+b'0'*(10*1048576))]); ok('file: pdf troppo grande','10 MB' in g.inner_text('#c-esito'))
+    g.set_input_files('#c-in',[F('f%d.jpg'%i,'image/jpeg',b'x') for i in range(11)]); ok('file: dieci per volta','10 per volta' in g.inner_text('#c-esito'))
+    g.set_input_files('#c-in',[F('IMG_1.jpg','image/jpeg',jpg(4000,3000,'#a33',True))]); g.wait_for_selector('#c-f'); g.click('#c-f [type=submit]'); ok('file: chiede dove','dove' in g.inner_text('#c-esito')); sc(g,'posto','caldaia'); g.fill('#c-nome','La mia patente'); g.click('#c-f [type=submit]'); ok('file: niente documenti (dal nome scritto)','patente' in g.inner_text('#c-esito') and not DEP)
+    g.fill('#c-nome','<b>Targhetta</b>'); g.click('#c-f [type=submit]'); g.wait_for_selector('.ft img'); ok('file: foto salvata, testo innocuo',tessere(g)==1 and '<b>Targhetta</b>' in g.inner_text('.ft') and 'oggi' in g.inner_text('.ft'))
+    gr=[v for k,v in DEP.items() if not k.endswith('-m.jpg')][0][0]; pi=[v for k,v in DEP.items() if k.endswith('-m.jpg')][0][0]
+    ok('file: foto rimpicciolita',Image.open(io.BytesIO(gr)).size==(1600,1200) and Image.open(io.BytesIO(pi)).size==(480,360)); ok('file: via il punto GPS',b'MarcaTelefono' not in gr and not Image.open(io.BytesIO(gr)).getexif())
+    ok('file: sta nella sua cartella',all(k.startswith(L+'/') for k in DEP)); ok('file: peso vero',q("select peso from cliente_file where user_id='%s'"%L)==str(len(gr)+len(pi)))
+    g.set_input_files('#c-in',[F('Fattura_bagno.pdf','application/pdf',PDF)]); g.wait_for_selector('#c-f'); ok('file: nome dal pdf',g.input_value('#c-nome')=='Fattura bagno'); sc(g,'posto','fatture'); g.click('#c-f [type=submit]'); g.wait_for_selector('.posti'); ok('file: ultimo in cima','Fattura bagno' in g.locator('.ft').first.inner_text() and tessere(g)==2)
+    g.set_input_files('#c-in',[F('a.jpg','image/jpeg',jpg(300,200,'#3a3')),F('b.jpg','image/jpeg',jpg(200,300,'#33a')),F('Garanzia.pdf','application/pdf',PDF)]); g.wait_for_selector('#c-f'); sc(g,'posto','garanzie'); g.click('#c-f [type=submit]'); g.wait_for_selector('.posti'); ok('file: tre insieme',tessere(g)==5)
+    g.set_input_files('#c-in',[F('rotta.jpg','image/jpeg',b'non sono una foto')]); g.wait_for_selector('#c-f'); sc(g,'posto','altro'); g.click('#c-f [type=submit]'); g.wait_for_timeout(500); ok('file: foto che non si apre lo dice','non si apre' in g.inner_text('#c-esito')); g.click('#c-no'); g.wait_for_selector('.posti')
+    n0=len(DEP); rotto.append(1); g.set_input_files('#c-in',[F('c.jpg','image/jpeg',jpg(300,200,'#777'))]); g.wait_for_selector('#c-f'); sc(g,'posto','stanze'); g.click('#c-f [type=submit]'); g.wait_for_timeout(900); ok('file: rete caduta, Riprova','Riprova' in g.inner_text('#c-f [type=submit]') and len(DEP)==n0 and q("select count(*) from cliente_file where user_id='%s' and not pronto"%L)=='0'); g.click('#c-f [type=submit]'); g.wait_for_selector('.posti'); ok('file: al secondo colpo va',tessere(g)==6)
+    foto(g,'file-pc'); g.click('[data-posto=fatture]'); g.wait_for_timeout(200); ok('file: filtro',tessere(g)==1); g.click('.ft'); g.wait_for_selector('#c-apri[href]'); ok('file: il pdf si apre','Apri il PDF' in g.inner_text('#c-apri') and g.get_attribute('#c-apri','target')=='_blank')
+    sc(g,'posto','garanzie'); g.fill('#c-nome','Fattura del bagno'); g.click('#c-f [type=submit]'); g.wait_for_selector('.gr .ft'); ok('file: spostato',q("select posto||nome from cliente_file where user_id='%s' and tipo='pdf' order by id limit 1"%L)=='garanzieFattura del bagno')
+    n0=len(DEP); g.locator('.ft',has_text='Targhetta').click(); g.wait_for_selector('.gra img'); foto(g,'file-apri-pc'); g.click('#c-via'); ok('file: elimina solo al secondo tocco',len(DEP)==n0); g.click('#c-via'); g.wait_for_selector('.gr .ft'); ok('file: eliminato anche dal deposito',tessere(g)==5 and len(DEP)==n0-2 and q("select count(*) from storage.objects")==str(len(DEP)))
+    fL=q("select min(id) from cliente_file where user_id='%s'"%L); vL=q("select via from cliente_file where id=%s"%fL); ok('file: niente errori js (computer)',not g.errori)
     # MARCO dal telefono: niente di Laura
     t.evaluate("localStorage.setItem('ti_volto_no',String(Date.now()))")
     t.goto(SITO+'/pannello-cliente.html#casa'); t.reload(); t.wait_for_selector('#c-f'); ok('casa: Marco non vede la casa di Laura',t.locator('.casa .on').count()==1 and 'Termo' not in t.inner_text('#x')); ok('casa: scheda nello schermo',larga(t))
     sc(t,'tipo','appartamento'); sc(t,'possesso','affitto'); sc(t,'caldaia','gas'); t.fill('#c-ult',(oggi-datetime.timedelta(days=400)).isoformat()); sc(t,'ogni','12'); sc(t,'tetto','condominio'); foto(t,'casa-scheda-tel'); t.click('#c-f [type=submit]'); t.wait_for_selector('#c-avvisi b'); ok('casa: scaduta lo dice',righe(t)==1 and 'Scaduto' in t.inner_text('.r')); ok('casa: scadenze nello schermo',larga(t)); foto(t,'casa-scadenze-tel')
     sL=q("select min(id) from cliente_scadenze where user_id='%s'"%L); t.goto(SITO+'/pannello-cliente.html#casa-scadenza='+sL); t.reload(); t.wait_for_selector('#c-avvisi b'); ok('casa: Marco non apre una scadenza di Laura',righe(t)==1)
     t.click('.f [data-v=casa-lavori]'); t.wait_for_selector('.sopra'); ok('casa: Marco senza lavori',righe(t)==0); t.click('[data-v="casa-lavoro=nuovo"]'); t.wait_for_selector('#c-cerca'); t.fill('#c-cerca','finta'); t.wait_for_selector('#c-lista [data-k]'); ok('casa: lavoro nello schermo',larga(t)); foto(t,'casa-lavoro-tel')
+    t.goto(SITO+'/pannello-cliente.html#casa-file='+fL); t.reload(); t.wait_for_selector('#c-scegli'); ok('file: Marco non apre il file di Laura',tessere(t)==0 and larga(t)); foto(t,'file-vuota-tel')
+    for nome,cosa in (('legge',"const r=await s.createSignedUrls([V],60);return !r.data[0].signedUrl"),('toglie',"const r=await s.remove([V]);return !r.data.length"),('mette in casa di Laura',"const r=await s.upload(V.replace(/.{4}$/,'x.jpg'),new Blob(['x'],{type:'image/jpeg'}));return !!r.error"),('mette un nome inventato',"const r=await s.upload(M+'/mio.jpg',new Blob(['x'],{type:'image/jpeg'}));return !!r.error")):
+        ok('file: Marco '+nome+' — fermato dal deposito',t.evaluate("async([V,M])=>{const c=supabase.createClient('https://nacvrsgkyfavykxjxszu.supabase.co','k',{auth:{storageKey:'sb-nacvrsgkyfavykxjxszu-auth-token'}});await c.auth.getSession();const s=c.storage.from('casa-cliente');"+cosa+"}",[vL,M]))
+    ok('file: quelli di Laura ci sono ancora',vL in DEP)
+    t.set_input_files('#c-in',[F('x.jpg','image/jpeg',jpg(900,1200,'#c84')),F('y.pdf','application/pdf',PDF)]); t.wait_for_selector('#c-f'); ok('file: aggiungi nello schermo',larga(t)); sc(t,'posto','elettrodomestici'); t.click('#c-f [type=submit]'); t.wait_for_selector('.ft img'); ok('file: Marco ha i suoi',tessere(t)==2 and larga(t)); foto(t,'file-tel'); t.locator('.ft').last.click(); t.wait_for_selector('#c-via'); ok('file: apri nello schermo',larga(t))
     t.goto(SITO+'/pannello-cliente.html#rubrica'); t.reload(); t.wait_for_selector('.cx'); ok('casa: la rubrica resta com era',larga(t) and t.locator('.casa').count()==0)
     # 5. ELIMINA
-    g.click('[data-v=account]'); g.wait_for_selector('#via-1'); g.click('#via-1'); g.click('#via-no'); g.wait_for_timeout(200); ok('ci ripensa',not eliminati); g.click('#via-1'); g.click('#via-2'); g.wait_for_timeout(600); ok('eliminato',eliminati==[L] and 'Abbiamo cancellato' in g.inner_text('#x')); ok('casa sparita con l account',q("select (select count(*) from cliente_casa where user_id='%s')+(select count(*) from cliente_scadenze where user_id='%s')+(select count(*) from cliente_lavori where user_id='%s')"%(L,L,L))=='0'); ok('rubrica sparita',q("select count(*) from cliente_rubrica where user_id='%s'"%L)=='0')
+    g.click('[data-v=account]'); g.wait_for_selector('#via-1'); g.click('#via-1'); g.click('#via-no'); g.wait_for_timeout(200); ok('ci ripensa',not eliminati); g.click('#via-1'); g.click('#via-2'); g.wait_for_timeout(600); ok('eliminato',eliminati==[L] and 'Abbiamo cancellato' in g.inner_text('#x')); ok('casa sparita con l account',q("select (select count(*) from cliente_casa where user_id='%s')+(select count(*) from cliente_scadenze where user_id='%s')+(select count(*) from cliente_lavori where user_id='%s')"%(L,L,L))=='0'); ok('file: spariti con l account, quelli di Marco no',q("select count(*) from cliente_file where user_id='%s'"%L)=='0' and not [k for k in DEP if k.startswith(L)] and len([k for k in DEP if k.startswith(M)])==3); ok('rubrica sparita',q("select count(*) from cliente_rubrica where user_id='%s'"%L)=='0')
     # 6. CHI NON E' ENTRATO, E UN'IMPRESA
     s=pagina(375,812); s.goto(SITO+'/pannello-cliente.html'); s.wait_for_url('**/login-impresa.html?cliente=1'); ok('senza accesso va all ingresso',True)
     s.goto(SITO+'/pannello-cliente.html#casa'); s.wait_for_url('**/login-impresa.html?cliente=1'); s.fill('#email','marco.prova@example.com'); s.fill('#password','ProvaBuona2'); s.click('#btn-login'); s.wait_for_url('**/pannello-cliente.html*'); s.wait_for_selector('.casa'); ok('dalla mail: entra e arriva a La mia casa','La mia casa' in s.inner_text('#x h2'))

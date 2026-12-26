@@ -12,6 +12,7 @@
     solare: '<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',
     cancello: '<path d="M4 21V7M20 21V7M4 10c5-4 11-4 16 0M4 18h16M8 9v9M12 8v10M16 9v9"/>',
     altra: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+    pdf: '<path d="M14 2H6v20h12V6z"/><path d="M14 2v4h4M9 13h6M9 17h4"/>',
     casa: '<path d="M3 11 12 3l9 8"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/>',
     lente: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/>', si: '<path d="M20 6 9 17l-5-5"/>', piu: '<path d="M12 5v14M5 12h14"/>',
     tel: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>',
@@ -34,7 +35,7 @@
   }
   function euro(n) { return Number(n).toLocaleString('it-IT', { minimumFractionDigits: Number(n) % 1 ? 2 : 0, maximumFractionDigits: 2, useGrouping: 'always' }) + ' €'; }
   function testa(k) {
-    return '<div class="tit"><h2>La mia casa</h2><div class="f">' + [['casa', 'Scadenze'], ['casa-lavori', 'Lavori fatti'], ['casa-scheda', 'La casa']].map(function (t) {
+    return '<div class="tit"><h2>La mia casa</h2><div class="f">' + [['casa', 'Scadenze'], ['casa-lavori', 'Lavori fatti'], ['casa-file', 'Foto e PDF'], ['casa-scheda', 'La casa']].map(function (t) {
       return '<button type="button" data-v="' + t[0] + '" aria-pressed="' + (t[0] === k) + '"' + (t[0] === k ? ' class="on"' : '') + '>' + t[1] + '</button>'; }).join('') + '</div></div>';
   }
   function scelta(nome, titolo, voci, su, piu) {
@@ -164,6 +165,120 @@
     };
   }
 
+  /* ---------- FOTO E PDF ----------
+     Deposito privato «casa-cliente», cartella = chi e' entrato. La riga la scrive il database (cliente_file_*):
+     prima «prepara» (conta quanti e quanto pesano), poi si carica, poi «fatto» (guarda il peso VERO).
+     ⛔ Mai documenti d'identita'. ⛔ Per togliere: prima i file dal deposito, poi la riga. */
+  var POSTI = [['caldaia', 'Caldaia e impianti'], ['elettrodomestici', 'Elettrodomestici'], ['stanze', 'Stanze e muri'], ['fatture', 'Fatture'], ['garanzie', 'Garanzie'], ['altro', 'Altro']];
+  var F = null, posto = '', DEP = 'casa-cliente', MB = 1048576;
+  function nomePosto(k) { return (POSTI.filter(function (p) { return p[0] === k; })[0] || POSTI[5])[1]; }
+  function vietato(t) { return /carta d.?\s?identit|passaporto|patente|tessera sanitaria|codice fiscale|permesso di soggiorno/i.test(String(t).replace(/[_\-.]+/g, ' ')); }
+  var NOID = 'I documenti d\u2019identità qui no: carta d\u2019identità, patente e tessera sanitaria tienili tu.';
+  function nomePdf(f) { var n = f.type === 'application/pdf' ? f.name.replace(/\.pdf$/i, '').replace(/[_\s]+/g, ' ').trim().slice(0, 80) : ''; return n.length > 1 ? n : ''; }
+  function giornoFile(s) { var d = new Date(s), n = Math.round((oggi() - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5); return n <= 0 ? 'oggi' : n === 1 ? 'ieri' : bella(iso(d)); }
+  async function firma(vie) {
+    var m = {}; if (!vie.length) return m;
+    var r = await P.deposito(DEP).createSignedUrls(vie, 3600); if (r.error) throw r.error;
+    r.data.forEach(function (x) { if (x.signedUrl) m[x.path] = x.signedUrl; }); return m;
+  }
+  async function leggiFile(poi) {
+    var g = ++giro, w = P.dove();
+    try { F = await P.rpc('cliente_file_leggi'); } catch (er) { if (g === giro) P.guasto(function () { leggiFile(poi); }); return; }
+    if (g === giro && P.dove() === w) poi();
+  }
+  function file() {
+    var c = POSTI.filter(function (p) { return F.file.some(function (f) { return f.posto === p[0]; }); });
+    if (posto && !c.some(function (p) { return p[0] === posto; })) posto = '';
+    var v = F.file.filter(function (f) { return !posto || f.posto === posto; });
+    X(testa('casa-file') + '<div class="giu sopra"><label class="b" id="c-scegli">' + ico('piu') + 'Aggiungi foto o PDF<input type="file" id="c-in" class="nasc" multiple accept="image/*,application/pdf"></label><p class="esito" id="c-esito" role="status"></p></div>' +
+      (c.length > 1 ? '<div class="f posti" role="group" aria-label="Quali vedere">' + [['', 'Tutti']].concat(c).map(function (p) { return '<button type="button" data-posto="' + p[0] + '" aria-pressed="' + (p[0] === posto) + '"' + (p[0] === posto ? ' class="on"' : '') + '>' + p[1] + '</button>'; }).join('') + '</div>' : '') +
+      (v.length ? '<div class="gr">' + v.map(function (f) {
+        return '<button type="button" class="ft" data-v="casa-file=' + Number(f.id) + '"><span class="im"' + (f.tipo === 'foto' ? ' data-via="' + e(f.mini || f.via) + '"' : '') + '>' + (f.tipo === 'pdf' ? ico('pdf') + '<em>PDF</em>' : '') + '</span><b>' + e(f.nome) + '</b><i>' + nomePosto(f.posto) + '<u> \u00b7 </u>' + giornoFile(f.quando) + '</i></button>';
+      }).join('') + '</div>' : '<div class="no">La caldaia, la lavatrice, le fatture, le garanzie: tienile qui, le ritrovi quando servono.</div>'));
+    P.X.querySelectorAll('[data-posto]').forEach(function (b) { b.onclick = function () { posto = b.dataset.posto; file(); }; });
+    $('c-in').onchange = function () { var l = [].slice.call(this.files); if (l.length) nuovi(l); };
+    var z = P.X.querySelectorAll('[data-via]');
+    firma([].map.call(z, function (s) { return s.dataset.via; })).then(function (m) {
+      z.forEach(function (s) { var u = m[s.dataset.via]; if (u) s.innerHTML = '<img alt="" loading="lazy" src="' + e(u) + '">'; });
+    }).catch(function () { di('Le foto non si vedono adesso. Controlla la connessione.', 1); });
+  }
+  function nuovi(l) {
+    if (l.length > 10) return di('Al massimo 10 per volta.', 1);
+    if (F.quanti + l.length > F.max_quanti) return di('Puoi tenere ' + F.max_quanti + ' file. Per aggiungerne, elimina quelli che non servono.', 1);
+    for (var i = 0; i < l.length; i++) {
+      if (!/^image\//.test(l[i].type) && l[i].type !== 'application/pdf') return di('Solo foto e PDF: «' + l[i].name + '» non va bene.', 1);
+      if (l[i].type === 'application/pdf' && l[i].size > 10 * MB) return di('«' + l[i].name + '» pesa troppo: un PDF può pesare al massimo 10 MB.', 1);
+      if (vietato(l[i].name)) return di(NOID, 1);
+    }
+    var uno = l.length === 1, pdf = uno && l[0].type === 'application/pdf', url = [];
+    X('<div class="tit"><h2>' + (uno ? (pdf ? 'Aggiungi il PDF' : 'Aggiungi la foto') : 'Aggiungi ' + l.length + ' file') + '</h2><button type="button" class="ind" id="c-no">Annulla</button></div><form class="cx" id="c-f"><div class="gr pic">' +
+      l.map(function (f) { if (f.type === 'application/pdf') return '<span class="im">' + ico('pdf') + '<em>PDF</em></span>'; var u = URL.createObjectURL(f); url.push(u); return '<span class="im"><img alt="" src="' + u + '"></span>'; }).join('') + '</div>' +
+      scelta('posto', uno ? 'Dove la mettiamo?' : 'Dove li mettiamo?', POSTI, posto || null) +
+      (uno ? '<label>Come si chiama? (se vuoi)<input id="c-nome" maxlength="80" autocomplete="off" placeholder="Es. Targhetta della caldaia" value="' + e(nomePdf(l[0])) + '"></label>' : '') +
+      '<p class="noid">Niente carta d\u2019identità, patente o tessera sanitaria.</p><div class="fila"><button class="b" type="submit">Salva</button></div><p class="esito" id="c-esito" role="status"></p></form>');
+    function via() { url.forEach(function (u) { URL.revokeObjectURL(u); }); }
+    $('c-no').onclick = function () { via(); file(); };
+    $('c-f').onsubmit = async function (ev) {
+      ev.preventDefault(); var k = preso('posto'), b = this.querySelector('[type=submit]'), n = uno ? $('c-nome').value.trim() : '', w = P.dove();
+      if (!k) return di('Scegli dove metterl' + (uno ? (pdf ? 'o' : 'a') : 'i') + '.', 1);
+      if (vietato(n)) return di(NOID, 1);
+      b.disabled = true; $('c-no').hidden = true;
+      while (l.length) {
+        if ($('c-esito')) di(uno ? 'Carico\u2026' : 'Carico\u2026 ne mancano ' + l.length);
+        try { await carica(l[0], k, n.length > 1 ? n : nomePdf(l[0]) || nomePosto(k)); l.shift(); }
+        catch (er) { if (P.dove() !== w || !$('c-f')) return; b.disabled = false; b.textContent = 'Riprova'; $('c-no').hidden = false; $('c-no').onclick = function () { via(); leggiFile(file); }; return di(perche(er), 1); }
+      }
+      via(); posto = ''; if (P.dove() === w) leggiFile(file);
+    };
+  }
+  async function carica(f, k, nome) {
+    var foto = f.type !== 'application/pdf', g = f, m = null;
+    if (foto) {
+      var no = { code: 'P0001', message: 'Questa foto non si apre. Dal telefono salvala come JPG e riprova.' };
+      g = await rimpicciolisci(f, 1600, 0.78).catch(function () { throw no; }); m = await rimpicciolisci(f, 480, 0.72).catch(function () { throw no; });
+    }
+    var p = await P.rpc('cliente_file_prepara', { _nome: nome, _posto: k, _tipo: foto ? 'foto' : 'pdf', _peso: g.size + (m ? m.size : 0) }); if (!p) throw 0;
+    try {
+      var o = { contentType: foto ? 'image/jpeg' : 'application/pdf', cacheControl: '31536000', upsert: false }, r = await P.deposito(DEP).upload(p.via, g, o); if (r.error) throw r.error;
+      if (m) { r = await P.deposito(DEP).upload(p.mini, m, o); if (r.error) throw r.error; }
+      if (!await P.rpc('cliente_file_fatto', { _id: p.id })) throw 0;
+    } catch (er) { elimina(p).catch(function () {}); throw er; }
+  }
+  /* si ridisegna SEMPRE: la foto pesa poco e perde il punto GPS di casa scritto dentro */
+  async function rimpicciolisci(f, lato, q) {
+    var u = URL.createObjectURL(f), i = new Image();
+    try {
+      await new Promise(function (ok, no) { i.onload = ok; i.onerror = no; i.src = u; });
+      var s = Math.min(1, lato / Math.max(i.naturalWidth, i.naturalHeight)), c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(i.naturalWidth * s)); c.height = Math.max(1, Math.round(i.naturalHeight * s));
+      var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(i, 0, 0, c.width, c.height);
+      return await new Promise(function (ok, no) { c.toBlob(function (b) { b ? ok(b) : no(new Error('vuota')); }, 'image/jpeg', q); });
+    } finally { URL.revokeObjectURL(u); }
+  }
+  async function elimina(f) {
+    var r = await P.deposito(DEP).remove([f.via].concat(f.mini ? [f.mini] : [])); if (r.error) throw r.error;
+    if (!await P.rpc('cliente_file_togli', { _id: f.id })) throw 0;
+  }
+  function unFile(id) {
+    var f = trova(F.file, id); if (!f) return P.vai('casa-file');
+    var pdf = f.tipo === 'pdf';
+    X('<div class="tit"><h2>' + e(f.nome) + '</h2><button type="button" class="ind" data-v="casa-file">Torna a foto e PDF</button></div><form class="cx" id="c-f"><a class="gra' + (pdf ? ' pdf' : '') + '" id="c-apri" target="_blank" rel="noopener">' + (pdf ? ico('pdf') + '<span>Apri il PDF</span>' : '') + '</a>' +
+      '<label>Come si chiama<input id="c-nome" maxlength="80" autocomplete="off" value="' + e(f.nome) + '"></label>' + scelta('posto', 'Dove sta? Tocca per spostare', POSTI, f.posto) +
+      '<div class="fila"><button class="b" type="submit">Salva</button><button type="button" class="b via" id="c-via">Elimina</button></div><p class="esito" id="c-esito" role="status"></p></form>');
+    firma([f.via]).then(function (m) { var a = $('c-apri'); if (!a) return; if (!m[f.via]) throw 0; a.href = m[f.via]; if (!pdf) a.innerHTML = '<img alt="' + e(f.nome) + '" src="' + e(m[f.via]) + '">'; }).catch(function () { di('Non riesco ad aprirlo adesso. Controlla la connessione.', 1); });
+    $('c-f').onsubmit = async function (ev) {
+      ev.preventDefault(); var n = $('c-nome').value.trim(), b = this.querySelector('[type=submit]');
+      if (n.length < 2) return di('Scrivi come si chiama.', 1); if (vietato(n)) return di(NOID, 1);
+      b.disabled = true;
+      try { if (!await P.rpc('cliente_file_cambia', { _id: f.id, _nome: n, _posto: preso('posto') })) throw 0; P.vai('casa-file'); } catch (er) { b.disabled = false; di(perche(er), 1); }
+    };
+    $('c-via').onclick = async function () {
+      if (!this.dataset.sicuro) { this.dataset.sicuro = 1; this.textContent = 'Sì, eliminalo'; return; }
+      this.disabled = true;
+      try { await elimina(f); P.vai('casa-file'); } catch (er) { this.disabled = false; di('Non eliminato. Controlla la connessione e riprova.', 1); }
+    };
+  }
+
   /* ---------- LA CASA ---------- */
   function scheda() {
     var c = D.casa || {}, k = trovaCaldaia() || {};
@@ -250,6 +365,8 @@
       b.classList.toggle('on', su); b.setAttribute('aria-pressed', su);
     }); },
     apri: function (h) {
+      if (h === 'casa-file') return leggiFile(file);
+      if (h.indexOf('casa-file=') === 0) return leggiFile(function () { unFile(h.slice(10)); });
       leggi(h === 'casa-lavori' ? lavori : h === 'casa-scheda' ? scheda : h.indexOf('casa-lavoro=') === 0 ? function () { lavoro(h.slice(12)); } : h.indexOf('casa-scadenza=') === 0 ? function () { scadenza(h.slice(14)); } : scadenze);
     }
   };

@@ -1,5 +1,5 @@
 -- Base LOCALE (Postgres sul computer di prova, mai Supabase) per tools/banco-pannello-cliente.py.
--- Preparazione: createdb ti; psql -d ti -f questo file; poi i due sql del 2026-12-26 (clienti-rubrica, cliente-casa).
+-- Preparazione: createdb ti; psql -d ti -f questo file; poi i due sql del 2026-12-26 (clienti-rubrica, cliente-casa, cliente-file).
 do $$ begin create role anon; exception when duplicate_object then null; end $$;
 do $$ begin create role authenticated; exception when duplicate_object then null; end $$;
 do $$ begin create role service_role bypassrls; exception when duplicate_object then null; end $$;
@@ -31,3 +31,9 @@ insert into public.imprese (tipo,nome,telefono,citta,provincia,mestiere,mestieri
  ('artigiano','Finta 3','333 000003','Roma','Roma','Muratura',array['Edilizia / Muratura'],41.9,12.5),('professionista','Finta 4','333 000004','Roma','Roma','geometra',null,41.9,12.5),
  ('impresa','Finta 5','333 000005','Roma','Roma','Costruzione nuova',array['Costruzione nuova'],41.9,12.5),('artigiano','Finta 6','333 000006','Roma','Roma','Pittura e tinteggiatura',null,41.9,12.5),
  ('artigiano','Termo Finta','333 000007','Viterbo','Viterbo','Idraulica',array['Idraulica','Climatizzazione / Caldaie'],42.4,12.1);
+-- il deposito dei file, ridotto all'osso ma con le regole vere (RLS)
+create schema storage; grant usage on schema storage to anon, authenticated, service_role;
+create table storage.buckets (id text primary key, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]);
+create table storage.objects (id uuid primary key default gen_random_uuid(), bucket_id text references storage.buckets(id), name text, metadata jsonb, created_at timestamptz default now(), unique (bucket_id, name));
+alter table storage.objects enable row level security; grant select, insert, update, delete on storage.objects to anon, authenticated, service_role;
+create function storage.foldername(name text) returns text[] language sql immutable as $$ select (string_to_array(name,'/'))[1:array_length(string_to_array(name,'/'),1)-1] $$;
