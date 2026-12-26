@@ -116,7 +116,7 @@ const json = (codice, corpo) => ({
 
 /* 16 dic 2026 — «Non trovo un idraulico nel mio paese, posso essere avvisato quando
    ne arriva uno?» finiva sulle 4 categorie. Chi chiede di ESSERE AVVISATO riceve la
-   spiegazione del riquadro «Sei un privato e cerchi un'impresa?» (manuale, «AVVISI
+   spiegazione del riquadro «Non hai trovato quello che ti interessa?» (manuale, «AVVISI
    PER I CLIENTI») e il link alla pagina dei risultati giusta, aperta sul riquadro.
    Il testo e' fisso (lo stesso del manuale): se il manuale cambia, cambia anche qui.
    Vale solo se il modello NON ha gia' dato una risposta d'aiuto (un'impresa che
@@ -129,7 +129,7 @@ function rispostaAvvisi(testo, citta) {
   const c = CITTA_MAPPA[chiave(citta)] || '';
   return {
     categoria: null, pagina: null,
-    aiuto: 'Sì, è gratis.\nNella pagina dei risultati, sotto le imprese, c\'è il riquadro «Sei un privato e cerchi un\'impresa?».\nScegli il comune e il lavoro, poi premi «Avvisami gratis» e crea la tua rubrica: nome, città, email e password.\nConferma dal link nell\'email: ti scriviamo appena nella tua città arriva qualcuno per quel lavoro.\nGli avvisi li spegni quando vuoi.',
+    aiuto: 'Sì, è gratis.\nNella pagina dei risultati, sotto le imprese, c\'è il riquadro «Non hai trovato quello che ti interessa?».\nScegli il comune e il lavoro, poi premi «Registrati, è gratis» e crea la tua rubrica: nome, città, email e password.\nConferma dal link nell\'email: ti scriviamo appena nella tua città arriva qualcuno per quel lavoro.\nGli avvisi li spegni quando vuoi.',
     link: { url: '/' + pagina + (c ? '?citta=' + encodeURIComponent(c) : '') + '#avvisi', testo: 'Apri la pagina e chiedi l\'avviso' }
   };
 }
@@ -233,7 +233,7 @@ exports.handler = async function (event) {
     + '{"categoria":"artigiano|impresa|negozio|professionista","motivo":"una frase breve, nella lingua di chi scrive","pagina":"cerca-artigiani.html|cerca-imprese.html|cerca-negozi.html|cerca-professionisti.html","citta":"il capoluogo di provincia italiano nominato dall\'utente, oppure stringa vuota"}. '
     + '(2) Chiede come si usa TrovaImpresa o cosa offre (iscriversi, entrare, il Forum, le recensioni, Lavoro Edilizia, Subappalti, TrovaImpresa Studio Web, il gestionale, la pubblicita\', le guide, le app…): rispondi SOLO con '
     + '{"aiuto":"la risposta presa SOLO dal manuale qui sopra: al massimo 5 righe corte, a passi, nomi dei pulsanti fra «», dai del tu","link":"la pagina che serve DAVVERO per quella risposta: una chiave fra ' + Object.keys(AIUTO_PAGINE).join(', ') + ', oppure guida:<nome> per una guida «quanto costa» (' + GUIDE_OK.join(', ') + '); stringa vuota se nessuna va bene"}. '
-    + 'Se un privato chiede di ESSERE AVVISATO quando arriva un\'impresa o un artigiano (avvisami, fammi sapere, quando ne arriva uno) e\' il caso (2): spiega il riquadro «Sei un privato e cerchi un\'impresa?» dei risultati, link "cerca". '
+    + 'Se un privato chiede di ESSERE AVVISATO quando arriva un\'impresa o un artigiano (avvisami, fammi sapere, quando ne arriva uno) e\' il caso (2): spiega il riquadro «Non hai trovato quello che ti interessa?» dei risultati, link "cerca". '
     + 'Se nel manuale la risposta non c\'e\', in "aiuto" scrivi in una riga che non lo sai e di scrivere a Contatti, con link "contatti", e aggiungi "nonso":true. '
     + 'Se dice che sul sito qualcosa NON FUNZIONA (un errore, una pagina bianca, un pulsante che non fa niente, un\'email che non arriva): e\' il caso (2), in "aiuto" scrivi in una riga «Grazie, l\'ho segnalato a chi sistema il sito.» e che se gli serve una risposta puo\' scrivere a Contatti, con link "contatti", e aggiungi "difetto":true. Solo per i guasti veri, mai per una cosa che manca. ⛔ DAVANTI A UN GUASTO NIENTE CONSIGLI INVENTATI: non dire «prova con una foto più leggera», «tieni premuto il pulsante», «svuota la cache», «riprova più tardi» o simili. Fai solo le domande e la segnalazione. Un consiglio lo dai SOLO se sta scritto nel manuale o nelle istruzioni qui sopra. '
     + 'Mai cifre in euro dei lavori edili. '

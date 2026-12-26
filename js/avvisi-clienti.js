@@ -17,6 +17,9 @@
    l'avviso quando il cliente conferma l'email (chi e' gia' dentro lo accende subito).
    Le mail le manda sempre avvisi-invio.js ogni ora. avvisi-iscrivi.js resta solo per chi
    ha ancora la pagina vecchia aperta.
+   26 dic 2026 sera (foto approvata da Alex): chi e' gia' entrato come cliente su questo
+   browser legge «Ciao Nome» e il bottone «Avvisami»; tutti gli altri «Registrati, è gratis».
+   Lo decide testi(), che si rifa' anche tornando indietro (pageshow). Banco: tools/banco-avvisi-riquadro.py
    ============================================================ */
 (function () {
   'use strict';
@@ -39,14 +42,28 @@
     '.avvisi-form button{font-size:20px;font-weight:800;padding:16px 30px;border-radius:12px;border:0;background:#ff8800;color:#fff;cursor:pointer;font-family:inherit}' +
     '.avvisi-form button[disabled]{opacity:.6;cursor:wait}' +
     '.avvisi-noimp{margin:0 0 16px;background:#fff3e0;color:#0a2a4d;border-radius:12px;padding:12px 16px;font-size:18px;font-weight:700;line-height:1.4}' +
+    '.avvisi-noimp[hidden]{display:none}' +
     '.avvisi-noimp a{color:#c25e00;font-weight:800;text-decoration:underline;white-space:nowrap}' +
     '.avvisi-nota{margin-top:12px;font-size:16px;color:#fff;opacity:.85}' +
+    '.avvisi-box .avvisi-testo p.avvisi-frase{margin-top:16px !important}' +
     '.avvisi-err{margin-top:12px;font-size:17px;font-weight:700;color:#ffb35c}' +
     '.avvisi-fatto{margin-top:18px;background:#fff;color:#0a2a4d;border-radius:14px;padding:18px 20px;font-size:19px;font-weight:700;line-height:1.45}' +
     '@media(max-width:700px){.avvisi-box{flex-direction:column;align-items:flex-start;padding:26px 20px;gap:16px;margin:24px 0}.avvisi-ico{flex-basis:64px;width:64px;height:64px}.avvisi-ico svg{width:34px;height:34px}.avvisi-testo h3{font-size:24px}.avvisi-box .avvisi-testo p{font-size:18px !important}#avvisi-clienti-qui .avvisi-box{margin:24px 12px}.avvisi-form input,.avvisi-form button,.avvisi-form select,.avvisi-form .av-citta{width:100%;flex:1 1 100%}}';
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function $(id) { return document.getElementById(id); }
+
+  /* chi e' entrato su questo browser, se e' un CLIENTE (imprese e altri: null). Serve solo alle scritte:
+     chi e' davvero dentro lo controlla iscriviti-cliente.js */
+  function clienteDentro() {
+    try {
+      var u = JSON.parse(localStorage.getItem('sb-nacvrsgkyfavykxjxszu-auth-token') || 'null'); u = u && (u.user || (u.currentSession && u.currentSession.user));
+      var m = u && u.user_metadata; if (!m || m.tipo !== 'cliente') return null;
+      var n = String(m.nome || '').trim().split(/\s+/)[0].slice(0, 20);
+      if (n && n === n.toUpperCase()) n = n.charAt(0) + n.slice(1).toLowerCase();
+      return { nome: n };
+    } catch (e) { return null; }
+  }
 
   function monta() {
     // pagine mestiere+citta' (piastrellista-roma...): il generatore lascia un posto
@@ -76,18 +93,16 @@
     box.innerHTML =
       '<div class="avvisi-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></div>' +
       '<div class="avvisi-testo">' +
-        '<h3>Sei un privato e cerchi un\'impresa?</h3>' +
-        '<div class="avvisi-noimp">Sei un\'impresa o un artigiano? Questo riquadro non è per te: <a href="/iscriviti.html">iscrivi la tua attività gratis &rarr;</a></div>' +
-        (MESTIERE
-          ? '<p>Non hai trovato chi cercavi? Crea la tua rubrica gratis: quando arriva una nuova impresa per <b style="color:#ffb35c">' + esc(MESTIERE.etichetta) + '</b> nella tua città, ti avvisiamo noi.</p>'
-          : '<p>Non hai trovato chi cercavi? Crea la tua rubrica gratis: quando nella tua città arriva una nuova impresa per quel lavoro, ti avvisiamo noi.</p>') +
+        '<h3></h3>' +
+        '<div class="avvisi-noimp">Questo riquadro è per i clienti. Sei un\'impresa, un artigiano o un professionista? <a href="/iscriviti.html">Iscrivi la tua attività gratis &rarr;</a></div>' +
         '<form class="avvisi-form" novalidate>' +
           '<input class="av-citta" type="text" maxlength="80" placeholder="Il tuo comune" aria-label="Il tuo comune" autocomplete="off" list="av-comuni">' +
           (MESTIERE ? '' : '<select class="av-mest" aria-label="Lavoro">' + opzioni + '</select>') +
-          '<button type="submit">Avvisami gratis</button>' +
+          '<button type="submit"></button>' +
         '</form>' +
         '<div class="avvisi-err" role="alert" hidden></div>' +
-        '<div class="avvisi-nota">È gratis. Gli avvisi li spegni quando vuoi.</div>' +
+        '<p class="avvisi-frase"></p>' +
+        '<div class="avvisi-nota">Gli avvisi li spegni quando vuoi.</div>' +
       '</div>';
     if (qui) qui.appendChild(box); else ris.parentNode.insertBefore(box, ris.nextSibling);
 
@@ -133,7 +148,17 @@
     // i filtri della pagina cambiano anche da codice (chip, link): si ricontrolla ogni tanto
     if (!MESTIERE) setInterval(segui, 1500);
 
-    window.addEventListener('pageshow', function () { btn.disabled = false; btn.textContent = 'Avvisami gratis'; });
+    window.addEventListener('pageshow', function () { btn.disabled = false; testi(); });
+    /* le scritte: diverse per chi e' gia' dentro come cliente */
+    function testi() {
+      var c = clienteDentro(), lav = MESTIERE && MESTIERE.etichetta ? ': <b style="color:#ffb35c">' + esc(MESTIERE.etichetta) + '</b>' : '';
+      box.querySelector('h3').textContent = (c && c.nome ? 'Ciao ' + c.nome + ', non' : 'Non') + ' hai trovato quello che ti interessa?';
+      box.querySelector('.avvisi-noimp').hidden = !!c;
+      box.querySelector('.avvisi-frase').innerHTML = (!c ? 'Registrati gratis: ti' : MESTIERE ? 'Sei già registrato: ti' : 'Sei già registrato: scegli il lavoro e ti') +
+        ' avvisiamo noi quando arriva qualcuno nella tua città' + lav + '.';
+      btn.textContent = c ? 'Avvisami' : 'Registrati, è gratis';
+    }
+    testi();
     function errore(t) { err.textContent = t; err.hidden = !t; }
 
     form.addEventListener('submit', function (ev) {
