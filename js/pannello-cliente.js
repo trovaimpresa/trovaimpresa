@@ -104,8 +104,10 @@
     if (nota) h += '<div class="no">' + esc(nota) + '</div>';
     if (r.vicini) h += '<div class="no">' + (n ? 'A ' + esc(c.citta) + ' non c\u2019è ancora. ' + (n === 1 ? 'Questo è il più vicino.' : 'Questi sono i più vicini.') : 'In zona non c\u2019è ancora. Ti avvisiamo noi quando arriva.') + '</div>';
     h += r.lista.map(function (i) { return riga(i, '', '<button type="button" class="b' + (i.salvato ? ' v' : '') + '" data-salva="' + Number(i.id) + '"' + (i.salvato ? ' disabled' : '') + '>' + (i.salvato ? ico('si') + 'Salvato' : ico('piu') + 'Salva') + '</button>' + scrivi(i)); }).join('');
-    h += '<div class="av blu"><b>Ti avvisiamo quando arriva qualcuno di nuovo' + (cercato.chi ? ': ' + esc(cercato.chi) : '') + ' a ' + esc(c.citta) + '?</b><button type="button" class="b" id="avvisami">' + ico('camp') + 'Sì, avvisami</button></div>';
-    X.innerHTML = h;
+    X.innerHTML = h + chiediAvviso();
+  }
+  function chiediAvviso() {
+    return '<div class="av blu"><b>Ti avvisiamo quando arriva qualcuno di nuovo' + (cercato.chi ? ': ' + esc(cercato.chi) : '') + ' a ' + esc(cercato.citta) + '?</b><button type="button" class="b" id="avvisami">' + ico('camp') + 'Sì, avvisami</button></div>';
   }
   async function avvisami(btn) {
     btn.disabled = true;
@@ -193,6 +195,11 @@
   LaMiaCasa.parti({ X: X, esc: esc, rpc: rpc, tondo: tondo, mestiere: mestiere, scrivi: scrivi, guasto: guasto, vai: function (h) { vai(h); }, dove: qui, io: function () { return io; },
     deposito: function (n) { return sb.storage.from(n); },
     gettone: async function () { return (await sb.auth.getSession()).data.session.access_token; } });
+  /* Emilia guarda la foto (js/pannello-cliente-emilia.js): l'elenco e gli avvisi sono quelli della ricerca */
+  EmiliaFoto.parti({ X: X, esc: esc, rpc: rpc, riga: riga, ico: ico, vai: function (h) { vai(h); }, dove: qui, io: function () { return io; }, chi: function () { return utente.id; },
+    avviso: function (c) { cercato = c; return chiediAvviso(); },
+    marche: function (ids) { return sb.from('imprese_pubbliche').select('id,sa_fare').in('id', ids).then(function (r) { return r.data || []; }); },
+    gettone: async function () { return (await sb.auth.getSession()).data.session.access_token; } });
   function qui() { return decodeURIComponent(location.hash.slice(1) || 'rubrica'); }
   var VISTE = { rubrica: rubrica, richieste: richieste, avvisi: avvisi, account: account };
   function mostra() {
@@ -201,12 +208,15 @@
     if (h.indexOf('cerca=') === 0 && h.slice(6).trim()) return cerca(h.slice(6).slice(0, 120));
     if (h !== 'account') $('q').value = '';
     if (casa) { giro++; return LaMiaCasa.apri(h); }
+    if (/^emilia(=|$)/.test(h)) { giro++; return EmiliaFoto.apri(h); }
     (v || rubrica)();
   }
   function vai(h) { if (location.hash.slice(1) === encodeURIComponent(h) || (!location.hash && h === 'rubrica')) mostra(); else location.hash = encodeURIComponent(h); if (innerWidth < 900) scrollTo(0, 0); }
   window.addEventListener('hashchange', function () { if (io) mostra(); });
   $('cerca').onsubmit = function (e) { e.preventDefault(); var t = $('q').value.trim(); $('q').blur(); if (io) vai(t ? 'cerca=' + t : 'rubrica'); };
   document.addEventListener('click', async function (e) {
+    /* «Scrivi» fuori da Emilia: la richiesta di una foto di prima non deve finire a un altro */
+    var sc = e.target.closest('a[href*="richiesta=1"]'); if (sc) { if (sc.closest('.em')) EmiliaFoto.scrivi(); else try { sessionStorage.removeItem('emiliaRichiesta'); } catch (x) {} return; }
     var b = e.target.closest('[data-v],[data-f],[data-cerca],[data-salva],[data-togli],[data-spegni],[data-chiama],#avvisami'); if (!b || !io) return;
     var d = b.dataset;
     if (d.v) return vai(d.v);
@@ -222,7 +232,7 @@
     } catch (x) { b.disabled = false; b.textContent = 'Riprova'; }
   });
   function saluta() { $('ciao').textContent = io.nome ? 'Ciao ' + io.nome.split(' ')[0] + ', chi ti serve?' : 'Chi ti serve?'; }
-  $('btn-esci').addEventListener('click', async function () { try { await sb.auth.signOut(); } catch (e) {} location.href = '/'; });
+  $('btn-esci').addEventListener('click', async function () { EmiliaFoto.via(); try { await sb.auth.signOut(); } catch (e) {} location.href = '/'; });
 
   /* ---------- il volto nell'app iPhone (dalla 1.0.3): la serratura c'e' gia' nell'app, qui c'e' solo la domanda.
      La www/app-ios.js la fa nei pannelli delle imprese; questa pagina non e' nel suo elenco, quindi la fa da se'. */

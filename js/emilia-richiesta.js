@@ -4,7 +4,8 @@
    richiesta del cliente e la lascia in sessionStorage 'emiliaRichiesta'
    (mai nell'indirizzo). Qui la si mette nel modulo:
    - scheda dell'impresa (profilo-impresa.html, «Richiedi preventivo»):
-     lavoro, città, descrizione;
+     lavoro, città, descrizione e la foto (26 dic 2026: il cliente la vede in elenco e la
+     può togliere); per i professionisti lo stesso in «Affida un incarico»;
    - Forum (forum.html, «Scrivi la tua richiesta»): titolo, testo,
      mestiere, città e la foto data a Emilia.
    Caselle lilla con «✦ scritto da Emilia» finché il cliente non le tocca.
@@ -56,15 +57,28 @@
     } catch (e) { return null; }
   }
 
+  /* la foto data a Emilia, gia' fra gli allegati: chi riceve la richiesta vede il problema */
+  function allega(id, u) {
+    var i = document.getElementById(id), f = u ? aFoto(u) : null; if (!i || !f || (i.files && i.files.length)) return;
+    try { var t = new DataTransfer(); t.items.add(f); i.files = t.files; i.dispatchEvent(new Event('change')); } catch (e) {}
+  }
+  function nellIncarico(r) {
+    var s = document.getElementById('sec-incarico'), n = document.getElementById('inc-note');
+    if (!s || !s.classList.contains('open') || !n || n.value.trim()) return false;
+    metti('inc-comune', r.citta); metti('inc-note', r.descrizione); allega('inc-file', r.foto);
+    return true;
+  }
+
   /* scheda dell'impresa: il modulo deve essere già aperto (showPreventivo) */
   function nellaScheda() {
     var r = leggi(); if (!r) return false;
     var sec = document.getElementById('sec-preventivo');
-    if (!sec || !sec.classList.contains('open')) return false;   /* professionisti: «Affida un incarico», altro modulo */
+    if (!sec || !sec.classList.contains('open')) return nellIncarico(r);   /* professionisti: «Affida un incarico», altro modulo */
     var d = document.getElementById('prev-descrizione');
     if (d && d.value.trim()) return false;                       /* il cliente ha già scritto: non si tocca */
     metti('prev-categoria', r.lavoro);
     metti('prev-citta', r.citta);
+    allega('prev-allegati-file', r.foto);
     metti('prev-descrizione', r.descrizione);
     var n = document.getElementById('prev-nome');
     if (n && !n.value) setTimeout(function () { try { n.focus({ preventScroll: true }); } catch (e) {} }, 500);

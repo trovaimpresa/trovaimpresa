@@ -22,7 +22,7 @@ q2=come
 def jwt(uid): 
     b=lambda o: base64.urlsafe_b64encode(json.dumps(o).encode()).decode().rstrip('=')
     return b({'alg':'HS256','typ':'JWT'})+'.'+b({'sub':uid,'role':'authenticated','exp':int(time.time())+3600,'aal':'aal1','amr':[{'method':'password'}]})+'.x'
-DEP={}; rotto=[]; PW={}; mandate=[]; eliminati=[]; telefono=[]
+DEP={}; rotto=[]; PW={}; mandate=[]; eliminati=[]; telefono=[]; chieste=[]; EM=[200,{}]
 def utente(uid):
     r=json.loads(q("select json_build_object('id',id,'aud','authenticated','role','authenticated','email',email,'email_confirmed_at',email_confirmed_at,'user_metadata',raw_user_meta_data,'app_metadata',json_build_object(),'identities',json_build_array(json_build_object('id',id)),'created_at',now()) from auth.users where id='%s'"%uid)); return r
 def sessione(uid): return {'access_token':jwt(uid),'token_type':'bearer','expires_in':3600,'expires_at':int(time.time())+3600,'refresh_token':'r'+uid,'user':utente(uid)}
@@ -75,6 +75,7 @@ def finto(route):
                 return lit(x)+('::'+tp.get(k,'text'))
             return out(json.loads(come(uid,"select coalesce(to_json(public.%s(%s))::text,'null')"%(fn,','.join('%s=>%s'%(k,v(k,x)) for k,x in d.items()))) or 'null'))
         t=p.split('/')[-1]
+        if t=='imprese_pubbliche': return out(json.loads(come(uid,"select coalesce(json_agg(t),'[]') from (select id,sa_fare from public.imprese_pubbliche where id in %s) t"%qs['id'][0][3:])))
         if t in('clienti','imprese'):
             f=' and '.join("%s=%s"%(k,lit(x[0][3:])) for k,x in qs.items() if x[0].startswith('eq.')) or 'true'
             if r.method=='PATCH':
@@ -103,6 +104,8 @@ with sync_playwright() as pw:
                 mie=[k for k in DEP if k.startswith(i+'/')]
                 for k in mie: DEP.pop(k); q("delete from storage.objects where name='%s'"%k)
                 q("delete from auth.users where id='%s'"%i); return r.fulfill(body='{"success":true}')
+            if '/.netlify/functions/emilia-consiglia' in u:
+                chieste.append((r.request.headers.get('authorization',''),json.loads(r.request.post_data))); return r.fulfill(status=EM[0],json=EM[1])
             if '/.netlify/functions/avviso-sera' in u:
                 if r.request.method=='GET': return r.fulfill(json={'chiave':'BPk'})
                 d=json.loads(r.request.post_data); telefono.append(d); return r.fulfill(json={'ok':True,'acceso':False,'casa':False})
@@ -235,6 +238,38 @@ with sync_playwright() as pw:
     ok('file: quelli di Laura ci sono ancora',vL in DEP)
     t.set_input_files('#c-in',[F('x.jpg','image/jpeg',jpg(900,1200,'#c84')),F('y.pdf','application/pdf',PDF)]); t.wait_for_selector('#c-f'); ok('file: aggiungi nello schermo',larga(t)); sc(t,'posto','elettrodomestici'); t.click('#c-f [type=submit]'); t.wait_for_selector('.ft img'); ok('file: Marco ha i suoi',tessere(t)==2 and larga(t)); foto(t,'file-tel'); t.locator('.ft').last.click(); t.wait_for_selector('#c-via'); ok('file: apri nello schermo',larga(t))
     t.goto(SITO+'/pannello-cliente.html#rubrica'); t.reload(); t.wait_for_selector('.cx'); ok('casa: la rubrica resta com era',larga(t) and t.locator('.casa').count()==0)
+    # 4d. EMILIA GUARDA LA FOTO (il server finto risponde come emilia-consiglia.mjs: quello vero lo prova tools/banco-emilia-foto.mjs)
+    g.goto(SITO+'/pannello-cliente.html'); g.wait_for_selector('.em-via'); C0=json.loads(q("select json_build_object('c',citta,'r',regione) from clienti where user_id='%s'"%L)); q("update clienti set citta='Rieti',regione='Lazio' where user_id='%s'"%L)
+    q("""insert into imprese(tipo,nome,citta,provincia,mestiere,mestieri,lat,lng,sa_fare) values('artigiano','Lontano Vaillant','Perugia','Perugia','Idraulica',array['Idraulica'],43.1,12.39,'{"marche":{"caldaie":["Vaillant"]},"lavori":["Ricerca perdite"]}'),('artigiano','Elettro Uno','Rieti','Rieti','Impianti elettrici',null,42.4,12.86,null)""")
+    RISP=dict(ok=True,capito=True,sembra='Dalla foto sembra una caldaia <b>Vaillant</b> che perde acqua.',pericolo='acqua',mestiere='caldaista',cosa='caldaie',marca='Vaillant',lavoro='',prezzo=dict(cifra='70 – 95 €',per='per un intervento programmato',titolo='x',url='/quanto-costa-un-idraulico'),richiesta=dict(titolo='Caldaia che perde',descrizione='Ho una caldaia Vaillant che perde acqua da sotto.'))
+    nomi=lambda p:[x.strip() for x in p.locator('#e-lista .r .d b').all_inner_texts()]
+    g.reload(); g.wait_for_selector('.r, .cx'); ok('emilia: la striscia si vede',g.is_visible('.em-via') and 'Metti una foto' in g.inner_text('.em-via')); g.click('.em-via'); g.wait_for_selector('#e-f'); ok('emilia: parte dalla sua citta','Rieti' in g.inner_text('#e-dove'))
+    g.click('#e-via'); ok('emilia: senza foto non parte','prima la foto' in g.inner_text('#e-esito') and not chieste)
+    g.set_input_files('#e-file',[F('x.jpg','image/jpeg',b'rotta')]); g.wait_for_timeout(400); ok('emilia: foto rotta lo dice','non si apre' in g.inner_text('#e-esito'))
+    g.set_input_files('#e-file',[F('c.jpg','image/jpeg',jpg(3000,2000,'#a96',True))]); g.wait_for_selector('#e-metti img'); foto(g,'emilia-foto-pc')
+    EM[:]=[429,dict(error='Per oggi Emilia ha guardato tante foto.')]; g.click('#e-via'); g.wait_for_timeout(400); ok('emilia: tetto pieno lo dice','tante foto' in g.inner_text('#e-esito') and g.is_enabled('#e-via'))
+    EM[:]=[200,dict(ok=True,capito=False)]; g.click('#e-via'); g.wait_for_timeout(400); ok('emilia: non capisce, chiede meglio','più luce' in g.inner_text('#e-esito'))
+    EM[:]=[200,RISP]; g.fill('#e-testo','perde da ieri'); g.click('#e-via'); g.wait_for_selector('#e-lista .r'); a,c=chieste[-1]; im=Image.open(io.BytesIO(base64.b64decode(c['foto'].split(',')[1])))
+    ok('emilia: manda chi e, foto piccola senza GPS',a.startswith('Bearer ey') and c['posto']=='pannello' and c['testo']=='perde da ieri' and im.size==(1024,683) and not im.getexif())
+    ok('emilia: chi serve e testo innocuo','Ti serve un caldaista' in g.inner_text('#e-serve') and '<b>Vaillant</b>' in g.inner_text('.vis')); ok('emilia: il pericolo lo diciamo noi','Chiudi il rubinetto' in g.inner_text('.fai'))
+    ok('emilia: la marca sta in cima anche se piu lontana',nomi(g)==['Lontano Vaillant','Termo Finta'] and 'Lavora su Vaillant' in g.locator('#e-lista .r').first.inner_text() and g.locator('.mar').count()==1); ok('emilia: vicini e km','vicino a Rieti' in g.inner_text('#e-lista h2') and 'km' in g.inner_text('#e-lista')); foto(g,'emilia-risposta-pc')
+    g.locator('[data-salva]').first.click(); g.wait_for_timeout(400); ok('emilia: salva in rubrica','Salvato' in g.locator('#e-lista .r').first.inner_text())
+    g.evaluate("document.addEventListener('click',e=>{if(e.target.closest('a[href*=richiesta]'))e.preventDefault()})"); g.locator('#e-lista .r a.b').first.click(); z=json.loads(g.evaluate("sessionStorage.getItem('emiliaRichiesta')")); ok('emilia: Scrivi porta la richiesta e la foto',z['lavoro']=='Climatizzazione / Caldaie' and z['citta']=='Rieti' and 'Vaillant' in z['descrizione'] and z['foto'].startswith('data:image/jpeg'))
+    g.click('[data-m=elettricista]'); g.wait_for_function("document.querySelector('#e-lista h2')&&/Elettricisti/.test(document.querySelector('#e-lista h2').textContent)"); ok('emilia: cambia mestiere',nomi(g)==['Elettro Uno'] and g.locator('.mar').count()==0 and not g.is_visible('#e-pz') and g.locator('[data-m=caldaista]').count()==1)
+    g.locator('#e-lista .r a.b').first.click(); ok('emilia: il lavoro segue il mestiere',json.loads(g.evaluate("sessionStorage.getItem('emiliaRichiesta')"))['lavoro']=='Impianti elettrici')
+    g.reload(); g.wait_for_selector('#e-lista .r'); ok('emilia: tornando la risposta c e ancora',nomi(g)==['Elettro Uno'])
+    g.evaluate("document.addEventListener('click',e=>{if(e.target.closest('a[href*=richiesta]'))e.preventDefault()})"); g.click('.m [data-v=rubrica]'); g.wait_for_selector('[data-f]'); g.locator('.r a[href*=richiesta]').first.click(); ok('emilia: Scrivi dalla rubrica non porta la caldaia',g.evaluate("sessionStorage.getItem('emiliaRichiesta')") is None)
+    EM[:]=[200,dict(RISP,mestiere='vetraio',cosa='',marca='',pericolo='',prezzo=None)]; g.click('.em-via'); g.wait_for_selector('#e-f'); g.click('#e-cambia'); g.fill('#e-citta','Paperopoli'); g.set_input_files('#e-file',[F('c.jpg','image/jpeg',jpg(300,200,'#a96'))]); g.wait_for_selector('#e-metti img'); g.click('#e-via'); ok('emilia: citta finta fermata','elenco' in g.inner_text('#e-esito')); g.fill('#e-citta','milano'); g.click('#e-via'); g.wait_for_selector('#e-lista #avvisami'); ok('emilia: nessuno a Milano, propone l avviso',nomi(g)==[] and 'Milano' in g.inner_text('.av') and g.locator('.fai').count()==0); g.click('#avvisami'); g.wait_for_timeout(400); ok('emilia: avviso messo',q("select count(*) from avvisi_clienti where email='laura.prova@example.com' and mestiere='Vetraio' and citta='Milano'")!='0')
+    # il modulo dell'impresa: arriva riempito, con la foto fra gli allegati
+    g.goto(SITO+'/profilo-impresa.html?id=1'); g.wait_for_timeout(900); g.evaluate("z=>{sessionStorage.setItem('emiliaRichiesta',z);window._incaricoProf=false;showPreventivo();emiliaRichiesta.nellaScheda()}",json.dumps(z)); g.wait_for_timeout(400)
+    ok('emilia: modulo riempito',g.input_value('#prev-categoria')=='Climatizzazione / Caldaie' and 'Vaillant' in g.input_value('#prev-descrizione') and g.input_value('#prev-citta')=='Rieti'); ok('emilia: foto allegata',g.evaluate("[...document.getElementById('prev-allegati-file').files].map(f=>f.name+(f.size>500))")==['foto-emilia.jpgtrue'] and 'foto-emilia' in g.inner_text('#prev-allegati-lista'))
+    g.evaluate("hidePreventivo();showIncarico();emiliaRichiesta.nellaScheda()"); g.wait_for_timeout(300); ok('emilia: anche dal professionista',g.evaluate("[document.getElementById('inc-note').value,document.getElementById('inc-comune').value,document.getElementById('inc-file').files.length]")==['Ho una caldaia Vaillant che perde acqua da sotto.','Rieti',1])
+    # Marco dal telefono, tanti risultati
+    q("insert into imprese(tipo,nome,citta,provincia,mestiere,lat,lng) select 'artigiano','Idro '||n,'Milano','Milano','Idraulica',45.46,9.19 from generate_series(1,9) n")
+    EM[:]=[200,dict(RISP,mestiere='idraulico',marca='Beretta')]; t.goto(SITO+'/pannello-cliente.html#emilia=risposta'); t.reload(); t.wait_for_selector('#e-f'); ok('emilia: Marco non vede la foto di Laura','Vaillant' not in t.inner_text('#x')); ok('emilia: sul telefono Fai una foto','Fai una foto' in t.inner_text('.em-via') and larga(t))
+    t.set_input_files('#e-file',[F('c.jpg','image/jpeg',jpg(900,1200,'#69a'))]); t.wait_for_selector('#e-metti img'); foto(t,'emilia-foto-tel'); t.click('#e-via'); t.wait_for_selector('#e-tutti'); ok('emilia: prima 6 poi tutti',len(nomi(t))==6 and '(9)' in t.inner_text('#e-tutti') and larga(t)); foto(t,'emilia-risposta-tel'); t.click('#e-tutti'); t.wait_for_timeout(500); ok('emilia: vedi tutti',len(nomi(t))==9)
+    ok('emilia: niente errori js',not g.errori and not t.errori)
+    q("delete from imprese where nome like 'Idro %%' or nome in('Lontano Vaillant','Elettro Uno'); update clienti set citta='%s',regione='%s' where user_id='%s'"%(C0['c'],C0['r'],L)); g.goto(SITO+'/pannello-cliente.html'); g.wait_for_selector('.r, .cx')
     # 5. ELIMINA
     g.click('[data-v=account]'); g.wait_for_selector('#via-1'); g.click('#via-1'); g.click('#via-no'); g.wait_for_timeout(200); ok('ci ripensa',not eliminati); g.click('#via-1'); g.click('#via-2'); g.wait_for_timeout(600); ok('eliminato',eliminati==[L] and 'Abbiamo cancellato' in g.inner_text('#x')); ok('casa sparita con l account',q("select (select count(*) from cliente_casa where user_id='%s')+(select count(*) from cliente_scadenze where user_id='%s')+(select count(*) from cliente_lavori where user_id='%s')"%(L,L,L))=='0'); ok('file: spariti con l account, quelli di Marco no',q("select count(*) from cliente_file where user_id='%s'"%L)=='0' and not [k for k in DEP if k.startswith(L)] and len([k for k in DEP if k.startswith(M)])==3); ok('rubrica sparita',q("select count(*) from cliente_rubrica where user_id='%s'"%L)=='0')
     # 6. CHI NON E' ENTRATO, E UN'IMPRESA

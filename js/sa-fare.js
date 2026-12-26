@@ -64,8 +64,10 @@
     return g.length ? g : ['edile'];
   }
   function tieni(v) { return uno((Array.isArray(v) ? v : []).filter(function (x) { return typeof x === 'string' && x.trim(); }).map(function (x) { return x.trim().slice(0, 40); })).slice(0, 40); }
-  window.SaFare = {
+  /* anche il server legge queste liste (emilia-consiglia.mjs: Emilia guarda la foto del cliente) */
+  (typeof window === 'undefined' ? module.exports : window).SaFare = {
     COSE: COSE,
+    tuttiLavori: uno([].concat.apply([], Object.keys(LAVORI).map(function (g) { return LAVORI[g]; }))),
     leggi: function (v) { v = v && typeof v === 'object' ? v : {}; var m = {}; Object.keys(COSE).forEach(function (k) { var a = tieni((v.marche || {})[k]); if (a.length) m[k] = a.indexOf('*') >= 0 ? ['*'] : a; }); return { marche: m, lavori: tieni(v.lavori) }; },
     cose: function (d) { return uno([].concat.apply([], gruppi(d).map(function (g) { return SUBITO[g] || []; }))); },
     lavori: function (d) { return uno([].concat.apply([], gruppi(d).map(function (g) { return LAVORI[g] || []; }))); }

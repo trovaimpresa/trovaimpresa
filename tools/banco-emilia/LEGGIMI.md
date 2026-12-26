@@ -31,3 +31,8 @@ Il gestionale (`chat-gestionale.mjs`) è escluso: lavoro a parte.
 - 26 dic 2026 sera: rifatto per «L'appuntamento» (manuale e riga «Appuntamenti coi clienti» in `lib/emilia-dati.js`).
   `domande-appuntamento.json` = 9 domande in piu' (501-509). In `risposte-dopo.json` ci sono 100 + 15 + 12 + 14 + 9:
   nessuna vuota; «TELEFONATA» sulla 43 e «EURO» su 75, 85 e 215 sono falsi allarmi.
+- 26 dic 2026 notte: rifatto per «La foto del problema» (manuale). `domande-foto.json` = 8 domande in piu' (601-608); rifatte
+  anche le 100 e le 14 di «Cosa fai». Nessuna vuota; «TELEFONATA» 43 e «EURO» 85 falsi allarmi.
+- `foto.mjs` = Emilia guarda FOTO VERE col modello vero (posto `pannello` di `emilia-consiglia.mjs`): 45 su 50 e poi 23 su 24;
+  gli sbagli: un salotto senza problemi, un quadro senza guasto, una foto «prima e dopo». Costo misurato 0,0007 € a foto.
+  Le foto di prova non stanno nel repo: si rifanno con quelle pubbliche dei lavori e di `img/forum`, `img/guide`.
