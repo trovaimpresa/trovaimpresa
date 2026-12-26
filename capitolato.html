@@ -608,8 +608,8 @@
       <label class="vt-lab">Il tuo preventivo o computo</label>
       <p class="vt-lab" style="margin:0;font-size:20px">Il lavoro è per:</p>
       <div class="cp-tipo" id="cp-tipo"><button type="button" class="sel" data-tipo="privato">Casa privata</button><button type="button" data-tipo="condominio">Condominio</button><button type="button" data-tipo="ente">Ente pubblico</button></div>
-      <label class="vt-lab" for="cp-prov" style="font-size:20px">In che provincia è il lavoro?</label>
-      <select class="cp-prov" id="cp-prov" required><option value="">Scegli la provincia</option></select>
+      <label class="vt-lab" for="cp-prov" id="cp-prov-lab" style="font-size:20px">In che provincia è il lavoro? <span style="font-weight:500;white-space:nowrap">(se vuoi)</span></label>
+      <select class="cp-prov" id="cp-prov"><option value="">Scegli la provincia</option></select>
       <input type="file" id="cp-file" accept="image/*,application/pdf" multiple hidden>
       <button class="vt-car" type="button" id="cp-carica">&#128247; Carica il tuo preventivo o computo<small>foto o PDF</small></button>
       <p class="cp-file-nome" id="cp-file-nome" hidden></p>
@@ -800,7 +800,7 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 <script src="/js/province-italia.js?v=1" defer></script>
-<script src="/js/capitolato.js?v=6" defer></script>
+<script src="/js/capitolato.js?v=7" defer></script>
 <script src="/cookie-banner.js"></script>
 
 <script src="/js/social-home.js?v=4" defer></script>

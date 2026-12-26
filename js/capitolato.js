@@ -329,7 +329,14 @@
       var b = e.target.closest('button[data-tipo]'); if (!b) return;
       stato.tipo = b.getAttribute('data-tipo');
       [].forEach.call(this.querySelectorAll('button'), function (x) { x.classList.toggle('sel', x === b); });
+      etichettaProvincia(); avviso('');
     });
+    /* 26 dic 2026 (Alex: «perche' devo selezionare la provincia?»): la provincia serve al prezzario della
+       Regione, che si usa SOLO per l'ente pubblico. Li' e' obbligatoria e lo dice; per gli altri e' «se vuoi». */
+    function etichettaProvincia() {
+      $('cp-prov-lab').innerHTML = stato.tipo === 'ente' ? 'Scegli la provincia, per il prezzario della Regione'
+        : 'In che provincia è il lavoro? <span style="font-weight:500;white-space:nowrap">(se vuoi)</span>';
+    }
     $('cp-prov').innerHTML = provinceOpzioni(provinciaRicordata());
     $('cp-prov').addEventListener('change', function () { ricordaProvincia(this.value); avviso(''); });
     $('cp-carica').addEventListener('click', function () { $('cp-file').click(); });
@@ -355,7 +362,7 @@
       e.preventDefault(); avviso('');
       var testo = ($('cp-testo').value || '').trim();
       var prov = $('cp-prov').value;
-      if (!prov) { avviso('Scegli in che provincia è il lavoro.'); $('cp-prov').focus(); return; }
+      if (!prov && stato.tipo === 'ente') { avviso('Scegli la provincia: serve per il prezzario della Regione.'); $('cp-prov').focus(); return; }
       if (!stato.file.length && testo.length < 8) { avviso(stato.scrivi ? 'Scrivi il lavoro in due righe.' : 'Carica la foto o il PDF del preventivo.'); return; }
       attesa(true);
       $('cp-dentro').innerHTML = '<div class="cp-attesa">Emilia sta leggendo il preventivo… ci vogliono circa 20 secondi.</div>';

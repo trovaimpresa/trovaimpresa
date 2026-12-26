@@ -22,7 +22,7 @@
 //  S. (20 dic 2026) il prezzario SOLO per l'ente pubblico: privato e condominio non lo chiamano nemmeno;
 //  T. (20 dic 2026) i prezzi SENZA NOMI in capitolato_prezzi: solo le colonne permesse, niente testo,
 //     niente telefono/ip/utente; cliente o impresa giusto; righe senza prezzo via; se non salva, pazienza.
-//  U. (20 dic 2026 sera) LA PROVINCIA, obbligatoria: senza o inventata → 400 prima di contare la prova
+//  U. (20 dic 2026 sera) LA PROVINCIA, obbligatoria per l'ente (dal 26 dic «se vuoi» per privato e condominio): senza o inventata → 400 prima di contare la prova
 //     e prima dell'AI; la regione si ricava dalla provincia (anche se il browser ne manda un'altra);
 //     provincia e regione VERE in capitolato_prezzi; ente a Padova → Veneto 2026 («dipintura»); ente a Milano → Lombardia 2026 con le sue parole;
 //     le tre liste (js/province-italia.js, lib/province-italia.js, js/geo-italia.js) uguali.
@@ -422,9 +422,16 @@ aiRompi = () => false;
   // senza provincia, vuota, inventata, testo strano, nome «del prototipo» → 400, niente prova, niente AI
   for (const [prov, nome] of [[SENZA, 'senza'], ['', 'vuota'], ['Atlantide', 'inventata'], ['rieti', 'minuscola'], ['Rieti; drop table', 'testo strano'], ['toString', 'toString'], ['__proto__', '__proto__'], [{ a: 1 }, 'oggetto'], [['Rieti'], 'lista']]) {
     segnati = []; aiTesti = [];
-    const R = await chiama({ testo: 'pitturare tre stanze di casa', dispositivo: 'tel-u', provincia: prov });
+    const R = await chiama({ tipo: 'ente', testo: 'pitturare tre stanze di casa', dispositivo: 'tel-u', provincia: prov });
     const D = await R.json();
     ok(R.status === 400 && D.provincia === true && segnati.length === 0 && aiTesti.length === 0, 'U provincia ' + nome + ': 400, nessuna prova contata, AI non chiamata');
+  }
+  // 26 dic 2026: per casa privata e condominio la provincia e' «se vuoi»
+  for (const t of ['privato', 'condominio']) {
+    salvatiPrezzi.length = 0;
+    const L0 = await leggi({ preventivo: PREV, tipo: t, provincia: '' }, t === 'privato' ? 'buono901' : 'buono902');
+    const p0 = JSON.parse(L0.d.pacco || '{}');
+    ok(L0.r.status === 200 && p0.provincia === null && p0.regione === null, 'U ' + t + ' senza provincia: si legge lo stesso, provincia e regione vuote');
   }
   // la regione la decide la provincia, non il browser
   LETTURA = Object.assign({}, LETTURA, { lavori: [{ lavoro: 'Pitturare', dettato: '' }], voci: [{ n: 1, testo: 'Tinteggiatura', lavoro: 1, quantita: 85, unita: 'm²', importo: 510, parole: ['tinteggiatura'] }], totale: 510 });

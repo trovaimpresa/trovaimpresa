@@ -48,7 +48,8 @@
 //   impresa, dispositivo o indirizzo di rete. Servono per i prezzi veri di
 //   mercato piu' avanti; se il salvataggio non riesce, pazienza.
 // LA PROVINCIA (20 dic 2026, decisione di Alex): il modulo chiede «In che
-//   provincia è il lavoro?» ed e' OBBLIGATORIA. Si accetta solo un nome di
+//   provincia è il lavoro?». Dal 26 dic 2026 e' obbligatoria SOLO per l'ente
+//   pubblico (il prezzario serve solo li'); per gli altri e' «se vuoi». Si accetta solo un nome di
 //   lib/province-italia.js (niente testo libero) e la REGIONE si ricava da li'
 //   (prima era sempre «Lazio»: i prezzi salvati non avevano la zona vera).
 //   Viaggia nel pacco firmato e finisce in capitolato_prezzi (colonna provincia).
@@ -764,7 +765,7 @@ export default async function (req, context) {
   const gettone = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '').trim();
   const tipo = TIPI[corpo.tipo] ? corpo.tipo : 'privato';
   const provincia = provinciaGiusta(corpo.provincia);
-  if (!provincia) return rispondi(400, { error: 'Scegli in che provincia è il lavoro.', provincia: true });
+  if (!provincia && tipo === 'ente') return rispondi(400, { error: 'Scegli in che provincia è il lavoro.', provincia: true });
   const regione = regioneDi(provincia);
   const scritto = testo(corpo.testo, 2000);
   const file = (Array.isArray(corpo.file) ? corpo.file : []).slice(0, 4).filter(f => f && typeof f.dati === 'string'
