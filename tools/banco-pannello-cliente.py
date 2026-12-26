@@ -86,7 +86,9 @@ with sync_playwright() as pw:
                 tk=json.loads(r.request.post_data)['access_token']; p=tk.split('.')[1]; i=json.loads(base64.urlsafe_b64decode(p+'='*(-len(p)%4)))['sub']; eliminati.append(i); q("delete from auth.users where id='%s'"%i); return r.fulfill(body='{"success":true}')
             if u.startswith(SITO):
                 a=urlparse(u).path
-                if a in('/iscriviti-cliente','/entra','/profilo-impresa'): return r.fulfill(response=r.fetch(url=u.replace(a,a+'.html')))
+                # Netlify aggiunge questi due script in fondo a OGNI pagina (Snippet injection): senza, il banco non vede la barra che copre la pagina
+                if a in('/iscriviti-cliente','/entra','/profilo-impresa') or a.endswith('.html'):
+                    p=r.fetch(url=u if a.endswith('.html') else u.replace(a,a+'.html')); return r.fulfill(response=p,body=p.text().replace('</body>','<script src="/js/assistente-trovaimpresa.js" defer></script><script src="/js/blu-scuro.js"></script></body>'))
                 return r.continue_()
             if u.startswith('data'): return r.continue_()
             r.abort()
@@ -114,7 +116,7 @@ with sync_playwright() as pw:
     g.goto(SITO+'/conferma.html?token_hash='+L+'&type=email'); g.wait_for_selector('#fatto:not([hidden])'); ok('conferma da cliente','rubrica' in g.inner_text('#fatto h1')); ok('niente scheda online','scheda' not in g.inner_text('#fatto')); foto(g,'conferma-pc')
     ok('avviso acceso alla conferma',q("select citta||mestiere from avvisi_clienti where email='laura.prova@example.com'")=='RietiVetraio')
     # 3. PANNELLO
-    g.click('#fatto a.btn'); g.wait_for_selector('.cx h3'); ok('saluto','Ciao Laura' in g.inner_text('h1')); ok('rubrica vuota invita','Comincia' in g.inner_text('#x')); foto(g,'vuota-pc')
+    g.click('#fatto a.btn'); g.wait_for_selector('.cx h3'); ok('saluto','Ciao Laura' in g.inner_text('h1')); g.wait_for_timeout(1500); ok('la barra del sito non copre il pannello',g.locator('.tb-bar,.tbm').count()==0 and g.is_visible('#q') and g.is_visible('#btn-esci')); ok('rubrica vuota invita','Comincia' in g.inner_text('#x')); foto(g,'vuota-pc')
     g.click('[data-cerca^="Idraulico"]'); g.wait_for_selector('#avvisami'); ok('idraulico a Roma (vuoto o vicini)','Idraulico' in g.inner_text('#x h2') and 'nessun' not in g.inner_text('#x').lower())
     def cerca(t): g.fill('#q',t); g.press('#q','Enter'); g.wait_for_function("document.querySelector('#avvisami')&&document.querySelector('#q').value===%s"%json.dumps(t)); g.wait_for_timeout(250)
     cerca('vetraio Roma'); ok('trova il vetraio',g.locator('.r').count()==1 and 'Finta 1' in g.inner_text('.r')); g.click('[data-salva]'); g.wait_for_timeout(400); ok('salvato','Salvato' in g.inner_text('.r'))
@@ -136,7 +138,7 @@ with sync_playwright() as pw:
     t=pagina(375,812,app=True); t.goto(SITO+'/iscriviti-cliente'); t.wait_for_timeout(500); ok('iscrizione sta nello schermo',larga(t)); foto(t,'iscrizione-tel'); t.fill('#nome','Marco'); t.fill('#citta','Milano'); t.fill('#email','marco.prova@example.com'); t.fill('#password','ProvaBuona2'); t.check('#termini'); t.check('#avvisi'); t.click('#btn-next'); t.wait_for_selector('#fatto:not([hidden])'); M=PW['marco.prova@example.com'][0]
     q("update auth.users set email_confirmed_at=now() where id='%s'"%M); ok('avvisi e consigli di Marco',q("select count(*) from avvisi_clienti where email='marco.prova@example.com'")=='3')
     t.goto(SITO+'/login-impresa.html'); t.fill('#email','marco.prova@example.com'); t.fill('#password','ProvaBuona2'); t.click('#btn-login'); t.wait_for_url('**/pannello-cliente.html'); t.wait_for_selector('#ti-volto'); ok('nell app chiede il volto',True); foto(t,'volto-tel'); t.click('#v-si'); t.wait_for_timeout(300); ok('volto acceso','accendi' in t.evaluate('__v') and t.locator('#ti-volto').count()==0)
-    t.wait_for_selector('.cx'); ok('Marco parte vuoto','Comincia' in t.inner_text('#x')); ok('pannello sta nello schermo',larga(t)); foto(t,'vuota-tel')
+    t.wait_for_selector('.cx'); ok('Marco parte vuoto','Comincia' in t.inner_text('#x')); ok('pannello sta nello schermo',larga(t)); ok('sul telefono si vede la ricerca',t.is_visible('#q') and t.locator('.tbm').count()==0); foto(t,'vuota-tel')
     t.goto(SITO+'/entra'); t.wait_for_url('**/pannello-cliente.html'); ok('l app apre dritta il pannello',True)
     t.goto(SITO+'/pannello-cliente.html#cerca=vetraio%20Rieti'); t.reload(); t.wait_for_selector('#avvisami'); ok('link della mail apre la ricerca','Rieti' in t.inner_text('#x h2')); ok('ricerca sta nello schermo',larga(t)); foto(t,'vicini-tel')
     # 5. ELIMINA
