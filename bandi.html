@@ -33,7 +33,7 @@
     .filtri { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 26px; }
     .filtri select, .filtri input { padding: 14px 16px; border: 1.5px solid #d5dde8; border-radius: 10px; font-size: 16.5px; font-family: inherit; background: #fff; }
     .filtri input { flex: 1; min-width: 200px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 26px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(360px, 100%), 1fr)); gap: 26px; }
     .card { background: #fff; border-radius: 16px; box-shadow: 0 4px 16px rgba(0,0,0,0.08); border-top: 4px solid #0066ff; padding: 26px 24px 24px; display: flex; flex-direction: column; }
     .card .tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
     .tag { font-size: 13px; font-weight: bold; padding: 3px 10px; border-radius: 20px; text-transform: uppercase; letter-spacing: 0.4px; }

@@ -91,7 +91,7 @@
         che ha la stessa forza ed e' scritta prima. Risultato: sul telefono
         spariva la porta del gestionale e restava quella del sito, cioe'
         esattamente il contrario. */
-  @media(max-width:760px){ .navbar .menu a.solo-grande{display:none !important} }
+  @media(max-width:1099px){ .navbar .menu a.solo-grande{display:none !important} }
 
   /* ---------- il colpo d'occhio ---------- */
   .hero{background:var(--bg);border-bottom:1px solid var(--bd);padding:52px 0 56px}
@@ -468,6 +468,7 @@
     .barra-fissa a{flex:1;text-align:center;font-weight:800;font-size:16px;border-radius:12px;padding:13px 8px;text-decoration:none}
     .barra-fissa .bf-blu{background:var(--blu);color:#fff}
     .barra-fissa .bf-vuoto{flex:0 0 auto;padding:13px 16px;border:1.5px solid var(--blu);color:var(--blu)}
+    @media(max-width:359px){.barra-fissa{gap:6px;padding-left:8px;padding-right:8px}.barra-fissa .bf-vuoto{padding:13px 10px}}
     body{padding-bottom:78px}
     /* le tre demo una accanto all'altra, si scorrono col dito */
     .demo-griglia{display:grid;grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:86%;max-width:none !important;
@@ -1387,7 +1388,7 @@
   #prezzi .vant{grid-template-columns:1fr}
   #prezzi .titolone{font-size:30px}
   #prezzi .introne{font-size:19px}
-  #prezzi .pz-due{grid-template-columns:1fr}
+  #prezzi .pz-due{grid-template-columns:minmax(0,1fr)}
   #prezzi .pz-card{padding:22px 18px 24px}
   #prezzi .pz-cifra{font-size:56px}
   #prezzi .pz-prezzi2{grid-template-columns:1fr}

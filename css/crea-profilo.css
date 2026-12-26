@@ -152,3 +152,5 @@ button.ag{width:100%;background:#fff}
 .sfr .sfl{padding:4px 14px 0}.sfr .sfa{padding:0 14px 14px}
 .g[data-g=fare] h2{display:none}.g[data-g=fare] .et2:not(:first-of-type){margin-top:28px}
 @media(max-width:900px){.g[data-g=fare] .et2{font-size:19px;margin-bottom:10px}}
+/* telefoni piccolissimi (320 px): «Guarda» e «Pubblica» stanno in una riga */
+@media(max-width:359px){.top{padding:9px 8px;gap:6px}.ind{min-width:26px}.top h1{white-space:normal;font-size:15px;line-height:1.15;min-width:0}.top .bt{padding:9px 10px;font-size:15px}}

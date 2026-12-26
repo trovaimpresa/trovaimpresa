@@ -72,7 +72,7 @@
 
 /* Telefono: uno sotto l'altro, pulsanti a tutta larghezza */
 @media (max-width:760px){
-  .ti-promo{ grid-template-columns:1fr; gap:14px; margin:20px 0 24px; }
+  .ti-promo{ grid-template-columns:minmax(0,1fr); gap:14px; margin:20px 0 24px; }
   .ti-promo-c{ padding:22px 18px; }
   .ti-promo-t{ font-size:22px; }
   .ti-promo-s{ font-size:16.5px; margin-bottom:16px; }

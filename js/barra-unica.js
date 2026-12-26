@@ -46,6 +46,8 @@
       '.tbm-panel a.tbm-btn{display:block;text-align:center;margin:10px 0;padding:13px;border:2px solid #0a2a4d;border-radius:12px;background:#fff;color:#0a2a4d;font:800 19px/1.3 "DM Sans",sans-serif;text-decoration:none}' +
       '.tbm-panel a.tbm-l{display:block;padding:13px 4px;border-bottom:1px solid #dde4ee;color:#0a2a4d;font:800 19px/1.3 "DM Sans",sans-serif;text-decoration:none}' +
       '.tbm-panel a.tbm-l.on{border-left:4px solid #ff8800;padding-left:10px}' +
+      /* telefoni piccoli (320 e 360 px): logo, Facebook, Instagram e «Menu» stanno in una riga */
+      '@media(max-width:374px){.tbm-top{padding:8px 10px}.tbm-logo{flex:0 0 auto}.tbm-logo img{width:112px}.tbm-mn{font-size:16px;padding:9px 9px;white-space:nowrap}html body .tbm-top #ti-soc-riga{margin:0 8px 0 auto;gap:6px}html body .tbm-top #ti-soc-riga a,html body .tbm-top #ti-soc-riga svg{width:30px !important;height:30px !important}}' +
       '';
     var CSSM_PAGINA = '' +
       /* logo bianco centrato nella parte blu, senza riquadro bianco */
@@ -91,11 +93,13 @@
       if (!forum) { if (el.getAttribute('data-tb-nuovo')) el.remove(); else el.style.setProperty('display', 'none', 'important'); }
       document.body.insertBefore(bar, document.body.firstChild);
       if (nuovoT) { bar.style.cssText += ';position:absolute !important;left:0;top:0;width:100% !important;margin:0 !important'; document.body.style.setProperty('padding-top', (bar.offsetHeight + (parseFloat(getComputedStyle(document.body).paddingTop) || 0)) + 'px', 'important'); }
-      setTimeout(function () { try { var r = bar.getBoundingClientRect(); if (r.left > 1 || r.width < window.innerWidth - 4) { bar.style.setProperty('margin-left', (-r.left) + 'px', 'important'); bar.style.setProperty('width', document.documentElement.clientWidth + 'px', 'important'); bar.style.setProperty('max-width', 'none', 'important'); } } catch (e) {} }, 50);
+      setTimeout(function () { try { var r = bar.getBoundingClientRect(); if (r.left > 1 || r.width < document.documentElement.clientWidth - 4) { bar.style.setProperty('margin-left', (-r.left) + 'px', 'important'); bar.style.setProperty('width', document.documentElement.clientWidth + 'px', 'important'); bar.style.setProperty('max-width', 'none', 'important'); } } catch (e) {} }, 50);
       var pb = bar.querySelector('.tbm-pren');
       if (pb) pb.addEventListener('click', function (e) { e.preventDefault(); bar.classList.remove('open'); pren.click(); });
       bar.querySelector('.tbm-mn').addEventListener('click', function () {
         var o = bar.classList.toggle('open');
+        /* il logo del Gestionale e del Sito web e' piu' alto: il menu finiva sotto lo schermo di 41 px */
+        if (o) bar.querySelector('.tbm-panel').style.maxHeight = 'calc(100dvh - ' + bar.querySelector('.tbm-top').offsetHeight + 'px)';
         this.setAttribute('aria-expanded', o ? 'true' : 'false');
         this.innerHTML = o ? '&#10005; Chiudi' : '&#9776; Menu';
       });
@@ -124,7 +128,9 @@
       if (mq.addEventListener) mq.addEventListener('change', cambio); else mq.addListener(cambio);
     })();
 
-    if (window.innerWidth < 1100) {
+    /* 26 dic 2026: si guarda lo schermo vero (matchMedia), non innerWidth: se la pagina esce di lato innerWidth
+       cresce e un tablet da 768 px prendeva la barra del computer */
+    if (window.matchMedia ? window.matchMedia('(max-width:1099px)').matches : window.innerWidth < 1100) {
       /* 18 dic 2026 (CLS): la home la chiama subito dopo la <nav> con data-subito, cosi' la barra
          c'e' gia' al primo disegno e non spinge giu' la pagina dopo (PageSpeed: salto 0,19) */
       if (SUBITO && document.querySelector('nav.navbar')) telefono();
