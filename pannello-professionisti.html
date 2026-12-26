@@ -2232,6 +2232,16 @@ body .profilo-card,body .dash-quick-card,body .prev-card,body .candidatura-card{
         </div>
       </div>
 
+      <!-- 26 dic 2026 (ok di Alex sulla foto) — LE TUE SCADENZE anche qui: js/pannelli-scadenze.js. home-ordine.js lo mette sotto il gestionale. -->
+      <div id="pan-scad" data-per="studio" style="display:none;background:white;border-radius:20px;padding:24px 28px;margin-bottom:20px;box-shadow:0 4px 16px rgba(0,0,0,0.08);border-left:6px solid #e8733a">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:14px">
+          <div style="font-family:'Playfair Display',serif;font-size:clamp(1.4rem,5vw,1.6rem);color:#0a2a4d">📅 Le tue scadenze</div>
+          <a id="pan-scad-btn" href="/gestionale-app.html#scadenzario" style="background:#0a2a4d;color:#fff;text-decoration:none;font-weight:700;font-size:17px;padding:12px clamp(12px,4vw,22px);border-radius:12px">Apri tutte le scadenze →</a>
+        </div>
+        <div id="pan-scad-lista" style="display:flex;flex-direction:column;gap:10px"></div>
+        <div id="pan-scad-nota" style="font-size:16px;color:#666;margin-top:12px">Ti avvisiamo per email 30, 7 e 1 giorno prima.</div>
+      </div>
+
       <!-- GESTIONALE LAVORI (i cantieri si gestiscono qui dentro; card "I miei cantieri" rimossa: era un doppione) -->
       <div class="gest-c" style="background:white;border-radius:20px;padding:24px;margin-bottom:20px;box-shadow:0 4px 16px rgba(0,0,0,0.08)">
                 <div class="gc-logo"><img src="/img/trovaimpresa-gestionale-logo-bianco.svg" alt="TrovaImpresa Gestionale" width="170" height="104"></div>
@@ -4453,6 +4463,7 @@ document.addEventListener('DOMContentLoaded', function () {
 })();
 </script>
 <script src="/js/app-tocco-avviso.js?v=0c1cfdc820"></script>
+<script src="/js/pannelli-scadenze.js?v=1"></script>
 </body>
 <script>
 function toggleSidebar() {
